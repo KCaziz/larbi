@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/useAuth.js';
 import { errorKey } from '../../lib/api.js';
+import { homeAfterSignIn } from '../../config/spaces.js';
 import AuthAside from '../../components/layout/AuthAside.jsx';
 import Button from '../../components/ui/Button.jsx';
 import '../Pages.css';
@@ -15,7 +16,7 @@ export default function LoginPage() {
   const { t } = useTranslation();
   // Same title and description as the server sends (P12-06).
   useDocumentMeta(t('seo.pages.login.title'), t('seo.pages.login.description'));
-  const { status, login } = useAuth();
+  const { status, login, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState(initialForm);
@@ -23,7 +24,8 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   // Where the user was headed before being sent here by the route guard.
-  const destination = location.state?.from ?? '/app';
+  // R22: otherwise the account's own space, or the choice when it has several.
+  const destination = location.state?.from ?? homeAfterSignIn(user);
 
   if (status === 'authenticated' && !submitting) {
     return <Navigate to={destination} replace />;
@@ -45,8 +47,8 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await login({ email: form.email, password: form.password });
-      navigate(destination, { replace: true });
+      const signedIn = await login({ email: form.email, password: form.password });
+      navigate(location.state?.from ?? homeAfterSignIn(signedIn), { replace: true });
     } catch (err) {
       setError(t(errorKey(err, { 401: 'auth.login.invalidCredentials' })));
       setSubmitting(false);

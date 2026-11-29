@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { USER_SPACES } from '../constants/userSpaces.js';
 import { canOpenOwnedFormation } from '../services/finInstitutionTraining.service.js';
 import { FORMATION_STATUS } from '../constants/elearning.js';
 import { hasAccessLevel } from '../constants/roles.js';
@@ -70,7 +71,20 @@ export async function listCatalog(req, res) {
     include: ENROLLMENT_INCLUDE,
   });
   const byFormation = new Map(enrollments.map((e) => [e.formationId, e]));
-  const ordered = [...formations].sort((a, b) => Number(isTargetedAt(b, req.user)) - Number(isTargetedAt(a, req.user)));
+  // R22 (test.txt: « les modules de formation intégrés selon les publics
+  // cibles »): `?espace=` keeps the formations of that space — those aimed at
+  // one of its account types, and the general ones (no public targeted).
+  const space = USER_SPACES.includes(req.query.espace) ? req.query.espace : null;
+  let shown = formations;
+  if (space) {
+    const types = await prisma.accountType.findMany({ select: { slug: true, space: true } });
+    const spaceOf = new Map(types.map((type) => [type.slug, type.space]));
+    shown = formations.filter((f) => {
+      const targets = Array.isArray(f.targetAccountTypes) ? f.targetAccountTypes : [];
+      return targets.length === 0 || targets.some((slug) => spaceOf.get(slug) === space);
+    });
+  }
+  const ordered = [...shown].sort((a, b) => Number(isTargetedAt(b, req.user)) - Number(isTargetedAt(a, req.user)));
   res.json({
     formations: ordered.map((f) =>
       toCatalogItem(f, {

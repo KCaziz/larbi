@@ -35,7 +35,7 @@ export default function SideNav({ label, home, sections, foot = [], promo = fals
             <ul className="app-nav-list">
               {section.entries.map((entry) => (
                 <li key={entry.key ?? entry.to}>
-                  <NavLink to={entry.to} end={entry.end} {...navLinkProps(entry, best, 'app-nav-link')} title={entry.label}>
+                  <NavLink id={entry.id} to={entry.to} end={entry.end} {...navLinkProps(entry, best, 'app-nav-link')} title={entry.label}>
                     <entry.icon size={18} aria-hidden="true" />
                     <span className="app-nav-text">{entry.label}</span>
                     {entry.badge > 0 && (

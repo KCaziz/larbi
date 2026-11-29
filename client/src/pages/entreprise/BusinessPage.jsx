@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { spaceByKey } from '../../config/spaces.js';
 import { useTranslation } from 'react-i18next';
-import { BadgeCent, Boxes, Briefcase, Building2, Calculator, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, ReceiptText, TrendingUp, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { Building2, TrendingUp } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useAuth } from '../../auth/useAuth.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -26,6 +27,7 @@ import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
 import { PayrollSection } from './Payroll.jsx';
 import { StaffSection } from './Staff.jsx';
 import { LedgerSection } from './Ledger.jsx';
+import { allowedTabs, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
 import '../../components/fincludia/Fincludia.css';
 import './Business.css';
 
@@ -45,7 +47,7 @@ import './Business.css';
 // The bar on top chooses the organisation (and shows the invitations
 // received); everything under it is that organisation, read again from
 // scratch when the choice changes, and shown according to the person's role.
-export default function BusinessPage() {
+export default function BusinessPage({ space = 'professionnel' }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [organisationId, setOrganisationId] = useOrganisation();
@@ -59,12 +61,12 @@ export default function BusinessPage() {
   if (mine.data && organisationId && !known) setOrganisationId(null);
   const current = known ? organisationId : (organisations.find((org) => org.role === 'owner') ?? organisations[0])?.id ?? null;
   const currentRole = organisations.find((org) => org.id === current)?.role ?? null;
-  useDocumentMeta(t('business.title'), t('business.intro'));
+  useDocumentMeta(t(`workspaces.${space}.title`), t(`workspaces.${space}.intro`));
 
   if (isAdultRefusal(mine.error)) {
     return (
       <>
-        <PageHeader icon={Building2} title={t('business.title')} subtitle={t('business.intro')} maxWidth={1100} />
+        <PageHeader icon={Building2} title={t(`workspaces.${space}.title`)} subtitle={t(`workspaces.${space}.intro`)} maxWidth={1100} />
         <div className="business-page">
           <AdultOnly reason={adultRefusalReason(mine.error)} />
         </div>
@@ -82,7 +84,7 @@ export default function BusinessPage() {
 
   return (
     <>
-      <PageHeader icon={Building2} title={t('business.title')} subtitle={t('business.intro')} maxWidth={1100} />
+      <PageHeader icon={Building2} title={t(`workspaces.${space}.title`)} subtitle={t(`workspaces.${space}.intro`)} maxWidth={1100} />
       <div className="business-page">
         <OrganisationBar
           organisations={organisations}
@@ -94,9 +96,9 @@ export default function BusinessPage() {
           onAnswered={(id) => (id ? chosen(id) : mine.reload())}
         />
         {creating || organisations.length === 0 ? (
-          <CreateOrganisation currency={user?.finCurrency ?? 'DZD'} onCreated={chosen} onCancel={organisations.length > 0 ? () => setCreating(false) : null} />
+          <CreateOrganisation space={space} currency={user?.finCurrency ?? 'DZD'} onCreated={chosen} onCancel={organisations.length > 0 ? () => setCreating(false) : null} />
         ) : (
-          <BusinessSpace key={current} />
+          <BusinessSpace key={current} space={space} />
         )}
       </div>
     </>
@@ -104,44 +106,19 @@ export default function BusinessPage() {
 }
 
 // One organisation: what the person's role lets them see and do.
-// R20 (2026-11-28): the tabs, by theme, each with its icon. The tab chosen is
-// kept in the address (?onglet=), so « back » and a reload keep it.
-const TAB_GROUPS = [
-  { key: 'steer', tabs: ['home', 'steer', 'tools'] },
-  { key: 'trade', tabs: ['sales', 'stock', 'trade'] },
-  { key: 'funding', tabs: ['projects', 'funding'] },
-  { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
-  { key: 'organisation', tabs: ['company', 'team'] },
-];
-const TAB_ICONS = {
-  home: House,
-  steer: Wallet,
-  tools: Wrench,
-  sales: ReceiptText,
-  stock: Boxes,
-  trade: Globe2,
-  projects: FolderKanban,
-  funding: Handshake,
-  hr: Users,
-  payroll: BadgeCent,
-  accounting: Calculator,
-  company: FileBadge,
-  team: UserCog,
-};
-const GROUP_ICONS = { steer: Gauge, trade: Briefcase, funding: Handshake, people: Users, organisation: Building2 };
-
-function BusinessSpace() {
+// R22 (2026-11-29): its parts are the menu of the space's sidebar
+// (businessTabs.js), each at its own address (/pro/ventes...).
+function BusinessSpace({ space }) {
   const { t, i18n } = useTranslation();
   const [message, setMessage] = useState(null);
-  const [params, setParams] = useSearchParams();
-  const tab = params.get('onglet');
+  const [params] = useSearchParams();
+  const { onglet } = useParams();
+  // The part in the address (/pro/ventes); the former `?onglet=` still arrives.
+  const tab = tabOfSlug(onglet) ?? params.get('onglet');
+  const navigate = useNavigate();
   const setTab = (key) => {
     setMessage(null);
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      next.set('onglet', key);
-      return next;
-    });
+    navigate(TAB_SLUGS[key] ? `${spaceByKey(space).home}/${TAB_SLUGS[key]}` : spaceByKey(space).home);
   };
   const business = useApi('/fin/entreprise');
   const can = (action) => (business.data?.permissions ?? []).includes(action);
@@ -174,30 +151,8 @@ function BusinessSpace() {
     }
   }
 
-  // P13-05, lot C: one tab per part of the organisation, each shown only when
-  // the role reaches it (the server checks again on every request).
-  const tabs = [
-    readsFinance && 'home',
-    readsFinance && 'sales',
-    can('stock.read') && 'stock',
-    readsFinance && 'trade',
-    // Lot E: every member reaches the projects shared with them (CNV-14).
-    can('org.read') && 'projects',
-    // Lot G: partners and crowdfunding; human resources without payroll.
-    can('org.read') && 'funding',
-    can('hr.read') && 'hr',
-    // Lot G, second part: payroll and accounting, on default rules until confirmed.
-    can('payroll.read') && 'payroll',
-    can('ledger.read') && 'accounting',
-    // Lot F: copilot, search, simulators and comparators.
-    can('org.read') && 'tools',
-    readsFinance && 'steer',
-    // R20: the company file (NIF, RC, NIS), read by every member, changed by the holder.
-    can('org.read') && 'company',
-    (can('members.manage') || can('journal.read')) && 'team',
-  ].filter(Boolean);
+  const tabs = allowedTabs(space, business.data?.permissions ?? [], hasBusiness);
   const current = tabs.includes(tab) ? tab : tabs[0];
-  const groups = TAB_GROUPS.map((group) => ({ ...group, tabs: group.tabs.filter((key) => tabs.includes(key)) })).filter((group) => group.tabs.length > 0);
 
   const notice = message && (
     <p className={message.kind === 'ok' ? 'form-status business-message' : 'form-error business-message'} role="status">
@@ -212,39 +167,6 @@ function BusinessSpace() {
       {entreprise && (
         <>
           {!readsFinance && <Notice variant="info">{t('business.org.noFigures')}</Notice>}
-          {tabs.length > 1 && (
-            <nav className="business-nav" aria-label={t('business.pilot.tabsLabel')}>
-              {groups.map((group) => {
-                const GroupIcon = GROUP_ICONS[group.key];
-                return (
-                  <div key={group.key} className="business-nav-group">
-                    <span className="business-nav-title">
-                      <GroupIcon size={14} aria-hidden="true" /> {t(`business.pilot.tabGroups.${group.key}`)}
-                    </span>
-                    <div className="business-nav-buttons" role="tablist">
-                      {group.tabs.map((key) => {
-                        const Icon = TAB_ICONS[key];
-                        return (
-                          <button
-                            key={key}
-                            id={`business-tab-${key}`}
-                            type="button"
-                            role="tab"
-                            aria-selected={current === key}
-                            className={current === key ? 'business-tab is-on' : 'business-tab'}
-                            onClick={() => setTab(key)}
-                          >
-                            <Icon size={17} aria-hidden="true" />
-                            <span>{t(`business.pilot.tabs.${key}`)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </nav>
-          )}
           {tabs.length > 1 && (
             <h2 className="business-current">
               {(() => {

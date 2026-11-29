@@ -117,7 +117,7 @@ export function howToCompute(answer) {
   // P13-05, lot B: a business figure is computed from the business's own
   // documents, never from personal movements.
   const business = BUSINESS[answer?.formule_id];
-  if (business) return { key: business, to: business.startsWith('partner') ? '/app/partenaire' : business === 'investLab' ? '/app/investlab' : business === 'academyModule' ? '/app/progression' : '/app/entreprise' };
+  if (business) return { key: business, to: business.startsWith('partner') ? '/app/partenaire' : business === 'investLab' ? '/app/investlab' : business === 'academyModule' ? '/app/progression' : '/pro' };
   const known = BY_FORMULA[answer?.formule_id];
   if (known) return { key: known[0], to: known[1] };
   const inputs = answer?.entrees_snapshot ?? {};

@@ -45,6 +45,7 @@ import finBusinessRoutes from './finBusiness.routes.js';
 import finTrustRoutes from './finTrust.routes.js';
 import finSearchRoutes from './finSearch.routes.js';
 import finPasseportRoutes from './finPasseport.routes.js';
+import { spaceGate } from '../middleware/spaces.js';
 
 const router = Router();
 
@@ -64,6 +65,8 @@ router.use('/payments', paymentsRoutes);
 router.use('/profile/fin', finProfileRoutes);
 router.use('/apprendre', apprendreRoutes);
 router.use('/fin-assistant', finAssistantRoutes);
+// R22: the three spaces are closed to one another (middleware/spaces.js).
+router.use('/fin', spaceGate);
 router.use('/fin', finDataRoutes);
 router.use('/fin/onboarding', finOnboardingRoutes);
 router.use('/fin', finMoneyRoutes);

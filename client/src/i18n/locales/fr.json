@@ -9410,5 +9410,45 @@
       "nis": "Le NIS compte 15 chiffres, sans lettres ni espaces.",
       "rc": "Le numéro du registre du commerce, tel qu’il figure sur l’extrait (lettres, chiffres, « / » et « - »), par exemple 16/00-0123456 B 12."
     }
+  },
+  "workspaces": {
+    "particulier": {
+      "name": "Particuliers",
+      "title": "Espace particuliers",
+      "intro": "Votre budget personnel, vos comptes et vos objectifs.",
+      "description": "Budget, comptes, objectifs, réserve de sécurité et gestion commune avec vos proches."
+    },
+    "professionnel": {
+      "name": "Professionnels",
+      "title": "Espace professionnels",
+      "intro": "La trésorerie, les ventes et l’organisation de votre activité, à part de votre budget personnel.",
+      "description": "Profession libérale, auto-entrepreneur, start-up, micro-entreprise, PME et PMI."
+    },
+    "international": {
+      "name": "Diaspora & commerce international",
+      "title": "Diaspora & commerce international",
+      "intro": "Vos opérations d’import-export, vos projets en Algérie et votre patrimoine en plusieurs devises.",
+      "description": "Diaspora, commerce international, micro-importation, importation et exportation."
+    },
+    "nav": {
+      "community": "Communauté"
+    },
+    "switch": "Changer d’espace",
+    "openAnother": "Ouvrir un autre espace",
+    "choice": {
+      "title": "Choisissez votre espace",
+      "intro": "Chaque espace est séparé des autres : ses données ne sont visibles que depuis cet espace.",
+      "enter": "Entrer",
+      "invitationsTitle": "Invitations reçues",
+      "invitation": "{{name}} vous invite à rejoindre son organisation.",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "moreTitle": "Ouvrir un autre espace",
+      "moreIntro": "Un nouvel espace démarre vide, avec ses propres données : rien n’est copié depuis vos autres espaces.",
+      "premiumOnly": "Ouvrir un espace supplémentaire est réservé aux comptes Premium.",
+      "premiumBadge": "Premium",
+      "open": "Ouvrir cet espace",
+      "goPremium": "Découvrir l’accès Premium"
+    }
   }
 }

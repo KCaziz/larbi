@@ -1,4 +1,6 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../auth/useAuth.js';
+import { homeAfterSignIn, userSpaces } from '../config/spaces.js';
 import { useTranslation } from 'react-i18next';
 import {
   Building2,
@@ -54,6 +56,7 @@ const SECTION_ICONS = {
 // open. A space only ever shows what its members chose to share (the privacy
 // matrix of P6-13).
 export default function SharedLayout() {
+  const { user } = useAuth();
   const { t } = useTranslation();
   useRevealOnAction();
   const { pathname } = useLocation();
@@ -86,6 +89,10 @@ export default function SharedLayout() {
       })),
     },
   ].filter(Boolean);
+
+  // R22: Gestion commune belongs to the personal space; an account that has
+  // not opened it goes back to its own space.
+  if (!userSpaces(user).includes('particulier')) return <Navigate to={homeAfterSignIn(user)} replace />;
 
   return (
     <div className="app-shell shared-shell">

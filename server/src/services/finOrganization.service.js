@@ -6,6 +6,18 @@ import {
   permissionsOf,
 } from '../constants/finOrganization.js';
 import { HttpError } from '../utils/httpError.js';
+import { BUSINESS_SPACES, PUBLICS_OF_SPACE, spaceOfPublic } from '../constants/userSpaces.js';
+import { openSpace, spacesOf } from './userSpaces.service.js';
+
+// R22 (2026-11-29): the business space a request is made from — header
+// `X-Espace`, « professionnel » or « international ». Each space has its own
+// organisations: one of the other space is never listed nor reached from it.
+export const SPACE_HEADER = 'x-espace';
+export const requestSpace = (req) => {
+  const value = req.get?.(SPACE_HEADER) || null;
+  return BUSINESS_SPACES.includes(value) ? value : null;
+};
+const inSpace = (business, space) => !space || spaceOfPublic(business?.publicKey) === space;
 
 /**
  * P13-05, lot A: organisations, members, roles, mandates and journal.
@@ -32,7 +44,8 @@ export function journal(prisma, { businessId, actorId, action, objectType, objec
 }
 
 /** The organisations a person is an active member of, and the invitations waiting for them. */
-export async function listMyOrganizations(prisma, user) {
+export async function listMyOrganizations(prisma, user, space = null) {
+  const spaces = await spacesOf(prisma, user);
   const memberships = await prisma.finOrganizationMember.findMany({
     where: { userId: user.id, status: 'active', business: live },
     include: { business: { select: { id: true, name: true, tradeName: true, publicKey: true, currency: true } } },
@@ -46,8 +59,10 @@ export async function listMyOrganizations(prisma, user) {
   const at = now();
   return {
     organisations: memberships
-      .filter((member) => inForce(member, at))
+      .filter((member) => inForce(member, at) && inSpace(member.business, space) && spaces.includes(spaceOfPublic(member.business.publicKey)))
       .map((member) => ({ ...member.business, role: member.role, memberId: member.id })),
+    // Invitations are shown wherever the person is: accepting one opens the
+    // space of that organisation.
     invitations: invitations
       .filter((member) => !member.expiresAt || member.expiresAt > at)
       .map((member) => ({ id: member.id, role: member.role, organisation: member.business })),
@@ -66,7 +81,11 @@ export async function resolveOrganization(prisma, req, action, { optional = fals
     include: { business: true, mandates: true },
     orderBy: { createdAt: 'asc' },
   });
-  const usable = memberships.filter((member) => inForce(member));
+  // R22: only the organisations of the space the request comes from, and of
+  // a space the person has opened. Another one answers 404, like a stranger's.
+  const space = requestSpace(req);
+  const spaces = await spacesOf(prisma, req.user);
+  const usable = memberships.filter((member) => inForce(member) && inSpace(member.business, space) && spaces.includes(spaceOfPublic(member.business.publicKey)));
   const member = usable.find((row) => row.role === 'owner') ?? usable[0];
   if (!member) {
     if (optional && !wanted) return null;
@@ -82,7 +101,17 @@ export async function resolveOrganization(prisma, req, action, { optional = fals
 }
 
 /** A new organisation, its creator as owner, and the first journal line. */
-export async function createOrganization(prisma, user, body) {
+export async function createOrganization(prisma, user, body, space = null) {
+  // R22: an organisation is created in the space it is made from, with one of
+  // that space's publics (the international space has no default one), and
+  // only in a space the person has opened.
+  if (space && body.publicKey && !PUBLICS_OF_SPACE[space].includes(body.publicKey)) {
+    throw new HttpError(422, 'This public belongs to another space', { reason: 'publicOtherSpace' });
+  }
+  if (space === 'international' && !body.publicKey) throw new HttpError(422, 'Choose the public of the organisation', { reason: 'publicRequired' });
+  if (!(await spacesOf(prisma, user)).includes(spaceOfPublic(body.publicKey))) {
+    throw new HttpError(403, 'This space is not open for this account', { reason: 'spaceClosed', space: spaceOfPublic(body.publicKey) });
+  }
   return prisma.$transaction(async (tx) => {
     const business = await tx.finBusiness.create({
       data: {
@@ -200,15 +229,19 @@ export async function revokeMember(prisma, ctx, id) {
 export async function answerInvitation(prisma, user, id, accept) {
   const member = await prisma.finOrganizationMember.findFirst({
     where: { id, status: 'invited', OR: [{ userId: user.id }, { email: user.email.toLowerCase() }], business: live },
+    include: { business: { select: { publicKey: true } } },
   });
   if (!member || (member.expiresAt && member.expiresAt <= now())) throw new HttpError(404, 'Invitation not found', { reason: 'invitationNotFound' });
+  // R22: joining an organisation opens its space for the person (they were
+  // invited: this is not « opening another space » by choice, so not premium).
+  if (accept) await openSpace(prisma, user, spaceOfPublic(member.business.publicKey), { free: true });
   return prisma.$transaction(async (tx) => {
     const updated = await tx.finOrganizationMember.update({
       where: { id: member.id },
       data: accept ? { status: 'active', userId: user.id, acceptedAt: now(), version: { increment: 1 } } : { status: 'revoked', revokedAt: now(), version: { increment: 1 } },
     });
     await journal(tx, { businessId: member.businessId, actorId: user.id, action: accept ? 'member.accepted' : 'member.declined', objectType: 'member', objectId: member.id });
-    return { id: updated.id, status: updated.status, organisationId: member.businessId };
+    return { id: updated.id, status: updated.status, organisationId: member.businessId, space: spaceOfPublic(member.business.publicKey) };
   });
 }
 

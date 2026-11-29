@@ -1,35 +1,9 @@
-- /app/entreprise?onglet=funding section passport il y'a pas de marge entre les les bouttons et le partage lui meme exp banque test partagé jusqu’au 28 déc. 2026 · ouvert 0 fois (toujours les pb de marge)
-- dans les champs date et que je l'ecris manuellement il se passe que pour jour je ne peut ecrire que un chiffre puis il passe a mois (exp j'ecrit 2811 au clavier sur le site j'ai ceci 02/81/1)
-- /admin/partenaires probléme de marge et surtout le tableau Partenaires
-Partenaire	Offre	Demandes	État il est vraiment trop homogénes 
-- enormemet de tableau sont mal fait avec une mono couleurs met des couleurs dans le header et les cases les collones bref ameliore tout les tableau 
-- dans la partie entreprise pour le choix de devise tu a bien corriger beaucoup de chose mais bon je ne veut plus voir ni Source du cours ni Date du cours juste donne lui le choix de la devise (dans les devises existante) et laisse lui le choix de mettre un taux qu'il veut 
--
+- quand une personne crée un compte entreprise il n'aura pas accés a la gestions budgetaires des particuluier ainsi les espace entreprise et particulier sont cloisonnée et ne sont pas en contact du coup repense les pages afin de cree une side bar spéciale entreprise et supprime dans le toggle en haut a droite les mentions a l'entreprise 
+- ainsi on aura trois espaces distincts :
+* libéral auto entrepreneur startupeurs start-up micro entreprise PME pmi (avec une option de basculer vers un statut de plus)
+* diaspora wahdes commerce international et micro importation importation et exportation
+* les particulier touts seul aussi 
 
-10.
-4- je ne sais pas comment acceder a ce menu je n'ai qu'un ecran disant Vous n’êtes membre d’aucun espace partenaire.
-- je ne comprend pas la dimensions partenaire et espaces partenaire que ce soit dans l'admin ou sur le site lui meme 
+- Les modules de formation doivent être aussi intégré selon les différents publics cibles
+- pour les parcours on doit travailler avec le cahier des charges des professionnels pas comme le premier pour la gestion budgétaire
 
-11.
-2- y'a rien dans espaces partenaire RIEN !!
-
-12.
-vu que je n'ai pas acces a cette espace partenaire je ne peut pas la faire 
-
-13.
-- dans /formations secions recommendé pour vous je trouve ca trés moche améliore le disigne 
-- je trouve que les pages sont trop homogene met y un peu de reliefes couleurs blancs et bleu (/apprendre/missions et d'autre)
-- /app/progression les Étapes suivantes sont pas claire en terme de designs mets-y un peut de reliefs et des bouttons pour aller a ses etapes 
-- je ne trouve pas mon parcours dans la page formations j'ai juste les objectifs les cours et le bouttons s'inscrire 
-- /formation/academy-fondamentaux-budget-rsilience/cours/9cbb2d64-2853-5c37-809f-2a2c48aae983 (et les autres pages de formation) trop grandes ecart entre la side bar et le contenu elargis la page et aussi la page et trop mono couleurs met du relifs (les badges les cadres les sections etc)
-- on a un artefact quiz.answered 
-- quand j'ai echouer mon quiz le bouttons réesseyer ne marche pas j'ai du actualiser puis fait reeseyer j'ai ceci Votre dernier QCM est sous 60 % : réécrivez l’exercice du module avant une nouvelle tentative. (je ne peut pas reeseyer ?? alors il faut le dire si on ne peut pas le refaire ) aussi les bouttons reeseyer et revoir mon dernier resultat sont coller (je ne veut plus voir ceci dans touts le sites)
-- je ne trouve aucun pretest 
-- mettre ne valeur le deuxieme bouttons nouvelle enoncé il n'est pas clair que ce soit un boutton 
-- je ne comprends rien aux Corrigé-type ca veut dire quoi ?? met une icone de ? pour expliquer 
-- j'ai coché le bouttons erreur critique et rien a changé j'ai juste Correction enregistrée.
-- dans /progression a quoi sert imprimer c'est juste une capture d'ecran de la page 
-- dans la page /formations/fae4fb4b-1c6d-5a3f-aeb2-395c9a4befa5 la page n'est pas centrer il faut absolument centrer ses pages de modification et de creation de formation 
-
-15.
-dans le cours de devise je veut que tu supprime la Date de référence et la Source juste laisse l'admin les gerer c'est tout 

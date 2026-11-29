@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus } from 'lucide-react';
+import { ArrowLeftRight, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus } from 'lucide-react';
+import { SPACES, rememberedSpace, rememberSpace, userSpaces } from '../../config/spaces.js';
+import '../../pages/espaces/SpaceChoice.css';
 import { useAuth } from '../../auth/useAuth.js';
 import { useApi } from '../../lib/useApi.js';
 import { ASSISTANT_OPEN_EVENT } from '../../lib/finControls.js';
@@ -20,12 +22,16 @@ import '../../layouts/AppLayout.css';
 // `app` is 'budget', 'shared' or 'admin'. `menu` ({ folded, onToggle }) puts
 // the button that folds the sidebar at the head of the bar, where the
 // client's model has it.
-export default function AppTopBar({ app = 'budget', menu = null }) {
+export default function AppTopBar({ app = 'budget', menu = null, space: spaceProp = null }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const journey = useApi('/fin/parcours');
-  const settings = visibleEntries(SETTINGS_LINKS, { declaredMinor: journey.data?.mineurDeclare === true });
+  // R22: the space the window is in; in a business space, only the settings
+  // every space shares (the others belong to the personal budget management).
+  const space = spaceProp ?? (app === 'shared' || app === 'budget' ? 'particulier' : rememberedSpace(user));
+  const personal = space === 'particulier';
+  const settings = visibleEntries(SETTINGS_LINKS, { declaredMinor: journey.data?.mineurDeclare === true }).filter((link) => personal || link.common);
   const [profileOpen, setProfileOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setProfileOpen(false), [pathname]);
@@ -42,12 +48,17 @@ export default function AppTopBar({ app = 'budget', menu = null }) {
   // « Gestion budgétaire / Gestion commune » (P9-01 point 1), and
   // « Administration » for an administrator (recette R8-09): the one door
   // between the windows, always at the same place.
+  // R22: « Gestion budgétaire / Gestion commune » belong to the personal space.
   const apps = [
-    { key: 'budget', to: '/app', labelKey: 'appNav.budgetApp', icon: ArrowLeftRight },
-    { key: 'shared', to: '/partage', labelKey: 'appNav.sharedApp', icon: ArrowLeftRight },
+    ...(personal && app !== 'admin'
+      ? [
+          { key: 'budget', to: '/app', labelKey: 'appNav.budgetApp', icon: ArrowLeftRight },
+          { key: 'shared', to: '/partage', labelKey: 'appNav.sharedApp', icon: ArrowLeftRight },
+        ]
+      : []),
     ...(user?.role === 'admin' ? [{ key: 'admin', to: '/admin', labelKey: 'nav.admin', icon: LayoutDashboard }] : []),
   ];
-  const home = apps.find((entry) => entry.key === app)?.to ?? '/app';
+  const home = apps.find((entry) => entry.key === app)?.to ?? SPACES.find((entry) => entry.key === space)?.home ?? '/app';
 
   return (
     <header className={`app-topbar${menu ? ' app-topbar-with-menu' : ''}`}>
@@ -62,6 +73,9 @@ export default function AppTopBar({ app = 'budget', menu = null }) {
         <span>{t('common.brand')}</span>
       </Link>
 
+      <SpaceSwitch space={space} />
+
+      {apps.length > 0 && (
       <nav className="app-switcher" aria-label={t('appNav.switcher')}>
         {apps.map((entry) => {
           const current = entry.key === app;
@@ -73,13 +87,17 @@ export default function AppTopBar({ app = 'budget', menu = null }) {
           );
         })}
       </nav>
+      )}
 
       <div className="app-topbar-actions">
-        <GlobalSearch />
-        <QuickAddLink className="app-icon-button" title={t('appNav.quickAdd')}>
-          <Plus size={18} aria-hidden="true" />
-          <span className="sr-only">{t('appNav.quickAdd')}</span>
-        </QuickAddLink>
+        {/* The search and the quick add read and write the personal budget. */}
+        {personal && <GlobalSearch />}
+        {personal && (
+          <QuickAddLink className="app-icon-button" title={t('appNav.quickAdd')}>
+            <Plus size={18} aria-hidden="true" />
+            <span className="sr-only">{t('appNav.quickAdd')}</span>
+          </QuickAddLink>
+        )}
         <NotificationBell />
         <button type="button" className="app-icon-button" title={t('nav.assistant')} onClick={() => document.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT))}>
           <LifeBuoy size={18} aria-hidden="true" />
@@ -133,6 +151,54 @@ export default function AppTopBar({ app = 'budget', menu = null }) {
         </div>
       </div>
     </header>
+  );
+}
+
+// R22 (2026-11-29): which space the window is in, and the door to the
+// others the account has opened — or to opening another one (premium).
+function SpaceSwitch({ space }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  const opened = userSpaces(user);
+  const current = SPACES.find((entry) => entry.key === space) ?? SPACES[0];
+  return (
+    <div
+      className="app-space-switch"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button type="button" className="app-space-button" aria-expanded={open} aria-controls="app-space-menu" title={t('workspaces.switch')} onClick={() => setOpen((value) => !value)}>
+        <current.icon size={16} aria-hidden="true" />
+        <span className="app-space-label">{t(`workspaces.${current.key}.name`)}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id="app-space-menu" className="app-space-menu">
+          <ul>
+            {SPACES.filter((entry) => opened.includes(entry.key)).map((entry) => (
+              <li key={entry.key}>
+                <Link to={entry.home} className="app-space-item" aria-current={entry.key === space ? 'true' : undefined} onClick={() => rememberSpace(entry.key)}>
+                  <entry.icon size={16} aria-hidden="true" />
+                  {t(`workspaces.${entry.key}.name`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {opened.length < SPACES.length && (
+            <div className="app-space-more">
+              <Link to="/mes-espaces" className="app-space-item">
+                <Plus size={16} aria-hidden="true" />
+                {t('workspaces.openAnother')}
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

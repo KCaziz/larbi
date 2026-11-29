@@ -167,6 +167,10 @@ export async function boot({ production = false, extra = {}, subscribers = false
         name: 'Test User',
         passwordHash: 'not-a-real-hash',
         accountType: 'pme',
+        // R22: the three spaces, so a test reaches every route it calls; the
+        // closing of the spaces has its own tests (security/spaces.test.js),
+        // with accounts that have opened only one.
+        spaces: ['particulier', 'professionnel', 'international'],
         ...(subscribers ? { accessLevel: 'premium' } : {}),
         ...data,
       },

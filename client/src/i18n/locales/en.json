@@ -9409,5 +9409,45 @@
       "nis": "The statistical ID (NIS) has 15 digits, no letters or spaces.",
       "rc": "The trade register number as it appears on the extract (letters, digits, « / » and « - »), for example 16/00-0123456 B 12."
     }
+  },
+  "workspaces": {
+    "particulier": {
+      "name": "Individuals",
+      "title": "Individuals space",
+      "intro": "Your personal budget, accounts and goals.",
+      "description": "Budget, accounts, goals, safety reserve and shared management with your family."
+    },
+    "professionnel": {
+      "name": "Professionals",
+      "title": "Professionals space",
+      "intro": "Your business cash, sales and organisation, apart from your personal budget.",
+      "description": "Liberal professions, auto-entrepreneurs, start-ups, micro-enterprises, SMEs and SMIs."
+    },
+    "international": {
+      "name": "Diaspora & international trade",
+      "title": "Diaspora & international trade",
+      "intro": "Your import-export operations, your projects in Algeria and your multi-currency assets.",
+      "description": "Diaspora, international trade, micro-importing, importing and exporting."
+    },
+    "nav": {
+      "community": "Community"
+    },
+    "switch": "Switch space",
+    "openAnother": "Open another space",
+    "choice": {
+      "title": "Choose your space",
+      "intro": "Each space is separate from the others: its data can only be seen from that space.",
+      "enter": "Enter",
+      "invitationsTitle": "Invitations received",
+      "invitation": "{{name}} invites you to join their organisation.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "moreTitle": "Open another space",
+      "moreIntro": "A new space starts empty, with its own data: nothing is copied from your other spaces.",
+      "premiumOnly": "Opening an additional space is reserved to Premium accounts.",
+      "premiumBadge": "Premium",
+      "open": "Open this space",
+      "goPremium": "Discover Premium access"
+    }
   }
 }

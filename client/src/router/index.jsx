@@ -120,8 +120,9 @@ const appRoutes = {
             { path: 'notifications', lazy: lazyPage(() => import('../pages/notifications/NotificationsPage.jsx')) },
             // Gestion commune lives at `/partage` since P9-02.
             { path: 'espaces', element: <Navigate to="/partage" replace /> },
-            { path: 'entreprise', lazy: lazyPage(() => import('../pages/entreprise/BusinessPage.jsx')) },
-            { path: 'forum', lazy: lazyPage(() => import('../pages/forum/ForumPage.jsx')) },
+            // R22: the business space is a space of its own (/pro, /international).
+            { path: 'entreprise', element: <Navigate to="/pro" replace /> },
+            { path: 'forum', element: <Navigate to="/pro/forum" replace /> },
             { path: 'bulletins', lazy: lazyPage(() => import('../pages/payslips/MyPayslipsPage.jsx')) },
             { path: 'mes-cohortes', lazy: lazyPage(() => import('../pages/partner/MyCohortsPage.jsx')) },
             { path: 'partenaire', lazy: lazyPage(() => import('../pages/partner/PartnerPortalPage.jsx')) },
@@ -146,6 +147,40 @@ const appRoutes = {
       ],
     },
   ],
+};
+
+// R22 (2026-11-29): the two business spaces — Professionnels and Diaspora &
+// commerce international — each in the application's window with its own
+// sidebar (the parts of the organisation), closed to the personal space.
+const businessRoutes = (path, space) => ({
+  path,
+  element: <RequireAuth />,
+  errorElement: <ErrorPage />,
+  children: [
+    {
+      element: <MaintenanceGate />,
+      children: [
+        {
+          lazy: lazyPage(() => import('../layouts/AppLayout.jsx')),
+          children: [
+            { index: true, lazy: lazyScreen(() => import('../pages/entreprise/BusinessPage.jsx'), { space }) },
+            { path: 'forum', lazy: lazyPage(() => import('../pages/forum/ForumPage.jsx')) },
+            { path: ':onglet', lazy: lazyScreen(() => import('../pages/entreprise/BusinessPage.jsx'), { space }) },
+            { path: '*', element: <NotFoundPage /> },
+          ],
+        },
+      ],
+    },
+  ],
+});
+
+// R22: the choice of the space, after signing in, for an account that has
+// opened several — and where another one is opened (premium).
+const spaceChoiceRoute = {
+  path: '/mes-espaces',
+  element: <RequireAuth />,
+  errorElement: <ErrorPage />,
+  children: [{ element: <MaintenanceGate />, children: [{ index: true, lazy: lazyPage(() => import('../pages/espaces/SpaceChoicePage.jsx')) }] }],
 };
 
 // Gestion commune (P9-02): a solution of its own, with its own window. Same
@@ -344,6 +379,9 @@ const publicPages = () => [
 
 export const router = createBrowserRouter([
   appRoutes,
+  businessRoutes('/pro', 'professionnel'),
+  businessRoutes('/international', 'international'),
+  spaceChoiceRoute,
   sharedRoutes,
   adminRoutes,
   { path: '/espaces', element: <Navigate to="/partage" replace /> },

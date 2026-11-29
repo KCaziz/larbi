@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { bestNavMatch, navLinkProps } from '../lib/navMatch.js';
 import { useTranslation } from 'react-i18next';
-import { LifeBuoy, Menu, Settings, X } from 'lucide-react';
+import { Award, BadgeCheck, GraduationCap, House, LifeBuoy, Menu, MessagesSquare, Settings, X } from 'lucide-react';
+import { useAuth } from '../auth/useAuth.js';
+import { BUSINESS_SPACES, rememberSpace, rememberedSpace, spaceByKey, spaceOfPath, userSpaces } from '../config/spaces.js';
+import { TAB_GROUPS, TAB_ICONS, TAB_SLUGS, useBusinessTabs } from '../pages/entreprise/businessTabs.js';
 import { useApi } from '../lib/useApi.js';
 import { WRITE_DONE_EVENT } from '../lib/api.js';
 import { useRevealOnAction } from '../lib/useRevealOnAction.js';
@@ -28,6 +31,20 @@ export default function AppLayout() {
   const { t } = useTranslation();
   useRevealOnAction();
   const { pathname } = useLocation();
+  const { user } = useAuth();
+  // R22 (2026-11-29): three spaces closed to one another — the page says which
+  // one (/app personal, /pro, /international); a page they all share
+  // (learning, notifications...) keeps the menu of the last one used.
+  const spaces = userSpaces(user);
+  const pathSpace = spaceOfPath(pathname);
+  const space = pathSpace ?? rememberedSpace(user);
+  const personal = space === 'particulier';
+  const businessSpace = BUSINESS_SPACES.includes(space) ? space : null;
+  const opened = spaces.join(',');
+  useEffect(() => {
+    if (pathSpace && opened.split(',').includes(pathSpace)) rememberSpace(pathSpace);
+  }, [pathSpace, opened]);
+  const business = useBusinessTabs(businessSpace);
   const journey = useApi('/fin/parcours');
   const declaredMinor = journey.data?.mineurDeclare === true;
   // The count beside « Aujourd'hui »: what is left to do (answer D3). Read
@@ -36,7 +53,7 @@ export default function AppLayout() {
   // page: it is a full computation (about half a second), and recomputing it
   // on every page only for this number slowed every page down (navigation
   // test, 2026-11-17).
-  const today = useApi('/fin/aujourdhui');
+  const today = useApi(personal ? '/fin/aujourdhui' : null);
   const [todayReadAt, setTodayReadAt] = useState(() => Date.now());
   // A save anywhere makes the count stale: the next page reads it again.
   useEffect(() => {
@@ -45,8 +62,8 @@ export default function AppLayout() {
     return () => window.removeEventListener(WRITE_DONE_EVENT, stale);
   }, []);
   const badges = { today: today.data?.aujourdhui?.aFaire?.total ?? 0 };
-  const entries = visibleEntries(APP_NAV, { declaredMinor });
-  const settings = visibleEntries(SETTINGS_LINKS, { declaredMinor });
+  const entries = personal ? visibleEntries(APP_NAV, { declaredMinor }) : businessEntries(businessSpace, business);
+  const settings = visibleEntries(SETTINGS_LINKS, { declaredMinor }).filter((link) => personal || link.common);
 
   // The sidebar can be folded to its icons and unfolded (recette R4-01).
   const { toggled, folded, toggle } = useSidebarFold('fincludia.sidebar');
@@ -57,7 +74,7 @@ export default function AppLayout() {
   if (lastPath !== pathname) {
     setLastPath(pathname);
     setMoreOpen(false);
-    if (pathname === '/app/aujourdhui' || Date.now() - todayReadAt > 60_000) {
+    if (personal && (pathname === '/app/aujourdhui' || Date.now() - todayReadAt > 60_000)) {
       setTodayReadAt(Date.now());
       today.reload();
     }
@@ -65,6 +82,7 @@ export default function AppLayout() {
 
   const toSide = (entry) => ({
     key: entry.key,
+    id: entry.id,
     to: entry.to,
     end: entry.end,
     label: t(entry.labelKey),
@@ -73,11 +91,15 @@ export default function AppLayout() {
     badgeLabel: badges[entry.key] > 0 ? t('appNav.toDo', { count: badges[entry.key] }) : undefined,
   });
   // The six sections of the menu (answer D3 and the improvements retained).
-  const sections = NAV_SECTIONS.map((section) => ({
+  const sections = (personal ? NAV_SECTIONS : BUSINESS_SECTIONS).map((section) => ({
     key: section.key,
     title: t(section.labelKey),
     entries: entries.filter((entry) => entry.section === section.key).map(toSide),
   })).filter((section) => section.entries.length > 0);
+
+  // A space this account has not opened: never shown (the server refuses its
+  // data anyway) — back to the space it has, or to the choice.
+  if (pathSpace && !spaces.includes(pathSpace)) return <Navigate to={spaces.length > 1 ? '/mes-espaces' : spaceByKey(spaces[0]).home} replace />;
 
   return (
     <div className="app-shell">
@@ -87,9 +109,9 @@ export default function AppLayout() {
       <div className="app-body">
         <SideNav
           label={t('appNav.label')}
-          home="/app"
+          home={spaceByKey(space).home}
           sections={sections}
-          promo
+          promo={personal}
           toggled={toggled}
           foot={[
             { key: 'space', to: '/app/parametres', label: t('appNav.mySpace'), icon: Settings },
@@ -97,10 +119,10 @@ export default function AppLayout() {
           ]}
         />
         <div className="app-column">
-          <AppTopBar app="budget" menu={{ folded, onToggle: toggle }} />
+          <AppTopBar app={personal ? 'budget' : space} space={space} menu={{ folded, onToggle: toggle }} />
           <main id="app-main" className="app-main">
             <Outlet />
-            <QuickAdd />
+            {personal && <QuickAdd />}
           </main>
         </div>
       </div>
@@ -108,7 +130,7 @@ export default function AppLayout() {
       {/* Phone: the four daily entries and « Plus » for everything else. */}
       <nav className="app-bottom-nav" aria-label={t('appNav.label')}>
         {entries
-          .filter((entry) => entry.mobile)
+          .filter((entry, index) => (personal ? entry.mobile : index < 4))
           .map((entry) => (
             <NavLink key={entry.key} to={entry.to} end={entry.end} className="app-bottom-link">
               <entry.icon size={20} aria-hidden="true" />
@@ -123,7 +145,7 @@ export default function AppLayout() {
       </nav>
       {moreOpen && (
         <div id="app-more" className="app-more-sheet">
-          <NavList entries={entries.filter((entry) => !entry.mobile)} badges={badges} />
+          <NavList entries={entries.filter((entry, index) => (personal ? !entry.mobile : index >= 4))} badges={badges} />
           <NavList entries={settings} />
         </div>
       )}
@@ -134,6 +156,32 @@ export default function AppLayout() {
   );
 }
 
+// R22: the menu of a business space — the parts of the organisation the
+// person's role reaches (businessTabs.js), the professionals' forum, and the
+// formations of that space.
+const BUSINESS_SECTIONS = [
+  ...TAB_GROUPS.map((group) => ({ key: group.key, labelKey: `business.pilot.tabGroups.${group.key}` })),
+  { key: 'community', labelKey: 'workspaces.nav.community' },
+  { key: 'learn', labelKey: 'appNav.sections.learn' },
+];
+function businessEntries(space, business) {
+  if (!space) return [];
+  const home = spaceByKey(space).home;
+  const parts = business.hasBusiness
+    ? TAB_GROUPS.flatMap((group) =>
+        group.tabs
+          .filter((key) => business.tabs.includes(key))
+          .map((key) => ({ key, id: `business-tab-${key}`, to: TAB_SLUGS[key] ? `${home}/${TAB_SLUGS[key]}` : home, end: !TAB_SLUGS[key], labelKey: `business.pilot.tabs.${key}`, icon: TAB_ICONS[key], section: group.key })),
+      )
+    : [{ key: 'home', to: home, end: true, labelKey: 'business.pilot.tabs.home', icon: House, section: 'steer' }];
+  return [
+    ...parts,
+    { key: 'forum', to: `${home}/forum`, labelKey: 'appNav.forum', icon: MessagesSquare, section: 'community' },
+    { key: 'learning', to: '/app/formation', labelKey: 'appNav.learning', icon: GraduationCap, section: 'learn' },
+    { key: 'progress', to: '/app/progression', labelKey: 'appNav.progress', icon: Award, section: 'learn' },
+    { key: 'certificates', to: '/app/certificats', labelKey: 'appNav.certificates', icon: BadgeCheck, section: 'learn' },
+  ];
+}
 function NavList({ entries, badges = {} }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();

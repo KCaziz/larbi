@@ -16,6 +16,12 @@ import DateInput from '../../components/ui/DateInput.jsx';
 // page only hides what the person's role would be refused anyway.
 
 export const PUBLICS = ['PUB-01', 'PUB-02', 'PUB-03', 'PUB-04', 'PUB-05', 'PUB-06', 'PUB-07', 'PUB-08', 'PUB-09', 'PUB-10'];
+// R22: PUB-08 to PUB-10 (micro-importation, import-export, diaspora) are the
+// international space; the others the professional one. The international
+// space has no organisation without a public.
+const INTERNATIONAL_PUBLICS = ['PUB-08', 'PUB-09', 'PUB-10'];
+export const spaceOfPublic = (key) => (INTERNATIONAL_PUBLICS.includes(key) ? 'international' : 'professionnel');
+export const publicsOfSpace = (space) => PUBLICS.filter((key) => spaceOfPublic(key) === space);
 export const ROLES = ['owner', 'finance_manager', 'accountant_internal', 'accountant_external', 'collaborator', 'project_manager', 'storekeeper', 'hr_manager', 'reader'];
 const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound'];
 
@@ -95,9 +101,10 @@ export function OrganisationBar({ organisations, invitations, current, role, onS
 }
 
 /** A new organisation (ECR-0162, ECR-0163): name, trade name, professional profile, wilaya. */
-export function CreateOrganisation({ currency, onCreated, onCancel }) {
+export function CreateOrganisation({ currency, onCreated, onCancel, space = 'professionnel' }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ name: '', tradeName: '', publicKey: '', wilaya: '' });
+  const publics = publicsOfSpace(space);
+  const [form, setForm] = useState({ name: '', tradeName: '', publicKey: space === 'international' ? publics[0] : '', wilaya: '' });
   const [key] = useState(newIdempotencyKey);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -146,8 +153,8 @@ export function CreateOrganisation({ currency, onCreated, onCancel }) {
         <label htmlFor="business-public">
           {t('business.org.public')}
           <select id="business-public" value={form.publicKey} onChange={set('publicKey')}>
-            <option value="">{t('business.org.publicNone')}</option>
-            {PUBLICS.map((key) => (
+            {space !== 'international' && <option value="">{t('business.org.publicNone')}</option>}
+            {publics.map((key) => (
               <option key={key} value={key}>
                 {t(`business.org.publics.${key}`)}
               </option>
@@ -286,8 +293,8 @@ export function IdentitySection({ business, canWrite, onSaved }) {
             <label>
               {t('business.org.public')}
               <select value={form.publicKey} onChange={set('publicKey')}>
-                <option value="">{t('business.org.publicNone')}</option>
-                {PUBLICS.map((key) => (
+                {spaceOfPublic(business.publicKey) !== 'international' && <option value="">{t('business.org.publicNone')}</option>}
+                {publicsOfSpace(spaceOfPublic(business.publicKey)).map((key) => (
                   <option key={key} value={key}>
                     {t(`business.org.publics.${key}`)}
                   </option>

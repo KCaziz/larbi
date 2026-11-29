@@ -50,7 +50,7 @@ describe('an import operation, end to end', { skip: findChrome() ? false : 'no C
   });
 
   test('an item, then an import FOB Valence for 400 units', async () => {
-    await b.goto(`${site.url}/app/entreprise`);
+    await b.goto(`${site.url}/international`);
     await tab('stock');
     assert.ok(await b.waitFor("!!document.querySelector('#item-name')", 'the item form', 15_000));
     await b.type('#item-name', 'Pièces détachées');

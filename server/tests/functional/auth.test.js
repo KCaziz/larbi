@@ -26,7 +26,9 @@ describe('service', () => {
   test('the account types are served by the API (single source of truth)', async () => {
     const res = await t.request('GET', '/account-types');
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.map((a) => a.value), ['auto-entrepreneur', 'pme', 'pmi', 'etudiant', 'lyceen', 'salarie']);
+    // R22: the publics of the professionals' referential, each with its space.
+    assert.deepEqual(res.body.map((a) => a.value), ['auto-entrepreneur', 'pme', 'pmi', 'etudiant', 'lyceen', 'salarie', 'profession-liberale', 'startup', 'micro-entreprise', 'micro-importateur', 'import-export', 'diaspora']);
+    assert.deepEqual([...new Set(res.body.map((a) => a.space))].sort(), ['international', 'particulier', 'professionnel']);
   });
 
   test('an unknown API path answers a JSON 404', async () => {
@@ -41,7 +43,7 @@ describe('registration', () => {
     const body = valid();
     const res = await register(body);
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'id', 'name', 'role']);
+    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'id', 'name', 'role', 'spaces']);
     assert.equal(res.body.user.role, 'user');
     assert.equal(res.body.user.accessLevel, 'standard');
     assert.ok(!res.text.includes('passwordHash'));

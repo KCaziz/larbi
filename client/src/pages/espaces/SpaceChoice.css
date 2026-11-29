@@ -1,0 +1,219 @@
+/* R22 (2026-11-29): the choice of the space (SpaceChoicePage). */
+.space-choice {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+  padding: 48px 16px 64px;
+}
+.space-choice-inner {
+  max-width: 980px;
+  margin: 0 auto;
+}
+.space-choice-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-h);
+  text-decoration: none;
+  font-size: 1.15rem;
+  margin-bottom: 28px;
+}
+.space-choice h1 {
+  color: var(--text-h);
+  margin: 0 0 8px;
+}
+.space-choice-intro {
+  margin: 0 0 28px;
+  max-width: 62ch;
+}
+.space-choice-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.space-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: start;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+}
+button.space-card {
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+button.space-card:hover,
+button.space-card:focus-visible {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.space-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.space-card-professionnel .space-card-icon {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+.space-card-international .space-card-icon {
+  background: var(--brass-bg);
+  color: var(--brass);
+}
+.space-card-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-h);
+}
+.space-card-text {
+  flex: 1;
+  font-size: 0.93rem;
+}
+.space-card-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.space-card-closed {
+  box-shadow: none;
+  background: var(--bg-alt);
+}
+.space-card-closed .space-card-icon {
+  width: 40px;
+  height: 40px;
+}
+.space-card-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brass);
+}
+.space-choice-section {
+  margin-top: 40px;
+}
+.space-choice-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-h);
+  font-size: 1.15rem;
+  margin: 0 0 8px;
+}
+.space-choice-section > p {
+  margin: 0 0 16px;
+}
+.space-choice-grid-closed {
+  margin-bottom: 16px;
+}
+.space-invitations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.space-invitations li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.space-invitation-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The space switcher of the top bar (AppTopBar). */
+.app-space-switch {
+  position: relative;
+}
+.app-space-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-space-button:hover,
+.app-space-button:focus-visible {
+  border-color: var(--accent-border);
+}
+.app-space-menu {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 260px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.app-space-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app-space-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.app-space-item:hover,
+.app-space-item:focus-visible {
+  background: var(--bg-alt);
+}
+.app-space-item[aria-current='true'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.app-space-more {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+@media (max-width: 767px) {
+  .app-space-label {
+    display: none;
+  }
+}

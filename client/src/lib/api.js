@@ -10,14 +10,20 @@ const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 // P13-05: the organisation of the business space (lib/organisation.js).
 const ORGANISATION_KEY = 'fincludia.organisation';
+// R22: and the space the page belongs to (`X-Espace`): the professional and
+// the international spaces each have their own organisations.
 function organisationHeader(path) {
   if (!path.startsWith('/fin/entreprise')) return {};
+  const where = typeof window !== 'undefined' ? window.location.pathname : '';
+  const space = /^\/international(\/|$)/.test(where) ? 'international' : /^\/pro(\/|$)/.test(where) ? 'professionnel' : null;
+  const headers = space ? { 'X-Espace': space } : {};
   try {
-    const id = window.localStorage.getItem(ORGANISATION_KEY);
-    return id ? { 'X-Organisation': id } : {};
+    const id = window.localStorage.getItem(`${ORGANISATION_KEY}${space === 'international' ? '.international' : ''}`);
+    if (id) headers['X-Organisation'] = id;
   } catch {
-    return {};
+    /* private window: the server takes the person's own organisation */
   }
+  return headers;
 }
 
 export class ApiError extends Error {

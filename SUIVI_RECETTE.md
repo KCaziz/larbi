@@ -1660,3 +1660,61 @@ Remarques notées par l'équipe en déroulant `SCENARIO_TEST_COMPLET.md` sur le 
   - L'historique affiche « octobre 2026 » au lieu de « 2026-10 ».
 - Point laissé ouvert, à décider : au-dessus de 30 000 DA, le décodeur ne vérifie pas le montant de l'IRG (un IRG de 30 000 DA sur 80 000 DA n'est pas signalé). C'est un choix écrit dans le code : il nomme la règle sans recalculer, car les barèmes restent à confirmer. On pourrait réutiliser le barème du moteur de paie de l'espace entreprise pour signaler un écart important, comme point à vérifier.
 - Vérifications : tests des revenus, de la paie, des fiches et de cohérence, 303/303 ; lecture des fiches, 10/10.
+
+## R22 — Retours du 2026-11-29 (`test.txt`) : espaces cloisonnés
+
+### R22-01 — Trois espaces séparés : Particuliers, Professionnels, Diaspora & commerce international
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🔴 high`
+- Origine : `test.txt`, l. 1 à 5 : « un compte entreprise n'aura pas accès à la gestion budgétaire des particuliers », « side bar spéciale entreprise », « supprime dans le toggle en haut à droite les mentions à l'entreprise », trois espaces distincts. Précisions de l'utilisateur le même jour :
+  - trois espaces ;
+  - un compte peut en avoir plusieurs, chacun avec ses données à part, et choisit où aller à la connexion ;
+  - le cloisonnement est appliqué par le serveur et pas seulement à l'écran ;
+  - **ouvrir un autre espace est réservé aux comptes Premium**.
+- Les espaces :
+  - **Particuliers** (`/app`, et la Gestion commune `/partage`) : la gestion budgétaire, inchangée ;
+  - **Professionnels** (`/pro`) : profession libérale, auto-entrepreneur, start-up, micro-entreprise, PME, PMI (publics PUB-01 à PUB-07) ;
+  - **Diaspora & commerce international** (`/international`) : micro-importateur, importateur/exportateur, diaspora (PUB-08 à PUB-10). Il est le seul à avoir les onglets Import-export et Projets et patrimoine.
+- Serveur :
+  - nouvelle colonne `users.spaces` (les espaces ouverts) et `account_types.space` (l'espace qu'ouvre chaque type de compte) ;
+  - six types de compte ajoutés : profession libérale, start-up, micro-entreprise, micro-importateur, importateur/exportateur, diaspora ;
+  - toutes les adresses `/api/fin` sont classées par espace (`constants/userSpaces.js`) :
+    - celles du budget personnel sont refusées (403 `spaceClosed`) à un compte sans l'espace Particuliers ;
+    - celles de l'entreprise et du forum, à un compte sans espace professionnel ni international ;
+    - restent communes les notifications, la formation, la progression, la confidentialité et l'espace partenaire ;
+  - chaque organisation appartient à un espace selon son public. Depuis un espace, on ne voit et n'atteint que ses organisations (en-tête `X-Espace`), et on ne peut pas la faire passer dans l'autre espace en changeant son public ;
+  - `POST /api/auth/espaces` ouvre un autre espace, réservé aux comptes Premium (403 `premiumRequired` sinon). Accepter une invitation dans une organisation ouvre son espace, sans condition.
+- Écrans :
+  - l'inscription regroupe les types de compte par espace, puis mène directement dans l'espace ouvert ;
+  - à la connexion, un compte qui a plusieurs espaces arrive sur « Choisissez votre espace » (`/mes-espaces`). Cette page reçoit aussi les invitations, et sert à ouvrir un autre espace (Premium) ;
+  - les espaces entreprise ont leur propre menu latéral : les parties de l'organisation (une adresse chacune : `/pro/ventes`, `/international/import-export`…), le Forum, puis la Formation ;
+  - dans la barre du haut, un sélecteur d'espace remplace « Gestion budgétaire / Gestion commune », qui reste seulement dans l'espace Particuliers. La recherche et l'ajout rapide n'apparaissent que dans l'espace Particuliers ;
+  - le menu « Mon espace », en haut à droite, ne mentionne plus l'entreprise ni le forum. Depuis un espace entreprise, il n'affiche que les réglages communs ;
+  - les anciennes adresses `/app/entreprise` et `/app/forum` mènent à `/pro`.
+- Comptes existants : rien n'est effacé. Chaque compte garde l'espace de son type, l'espace Particuliers s'il a des comptes ou des mouvements, et l'espace de chacune de ses organisations.
+- Vérifications :
+  - `tests/security/spaces.test.js` : 18/18 ;
+  - dans l'application :
+    - un nouveau compte PME est envoyé de `/app`, `/international` et `/partage` vers `/pro`, et ses appels au budget répondent 403 ;
+    - un compte diaspora ne se voit proposer que les trois publics de son espace ;
+    - le même compte, passé Premium, ouvre l'espace Particuliers et passe d'un espace à l'autre ;
+    - le compte de démonstration r17 n'a plus l'entreprise dans « Mon espace ».
+
+### R22-02 — Formations selon le public de l'espace
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 7 : « Les modules de formation doivent être aussi intégrés selon les différents publics cibles ».
+- Le catalogue de l'application ne montre que les formations de l'espace en cours : celles qui visent un de ses types de compte, plus les formations générales (aucun public visé). C'est le champ « publics visés » de chaque formation, déjà réglable dans l'administration.
+- Les formations de l'académie ont reçu leurs publics quand aucun n'était encore choisi :
+  - Diaspora et commerce international → espace international ;
+  - Professionnels indépendants, Entrepreneuriat et start-up, Finance d'entreprise → espace professionnel ;
+  - Fondamentaux du budget et Finance collective → espace particulier.
+
+  Méthode, Banque, Économie, Investissement et Rémunération restent ouvertes à tous les espaces.
+- Vérifié : depuis l'espace professionnel, le catalogue ne montre ni la formation Diaspora ni celle du budget personnel.
+
+### R22-03 — Parcours des professionnels d'après leur cahier des charges
+- Statut : `⏳ en attente`
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, l. 8 : « pour les parcours on doit travailler avec le cahier des charges des professionnels, pas comme le premier pour la gestion budgétaire ».
+- À préciser avec l'utilisateur : les parcours de l'onglet `09_PARCOURS` du référentiel des professionnels (P13-05) doivent-ils remplacer, dans les espaces professionnel et international, les « premiers pas » de la gestion budgétaire ?

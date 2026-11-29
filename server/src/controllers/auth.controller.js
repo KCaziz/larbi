@@ -5,6 +5,7 @@ import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } f
 import { createSession, hasOpenSession, revokeOtherSessions, revokeSession } from '../services/session.service.js';
 import { isSubscriber } from '../services/subscription.service.js';
 import { isSelectableAccountType } from '../services/accountTypes.service.js';
+import { openSpace, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
 
 const BCRYPT_COST = 12;
 // Compared against when the email is unknown so login timing does not reveal
@@ -23,6 +24,10 @@ export function toPublicUser(user) {
   };
 }
 
+// R22: with the spaces the account has opened (particulier, professionnel,
+// international), so the interface knows where to go after signing in.
+const publicUser = async (user) => ({ ...toPublicUser(user), spaces: await spacesOf(prisma, user) });
+
 export async function register(req, res, next) {
   try {
     const { name, email, password, accountType } = req.body;
@@ -32,14 +37,16 @@ export async function register(req, res, next) {
     let user;
     try {
       // role / accessLevel are deliberately NOT taken from the request.
-      user = await prisma.user.create({ data: { name, email, passwordHash, accountType } });
+      // R22: the account type says which space opens (Particuliers,
+      // Professionnels, Diaspora & commerce international).
+      user = await prisma.user.create({ data: { name, email, passwordHash, accountType, spaces: [await spaceOfAccountType(prisma, accountType)] } });
     } catch (err) {
       if (err.code === 'P2002') throw new HttpError(409, 'Email already registered');
       throw err;
     }
 
     setSessionCookie(res, user.id, await createSession(prisma, user.id, req));
-    res.status(201).json({ user: toPublicUser(user) });
+    res.status(201).json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -73,7 +80,7 @@ export async function login(req, res, next) {
     }
 
     setSessionCookie(res, user.id, await createSession(prisma, user.id, req));
-    res.json({ user: toPublicUser(user) });
+    res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -104,7 +111,7 @@ export async function updateMe(req, res, next) {
       if (err.code === 'P2002') throw new HttpError(409, 'Email already registered');
       throw err;
     }
-    res.json({ user: toPublicUser(user) });
+    res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -144,6 +151,22 @@ export async function logout(req, res, next) {
   }
 }
 
-export function me(req, res) {
-  res.json({ user: toPublicUser(req.user) });
+export async function me(req, res, next) {
+  try {
+    res.json({ user: await publicUser(req.user) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// R22: opening another space (Particuliers, Professionnels, Diaspora &
+// commerce international) — reserved to premium accounts (the client,
+// 2026-11-29). Each space keeps its own data: nothing is copied over.
+export async function postSpace(req, res, next) {
+  try {
+    await openSpace(prisma, req.user, req.body.space);
+    res.status(201).json({ user: await publicUser(req.user) });
+  } catch (err) {
+    next(err);
+  }
 }

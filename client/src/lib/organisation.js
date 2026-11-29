@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react';
 // sent with every request of the business space (header `X-Organisation`, see
 // lib/api.js); the server checks membership, role and mandate each time, so
 // this choice is a preference, never a right.
-const KEY = 'fincludia.organisation';
+const BASE_KEY = 'fincludia.organisation';
 const EVENT = 'fincludia:organisation';
+// R22: one choice per business space (the same key as lib/api.js reads).
+const keyOf = () => (typeof window !== 'undefined' && /^\/international(\/|$)/.test(window.location.pathname) ? `${BASE_KEY}.international` : BASE_KEY);
 
 export function currentOrganisation() {
   try {
-    return window.localStorage.getItem(KEY) || null;
+    return window.localStorage.getItem(keyOf()) || null;
   } catch {
     return null;
   }
@@ -18,8 +20,8 @@ export function currentOrganisation() {
 
 export function setOrganisation(id) {
   try {
-    if (id) window.localStorage.setItem(KEY, id);
-    else window.localStorage.removeItem(KEY);
+    if (id) window.localStorage.setItem(keyOf(), id);
+    else window.localStorage.removeItem(keyOf());
   } catch {
     // Private browsing: the choice lasts as long as the page.
   }

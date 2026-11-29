@@ -37,11 +37,13 @@ export function AuthProvider({ children }) {
       async login(credentials) {
         const { user } = await api.post('/auth/login', credentials);
         setState({ status: 'authenticated', user });
+        return user;
       },
       async register(data) {
         const { user } = await api.post('/auth/register', data);
         setState({ status: 'authenticated', user });
         track('sign_up', { method: 'email' });
+        return user;
       },
       async logout() {
         // Only clear local state once the server confirmed: otherwise the UI

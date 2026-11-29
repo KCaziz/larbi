@@ -2,14 +2,12 @@ import {
   FileText,
   Handshake,
   School,
-  MessagesSquare,
   ArrowLeftRight,
   Award,
   ListChecks,
   PiggyBank,
   BadgeCheck,
   Bell,
-  Building2,
   CalendarDays,
   CreditCard,
   GraduationCap,
@@ -84,26 +82,26 @@ export const APP_NAV = [
 
 // « Mon espace » (tab 03B): profile, preferences, currency, privacy,
 // notifications — out of the financial menu, behind the profile button.
+// R22: `common` — also offered in the business spaces (the others are the
+// personal budget management's own settings).
 export const SETTINGS_LINKS = [
-  { to: '/app/parametres/profil', labelKey: 'account.nav.profile', icon: UserRound },
-  { to: '/app/parametres/fincludia', labelKey: 'appNav.settingsFinance', icon: Settings },
+  { to: '/app/parametres/profil', labelKey: 'account.nav.profile', icon: UserRound , common: true },
+  { to: '/app/parametres/fincludia', labelKey: 'appNav.settingsFinance', icon: Settings, common: true },
   { to: '/app/parametres/categories', labelKey: 'appNav.settingsCategories', icon: Tag },
   { to: '/app/parametres/premiers-pas', labelKey: 'appNav.settingsOnboarding', icon: Rocket },
-  { to: '/app/notifications', labelKey: 'appNav.settingsNotifications', icon: Bell },
-  { to: '/app/parametres/confiance', labelKey: 'appNav.settingsTrust', icon: ShieldCheck },
-  { to: '/app/parametres/formations', labelKey: 'account.nav.formations', icon: GraduationCap },
-  { to: '/app/parametres/paiements', labelKey: 'appNav.settingsPayments', icon: Receipt },
-  { to: '/app/parametres/premium', labelKey: 'appNav.settingsPremium', icon: Star },
-  // The business space comes from the contract (annex 1, P7-02), not from the
-  // client's navigation: it sits with the account, adults only.
-  { to: '/app/entreprise', labelKey: 'nav.businessSpace', icon: Building2, adultsOnly: true },
-  // P13-05, lot G: the forum of mutual help between professionals.
-  { to: '/app/forum', labelKey: 'appNav.forum', icon: MessagesSquare, adultsOnly: true },
+  { to: '/app/notifications', labelKey: 'appNav.settingsNotifications', icon: Bell , common: true },
+  { to: '/app/parametres/confiance', labelKey: 'appNav.settingsTrust', icon: ShieldCheck , common: true },
+  { to: '/app/parametres/formations', labelKey: 'account.nav.formations', icon: GraduationCap , common: true },
+  { to: '/app/parametres/paiements', labelKey: 'appNav.settingsPayments', icon: Receipt , common: true },
+  { to: '/app/parametres/premium', labelKey: 'appNav.settingsPremium', icon: Star , common: true },
+  // R22 (2026-11-29): the business space and the professionals' forum left
+  // this menu — they are spaces of their own, with their own sidebar (/pro,
+  // /international), reached through the space switcher of the top bar.
   // Lot H: the payslips of an employee whose organisation gave them access.
   { to: '/app/bulletins', labelKey: 'appNav.payslips', icon: FileText },
   // Lot I: courses proposed by an institution, and the partners' own space.
-  { to: '/app/mes-cohortes', labelKey: 'appNav.cohorts', icon: School },
-  { to: '/app/partenaire', labelKey: 'appNav.partnerSpace', icon: Handshake },
+  { to: '/app/mes-cohortes', labelKey: 'appNav.cohorts', icon: School , common: true },
+  { to: '/app/partenaire', labelKey: 'appNav.partnerSpace', icon: Handshake , common: true },
 ];
 
 // Where each address of the former connected space now lives. A bookmark, a
@@ -122,7 +120,7 @@ export const LEGACY_REDIRECTS = [
   { from: 'financement', to: '/app/financement' },
   { from: 'portefeuille', to: '/app/portefeuille' },
   { from: 'espaces', to: '/partage' },
-  { from: 'entreprise', to: '/app/entreprise' },
+  { from: 'entreprise', to: '/pro' },
   { from: 'notifications', to: '/app/notifications' },
   { from: 'confiance', to: '/app/parametres/confiance' },
   { from: 'passeport', to: '/app/progression' },

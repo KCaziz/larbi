@@ -33,6 +33,11 @@ model User {
   // for each new one. Allowed values are validated at the application
   // layer (see P1-06).
   accountType          String
+  // R22 (2026-11-29): the spaces this account has opened — a JSON array of
+  // "particulier" | "professionnel" | "international" (constants/userSpaces.js).
+  // Each space keeps its own data; the server refuses the routes of a space
+  // the account has not opened. NULL: derived from the account type.
+  spaces               Json?
   // "standard" | "premium" (see TASKS.md section 1, "Accès aux
   // fonctionnalités"). Same free-form-string reasoning as accountType.
   accessLevel          String                @default("standard")
@@ -1858,6 +1863,8 @@ model AccountType {
   id        String   @id @default(uuid())
   slug      String   @unique
   label     String
+  // R22: the space this category opens at registration (constants/userSpaces.js).
+  space     String   @default("particulier") @db.VarChar(16)
   isActive  Boolean  @default(true)
   order     Int      @default(0)
   createdAt DateTime @default(now())

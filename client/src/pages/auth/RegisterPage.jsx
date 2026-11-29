@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/useAuth.js';
 import { ApiError, errorKey } from '../../lib/api.js';
 import { accountTypeLabel, useAccountTypes } from '../../lib/accountTypes.js';
 import AuthAside from '../../components/layout/AuthAside.jsx';
+import { SPACES, homeAfterSignIn } from '../../config/spaces.js';
 import Button from '../../components/ui/Button.jsx';
 import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
@@ -28,7 +29,9 @@ export default function RegisterPage() {
   }
 
   // Until the user picks one, default to the first type the API returned.
-  const accountType = form.accountType || accountTypes.types[0]?.value || '';
+  // R22: the first one shown — the list is grouped by space, personal first.
+  const firstShown = SPACES.map((space) => accountTypes.types.find((type) => (type.space ?? 'particulier') === space.key)).find(Boolean);
+  const accountType = form.accountType || firstShown?.value || '';
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -50,21 +53,22 @@ export default function RegisterPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await register({
+      const created = await register({
         name: form.name,
         email: form.email,
         password: form.password,
         accountType,
       });
-      navigate('/app', { replace: true });
+      // R22: straight into the space the account type opens.
+      navigate(homeAfterSignIn(created), { replace: true });
     } catch (err) {
       // The account may exist although the answer was lost (connection cut,
       // server restarting) or a first click already created it: the same
       // e-mail and password then simply sign in, instead of a dead end.
       if (err instanceof ApiError && (err.status === 0 || err.status === 409 || err.status >= 500)) {
         try {
-          await login({ email: form.email, password: form.password });
-          navigate('/app', { replace: true });
+          const signedIn = await login({ email: form.email, password: form.password });
+          navigate(homeAfterSignIn(signedIn), { replace: true });
           return;
         } catch {
           // Not the same password, or still unreachable: the original error stands.
@@ -132,11 +136,22 @@ export default function RegisterPage() {
                 disabled={accountTypes.status !== 'ready'}
               >
                 {accountTypes.status === 'loading' && <option>{t('state.loading')}</option>}
-                {accountTypes.types.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {accountTypeLabel(type)}
-                  </option>
-                ))}
+                {/* R22: the categories grouped by the space they open — each
+                    space is closed to the others. */}
+                {SPACES.map((space) => {
+                  const ofSpace = accountTypes.types.filter((type) => (type.space ?? 'particulier') === space.key);
+                  return (
+                    ofSpace.length > 0 && (
+                      <optgroup key={space.key} label={t(`workspaces.${space.key}.name`)}>
+                        {ofSpace.map((type) => (
+                          <option key={type.value} value={type.value}>
+                            {accountTypeLabel(type)}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )
+                  );
+                })}
               </select>
               {accountTypes.status === 'error' && (
                 <small className="form-hint form-hint-error" role="alert">

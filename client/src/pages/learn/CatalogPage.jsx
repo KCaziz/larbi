@@ -10,12 +10,18 @@ import EmptyState from '../../components/cms/EmptyState.jsx';
 import FormationCard from '../../components/learn/FormationCard.jsx';
 import EducationPanel from '../../components/fincludia/EducationPanel.jsx';
 import { useToolsBase } from '../../lib/useToolsBase.js';
+import { useAuth } from '../../auth/useAuth.js';
+import { rememberedSpace } from '../../config/spaces.js';
 import './Learn.css';
 
 export default function CatalogPage() {
   const inApp = Boolean(useToolsBase());
   const { t } = useTranslation();
-  const { status, data, reload } = useApi('/learn/formations');
+  const { user } = useAuth();
+  // R22 (test.txt: « les modules de formation intégrés selon les publics
+  // cibles »): in the application, the formations of the space the person
+  // works in — those of its publics and the general ones.
+  const { status, data, reload } = useApi(inApp && user ? `/learn/formations?espace=${rememberedSpace(user)}` : '/learn/formations');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
 
