@@ -36,15 +36,22 @@ export async function buildNextSteps(prisma, userId) {
     take: MAX_LIST,
     select: {
       id: true,
-      formation: { select: { title: true, slug: true, courses: { where: { isRequired: true }, select: { id: true, title: true } } } },
+      formation: { select: { title: true, slug: true, courses: { where: { isRequired: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, title: true } } } },
       courseProgress: { where: { status: PROGRESS_STATUS.COMPLETED }, select: { courseId: true } },
     },
   });
   return rows
     .map((row) => {
       const done = new Set(row.courseProgress.map((p) => p.courseId));
-      const remaining = row.formation.courses.filter((c) => !done.has(c.id)).map((c) => c.title);
-      return { formation: { title: row.formation.title, slug: row.formation.slug }, remaining };
+      const left = row.formation.courses.filter((c) => !done.has(c.id));
+      // R21 (2026-11-29): each step with its lesson, so the screen links to it.
+      return {
+        formation: { title: row.formation.title, slug: row.formation.slug },
+        remaining: left.map((c) => c.title),
+        steps: left.map((c) => ({ courseId: c.id, title: c.title })),
+        done: row.formation.courses.length - left.length,
+        total: row.formation.courses.length,
+      };
     })
     .filter((entry) => entry.remaining.length > 0);
 }

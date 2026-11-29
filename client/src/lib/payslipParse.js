@@ -52,17 +52,26 @@ export function parseAmount(token) {
 
 // Words that name a line of a payslip, in the order they are tried. Each maps to
 // one of the decoder's own kinds (constants/finPayroll.js); nothing else is invented.
+// R21 (2026-11-29): matched on the label WITHOUT the dots of acronyms, so the
+// lines of a real payslip are read (« I.R.G », « I.E.P », « Retenue S.S »); a
+// mutual-fund deduction is tried before the social contribution, an indemnity
+// before a bonus (« Indemnité de transport » is an indemnity).
 const KINDS = [
   ['base_salary', /\b(salaire de base|salaire base|sal\.? de base|traitement de base)\b/],
-  ['seniority', /\banciennete\b/],
+  ['seniority', /\b(anciennete|iep)\b/],
   ['overtime', /\b(heures? sup|heures? supplementaires?|h\.? ?sup)\b/],
-  ['bonus', /\b(prime|gratification|rendement|panier|transport)\b/],
-  ['social_employee', /\b(retenue (ss|securite sociale)|securite sociale|cotisation|cnas|ss 9|retenue sociale)\b/],
+  ['other_deduction', /\b(mutuelle|cotisation mutuelle|saisie|pret)\b/],
+  ['social_employee', /\b(retenue (ss|securite sociale|cnas)|securite sociale|cotisations? (ss|sociales?|salariales?|cnas)|cotisation|cnas|ss 9|retenue sociale|ss)\b/],
   ['irg', /\b(irg|impot sur le revenu|retenue irg)\b/],
   ['advance', /\b(acompte|avance)\b/],
-  ['allowance', /\b(indemnite|iep|ifsp|allocation)\b/],
-  ['other_deduction', /\b(retenue|saisie|pret|mutuelle|cotisation mutuelle)\b/],
+  ['allowance', /\b(indemnite|ifsp|allocation)\b/],
+  ['bonus', /\b(prime|gratification|rendement|panier|transport)\b/],
+  ['other_deduction', /\b(retenue)\b/],
 ];
+// Sub-totals the decoder computes itself: never proposed as a line of the payslip.
+const SUBTOTAL = /\b(salaire de poste|salaire imposable|net imposable|salaire brut|brut|total|cotisable|assiette|base imposable)\b/;
+// Without the dots of acronyms: « i.r.g » → « irg », « s.s » → « ss ».
+const undotted = (text) => text.replace(/\b([a-z])\.(?=[a-z]\b|[a-z]\.)/g, '$1').replace(/\b([a-z]{1,3})\.(?=\s|$)/g, '$1');
 
 const NET = /\bnet (a|à) payer\b|\bnet a payer\b|\bnet payable\b|\bsalaire net\b/;
 // An amount: groups of three digits joined by ONE space or dot (« 45 000,00 »,
@@ -70,10 +79,11 @@ const NET = /\bnet (a|à) payer\b|\bnet a payer\b|\bnet payable\b|\bsalaire net\
 // separate COLUMNS, so « 1 000,00      1 250,00 » is two amounts.
 const AMOUNT = /-?\d{1,3}(?:[ .  ]\d{3})+(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?/g;
 // Words of a line that is not an amount of the payslip (a page, a number of days).
-const NOISE = /\b(page|folio|matricule|n°|numero|tel|telephone|code|date|jours?|exercice)\b/;
+// R21: the line of the period (« Mois de : Octobre 2026 ») is not an amount either.
+const NOISE = /\b(page|folio|matricule|n°|numero|tel|telephone|code|date|jours?|exercice|periode|mois de|bulletin)\b/;
 
 const kindOf = (label) => {
-  const text = plain(label);
+  const text = undotted(plain(label));
   for (const [kind, pattern] of KINDS) if (pattern.test(text)) return kind;
   return 'unknown';
 };
@@ -117,11 +127,13 @@ export function parsePayslip(text) {
     const label = line.slice(0, found[0].index).replace(/[\s(:.\-–]+$/, '').trim();
     // A bare number with no words before it (a page number, a date, a total with
     // no name) says nothing: not proposed.
-    if (!/[a-zA-ZÀ-ÿ]{3,}/.test(label) || NOISE.test(plain(label))) continue;
+    // R21: letters counted without the dots (« I.R.G » has three).
+    if (label.replace(/[^a-zA-ZÀ-ÿ]/g, '').length < 3 || NOISE.test(plain(label))) continue;
     if (NET.test(plain(label))) {
       declaredNet = value;
       continue;
     }
+    if (SUBTOTAL.test(undotted(plain(label)))) continue;
     candidates.push({
       label: label.slice(0, 80),
       kind: kindOf(label),

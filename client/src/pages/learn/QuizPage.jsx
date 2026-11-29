@@ -133,6 +133,21 @@ export default function QuizPage() {
   const current = quiz ?? summary.data.quiz;
   const openAttempt = summary.data.openAttempt;
   const left = current.maxAttempts === null ? null : Math.max(0, current.maxAttempts - current.attemptsUsed);
+  // R21 (2026-11-29): under 60 %, the exercise of the module is written again
+  // before a new attempt. The screen says it before the click, never a button
+  // that does nothing.
+  const blocked = !openAttempt && current.retryBlock?.reason === 'exercise_required' ? current.retryBlock : null;
+  const blockedNotice = blocked && (
+    <div className="quiz-blocked" role="status">
+      <p>
+        <strong>{t('quiz.blockedTitle')}</strong>
+      </p>
+      <p>{t('quiz.blockedText', { score: blocked.score, threshold: blocked.threshold })}</p>
+      <Button to={`${catalogue}/${slug}/cours/${blocked.courseId}#academy-exercise`} variant="primary" arrow>
+        {t('quiz.blockedAction')}
+      </Button>
+    </div>
+  );
   const feedbackOf = (question) => result?.corrections.find((c) => c.questionId === question.id);
   const answeredCount = questions.filter((q) => (q.type === 'text' ? (answers[q.id]?.text ?? '').trim() : (answers[q.id]?.choiceIds ?? []).length)).length;
 
@@ -202,8 +217,9 @@ export default function QuizPage() {
               {error}
             </p>
           )}
+          {blockedNotice}
           <div className="quiz-actions">
-            {(openAttempt || left === null || left > 0) && (
+            {!blocked && (openAttempt || left === null || left > 0) && (
               <Button onClick={start} disabled={busy} arrow>
                 {openAttempt ? t('quiz.resume') : current.attemptsUsed > 0 ? t('quiz.retry') : t('quiz.start')}
               </Button>
@@ -235,8 +251,8 @@ export default function QuizPage() {
             </p>
           )}
           <div className="quiz-actions">
-            <p className="cms-muted" role="status">
-              {t('quiz.answered', { done: answeredCount, total: questions.length })}
+            <p className="quiz-answered" role="status">
+              {t('quiz.answered', { count: answeredCount, done: answeredCount, total: questions.length })}
             </p>
             <Button type="submit" disabled={busy}>
               {busy ? t('state.sending') : t('quiz.submit')}
@@ -258,7 +274,7 @@ export default function QuizPage() {
                 {t('quiz.certified')}
               </span>
             )}
-            {!result.passed && left !== 0 && (
+            {!result.passed && left !== 0 && !blocked && (
               <Button onClick={start} disabled={busy} variant="secondary">
                 {t('quiz.retry')}
               </Button>
@@ -269,6 +285,12 @@ export default function QuizPage() {
               </Button>
             )}
           </div>
+          {!result.passed && blockedNotice}
+          {error && (
+            <p className="cms-inline-message error" role="alert">
+              {error}
+            </p>
+          )}
           {result.corrections.length === 0 && <p className="cms-muted">{t('quiz.noCorrection')}</p>}
           {questions.map((question, index) => (
             <Question key={question.id} question={question} index={index} answer={answers[question.id]} onChange={() => {}} feedback={feedbackOf(question)} />

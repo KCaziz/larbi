@@ -4,11 +4,11 @@ import { api } from '../../lib/api.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
-import { useOfficialRate } from '../../lib/officialRate.js';
+import { rateOrigin, useOfficialRate } from '../../lib/officialRate.js';
 import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
-import { CurrencySelect, RateSourceSelect } from '../../components/fincludia/BusinessFields.jsx';
+import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 
 // P13-05, lot D bis (2026-11-25): the exchange effect on a diaspora project
 // (ECR-0378). An amount in the person's currency, converted into the project's
@@ -26,15 +26,16 @@ export function ProjectFx({ project, base, contribute, run }) {
   const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
   const from = form.from.trim().toUpperCase();
   const proposed = useOfficialRate(from, project.currency, form.referenceRate, (official) =>
-    setForm((p) => (p.referenceRate === '' ? { ...p, referenceRate: official.rate, referenceDate: official.rateDate, rateSource: official.rateSource } : p)),
+    setForm((p) => (p.referenceRate === '' ? { ...p, referenceRate: official.rate, referenceDate: official.rateDate, rateSource: official.rateSource, officialRate: official.officialRate } : p)),
   );
+  const origin = () => rateOrigin({ rate: form.referenceRate, rateDate: form.referenceDate, officialRate: form.officialRate }, { max: today() });
   const body = () => ({
     amount: toMinorUnits(form.amount, from),
     from,
     to: project.currency,
     referenceRate: Number(String(form.referenceRate).replace(',', '.')),
-    referenceDate: iso(form.referenceDate),
-    ...(form.rateSource.trim() ? { rateSource: form.rateSource.trim() } : {}),
+    referenceDate: iso(origin().rateDate),
+    rateSource: origin().rateSource,
     rates: form.rates
       .split(/[;\s]+/)
       .map((x) => Number(x.replace(',', '.')))
@@ -73,16 +74,8 @@ export function ProjectFx({ project, base, contribute, run }) {
             {t('business.trade.rateField', { from: from || '—', to: project.currency })}
             <input type="number" min="0.000001" step="any" value={form.referenceRate} onChange={set('referenceRate')} required />
           </label>
-          <label>
-            {t('business.trade.rateDate')}
-            <input type="date" value={form.referenceDate} onChange={set('referenceDate')} required />
-          </label>
         </div>
         <div className="business-form-row">
-          <label>
-            {t('business.trade.rateSource')}
-            <RateSourceSelect value={form.rateSource} onChange={(v) => setForm((p) => ({ ...p, rateSource: v }))} />
-          </label>
           <label>
             {t('business.fx.scenarioRates')}
             <input value={form.rates} onChange={set('rates')} placeholder={t('business.fx.scenarioRatesHint')} />

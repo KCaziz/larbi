@@ -8,6 +8,7 @@ import ErrorState from '../../../components/ui/ErrorState.jsx';
 import LoadingState from '../../../components/ui/LoadingState.jsx';
 import Field from '../../../components/cms/Field.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
+import DateInput from '../../../components/ui/DateInput.jsx';
 
 // P10-05 — the official exchange rates (Banque d'Algérie) the application uses
 // for the counter-value of foreign-currency accounts and assets. One rate per
@@ -94,7 +95,7 @@ export default function CurrencyRatesAdminPage() {
           <input id="rate-value" inputMode="decimal" value={form.rate} onChange={(event) => setForm({ ...form, rate: event.target.value })} required />
         </Field>
         <Field label={t('adminRates.date')} htmlFor="rate-date">
-          <input id="rate-date" type="date" value={form.referenceDate} onChange={(event) => setForm({ ...form, referenceDate: event.target.value })} required />
+          <DateInput id="rate-date" value={form.referenceDate} onChange={(event) => setForm({ ...form, referenceDate: event.target.value })} required />
         </Field>
         <Field label={t('adminRates.source')} htmlFor="rate-source" hint={t('adminRates.sourceHint')}>
           <input id="rate-source" value={form.source} maxLength={200} onChange={(event) => setForm({ ...form, source: event.target.value })} />

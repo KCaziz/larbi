@@ -100,3 +100,54 @@
   gap: var(--space-sm);
   align-items: flex-start;
 }
+
+/* ==========================================================================
+   R21 (2026-11-29): relief, white and blue. The certificate is a card with its
+   colour band, each condition a line with its state; a mission is a card with
+   its icon side.
+   ========================================================================== */
+.missions-cert {
+  border: 1px solid var(--accent-border);
+  border-block-start: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 65%);
+  box-shadow: var(--shadow-sm);
+}
+.missions-cert h2 {
+  margin-block-start: 0;
+  font-size: 1.35rem;
+}
+.missions-cert li {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.missions-cert li svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--accent);
+}
+.missions-list li {
+  border-inline-start: 4px solid var(--brass);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.missions-list li:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.missions-empty {
+  padding: 16px 18px;
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--radius);
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+.missions-fictive {
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--text-h);
+}

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { PERIODS } from '../../lib/finControls.js';
 import './Fincludia.css';
+import DateInput from '../ui/DateInput.jsx';
 
 // The period selector of the connected space (P1-12): week, month, 90 days,
 // year. The client's four windows, in the client's order, and nothing else —
@@ -37,11 +38,11 @@ export default function PeriodSelector({ value, onChange, name = 'fin-period', l
         <div className="fin-period-custom">
           <label>
             {t('myMoney.from')}
-            <input type="date" value={custom?.from ?? ''} onChange={(event) => onCustomChange({ ...custom, from: event.target.value })} />
+            <DateInput value={custom?.from ?? ''} onChange={(event) => onCustomChange({ ...custom, from: event.target.value })} />
           </label>
           <label>
             {t('myMoney.to')}
-            <input type="date" value={custom?.to ?? ''} onChange={(event) => onCustomChange({ ...custom, to: event.target.value })} />
+            <DateInput value={custom?.to ?? ''} onChange={(event) => onCustomChange({ ...custom, to: event.target.value })} />
           </label>
         </div>
       )}

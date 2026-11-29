@@ -25,6 +25,7 @@ import GoalPlanner from './GoalPlanner.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Goals.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // Financial goals (P6-08), screens C09-C11. The client's catalogue of
 // templates only ever supplies a label — never a suggested amount, which the
@@ -340,9 +341,8 @@ function ContributionForm({ goal, accounts, run }) {
       <AmountField id={`goal-contribute-${goal.id}`} label={t('goals.contribution')} value={state.amount} currency={goal.currency} onChange={(amount) => setState({ ...state, amount })} required />
       <div className="fin-field">
         <label htmlFor={`goal-date-${goal.id}`}>{t('myMoney.date')}</label>
-        <input
+        <DateInput
           id={`goal-date-${goal.id}`}
-          type="date"
           value={state.date}
           {...(state.planned ? { min: today } : { max: today })}
           onChange={(event) => setState({ ...state, date: event.target.value })}
@@ -558,7 +558,7 @@ export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel })
           {/* Optional, as its label says (recette R1-07): without a date the
               goal is kept and followed; what needs a horizon says « non
               calculé » until one is given. */}
-          <input id="new-goal-date" type="date" value={form.targetDate} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, targetDate: event.target.value })} />
+          <DateInput id="new-goal-date" value={form.targetDate} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, targetDate: event.target.value })} />
         </div>
         <RateField id="new-goal-rate" label={t('rate.returnLabel')} value={form.rate} period={form.ratePeriod} onChange={(rate) => setForm({ ...form, rate })} onPeriodChange={(ratePeriod) => setForm({ ...form, ratePeriod })} hint={t('goals.rateHint')} />
       </div>

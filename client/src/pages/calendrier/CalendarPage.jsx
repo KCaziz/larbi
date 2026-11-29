@@ -19,6 +19,7 @@ import { flowClass } from '../../lib/flows.js';
 import '../../components/fincludia/Fincludia.css';
 import '../mouvements/Movements.css';
 import './Calendar.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // Financial calendar and recurring expenses (P6-07), screens C23 / SA03 / SA04.
 //
@@ -308,7 +309,7 @@ function OccurrenceActions({ event, day, currency, t, run }) {
           <AmountField id={`occ-amount-${event.sourceId}-${day}`} label={t('calendar.fields.amount')} value={amount} onChange={setAmount} currency={currency} />
           <label htmlFor={`occ-date-${event.sourceId}-${day}`}>
             {t('calendar.fields.realDate')}
-            <input id={`occ-date-${event.sourceId}-${day}`} type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
+            <DateInput id={`occ-date-${event.sourceId}-${day}`} value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
           </label>
           <Button
             type="button"
@@ -325,7 +326,7 @@ function OccurrenceActions({ event, day, currency, t, run }) {
         <span className="calendar-occurrence-form">
           <label htmlFor={`occ-post-${event.sourceId}-${day}`}>
             {t('calendar.fields.newDate')}
-            <input id={`occ-post-${event.sourceId}-${day}`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateInput id={`occ-post-${event.sourceId}-${day}`} value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <Button type="button" onClick={() => send('postpone', { postponedTo: new Date(`${date}T00:00:00.000Z`).toISOString() })}>
             {t('calendar.save')}
@@ -549,7 +550,7 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
         </label>
         <label htmlFor="rec-next">
           {kind === 'income' ? t('calendar.fields.salaryDay') : t('calendar.fields.nextDate')}
-          <input id="rec-next" type="date" value={nextDate} onChange={(event) => setNextDate(event.target.value)} required />
+          <DateInput id="rec-next" value={nextDate} onChange={(event) => setNextDate(event.target.value)} required />
         </label>
         <label htmlFor="rec-account">
           {t('movements.account')}
@@ -718,7 +719,7 @@ function ProvisionForm({ t, currency, run, onDone }) {
         <AmountField id="prov-already" label={t('calendar.provisionSoFar')} value={already} onChange={setAlready} currency={currency} />
         <label htmlFor="prov-date">
           {t('calendar.provisionDue')}
-          <input id="prov-date" type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} required />
+          <DateInput id="prov-date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} required />
         </label>
       </div>
       {error && <p className="form-error">{error}</p>}

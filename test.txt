@@ -1,33 +1,35 @@
-- Nous devrions avoir par exemple les outils de comparaison comparateurs de banque et autres , le budget, les professionnels, diaspora et commerce international 
-Réparti et distincts et juste en bas la formation l'abonnement à la newsletter et le veille réglementaire. Je te ferai ça dans un schéma si tu veux 
+- /app/entreprise?onglet=funding section passport il y'a pas de marge entre les les bouttons et le partage lui meme exp banque test partagé jusqu’au 28 déc. 2026 · ouvert 0 fois (toujours les pb de marge)
+- dans les champs date et que je l'ecris manuellement il se passe que pour jour je ne peut ecrire que un chiffre puis il passe a mois (exp j'ecrit 2811 au clavier sur le site j'ai ceci 02/81/1)
+- /admin/partenaires probléme de marge et surtout le tableau Partenaires
+Partenaire	Offre	Demandes	État il est vraiment trop homogénes 
+- enormemet de tableau sont mal fait avec une mono couleurs met des couleurs dans le header et les cases les collones bref ameliore tout les tableau 
+- dans la partie entreprise pour le choix de devise tu a bien corriger beaucoup de chose mais bon je ne veut plus voir ni Source du cours ni Date du cours juste donne lui le choix de la devise (dans les devises existante) et laisse lui le choix de mettre un taux qu'il veut 
+-
 
-- dans acceuil l'ecriture est un peut caché par les vague en arriere plan 
-- dans /app/entreprise le formulaire est bien centrer mais je veut qu'il soit un peut plus large (je veut que tu formalise les formulaire comme celui ci pas tous mais j'aimerais bien qu'il n'y aient pas de formulaire non centrer ou qui sont etroit comme celui ci) aussi pour les bouttons comme ici il est coller avec le champ wilaya (plus de marge)
-- dans l'espace de mon entreprise je veut que les bouttons de navigations soit vraiment distinctible et que l'on reconnais que se sont des bouttons de navigation (bg, icone etc) tu est libre
-- les alerts sur les erreurs ou les modif ou les changement bref touts les petite alerte exp Il ne reste pas autant d’unités dans ce lot. et ben a chaque fois il est coller a l'element plus haut met un peut de marge
-- j'ai remarquer que les pages sont trop uniforme genre on a le fond puis de l'ecriture (je parle des grosses section d'explication ou de résumé) change au moins le BG de ses section exp /app/entreprise > budget trésorerie les sections Votre trésorerie ou Ce que cet espace ne produit pas
-- améliore les navigations dans l'onglet entreprise
+10.
+4- je ne sais pas comment acceder a ce menu je n'ai qu'un ecran disant Vous n’êtes membre d’aucun espace partenaire.
+- je ne comprend pas la dimensions partenaire et espaces partenaire que ce soit dans l'admin ou sur le site lui meme 
 
-scenario:
-2.
-1- pas de nif dans le formulaires clients et fournisseurs et aussi truc trés important y'a pas de controlleur sur les champs exp le tel je peut mettre des lettre et ca passe ajoute des controlleurs sur les champs (generalise ceci a toutes l'app)
-2- dans ventes et achats (devis) pour la devise ne donne pas le choix au client de mettre n'importe quoi donne lui uniquement le choix avec les devises existantes dans l'app 
-3- que veut dire envoyer dans le devis ? 
+11.
+2- y'a rien dans espaces partenaire RIEN !!
 
-3.
-1- pourquoi la source du cours est un champs modifiable 
+12.
+vu que je n'ai pas acces a cette espace partenaire je ne peut pas la faire 
 
-4.
-2- explique c'est quoi Repère du lot
-3- je n'ai pas de champs saisir le solde de depart mais j'ai directement Trésorerie sur 13 semaines
+13.
+- dans /formations secions recommendé pour vous je trouve ca trés moche améliore le disigne 
+- je trouve que les pages sont trop homogene met y un peu de reliefes couleurs blancs et bleu (/apprendre/missions et d'autre)
+- /app/progression les Étapes suivantes sont pas claire en terme de designs mets-y un peut de reliefs et des bouttons pour aller a ses etapes 
+- je ne trouve pas mon parcours dans la page formations j'ai juste les objectifs les cours et le bouttons s'inscrire 
+- /formation/academy-fondamentaux-budget-rsilience/cours/9cbb2d64-2853-5c37-809f-2a2c48aae983 (et les autres pages de formation) trop grandes ecart entre la side bar et le contenu elargis la page et aussi la page et trop mono couleurs met du relifs (les badges les cadres les sections etc)
+- on a un artefact quiz.answered 
+- quand j'ai echouer mon quiz le bouttons réesseyer ne marche pas j'ai du actualiser puis fait reeseyer j'ai ceci Votre dernier QCM est sous 60 % : réécrivez l’exercice du module avant une nouvelle tentative. (je ne peut pas reeseyer ?? alors il faut le dire si on ne peut pas le refaire ) aussi les bouttons reeseyer et revoir mon dernier resultat sont coller (je ne veut plus voir ceci dans touts le sites)
+- je ne trouve aucun pretest 
+- mettre ne valeur le deuxieme bouttons nouvelle enoncé il n'est pas clair que ce soit un boutton 
+- je ne comprends rien aux Corrigé-type ca veut dire quoi ?? met une icone de ? pour expliquer 
+- j'ai coché le bouttons erreur critique et rien a changé j'ai juste Correction enregistrée.
+- dans /progression a quoi sert imprimer c'est juste une capture d'ecran de la page 
+- dans la page /formations/fae4fb4b-1c6d-5a3f-aeb2-395c9a4befa5 la page n'est pas centrer il faut absolument centrer ses pages de modification et de creation de formation 
 
-5. 
-1- pereil pour la devise ne donne pas le choix aux client de saisir les devises met juste les devises qu'il y'a sur le site 
-
-8.
-1- je n'aime pas le designe Voir le contenu Publier Supprimer le brouillon met tout en boutton ou en ecriture 
-2- ou remplir le NIF et registre du commerce je n'ai jamais croiser ceci 
-
-**generalise la correction pour les devises et pour le nif et le registe de commerce 
-
-arrivé a secion test 10 je vais continuer aprés
+15.
+dans le cours de devise je veut que tu supprime la Date de référence et la Source juste laisse l'admin les gerer c'est tout 

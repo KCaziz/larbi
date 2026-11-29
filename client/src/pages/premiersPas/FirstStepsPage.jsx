@@ -14,6 +14,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import IncomeDeclarationForm from '../../components/fincludia/IncomeDeclarationForm.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './FirstSteps.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // « Premiers pas » (P8-23, tab 02_Premier_Demarrage, PB-PR-03): eight steps,
 // each optional except the first, in any order, resumed later. A step is done
@@ -293,7 +294,7 @@ function SalaryStep({ salary, currency, run, done }) {
       )}
       <div className="fin-field">
         <label htmlFor="salary-date">{t('firstSteps.salary.day')}</label>
-        <input id="salary-date" type="date" value={form.nextDate} required onChange={set('nextDate')} />
+        <DateInput id="salary-date" value={form.nextDate} required onChange={set('nextDate')} />
       </div>
       <div className="fin-field">
         <label htmlFor="salary-weekend">{t('calendar.fields.weekendRule')}</label>

@@ -21,6 +21,7 @@ import CategoryChip from '../../components/fincludia/CategoryChip.jsx';
 import { flowClass, flowOf } from '../../lib/flows.js';
 import '../argent/MyMoney.css';
 import './Movements.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // « Mouvements » (P8-07, screens TRX-01 to TRX-04): revenues, expenses and
 // transfers by tab, the complete entry, correcting, duplicating and deleting a
@@ -386,7 +387,7 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
 
           <div className="fin-field">
             <label htmlFor="entry-occurredAt">{t('myMoney.date')}</label>
-            <input type="date" required {...field('occurredAt')} />
+            <DateInput required {...field('occurredAt')} />
           </div>
 
           <div className="fin-field">
@@ -626,11 +627,11 @@ function Filters({ tab, filters, setFilters, lookups, references, query, onApply
       <label className="sr-only" htmlFor="filter-from">
         {t('myMoney.from')}
       </label>
-      <input id="filter-from" type="date" value={filters.from} onChange={set('from')} />
+      <DateInput id="filter-from" value={filters.from} onChange={set('from')} />
       <label className="sr-only" htmlFor="filter-to">
         {t('myMoney.to')}
       </label>
-      <input id="filter-to" type="date" value={filters.to} onChange={set('to')} />
+      <DateInput id="filter-to" value={filters.to} onChange={set('to')} />
       <label className="sr-only" htmlFor="filter-min">
         {t('movements.minAmount')}
       </label>

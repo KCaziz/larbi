@@ -763,3 +763,65 @@ main {
   color: inherit;
   pointer-events: auto;
 }
+
+/* ==========================================================================
+   R21 (2026-11-29): the tables of the screens. A coloured head, alternate
+   rows, columns separated, the first column marked: a table is read, it does
+   not melt into the page. Printed documents (invoice, payslip) keep their own
+   sober tables (print-lines, print-totals, invoice-sheet-table).
+   ========================================================================== */
+:root {
+  --table-head-bg: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --table-head-text: var(--accent);
+  --table-head-line: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --table-stripe: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  --table-hover: color-mix(in srgb, var(--brass) 10%, var(--surface));
+  --table-col-line: color-mix(in srgb, var(--border) 75%, transparent);
+  --table-row-head: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+@media screen {
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) {
+    background: var(--surface);
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) thead th,
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) thead td {
+    background: var(--table-head-bg);
+    color: var(--table-head-text);
+    font-weight: 700;
+    border-block-end: 2px solid var(--table-head-line);
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) tbody tr:nth-child(even) > :is(td, th) {
+    background: var(--table-stripe);
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) tbody tr > th[scope='row'],
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) tbody tr > th:first-child {
+    background: var(--table-row-head);
+    color: var(--text-h);
+    font-weight: 600;
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) tbody tr:hover > :is(td, th) {
+    background: var(--table-hover);
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) :is(td, th) + :is(td, th) {
+    border-inline-start: 1px solid var(--table-col-line);
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) tfoot :is(td, th) {
+    background: var(--table-head-bg);
+    color: var(--text-h);
+    font-weight: 700;
+  }
+  :is(table.cms-table, table.ledger-table, table.pilot-table, table.skills-table, table.comparison-table, table.comparator-table, table.chart-table, table.spaces-table, table.simulator-serie-table, table.payslip-import-table, table.payments-table, table.paper-compound-table, table.goals-years-table, table.features-table, table.fa-audit-table, table.ui-table, .block-table table, .rich-content table) caption {
+    color: var(--text-h);
+  }
+}
+
+/* R21: an editing page (create, modify) is one centred column: its title, its
+   steps, its form and its save bar. */
+.cms-content:has(.cms-savebar) {
+  inline-size: 100%;
+  max-inline-size: 1000px;
+  margin-inline: auto;
+}
+.cms-content:has(.cms-savebar) :is(.cms-form, .cms-savebar) {
+  max-width: none;
+}

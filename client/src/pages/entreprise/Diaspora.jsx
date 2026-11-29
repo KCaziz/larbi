@@ -7,13 +7,14 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
-import { useOfficialRate } from '../../lib/officialRate.js';
+import { rateOrigin, useOfficialRate } from '../../lib/officialRate.js';
 import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { ProjectFx } from './ProjectFx.jsx';
-import { CurrencySelect, RateSourceSelect } from '../../components/fincludia/BusinessFields.jsx';
+import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot E (2026-11-24): the diaspora — projects in Algeria followed from
 // abroad (ECR-0374 to ECR-0381) and the patrimony across countries (ECR-0372,
@@ -28,7 +29,7 @@ const PROJECT_STATUSES = ['planned', 'active', 'done', 'cancelled'];
 const CATEGORIES = ['immobilier', 'terrain', 'compte', 'placement', 'entreprise', 'vehicule', 'pret', 'autre'];
 const MODES = ['declared', 'estimated', 'verified'];
 
-// A rate with its date and source, asked only when the currency differs.
+// A rate, asked only when the currency differs (R21: its date and source are no longer asked).
 function RateFields({ id, from, to, value, onChange }) {
   const { t } = useTranslation();
   // The official rate of the Banque d'Algérie, proposed when the rate is empty.
@@ -41,19 +42,14 @@ function RateFields({ id, from, to, value, onChange }) {
         {t('business.trade.rateField', { from: from.toUpperCase(), to })}
         <input id={`${id}-rate`} type="number" min="0.000001" step="any" value={value.rate} onChange={(e) => onChange({ ...value, rate: e.target.value })} required />
       </label>
-      <label>
-        {t('business.trade.rateDate')}
-        <input type="date" value={value.rateDate} max={today()} onChange={(e) => onChange({ ...value, rateDate: e.target.value })} required />
-      </label>
-      <label>
-        {t('business.trade.rateSource')}
-        <RateSourceSelect id={`${id}-source`} value={value.rateSource} onChange={(v) => onChange({ ...value, rateSource: v })} required />
-      </label>
     </div>
   );
 }
-const rateBody = (rate, from, to) =>
-  from.toUpperCase() === to ? {} : { rate: Number(String(rate.rate).replace(',', '.')), rateDate: iso(rate.rateDate), rateSource: rate.rateSource.trim() };
+const rateBody = (rate, from, to) => {
+  if (from.toUpperCase() === to) return {};
+  const origin = rateOrigin(rate, { max: today() });
+  return { rate: Number(String(rate.rate).replace(',', '.')), rateDate: iso(origin.rateDate), rateSource: origin.rateSource };
+};
 const emptyRate = () => ({ rate: '', rateDate: today(), rateSource: '' });
 
 export function ProjectsSection({ business, can, run }) {
@@ -150,7 +146,7 @@ function NewProject({ business, run }) {
         <AmountField id="project-funds" label={t('business.dia.funds')} currency={currency} value={form.fundsConfirmed} onChange={(v) => setForm((p) => ({ ...p, fundsConfirmed: v }))} hint={t('business.dia.fundsHint')} />
         <label>
           {t('business.dia.target')}
-          <input type="date" value={form.targetAt} onChange={set('targetAt')} />
+          <DateInput value={form.targetAt} onChange={set('targetAt')} />
         </label>
       </div>
       <Button type="submit" variant="secondary">
@@ -323,7 +319,7 @@ function NewMilestone({ base, run }) {
       </label>
       <label>
         {t('business.dia.dueAt')}
-        <input type="date" value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
+        <DateInput value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
       </label>
       <Button type="submit" variant="secondary">
         <Plus size={16} aria-hidden="true" />
@@ -427,7 +423,7 @@ function NewExpense({ project, base, run }) {
       <div className="business-form-row">
         <label>
           {t('business.pilot.date')}
-          <input type="date" value={form.spentAt} onChange={set('spentAt')} required />
+          <DateInput value={form.spentAt} onChange={set('spentAt')} required />
         </label>
         <label>
           {t('business.dia.proofRef')}
@@ -509,7 +505,7 @@ function Shares({ project, members, base, run }) {
           </label>
           <label>
             {t('business.org.endsAt')}
-            <input type="date" value={form.endsAt} min={today()} onChange={(e) => setForm((p) => ({ ...p, endsAt: e.target.value }))} />
+            <DateInput value={form.endsAt} min={today()} onChange={(e) => setForm((p) => ({ ...p, endsAt: e.target.value }))} />
           </label>
           <Button type="submit" variant="secondary">
             {t('business.dia.share')}
@@ -743,7 +739,7 @@ function ValueForm({ holding, business, run, onDone }) {
         <AmountField id={`value-${holding.id}`} label={t('business.dia.value')} currency={holding.currency} value={form.value} onChange={(v) => setForm((p) => ({ ...p, value: v }))} required />
         <label>
           {t('business.dia.valuedAt')}
-          <input type="date" value={form.valuedAt} onChange={(e) => setForm((p) => ({ ...p, valuedAt: e.target.value }))} required />
+          <DateInput value={form.valuedAt} onChange={(e) => setForm((p) => ({ ...p, valuedAt: e.target.value }))} required />
         </label>
         <label>
           {t('business.dia.mode')}
@@ -834,7 +830,7 @@ function NewHolding({ business, run }) {
         <AmountField id="holding-value" label={t('business.dia.value')} currency={currency} value={form.value} onChange={(v) => setForm((p) => ({ ...p, value: v }))} required />
         <label>
           {t('business.dia.valuedAt')}
-          <input type="date" value={form.valuedAt} onChange={set('valuedAt')} required />
+          <DateInput value={form.valuedAt} onChange={set('valuedAt')} required />
         </label>
         <label>
           {t('business.dia.mode')}
@@ -853,14 +849,6 @@ function NewHolding({ business, run }) {
           <label>
             {t('business.trade.rateField', { from: currency, to: business.currency })}
             <input type="number" min="0.000001" step="any" value={rate.rate} onChange={(e) => setRate((r) => ({ ...r, rate: e.target.value }))} />
-          </label>
-          <label>
-            {t('business.trade.rateDate')}
-            <input type="date" value={rate.rateDate} max={today()} onChange={(e) => setRate((r) => ({ ...r, rateDate: e.target.value }))} required={Boolean(rate.rate)} />
-          </label>
-          <label>
-            {t('business.trade.rateSource')}
-            <RateSourceSelect value={rate.rateSource} onChange={(v) => setRate((r) => ({ ...r, rateSource: v }))} required={Boolean(rate.rate)} />
           </label>
         </div>
       )}

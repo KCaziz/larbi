@@ -989,6 +989,7 @@ exports.Prisma.FormationCategoryScalarFieldEnum = {
 };
 
 exports.Prisma.FormationScalarFieldEnum = {
+  ownerSpaceId: 'ownerSpaceId',
   id: 'id',
   slug: 'slug',
   title: 'title',
@@ -1183,6 +1184,7 @@ exports.Prisma.QuizScalarFieldEnum = {
   passingScore: 'passingScore',
   maxAttempts: 'maxAttempts',
   shuffleQuestions: 'shuffleQuestions',
+  drawCount: 'drawCount',
   isRequired: 'isRequired',
   showCorrection: 'showCorrection',
   isComplete: 'isComplete',
@@ -1198,7 +1200,8 @@ exports.Prisma.QuizQuestionScalarFieldEnum = {
   prompt: 'prompt',
   explanation: 'explanation',
   points: 'points',
-  acceptedAnswers: 'acceptedAnswers'
+  acceptedAnswers: 'acceptedAnswers',
+  critical: 'critical'
 };
 
 exports.Prisma.QuizChoiceScalarFieldEnum = {
@@ -1217,6 +1220,8 @@ exports.Prisma.QuizAttemptScalarFieldEnum = {
   startedAt: 'startedAt',
   submittedAt: 'submittedAt',
   questionOrder: 'questionOrder',
+  choiceOrder: 'choiceOrder',
+  criticalErrors: 'criticalErrors',
   score: 'score',
   earnedPoints: 'earnedPoints',
   totalPoints: 'totalPoints',
@@ -1262,6 +1267,11 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  tradeName: 'tradeName',
+  publicKey: 'publicKey',
+  sector: 'sector',
+  wilaya: 'wilaya',
+  timezone: 'timezone',
   legalForm: 'legalForm',
   taxId: 'taxId',
   tradeRegister: 'tradeRegister',
@@ -1283,12 +1293,63 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.FinOrganizationMemberScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  userId: 'userId',
+  email: 'email',
+  role: 'role',
+  status: 'status',
+  invitedById: 'invitedById',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinOrganizationMandateScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  memberId: 'memberId',
+  scope: 'scope',
+  purpose: 'purpose',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  revokedAt: 'revokedAt',
+  grantedById: 'grantedById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinOrganizationJournalScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  actorId: 'actorId',
+  action: 'action',
+  objectType: 'objectType',
+  objectId: 'objectId',
+  details: 'details',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinIdempotencyKeyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  key: 'key',
+  route: 'route',
+  statusCode: 'statusCode',
+  body: 'body',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.FinBusinessContactScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
   kind: 'kind',
   name: 'name',
   taxId: 'taxId',
+  tradeRegister: 'tradeRegister',
   email: 'email',
   phone: 'phone',
   address: 'address',
@@ -1313,6 +1374,14 @@ exports.Prisma.FinBusinessDocumentScalarFieldEnum = {
   businessId: 'businessId',
   contactId: 'contactId',
   kind: 'kind',
+  docType: 'docType',
+  state: 'state',
+  relatedId: 'relatedId',
+  validUntil: 'validUntil',
+  costExcl: 'costExcl',
+  category: 'category',
+  costNature: 'costNature',
+  operationId: 'operationId',
   number: 'number',
   label: 'label',
   issuedAt: 'issuedAt',
@@ -1320,6 +1389,14 @@ exports.Prisma.FinBusinessDocumentScalarFieldEnum = {
   amountExcl: 'amountExcl',
   taxAmount: 'taxAmount',
   currency: 'currency',
+  foreignCurrency: 'foreignCurrency',
+  foreignAmountExcl: 'foreignAmountExcl',
+  foreignTaxAmount: 'foreignTaxAmount',
+  bookingRate: 'bookingRate',
+  rateDate: 'rateDate',
+  rateSource: 'rateSource',
+  disputedAt: 'disputedAt',
+  disputeNote: 'disputeNote',
   note: 'note',
   scope: 'scope',
   source: 'source',
@@ -1336,12 +1413,372 @@ exports.Prisma.FinBusinessDocumentScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.FinBusinessDocumentLineScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  position: 'position',
+  label: 'label',
+  quantity: 'quantity',
+  unitPrice: 'unitPrice',
+  amount: 'amount',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessItemScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  name: 'name',
+  unit: 'unit',
+  reference: 'reference',
+  archivedAt: 'archivedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessStockMoveScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  itemId: 'itemId',
+  lotId: 'lotId',
+  kind: 'kind',
+  lotRef: 'lotRef',
+  quantity: 'quantity',
+  totalCost: 'totalCost',
+  movedAt: 'movedAt',
+  documentId: 'documentId',
+  note: 'note',
+  operationId: 'operationId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessOperationScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  reference: 'reference',
+  label: 'label',
+  country: 'country',
+  counterpartyId: 'counterpartyId',
+  currency: 'currency',
+  incoterm: 'incoterm',
+  incotermVersion: 'incotermVersion',
+  namedPlace: 'namedPlace',
+  itemId: 'itemId',
+  quantityOrdered: 'quantityOrdered',
+  plannedAt: 'plannedAt',
+  status: 'status',
+  note: 'note',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessOperationCostScalarFieldEnum = {
+  id: 'id',
+  operationId: 'operationId',
+  kind: 'kind',
+  label: 'label',
+  amount: 'amount',
+  currency: 'currency',
+  rate: 'rate',
+  rateDate: 'rateDate',
+  rateSource: 'rateSource',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessOperationPieceScalarFieldEnum = {
+  id: 'id',
+  operationId: 'operationId',
+  kind: 'kind',
+  status: 'status',
+  reference: 'reference',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessProjectScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  name: 'name',
+  nature: 'nature',
+  location: 'location',
+  managerName: 'managerName',
+  budget: 'budget',
+  currency: 'currency',
+  fundsConfirmed: 'fundsConfirmed',
+  targetAt: 'targetAt',
+  status: 'status',
+  note: 'note',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessProjectMilestoneScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  label: 'label',
+  weight: 'weight',
+  dueAt: 'dueAt',
+  status: 'status',
+  proofRef: 'proofRef',
+  declaredById: 'declaredById',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessProjectExpenseScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  label: 'label',
+  supplier: 'supplier',
+  amount: 'amount',
+  currency: 'currency',
+  rate: 'rate',
+  rateDate: 'rateDate',
+  rateSource: 'rateSource',
+  spentAt: 'spentAt',
+  proofRef: 'proofRef',
+  status: 'status',
+  createdById: 'createdById',
+  validatedById: 'validatedById',
+  validatedAt: 'validatedAt',
+  rejectionNote: 'rejectionNote',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessProjectShareScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  memberId: 'memberId',
+  access: 'access',
+  purpose: 'purpose',
+  endsAt: 'endsAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessHoldingScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  category: 'category',
+  label: 'label',
+  country: 'country',
+  currency: 'currency',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessHoldingValueScalarFieldEnum = {
+  id: 'id',
+  holdingId: 'holdingId',
+  value: 'value',
+  valuedAt: 'valuedAt',
+  mode: 'mode',
+  rate: 'rate',
+  rateDate: 'rateDate',
+  rateSource: 'rateSource',
+  proofRef: 'proofRef',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinPartnerOfferScalarFieldEnum = {
+  id: 'id',
+  partnerName: 'partnerName',
+  partnerType: 'partnerType',
+  title: 'title',
+  description: 'description',
+  authorization: 'authorization',
+  verifiedAt: 'verifiedAt',
+  wilayas: 'wilayas',
+  publics: 'publics',
+  conditions: 'conditions',
+  fees: 'fees',
+  sourceUrl: 'sourceUrl',
+  contactEmail: 'contactEmail',
+  validUntil: 'validUntil',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  spaceId: 'spaceId'
+};
+
+exports.Prisma.FinPartnerRequestScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  offerId: 'offerId',
+  motive: 'motive',
+  amount: 'amount',
+  currency: 'currency',
+  message: 'message',
+  sharedItems: 'sharedItems',
+  consentAt: 'consentAt',
+  status: 'status',
+  history: 'history',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ForumThreadScalarFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  category: 'category',
+  title: 'title',
+  body: 'body',
+  status: 'status',
+  heldReason: 'heldReason',
+  replyCount: 'replyCount',
+  lastActivityAt: 'lastActivityAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ForumPostScalarFieldEnum = {
+  id: 'id',
+  threadId: 'threadId',
+  authorId: 'authorId',
+  body: 'body',
+  status: 'status',
+  heldReason: 'heldReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ForumReportScalarFieldEnum = {
+  id: 'id',
+  threadId: 'threadId',
+  postId: 'postId',
+  reporterId: 'reporterId',
+  reason: 'reason',
+  note: 'note',
+  status: 'status',
+  decision: 'decision',
+  decisionNote: 'decisionNote',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessEmployeeScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  fullName: 'fullName',
+  position: 'position',
+  department: 'department',
+  contract: 'contract',
+  managerName: 'managerName',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  leaveRightsPerYear: 'leaveRightsPerYear',
+  leaveCarryOver: 'leaveCarryOver',
+  employeeNumber: 'employeeNumber',
+  baseSalary: 'baseSalary',
+  partTime: 'partTime',
+  userId: 'userId',
+  socialNumber: 'socialNumber',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessAbsenceScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  days: 'days',
+  status: 'status',
+  note: 'note',
+  createdById: 'createdById',
+  decidedById: 'decidedById',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessCampaignScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  name: 'name',
+  instrument: 'instrument',
+  target: 'target',
+  currency: 'currency',
+  preMoney: 'preMoney',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  platformName: 'platformName',
+  platformAuthorization: 'platformAuthorization',
+  platformCheckedAt: 'platformCheckedAt',
+  risks: 'risks',
+  checklist: 'checklist',
+  status: 'status',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  platformSpaceId: 'platformSpaceId'
+};
+
+exports.Prisma.FinBusinessCampaignCommitmentScalarFieldEnum = {
+  id: 'id',
+  campaignId: 'campaignId',
+  amount: 'amount',
+  declaredAt: 'declaredAt',
+  source: 'source',
+  confirmedAt: 'confirmedAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessBudgetScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  category: 'category',
+  month: 'month',
+  amount: 'amount',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessCashPositionScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  observedAt: 'observedAt',
+  amount: 'amount',
+  note: 'note',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessReminderScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  documentId: 'documentId',
+  channel: 'channel',
+  sentAt: 'sentAt',
+  note: 'note',
+  nextActionAt: 'nextActionAt',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.FinBusinessPaymentScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
   documentId: 'documentId',
   value: 'value',
   currency: 'currency',
+  foreignValue: 'foreignValue',
+  rate: 'rate',
+  rateDate: 'rateDate',
   receivedAt: 'receivedAt',
   method: 'method',
   note: 'note',
@@ -1499,6 +1936,521 @@ exports.Prisma.FinExchangeRateScalarFieldEnum = {
   source: 'source',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinPayrollRunScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  period: 'period',
+  status: 'status',
+  provisional: 'provisional',
+  rules: 'rules',
+  preparedById: 'preparedById',
+  validatedById: 'validatedById',
+  validatedAt: 'validatedAt',
+  closedAt: 'closedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinPayrollSlipScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  employeeId: 'employeeId',
+  baseSalary: 'baseSalary',
+  overtime: 'overtime',
+  bonuses: 'bonuses',
+  nonContributable: 'nonContributable',
+  absenceDeduction: 'absenceDeduction',
+  netDeductions: 'netDeductions',
+  irregularBonuses: 'irregularBonuses',
+  irgIrregular: 'irgIrregular',
+  overtimeHours: 'overtimeHours',
+  gross: 'gross',
+  contributionBase: 'contributionBase',
+  employeeContrib: 'employeeContrib',
+  taxable: 'taxable',
+  irg: 'irg',
+  net: 'net',
+  employerContrib: 'employerContrib',
+  socialWorks: 'socialWorks',
+  employerCost: 'employerCost',
+  anomalies: 'anomalies',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinLedgerAccountScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  code: 'code',
+  label: 'label',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinLedgerMappingScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  sourceCode: 'sourceCode',
+  sourceLabel: 'sourceLabel',
+  account: 'account',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinLedgerEntryScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  journal: 'journal',
+  number: 'number',
+  date: 'date',
+  label: 'label',
+  status: 'status',
+  source: 'source',
+  sourceKey: 'sourceKey',
+  createdById: 'createdById',
+  validatedById: 'validatedById',
+  validatedAt: 'validatedAt',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinLedgerLineScalarFieldEnum = {
+  id: 'id',
+  entryId: 'entryId',
+  position: 'position',
+  account: 'account',
+  label: 'label',
+  debit: 'debit',
+  credit: 'credit'
+};
+
+exports.Prisma.FinLedgerPeriodScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  period: 'period',
+  status: 'status',
+  closedById: 'closedById',
+  closedAt: 'closedAt',
+  reopenReason: 'reopenReason',
+  reopenedById: 'reopenedById',
+  reopenedAt: 'reopenedAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinLedgerBankCheckScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  account: 'account',
+  checkedAt: 'checkedAt',
+  statementBalance: 'statementBalance',
+  bookBalance: 'bookBalance',
+  note: 'note',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessTimesheetScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  workedOn: 'workedOn',
+  hours: 'hours',
+  overtimeHours: 'overtimeHours',
+  note: 'note',
+  status: 'status',
+  createdById: 'createdById',
+  decidedById: 'decidedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessSkillScalarFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  skill: 'skill',
+  level: 'level',
+  assessedAt: 'assessedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessTrainingScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  employeeId: 'employeeId',
+  title: 'title',
+  provider: 'provider',
+  plannedAt: 'plannedAt',
+  cost: 'cost',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessVacancyScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  title: 'title',
+  department: 'department',
+  contract: 'contract',
+  openedAt: 'openedAt',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessCandidateScalarFieldEnum = {
+  id: 'id',
+  vacancyId: 'vacancyId',
+  fullName: 'fullName',
+  stage: 'stage',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinLedgerAssetScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  label: 'label',
+  category: 'category',
+  account: 'account',
+  acquiredAt: 'acquiredAt',
+  cost: 'cost',
+  durationMonths: 'durationMonths',
+  disposedAt: 'disposedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinLedgerYearScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  year: 'year',
+  result: 'result',
+  closedById: 'closedById',
+  closedAt: 'closedAt'
+};
+
+exports.Prisma.FinLedgerBankLineScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  account: 'account',
+  date: 'date',
+  label: 'label',
+  amount: 'amount',
+  importKey: 'importKey',
+  matchedLineId: 'matchedLineId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinPartnerSpaceScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  kind: 'kind',
+  licences: 'licences',
+  anonymityThreshold: 'anonymityThreshold',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinPartnerSpaceMemberScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinPartnerMessageScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  side: 'side',
+  kind: 'kind',
+  body: 'body',
+  dueAt: 'dueAt',
+  replyToId: 'replyToId',
+  closedAt: 'closedAt',
+  authorId: 'authorId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinPartnerProgramScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  name: 'name',
+  audience: 'audience',
+  objective: 'objective',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  budget: 'budget',
+  currency: 'currency',
+  milestones: 'milestones',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinPartnerCohortScalarFieldEnum = {
+  id: 'id',
+  programId: 'programId',
+  name: 'name',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinPartnerCohortFormationScalarFieldEnum = {
+  id: 'id',
+  cohortId: 'cohortId',
+  formationId: 'formationId',
+  dueAt: 'dueAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinPartnerCohortMemberScalarFieldEnum = {
+  id: 'id',
+  cohortId: 'cohortId',
+  email: 'email',
+  userId: 'userId',
+  status: 'status',
+  invitedAt: 'invitedAt',
+  consentAt: 'consentAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessCampaignReportScalarFieldEnum = {
+  id: 'id',
+  campaignId: 'campaignId',
+  periodFrom: 'periodFrom',
+  periodTo: 'periodTo',
+  content: 'content',
+  status: 'status',
+  createdById: 'createdById',
+  validatedById: 'validatedById',
+  validatedAt: 'validatedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinAcademyModuleScalarFieldEnum = {
+  id: 'id',
+  formationId: 'formationId',
+  courseId: 'courseId',
+  quizId: 'quizId',
+  code: 'code',
+  title: 'title',
+  level: 'level',
+  exercise: 'exercise',
+  correction: 'correction',
+  mission: 'mission',
+  challenge: 'challenge',
+  tool: 'tool',
+  proof: 'proof',
+  evidenceType: 'evidenceType',
+  regulatory: 'regulatory',
+  contentVersion: 'contentVersion'
+};
+
+exports.Prisma.FinSkillRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  moduleId: 'moduleId',
+  exerciseAnswer: 'exerciseAnswer',
+  exerciseSteps: 'exerciseSteps',
+  exerciseScore: 'exerciseScore',
+  exerciseVariant: 'exerciseVariant',
+  gridScore: 'gridScore',
+  autoScore: 'autoScore',
+  missionStatus: 'missionStatus',
+  evidenceRef: 'evidenceRef',
+  qcmScore: 'qcmScore',
+  criticalErrors: 'criticalErrors',
+  masteryScore: 'masteryScore',
+  validatedAt: 'validatedAt',
+  refreshDue: 'refreshDue',
+  contentVersion: 'contentVersion',
+  exerciseSavedAt: 'exerciseSavedAt',
+  exempt: 'exempt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinAcademyCaseScalarFieldEnum = {
+  id: 'id',
+  formationId: 'formationId',
+  courseId: 'courseId',
+  title: 'title',
+  scenario: 'scenario',
+  tasks: 'tasks',
+  correction: 'correction',
+  criteria: 'criteria',
+  contentVersion: 'contentVersion'
+};
+
+exports.Prisma.FinCaseRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  caseId: 'caseId',
+  answer: 'answer',
+  ratings: 'ratings',
+  criticalError: 'criticalError',
+  score: 'score',
+  validatedAt: 'validatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinPretestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  formationId: 'formationId',
+  questions: 'questions',
+  score: 'score',
+  exempted: 'exempted',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt'
+};
+
+exports.Prisma.FinBusinessRiskScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  operationId: 'operationId',
+  category: 'category',
+  country: 'country',
+  counterparty: 'counterparty',
+  description: 'description',
+  probability: 'probability',
+  impact: 'impact',
+  exposure: 'exposure',
+  guaranteedAmount: 'guaranteedAmount',
+  currency: 'currency',
+  guarantee: 'guarantee',
+  evidenceRef: 'evidenceRef',
+  reviewAt: 'reviewAt',
+  status: 'status',
+  scaleVersion: 'scaleVersion',
+  version: 'version',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessRiskActionScalarFieldEnum = {
+  id: 'id',
+  riskId: 'riskId',
+  label: 'label',
+  ownerName: 'ownerName',
+  dueAt: 'dueAt',
+  doneAt: 'doneAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessRiskReviewScalarFieldEnum = {
+  id: 'id',
+  riskId: 'riskId',
+  probability: 'probability',
+  impact: 'impact',
+  level: 'level',
+  note: 'note',
+  evidenceRef: 'evidenceRef',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt'
+};
+
+exports.Prisma.FinBusinessFxScenarioScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  projectId: 'projectId',
+  label: 'label',
+  amount: 'amount',
+  fromCurrency: 'fromCurrency',
+  toCurrency: 'toCurrency',
+  referenceRate: 'referenceRate',
+  referenceDate: 'referenceDate',
+  rateSource: 'rateSource',
+  rates: 'rates',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessPassportScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  number: 'number',
+  periodFrom: 'periodFrom',
+  periodTo: 'periodTo',
+  items: 'items',
+  content: 'content',
+  completeness: 'completeness',
+  provisional: 'provisional',
+  status: 'status',
+  preparedById: 'preparedById',
+  publishedById: 'publishedById',
+  publishedAt: 'publishedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessFinancingBatchScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  label: 'label',
+  advanceRate: 'advanceRate',
+  feeRate: 'feeRate',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessFinancingItemScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  documentId: 'documentId',
+  amount: 'amount'
+};
+
+exports.Prisma.FinBusinessShareScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  passportId: 'passportId',
+  batchId: 'batchId',
+  spaceId: 'spaceId',
+  consentAt: 'consentAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinBusinessShareAccessScalarFieldEnum = {
+  id: 'id',
+  shareId: 'shareId',
+  userId: 'userId',
+  accessedAt: 'accessedAt'
+};
+
+exports.Prisma.FinInstitutionSessionScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  cohortId: 'cohortId',
+  formationId: 'formationId',
+  title: 'title',
+  trainerName: 'trainerName',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  location: 'location',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FinInstitutionAttendanceScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  memberId: 'memberId',
+  present: 'present',
+  markedAt: 'markedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -2096,6 +3048,7 @@ exports.Prisma.FormationCategoryOrderByRelevanceFieldEnum = {
 };
 
 exports.Prisma.FormationOrderByRelevanceFieldEnum = {
+  ownerSpaceId: 'ownerSpaceId',
   id: 'id',
   slug: 'slug',
   title: 'title',
@@ -2292,6 +3245,11 @@ exports.Prisma.FinBusinessOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  tradeName: 'tradeName',
+  publicKey: 'publicKey',
+  sector: 'sector',
+  wilaya: 'wilaya',
+  timezone: 'timezone',
   legalForm: 'legalForm',
   taxId: 'taxId',
   tradeRegister: 'tradeRegister',
@@ -2304,12 +3262,49 @@ exports.Prisma.FinBusinessOrderByRelevanceFieldEnum = {
   status: 'status'
 };
 
+exports.Prisma.FinOrganizationMemberOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  userId: 'userId',
+  email: 'email',
+  role: 'role',
+  status: 'status',
+  invitedById: 'invitedById'
+};
+
+exports.Prisma.FinOrganizationMandateOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  memberId: 'memberId',
+  scope: 'scope',
+  purpose: 'purpose',
+  grantedById: 'grantedById'
+};
+
+exports.Prisma.FinOrganizationJournalOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  actorId: 'actorId',
+  action: 'action',
+  objectType: 'objectType',
+  objectId: 'objectId'
+};
+
+exports.Prisma.FinIdempotencyKeyOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  key: 'key',
+  route: 'route',
+  body: 'body'
+};
+
 exports.Prisma.FinBusinessContactOrderByRelevanceFieldEnum = {
   id: 'id',
   businessId: 'businessId',
   kind: 'kind',
   name: 'name',
   taxId: 'taxId',
+  tradeRegister: 'tradeRegister',
   email: 'email',
   phone: 'phone',
   address: 'address',
@@ -2326,15 +3321,267 @@ exports.Prisma.FinBusinessDocumentOrderByRelevanceFieldEnum = {
   businessId: 'businessId',
   contactId: 'contactId',
   kind: 'kind',
+  docType: 'docType',
+  state: 'state',
+  relatedId: 'relatedId',
+  category: 'category',
+  costNature: 'costNature',
+  operationId: 'operationId',
   number: 'number',
   label: 'label',
   currency: 'currency',
+  foreignCurrency: 'foreignCurrency',
+  rateSource: 'rateSource',
+  disputeNote: 'disputeNote',
   note: 'note',
   scope: 'scope',
   source: 'source',
   sourceRef: 'sourceRef',
   status: 'status',
   confidence: 'confidence'
+};
+
+exports.Prisma.FinBusinessDocumentLineOrderByRelevanceFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  label: 'label'
+};
+
+exports.Prisma.FinBusinessItemOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  name: 'name',
+  unit: 'unit',
+  reference: 'reference'
+};
+
+exports.Prisma.FinBusinessStockMoveOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  itemId: 'itemId',
+  lotId: 'lotId',
+  kind: 'kind',
+  lotRef: 'lotRef',
+  documentId: 'documentId',
+  note: 'note',
+  operationId: 'operationId'
+};
+
+exports.Prisma.FinBusinessOperationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  reference: 'reference',
+  label: 'label',
+  country: 'country',
+  counterpartyId: 'counterpartyId',
+  currency: 'currency',
+  incoterm: 'incoterm',
+  incotermVersion: 'incotermVersion',
+  namedPlace: 'namedPlace',
+  itemId: 'itemId',
+  status: 'status',
+  note: 'note'
+};
+
+exports.Prisma.FinBusinessOperationCostOrderByRelevanceFieldEnum = {
+  id: 'id',
+  operationId: 'operationId',
+  kind: 'kind',
+  label: 'label',
+  currency: 'currency',
+  rateSource: 'rateSource'
+};
+
+exports.Prisma.FinBusinessOperationPieceOrderByRelevanceFieldEnum = {
+  id: 'id',
+  operationId: 'operationId',
+  kind: 'kind',
+  status: 'status',
+  reference: 'reference',
+  note: 'note'
+};
+
+exports.Prisma.FinBusinessProjectOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  name: 'name',
+  nature: 'nature',
+  location: 'location',
+  managerName: 'managerName',
+  currency: 'currency',
+  status: 'status',
+  note: 'note'
+};
+
+exports.Prisma.FinBusinessProjectMilestoneOrderByRelevanceFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  label: 'label',
+  status: 'status',
+  proofRef: 'proofRef',
+  declaredById: 'declaredById',
+  decidedById: 'decidedById'
+};
+
+exports.Prisma.FinBusinessProjectExpenseOrderByRelevanceFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  label: 'label',
+  supplier: 'supplier',
+  currency: 'currency',
+  rateSource: 'rateSource',
+  proofRef: 'proofRef',
+  status: 'status',
+  createdById: 'createdById',
+  validatedById: 'validatedById',
+  rejectionNote: 'rejectionNote'
+};
+
+exports.Prisma.FinBusinessProjectShareOrderByRelevanceFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  memberId: 'memberId',
+  access: 'access',
+  purpose: 'purpose'
+};
+
+exports.Prisma.FinBusinessHoldingOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  category: 'category',
+  label: 'label',
+  country: 'country',
+  currency: 'currency'
+};
+
+exports.Prisma.FinBusinessHoldingValueOrderByRelevanceFieldEnum = {
+  id: 'id',
+  holdingId: 'holdingId',
+  mode: 'mode',
+  rateSource: 'rateSource',
+  proofRef: 'proofRef'
+};
+
+exports.Prisma.FinPartnerOfferOrderByRelevanceFieldEnum = {
+  id: 'id',
+  partnerName: 'partnerName',
+  partnerType: 'partnerType',
+  title: 'title',
+  description: 'description',
+  authorization: 'authorization',
+  conditions: 'conditions',
+  fees: 'fees',
+  sourceUrl: 'sourceUrl',
+  contactEmail: 'contactEmail',
+  spaceId: 'spaceId'
+};
+
+exports.Prisma.FinPartnerRequestOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  offerId: 'offerId',
+  motive: 'motive',
+  currency: 'currency',
+  message: 'message',
+  status: 'status',
+  createdById: 'createdById'
+};
+
+exports.Prisma.ForumThreadOrderByRelevanceFieldEnum = {
+  id: 'id',
+  authorId: 'authorId',
+  category: 'category',
+  title: 'title',
+  body: 'body',
+  status: 'status',
+  heldReason: 'heldReason'
+};
+
+exports.Prisma.ForumPostOrderByRelevanceFieldEnum = {
+  id: 'id',
+  threadId: 'threadId',
+  authorId: 'authorId',
+  body: 'body',
+  status: 'status',
+  heldReason: 'heldReason'
+};
+
+exports.Prisma.ForumReportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  threadId: 'threadId',
+  postId: 'postId',
+  reporterId: 'reporterId',
+  reason: 'reason',
+  note: 'note',
+  status: 'status',
+  decision: 'decision',
+  decisionNote: 'decisionNote',
+  decidedById: 'decidedById'
+};
+
+exports.Prisma.FinBusinessEmployeeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  fullName: 'fullName',
+  position: 'position',
+  department: 'department',
+  contract: 'contract',
+  managerName: 'managerName',
+  employeeNumber: 'employeeNumber',
+  userId: 'userId',
+  socialNumber: 'socialNumber'
+};
+
+exports.Prisma.FinBusinessAbsenceOrderByRelevanceFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  kind: 'kind',
+  status: 'status',
+  note: 'note',
+  createdById: 'createdById',
+  decidedById: 'decidedById'
+};
+
+exports.Prisma.FinBusinessCampaignOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  name: 'name',
+  instrument: 'instrument',
+  currency: 'currency',
+  platformName: 'platformName',
+  platformAuthorization: 'platformAuthorization',
+  risks: 'risks',
+  status: 'status',
+  platformSpaceId: 'platformSpaceId'
+};
+
+exports.Prisma.FinBusinessCampaignCommitmentOrderByRelevanceFieldEnum = {
+  id: 'id',
+  campaignId: 'campaignId',
+  source: 'source'
+};
+
+exports.Prisma.FinBusinessBudgetOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  category: 'category',
+  month: 'month'
+};
+
+exports.Prisma.FinBusinessCashPositionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  note: 'note'
+};
+
+exports.Prisma.FinBusinessReminderOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  documentId: 'documentId',
+  channel: 'channel',
+  note: 'note'
 };
 
 exports.Prisma.FinBusinessPaymentOrderByRelevanceFieldEnum = {
@@ -2436,6 +3683,347 @@ exports.Prisma.FinExchangeRateOrderByRelevanceFieldEnum = {
   source: 'source'
 };
 
+exports.Prisma.FinPayrollRunOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  period: 'period',
+  status: 'status',
+  preparedById: 'preparedById',
+  validatedById: 'validatedById'
+};
+
+exports.Prisma.FinPayrollSlipOrderByRelevanceFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  employeeId: 'employeeId',
+  note: 'note'
+};
+
+exports.Prisma.FinLedgerAccountOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  code: 'code',
+  label: 'label'
+};
+
+exports.Prisma.FinLedgerMappingOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  sourceCode: 'sourceCode',
+  sourceLabel: 'sourceLabel',
+  account: 'account'
+};
+
+exports.Prisma.FinLedgerEntryOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  journal: 'journal',
+  number: 'number',
+  label: 'label',
+  status: 'status',
+  source: 'source',
+  sourceKey: 'sourceKey',
+  createdById: 'createdById',
+  validatedById: 'validatedById'
+};
+
+exports.Prisma.FinLedgerLineOrderByRelevanceFieldEnum = {
+  id: 'id',
+  entryId: 'entryId',
+  account: 'account',
+  label: 'label'
+};
+
+exports.Prisma.FinLedgerPeriodOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  period: 'period',
+  status: 'status',
+  closedById: 'closedById',
+  reopenReason: 'reopenReason',
+  reopenedById: 'reopenedById'
+};
+
+exports.Prisma.FinLedgerBankCheckOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  account: 'account',
+  note: 'note',
+  createdById: 'createdById'
+};
+
+exports.Prisma.FinBusinessTimesheetOrderByRelevanceFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  note: 'note',
+  status: 'status',
+  createdById: 'createdById',
+  decidedById: 'decidedById'
+};
+
+exports.Prisma.FinBusinessSkillOrderByRelevanceFieldEnum = {
+  id: 'id',
+  employeeId: 'employeeId',
+  skill: 'skill'
+};
+
+exports.Prisma.FinBusinessTrainingOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  employeeId: 'employeeId',
+  title: 'title',
+  provider: 'provider',
+  status: 'status'
+};
+
+exports.Prisma.FinBusinessVacancyOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  title: 'title',
+  department: 'department',
+  contract: 'contract',
+  status: 'status'
+};
+
+exports.Prisma.FinBusinessCandidateOrderByRelevanceFieldEnum = {
+  id: 'id',
+  vacancyId: 'vacancyId',
+  fullName: 'fullName',
+  stage: 'stage',
+  note: 'note'
+};
+
+exports.Prisma.FinLedgerAssetOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  label: 'label',
+  category: 'category',
+  account: 'account'
+};
+
+exports.Prisma.FinLedgerYearOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  closedById: 'closedById'
+};
+
+exports.Prisma.FinLedgerBankLineOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  account: 'account',
+  label: 'label',
+  importKey: 'importKey',
+  matchedLineId: 'matchedLineId'
+};
+
+exports.Prisma.FinPartnerSpaceOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  kind: 'kind'
+};
+
+exports.Prisma.FinPartnerSpaceMemberOrderByRelevanceFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  userId: 'userId'
+};
+
+exports.Prisma.FinPartnerMessageOrderByRelevanceFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  side: 'side',
+  kind: 'kind',
+  body: 'body',
+  replyToId: 'replyToId',
+  authorId: 'authorId'
+};
+
+exports.Prisma.FinPartnerProgramOrderByRelevanceFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  name: 'name',
+  audience: 'audience',
+  objective: 'objective',
+  currency: 'currency'
+};
+
+exports.Prisma.FinPartnerCohortOrderByRelevanceFieldEnum = {
+  id: 'id',
+  programId: 'programId',
+  name: 'name'
+};
+
+exports.Prisma.FinPartnerCohortFormationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  cohortId: 'cohortId',
+  formationId: 'formationId'
+};
+
+exports.Prisma.FinPartnerCohortMemberOrderByRelevanceFieldEnum = {
+  id: 'id',
+  cohortId: 'cohortId',
+  email: 'email',
+  userId: 'userId',
+  status: 'status'
+};
+
+exports.Prisma.FinBusinessCampaignReportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  campaignId: 'campaignId',
+  status: 'status',
+  createdById: 'createdById',
+  validatedById: 'validatedById'
+};
+
+exports.Prisma.FinAcademyModuleOrderByRelevanceFieldEnum = {
+  id: 'id',
+  formationId: 'formationId',
+  courseId: 'courseId',
+  quizId: 'quizId',
+  code: 'code',
+  title: 'title',
+  level: 'level',
+  exercise: 'exercise',
+  correction: 'correction',
+  mission: 'mission',
+  challenge: 'challenge',
+  tool: 'tool',
+  proof: 'proof',
+  evidenceType: 'evidenceType',
+  contentVersion: 'contentVersion'
+};
+
+exports.Prisma.FinSkillRecordOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  moduleId: 'moduleId',
+  exerciseAnswer: 'exerciseAnswer',
+  missionStatus: 'missionStatus',
+  evidenceRef: 'evidenceRef',
+  contentVersion: 'contentVersion'
+};
+
+exports.Prisma.FinAcademyCaseOrderByRelevanceFieldEnum = {
+  id: 'id',
+  formationId: 'formationId',
+  courseId: 'courseId',
+  title: 'title',
+  scenario: 'scenario',
+  tasks: 'tasks',
+  correction: 'correction',
+  contentVersion: 'contentVersion'
+};
+
+exports.Prisma.FinCaseRecordOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  caseId: 'caseId',
+  answer: 'answer'
+};
+
+exports.Prisma.FinPretestOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  formationId: 'formationId'
+};
+
+exports.Prisma.FinBusinessRiskOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  operationId: 'operationId',
+  category: 'category',
+  country: 'country',
+  counterparty: 'counterparty',
+  description: 'description',
+  currency: 'currency',
+  guarantee: 'guarantee',
+  evidenceRef: 'evidenceRef',
+  status: 'status',
+  createdById: 'createdById'
+};
+
+exports.Prisma.FinBusinessRiskActionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  riskId: 'riskId',
+  label: 'label',
+  ownerName: 'ownerName'
+};
+
+exports.Prisma.FinBusinessRiskReviewOrderByRelevanceFieldEnum = {
+  id: 'id',
+  riskId: 'riskId',
+  note: 'note',
+  evidenceRef: 'evidenceRef',
+  reviewedById: 'reviewedById'
+};
+
+exports.Prisma.FinBusinessFxScenarioOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  projectId: 'projectId',
+  label: 'label',
+  fromCurrency: 'fromCurrency',
+  toCurrency: 'toCurrency',
+  rateSource: 'rateSource',
+  createdById: 'createdById'
+};
+
+exports.Prisma.FinBusinessPassportOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  status: 'status',
+  preparedById: 'preparedById',
+  publishedById: 'publishedById'
+};
+
+exports.Prisma.FinBusinessFinancingBatchOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  label: 'label',
+  status: 'status',
+  createdById: 'createdById'
+};
+
+exports.Prisma.FinBusinessFinancingItemOrderByRelevanceFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  documentId: 'documentId'
+};
+
+exports.Prisma.FinBusinessShareOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  passportId: 'passportId',
+  batchId: 'batchId',
+  spaceId: 'spaceId',
+  createdById: 'createdById'
+};
+
+exports.Prisma.FinBusinessShareAccessOrderByRelevanceFieldEnum = {
+  id: 'id',
+  shareId: 'shareId',
+  userId: 'userId'
+};
+
+exports.Prisma.FinInstitutionSessionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  cohortId: 'cohortId',
+  formationId: 'formationId',
+  title: 'title',
+  trainerName: 'trainerName',
+  location: 'location',
+  status: 'status',
+  createdById: 'createdById'
+};
+
+exports.Prisma.FinInstitutionAttendanceOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  memberId: 'memberId'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -2514,8 +4102,36 @@ exports.Prisma.ModelName = {
   ComparatorCondition: 'ComparatorCondition',
   ComparatorMeta: 'ComparatorMeta',
   FinBusiness: 'FinBusiness',
+  FinOrganizationMember: 'FinOrganizationMember',
+  FinOrganizationMandate: 'FinOrganizationMandate',
+  FinOrganizationJournal: 'FinOrganizationJournal',
+  FinIdempotencyKey: 'FinIdempotencyKey',
   FinBusinessContact: 'FinBusinessContact',
   FinBusinessDocument: 'FinBusinessDocument',
+  FinBusinessDocumentLine: 'FinBusinessDocumentLine',
+  FinBusinessItem: 'FinBusinessItem',
+  FinBusinessStockMove: 'FinBusinessStockMove',
+  FinBusinessOperation: 'FinBusinessOperation',
+  FinBusinessOperationCost: 'FinBusinessOperationCost',
+  FinBusinessOperationPiece: 'FinBusinessOperationPiece',
+  FinBusinessProject: 'FinBusinessProject',
+  FinBusinessProjectMilestone: 'FinBusinessProjectMilestone',
+  FinBusinessProjectExpense: 'FinBusinessProjectExpense',
+  FinBusinessProjectShare: 'FinBusinessProjectShare',
+  FinBusinessHolding: 'FinBusinessHolding',
+  FinBusinessHoldingValue: 'FinBusinessHoldingValue',
+  FinPartnerOffer: 'FinPartnerOffer',
+  FinPartnerRequest: 'FinPartnerRequest',
+  ForumThread: 'ForumThread',
+  ForumPost: 'ForumPost',
+  ForumReport: 'ForumReport',
+  FinBusinessEmployee: 'FinBusinessEmployee',
+  FinBusinessAbsence: 'FinBusinessAbsence',
+  FinBusinessCampaign: 'FinBusinessCampaign',
+  FinBusinessCampaignCommitment: 'FinBusinessCampaignCommitment',
+  FinBusinessBudget: 'FinBusinessBudget',
+  FinBusinessCashPosition: 'FinBusinessCashPosition',
+  FinBusinessReminder: 'FinBusinessReminder',
   FinBusinessPayment: 'FinBusinessPayment',
   FinPayslip: 'FinPayslip',
   UserSession: 'UserSession',
@@ -2526,7 +4142,47 @@ exports.Prisma.ModelName = {
   FinMission: 'FinMission',
   FinMissionAttempt: 'FinMissionAttempt',
   FinPushSubscription: 'FinPushSubscription',
-  FinExchangeRate: 'FinExchangeRate'
+  FinExchangeRate: 'FinExchangeRate',
+  FinPayrollRun: 'FinPayrollRun',
+  FinPayrollSlip: 'FinPayrollSlip',
+  FinLedgerAccount: 'FinLedgerAccount',
+  FinLedgerMapping: 'FinLedgerMapping',
+  FinLedgerEntry: 'FinLedgerEntry',
+  FinLedgerLine: 'FinLedgerLine',
+  FinLedgerPeriod: 'FinLedgerPeriod',
+  FinLedgerBankCheck: 'FinLedgerBankCheck',
+  FinBusinessTimesheet: 'FinBusinessTimesheet',
+  FinBusinessSkill: 'FinBusinessSkill',
+  FinBusinessTraining: 'FinBusinessTraining',
+  FinBusinessVacancy: 'FinBusinessVacancy',
+  FinBusinessCandidate: 'FinBusinessCandidate',
+  FinLedgerAsset: 'FinLedgerAsset',
+  FinLedgerYear: 'FinLedgerYear',
+  FinLedgerBankLine: 'FinLedgerBankLine',
+  FinPartnerSpace: 'FinPartnerSpace',
+  FinPartnerSpaceMember: 'FinPartnerSpaceMember',
+  FinPartnerMessage: 'FinPartnerMessage',
+  FinPartnerProgram: 'FinPartnerProgram',
+  FinPartnerCohort: 'FinPartnerCohort',
+  FinPartnerCohortFormation: 'FinPartnerCohortFormation',
+  FinPartnerCohortMember: 'FinPartnerCohortMember',
+  FinBusinessCampaignReport: 'FinBusinessCampaignReport',
+  FinAcademyModule: 'FinAcademyModule',
+  FinSkillRecord: 'FinSkillRecord',
+  FinAcademyCase: 'FinAcademyCase',
+  FinCaseRecord: 'FinCaseRecord',
+  FinPretest: 'FinPretest',
+  FinBusinessRisk: 'FinBusinessRisk',
+  FinBusinessRiskAction: 'FinBusinessRiskAction',
+  FinBusinessRiskReview: 'FinBusinessRiskReview',
+  FinBusinessFxScenario: 'FinBusinessFxScenario',
+  FinBusinessPassport: 'FinBusinessPassport',
+  FinBusinessFinancingBatch: 'FinBusinessFinancingBatch',
+  FinBusinessFinancingItem: 'FinBusinessFinancingItem',
+  FinBusinessShare: 'FinBusinessShare',
+  FinBusinessShareAccess: 'FinBusinessShareAccess',
+  FinInstitutionSession: 'FinInstitutionSession',
+  FinInstitutionAttendance: 'FinInstitutionAttendance'
 };
 
 /**

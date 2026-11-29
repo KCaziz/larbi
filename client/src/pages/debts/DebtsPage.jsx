@@ -22,6 +22,7 @@ import { toMinorUnits } from '../../lib/money.js';
 import '../../components/fincludia/Fincludia.css';
 import './Debts.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // Debts (P6-10), screens C13-C14. The "qualification productive / neutre /
 // sous pression" the client asks for is deliberately absent: its thresholds
@@ -388,11 +389,11 @@ export function LoanForm({ direction, accounts, run }) {
       <AmountField id="loan-amount" label={t('debts.loans.amount')} value={state.amount} currency={account?.currency ?? 'DZD'} onChange={(amount) => setState({ ...state, amount })} required />
       <div className="fin-field">
         <label htmlFor="loan-date">{t('myMoney.date')}</label>
-        <input id="loan-date" type="date" value={state.date} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setState({ ...state, date: event.target.value })} />
+        <DateInput id="loan-date" value={state.date} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setState({ ...state, date: event.target.value })} />
       </div>
       <div className="fin-field">
         <label htmlFor="loan-due">{t('debts.loans.dueDate')}</label>
-        <input id="loan-due" type="date" value={state.dueDate} onChange={(event) => setState({ ...state, dueDate: event.target.value })} />
+        <DateInput id="loan-due" value={state.dueDate} onChange={(event) => setState({ ...state, dueDate: event.target.value })} />
       </div>
       <AmountField id="loan-instalment" label={t('debts.loans.instalment')} value={state.instalment} currency={account?.currency ?? 'DZD'} onChange={(instalment) => setState({ ...state, instalment })} hint={t('debts.loans.instalmentHint')} />
       <Button type="submit">{t('debts.save')}</Button>
@@ -446,7 +447,7 @@ export function CreateDebtForm({ defaultCurrency, onDone, onCancel }) {
         <RateField id="new-debt-rate" label={t('rate.interestKnown')} value={form.rate} period={form.ratePeriod} onChange={(rate) => setForm({ ...form, rate })} onPeriodChange={(ratePeriod) => setForm({ ...form, ratePeriod })} hint={t('debts.rateHint')} />
         <div className="fin-field">
           <label htmlFor="new-debt-due">{t('debts.dueDate')}</label>
-          <input id="new-debt-due" type="date" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} />
+          <DateInput id="new-debt-due" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} />
         </div>
       </div>
       <div className="debts-create-actions">

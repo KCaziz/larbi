@@ -39,6 +39,9 @@ export const createIncomeSchema = z
     // Only ever used to declare a teaching/fictional row. Everything else is
     // decided by the server.
     status: z.enum(['declared', 'fictional']).optional(),
+    // R21 (2026-11-29): the salary taken from a decoded payslip. It is said so,
+    // and the screen updates it instead of adding a second monthly salary.
+    fromPayslip: z.literal(true).optional(),
   })
   .strict()
   .refine((body) => !body.endDate || body.endDate >= body.startDate, { message: 'endDate is before startDate', path: ['endDate'] });

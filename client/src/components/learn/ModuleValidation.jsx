@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ShieldCheck, Target } from 'lucide-react';
+import { CircleHelp, RefreshCw, ShieldCheck, Target } from 'lucide-react';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatDate } from '../../lib/format.js';
@@ -67,6 +67,11 @@ function ModuleBlock({ base, module, onChange }) {
     setSteps(null);
     setEvidence(null);
   };
+  // R21: arriving from a quiz that waits for the exercise, the exercise is shown.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#academy-exercise') document.getElementById('academy-exercise')?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   const text = answer ?? module.exerciseAnswer;
   const ticked = steps ?? module.exerciseSteps;
@@ -120,7 +125,7 @@ function ModuleBlock({ base, module, onChange }) {
         </div>
       )}
 
-      <h3>{t('academy.exerciseTitle')}</h3>
+      <h3 id="academy-exercise">{t('academy.exerciseTitle')}</h3>
       <p className="academy-text">{module.exercise || t('academy.exerciseInLesson')}</p>
       <label className="academy-field">
         <span>{t('academy.yourAnswer')}</span>
@@ -132,7 +137,7 @@ function ModuleBlock({ base, module, onChange }) {
 
       {module.correction && (
         <div className="academy-correction">
-          <h4>{t('academy.correctionTitle')}</h4>
+          <CorrectionTitle />
           <p className="academy-text">{module.correction}</p>
           <fieldset>
             <legend>{t('academy.stepsLegend')}</legend>
@@ -201,9 +206,14 @@ function CaseBlock({ base, item, onChange }) {
         <Target size={18} strokeWidth={1.9} aria-hidden="true" /> {t('academy.caseTitle', { title: item.title })}
       </h2>
       <p className="academy-rule">{t('academy.caseRule', { score: item.passMark })}</p>
-      <p className="academy-verdict" role="status">
+      <p className={item.score !== null && !item.validatedAt ? 'academy-verdict academy-wrong' : 'academy-verdict'} role="status">
         {item.score === null && t('academy.caseNotGraded')}
-        {item.score !== null && (item.validatedAt ? t('academy.casePassed', { score: item.score, date: formatDate(i18n.language, item.validatedAt) }) : t('academy.caseFailed', { score: item.score }))}
+        {item.score !== null &&
+          (item.validatedAt
+            ? t('academy.casePassed', { score: item.score, date: formatDate(i18n.language, item.validatedAt) })
+            : item.criticalError
+              ? t('academy.caseFailedCritical', { score: item.score })
+              : t('academy.caseFailed', { score: item.score, passMark: item.passMark }))}
       </p>
       {item.scenario && <p className="academy-text">{item.scenario}</p>}
       {item.tasks && (
@@ -222,7 +232,7 @@ function CaseBlock({ base, item, onChange }) {
 
       {item.correction && (
         <div className="academy-correction">
-          <h4>{t('academy.correctionTitle')}</h4>
+          <CorrectionTitle />
           <p className="academy-text">{item.correction}</p>
           <div className="skills-scroll">
             <table className="skills-table">
@@ -253,11 +263,14 @@ function CaseBlock({ base, item, onChange }) {
               </tbody>
             </table>
           </div>
-          <label className="academy-step">
+          <label className={criticalError ? 'academy-step academy-critical is-on' : 'academy-step academy-critical'}>
             <input type="checkbox" checked={criticalError} onChange={(e) => setCritical(e.target.checked)} />
-            <span>{t('academy.caseCritical')}</span>
+            <span>
+              {t('academy.caseCritical')}
+              <small>{t('academy.caseCriticalEffect')}</small>
+            </span>
           </label>
-          <Button disabled={busy || !complete} onClick={() => save('cas', { ratings: rated, criticalError }, 'academy.stepsSaved', reset)}>
+          <Button disabled={busy || !complete} onClick={() => save('cas', { ratings: rated, criticalError }, criticalError ? 'academy.caseSavedCritical' : 'academy.caseSaved', reset)}>
             {t('academy.saveSteps')}
           </Button>
         </div>
@@ -286,7 +299,8 @@ function VariantExercise({ base, variant, onChange }) {
       <h4>{t('academy.variantTitle')}</h4>
       <p className="academy-muted">{t('academy.variantIntro')}</p>
       {!variant.text ? (
-        <Button variant="secondary" disabled={busy} onClick={draw}>
+        <Button variant="primary" disabled={busy} onClick={draw}>
+          <RefreshCw size={16} aria-hidden="true" />
           {t('academy.variantStart')}
         </Button>
       ) : (
@@ -313,7 +327,8 @@ function VariantExercise({ base, variant, onChange }) {
                 {variant.correct ? t('academy.variantRight') : t('academy.variantWrong', { expected: variant.expected, unit: variant.unit })}
               </p>
               <p className="academy-text">{variant.working}</p>
-              <Button variant="ghost" disabled={busy} onClick={draw}>
+              <Button variant="primary" disabled={busy} onClick={draw}>
+                <RefreshCw size={16} aria-hidden="true" />
                 {t('academy.variantAgain')}
               </Button>
             </>
@@ -323,5 +338,22 @@ function VariantExercise({ base, variant, onChange }) {
       )}
       {status}
     </div>
+  );
+}
+
+// R21 (2026-11-29): « Corrigé-type » explained where it appears.
+function CorrectionTitle() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <h4 className="academy-correction-title">
+        {t('academy.correctionTitle')}
+        <button type="button" className="academy-help" aria-expanded={open} aria-label={t('academy.correctionHelpLabel')} onClick={() => setOpen(!open)}>
+          <CircleHelp size={18} aria-hidden="true" />
+        </button>
+      </h4>
+      {open && <p className="academy-help-text">{t('academy.correctionHelp')}</p>}
+    </>
   );
 }

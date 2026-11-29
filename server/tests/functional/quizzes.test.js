@@ -240,7 +240,7 @@ describe('what a learner may see BEFORE submitting', () => {
   test('the summary shows what the quiz is, never a question or an answer', async () => {
     const res = await as(learner, 'GET', url(x));
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.quiz, { id: x.quiz.id, scope: 'course', courseId: x.l1.id, sectionId: null, title: 'Contrôle', isRequired: false, questionCount: 4, passingScore: 60, maxAttempts: null, attemptsUsed: 0, bestScore: null, passed: false, instructions: '' });
+    assert.deepEqual(res.body.quiz, { id: x.quiz.id, scope: 'course', courseId: x.l1.id, sectionId: null, title: 'Contrôle', isRequired: false, questionCount: 4, passingScore: 60, maxAttempts: null, attemptsUsed: 0, bestScore: null, passed: false, instructions: '', retryBlock: null });
     assert.ok(!res.text.includes('Deux et deux') && !res.text.includes('2 + 2'));
   });
 

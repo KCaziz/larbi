@@ -54,10 +54,10 @@ export default function MissionsPage() {
     <>
       <PageHeader back={{ to: '/app/progression', label: t('missions.backToProgress') }} icon={Target} title={t('missions.title')} subtitle={t('missions.intro')} maxWidth={760} />
       <div className="fin-page-narrow">
-        <p className="fin-hint">{t('missions.fictive')}</p>
+        <p className="missions-fictive">{t('missions.fictive')}</p>
         {certification.data?.certification && <CertificationCard t={t} status={certification.data.certification} />}
         {list.data.missions.length === 0 ? (
-          <p className="fin-hint">{t('missions.none')}</p>
+          <p className="missions-empty">{t('missions.none')}</p>
         ) : (
           <ul className="missions-list">
             {list.data.missions.map((mission) => (

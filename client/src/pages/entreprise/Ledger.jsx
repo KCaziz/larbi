@@ -11,6 +11,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot G, second part (2026-11-24): accounting (ECR-0108, 0243 to 0250,
 // 0330), on the default SCF chart until the administration confirms it. Entries
@@ -46,11 +47,11 @@ export function LedgerSection({ business, can, run }) {
       <div className="inv-actions">
         <label className="pilot-inline">
           {t('business.ledger.from')}
-          <input type="date" value={range.from} onChange={(e) => setRange((p) => ({ ...p, from: e.target.value }))} />
+          <DateInput value={range.from} onChange={(e) => setRange((p) => ({ ...p, from: e.target.value }))} />
         </label>
         <label className="pilot-inline">
           {t('business.ledger.to')}
-          <input type="date" value={range.to} onChange={(e) => setRange((p) => ({ ...p, to: e.target.value }))} />
+          <DateInput value={range.to} onChange={(e) => setRange((p) => ({ ...p, to: e.target.value }))} />
         </label>
       </div>
       <div className="business-tabs" role="tablist" aria-label={t('business.ledger.viewsLabel')}>
@@ -246,7 +247,7 @@ function NewEntry({ business, chart, run }) {
         </label>
         <label>
           {t('business.ledger.date')}
-          <input type="date" value={form.date} onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} required />
+          <DateInput value={form.date} onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} required />
         </label>
         <label>
           {t('business.ledger.piece')}
@@ -515,7 +516,7 @@ function Assets({ business, write, run }) {
             </label>
             <label>
               {t('business.ledger.acquiredAt')}
-              <input type="date" value={form.acquiredAt} onChange={(e) => setForm((p) => ({ ...p, acquiredAt: e.target.value }))} required />
+              <DateInput value={form.acquiredAt} onChange={(e) => setForm((p) => ({ ...p, acquiredAt: e.target.value }))} required />
             </label>
             <AmountField id="asset-cost" label={t('business.ledger.assetCost')} currency={business.currency} value={form.cost} onChange={(v) => setForm((p) => ({ ...p, cost: v }))} required />
             <label>
@@ -1032,7 +1033,7 @@ function Closing({ business, data, write, run }) {
           </label>
           <label>
             {t('business.ledger.date')}
-            <input type="date" value={check.checkedAt} onChange={(e) => setCheck((p) => ({ ...p, checkedAt: e.target.value }))} required />
+            <DateInput value={check.checkedAt} onChange={(e) => setCheck((p) => ({ ...p, checkedAt: e.target.value }))} required />
           </label>
           <label>
             {t('business.ledger.statementBalance', { currency: business.currency })}

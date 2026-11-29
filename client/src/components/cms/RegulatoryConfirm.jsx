@@ -4,6 +4,7 @@ import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import './RegulatoryConfirm.css';
+import DateInput from '../ui/DateInput.jsx';
 
 // P13-05 (2026-11-23): the regulatory values of the client's référentiel
 // (taxes, social contributions, micro-importing, customs) are never applied
@@ -130,7 +131,7 @@ export default function RegulatoryConfirm() {
                 </label>
                 <label htmlFor={`${id}-from`}>
                   {t('admin.regulatory.from')}
-                  <input id={`${id}-from`} type="date" value={current.from} onChange={(event) => edit(param, { from: event.target.value })} />
+                  <DateInput id={`${id}-from`} value={current.from} onChange={(event) => edit(param, { from: event.target.value })} />
                 </label>
                 <button type="button" className="regulatory-confirm" disabled={busy === param.key} onClick={() => confirm(param)}>
                   {t('admin.regulatory.confirm')}

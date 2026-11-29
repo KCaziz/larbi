@@ -11,6 +11,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import InvoiceSheet from './InvoiceSheet.jsx';
 import './Invoice.css';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // Invoice generator (P4-03). The person fills in the invoice; the SERVER checks
 // it and computes every amount (integers, no floating point). The PDF is the
@@ -151,12 +152,12 @@ export default function InvoicePage() {
               </label>
               <label>
                 {t('invoice.issueDate')}
-                <input type="date" value={form.issueDate} onChange={(e) => set('issueDate', e.target.value)} aria-invalid={Boolean(errors.issueDate)} />
+                <DateInput value={form.issueDate} onChange={(e) => set('issueDate', e.target.value)} aria-invalid={Boolean(errors.issueDate)} />
                 {err('issueDate')}
               </label>
               <label>
                 {t('invoice.dueDate')}
-                <input type="date" value={form.dueDate} onChange={(e) => set('dueDate', e.target.value)} aria-invalid={Boolean(errors.dueDate)} />
+                <DateInput value={form.dueDate} onChange={(e) => set('dueDate', e.target.value)} aria-invalid={Boolean(errors.dueDate)} />
                 {err('dueDate')}
               </label>
               <label>

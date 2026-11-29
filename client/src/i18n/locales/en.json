@@ -2140,7 +2140,10 @@
     "critical": "Critical question",
     "criticalFailed_one": "{{count}} mistake on a critical question: the quiz is not passed, whatever the score.",
     "criticalFailed_other": "{{count}} mistakes on critical questions: the quiz is not passed, whatever the score.",
-    "exerciseRequired": "Your last quiz is under 60 %: rewrite the module exercise before a new attempt."
+    "exerciseRequired": "Your last quiz is under 60 %: rewrite the module exercise before a new attempt.",
+    "blockedTitle": "A new attempt after the exercise",
+    "blockedText": "Your last quiz scored {{score}} %, under the {{threshold}} % threshold. The catch-up rule asks you to read the lesson again and rewrite the module exercise. Then you can take the quiz again.",
+    "blockedAction": "Rewrite the exercise"
   },
   "maintenance": {
     "banner": "The site is under maintenance: only administrators can browse it normally.",
@@ -4821,7 +4824,7 @@
     "title": "Financial knowledge passport",
     "intro": "Your completed formations, passed quizzes, and what is left to do — not a bank score, not a solvency measure.",
     "disclaimer": "The passport is not a bank score and does not measure solvency: it is a summary of your learning progress, nothing more.",
-    "print": "Print",
+    "print": "Save as PDF or print",
     "titles": {
       "avenir": "Avenir passport",
       "etudiant": "Student passport",
@@ -4848,7 +4851,11 @@
     "noNextSteps": "No formation in progress yet.",
     "browseCatalogue": "Browse the catalogue",
     "quizzesTitle": "Passed quizzes",
-    "noQuizzes": "No passed quiz yet."
+    "noQuizzes": "No passed quiz yet.",
+    "printHint": "The document shows your name and the date: you can join it to an application (job, internship, grant). Choose « Save as PDF » in the window that opens.",
+    "printedFor": "Issued for {{name}}, on {{date}}",
+    "nextCount": "{{done}} of {{total}} lessons",
+    "nextGo": "Resume: {{title}}"
   },
   "notifications": {
     "title": "Notifications",
@@ -7900,7 +7907,8 @@
     "forYou": "For your profile",
     "done": "Completed",
     "missionsAvailable_one": "{{count}} mission to play",
-    "missionsAvailable_other": "{{count}} missions to play"
+    "missionsAvailable_other": "{{count}} missions to play",
+    "academyHint": "Each FINCLUDIA Academy course has its own path (entry test, modules, integrative case). It appears at the top of the course page once you are enrolled."
   },
   "payslip": {
     "title": "Payslip decoder",
@@ -7979,7 +7987,11 @@
       "use_one": "Use this line",
       "use_other": "Use these {{count}} lines",
       "cancel": "Cancel"
-    }
+    },
+    "confirmIncomeUpdate": "You already have a salary taken from a payslip: « {{label}} », {{previous}} a month. Update it to {{net}} a month? No second salary is added.",
+    "confirmUpdate": "Update my salary",
+    "incomeUpdated": "Monthly salary updated.",
+    "incomeUpdateReason": "Updated from a new payslip"
   },
   "toolsCatalogue": {
     "title": "Tools",
@@ -8884,10 +8896,48 @@
     "inactive": "Inactive",
     "removeMember": "Remove",
     "memberPrompt": "E-mail of the account to add:",
-    "addMember": "Add a member",
+    "addMember": "Add the member",
     "memberAdded": "Member added.",
     "licencesPrompt": "Number of licences (0 = unlimited):",
-    "changeLicences": "Change the licences"
+    "changeLicences": "Change the licences",
+    "howTitle": "How partners work",
+    "how1Title": "Create the partner’s space",
+    "how1": "A bank or financing body (financer), a university or school (institution), a crowdfunding platform.",
+    "how2Title": "Add its members",
+    "how2": "With the e-mail address of their FINCLUDIA account. A member then sees « Partner space » in their account menu. Without a member, nobody can open the space.",
+    "how3Title": "Publish its offers",
+    "how3": "For a financer: its offers are shown to organisations, and the requests sent to an offer arrive in the space linked to that offer.",
+    "parts": {
+      "spaces": "Partner spaces",
+      "offers": "Offers",
+      "requests": "Requests"
+    },
+    "offersTitle": "Partners’ offers",
+    "offersIntro": "What organisations consult in their space (Projects and funding). Link each offer to the space of the financer that receives the requests.",
+    "noOffer": "No offer yet. Add one with the form below.",
+    "receivingSpace": "Space receiving the requests",
+    "newOffer": "Add an offer",
+    "requestsIntro": "The requests sent by organisations to the offers, with what they chose to share.",
+    "noSpaceYet": "No partner space yet. Create one with the form below.",
+    "newSpace": "Create a partner space",
+    "spaceNameHint": "For example: Test Bank",
+    "kindHelp": {
+      "financer": "Financer: its members read the requests sent to its offers, and the passports and invoice batches organisations share with it.",
+      "institution": "Institution: its members create programmes, cohorts, courses and sessions; they only see aggregated figures.",
+      "cip": "Crowdfunding platform: its members read the validated reports of the campaigns linked to it."
+    },
+    "membersTitle_one": "Members ({{count}})",
+    "membersTitle_other": "Members ({{count}})",
+    "noMember": "No member: nobody can open this space yet. Add at least one account below.",
+    "memberEmail": "E-mail of the FINCLUDIA account to add",
+    "memberWhere": "The member opens the space from their account menu → « Partner space ». The account must already exist.",
+    "deactivateSpace": "Deactivate the space",
+    "activateSpace": "Reactivate the space",
+    "errors": {
+      "accountNotFound": "No FINCLUDIA account uses this e-mail address. The person must create their account first.",
+      "spaceNotFound": "This space no longer exists.",
+      "memberNotFound": "This member is no longer in the space."
+    }
   },
   "adminForum": {
     "title": "Forum moderation",
@@ -9034,7 +9084,10 @@
       "formationNotFound": "This course is not published.",
       "memberNotFound": "This learner no longer exists.",
       "invalidTransition": "This step does not apply now."
-    }
+    },
+    "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
+    "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
+    "noneAdmin": "Create a space and add members"
   },
   "myCohorts": {
     "title": "Courses offered",
@@ -9250,7 +9303,18 @@
     "variantRight": "Right.",
     "variantWrong": "Not quite: the expected result is {{expected}} {{unit}}.",
     "variantAgain": "New wording",
-    "variantBest": "Best score: {{score}} % ({{attempts}} wording(s))."
+    "variantBest": "Best score: {{score}} % ({{attempts}} wording(s)).",
+    "correctionHelpLabel": "What is the model answer?",
+    "correctionHelp": "The model answer is written by the teaching team. It appears after your own answer. Compare both, then tick the steps your answer meets: this gives your exercise mark.",
+    "caseFailedCritical": "Case not passed: you reported a critical error. The grid gives {{score}} %, but a critical error prevents passing the case, whatever the score.",
+    "caseCriticalEffect": "Ticking this box makes the case not passed, whatever the grid score.",
+    "caseSaved": "Grid saved: the result of the case is updated above.",
+    "caseSavedCritical": "Grid saved with a critical error: the case is not passed.",
+    "teaserTitle": "My FINCLUDIA Academy path",
+    "teaserPretest": "An entry test to begin: one question per module, and the modules you already master are exempted.",
+    "teaserModules": "Each module is validated by a quiz, an exercise and a mission.",
+    "teaserCase": "A corrected integrative case ends the path, then the learning certificate.",
+    "teaserEnroll": "Enrol: « My path » and the entry test then appear at the top of this page."
   },
   "institution": {
     "formationsTitle": "Your courses",
@@ -9336,7 +9400,8 @@
       "bank": "My bank (rate applied)",
       "exchangeOffice": "Licensed exchange office",
       "contract": "Partner contract or invoice",
-      "other": "Other source"
+      "other": "Other source",
+      "entered": "Rate typed by the business"
     },
     "rules": {
       "phone": "Digits only, with spaces, dots or dashes if you like, and « + » before a country code (6 to 15 digits).",

@@ -9,6 +9,7 @@ import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot H (2026-11-24): the rest of human resources (ECR-0274 to 0277):
 // timesheets approved by another person (approved overtime feeds the payroll),
@@ -128,7 +129,7 @@ function Timesheet({ employee, manage, run }) {
             >
               <label>
                 {t('business.staff.day')}
-                <input type="date" value={form.workedOn} onChange={(e) => setForm((p) => ({ ...p, workedOn: e.target.value }))} required />
+                <DateInput value={form.workedOn} onChange={(e) => setForm((p) => ({ ...p, workedOn: e.target.value }))} required />
               </label>
               <label>
                 {t('business.staff.hours')}
@@ -258,7 +259,7 @@ function Trainings({ business, data, employees, manage, run }) {
             </label>
             <label>
               {t('business.staff.plannedAt')}
-              <input type="date" value={form.plannedAt} onChange={(e) => setForm((p) => ({ ...p, plannedAt: e.target.value }))} required />
+              <DateInput value={form.plannedAt} onChange={(e) => setForm((p) => ({ ...p, plannedAt: e.target.value }))} required />
             </label>
             {amounts && <AmountField id="training-cost" label={t('business.staff.cost')} currency={business.currency} value={form.cost} onChange={(v) => setForm((p) => ({ ...p, cost: v }))} />}
           </div>

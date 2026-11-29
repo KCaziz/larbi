@@ -9,6 +9,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // The common pot of a space (P9-09, the client's rule A1): what came in, what
 // went out, what is left — and, as a PROPOSAL, what a collective need would ask
@@ -154,7 +155,7 @@ export default function SpacePot({ t, language, spaceId, space, members, canAdmi
           <AmountField id="pot-value" label={t('spaces.pot.fields.amount')} value={form.value} currency={space.currency} onChange={(value) => setForm({ ...form, value })} required />
           <label htmlFor="pot-date">
             {t('spaces.pot.fields.date')}
-            <input id="pot-date" type="date" value={form.date} onChange={set('date')} required />
+            <DateInput id="pot-date" value={form.date} onChange={set('date')} required />
           </label>
         </div>
         <label htmlFor="pot-planned" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

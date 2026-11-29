@@ -6,13 +6,14 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
-import { useOfficialRate } from '../../lib/officialRate.js';
+import { rateOrigin, useOfficialRate } from '../../lib/officialRate.js';
 import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { RiskRegister } from './Risks.jsx';
-import { CurrencySelect, RateSourceSelect } from '../../components/fincludia/BusinessFields.jsx';
+import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
 // client's screens ECR-0350 to ECR-0371. FINCLUDIA prepares, computes and
@@ -197,7 +198,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
           </label>
           <label>
             {t('business.trade.plannedAt')}
-            <input type="date" value={form.plannedAt} onChange={set('plannedAt')} />
+            <DateInput value={form.plannedAt} onChange={set('plannedAt')} />
           </label>
         </div>
       )}
@@ -358,7 +359,7 @@ function NewCost({ op, business, run }) {
           amount: toMinorUnits(form.amount, currency, { allowZero: true }),
           currency,
           ...(form.label.trim() ? { label: form.label.trim() } : {}),
-          ...(foreign ? { rate: Number(String(form.rate).replace(',', '.')), rateDate: iso(form.rateDate), rateSource: form.rateSource.trim() } : {}),
+          ...(foreign ? (() => { const origin = rateOrigin(form, { max: today() }); return { rate: Number(String(form.rate).replace(',', '.')), rateDate: iso(origin.rateDate), rateSource: origin.rateSource }; })() : {}),
           ...(form.paid ? { paidAt: new Date().toISOString() } : {}),
         };
         if (await run(() => api.post(`/fin/entreprise/operations/${op.id}/couts`, body, { idempotencyKey: key }), 'business.trade.costAdded')) {
@@ -394,14 +395,6 @@ function NewCost({ op, business, run }) {
           <label>
             {t('business.trade.rateField', { from: form.currency.toUpperCase(), to: business.currency })}
             <input id={`cost-rate-${op.id}`} type="number" min="0.000001" step="any" value={form.rate} onChange={set('rate')} required />
-          </label>
-          <label>
-            {t('business.trade.rateDate')}
-            <input type="date" value={form.rateDate} max={today()} onChange={set('rateDate')} required />
-          </label>
-          <label>
-            {t('business.trade.rateSource')}
-            <RateSourceSelect id={`cost-source-${op.id}`} value={form.rateSource} onChange={(v) => setForm((p) => ({ ...p, rateSource: v }))} required />
           </label>
         </div>
       )}
@@ -464,7 +457,7 @@ function Reception({ op, items, run }) {
         </label>
         <label>
           {t('business.pilot.date')}
-          <input type="date" value={form.receivedAt} onChange={set('receivedAt')} required />
+          <DateInput value={form.receivedAt} onChange={set('receivedAt')} required />
         </label>
       </div>
       <Button type="submit" variant="secondary">

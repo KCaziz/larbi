@@ -12,7 +12,9 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { FinancerShares } from '../entreprise/Financing.jsx';
 import { OwnFormations, Sessions } from './InstitutionTraining.jsx';
+import { useAuth } from '../../auth/useAuth.js';
 import '../entreprise/Business.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot I (2026-11-25): the partners' and institutions' own space
 // (ECR-0287 to 0294, ECR-0307). Nothing is shown without a consent given
@@ -37,6 +39,7 @@ async function download(path, name, t) {
 
 export default function PartnerPortalPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const spaces = useApi('/fin/partenaire/espaces');
   const [chosen, setChosen] = useState(null);
   const [message, setMessage] = useState(null);
@@ -69,7 +72,24 @@ export default function PartnerPortalPage() {
         {spaces.status === 'loading' && !spaces.data ? (
           <LoadingState />
         ) : list.length === 0 ? (
-          <p className="business-empty">{t('partnerPortal.none')}</p>
+          // R21 (2026-11-29): what this space is, and how one becomes a member.
+          <section className="partner-none" aria-labelledby="partner-none-title">
+            <h2 id="partner-none-title">{t('partnerPortal.none')}</h2>
+            <p>{t('partnerPortal.noneWhat')}</p>
+            <ul>
+              <li>{t('partnerPortal.kinds.financer')}</li>
+              <li>{t('partnerPortal.kinds.institution')}</li>
+              <li>{t('partnerPortal.kinds.cip')}</li>
+            </ul>
+            <p>
+              <strong>{t('partnerPortal.noneHow')}</strong>
+            </p>
+            {user?.role === 'admin' && (
+              <Button to="/admin/partenaires" variant="primary" arrow>
+                {t('partnerPortal.noneAdmin')}
+              </Button>
+            )}
+          </section>
         ) : (
           <>
             {list.length > 1 && (
@@ -257,7 +277,7 @@ function File({ spaceId, id, run, onChange }) {
             {form.kind === 'piece' && (
               <label>
                 {t('partnerPortal.dueAt')}
-                <input type="date" value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
+                <DateInput value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
               </label>
             )}
           </div>
@@ -330,7 +350,7 @@ function Institution({ spaceId, run }) {
           </label>
           <label>
             {t('partnerPortal.startsAt')}
-            <input type="date" value={form.startsAt} onChange={(e) => setForm((p) => ({ ...p, startsAt: e.target.value }))} required />
+            <DateInput value={form.startsAt} onChange={(e) => setForm((p) => ({ ...p, startsAt: e.target.value }))} required />
           </label>
         </div>
         <label>

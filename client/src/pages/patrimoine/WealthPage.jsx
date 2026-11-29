@@ -21,6 +21,7 @@ import RingChart from '../../components/fincludia/RingChart.jsx';
 import BarList from '../../components/fincludia/charts/BarList.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Wealth.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // Real patrimony (P6-11), screens C16 and JA07.
 //
@@ -305,7 +306,7 @@ function AssetForm({ t, currency: defaultCurrency, references, run, onDone }) {
         <AmountField id="asset-amount" label={t('wealth.fields.value')} value={amount} onChange={setAmount} currency={currency} required />
         <label htmlFor="asset-date">
           {t('wealth.fields.valuedAt')}
-          <input id="asset-date" type="date" value={valuedAt} onChange={(event) => setValuedAt(event.target.value)} required />
+          <DateInput id="asset-date" value={valuedAt} onChange={(event) => setValuedAt(event.target.value)} required />
         </label>
         <label htmlFor="asset-liquidity">
           {t('wealth.fields.liquidity')}

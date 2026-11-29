@@ -52,9 +52,18 @@ export default function PayslipPage() {
   const [confirmIncome, setConfirmIncome] = useState(false);
   const [incomeAdded, setIncomeAdded] = useState(false);
   const [toDelete, setToDelete] = useState(null);
+  // R21 (2026-11-29): the salary already taken from a payslip, if any: it is
+  // updated, never doubled by a second monthly income.
+  const [existing, setExisting] = useState(null);
   useDocumentMeta(t('payslip.title'), t('payslip.intro'));
 
   const money = (minor) => formatAmount(i18n.language, minor, CURRENCY);
+  // « 2026-10 » → « octobre 2026 ».
+  const monthLabel = (period) => {
+    const [year, month] = String(period ?? '').split('-').map(Number);
+    if (!year || !month) return period ?? '';
+    return new Intl.DateTimeFormat(i18n.language === 'tzm' ? 'fr' : i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
+  };
   const kindLabel = (kind) => t(`payslip.kinds.${kind.key}`, { defaultValue: kind.label });
   const setLine = (id, patch) => setLines((previous) => previous.map((line) => (line.id === id ? { ...line, ...patch } : line)));
 
@@ -94,16 +103,35 @@ export default function PayslipPage() {
     }
   }
 
-  async function addIncome() {
+  async function askIncome() {
     setError(null);
     try {
-      await api.post('/fin/revenus', {
-        label: sent.period ? t('payslip.incomeLabelPeriod', { period: sent.period }) : t('payslip.incomeLabel'),
-        value: result.net.resultat,
-        currency: CURRENCY,
-        frequency: 'mensuel',
-        startDate: new Date().toISOString(),
-      });
+      const { incomes = [] } = await api.get('/fin/revenus');
+      // A salary added before R21 has no mark: it is found by the words it was given.
+      const prefix = t('payslip.incomeLabel').replace(/\)$/, '');
+      setExisting(incomes.find((income) => (income.sourceRef === 'payslip' || income.label.startsWith(prefix)) && !income.archivedAt && !income.endDate) ?? null);
+    } catch {
+      setExisting(null);
+    }
+    setConfirmIncome(true);
+  }
+
+  async function addIncome() {
+    setError(null);
+    const label = sent.period ? t('payslip.incomeLabelPeriod', { period: monthLabel(sent.period) }) : t('payslip.incomeLabel');
+    try {
+      if (existing) {
+        await api.patch(`/fin/revenus/${existing.id}`, { label, value: result.net.resultat, reason: t('payslip.incomeUpdateReason') });
+      } else {
+        await api.post('/fin/revenus', {
+          label,
+          value: result.net.resultat,
+          currency: CURRENCY,
+          frequency: 'mensuel',
+          startDate: new Date().toISOString(),
+          fromPayslip: true,
+        });
+      }
       setIncomeAdded(true);
       setConfirmIncome(false);
     } catch (err) {
@@ -290,20 +318,24 @@ export default function PayslipPage() {
 
             {incomeAdded ? (
               <Notice variant="info">
-                {t('payslip.incomeAdded')} <Link to="/app/synthese">{t('payslip.seeIncomes')}</Link>
+                {existing ? t('payslip.incomeUpdated') : t('payslip.incomeAdded')} <Link to="/app/synthese">{t('payslip.seeIncomes')}</Link>
               </Notice>
             ) : confirmIncome ? (
               <div className="payslip-confirm" role="group" aria-label={t('payslip.addIncome')}>
-                <p>{t('payslip.confirmIncome', { net: money(result.net.resultat) })}</p>
+                <p>
+                  {existing
+                    ? t('payslip.confirmIncomeUpdate', { net: money(result.net.resultat), label: existing.label, previous: money(existing.value) })
+                    : t('payslip.confirmIncome', { net: money(result.net.resultat) })}
+                </p>
                 <Button type="button" variant="primary" onClick={addIncome}>
-                  {t('payslip.confirm')}
+                  {existing ? t('payslip.confirmUpdate') : t('payslip.confirm')}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setConfirmIncome(false)}>
                   {t('payslip.cancel')}
                 </Button>
               </div>
             ) : (
-              <Button type="button" variant="ghost" onClick={() => setConfirmIncome(true)} disabled={!(result.net.resultat > 0)}>
+              <Button type="button" variant="ghost" onClick={askIncome} disabled={!(result.net.resultat > 0)}>
                 <Wallet size={16} aria-hidden="true" />
                 {t('payslip.addIncome')}
               </Button>
@@ -324,7 +356,7 @@ export default function PayslipPage() {
             {fiches.map((fiche) => (
               <li key={fiche.id}>
                 <div>
-                  <strong>{fiche.period ?? new Date(fiche.createdAt).toLocaleDateString(i18n.language)}</strong>
+                  <strong>{fiche.period ? monthLabel(fiche.period) : new Date(fiche.createdAt).toLocaleDateString(i18n.language)}</strong>
                   <span>
                     {t('payslip.gross')} {money(fiche.gross)} · {t('payslip.net')} {money(fiche.value)}
                   </span>

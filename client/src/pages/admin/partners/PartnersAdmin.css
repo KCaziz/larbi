@@ -1,0 +1,237 @@
+/* R21 (2026-11-29): the partners' administration — how it works, three
+   parts, cards in relief. Tokens only. */
+.partners-how {
+  margin-block: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--accent-border);
+  border-block-start: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 70%);
+  box-shadow: var(--shadow-sm);
+}
+.partners-how h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+.partners-how ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+.partners-how li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px 12px 50px;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  counter-increment: how;
+}
+.partners-how li::before {
+  content: counter(how);
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: 12px;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+[dir='rtl'] .partners-how li {
+  padding: 12px 50px 12px 14px;
+}
+.partners-how li strong {
+  color: var(--text-h);
+}
+.partners-how li span {
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.partners-tabs .business-tab {
+  gap: 8px;
+}
+.partners-count {
+  min-inline-size: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+.business-tab.is-on .partners-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.partners-part {
+  margin-block-start: 18px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.partners-part > h2 {
+  margin: 0 0 6px;
+  padding-inline-start: 12px;
+  border-inline-start: 4px solid var(--accent);
+}
+.partners-intro {
+  margin: 0 0 16px;
+  color: var(--text);
+}
+.partners-subtitle {
+  margin: 26px 0 10px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--brass);
+}
+
+.partners-table .partners-name {
+  display: block;
+  color: var(--text-h);
+  font-weight: 700;
+}
+.partners-type {
+  display: inline-block;
+  margin-block-start: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brass-bg);
+  color: var(--brass);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.partners-number {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 30px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 700;
+}
+.partners-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.partners-badge {
+  padding: 2px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.partners-badge.is-on {
+  border-color: var(--green);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.partners-table select {
+  max-inline-size: 220px;
+}
+
+.partners-space {
+  border-inline-start-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.partners-space-institution {
+  border-inline-start-color: var(--brass);
+}
+.partners-space-cip {
+  border-inline-start-color: var(--clay);
+}
+.partners-space.is-off {
+  opacity: 0.75;
+}
+.partners-space-name {
+  font-size: 1.08rem;
+}
+.partners-space .business-document-head .partners-badge {
+  margin-inline-start: auto;
+}
+.partners-kind-help {
+  color: var(--text);
+  font-size: 0.92rem;
+}
+.partners-members {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+}
+.partners-members h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.partners-members .trade-pieces {
+  margin: 0;
+}
+.partners-members .trade-pieces li {
+  border-inline-start-color: var(--green);
+  background: var(--surface);
+}
+.partners-members .trade-pieces li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.partners-members .fin-hint {
+  margin: 0;
+}
+.partners-no-member {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  color: var(--text-h);
+  font-weight: 600;
+}
+.partners-add-member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.partners-add-member label {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 4px;
+  font-weight: 500;
+}
+.partners-add-member input {
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+.partners-publics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 16px;
+  margin-block-start: 8px;
+}
+.partners-publics legend {
+  margin-block-end: 8px;
+  font-weight: 600;
+}

@@ -193,13 +193,20 @@ export async function answerExerciseVariant(userId, courseId, { answer }) {
 
 // Rule "Rattrapage": under 60 %, a new QCM attempt needs the exercise written
 // again after the failed attempt (guided re-reading + mandatory exercise).
-export async function assertCanRetry(db, userId, quizId) {
-  const module = await db.finAcademyModule.findUnique({ where: { quizId }, select: { id: true, exercise: true } });
-  if (!module || !module.exercise.trim()) return;
+// R21 (2026-11-29): the same rule, said BEFORE the learner clicks: null when a
+// new attempt is allowed, otherwise the reason and the lesson of the exercise.
+export async function retryBlock(db, userId, quizId) {
+  const module = await db.finAcademyModule.findUnique({ where: { quizId }, select: { id: true, exercise: true, courseId: true } });
+  if (!module || !module.exercise.trim()) return null;
   const last = await db.quizAttempt.findFirst({ where: { quizId, submittedAt: { not: null }, enrollment: { userId } }, orderBy: { submittedAt: 'desc' }, select: { score: true, submittedAt: true } });
-  if (!last || (last.score ?? 0) >= RULES.reinforce) return;
+  if (!last || (last.score ?? 0) >= RULES.reinforce) return null;
   const record = await db.finSkillRecord.findUnique({ where: { userId_moduleId: { userId, moduleId: module.id } }, select: { exerciseSavedAt: true } });
-  if (!record?.exerciseSavedAt || record.exerciseSavedAt < last.submittedAt) throw new HttpError(409, 'Write the exercise again before a new attempt', { reason: 'exercise_required' });
+  if (!record?.exerciseSavedAt || record.exerciseSavedAt < last.submittedAt) return { reason: 'exercise_required', courseId: module.courseId, score: last.score ?? 0, threshold: RULES.reinforce };
+  return null;
+}
+
+export async function assertCanRetry(db, userId, quizId) {
+  if (await retryBlock(db, userId, quizId)) throw new HttpError(409, 'Write the exercise again before a new attempt', { reason: 'exercise_required' });
 }
 
 // The questions missed at the last attempt, with their explanation (remediation).

@@ -8,6 +8,7 @@ import BarList from '../../components/fincludia/charts/BarList.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // The tasks of one space (P9-06): a module apart from the finances. Nothing here
 // creates a movement, and the two figures (COL-F11, COL-F12) are read from the
@@ -153,7 +154,7 @@ export default function SpaceTasks({ t, language, spaceId, members, run, feedbac
           </label>
           <label htmlFor="task-due">
             {t('spaces.tasks.fields.dueDate')}
-            <input id="task-due" type="date" value={form.dueDate} onChange={set('dueDate')} />
+            <DateInput id="task-due" value={form.dueDate} onChange={set('dueDate')} />
           </label>
           <label htmlFor="task-priority">
             {t('spaces.tasks.fields.priority')}

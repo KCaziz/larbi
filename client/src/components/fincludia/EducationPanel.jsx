@@ -41,7 +41,11 @@ export default function EducationPanel({ mode = 'formation' }) {
       {parcours && mode !== 'certificates' && (
         <div className="education-parcours">
           {parcours.statut === 'en_preparation' ? (
-            <p className="fin-hint">{t('education.parcoursPreparing', { name: parcours.name })}</p>
+            <>
+              <p className="fin-hint">{t('education.parcoursPreparing', { name: parcours.name })}</p>
+              {/* R21: where the path of an Academy formation is (entry test, modules, case). */}
+              <p className="education-academy-hint">{t('education.academyHint')}</p>
+            </>
           ) : (
             <>
               <p>
@@ -82,16 +86,32 @@ export default function EducationPanel({ mode = 'formation' }) {
           <h3>
             <GraduationCap size={16} aria-hidden="true" /> {t('education.recommended')}
           </h3>
+          {/* R21 (2026-11-29): each recommendation is a card, with its icon, its
+              collection, its badges and the way in. */}
           <ul className="education-recommended">
-            {recommandees.map((row) => (
-              <li key={row.slug}>
-                <Link to={`/app/formation/${row.slug}`}>
-                  <span>{row.title}</span>
-                  {row.pourVous && <span className="education-tag">{t('education.forYou')}</span>}
-                  {row.termine && <span className="education-tag education-tag-done">{t('education.done')}</span>}
-                </Link>
-              </li>
-            ))}
+            {recommandees.map((row) => {
+              const [collection, name] = row.title.includes(' — ') ? [row.title.split(' — ')[0], row.title.split(' — ').slice(1).join(' — ')] : [null, row.title];
+              return (
+                <li key={row.slug}>
+                  <Link to={`/app/formation/${row.slug}`} className={row.termine ? 'education-card is-done' : row.pourVous ? 'education-card is-for-you' : 'education-card'}>
+                    <span className="education-card-icon" aria-hidden="true">
+                      {row.termine ? <Award size={20} /> : <GraduationCap size={20} />}
+                    </span>
+                    <span className="education-card-body">
+                      {collection && <small className="education-card-eyebrow">{collection}</small>}
+                      <strong>{name}</strong>
+                      {(row.pourVous || row.termine) && (
+                        <span className="education-card-tags">
+                          {row.pourVous && <span className="education-tag">{t('education.forYou')}</span>}
+                          {row.termine && <span className="education-tag education-tag-done">{t('education.done')}</span>}
+                        </span>
+                      )}
+                    </span>
+                    <ArrowRight size={18} aria-hidden="true" className="education-card-go icon-dir" />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </>
       )}

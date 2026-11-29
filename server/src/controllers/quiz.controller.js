@@ -2,7 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { toEnrollmentSummary, toQuizSummary } from '../serializers/learner.js';
 import { reevaluateEnrollment, reissueAfterCompetence, withEnrollmentLock } from '../services/progress.service.js';
 import { choiceOrderFor, drawQuestions, gradeAttempt, shuffled, toCorrection, toLearnerQuestion, withChoiceOrder } from '../services/quiz.service.js';
-import { assertCanRetry, refreshSkillRecord } from '../services/finSkills.service.js';
+import { assertCanRetry, refreshSkillRecord, retryBlock } from '../services/finSkills.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { assertCanRead, findEnrollment, loadForUser } from './learn.controller.js';
 
@@ -42,7 +42,7 @@ export async function getQuiz(req, res) {
   const { enrollment, quiz } = await loadQuiz(req);
   const attempts = await attemptsOf(enrollment.id, quiz.id);
   res.json({
-    quiz: { ...summaryFor(quiz, attempts), instructions: quiz.instructions },
+    quiz: { ...summaryFor(quiz, attempts), instructions: quiz.instructions, retryBlock: await retryBlock(prisma, req.user.id, quiz.id) },
     openAttempt: attempts.some((a) => !a.submittedAt),
   });
 }
@@ -141,7 +141,7 @@ export async function submitAttempt(req, res) {
       // Without a correction the learner only learns the score, never which answers were right.
       corrections: quiz.showCorrection ? graded.results.map((r) => toCorrection(r, quiz)) : [],
     },
-    quiz: { ...summaryFor(quiz, attempts), instructions: quiz.instructions },
+    quiz: { ...summaryFor(quiz, attempts), instructions: quiz.instructions, retryBlock: await retryBlock(prisma, req.user.id, quiz.id) },
     enrollment: toEnrollmentSummary(fresh, formation.courses, formation.quizzes),
   });
 }

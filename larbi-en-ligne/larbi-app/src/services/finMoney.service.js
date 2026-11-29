@@ -31,6 +31,7 @@ const INCOME_SELECT = {
   endDate: true,
   scope: true,
   source: true,
+  sourceRef: true,
   status: true,
   confidence: true,
   consentUses: true,
@@ -131,7 +132,9 @@ export async function createIncome(prisma, userId, body) {
         scope: body.scope ?? 'personal',
         consentUses: body.consentUses ?? [],
         // Typed by a person: entered by hand, and declared rather than proven.
-        source: 'manual',
+        // R21: a salary taken from a decoded payslip comes from a document.
+        source: body.fromPayslip ? 'document' : 'manual',
+        sourceRef: body.fromPayslip ? 'payslip' : null,
         status: body.status ?? 'declared',
       },
       select: INCOME_SELECT,

@@ -86,3 +86,49 @@ describe('the period', () => {
     assert.equal(findPeriod('Date d’embauche 01/2020'), null, 'a date with no period word beside it is not the period');
   });
 });
+
+// R21 (2026-11-29): a payslip as Algerian payroll software prints it — acronyms
+// with dots, the line of the month, sub-totals. Before, « I.R.G » and « I.E.P »
+// were dropped, « Retenue S.S » was an « other deduction », the month was
+// proposed as 2 026 DA and the sub-totals as lines.
+describe('a typical Algerian payslip', () => {
+  const text = [
+    'SARL EXEMPLE - Bulletin de paie',
+    'Mois de : Octobre 2026',
+    'Salaire de base 22 3 636,36 80 000,00',
+    'I.E.P 10% 8 000,00',
+    'Prime de panier 22 200,00 4 400,00',
+    'Indemnité de transport 2 000,00',
+    'Salaire de poste 94 400,00',
+    'Retenue S.S 9% 94 400,00 8 496,00',
+    'Salaire imposable 85 904,00',
+    'I.R.G 14 571,00',
+    'Retenue Mutuelle 500,00',
+    'Net à payer 70 833,00',
+  ].join('\n');
+
+  test('every line is read, with its kind; the month and the sub-totals are not lines', () => {
+    const { candidates, declaredNet, period } = parsePayslip(text);
+    assert.equal(period, '2026-10');
+    assert.equal(declaredNet, 7083300);
+    assert.deepEqual(
+      candidates.map((c) => [c.kind, c.value]),
+      [
+        ['base_salary', 8000000],
+        ['seniority', 800000],
+        ['bonus', 440000],
+        ['allowance', 200000],
+        ['social_employee', 849600],
+        ['irg', 1457100],
+        ['other_deduction', 50000],
+      ],
+    );
+  });
+
+  test('the lines kept give back the net printed on the payslip', () => {
+    const { candidates, declaredNet } = parsePayslip(text);
+    const minus = new Set(['social_employee', 'irg', 'other_deduction', 'advance']);
+    const net = candidates.reduce((total, c) => total + (minus.has(c.kind) ? -c.value : c.value), 0);
+    assert.equal(net, declaredNet);
+  });
+});

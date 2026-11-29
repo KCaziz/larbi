@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { BookOpen, Printer } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleDot, Printer } from 'lucide-react';
+import { useAuth } from '../../auth/useAuth.js';
 import { formatDate } from '../../lib/format.js';
 import { useApi } from '../../lib/useApi.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
@@ -24,6 +25,7 @@ import './Passport.css';
 export default function PassportPage() {
   const catalogue = useCatalogueBase();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   useDocumentMeta(t('passport.title'), t('passport.intro'));
   const { status, data, reload } = useApi('/fin/passeport');
 
@@ -43,14 +45,22 @@ export default function PassportPage() {
   return (
     <>
     <PageHeader icon={BookOpen} title={title} subtitle={t('passport.intro')} maxWidth={980}>
+      {/* R21 (2026-11-29): the passport printed or saved as PDF is a document
+          (who, when, what), to join to a file — not a picture of the screen. */}
       <div className="passport-actions">
         <Button onClick={() => window.print()}>
           <Printer size={16} strokeWidth={1.9} aria-hidden="true" />
           {t('passport.print')}
         </Button>
+        <p className="fin-hint">{t('passport.printHint')}</p>
       </div>
     </PageHeader>
     <div className="passport-wrap">
+      <div className="passport-print-head" aria-hidden="true">
+        <strong>{title}</strong>
+        <span>{t('passport.printedFor', { name: user?.name || user?.email || '', date: formatDate(i18n.language, new Date().toISOString()) })}</span>
+        <span>{t('passport.disclaimer')}</span>
+      </div>
       {/* The parcours of the profile and the missions (P8-17). */}
       <EducationPanel mode="progress" />
 
@@ -108,17 +118,41 @@ export default function PassportPage() {
             {t('passport.noNextSteps')} <Link to={catalogue}>{t('passport.browseCatalogue')}</Link>
           </p>
         ) : (
-          <ul className="passport-list passport-next-steps">
-            {p.etapesSuivantes.map((entry) => (
-              <li key={entry.formation.slug}>
-                <span>{entry.formation.title}</span>
-                <ul>
-                  {entry.remaining.map((courseTitle) => (
-                    <li key={courseTitle}>{courseTitle}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
+          <ul className="passport-next-steps">
+            {p.etapesSuivantes.map((entry) => {
+              // R21: each step is a way in: the lesson it opens, and where the formation stands.
+              const steps = entry.steps ?? entry.remaining.map((title) => ({ courseId: null, title }));
+              const first = steps.find((step) => step.courseId);
+              const done = entry.done ?? 0;
+              const total = entry.total ?? done + steps.length;
+              return (
+                <li key={entry.formation.slug} className="passport-next-card">
+                  <div className="passport-next-head">
+                    <Link to={`${catalogue}/${entry.formation.slug}`} className="passport-next-title">
+                      {entry.formation.title}
+                    </Link>
+                    <span className="passport-next-count">{t('passport.nextCount', { done, total })}</span>
+                  </div>
+                  <div className="passport-next-bar" aria-hidden="true">
+                    <span style={{ inlineSize: `${total ? Math.round((done / total) * 100) : 0}%` }} />
+                  </div>
+                  {first && (
+                    <Button to={`${catalogue}/${entry.formation.slug}/cours/${first.courseId}`} className="passport-next-go">
+                      {t('passport.nextGo', { title: first.title })}
+                      <ArrowRight className="icon-dir" size={16} aria-hidden="true" />
+                    </Button>
+                  )}
+                  <ol className="passport-next-list">
+                    {steps.map((step) => (
+                      <li key={step.courseId ?? step.title}>
+                        <CircleDot size={14} aria-hidden="true" />
+                        {step.courseId ? <Link to={`${catalogue}/${entry.formation.slug}/cours/${step.courseId}`}>{step.title}</Link> : <span>{step.title}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                </li>
+              );
+            })}
           </ul>
         )}
 

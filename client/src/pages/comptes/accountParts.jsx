@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import ColorPicker from '../../components/fincludia/ColorPicker.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // The pieces of « Mes comptes » that the list, the detail, the form and the
 // transfer screens share (P8-25: each screen of the client at its own
@@ -106,7 +107,7 @@ export function AccountForm({ types, currency, initial, onSubmit }) {
       </div>
       <div className="fin-field">
         <label htmlFor="account-opening-date">{t('accounts.fields.openingDate')}</label>
-        <input id="account-opening-date" type="date" value={state.openingDate} required onChange={(event) => setState({ ...state, openingDate: event.target.value })} />
+        <DateInput id="account-opening-date" value={state.openingDate} required onChange={(event) => setState({ ...state, openingDate: event.target.value })} />
       </div>
       <fieldset className="accounts-include">
         <legend>{t('accounts.include.title')}</legend>
@@ -208,7 +209,7 @@ export function AccountEditForm({ account, types = [], onSubmit }) {
       </div>
       <div className="fin-field">
         <label htmlFor={id('opening-date')}>{t('accounts.fields.openingDate')}</label>
-        <input id={id('opening-date')} type="date" value={state.openingDate} required onChange={(event) => setState({ ...state, openingDate: event.target.value })} />
+        <DateInput id={id('opening-date')} value={state.openingDate} required onChange={(event) => setState({ ...state, openingDate: event.target.value })} />
       </div>
       <fieldset className="accounts-include">
         <legend>{t('accounts.include.title')}</legend>
@@ -291,7 +292,7 @@ export function TransferForm({ accounts, onSubmit }) {
       {error && <p className="form-error">{error}</p>}
       <div className="fin-field">
         <label htmlFor="transfer-date">{t('accounts.fields.date')}</label>
-        <input id="transfer-date" type="date" value={state.date} required onChange={(event) => setState({ ...state, date: event.target.value })} />
+        <DateInput id="transfer-date" value={state.date} required onChange={(event) => setState({ ...state, date: event.target.value })} />
       </div>
       <div className="fin-field">
         <label htmlFor="transfer-note">{t('accounts.fields.note')}</label>

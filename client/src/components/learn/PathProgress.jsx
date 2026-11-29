@@ -76,12 +76,14 @@ export default function PathProgress({ slug }) {
         {path.validated && <p className="academy-verdict">{t('academy.pathValidated')}</p>}
       </div>
 
+      {/* R21: the entry test, the first thing to do in a path, shown as such. */}
+      <div className="academy-pretest-box" id="academy-pretest">
       <h3>{t('academy.pretestTitle')}</h3>
       {!pretest && !result && (
         <>
           <p>{path.pretest?.submitted ? t('academy.pretestTaken', { score: path.pretest.score, count: path.pretest.exempted.length }) : t('academy.pretestIntro', { score: path.rules.pretest })}</p>
           {!path.pretest?.submitted && (
-            <Button variant="secondary" disabled={busy} onClick={start}>
+            <Button variant="primary" disabled={busy} onClick={start} arrow>
               {path.pretest ? t('academy.pretestResume') : t('academy.pretestStart')}
             </Button>
           )}
@@ -130,6 +132,8 @@ export default function PathProgress({ slug }) {
           {error}
         </p>
       )}
+
+      </div>
 
       <h3>{t('academy.pathModules')}</h3>
       <div className="skills-scroll">

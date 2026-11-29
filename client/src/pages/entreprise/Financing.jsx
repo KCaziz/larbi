@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot F bis (2026-11-25): the financial passport of the organisation
 // (FAC-010, ECR-0107) and the receivables to finance (FAC-011, ECR-0104).
@@ -142,7 +143,7 @@ function ShareForm({ kind, id, financers, run, onDone }) {
         </label>
         <label>
           {t('business.passport.until')}
-          <input type="date" value={expiresAt} min={inDays(1)} max={inDays(180)} onChange={(e) => setExpiresAt(e.target.value)} required />
+          <DateInput value={expiresAt} min={inDays(1)} max={inDays(180)} onChange={(e) => setExpiresAt(e.target.value)} required />
         </label>
       </div>
       <label className="pilot-check">
@@ -212,11 +213,11 @@ export function PassportSection({ can, run }) {
           <div className="business-form-row">
             <label>
               {t('business.passport.from')}
-              <input type="date" value={form.from} onChange={(e) => setForm((p) => ({ ...p, from: e.target.value }))} required />
+              <DateInput value={form.from} onChange={(e) => setForm((p) => ({ ...p, from: e.target.value }))} required />
             </label>
             <label>
               {t('business.passport.to')}
-              <input type="date" value={form.to} min={form.from} onChange={(e) => setForm((p) => ({ ...p, to: e.target.value }))} required />
+              <DateInput value={form.to} min={form.from} onChange={(e) => setForm((p) => ({ ...p, to: e.target.value }))} required />
             </label>
           </div>
           <fieldset className="business-form-row">

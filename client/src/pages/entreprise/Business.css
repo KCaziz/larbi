@@ -1202,3 +1202,66 @@ span.business-document-warning {
   font-size: 0.85rem;
   font-weight: 700;
 }
+
+/* R21 (2026-11-29): inside a card (passport, invoice, partner space), each
+   part keeps its distance: the actions, the shares, the forms, the notes. */
+.business-document {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.business-document > * {
+  margin-block: 0;
+}
+.business-document > .trade-pieces li {
+  padding: 8px 12px;
+  background: var(--bg-alt);
+}
+
+/* R21: the rows of tabs inside a part (ledger views, partner spaces,
+   InvestLab): a row of buttons, the one shown filled. */
+.business-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 18px 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+}
+.business-tabs .business-tab {
+  width: auto;
+  min-height: 38px;
+}
+
+/* R21: the partner space of a person who is a member of none: what it is. */
+.partner-none {
+  padding: 20px 22px;
+  border: 1px solid var(--accent-border);
+  border-block-start: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface) 70%);
+}
+.partner-none h2 {
+  margin-block-start: 0;
+  font-size: 1.2rem;
+}
+.partner-none ul {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+}
+
+/* R21: a field alone on its line (a description, a note) keeps its distance
+   from the next line of fields. */
+.business-form > label:not(.pilot-check) {
+  margin-block-end: 14px;
+}
+.business-form > label:not(.pilot-check):last-child {
+  margin-block-end: 0;
+}
+.business-form > p.inv-note,
+.business-form > p.fin-hint {
+  margin-block: 8px 14px;
+}

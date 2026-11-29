@@ -17,6 +17,7 @@ import '../../components/fincludia/Fincludia.css';
 import './PaperPortfolio.css';
 import CompoundInterest, { COMPOUND_CLASSES } from './CompoundInterest.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // Paper portfolio and investment workshop (P6-12), screens C17 and EP03-EP07.
 //
@@ -256,7 +257,7 @@ function InstrumentForm({ t, currency, run, onDone }) {
         <AmountField id="paper-price" label={t('paper.fields.markPrice')} value={price} onChange={setPrice} currency={currency} required />
         <label htmlFor="paper-marked">
           {t('paper.fields.markedAt')}
-          <input id="paper-marked" type="date" value={markedAt} onChange={(event) => setMarkedAt(event.target.value)} required />
+          <DateInput id="paper-marked" value={markedAt} onChange={(event) => setMarkedAt(event.target.value)} required />
         </label>
       </div>
       {/* Why there is no list to pick from. */}

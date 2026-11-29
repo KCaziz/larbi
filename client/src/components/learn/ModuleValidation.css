@@ -177,3 +177,162 @@
 .academy-verdict.academy-wrong {
   color: var(--danger, var(--text));
 }
+
+/* ==========================================================================
+   R21 (2026-11-29): relief. Each block of a module is a card with its colour,
+   the corrected answer is tinted, the states are coloured badges.
+   ========================================================================== */
+.academy-module {
+  border-block-start: 4px solid var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface)) 0, var(--surface) 140px);
+  box-shadow: var(--shadow-sm);
+}
+.academy-module h2 svg {
+  flex: none;
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.academy-module h3 {
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--brass);
+  color: var(--text-h);
+}
+.academy-module > .btn,
+.academy-correction > .btn,
+.academy-correction form .btn {
+  margin-block: 4px 8px;
+}
+.academy-rule {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+.academy-checks li.ok {
+  color: var(--green);
+}
+.academy-correction {
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+}
+.academy-correction-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.academy-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.academy-help:hover,
+.academy-help[aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.academy-help-text {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-h);
+  font-size: 0.92rem;
+}
+.academy-step {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.academy-step span small {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--text);
+}
+.academy-critical.is-on {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.academy-verdict {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--green-bg);
+  color: var(--text-h);
+}
+.academy-verdict.academy-wrong {
+  background: var(--danger-bg);
+}
+.academy-remediation {
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+  border-inline-start: 4px solid var(--warn);
+  background: var(--warn-bg);
+}
+.academy-badge {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+.academy-badge-acquired,
+.academy-badge-mastered,
+.academy-badge-exempt {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.academy-badge-blocked,
+.academy-badge-redo,
+.academy-badge-refresh {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.academy-badge-reinforce,
+.academy-badge-progress {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+/* The entry test of a path: the first thing to do, shown as such. */
+.academy-pretest-box {
+  margin-block: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), color-mix(in srgb, var(--brass) 8%, var(--surface)));
+}
+.academy-pretest-box h3 {
+  margin-block-start: 0;
+  border: 0;
+  padding: 0;
+}
+.academy-pretest-box .btn {
+  margin-block-start: 6px;
+}
+.academy-path-teaser {
+  display: grid;
+  gap: 8px;
+}
+.academy-path-teaser ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+#academy-exercise,
+#academy-pretest {
+  scroll-margin-block-start: calc(var(--header-height, 72px) + 24px);
+}

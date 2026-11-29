@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot C (2026-11-23): steering the organisation — the home of its
 // public (01_PUBLICS « accueil spécialisé »), stock by lot (CNV-16), budgets,
@@ -212,7 +213,7 @@ export function CashPlanSection({ currency, canWrite, run }) {
           </label>
           <label>
             {t('business.pilot.observedAt')}
-            <input type="date" value={balance.observedAt} max={today()} onChange={(e) => setBalance((p) => ({ ...p, observedAt: e.target.value }))} required />
+            <DateInput value={balance.observedAt} max={today()} onChange={(e) => setBalance((p) => ({ ...p, observedAt: e.target.value }))} required />
           </label>
           <Button type="submit" variant="primary">
             {t('business.pilot.saveBalance')}
@@ -420,7 +421,7 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                 </label>
                 <label>
                   {t('business.pilot.date')}
-                  <input type="date" value={move.movedAt} onChange={(e) => setMove((p) => ({ ...p, movedAt: e.target.value }))} required />
+                  <DateInput value={move.movedAt} onChange={(e) => setMove((p) => ({ ...p, movedAt: e.target.value }))} required />
                 </label>
               </div>
               <div className="business-form-row">

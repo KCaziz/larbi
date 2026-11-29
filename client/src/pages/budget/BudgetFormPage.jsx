@@ -13,6 +13,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import ColorPicker from '../../components/fincludia/ColorPicker.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Budget.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // BUD-02 « Créer / modifier budget », at its own address (P8-25):
 // `/app/budgets/nouveau` and `/app/budgets/:id/modifier`. A new budget opens
@@ -131,11 +132,11 @@ function BudgetForm({ budget, onSubmit }) {
         </div>
         <div className="fin-field">
           <label htmlFor="new-budget-start">{t('budget.periodStart')}</label>
-          <input id="new-budget-start" type="date" value={form.periodStart} required onChange={(event) => setForm({ ...form, periodStart: event.target.value })} />
+          <DateInput id="new-budget-start" value={form.periodStart} required onChange={(event) => setForm({ ...form, periodStart: event.target.value })} />
         </div>
         <div className="fin-field">
           <label htmlFor="new-budget-end">{t('budget.periodEnd')}</label>
-          <input id="new-budget-end" type="date" value={form.periodEnd} required onChange={(event) => setForm({ ...form, periodEnd: event.target.value })} />
+          <DateInput id="new-budget-end" value={form.periodEnd} required onChange={(event) => setForm({ ...form, periodEnd: event.target.value })} />
         </div>
         <div className="fin-field">
           <label htmlFor="new-budget-recurrence">{t('budget.recurrence')}</label>

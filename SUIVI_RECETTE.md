@@ -25,16 +25,16 @@ Priorités : `🔴 high` (bloque l'utilisation) · `🟡 medium` (gêne réelle)
 | R6 — Pages à rendre compréhensibles | 7 | 7 |
 | R7 — Graphiques | 5 | 5 |
 | R8 — Deuxième passage (2026-11-05) | 12 | 12 |
-| R9 — Troisième passage (2026-11-08) | 19 | 18 |
+| R9 — Troisième passage (2026-11-08) | 19 | 19 |
 | R10 — Quatrième passage (2026-11-10) | 13 | 13 |
 | R11 — Cinquième passage (2026-11-11) | 15 | 15 |
 | R12 — Sixième passage (2026-11-12) | 4 | 4 |
 | R13 — Septième passage (2026-11-12) | 7 | 7 |
 | R14 — Huitième passage (2026-11-15) | 1 | 1 |
 | R16 — Neuvième passage (2026-11-17) | 6 | 6 |
-| **Total** | **127** | **126** |
+| **Total** | **127** | **127** |
 
-R9 : reste R9-18 (fiche de paie), aucun défaut reproduit, à préciser avec le client.
+R9 : R9-18 (fiche de paie) traité le 2026-11-29 par un test complet du décodeur, voir R21-13.
 
 Ordre de travail (R8) : les corrections courtes d'abord (R8-07, R8-03, R8-09, R8-10, R8-11), puis le sélecteur de catégorie (R8-01, R8-02), les dettes (R8-06), le fonds d'urgence et les « non calculé » (R8-04, R8-08), enfin le portefeuille fictif (R8-05).
 
@@ -725,7 +725,7 @@ Un prêt ou un emprunt enregistré n'apparaît ni dans « À faire », ni sur le
 - Réalisé (2026-11-08) : Une fois l’anneau dépassé en faisant défiler, il reste en haut de l’écran aplati en barre : mêmes parts, mêmes couleurs, même onglet, avec son total (« Dépenses : 18 000,00 DZD »). Avant, ce bandeau n’apparaissait qu’avec deux mois d’historique, donc jamais chez un nouvel utilisateur.
 
 ### R9-18 — Fiche de paie
-- Statut : `❌ todo`
+- Statut : `✅ done` (2026-11-29, voir R21-13)
 - Priorité : `🟡 medium`
 - Origine : `test.txt` l. 23 (3e passage)
 
@@ -1512,3 +1512,151 @@ Remarques notées par l'équipe en déroulant `SCENARIO_TEST_COMPLET.md` sur le 
   - build du client sans erreur ;
   - captures de la fiche de l'entreprise, de la navigation, de l'onglet budget et trésorerie, des ventes et de l'Accueil (clair et sombre).
   - La suite complète n'a pas été relancée.
+
+## R21 — Retours de recette du 2026-11-29 (`test.txt`, parcours 8 à 15)
+
+### R21-01 — Passeport partagé : rien n'est espacé dans la carte
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟢 low`
+- Origine : `test.txt`, l. 1.
+- Correction : dans une carte (passeport, facture, espace partenaire), chaque partie garde 12 px avec la suivante : en-tête, boutons, partages, formulaire, notes. Un partage s'affiche sur un fond teinté.
+- Au passage : depuis R20, les rangées d'onglets internes avaient perdu leur cadre. Cela touchait les vues de la comptabilité, les espaces de l'espace partenaire et InvestLab. Le cadre est rétabli.
+
+### R21-02 — Champ date : « 2811 » tapé au clavier donne 02/81/1
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 2.
+- Constat : non reproduit dans Chrome, où « 28112026 » donne bien 28/11/2026, y compris dans un champ déjà rempli.
+- Cause : l'écran réécrivait la date après chaque chiffre tapé. Firefox et certaines versions d'Edge recommencent alors la partie en cours de saisie.
+- Correction : nouveau champ `components/ui/DateInput.jsx`. Tant que le champ a le focus, l'écran ne le réécrit plus. Une date changée par l'écran (remise à zéro, date proposée) est remise dès que le champ n'est plus en saisie. Les 81 champs date de l'application, dans 32 fichiers, l'utilisent.
+- À vérifier dans le navigateur où le défaut est apparu.
+
+### R21-03 — Administration → Partenaires : page incompréhensible, tableau plat
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 3-4, parcours 10, 11 et 12.
+- Constat (reproduit) : les espaces « banque test » et « universiter test » existaient, mais sans aucun membre, et rien ne le disait. Un membre s'ajoutait par une fenêtre du navigateur. Personne ne pouvait donc ouvrir ces espaces, et l'espace partenaire restait vide.
+- Correction :
+  - En haut de la page, un encadré « Comment fonctionnent les partenaires » en 3 étapes : créer l'espace, y ajouter ses membres, publier ses offres.
+  - La page est coupée en trois : Espaces partenaires, Offres, Demandes, avec leur nombre.
+  - Chaque espace dit ce que voient ses membres et liste ses membres. Sans membre, il l'écrit sur fond orange : « personne ne peut encore ouvrir cet espace ».
+  - Un membre s'ajoute avec un vrai champ e-mail. Une adresse sans compte reçoit un message clair.
+  - Le tableau des offres a été repris : nom et type du partenaire, espace qui reçoit les demandes, nombre de demandes, état « Actif » ou « Inactif » avec son bouton.
+- Espace partenaire, pour une personne membre d'aucun espace : l'écran explique à quoi sert l'espace et comment y être ajouté. Un administrateur y a un bouton vers la page des partenaires.
+- **Pour refaire les parcours 10 à 12** : Administration → Partenaires → « banque test » → ajouter l'e-mail du compte BANQUE ; « universiter test » → ajouter l'e-mail du compte ÉCOLE.
+
+### R21-04 — Tableaux d'une seule couleur
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, l. 5.
+- Correction : tous les tableaux des écrans ont la même présentation, en clair et en sombre :
+  - en-tête teinté en bleu, souligné ;
+  - une ligne sur deux teintée, et la ligne survolée surlignée ;
+  - colonnes séparées, et première colonne marquée ;
+  - lignes de total en gras.
+
+  Sont concernés les tableaux de l'administration, de la comptabilité, du pilotage, des comparateurs, des simulateurs, des espaces, des paiements, des compétences et ceux des leçons. Les documents imprimés (facture, bulletin) gardent leurs tableaux sobres.
+
+### R21-05 — Devise : plus de « Source du cours » ni de « Date du cours »
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, l. 6 et parcours 15.
+- Correction :
+  - Partout dans l'espace entreprise, on choisit seulement la devise dans la liste et on tape le cours voulu. C'est le cas des factures et devis, des règlements en devise, des coûts d'import-export, des projets diaspora et de l'effet de change.
+  - La date et la source ne sont plus demandées :
+    - un cours officiel proposé et gardé tel quel garde la date et la source enregistrées par l'administration (Administration → Cours des devises) ;
+    - un cours tapé est daté du document (date de la facture, du règlement, ou du jour), avec la source « Cours saisi par l'entreprise ».
+  - Le serveur n'a pas changé : il reçoit toujours une date et une source.
+  - Le parcours automatique import-export a été adapté et repasse (4/4).
+
+### R21-06 — Quiz : clé « quiz.answered » affichée
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, parcours 13.
+- Cause : le compteur « questions répondues » n'envoyait pas le nombre nécessaire au pluriel. Corrigé, et le compteur est maintenant une pastille.
+
+### R21-07 — « Réessayer » ne fait rien ; boutons collés
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟠 high`
+- Origine : `test.txt`, parcours 13.
+- Constat (reproduit) : sous 60 %, un nouvel essai demande d'abord de réécrire l'exercice. Le refus du serveur ne s'affichait que sur l'accueil du quiz, pas sur le résultat : le bouton semblait sans effet. La rangée des boutons du quiz n'avait aucun style, d'où les boutons collés.
+- Correction :
+  - Le serveur indique, avant tout clic, si un nouvel essai attend l'exercice (`retryBlock`).
+  - L'écran le dit dans un encadré, « Nouvel essai possible après l'exercice », avec le score et le seuil. Il donne un bouton « Réécrire l'exercice », qui ouvre la leçon directement sur l'exercice. « Réessayer » n'apparaît plus tant que c'est impossible.
+  - Les boutons du quiz sont espacés de 12 px. Un contrôle sur tout le site n'a trouvé aucune autre rangée d'actions sans style.
+
+### R21-08 — Academy : « Mon parcours » et le prétest introuvables
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟠 high`
+- Origine : `test.txt`, parcours 13.
+- Constat : « Mon parcours » et le prétest n'apparaissaient qu'après l'inscription, sous les 12 objectifs. Avant l'inscription, rien ne les annonçait.
+- Correction :
+  - « Mon parcours » est placé en haut de la page de la formation, juste sous sa description.
+  - Le prétest est dans un encadré coloré, avec un bouton principal « Passer le prétest ».
+  - Avant l'inscription, une formation Academy annonce son parcours : prétest, modules, cas intégrateur.
+  - Dans le catalogue, une phrase indique où se trouve le parcours d'une formation Academy.
+
+### R21-09 — Academy : « Nouvel énoncé », « Corrigé-type », « erreur critique »
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, parcours 13.
+- Correction :
+  - « Obtenir un énoncé » et « Nouvel énoncé » sont des boutons pleins, avec leur icône.
+  - Un « ? » à côté de « Corrigé-type » explique ce que c'est et comment s'en servir.
+  - Erreur critique : le serveur rendait déjà le cas non réussi, mais l'écran ne le disait pas. Le verdict dit maintenant « Cas non réussi : vous avez signalé une erreur critique… », sur fond rouge clair. La case explique son effet, et le message d'enregistrement le répète.
+
+### R21-10 — Pages Academy trop uniformes ; leçon trop étroite
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, parcours 13.
+- Correction :
+  - Catalogue : « Recommandées pour vous » est une grille de cartes. Chaque carte a une icône, la collection, un titre court, un badge et une flèche ; celles qui sont « pour votre profil » sont mises en avant.
+  - Leçon : la page utilise la largeur de l'écran (jusqu'à 1 560 px, sommaire de 280 px, écart de 28 px). Le texte est sur une feuille blanche, avec ses titres marqués et le résumé teinté.
+  - Validation d'un module : chaque bloc est une carte avec son bandeau. Le corrigé-type est teinté, les états sont des pastilles de couleur, et la remédiation est sur fond orange.
+  - Missions : le certificat est une carte, chaque condition est une ligne, et chaque mission est une carte.
+
+### R21-11 — Progression : étapes suivantes peu claires ; à quoi sert « Imprimer » ?
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟡 medium`
+- Origine : `test.txt`, parcours 13.
+- Correction :
+  - Étapes suivantes : une carte par formation, avec « N sur M cours », une barre d'avancement, un bouton « Reprendre : <leçon> » et la liste des leçons restantes, chacune cliquable.
+  - Le serveur renvoie maintenant l'adresse de chaque leçon et l'avancement.
+  - Le bouton devient « Enregistrer en PDF ou imprimer ». Une phrase dit à quoi il sert : joindre le passeport à un dossier.
+  - La version imprimée porte un en-tête (titre, nom, date, mention « pas un score bancaire »). Les boutons et le panneau de parcours n'y apparaissent pas.
+
+### R21-12 — Éditeur de formation non centré
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟢 low`
+- Origine : `test.txt`, parcours 13.
+- Correction : toute page de création ou de modification de l'administration (celles qui ont une barre « Enregistrer ») est une colonne centrée de 1 000 px. Le titre, les étapes, le formulaire et la barre sont alignés.
+
+### Vérifications
+- Build du client sans erreur.
+- `tests/consistency` (écrans et projet) : 41/41.
+- Tests du partenaire, de la formation, des quiz et du passeport : 79/79. Un test fige la forme du résumé de quiz : il compte maintenant le champ `retryBlock`.
+- Parcours automatique import-export : 4/4.
+- Essai par l'API avec le compte de test :
+  - un QCM à 0 % donne `retryBlock` = `exercise_required` ;
+  - un nouvel essai est refusé (409) ;
+  - les étapes suivantes renvoient l'adresse de chaque leçon.
+- Captures : administration des partenaires (espaces et offres), espace partenaire vide, catalogue, page de formation, quiz bloqué, leçon en 1 920 px, progression, journal comptable, facture en euros, éditeur de formation.
+- La suite complète n'a pas été relancée.
+
+### R21-13 — Fiche de paie : test complet (reprise de R9-18)
+- Statut : `✅ done` (2026-11-29)
+- Priorité : `🟠 high`
+- Origine : R9-18, remarque sans détail ; testé de bout en bout le 2026-11-29.
+- Ce qui fonctionne (vérifié) : saisie et décodage, net déclaré rapproché, contrôle de la cotisation de 9 %, exonération d'IRG sous 30 000 DA, brut sous le SNMG, ligne « à confirmer », historique avec consentement (refus sans consentement), ajout au revenu.
+- Défauts trouvés et corrigés :
+  - **Import d'une fiche (PDF ou photo)** : sur une fiche algérienne type,
+    - « I.R.G » et « I.E.P » étaient ignorées (sigles à points) ;
+    - « Retenue S.S » était classée « autre retenue » ;
+    - la ligne « Mois de : Octobre 2026 » était proposée comme un montant de 2 026 DA ;
+    - les sous-totaux (« Salaire de poste », « Salaire imposable ») étaient proposés comme des lignes.
+
+    Les sigles sont maintenant lus sans leurs points, le mois et les sous-totaux ne sont plus proposés, et une indemnité de transport est une indemnité. Sur la fiche type, les lignes lues redonnent exactement le « Net à payer » imprimé. Deux tests ont été ajoutés (`tests/unit/payslipParse.test.js`).
+  - **Salaire compté plusieurs fois** : chaque fiche ajoutée au revenu créait un nouveau revenu mensuel, donc trois fiches faisaient trois salaires par mois. Le revenu issu d'une fiche est maintenant marqué (origine « document », référence « payslip »). À la fiche suivante, l'écran propose de **mettre à jour** ce salaire, en montrant l'ancien et le nouveau montant. Un salaire ajouté avant la correction est retrouvé par son libellé. Vérifié dans l'application : 63 800 puis 72 900 DA, un seul revenu.
+  - L'historique affiche « octobre 2026 » au lieu de « 2026-10 ».
+- Point laissé ouvert, à décider : au-dessus de 30 000 DA, le décodeur ne vérifie pas le montant de l'IRG (un IRG de 30 000 DA sur 80 000 DA n'est pas signalé). C'est un choix écrit dans le code : il nomme la règle sans recalculer, car les barèmes restent à confirmer. On pourrait réutiliser le barème du moteur de paie de l'espace entreprise pour signaler un écart important, comme point à vérifier.
+- Vérifications : tests des revenus, de la paie, des fiches et de cohérence, 303/303 ; lecture des fiches, 10/10.

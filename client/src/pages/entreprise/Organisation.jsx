@@ -8,6 +8,7 @@ import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import { RuledInput, WilayaSelect } from '../../components/fincludia/BusinessFields.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot A (2026-11-23): the organisations of the client's référentiel —
 // which one I work in, the invitations I received, the members and their
@@ -429,7 +430,7 @@ export function MembersSection() {
           </label>
           <label>
             {t('business.org.expires')}
-            <input type="date" value={invite.expiresAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setInvite({ ...invite, expiresAt: event.target.value })} />
+            <DateInput value={invite.expiresAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setInvite({ ...invite, expiresAt: event.target.value })} />
           </label>
         </div>
         {invite.role === 'accountant_external' && <p className="fin-hint">{t('business.org.mandateNeeded')}</p>}
@@ -492,7 +493,7 @@ function Mandates({ member, run }) {
         </label>
         <label>
           {t('business.org.endsAt')}
-          <input type="date" value={form.endsAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} />
+          <DateInput value={form.endsAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} />
         </label>
         <Button type="submit" variant="secondary">
           {t('business.org.grant')}

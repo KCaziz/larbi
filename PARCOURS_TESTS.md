@@ -154,7 +154,8 @@ Compte **PATRON**, même onglet, section « Factures à financer ». Préparez d
 
 ## 10. Espace financeur et partage (lots I et F bis)
 
-- [ ] **ADMIN** → Administration → Partenaires → Espaces : créer un espace « Banque Test » de type **financeur**, puis y ajouter **BANQUE** par son e-mail.
+- [ ] **ADMIN** → Administration → Partenaires → partie « Espaces partenaires » : créer un espace « Banque Test » de type **financeur**. La carte de l'espace affiche « Aucun membre ». Taper l'e-mail de **BANQUE** dans le champ de la carte → « Ajouter le membre » → l'e-mail apparaît dans « Membres (1) ».
+- [ ] Ajouter un e-mail sans compte → message « Aucun compte FINCLUDIA n'utilise cette adresse e-mail ».
 - [ ] **PATRON** → passeport n° 2 → « Partager avec un financeur » → choisir « Banque Test », une date dans 30 jours. Ne cochez pas le consentement → le bouton reste inactif. Cochez → « partagé jusqu'au … · ouvert 0 fois ».
 - [ ] Partager aussi un lot de factures (refaites-en un s'il a été annulé).
 - [ ] **BANQUE** → menu du compte → « Espace partenaire » → section « Passeports et lots de factures partagés » : les deux éléments sont là.
@@ -176,7 +177,7 @@ Compte **PATRON**, onglet « Outils ».
 
 ## 12. Institution : programmes, cohortes, formations propres, sessions (lots I et I bis)
 
-- [ ] **ADMIN** → Partenaires → Espaces : créer « Université Test », type **institution**, seuil d'anonymat **1** pour le test. Y ajouter **ÉCOLE**.
+- [ ] **ADMIN** → Partenaires → « Espaces partenaires » : créer « Université Test », type **institution**, seuil d'anonymat **1** pour le test. Ajouter **ÉCOLE** avec le champ e-mail de la carte.
 - [ ] **ÉCOLE** → Espace partenaire → créer un programme, puis une cohorte « Groupe A » → inviter l'e-mail de **ÉLÈVE**.
 - [ ] **ÉLÈVE** → menu → « Formations proposées » → accepter.
 - [ ] **ÉCOLE** → section « Vos formations » :
@@ -200,7 +201,8 @@ Compte **ÉLÈVE**. Menu → Formation → catégorie « FINCLUDIA Academy » �
 
 ### 13.1 Mon parcours et prétest
 
-- [ ] La page de la formation montre « Mon parcours » : prétest, niveau atteint, cas intégrateur, et le statut de chaque module (« À découvrir »).
+- [ ] Avant l'inscription, la page annonce « Mon parcours FINCLUDIA Academy » (prétest, modules, cas intégrateur).
+- [ ] Après l'inscription, « Mon parcours » est en haut de la page, sous la description : prétest (encadré coloré), niveau atteint, cas intégrateur, et le statut de chaque module (« À découvrir »).
 - [ ] « Passer le prétest » → une question par module. Répondre juste partout → « 100 % » et plusieurs modules « Dispensé ». Le module de sécurité numérique (BUD-08) n'est **pas** dispensé.
 - [ ] Relancer le prétest → refus : déjà passé.
 
@@ -212,7 +214,7 @@ Ouvrez la leçon « BUD-05 — Construire un fonds de sécurité » (ou un modul
 - [ ] Passer le QCM → **5 questions** (le module en a 8). Les réponses ne sont pas dans le même ordre d'une tentative à l'autre.
 - [ ] Repasser le QCM → la plupart des questions ont changé.
 - [ ] Rater exprès une question marquée « question critique » → le QCM échoue, même à 80 %, avec « 1 erreur sur une question critique ».
-- [ ] Faire un QCM sous 60 % → retour à la leçon : statut « À reprendre », avec la liste des questions ratées et leurs explications. Relancer le QCM → refus : « réécrivez l'exercice du module ». Après l'exercice → accepté.
+- [ ] Faire un QCM sous 60 % → le résultat affiche l'encadré « Nouvel essai possible après l'exercice » et le bouton « Réécrire l'exercice » ; « Réessayer » n'apparaît pas. Le bouton ouvre la leçon sur l'exercice : statut « À reprendre », avec la liste des questions ratées et leurs explications. Après l'exercice → le QCM propose « Réessayer ».
 - [ ] **Exercice** : écrire une réponse, puis « Enregistrer et voir le corrigé » → le corrigé apparaît, avec les 5 étapes à cocher. En cocher 4 → exercice 80 %.
 - [ ] **Exercice chiffré** : « Obtenir un énoncé » → des montants différents de ceux du cours.
   - Redemander un énoncé avant de répondre → c'est le même.
@@ -224,7 +226,8 @@ Ouvrez la leçon « BUD-05 — Construire un fonds de sécurité » (ou un modul
 
 - [ ] Ouvrir la leçon « Cas intégrateur corrigé — Fondamentaux… » → noter la grille avant d'avoir répondu → refus.
 - [ ] Rédiger une réponse → le corrigé apparaît. Noter 5 critères → un score sur 100 ; cas réussi à 75 % ou plus.
-- [ ] Cocher « erreur critique » → le cas n'est plus réussi.
+- [ ] Cocher « erreur critique » → le verdict dit « Cas non réussi : vous avez signalé une erreur critique », sur fond rouge clair.
+- [ ] Le « ? » à côté de « Corrigé-type » explique ce que c'est.
 - [ ] Demander le certificat avant d'avoir tous les modules → message : modules, compétences réglementaires et cas intégrateur requis.
 - [ ] Menu → « Progression » (passeport de connaissances) → section « Compétences validées », avec un tableau par module et l'avancement par parcours.
 
@@ -251,7 +254,7 @@ Compte **ÉLÈVE** (ou n'importe quel adulte).
 ## 15. Import-export et diaspora : cours officiel par défaut
 
 - [ ] **ADMIN** → Administration → Cours des devises : vérifier qu'un cours EUR existe.
-- [ ] **PATRON** → nouveau coût en EUR sur une opération, ou nouvelle facture en EUR → le cours se remplit tout seul, avec « Cours officiel proposé, à vérifier ou modifier ».
+- [ ] **PATRON** → nouveau coût en EUR sur une opération, ou nouvelle facture en EUR → seuls la devise et le cours sont demandés (plus de date ni de source du cours). Le cours se remplit tout seul, avec « Cours officiel proposé, à vérifier ou modifier ».
 - [ ] Taper un autre cours, puis changer un autre champ → votre cours n'est jamais remplacé.
 
 ## 16. Données personnelles

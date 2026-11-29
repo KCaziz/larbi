@@ -6,6 +6,7 @@ import { fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import Button from '../ui/Button.jsx';
 import AmountField from './AmountField.jsx';
 import CategoryPicker from './CategoryPicker.jsx';
+import DateInput from '../ui/DateInput.jsx';
 
 const FREQUENCIES = ['mensuel', 'hebdomadaire', 'trimestriel', 'semestriel', 'annuel'];
 const CASH_TYPE = 'AC-01';
@@ -154,12 +155,12 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
         <legend>{t('incomeForm.when')}</legend>
         <div className="fin-field">
           <label htmlFor={id('date')}>{income ? t('firstSteps.income.nextDate') : t('incomeForm.date')}</label>
-          <input id={id('date')} type="date" value={state.date} required onChange={(event) => set({ date: event.target.value, arrived: null })} />
+          <DateInput id={id('date')} value={state.date} required onChange={(event) => set({ date: event.target.value, arrived: null })} />
           {!income && <p className="fin-hint">{t('incomeForm.dateHint')}</p>}
         </div>
         <div className="fin-field">
           <label htmlFor={id('end')}>{t('incomes.endDate')}</label>
-          <input id={id('end')} type="date" value={state.endDate} min={state.date} onChange={(event) => set({ endDate: event.target.value })} />
+          <DateInput id={id('end')} value={state.endDate} min={state.date} onChange={(event) => set({ endDate: event.target.value })} />
         </div>
         {asksArrival && (
           <div className="income-declaration-choices" role="radiogroup" aria-label={t('incomeForm.thisPayment', { date: dateText })}>

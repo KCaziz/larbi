@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot D bis (2026-11-25): the register of the risks of international
 // trade (ECR-0370). Level = probability × impact on the server's versioned
@@ -141,7 +142,7 @@ function NewRisk({ business, operations, run }) {
         <ScaleSelect id="risk-impact" label={t('business.risk.impact')} value={form.impact} onChange={(v) => setForm((p) => ({ ...p, impact: v }))} />
         <label>
           {t('business.risk.reviewAt')}
-          <input type="date" value={form.reviewAt} onChange={set('reviewAt')} required />
+          <DateInput value={form.reviewAt} onChange={set('reviewAt')} required />
         </label>
       </div>
       <div className="business-form-row">
@@ -272,7 +273,7 @@ function RiskCard({ risk, business, write, run }) {
                 </label>
                 <label>
                   {t('business.risk.dueAt')}
-                  <input type="date" value={action.dueAt} onChange={(e) => setAction((p) => ({ ...p, dueAt: e.target.value }))} />
+                  <DateInput value={action.dueAt} onChange={(e) => setAction((p) => ({ ...p, dueAt: e.target.value }))} />
                 </label>
               </div>
               <Button type="submit" variant="ghost">
@@ -291,7 +292,7 @@ function RiskCard({ risk, business, write, run }) {
                   <ScaleSelect id={`risk-i-${risk.id}`} label={t('business.risk.impact')} value={rating.impact} onChange={(v) => setRating((p) => ({ ...p, impact: v }))} />
                   <label>
                     {t('business.risk.reviewAt')}
-                    <input type="date" value={rating.reviewAt} onChange={(e) => setRating((p) => ({ ...p, reviewAt: e.target.value }))} required />
+                    <DateInput value={rating.reviewAt} onChange={(e) => setRating((p) => ({ ...p, reviewAt: e.target.value }))} required />
                   </label>
                 </div>
                 <div className="business-form-row">

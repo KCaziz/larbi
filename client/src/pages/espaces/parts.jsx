@@ -20,6 +20,7 @@ import '../../components/fincludia/Fincludia.css';
 import './Spaces.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import MessageWithOffers from '../../components/payments/OffersLink.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // The building blocks of Gestion commune (P9-02): the components that used to
 // be the accordions of one page `/espaces`, now exported and placed on pages of
@@ -641,7 +642,7 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
         <AmountField id="shared-expense-value" label={t('spaces.shared.fields.amount')} value={value} currency={currency} onChange={setValue} required />
         <label htmlFor="shared-expense-date">
           {t('spaces.shared.fields.date')}
-          <input id="shared-expense-date" type="date" value={date} max={planned ? undefined : today} onChange={(event) => setDate(event.target.value)} required />
+          <DateInput id="shared-expense-date" value={date} max={planned ? undefined : today} onChange={(event) => setDate(event.target.value)} required />
         </label>
         <label htmlFor="shared-expense-payer">
           {t('spaces.shared.fields.payer')}
@@ -809,7 +810,7 @@ export function SettlementForm({ t, spaceId, currency, members, run, onDone }) {
         <AmountField id="settlement-value" label={t('spaces.shared.fields.amount')} value={value} currency={currency} onChange={setValue} required />
         <label htmlFor="settlement-date">
           {t('spaces.shared.fields.date')}
-          <input id="settlement-date" type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} required />
+          <DateInput id="settlement-date" value={date} max={today} onChange={(event) => setDate(event.target.value)} required />
         </label>
       </div>
       {iAmPaid && receivingAccounts.length > 0 && (
@@ -1000,7 +1001,7 @@ function GoalCalendar({ t, language, spaceId, goal, run }) {
             </label>
             <label htmlFor={`cal-first-${goal.id}`}>
               {t('spaces.common.calendarFirst')}
-              <input id={`cal-first-${goal.id}`} type="date" value={firstDue} onChange={(event) => setFirstDue(event.target.value)} required />
+              <DateInput id={`cal-first-${goal.id}`} value={firstDue} onChange={(event) => setFirstDue(event.target.value)} required />
             </label>
             {(members.data?.membres ?? []).map((member) => (
               <AmountField
@@ -1074,7 +1075,7 @@ function CommonGoalForm({ t, spaceId, currency, run, onDone }) {
         <AmountField id="common-goal-target" label={t('spaces.common.fields.target')} value={target} currency={currency} onChange={setTarget} required />
         <label htmlFor="common-goal-date">
           {t('spaces.common.fields.targetDate')}
-          <input id="common-goal-date" type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} />
+          <DateInput id="common-goal-date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} />
         </label>
       </div>
       <div className="spaces-actions">
@@ -1262,7 +1263,7 @@ function ProvisionForm({ t, spaceId, currency, run, onDone }) {
         <AmountField id="provision-planned" label={t('spaces.household.fields.plannedAmount')} value={plannedAmount} currency={currency} onChange={setPlannedAmount} required />
         <label htmlFor="provision-date">
           {t('spaces.household.fields.targetDate')}
-          <input id="provision-date" type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} required />
+          <DateInput id="provision-date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} required />
         </label>
         <AmountField id="provision-already" label={t('spaces.household.fields.alreadyProvisioned')} value={alreadyProvisioned} currency={currency} onChange={setAlreadyProvisioned} />
       </div>

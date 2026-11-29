@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Award, CircleCheck, Circle, Clock, ImageOff, Layers, Lock, Target } from 'lucide-react';
+import { ArrowLeft, Award, Circle, CircleCheck, Clock, ImageOff, Layers, Lock, Route, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError, errorKey } from '../../lib/api.js';
 import { formatDate } from '../../lib/format.js';
@@ -111,6 +111,23 @@ export default function FormationPage() {
           {f.subtitle && <p className="learn-subtitle">{f.subtitle}</p>}
           {f.description && <p className="lead">{f.description}</p>}
 
+          {/* P13-02: an Academy path shows its entry test, levels and integrative case.
+              R21 (2026-11-29): at the top of the page, and announced before enrolling. */}
+          {canOpen && <PathProgress slug={slug} />}
+          {!canOpen && slug.startsWith('academy-') && (
+            <section className="learn-panel academy-path academy-path-teaser" aria-labelledby="academy-teaser-title">
+              <h2 id="academy-teaser-title">
+                <Route size={18} strokeWidth={1.9} aria-hidden="true" /> {t('academy.teaserTitle')}
+              </h2>
+              <ol>
+                <li>{t('academy.teaserPretest')}</li>
+                <li>{t('academy.teaserModules')}</li>
+                <li>{t('academy.teaserCase')}</li>
+              </ol>
+              <p className="cms-muted">{enrollment ? t('learn.detail.premiumBody') : t('academy.teaserEnroll')}</p>
+            </section>
+          )}
+
           {f.coverUrl ? (
             <img className="learn-detail-cover" src={f.coverUrl} alt="" />
           ) : (
@@ -151,9 +168,6 @@ export default function FormationPage() {
               )}
             </div>
           )}
-
-          {/* P13-02: an Academy path shows its entry test, levels and integrative case. */}
-          {canOpen && <PathProgress slug={slug} />}
 
           <h2>{t('learn.detail.lessonsTitle')}</h2>
           {!canOpen && !enrollment && f.canEnroll && <p className="cms-muted">{t('learn.detail.lockedLessons')}</p>}

@@ -7,13 +7,14 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
 import { currentOrganisation, newIdempotencyKey } from '../../lib/organisation.js';
-import { useOfficialRate } from '../../lib/officialRate.js';
+import { rateOrigin, useOfficialRate } from '../../lib/officialRate.js';
 import Button from '../../components/ui/Button.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import { organisationError } from './Organisation.jsx';
 import { EXPENSE_CATEGORIES } from './Pilot.jsx';
-import { CurrencySelect, RateSourceSelect, RuledInput } from '../../components/fincludia/BusinessFields.jsx';
+import { CurrencySelect, RuledInput } from '../../components/fincludia/BusinessFields.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
 // 19_CYCLE_FACTURE describes it. Quote → invoice (drafted, then issued with
@@ -369,13 +370,13 @@ function NewDocument({ business, contacts, operations = [], run }) {
       ...(purchase && form.category ? { category: form.category } : {}),
       ...(purchase && form.costNature ? { costNature: form.costNature } : {}),
       ...(!quote && !draft && !foreign && form.paidNow ? { reglement: { receivedAt: iso(form.issuedAt), method: form.method } } : {}),
-      ...(foreign ? { exchange: { rate: rateValue, rateDate: iso(form.rateDate), ...(form.rateSource.trim() ? { rateSource: form.rateSource.trim() } : {}) } } : {}),
+      ...(foreign ? (() => { const origin = rateOrigin(form, { date: form.issuedAt, max: form.issuedAt }); return { exchange: { rate: rateValue, rateDate: iso(origin.rateDate), rateSource: origin.rateSource } }; })() : {}),
       currency,
     };
     const okKey = quote ? 'business.inv.quoteCreated' : draft ? 'business.inv.draftCreated' : 'business.documentCreated';
     if (await run(() => api.post('/fin/entreprise/documents', body, { idempotencyKey: key }), okKey)) {
       setKey(newIdempotencyKey());
-      setForm((previous) => ({ ...previous, number: '', label: '', dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', paidNow: false, rate: '', rateSource: '' }));
+      setForm((previous) => ({ ...previous, number: '', label: '', dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', paidNow: false, rate: '', rateSource: '', officialRate: undefined }));
       setLines([emptyLine()]);
     }
   };
@@ -433,14 +434,6 @@ function NewDocument({ business, contacts, operations = [], run }) {
                 {t('business.trade.rateField', { from: currency, to: business.currency })}
                 <input id="document-rate" type="number" min="0.000001" step="any" value={form.rate} onChange={set('rate')} required />
               </label>
-              <label>
-                {t('business.trade.rateDate')}
-                <input type="date" value={form.rateDate} max={form.issuedAt} onChange={set('rateDate')} required />
-              </label>
-              <label>
-                {t('business.trade.rateSource')}
-                <RateSourceSelect value={form.rateSource} onChange={(v) => setForm((p) => ({ ...p, rateSource: v }))} />
-              </label>
             </>
           )}
         </div>
@@ -451,17 +444,17 @@ function NewDocument({ business, contacts, operations = [], run }) {
       <div className="business-form-row">
         <label>
           {t('business.issuedAt')}
-          <input type="date" value={form.issuedAt} onChange={set('issuedAt')} required />
+          <DateInput value={form.issuedAt} onChange={set('issuedAt')} required />
         </label>
         {quote ? (
           <label>
             {t('business.inv.validUntil')}
-            <input type="date" value={form.validUntil} onChange={set('validUntil')} min={form.issuedAt} />
+            <DateInput value={form.validUntil} onChange={set('validUntil')} min={form.issuedAt} />
           </label>
         ) : (
           <label>
             {t('business.dueAt')}
-            <input type="date" value={form.dueAt} onChange={set('dueAt')} min={form.issuedAt} />
+            <DateInput value={form.dueAt} onChange={set('dueAt')} min={form.issuedAt} />
           </label>
         )}
       </div>
@@ -1008,26 +1001,22 @@ function NewForeignPayment({ doc, run }) {
           currency: doc.foreignCurrency,
           receivedAt: iso(form.receivedAt),
           rate: Number(String(form.rate).replace(',', '.')),
-          rateDate: iso(form.rateDate),
+          rateDate: iso(rateOrigin(form, { date: form.receivedAt, max: form.receivedAt }).rateDate),
         };
         if (await run(() => api.post(`/fin/entreprise/documents/${doc.id}/reglements`, body, { idempotencyKey: key }), 'business.paymentCreated')) {
           setKey(newIdempotencyKey());
-          setForm((p) => ({ ...p, value: '', rate: '' }));
+          setForm((p) => ({ ...p, value: '', rate: '', officialRate: undefined }));
         }
       }}
     >
       <AmountField id={`payment-${doc.id}`} label={t('business.paymentAmount')} currency={doc.foreignCurrency} value={form.value} onChange={(v) => setForm((p) => ({ ...p, value: v }))} required />
       <label>
         {t('business.paymentDate')}
-        <input type="date" value={form.receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={set('receivedAt')} required />
+        <DateInput value={form.receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={set('receivedAt')} required />
       </label>
       <label>
         {t('business.trade.rateField', { from: doc.foreignCurrency, to: doc.currency })}
         <input type="number" min="0.000001" step="any" value={form.rate} onChange={set('rate')} required />
-      </label>
-      <label>
-        {t('business.trade.rateDate')}
-        <input type="date" value={form.rateDate} max={form.receivedAt} onChange={set('rateDate')} required />
       </label>
       {proposed && <p className="inv-muted inv-note">{t('business.trade.officialProposed')}</p>}
       <Button type="submit" variant="secondary">
@@ -1059,7 +1048,7 @@ function NewLocalPayment({ doc, run }) {
       <AmountField id={`payment-${doc.id}`} label={t('business.paymentAmount')} currency={doc.currency} value={value} onChange={setValue} required />
       <label>
         {t('business.paymentDate')}
-        <input type="date" value={receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={(event) => setReceivedAt(event.target.value)} required />
+        <DateInput value={receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={(event) => setReceivedAt(event.target.value)} required />
       </label>
       <Button type="submit" variant="secondary">
         <Receipt size={16} aria-hidden="true" />
@@ -1112,7 +1101,7 @@ function CreditNoteForm({ doc, run, onDone }) {
       <AmountField id={`credit-tax-${doc.id}`} label={t('business.taxAmount')} currency={cur} value={taxAmount} onChange={setTaxAmount} />
       <label>
         {t('business.issuedAt')}
-        <input type="date" value={issuedAt} min={doc.issuedAt.slice(0, 10)} onChange={(e) => setIssuedAt(e.target.value)} required />
+        <DateInput value={issuedAt} min={doc.issuedAt.slice(0, 10)} onChange={(e) => setIssuedAt(e.target.value)} required />
       </label>
       <Button type="submit" variant="secondary">
         <Undo2 size={16} aria-hidden="true" />
@@ -1191,7 +1180,7 @@ function ReminderForm({ doc, business, run, onDone }) {
         </label>
         <label>
           {t('business.inv.nextActionAt')}
-          <input type="date" value={nextActionAt} min={today()} onChange={(e) => setNextActionAt(e.target.value)} />
+          <DateInput value={nextActionAt} min={today()} onChange={(e) => setNextActionAt(e.target.value)} />
         </label>
       </div>
       <Button type="submit" variant="secondary">

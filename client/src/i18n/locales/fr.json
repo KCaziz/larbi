@@ -2141,7 +2141,10 @@
     "critical": "Question critique",
     "criticalFailed_one": "{{count}} erreur sur une question critique : le QCM n’est pas réussi, quel que soit le score.",
     "criticalFailed_other": "{{count}} erreurs sur des questions critiques : le QCM n’est pas réussi, quel que soit le score.",
-    "exerciseRequired": "Votre dernier QCM est sous 60 % : réécrivez l’exercice du module avant une nouvelle tentative."
+    "exerciseRequired": "Votre dernier QCM est sous 60 % : réécrivez l’exercice du module avant une nouvelle tentative.",
+    "blockedTitle": "Nouvel essai possible après l’exercice",
+    "blockedText": "Votre dernier QCM a obtenu {{score}} %, sous le seuil de {{threshold}} %. La règle de rattrapage demande de relire la leçon et de réécrire l’exercice du module. Ensuite, vous pourrez repasser le QCM.",
+    "blockedAction": "Réécrire l’exercice"
   },
   "maintenance": {
     "banner": "Le site est en maintenance : seuls les administrateurs peuvent le parcourir normalement.",
@@ -4822,7 +4825,7 @@
     "title": "Passeport de connaissances financières",
     "intro": "Vos formations terminées, vos quiz réussis et ce qu'il vous reste à faire — pas un score bancaire, pas une mesure de solvabilité.",
     "disclaimer": "Le passeport n'est pas un score bancaire et ne mesure pas la solvabilité : c'est un résumé de votre progression pédagogique, rien de plus.",
-    "print": "Imprimer",
+    "print": "Enregistrer en PDF ou imprimer",
     "titles": {
       "avenir": "Passeport Avenir",
       "etudiant": "Passeport étudiant",
@@ -4849,7 +4852,11 @@
     "noNextSteps": "Aucune formation en cours pour le moment.",
     "browseCatalogue": "Parcourir le catalogue",
     "quizzesTitle": "Quiz réussis",
-    "noQuizzes": "Aucun quiz réussi pour le moment."
+    "noQuizzes": "Aucun quiz réussi pour le moment.",
+    "printHint": "Le document produit porte votre nom et la date : vous pouvez le joindre à un dossier (candidature, stage, bourse). Choisissez « Enregistrer au format PDF » dans la fenêtre qui s’ouvre.",
+    "printedFor": "Établi pour {{name}}, le {{date}}",
+    "nextCount": "{{done}} sur {{total}} cours",
+    "nextGo": "Reprendre : {{title}}"
   },
   "notifications": {
     "title": "Notifications",
@@ -7901,7 +7908,8 @@
     "forYou": "Pour votre profil",
     "done": "Terminée",
     "missionsAvailable_one": "{{count}} mission à jouer",
-    "missionsAvailable_other": "{{count}} missions à jouer"
+    "missionsAvailable_other": "{{count}} missions à jouer",
+    "academyHint": "Chaque formation FINCLUDIA Academy a son propre parcours (prétest, modules, cas intégrateur). Il apparaît en haut de la page de la formation, une fois inscrit."
   },
   "payslip": {
     "title": "Décodeur de fiche de paie",
@@ -7980,7 +7988,11 @@
       "use_one": "Utiliser cette ligne",
       "use_other": "Utiliser ces {{count}} lignes",
       "cancel": "Annuler"
-    }
+    },
+    "confirmIncomeUpdate": "Vous avez déjà un salaire issu d’une fiche de paie : « {{label}} », {{previous}} par mois. Le mettre à jour à {{net}} par mois ? Aucun second salaire n’est ajouté.",
+    "confirmUpdate": "Mettre à jour mon salaire",
+    "incomeUpdated": "Salaire mensuel mis à jour.",
+    "incomeUpdateReason": "Mis à jour depuis une nouvelle fiche de paie"
   },
   "toolsCatalogue": {
     "title": "Outils",
@@ -8885,10 +8897,48 @@
     "inactive": "Inactif",
     "removeMember": "Retirer",
     "memberPrompt": "Adresse e-mail du compte à ajouter :",
-    "addMember": "Ajouter un membre",
+    "addMember": "Ajouter le membre",
     "memberAdded": "Membre ajouté.",
     "licencesPrompt": "Nombre de licences (0 = sans limite) :",
-    "changeLicences": "Modifier les licences"
+    "changeLicences": "Modifier les licences",
+    "howTitle": "Comment fonctionnent les partenaires",
+    "how1Title": "Créer l’espace du partenaire",
+    "how1": "Une banque ou un organisme de financement (financeur), une université ou une école (institution), une plateforme de financement participatif.",
+    "how2Title": "Y ajouter ses membres",
+    "how2": "Par l’adresse e-mail de leur compte FINCLUDIA. Un membre voit alors « Espace partenaire » dans le menu de son compte. Sans membre, personne ne peut ouvrir l’espace.",
+    "how3Title": "Publier ses offres",
+    "how3": "Pour un financeur : ses offres apparaissent aux organisations, et les demandes envoyées à une offre arrivent dans l’espace rattaché à cette offre.",
+    "parts": {
+      "spaces": "Espaces partenaires",
+      "offers": "Offres",
+      "requests": "Demandes"
+    },
+    "offersTitle": "Offres des partenaires",
+    "offersIntro": "Ce que les organisations consultent dans leur espace (Projets et financement). Rattachez chaque offre à l’espace du financeur qui reçoit les demandes.",
+    "noOffer": "Aucune offre pour le moment. Ajoutez-en une avec le formulaire ci-dessous.",
+    "receivingSpace": "Espace qui reçoit les demandes",
+    "newOffer": "Ajouter une offre",
+    "requestsIntro": "Les demandes envoyées par les organisations aux offres, avec ce qu’elles ont choisi de partager.",
+    "noSpaceYet": "Aucun espace partenaire pour le moment. Créez-en un avec le formulaire ci-dessous.",
+    "newSpace": "Créer un espace partenaire",
+    "spaceNameHint": "Par exemple : Banque Test",
+    "kindHelp": {
+      "financer": "Financeur : ses membres lisent les demandes adressées à ses offres, et les passeports et lots de factures que les organisations lui partagent.",
+      "institution": "Institution : ses membres créent des programmes, des cohortes, des formations et des sessions ; ils ne voient que des chiffres agrégés.",
+      "cip": "Plateforme de financement participatif : ses membres lisent les rapports validés des campagnes qui lui sont rattachées."
+    },
+    "membersTitle_one": "Membres ({{count}})",
+    "membersTitle_other": "Membres ({{count}})",
+    "noMember": "Aucun membre : personne ne peut encore ouvrir cet espace. Ajoutez au moins un compte ci-dessous.",
+    "memberEmail": "E-mail du compte FINCLUDIA à ajouter",
+    "memberWhere": "Le membre ouvre son espace depuis le menu de son compte → « Espace partenaire ». Le compte doit déjà exister.",
+    "deactivateSpace": "Désactiver l’espace",
+    "activateSpace": "Réactiver l’espace",
+    "errors": {
+      "accountNotFound": "Aucun compte FINCLUDIA n’utilise cette adresse e-mail. La personne doit d’abord créer son compte.",
+      "spaceNotFound": "Cet espace n’existe plus.",
+      "memberNotFound": "Ce membre n’est plus dans l’espace."
+    }
   },
   "adminForum": {
     "title": "Modération du forum",
@@ -9035,7 +9085,10 @@
       "formationNotFound": "Cette formation n’est pas publiée.",
       "memberNotFound": "Cet apprenant n’existe plus.",
       "invalidTransition": "Cette étape ne s’applique pas maintenant."
-    }
+    },
+    "noneWhat": "L’espace partenaire sert aux organismes qui travaillent avec FINCLUDIA :",
+    "noneHow": "Pour y accéder, l’administration de FINCLUDIA crée l’espace de votre organisme, puis vous y ajoute avec l’adresse e-mail de votre compte. L’espace apparaît alors ici.",
+    "noneAdmin": "Créer un espace et ajouter des membres"
   },
   "myCohorts": {
     "title": "Formations proposées",
@@ -9251,7 +9304,18 @@
     "variantRight": "Juste.",
     "variantWrong": "Pas tout à fait : le résultat attendu est {{expected}} {{unit}}.",
     "variantAgain": "Nouvel énoncé",
-    "variantBest": "Meilleur score : {{score}} % ({{attempts}} énoncé(s))."
+    "variantBest": "Meilleur score : {{score}} % ({{attempts}} énoncé(s)).",
+    "correctionHelpLabel": "Qu’est-ce que le corrigé-type ?",
+    "correctionHelp": "Le corrigé-type est la réponse modèle rédigée par l’équipe pédagogique. Il apparaît après votre propre réponse. Comparez les deux, puis cochez les étapes que votre réponse respecte : c’est ce qui donne votre note d’exercice.",
+    "caseFailedCritical": "Cas non réussi : vous avez signalé une erreur critique. La grille donne {{score}} %, mais une erreur critique empêche de réussir le cas, quel que soit le score.",
+    "caseCriticalEffect": "Cocher cette case rend le cas non réussi, quel que soit le score de la grille.",
+    "caseSaved": "Grille enregistrée : le résultat du cas est mis à jour ci-dessus.",
+    "caseSavedCritical": "Grille enregistrée avec une erreur critique : le cas est non réussi.",
+    "teaserTitle": "Mon parcours FINCLUDIA Academy",
+    "teaserPretest": "Un prétest pour commencer : une question par module, et les modules déjà maîtrisés sont dispensés.",
+    "teaserModules": "Chaque module se valide par un QCM, un exercice et une mission.",
+    "teaserCase": "Un cas intégrateur corrigé termine le parcours, puis le certificat pédagogique.",
+    "teaserEnroll": "Inscrivez-vous : « Mon parcours » et le prétest apparaissent alors en haut de cette page."
   },
   "institution": {
     "formationsTitle": "Vos formations",
@@ -9337,7 +9401,8 @@
       "bank": "Ma banque (cours appliqué)",
       "exchangeOffice": "Bureau de change agréé",
       "contract": "Contrat ou facture du partenaire",
-      "other": "Autre source"
+      "other": "Autre source",
+      "entered": "Cours saisi par l’entreprise"
     },
     "rules": {
       "phone": "Chiffres uniquement, avec espaces, points ou tirets si vous voulez, et « + » devant un indicatif (6 à 15 chiffres).",

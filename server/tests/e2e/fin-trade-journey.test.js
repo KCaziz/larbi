@@ -80,14 +80,14 @@ describe('an import operation, end to end', { skip: findChrome() ? false : 'no C
     assert.ok(await b.waitFor("!!document.querySelector('[id^=cost-amount-]')", 'the cost form', 10_000));
     await b.type('[id^=cost-amount-]', '8000');
     await b.type('[id^=cost-rate-]', '135');
-    await b.type('[id^=cost-source-]', 'Banque d’Algérie');
+    // R21: the date and source of the rate are no longer asked (the rate typed is dated of the day).
     await button(T.addCost);
     assert.ok(await b.waitText(T.costAdded, 10_000));
 
     for (const [kind, amount] of [['transport', '120000'], ['customs_fees', '80000']]) {
       await choose('[id^=cost-kind-]', kind);
-      await b.ev("(() => { const el = document.querySelector('[id^=cost-currency-]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()");
-      await b.type('[id^=cost-currency-]', 'DZD');
+      // R20: the currency is chosen in the list of the application's currencies.
+      await choose('[id^=cost-currency-]', 'DZD');
       assert.ok(await b.waitFor("!document.querySelector('[id^=cost-rate-]')", 'no rate in DZD', 5000));
       await b.type('[id^=cost-amount-]', amount);
       await button(T.addCost);

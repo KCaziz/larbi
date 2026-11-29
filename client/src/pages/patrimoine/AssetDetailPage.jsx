@@ -16,6 +16,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import '../../components/fincludia/Fincludia.css';
 import './Wealth.css';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // PAT-02 « Détail actif réel », at its own address (P8-25):
 // `/app/patrimoine/:id`. One real asset: its value and the date it was
@@ -144,7 +145,7 @@ function Revalue({ asset, run }) {
       <AmountField id="asset-new-value" label={t('wealth.fields.value')} value={amount} currency={asset.currency} onChange={setAmount} required />
       <div className="fin-field">
         <label htmlFor="asset-new-date">{t('wealth.fields.valuedAt')}</label>
-        <input id="asset-new-date" type="date" value={valuedAt} max={new Date().toISOString().slice(0, 10)} required onChange={(event) => setValuedAt(event.target.value)} />
+        <DateInput id="asset-new-date" value={valuedAt} max={new Date().toISOString().slice(0, 10)} required onChange={(event) => setValuedAt(event.target.value)} />
         <p className="fin-hint">
           <AlertTriangle size={13} aria-hidden="true" /> {t('wealth.valuedAtHelp')}
         </p>

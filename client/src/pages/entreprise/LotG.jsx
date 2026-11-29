@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot G (2026-11-24): partners (ECR-0159 to 0161), crowdfunding
 // preparation (ECR-0301 to 0306), human resources without payroll
@@ -306,7 +307,7 @@ function NewCampaign({ business, run }) {
         </label>
         <label>
           {t('business.g.endsAt')}
-          <input type="date" value={form.endsAt} onChange={set('endsAt')} />
+          <DateInput value={form.endsAt} onChange={set('endsAt')} />
         </label>
       </div>
       <Button type="submit" variant="secondary">
@@ -390,7 +391,7 @@ function CampaignActions({ campaign, business, run }) {
           </label>
           <label>
             {t('business.pilot.date')}
-            <input type="date" value={commit.declaredAt} onChange={(e) => setCommit((p) => ({ ...p, declaredAt: e.target.value }))} required />
+            <DateInput value={commit.declaredAt} onChange={(e) => setCommit((p) => ({ ...p, declaredAt: e.target.value }))} required />
           </label>
           <Button type="submit" variant="secondary">
             <Plus size={16} aria-hidden="true" />
@@ -508,7 +509,7 @@ function NewEmployee({ run }) {
         </label>
         <label>
           {t('business.g.startedAt')}
-          <input type="date" value={form.startedAt} onChange={set('startedAt')} required />
+          <DateInput value={form.startedAt} onChange={set('startedAt')} required />
         </label>
         <label>
           {t('business.g.leaveRights')}
@@ -605,11 +606,11 @@ function Employee({ e, manage, run, lang }) {
               </label>
               <label>
                 {t('business.g.from')}
-                <input type="date" value={form.startsAt} onChange={(ev) => setForm((p) => ({ ...p, startsAt: ev.target.value }))} required />
+                <DateInput value={form.startsAt} onChange={(ev) => setForm((p) => ({ ...p, startsAt: ev.target.value }))} required />
               </label>
               <label>
                 {t('business.g.to')}
-                <input type="date" value={form.endsAt} min={form.startsAt} onChange={(ev) => setForm((p) => ({ ...p, endsAt: ev.target.value }))} required />
+                <DateInput value={form.endsAt} min={form.startsAt} onChange={(ev) => setForm((p) => ({ ...p, endsAt: ev.target.value }))} required />
               </label>
               <label>
                 {t('business.g.daysField')}
@@ -761,11 +762,11 @@ function CampaignReports({ campaign, manage, run }) {
             >
               <label>
                 {t('business.g.from')}
-                <input type="date" value={period.from} onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))} required />
+                <DateInput value={period.from} onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))} required />
               </label>
               <label>
                 {t('business.g.to')}
-                <input type="date" value={period.to} min={period.from} onChange={(e) => setPeriod((p) => ({ ...p, to: e.target.value }))} required />
+                <DateInput value={period.to} min={period.from} onChange={(e) => setPeriod((p) => ({ ...p, to: e.target.value }))} required />
               </label>
               <Button type="submit" variant="secondary">
                 {t('business.g.prepareReport')}

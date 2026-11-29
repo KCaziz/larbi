@@ -6,6 +6,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
 
 // P13-05, lot I bis (2026-11-25): an institution's own courses and sessions
 // (ECR-0294). A course written here is never in the public catalogue: only the
@@ -261,7 +262,7 @@ export function Sessions({ spaceId, cohorts, run }) {
           <div className="business-form-row">
             <label>
               {t('institution.date')}
-              <input type="date" value={form.date} onChange={set('date')} required />
+              <DateInput value={form.date} onChange={set('date')} required />
             </label>
             <label>
               {t('institution.from')}
