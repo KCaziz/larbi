@@ -168,7 +168,10 @@ describe('R13-04 — what an envelope weighs and how much is committed', () => {
     await s.post('/transactions', { kind: 'expense', value: 150000, currency: 'DZD', occurredAt: spendDate(), accountId: s.courant.id, categoryId: s.food });
     await s.post('/transactions', { kind: 'expense', value: 50000, currency: 'DZD', occurredAt: spendDate(), accountId: s.courant.id, categoryId: s.transport });
     // A planned expense in the month, still to come: committed, not spent.
-    await s.post('/transactions', { kind: 'expense', value: 150000, currency: 'DZD', occurredAt: iso(new Date(Date.now() + 2 * DAY)), planned: true, accountId: s.courant.id, categoryId: s.food });
+    // Still inside the month, even on its last day (failed on 2026-11-30: two
+    // days ahead was already December).
+    const toCome = new Date(Math.min(Date.now() + 2 * DAY, monthEnd().getTime() + DAY - 1000));
+    await s.post('/transactions', { kind: 'expense', value: 150000, currency: 'DZD', occurredAt: iso(toCome), planned: true, accountId: s.courant.id, categoryId: s.food });
     const lines = (await s.get(`/budgets/${budget.id}`)).body.vue.enveloppes;
     const foodLine = lines.find((line) => line.categoryId === s.food);
     assert.equal(foodLine.partDuBudget, 0.75, '600 of 800');

@@ -1,0 +1,176 @@
+import '../helpers/setup-env.js';
+import { after, before, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { boot } from '../helpers/server.js';
+import { occurrences } from '../../src/services/finTax.service.js';
+import { TAX_OBLIGATIONS } from '../../src/constants/finTaxRules.js';
+
+// R24 (2026-11-30, test.txt): the SCF accounting kept by the organisation AND
+// by its accounting firm from the firm's own space, under a « finance »
+// mandate; the tax calendar and the annual return of each category, from the
+// liberal profession to the PMI.
+
+let t;
+before(async () => {
+  t = await boot();
+});
+beforeEach(() => t.reset());
+after(() => t.close());
+
+const PRO = { 'X-Espace': 'professionnel' };
+const year = new Date().getUTCFullYear();
+
+async function firm() {
+  const admin = await t.admin();
+  const space = (await t.request('POST', '/admin/partenaires/espaces', { user: admin, json: { name: 'Cabinet Haddad', kind: 'accounting' } })).body.espace;
+  const manager = await t.adult();
+  await t.request('POST', `/admin/partenaires/espaces/${space.id}/membres`, { user: admin, json: { email: manager.email, role: 'manager' } });
+  // The firm's people have no business space of their own: the books are reached through the firm.
+  await t.prisma.user.update({ where: { id: manager.id }, data: { spaces: ['particulier'] } });
+  return { space, manager };
+}
+
+async function company(publicKey = 'PUB-07') {
+  const owner = await t.adult();
+  const created = await t.request('POST', '/fin/entreprise', { user: owner, headers: PRO, json: { name: 'Usine Amrani', currency: 'DZD', publicKey } });
+  assert.equal(created.status, 201);
+  return { owner, as: { ...PRO, 'X-Organisation': created.body.entreprise.id }, org: created.body.entreprise };
+}
+
+const entry = (label, lines, date = `${year}-03-10`) => ({ journal: 'VT', date, label, lines });
+const sale = entry('Vente', [
+  { account: '411', debit: 11900000 },
+  { account: '700', credit: 10000000 },
+  { account: '4457', credit: 1900000 },
+]);
+
+describe('R24 — the accounting firm keeps the books from its own space', () => {
+  test('under a « finance » mandate: entries, validation, statements; the organisation sees them and its journal says so', async () => {
+    const f = await firm();
+    const c = await company();
+    const granted = await t.request('POST', '/fin/entreprise/cabinets/mandats', { user: c.owner, headers: c.as, json: { spaceId: f.space.id, documents: true, finance: true, financing: false, purpose: 'Tenue des comptes', consent: true } });
+    assert.equal(granted.status, 201);
+    const as = { 'X-Cabinet': f.space.id, 'X-Organisation': c.org.id };
+
+    const business = await t.request('GET', '/fin/entreprise', { user: f.manager, headers: as });
+    assert.equal(business.status, 200);
+    assert.equal(business.body.entreprise.id, c.org.id);
+    assert.ok(business.body.permissions.includes('ledger.write'));
+
+    const created = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: f.manager, headers: { ...as, 'Idempotency-Key': 'r24-firm-entry-1' }, json: sale });
+    assert.equal(created.status, 201, JSON.stringify(created.body).slice(0, 300));
+    const valid = await t.request('POST', `/fin/entreprise/compta/ecritures/${created.body.ecriture.id}/valider`, { user: f.manager, headers: as, json: {} });
+    assert.equal(valid.status, 200, JSON.stringify(valid.body).slice(0, 300));
+
+    // The organisation sees the entry its firm wrote.
+    const books = await t.request('GET', '/fin/entreprise/compta', { user: c.owner, headers: c.as });
+    assert.equal(books.body.compteurs.validees, 1);
+    const journal = await t.request('GET', '/fin/entreprise/journal', { user: c.owner, headers: c.as });
+    assert.ok(JSON.stringify(journal.body).includes(f.manager.name), 'the firm’s person is named in the organisation’s journal');
+    const firmJournal = await t.request('GET', `/fin/partenaire/espaces/${f.space.id}/cabinet/journal`, { user: f.manager });
+    assert.ok(JSON.stringify(firmJournal.body).includes('books'));
+  });
+
+  test('never without a mandate: no mandate, a « documents » mandate, a revoked one, or another firm — refused', async () => {
+    const f = await firm();
+    const c = await company();
+    const as = { 'X-Cabinet': f.space.id, 'X-Organisation': c.org.id };
+    assert.equal((await t.request('GET', '/fin/entreprise/compta', { user: f.manager, headers: as })).status, 404, 'no mandate');
+
+    const docs = await t.request('POST', '/fin/entreprise/cabinets/mandats', { user: c.owner, headers: c.as, json: { spaceId: f.space.id, documents: true, finance: false, financing: false, purpose: 'Pièces', consent: true } });
+    const onlyDocs = await t.request('GET', '/fin/entreprise/compta', { user: f.manager, headers: as });
+    assert.equal(onlyDocs.status, 403);
+    assert.equal(onlyDocs.body.error.details.reason, 'scopeMissing');
+
+    await t.request('DELETE', `/fin/entreprise/cabinets/mandats/${docs.body.mandat.id}`, { user: c.owner, headers: c.as });
+    await t.request('POST', '/fin/entreprise/cabinets/mandats', { user: c.owner, headers: c.as, json: { spaceId: f.space.id, documents: true, finance: true, financing: false, purpose: 'Comptes', consent: true } });
+    assert.equal((await t.request('GET', '/fin/entreprise/compta', { user: f.manager, headers: as })).status, 200);
+
+    // Someone outside the firm, with the same headers: nothing.
+    const stranger = await t.adult();
+    assert.equal((await t.request('GET', '/fin/entreprise/compta', { user: stranger, headers: as })).status, 404);
+    // The firm reaches the books and the taxes, never the rest of the organisation.
+    const staff = await t.request('GET', '/fin/entreprise/rh', { user: f.manager, headers: as });
+    assert.equal(staff.status, 403, 'outside the books, the space stays closed');
+  });
+});
+
+describe('R24 — the tax calendar and the annual return, by category', () => {
+  test('the calendar follows the regime of the public, and can be declared on the file', async () => {
+    const pmi = await company('PUB-07');
+    let cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: pmi.owner, headers: pmi.as })).body;
+    assert.equal(cal.regime, 'reel');
+    assert.ok(cal.echeances.some((e) => e.obligation === 'LIASSE' && e.period === String(year)));
+    assert.equal(cal.echeances.filter((e) => e.obligation === 'G50').length, 12);
+    // The test data confirm FISC-001 and FISC-002 (helpers/server.js); without them, « à vérifier ».
+    assert.equal(cal.aVerifier, false, 'confirmed by the administration: nothing to verify');
+    const setting = await t.prisma.platformSetting.findUnique({ where: { key: 'regulatoryParams' } });
+    const { 'FISC-001': calendar, 'FISC-002': forms, ...others } = JSON.parse(setting.value);
+    assert.ok(calendar && forms);
+    await t.prisma.platformSetting.update({ where: { key: 'regulatoryParams' }, data: { value: JSON.stringify(others) } });
+    cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: pmi.owner, headers: pmi.as })).body;
+    assert.equal(cal.aVerifier, true, 'à vérifier until the administration confirms the calendar');
+
+    const liberal = await company('PUB-01');
+    cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: liberal.owner, headers: liberal.as })).body;
+    assert.equal(cal.regime, 'bnc');
+    assert.ok(cal.echeances.some((e) => e.obligation === 'G13'));
+    assert.ok(!cal.echeances.some((e) => e.obligation === 'LIASSE'));
+
+    const ae = await company('PUB-02');
+    cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: ae.owner, headers: ae.as })).body;
+    assert.deepEqual([...new Set(cal.echeances.map((e) => e.obligation))].sort(), ['G12', 'G12BIS']);
+
+    const declared = await t.request('PUT', '/fin/entreprise/fiscalite/regime', { user: ae.owner, headers: ae.as, json: { regime: 'reel' } });
+    assert.equal(declared.body.regime, 'reel');
+  });
+
+  test('a declaration marked as filed, with its reference; one of another regime is refused', async () => {
+    const c = await company('PUB-06');
+    const filed = await t.request('POST', '/fin/entreprise/fiscalite/declarations', { user: c.owner, headers: c.as, json: { obligation: 'G50', period: `${year}-01`, reference: 'Jibayatic 123' } });
+    assert.equal(filed.status, 201, JSON.stringify(filed.body).slice(0, 200));
+    const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    const row = cal.echeances.find((e) => e.obligation === 'G50' && e.period === `${year}-01`);
+    assert.equal(row.status, 'filed');
+    assert.equal(row.filing.reference, 'Jibayatic 123');
+    const wrong = await t.request('POST', '/fin/entreprise/fiscalite/declarations', { user: c.owner, headers: c.as, json: { obligation: 'G12', period: String(year) } });
+    assert.equal(wrong.body.error.details.reason, 'obligationUnknown');
+    assert.equal((await t.request('DELETE', `/fin/entreprise/fiscalite/declarations/${filed.body.declaration.id}`, { user: c.owner, headers: c.as })).status, 200);
+  });
+
+  test('the SCF return of a PMI, the G13 statement of a liberal profession — from the validated entries', async () => {
+    const pmi = await company('PUB-07');
+    const e = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: pmi.owner, headers: { ...pmi.as, 'Idempotency-Key': 'r24-pmi-1' }, json: sale });
+    await t.request('POST', `/fin/entreprise/compta/ecritures/${e.body.ecriture.id}/valider`, { user: pmi.owner, headers: pmi.as, json: {} });
+    const liasse = (await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}`, { user: pmi.owner, headers: pmi.as })).body;
+    assert.equal(liasse.modele, 'liasse');
+    assert.equal(liasse.tableaux.compteResultat.ventes, 10000000);
+    assert.equal(liasse.tableaux.bilanActif.clients, 11900000);
+    assert.equal(liasse.tableaux.resultatFiscal.resultatComptable, 10000000);
+    const csv = await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}&format=csv`, { user: pmi.owner, headers: pmi.as });
+    assert.match(csv.headers.get('content-type'), /text\/csv/);
+    assert.ok(csv.text.includes('compteResultat;ventes;100000.00'));
+
+    const liberal = await company('PUB-01');
+    const fee = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: liberal.owner, headers: { ...liberal.as, 'Idempotency-Key': 'r24-bnc-1' }, json: entry('Honoraires', [{ account: '512', debit: 5000000 }, { account: '706', credit: 5000000 }]) });
+    await t.request('POST', `/fin/entreprise/compta/ecritures/${fee.body.ecriture.id}/valider`, { user: liberal.owner, headers: liberal.as, json: {} });
+    const rent = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: liberal.owner, headers: { ...liberal.as, 'Idempotency-Key': 'r24-bnc-2' }, json: entry('Loyer', [{ account: '613', debit: 1200000 }, { account: '512', credit: 1200000 }]) });
+    await t.request('POST', `/fin/entreprise/compta/ecritures/${rent.body.ecriture.id}/valider`, { user: liberal.owner, headers: liberal.as, json: {} });
+    const g13 = (await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}`, { user: liberal.owner, headers: liberal.as })).body;
+    assert.equal(g13.modele, 'g13');
+    assert.equal(g13.tableaux.recettes.total, 5000000);
+    assert.equal(g13.tableaux.depenses.total, 1200000);
+    assert.equal(g13.tableaux.resultat.beneficeNet, 3800000);
+  });
+
+  test('every due date falls inside its calendar (monthly, quarterly, annual)', () => {
+    for (const o of TAX_OBLIGATIONS) {
+      for (const { period, dueAt } of occurrences(o, 2026)) {
+        assert.ok(dueAt instanceof Date && !Number.isNaN(dueAt.getTime()), `${o.key} ${period}`);
+        assert.ok(dueAt.getUTCFullYear() >= 2026 && dueAt.getUTCFullYear() <= 2027);
+      }
+    }
+    const g50 = occurrences(TAX_OBLIGATIONS.find((o) => o.key === 'G50'), 2026);
+    assert.equal(g50[11].dueAt.toISOString().slice(0, 10), '2027-01-20', 'December is declared in January');
+  });
+});

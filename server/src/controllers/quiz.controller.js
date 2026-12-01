@@ -5,6 +5,7 @@ import { choiceOrderFor, drawQuestions, gradeAttempt, shuffled, toCorrection, to
 import { assertCanRetry, refreshSkillRecord, retryBlock } from '../services/finSkills.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { assertCanRead, findEnrollment, loadForUser } from './learn.controller.js';
+import { assertQuizOpen } from '../services/lessonParts.service.js';
 
 // Quizzes, learner side (P3-13). Every route needs a session, an enrolment and the access level
 // of the formation (same rules as reading a lesson). The right answers, the explanations and
@@ -20,6 +21,8 @@ async function loadQuiz(req) {
   if (!quiz) throw new HttpError(404, 'Not found');
   // A quiz that is not finished is not served (its author is still working on it).
   if (!quiz.isComplete) throw new HttpError(409, 'This quiz is not available yet', { reason: 'quiz_unavailable' });
+  // R24: a quiz opens with the lesson it closes.
+  assertQuizOpen(formation, enrollment, quiz);
   return { formation, enrollment, quiz };
 }
 

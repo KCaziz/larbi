@@ -50,16 +50,20 @@ describe('Gestion commune, end to end', { skip: findChrome() ? false : 'no Chrom
     await b.waitFor("document.querySelectorAll('.app-sidebar .app-nav-text').length >= 10", 'the sidebar');
     const sidebarLinks = await b.ev("[...document.querySelectorAll('.app-sidebar a')].map((a) => a.getAttribute('href'))");
     assert.ok(!sidebarLinks.some((href) => /partage|espaces/.test(href)), JSON.stringify(sidebarLinks));
-    await b.waitFor(`[...document.querySelectorAll('.app-switcher a')].some((a) => a.getAttribute('href') === '/partage')`, 'the switcher');
+    // R25-03: Gestion commune is listed in the space switcher.
+    await b.ev(`document.querySelector('.app-space-button').click()`);
+    await b.waitFor(`!!document.querySelector('#app-space-menu a[href="/partage"]')`, 'the switcher');
     await b.shot('shared-switcher');
   });
 
   test('the switcher leads to Gestion commune, which lists the space', async () => {
-    await b.ev(`document.querySelector('.app-switcher a[href="/partage"]').click()`);
+    await b.ev(`document.querySelector('#app-space-menu a[href="/partage"]').click()`);
     await b.waitFor("location.pathname === '/partage'", 'the address /partage');
     await b.waitText('Week-end Tipaza');
     // and back, with the same switcher
-    await b.waitFor(`[...document.querySelectorAll('.app-switcher a')].some((a) => a.getAttribute('href') === '/app')`, 'the way back');
+    await b.ev(`document.querySelector('.app-space-button').click()`);
+    await b.waitFor(`!!document.querySelector('#app-space-menu a[href="/app"]')`, 'the way back');
+    await b.ev(`document.querySelector('.app-space-button').click()`);
     await b.shot('shared-list');
   });
 
@@ -94,11 +98,15 @@ describe('Gestion commune, end to end', { skip: findChrome() ? false : 'no Chrom
     await b.waitFor("document.querySelectorAll('.space-nav-link').length >= 9", 'the space menu');
     assert.ok(await b.ev('document.documentElement.scrollWidth <= window.innerWidth + 1'), 'no horizontal page scroll');
     // The door between the two applications stays on a phone (« trouvable »), on both sides.
-    assert.ok(await b.ev(`(() => { const a = document.querySelector('.app-switcher a[href="/app"]'); return !!a && a.getBoundingClientRect().width >= 44; })()`), 'the way back is visible on a phone');
+    await b.ev(`document.querySelector('.app-space-button').click()`);
+    await b.waitFor(`!!document.querySelector('#app-space-menu a[href="/app"]')`, 'the switcher on a phone');
+    assert.ok(await b.ev(`(() => { const a = document.querySelector('#app-space-menu a[href="/app"]'); const r = a.getBoundingClientRect(); return r.height >= 44 && r.right <= window.innerWidth; })()`), 'the way back is visible on a phone');
     await b.shot('shared-phone');
     await b.goto(`${site.url}/app`);
-    await b.waitFor(`!!document.querySelector('.app-switcher a[href="/partage"]')`, 'the switcher of the personal app');
-    assert.ok(await b.ev(`document.querySelector('.app-switcher a[href="/partage"]').getBoundingClientRect().width >= 44`), 'the door to Gestion commune is visible on a phone');
+    await b.waitFor(`!!document.querySelector('.app-space-button')`, 'the switcher of the personal app');
+    await b.ev(`document.querySelector('.app-space-button').click()`);
+    await b.waitFor(`!!document.querySelector('#app-space-menu a[href="/partage"]')`, 'the door to Gestion commune');
+    assert.ok(await b.ev(`(() => { const r = document.querySelector('#app-space-menu a[href="/partage"]').getBoundingClientRect(); return r.height >= 44 && r.right <= window.innerWidth; })()`), 'the door to Gestion commune is visible on a phone');
     await b.send('Emulation.clearDeviceMetricsOverride');
   });
 });

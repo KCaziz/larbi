@@ -126,19 +126,35 @@
       }
     },
     "accounts": {
-      "title": "Deux solutions FINCLUDIA",
-      "body": "Pensées différemment selon qui vous êtes : particulier ou entreprise. Pour le moment, les deux restent complémentaires sur une même plateforme.",
+      "title": "Cinq espaces FINCLUDIA",
+      "body": "Un espace pour chaque situation : votre budget personnel, le budget partagé avec vos proches, votre entreprise, vos opérations de commerce international, ou vos projets en Algérie depuis l’étranger. Chaque espace garde ses propres données.",
       "cta": "Voir le détail des accès par type de compte",
       "individual": {
-        "title": "FINCLUDIA Particulier",
-        "body": "8 parcours adaptés à votre situation.",
+        "title": "Gestion budgétaire",
+        "body": "8 parcours adaptés à votre situation : revenus, dépenses, budgets et objectifs.",
         "cta": "Découvrir les 8 parcours"
       },
       "business": {
-        "title": "FINCLUDIA Entreprise",
-        "body": "Formations, outils métier et facturation pour les indépendants et les entreprises.",
-        "cta": "Voir les outils entreprise"
-      }
+        "title": "Entreprise",
+        "body": "Trésorerie, ventes, comptabilité SCF et fiscalité, de la profession libérale à la PMI.",
+        "cta": "Créer mon espace entreprise"
+      },
+      "international": {
+        "title": "Commerce international",
+        "body": "Micro-importation, importation et exportation : vos opérations, vos devises et vos documents.",
+        "cta": "Créer mon espace commerce international"
+      },
+      "shared": {
+        "title": "Gestion commune",
+        "body": "Un budget partagé en famille ou entre colocataires : dépenses, budgets et tâches, chacun choisit ce qu’il montre.",
+        "cta": "Découvrir la gestion commune"
+      },
+      "diaspora": {
+        "title": "Diaspora",
+        "body": "Vos projets en Algérie depuis l’étranger et votre patrimoine en plusieurs devises.",
+        "cta": "Créer mon espace diaspora"
+      },
+      "core": "5 espaces"
     },
     "featuresSectionSubtitle": "Trois domaines complémentaires, accessibles avec un seul compte.",
     "stats": {
@@ -844,8 +860,15 @@
         },
         "SCF-002": {
           "name": "Présentation des états financiers"
+        },
+        "FISC-001": {
+          "name": "Calendrier des déclarations fiscales"
+        },
+        "FISC-002": {
+          "name": "Déclarations et liasse selon le régime fiscal"
         }
-      }
+      },
+      "proposedBelow": "Valeur proposée dans votre référentiel : préremplie ci-dessous, à vérifier."
     },
     "nav": {
       "formations": "Formations",
@@ -865,7 +888,8 @@
       "rates": "Cours des devises",
       "assistantShort": "Assistant",
       "partners": "Partenaires",
-      "forum": "Forum"
+      "forum": "Forum",
+      "regWatch": "Veille réglementaire"
     },
     "shell": {
       "title": "Administration",
@@ -1350,7 +1374,8 @@
         "table": "Tableau",
         "quote": "Citation",
         "callout": "Encadré",
-        "resources": "Liens et ressources"
+        "resources": "Liens et ressources",
+        "part": "Début de partie"
       },
       "drag": "Déplacer le bloc",
       "duplicate": "Dupliquer le bloc",
@@ -1441,6 +1466,21 @@
         "restoreBody": "Le contenu actuel de la leçon sera remplacé par cette version. L’état actuel est conservé dans l’historique : vous pourrez le retrouver. Les fichiers supprimés depuis ne reviennent pas.",
         "empty": "Aucune version pour le moment.",
         "loadError": "Impossible de charger l’historique."
+      },
+      "part": {
+        "hint": "Marque le début d'une partie : l'apprenant lit une partie à la fois et clique pour avancer. Un exercice avec une question n'ouvre la suite qu'avec la bonne réponse.",
+        "kind": "Type de partie",
+        "lesson": "Suite du cours",
+        "exercise": "Exercice",
+        "title": "Titre de la partie (facultatif)",
+        "question": "Question de l'exercice (facultatif)",
+        "choices": "Réponses proposées",
+        "choicesHint": "De 2 à 6 réponses ; cochez la bonne. Sans réponses, l'apprenant confirme avoir fait l'exercice.",
+        "isAnswer": "La réponse {{n}} est la bonne",
+        "choice": "Réponse {{n}}",
+        "removeChoice": "Supprimer la réponse {{n}}",
+        "addChoice": "Ajouter une réponse",
+        "explanation": "Explication montrée après la bonne réponse (facultatif)"
       }
     },
     "quiz": {
@@ -1954,7 +1994,8 @@
       "premiumLink": "Voir les niveaux d'accès",
       "totalDuration": "{{count}} min",
       "objectives": "Objectifs",
-      "prerequisites": "Prérequis"
+      "prerequisites": "Prérequis",
+      "lessonLocked": "Verrouillée"
     },
     "certification": {
       "title": "Certification",
@@ -1989,7 +2030,10 @@
       "undo": "Annuler la validation",
       "formationDone": "Bravo, vous avez terminé tous les cours obligatoires de cette formation.",
       "certificateReady": "Votre certificat est disponible.",
-      "lockedByCertificate": "Le certificat a été délivré : la validation de ce cours ne peut plus être annulée."
+      "lockedByCertificate": "Le certificat a été délivré : la validation de ce cours ne peut plus être annulée.",
+      "locked": "Cette leçon s'ouvrira quand les précédentes seront validées.",
+      "goToCurrent": "Reprendre là où j'en suis",
+      "nextLocked": "La leçon suivante s'ouvre une fois celle-ci validée."
     },
     "mine": {
       "title": "Mes formations",
@@ -2005,6 +2049,19 @@
       "beginner": "Débutant",
       "intermediate": "Intermédiaire",
       "advanced": "Avancé"
+    },
+    "parts": {
+      "steps": "Avancement dans la leçon",
+      "partOf": "Partie {{n}} sur {{total}}",
+      "exercise": "Exercice",
+      "validated": "Validée",
+      "wrong": "Ce n'est pas la bonne réponse. Relisez la partie et réessayez.",
+      "check": "Valider ma réponse",
+      "exerciseDone": "J'ai fait l'exercice",
+      "continue": "Continuer",
+      "nextLocked_one": "Encore {{count}} partie, ouverte après celle-ci.",
+      "nextLocked_other": "Encore {{count}} parties, ouvertes une à une.",
+      "finishFirst": "Terminez chaque partie de la leçon pour pouvoir la valider."
     }
   },
   "certificate": {
@@ -2092,7 +2149,11 @@
     "copied": "Copié",
     "download": "Télécharger",
     "table": "Tableau",
-    "external": "Lien externe"
+    "external": "Lien externe",
+    "part": {
+      "lesson": "Nouvelle partie",
+      "exercise": "Exercice"
+    }
   },
   "quiz": {
     "title": "Quiz",
@@ -2173,8 +2234,6 @@
       "insurance": "Assurances et garanties",
       "onlineBanking": "Gestion des comptes en ligne"
     },
-    "creditFiches": "Les 25 fiches de crédit du référentiel (taux, durée, apport, âge, revenu), avec leur source :",
-    "creditFichesLink": "les consulter",
     "bankTotal": "{{count}} banques au total",
     "browseTheme": "Consulter",
     "estimatedCost": "Coût annuel estimé",
@@ -2311,6 +2370,27 @@
       "devises": "Transferts, change, frais Swift et correspondants, allocations.",
       "operations-diverses": "Services bancaires qui ne relèvent pas directement des autres rubriques.",
       "cheques": "Frais appliqués aux opérations par chèque."
+    },
+    "choice": {
+      "title": "Comparer votre établissement",
+      "intro": "Choisissez votre banque, puis une ou deux autres : seules les conditions de ces établissements sont affichées.",
+      "mine": "Votre établissement",
+      "other": "Comparer avec",
+      "third": "Et avec (facultatif)",
+      "pick": "Choisir…",
+      "none": "Aucun",
+      "notListed": "Mon établissement n’est pas dans la liste",
+      "notListedBody": "Nous n’avons pas encore les conditions de votre établissement. Vous pouvez comparer deux autres établissements en attendant.",
+      "missingTheme": "Nous n’avons pas les conditions de {{bank}} pour cette rubrique.",
+      "missingSegment": "Nous n’avons pas les conditions de {{bank}} pour ce public.",
+      "nothingForChoice": "Aucun des établissements choisis n’a de conditions dans cette rubrique.",
+      "errorMine": "Choisissez d’abord votre établissement.",
+      "errorOther": "Choisissez au moins un autre établissement à comparer.",
+      "errorTwoOthers": "Choisissez deux établissements à comparer.",
+      "compare": "Comparer",
+      "current": "Comparaison en cours : {{banks}}",
+      "pickRubric": "Choisissez maintenant une rubrique ci-dessous.",
+      "missingResult": "Pas de conditions pour {{banks}} ici : seul ce qui est documenté est affiché."
     }
   },
   "simulators": {
@@ -4907,7 +4987,8 @@
       "space_task": "Tâches à faire ou en retard",
       "space_contribution": "Contributions attendues",
       "space_goal_gap": "Retard sur un objectif commun",
-      "space_permission": "Changements de droit"
+      "space_permission": "Changements de droit",
+      "reg_rule": "Nouvelles règles qui concernent mon organisation"
     },
     "messages": {
       "budgetAlert": {
@@ -4977,7 +5058,8 @@
         "admin": "Vous êtes maintenant administrateur d’un espace.",
         "member": "Vous êtes maintenant membre d’un espace.",
         "viewer": "Vous êtes maintenant lecteur d’un espace."
-      }
+      },
+      "regRule": "Nouvelle règle ({{theme}}) : {{title}}. En vigueur le {{date}}."
     },
     "families": {
       "budgets": "Budgets et comptes",
@@ -4987,7 +5069,8 @@
       "objectifs": "Objectifs et fonds d’urgence",
       "formation": "Formation",
       "securite": "Sécurité et partage",
-      "collectif": "Gestion commune"
+      "collectif": "Gestion commune",
+      "reglementaire": "Veille réglementaire"
     },
     "push": {
       "title": "Notifications du navigateur",
@@ -5305,7 +5388,10 @@
         "campaign.commitment": "a enregistré un engagement",
         "campaign.confirmed": "a confirmé un engagement",
         "campaign.cancelled": "a annulé un engagement",
-        "other": "a fait une opération"
+        "other": "a fait une opération",
+        "tax.regime": "a déclaré le régime fiscal",
+        "tax.filed": "a marqué une déclaration comme déposée",
+        "tax.unfiled": "a retiré la marque de dépôt d’une déclaration"
       },
       "errors": {
         "roleForbidden": "Votre rôle ne permet pas cette action.",
@@ -5683,7 +5769,8 @@
         "team": "Équipe et journal",
         "payroll": "Paie",
         "accounting": "Comptabilité",
-        "company": "Fiche de l’entreprise"
+        "company": "Fiche de l’entreprise",
+        "watch": "Veille réglementaire"
       },
       "homes": {
         "PUB-01": "Profession libérale : honoraires, créances, trésorerie",
@@ -7376,6 +7463,12 @@
       "cancel": "Annuler le lot",
       "cancelled": "Lot annulé : ses factures redeviennent disponibles.",
       "noDecision": "Lot préparé par l’organisation. Il ne vaut ni cession, ni décision de financement."
+    },
+    "quick": {
+      "title": "Actions rapides",
+      "invoice": "Nouvelle facture",
+      "quote": "Nouveau devis",
+      "purchase": "Saisir une facture d’achat"
     }
   },
   "creditSim": {
@@ -8885,7 +8978,8 @@
     "kinds": {
       "financer": "Financeur",
       "institution": "Institution",
-      "cip": "Plateforme de financement participatif"
+      "cip": "Plateforme de financement participatif",
+      "accounting": "Cabinet comptable"
     },
     "licences": "Licences (0 = sans limite)",
     "threshold": "Seuil d’anonymat",
@@ -8925,7 +9019,8 @@
     "kindHelp": {
       "financer": "Financeur : ses membres lisent les demandes adressées à ses offres, et les passeports et lots de factures que les organisations lui partagent.",
       "institution": "Institution : ses membres créent des programmes, des cohortes, des formations et des sessions ; ils ne voient que des chiffres agrégés.",
-      "cip": "Plateforme de financement participatif : ses membres lisent les rapports validés des campagnes qui lui sont rattachées."
+      "cip": "Plateforme de financement participatif : ses membres lisent les rapports validés des campagnes qui lui sont rattachées.",
+      "accounting": "Cabinet comptable : ses membres voient les entreprises qui lui ont donné un mandat — pièces, anomalies, revue financière, dossier de financement. Ajoutez d'abord un gestionnaire, qui affectera les dossiers."
     },
     "membersTitle_one": "Membres ({{count}})",
     "membersTitle_other": "Membres ({{count}})",
@@ -8973,13 +9068,14 @@
   },
   "partnerPortal": {
     "title": "Espace partenaire",
-    "intro": "L’espace des financeurs, institutions et plateformes partenaires de FINCLUDIA.",
+    "intro": "L’espace des financeurs, institutions, plateformes et cabinets comptables partenaires de FINCLUDIA.",
     "none": "Vous n’êtes membre d’aucun espace partenaire. L’administration de FINCLUDIA ouvre ces espaces.",
     "spaces": "Vos espaces",
     "kinds": {
       "financer": "Financeur : vous voyez les demandes adressées à vos offres et ce que chaque organisation a choisi de partager.",
       "institution": "Institution : programmes, cohortes et formations, avec des chiffres agrégés seulement.",
-      "cip": "Plateforme de financement participatif : rapports validés des campagnes qui vous sont rattachées."
+      "cip": "Plateforme de financement participatif : rapports validés des campagnes qui vous sont rattachées.",
+      "accounting": "Cabinet comptable : les entreprises qui vous ont donné un mandat."
     },
     "downloadFailed": "Le fichier n’a pas pu être téléchargé.",
     "filesTitle": "Dossiers consentis",
@@ -9084,7 +9180,16 @@
       "cohortNotFound": "Cette cohorte n’existe plus.",
       "formationNotFound": "Cette formation n’est pas publiée.",
       "memberNotFound": "Cet apprenant n’existe plus.",
-      "invalidTransition": "Cette étape ne s’applique pas maintenant."
+      "invalidTransition": "Cette étape ne s’applique pas maintenant.",
+      "scopeMissing": "Le mandat de cette entreprise ne couvre pas cette partie.",
+      "fourEyes": "Une revue est validée par une autre personne que son auteur.",
+      "roleForbidden": "Votre rôle dans le cabinet ne le permet pas.",
+      "noteRequired": "Indiquez ce qui ne va pas.",
+      "lastManager": "Le cabinet garde au moins un gestionnaire.",
+      "mandateNotFound": "Cette entreprise ne vous a pas donné de mandat en cours.",
+      "pieceNotFound": "Cette demande n'existe plus.",
+      "anomalyNotFound": "Cette anomalie n'existe plus.",
+      "reviewNotFound": "Cette revue n'existe plus."
     },
     "noneWhat": "L’espace partenaire sert aux organismes qui travaillent avec FINCLUDIA :",
     "noneHow": "Pour y accéder, l’administration de FINCLUDIA crée l’espace de votre organisme, puis vous y ajoute avec l’adresse e-mail de votre compte. L’espace apparaît alors ici.",
@@ -9413,22 +9518,25 @@
   },
   "workspaces": {
     "particulier": {
-      "name": "Particuliers",
-      "title": "Espace particuliers",
+      "name": "Gestion budgétaire & commune",
+      "title": "Gestion budgétaire & commune",
       "intro": "Votre budget personnel, vos comptes et vos objectifs.",
-      "description": "Budget, comptes, objectifs, réserve de sécurité et gestion commune avec vos proches."
+      "description": "Budget, comptes, objectifs, réserve de sécurité et gestion commune avec vos proches.",
+      "short": "Votre budget personnel."
     },
     "professionnel": {
-      "name": "Professionnels",
-      "title": "Espace professionnels",
+      "name": "Entreprise",
+      "title": "Espace entreprise",
       "intro": "La trésorerie, les ventes et l’organisation de votre activité, à part de votre budget personnel.",
-      "description": "Profession libérale, auto-entrepreneur, start-up, micro-entreprise, PME et PMI."
+      "description": "Profession libérale, auto-entrepreneur, start-up, micro-entreprise, PME et PMI.",
+      "short": "Activité, ventes, trésorerie et obligations."
     },
     "international": {
-      "name": "Diaspora & commerce international",
-      "title": "Diaspora & commerce international",
+      "name": "Commerce international & diaspora",
+      "title": "Commerce international & diaspora",
       "intro": "Vos opérations d’import-export, vos projets en Algérie et votre patrimoine en plusieurs devises.",
-      "description": "Diaspora, commerce international, micro-importation, importation et exportation."
+      "description": "Diaspora, commerce international, micro-importation, importation et exportation.",
+      "short": "Import-export, projets en Algérie, patrimoine."
     },
     "nav": {
       "community": "Communauté"
@@ -9449,6 +9557,584 @@
       "premiumBadge": "Premium",
       "open": "Ouvrir cet espace",
       "goPremium": "Découvrir l’accès Premium"
+    },
+    "mine": "Mes espaces",
+    "budget": {
+      "intro": "Budget, comptes et objectifs personnels."
+    },
+    "shared": {
+      "intro": "Dépenses, budgets et tâches partagés avec vos proches."
     }
+  },
+  "firm": {
+    "title": "{{name}}",
+    "intro": "Les entreprises qui vous ont donné un mandat, leurs pièces, leurs anomalies, leur revue financière et leur dossier de financement. Sans mandat en cours, rien n'est visible ; un mandat retiré ferme l'accès aussitôt.",
+    "myRole": "Votre rôle : {{role}}",
+    "tabsLabel": "Parties du cabinet",
+    "tabs": {
+      "portfolio": "Portefeuille",
+      "pieces": "Justificatifs",
+      "anomalies": "Anomalies",
+      "review": "Revue financière",
+      "financing": "Dossier financeur",
+      "journal": "Journal",
+      "team": "Équipe",
+      "books": "Comptabilité"
+    },
+    "roles": {
+      "manager": "Gestionnaire du cabinet",
+      "controller": "Contrôleur",
+      "member": "Collaborateur"
+    },
+    "roleLabel": "Rôle dans le cabinet",
+    "roleOf": "Rôle de {{name}}",
+    "client": "Entreprise",
+    "allClients": "Toutes les entreprises",
+    "chooseClient": "Choisir une entreprise",
+    "noClient": "Aucune entreprise ne vous a encore donné de mandat en cours.",
+    "noAssigned": "Aucune entreprise ne vous est encore confiée : le gestionnaire du cabinet affecte les dossiers.",
+    "since": "mandat depuis le {{date}}",
+    "openAnomalies_one": "{{count}} anomalie ouverte",
+    "openAnomalies_other": "{{count}} anomalies ouvertes",
+    "scope": "Portée du mandat",
+    "scopes": {
+      "documents": "pièces",
+      "finance": "chiffres et comptabilité",
+      "financing": "dossier de financement"
+    },
+    "scopesLong": {
+      "documents": "Pièces justificatives : le cabinet demande et contrôle les pièces",
+      "finance": "Chiffres et comptabilité : le cabinet lit la trésorerie, les écritures et les rapprochements",
+      "financing": "Dossier de financement : le cabinet prépare un passeport, que vous seul publiez"
+    },
+    "piecesLine": "Pièces : {{asked}} demandées, {{provided}} fournies, {{validated}} validées, {{late}} en retard",
+    "completeness": "complétude {{value}} %",
+    "completenessNone": "complétude non calculée (aucune pièce demandée)",
+    "dossierLabel": "État du dossier",
+    "dossier": {
+      "to_start": "À démarrer",
+      "in_progress": "En cours",
+      "review": "En revue",
+      "done": "Terminé"
+    },
+    "collaborator": "Collaborateur en charge",
+    "unassigned": "Non affecté",
+    "saved": "Enregistré.",
+    "askPiece": "Demander une pièce",
+    "period": "Période",
+    "pieceKind": "Type de pièce",
+    "pieceKinds": {
+      "invoice": "Facture",
+      "receipt": "Reçu",
+      "bank": "Relevé bancaire",
+      "payroll": "Paie",
+      "tax": "Déclaration",
+      "other": "Autre"
+    },
+    "dueAt": "À fournir avant le",
+    "pieceLabel": "Pièce demandée",
+    "ask": "Demander",
+    "pieceAsked": "Pièce demandée à l'entreprise.",
+    "noPiece": "Aucune pièce demandée.",
+    "due": "avant le {{date}}",
+    "pieceStatus": {
+      "requested": "Demandée",
+      "provided": "Fournie",
+      "validated": "Validée",
+      "anomaly": "Anomalie"
+    },
+    "answer": "Réponse de l'entreprise : {{answer}}",
+    "note": "Remarque du cabinet : {{note}}",
+    "flagNote": "Ce qui ne va pas (obligatoire pour signaler)",
+    "validate": "Valider",
+    "flag": "Signaler une anomalie",
+    "pieceValidated": "Pièce validée.",
+    "pieceFlagged": "Anomalie signalée.",
+    "runControls": "Lancer les contrôles",
+    "controlsHint": "Les contrôles relèvent les écarts de la comptabilité (écriture déséquilibrée, brouillon ancien, compte inconnu, compte d'attente non soldé), les écarts de rapprochement bancaire et les pièces en retard. Ils signalent : c'est une personne qui décide et qui clôt.",
+    "controlsDone": "Contrôles effectués.",
+    "noAnomaly": "Aucune anomalie.",
+    "sources": {
+      "ledger": "Comptabilité",
+      "bank": "Rapprochement bancaire",
+      "pieces": "Pièces",
+      "manual": "Saisie"
+    },
+    "anomalyStatus": {
+      "open": "Ouverte",
+      "assigned": "Affectée",
+      "closed": "Clôturée"
+    },
+    "assignTo": "Affectée à",
+    "takeIt": "Je m'en charge",
+    "closeNote": "Ce qui a été fait",
+    "close": "Clôturer",
+    "closedNote": "Clôturée : {{note}}",
+    "anomalyClosed": "Anomalie clôturée.",
+    "chooseFinanceClient": "Choisissez une entreprise dont le mandat couvre les chiffres et la comptabilité.",
+    "readAt": "Chiffres lus le {{date}}, tels que l'entreprise les a saisis.",
+    "provisional": "Comptabilité tenue sur des règles par défaut, encore à confirmer : chiffres provisoires.",
+    "notComputed": "non calculé",
+    "figures": {
+      "tresorerie": "Trésorerie",
+      "encaissements": "Encaissements",
+      "decaissements": "Décaissements",
+      "creances": "Créances",
+      "dettes": "Dettes fournisseurs",
+      "echu": "Échu non réglé",
+      "bfr": "Besoin en fonds de roulement",
+      "resultatComptable": "Résultat comptable (simplifié)"
+    },
+    "newReview": "Nouvelle revue",
+    "reviewNote": "Diagnostic et annotations",
+    "prepareReview": "Préparer la revue",
+    "reviewPrepared": "Revue préparée. Une autre personne du cabinet la validera.",
+    "reviewsTitle": "Revues",
+    "noReview": "Aucune revue.",
+    "reviewStatus": {
+      "draft": "Brouillon",
+      "validated": "Validée"
+    },
+    "validateReview": "Valider la revue",
+    "reviewValidated": "Revue validée : l'entreprise peut la lire.",
+    "fourEyes": "Une revue est validée par le gestionnaire ou un contrôleur, jamais par son auteur. Elle reste un avis du cabinet, pas une certification des comptes.",
+    "financingIntro": "Le cabinet prépare un passeport financier en brouillon ; seule l'entreprise le publie et le partage, avec son consentement.",
+    "from": "Du",
+    "to": "Au",
+    "passportItems": "Contenu du passeport",
+    "passportItem": {
+      "activity": "Activité",
+      "receivables": "Créances",
+      "clients": "Clientèle",
+      "books": "Comptabilité",
+      "quality": "Qualité des données"
+    },
+    "preparePassport": "Préparer le passeport",
+    "passportPrepared": "Passeport préparé en brouillon. L'entreprise le retrouve dans « Financement et partenaires ».",
+    "passportNumber": "Passeport n° {{n}}",
+    "passportStatus": {
+      "draft": "Brouillon",
+      "published": "Publié par l'entreprise",
+      "revoked": "Retiré"
+    },
+    "noJournal": "Aucune action enregistrée.",
+    "actions": {
+      "mandate.granted": "Mandat donné",
+      "mandate.revoked": "Mandat retiré",
+      "piece.requested": "Pièce demandée",
+      "piece.provided": "Pièce fournie",
+      "piece.validated": "Pièce validée",
+      "piece.flagged": "Anomalie signalée sur une pièce",
+      "dossier.updated": "Dossier mis à jour",
+      "controls.run": "Contrôles lancés",
+      "anomaly.assigned": "Anomalie affectée",
+      "anomaly.closed": "Anomalie clôturée",
+      "review.prepared": "Revue préparée",
+      "review.validated": "Revue validée",
+      "passport.prepared": "Passeport préparé",
+      "books": "a travaillé sur la comptabilité",
+      "tax": "a travaillé sur la fiscalité"
+    },
+    "teamIntro": "Le gestionnaire du cabinet affecte les dossiers et fixe les rôles. Un collaborateur ne voit que les entreprises qui lui sont confiées.",
+    "orgTitle": "Cabinet comptable",
+    "orgIntro": "Donnez un mandat à votre cabinet comptable : il ne voit que ce que le mandat couvre, et seulement tant qu'il est en cours. Vous pouvez le retirer à tout moment.",
+    "orgNone": "Aucun cabinet n'a de mandat.",
+    "mandateInForce": "En cours",
+    "mandateNotInForce": "Pas en cours",
+    "mandateRevoked": "Retiré",
+    "revoke": "Retirer le mandat",
+    "revokeConfirm": "Retirer le mandat de {{name}} ? Le cabinet perd l'accès immédiatement.",
+    "mandateRevokedOk": "Mandat retiré.",
+    "orgPieces": "Pièces demandées par le cabinet",
+    "orgAnswer": "Votre réponse",
+    "markProvided": "Marquer comme fournie",
+    "pieceAnswered": "Réponse envoyée au cabinet.",
+    "orgAnomalies": "Anomalies relevées par le cabinet",
+    "orgReviews": "Revues validées par le cabinet",
+    "reviewOf": "Revue {{period}}, validée le {{date}}",
+    "newMandate": "Donner un mandat",
+    "noFirm": "Aucun cabinet comptable n'est encore inscrit sur FINCLUDIA.",
+    "firm": "Cabinet",
+    "chooseFirm": "Choisir un cabinet",
+    "purpose": "Objet du mandat",
+    "purposeExample": "Tenue et révision de l'exercice 2026",
+    "startsAt": "Début (aujourd'hui si vide)",
+    "endsAt": "Fin (facultative)",
+    "consent": "Je donne mon accord : ce cabinet accède à ce que le mandat couvre, jusqu'à sa fin ou son retrait.",
+    "grant": "Donner le mandat",
+    "mandateGranted": "Mandat donné au cabinet.",
+    "errors": {
+      "mandateExists": "Ce cabinet a déjà un mandat en cours.",
+      "scopeRequired": "Cochez au moins une portée.",
+      "consentRequired": "Votre accord est nécessaire.",
+      "datesOutOfOrder": "La fin du mandat est avant son début.",
+      "firmNotFound": "Ce cabinet n'existe plus.",
+      "invalidTransition": "Cette demande a déjà une réponse.",
+      "ageUnknown": "Indiquez votre tranche d’âge dans Paramètres pour ouvrir la comptabilité d’un client."
+    }
+  },
+  "tax": {
+    "title": "Fiscalité",
+    "intro": "Le régime fiscal, l’échéancier des déclarations de l’année et la liasse annuelle préparée depuis la comptabilité. Les montants à payer se calculent sur les formulaires officiels : rien n’est déposé d’ici.",
+    "toVerify": "Calendrier et formulaires par défaut, tirés du calendrier public de la DGI : dates à vérifier tant que l’administration de FINCLUDIA ne les a pas confirmées.",
+    "regime": "Régime fiscal",
+    "byPublic": "Selon votre activité : {{regime}}",
+    "noRegime": "Aucun régime (projet en préparation)",
+    "regimeSaved": "Régime fiscal enregistré.",
+    "regimes": {
+      "ifu": "Impôt forfaitaire unique (IFU)",
+      "bnc": "Régime simplifié des professions libérales (BNC)",
+      "reel": "Régime du réel"
+    },
+    "regimeHelp": {
+      "ifu": "Déclarations G n°12 (prévisionnelle) et G n°12 bis (définitive) ; G n°50 ter si vous employez du personnel.",
+      "bnc": "Déclarations mensuelles G n°50, déclaration spéciale G n°13 et déclaration du revenu global G n°1.",
+      "reel": "Déclarations mensuelles G n°50, acomptes et solde de l’IBS, déclaration annuelle avec la liasse fiscale SCF."
+    },
+    "calendar": "Échéancier des déclarations",
+    "year": "Année",
+    "next": "Prochaine échéance : {{what}}, le {{date}}.",
+    "late_one": "{{count}} déclaration en retard.",
+    "late_other": "{{count}} déclarations en retard.",
+    "chooseRegime": "Choisissez le régime fiscal pour afficher les déclarations.",
+    "cols": {
+      "declaration": "Déclaration",
+      "form": "Formulaire",
+      "period": "Période",
+      "due": "Échéance",
+      "status": "État",
+      "action": "Action"
+    },
+    "status": {
+      "filed": "Déposée",
+      "late": "En retard",
+      "upcoming": "À venir",
+      "past": "Antérieure"
+    },
+    "markFiled": "Marquer déposée",
+    "unfile": "Annuler",
+    "referencePrompt": "Référence du dépôt (facultatif, par exemple le numéro Jibayatic) :",
+    "filed": "Déclaration marquée comme déposée.",
+    "unfiled": "Marque de dépôt retirée.",
+    "obligations": {
+      "G50": "Déclaration mensuelle (TVA, IRG retenu, acomptes)",
+      "G50TER": "Déclaration trimestrielle de l’IRG des salaires",
+      "IBS-AC1": "Premier acompte de l’IBS",
+      "IBS-AC2": "Deuxième acompte de l’IBS",
+      "IBS-AC3": "Troisième acompte de l’IBS",
+      "LIASSE": "Déclaration annuelle des résultats et liasse fiscale",
+      "IBS-SOLDE": "Solde de liquidation de l’IBS",
+      "G13": "Déclaration spéciale des bénéfices non commerciaux",
+      "G1": "Déclaration annuelle du revenu global",
+      "G12": "Déclaration prévisionnelle de l’IFU",
+      "G12BIS": "Déclaration définitive de l’IFU",
+      "DAS": "Déclaration annuelle des salaires",
+      "CNRC": "Dépôt des comptes sociaux"
+    },
+    "returnTitle": "Liasse annuelle",
+    "downloadCsv": "Télécharger (CSV)",
+    "returnNote": "Préparée depuis les écritures validées de l’année : un brouillon à vérifier avant de remplir les formulaires officiels.",
+    "models": {
+      "liasse": "Liasse fiscale du régime du réel : bilan, compte de résultat et tableaux annexes (série G n°4 ou n°11).",
+      "g13": "Déclaration spéciale des bénéfices non commerciaux (série G n°13) : recettes, dépenses, bénéfice.",
+      "g12": "Chiffre d’affaires pour les déclarations G n°12 et G n°12 bis de l’IFU."
+    },
+    "emptyYear": "Aucune écriture validée en {{year}} : la liasse est vide.",
+    "toComplete": "À compléter",
+    "unbalanced": "Le bilan n’est pas équilibré : écart de {{amount}}.",
+    "stockLine": "début {{start}}, fin {{end}}",
+    "tables": {
+      "turnover": "Chiffre d’affaires",
+      "turnoverDetail": "Détail par compte",
+      "receipts": "Recettes",
+      "expenses": "Dépenses par nature",
+      "result": "Résultat",
+      "assets": "Bilan — actif",
+      "liabilities": "Bilan — passif",
+      "income": "Compte de résultat par nature",
+      "stocks": "Mouvements des stocks",
+      "staff": "Charges de personnel",
+      "taxes": "Impôts et taxes",
+      "fixedAssets": "Immobilisations et amortissements",
+      "taxResult": "Du résultat comptable au résultat fiscal"
+    },
+    "lines": {
+      "immoIncorporelles": "Immobilisations incorporelles",
+      "immoCorporelles": "Immobilisations corporelles",
+      "immoFinancieres": "Immobilisations financières",
+      "stocks": "Stocks et encours",
+      "clients": "Clients",
+      "impotsActif": "Impôts (actif)",
+      "autresDebiteurs": "Autres débiteurs",
+      "tresorerie": "Trésorerie",
+      "total": "Total",
+      "capital": "Capital",
+      "primesReserves": "Primes et réserves",
+      "reportNouveau": "Report à nouveau",
+      "resultatExercice": "Résultat de l’exercice",
+      "autresCapitaux": "Autres capitaux propres",
+      "emprunts": "Emprunts et dettes financières",
+      "provisions": "Provisions",
+      "fournisseurs": "Fournisseurs",
+      "impotsPassif": "Impôts (passif)",
+      "autresDettes": "Autres dettes",
+      "tresoreriePassif": "Trésorerie passif",
+      "ventes": "Chiffre d’affaires",
+      "production": "Production de l’exercice",
+      "consommation": "Consommations de l’exercice",
+      "valeurAjoutee": "Valeur ajoutée",
+      "personnel": "Charges de personnel",
+      "impotsTaxes": "Impôts, taxes et versements assimilés",
+      "ebe": "Excédent brut d’exploitation",
+      "resultatOperationnel": "Résultat opérationnel",
+      "resultatFinancier": "Résultat financier",
+      "avantImpots": "Résultat ordinaire avant impôts",
+      "impotsResultat": "Impôts sur les résultats",
+      "resultatOrdinaire": "Résultat net des activités ordinaires",
+      "extraordinaire": "Éléments extraordinaires",
+      "resultat": "Résultat net de l’exercice",
+      "realise": "Chiffre d’affaires réalisé",
+      "anneePrecedente": "Chiffre d’affaires de l’année précédente",
+      "recettes": "Recettes professionnelles",
+      "achats": "Achats",
+      "servicesExterieurs": "Services extérieurs",
+      "autresCharges": "Autres charges",
+      "chargesFinancieres": "Charges financières",
+      "dotations": "Dotations aux amortissements",
+      "depenses": "Total des dépenses",
+      "beneficeNet": "Bénéfice net",
+      "cout": "Valeur d’acquisition",
+      "dotation": "Dotation de l’année",
+      "valeurNette": "Valeur nette",
+      "resultatComptable": "Résultat comptable",
+      "reintegrations": "Réintégrations",
+      "deductions": "Déductions"
+    }
+  },
+  "regWatch": {
+    "title": "Veille réglementaire",
+    "intro": "Les textes qui concernent votre organisation, selon son public et sa wilaya. Chacun a été lu dans sa source officielle, puis vérifié par deux personnes de FINCLUDIA avant d’être publié.",
+    "unread": "Non lues : {{count}}",
+    "profileIncomplete": "La fiche de l’organisation ne précise pas son public ou sa wilaya : certaines règles sont signalées « impact à confirmer ».",
+    "completeProfile": "Compléter la fiche",
+    "views": {
+      "radar": "À la une",
+      "changes": "Changements",
+      "history": "Historique",
+      "subscription": "Mon abonnement"
+    },
+    "search": "Rechercher un texte, un article, une autorité…",
+    "theme": "Thème",
+    "allThemes": "Tous les thèmes",
+    "stateLabel": "Situation",
+    "allStates": "Toutes les situations",
+    "states": {
+      "inForce": "En vigueur",
+      "upcoming": "À venir",
+      "expired": "Plus en vigueur"
+    },
+    "onlyUnread": "Non lues seulement",
+    "emptyAll": "Aucune règle publiée ne concerne encore votre organisation. Vous serez prévenu dès qu’un texte la concerne.",
+    "empty": {
+      "radar": "Rien d’en vigueur ou d’à venir avec ces filtres.",
+      "changes": "Aucune règle n’a changé de version.",
+      "history": "Aucune règle avec ces filtres."
+    },
+    "disclaimer": "Information de veille : vérifiez toujours le texte officiel avant de décider. Marquer une règle comme lue ne vaut ni déclaration ni conformité.",
+    "when": {
+      "upcoming": "En vigueur le {{date}}",
+      "expired": "Plus en vigueur depuis le {{date}}",
+      "inForce": "En vigueur depuis le {{date}}"
+    },
+    "version": "Version {{version}}",
+    "indeterminate": "Impact à confirmer",
+    "changesTitle": "Ce qui change depuis la version {{version}}",
+    "fields": {
+      "reference": "Texte",
+      "article": "Article",
+      "title": "Intitulé",
+      "summary": "Résumé",
+      "theme": "Thème",
+      "sourceUrl": "Source officielle",
+      "effectiveFrom": "En vigueur le",
+      "effectiveTo": "Jusqu’au",
+      "publics": "Publics",
+      "wilayas": "Wilayas"
+    },
+    "source": "Texte officiel",
+    "reminder": "Ajouter à mon agenda",
+    "reminderTitle": "Entrée en vigueur : {{title}}",
+    "readOn": "Lu le {{date}}",
+    "markRead": "J’ai lu",
+    "themes": {
+      "fiscal": "Fiscalité",
+      "social": "Social et emploi",
+      "douane": "Douane",
+      "change": "Change et devises",
+      "commercial": "Commerce et registre",
+      "bancaire": "Banque et paiements",
+      "donnees": "Données personnelles",
+      "autre": "Autre"
+    },
+    "subscription": {
+      "title": "Bulletin réglementaire",
+      "intro": "Vous êtes toujours prévenu dans l’application quand une règle concerne votre organisation. Choisissez en plus les thèmes à suivre et si vous voulez les recevoir par courriel.",
+      "themes": "Thèmes suivis",
+      "themesHint": "Aucun thème coché : tous les thèmes.",
+      "email": "Recevoir aussi les nouvelles règles et le bulletin par courriel",
+      "noMail": "L’envoi de courriels n’est pas encore activé sur la plateforme.",
+      "consent": "J’accepte que FINCLUDIA m’écrive à l’adresse de mon compte pour la veille réglementaire. Je peux me désabonner ici à tout moment.",
+      "consentGiven": "Consentement donné le {{date}}.",
+      "saved": "Abonnement enregistré.",
+      "consentRequired": "Cochez le consentement pour recevoir des courriels.",
+      "save": "Enregistrer"
+    }
+  },
+  "adminRegWatch": {
+    "title": "Veille réglementaire",
+    "intro": "Chaque règle est rédigée depuis une source officielle, approuvée par deux administrateurs qui n’en sont pas l’auteur, puis publiée. Avant cela, aucune organisation ne la voit.",
+    "views": {
+      "rules": "Règles",
+      "sources": "Sources",
+      "bulletin": "Bulletin"
+    },
+    "statusFilter": "Statut",
+    "allStatuses": "Tous les statuts",
+    "status": {
+      "draft": "Brouillon",
+      "submitted": "En revue",
+      "approved": "Approuvée",
+      "published": "Publiée",
+      "rejected": "Rejetée",
+      "replaced": "Remplacée",
+      "withdrawn": "Retirée"
+    },
+    "newRule": "Nouvelle règle",
+    "noRules": "Aucune règle pour ce statut.",
+    "cols": {
+      "rule": "Règle",
+      "theme": "Thème",
+      "effect": "En vigueur le",
+      "status": "Statut",
+      "review": "Revue"
+    },
+    "approvals": "Approbations : {{count}}/2",
+    "editRule": "Modifier {{key}} (version {{version}})",
+    "formHint": "Rédigez à partir du texte officiel, sans interpréter. Pour soumettre la règle à la revue, il faut une adresse https officielle, une date d’entrée en vigueur et un résumé.",
+    "f": {
+      "title": "Intitulé",
+      "reference": "Texte",
+      "referenceHint": "Loi, décret, arrêté, note… et son numéro",
+      "article": "Article",
+      "theme": "Thème",
+      "source": "Source suivie",
+      "noSource": "Aucune",
+      "sourceUrl": "Adresse du texte officiel (https)",
+      "publishedOn": "Publié le",
+      "effectiveFrom": "En vigueur le",
+      "effectiveTo": "Jusqu’au (facultatif)",
+      "summary": "Résumé rédigé par une personne",
+      "publics": "Publics concernés",
+      "publicsHint": "Aucun coché : toutes les organisations.",
+      "wilayas": "Wilayas concernées ({{count}})",
+      "wilayasHint": "Aucune cochée : tout le pays.",
+      "wilayasShort": "Wilayas"
+    },
+    "saveDraft": "Enregistrer le brouillon",
+    "back": "Retour aux règles",
+    "everyPublic": "Toutes les organisations",
+    "wholeCountry": "Tout le pays",
+    "noSourceYet": "À renseigner avant la revue",
+    "rejectedBecause": "Rejetée : {{reason}}",
+    "reviewSteps": "Étapes de la revue",
+    "steps": {
+      "author": "Rédaction",
+      "first": "1re approbation",
+      "second": "2e approbation",
+      "published": "Publication"
+    },
+    "cohort": "Concerne {{organisations}} organisation(s) et {{people}} personne(s).",
+    "cohortIndeterminate": "Dont {{count}} dont la fiche est incomplète (impact à confirmer).",
+    "cannotApproveOwn": "Vous êtes l’auteur : deux autres administrateurs doivent approuver.",
+    "needsAnother": "Vous avez déjà approuvé : un autre administrateur doit donner la seconde approbation.",
+    "edit": "Modifier",
+    "submit": "Soumettre à la revue",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "publish": "Publier",
+    "publishConfirm": "Publier cette règle ? {{organisations}} organisation(s) seront prévenues.",
+    "newVersion": "Nouvelle version",
+    "withdraw": "Retirer",
+    "reasonPrompt": "Motif (au moins 3 caractères) :",
+    "commentPrompt": "Commentaire (facultatif) :",
+    "changesFrom": "Changements depuis la version {{version}}",
+    "noChange": "Aucun changement pour l’instant.",
+    "journal": "Journal",
+    "actions": {
+      "created": "Créée",
+      "edited": "Modifiée",
+      "submitted": "Soumise",
+      "approved1": "1re approbation",
+      "approved2": "2e approbation",
+      "rejected": "Rejetée",
+      "published": "Publiée",
+      "notified": "Organisations prévenues : {{count}}",
+      "withdrawn": "Retirée",
+      "versioned": "Nouvelle version"
+    },
+    "done": {
+      "submitted": "Règle soumise à la revue.",
+      "approved": "Approbation enregistrée.",
+      "rejected": "Règle rejetée.",
+      "published": "Règle publiée : les organisations concernées sont prévenues.",
+      "versioned": "Nouvelle version créée en brouillon.",
+      "withdrawn": "Règle retirée.",
+      "sourceAdded": "Source ajoutée.",
+      "checked": "Vérification enregistrée.",
+      "sent": "Bulletin envoyé. Destinataires : {{count}}."
+    },
+    "errors": {
+      "ownRule": "L’auteur d’une règle ne peut pas l’approuver.",
+      "alreadyApproved": "Vous avez déjà approuvé cette règle : il faut une autre personne.",
+      "notSubmitted": "La règle n’est pas en revue.",
+      "notApproved": "Il faut deux approbations avant de publier.",
+      "notEditable": "Seul un brouillon ou une règle rejetée se modifie.",
+      "incomplete": "Il manque la source officielle, la date d’entrée en vigueur ou le résumé.",
+      "sourceNotOfficial": "La source doit être une adresse officielle en https.",
+      "unknownSource": "Source inconnue.",
+      "versionInProgress": "Une nouvelle version est déjà en préparation.",
+      "notPublished": "Seule une règle publiée peut être envoyée ou remplacée.",
+      "mailUnavailable": "L’envoi de courriels n’est pas configuré sur la plateforme.",
+      "consentRequired": "Le consentement est obligatoire."
+    },
+    "sourcesIntro": "Les sites officiels suivis (Journal officiel, DGI, CNAS, Banque d’Algérie…). Une source est à revérifier quand sa dernière vérification dépasse sa fréquence.",
+    "noSources": "Aucune source suivie pour l’instant.",
+    "every": "Tous les {{count}} jours",
+    "rulesCount": "Règles : {{count}}",
+    "staleSince": "À revérifier (vérifiée le {{date}}, il y a {{count}} j)",
+    "checkedOn": "Vérifiée le {{date}}",
+    "neverChecked": "Jamais vérifiée",
+    "checkedToday": "Vérifiée aujourd’hui",
+    "addSource": "Ajouter une source",
+    "s": {
+      "name": "Nom",
+      "authority": "Autorité",
+      "url": "Adresse (https)",
+      "frequency": "Vérifier"
+    },
+    "bulletinIntro": "Le bulletin réunit les règles publiées depuis le dernier envoi. Il part par courriel aux abonnés qui ont donné leur consentement ({{count}}), selon leurs thèmes.",
+    "newBulletin": "Nouveau bulletin",
+    "since": "Règles publiées depuis le bulletin du {{date}}.",
+    "sinceStart": "Aucun bulletin envoyé : toutes les règles publiées.",
+    "nothingNew": "Aucune règle publiée depuis le dernier bulletin.",
+    "b": {
+      "title": "Objet du bulletin",
+      "intro": "Introduction (facultative)"
+    },
+    "send": "Envoyer le bulletin",
+    "sendConfirm": "Envoyer le bulletin aux abonnés ({{count}}) ?",
+    "sentBulletins": "Bulletins envoyés",
+    "bulletinStats": "règles : {{rules}} · destinataires : {{count}}",
+    "cancel": "Annuler"
   }
 }

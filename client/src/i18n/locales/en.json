@@ -126,19 +126,35 @@
       }
     },
     "accounts": {
-      "title": "Two FINCLUDIA solutions",
-      "body": "Designed differently depending on who you are: an individual or a business. For now, the two remain complementary on the same platform.",
+      "title": "Five FINCLUDIA spaces",
+      "body": "One space for each situation: your personal budget, the budget you share with your family, your business, your international trade operations, or your projects in Algeria from abroad. Each space keeps its own data.",
       "cta": "See access details by account type",
       "individual": {
-        "title": "FINCLUDIA Individual",
-        "body": "8 journeys adapted to your situation.",
+        "title": "Budget management",
+        "body": "8 journeys adapted to your situation: income, spending, budgets and goals.",
         "cta": "Discover the 8 journeys"
       },
       "business": {
-        "title": "FINCLUDIA Business",
-        "body": "Courses, business tools and invoicing for freelancers and businesses.",
-        "cta": "See the business tools"
-      }
+        "title": "Business",
+        "body": "Cash, sales, SCF accounting and tax, from liberal professions to manufacturers.",
+        "cta": "Create my business space"
+      },
+      "international": {
+        "title": "International trade",
+        "body": "Micro-importing, importing and exporting: your operations, your currencies and your documents.",
+        "cta": "Create my international trade space"
+      },
+      "shared": {
+        "title": "Shared management",
+        "body": "A budget shared with family or flatmates: spending, budgets and tasks, everyone chooses what they show.",
+        "cta": "Discover shared management"
+      },
+      "diaspora": {
+        "title": "Diaspora",
+        "body": "Your projects in Algeria from abroad and your wealth in several currencies.",
+        "cta": "Create my diaspora space"
+      },
+      "core": "5 spaces"
     },
     "featuresSectionSubtitle": "Three complementary areas, all accessible with a single account.",
     "stats": {
@@ -844,8 +860,15 @@
         },
         "SCF-002": {
           "name": "Presentation of the financial statements"
+        },
+        "FISC-001": {
+          "name": "Calendar of the tax returns"
+        },
+        "FISC-002": {
+          "name": "Returns and annual tax file by tax regime"
         }
-      }
+      },
+      "proposedBelow": "Value proposed in your reference document: filled in below, to check."
     },
     "nav": {
       "formations": "Courses",
@@ -865,7 +888,8 @@
       "rates": "Exchange rates",
       "assistantShort": "Assistant",
       "partners": "Partners",
-      "forum": "Forum"
+      "forum": "Forum",
+      "regWatch": "Regulatory watch"
     },
     "shell": {
       "title": "Administration",
@@ -1350,7 +1374,8 @@
         "table": "Table",
         "quote": "Quote",
         "callout": "Callout",
-        "resources": "Links and resources"
+        "resources": "Links and resources",
+        "part": "Start of a part"
       },
       "drag": "Move the block",
       "duplicate": "Duplicate the block",
@@ -1441,6 +1466,21 @@
         "restoreBody": "The current content of the lesson will be replaced by this version. The current state is kept in the history: you can get it back. Files deleted since do not come back.",
         "empty": "No version yet.",
         "loadError": "Unable to load the history."
+      },
+      "part": {
+        "hint": "Marks where a part starts: the learner reads one part at a time and clicks to go on. An exercise with a question opens what follows only with the right answer.",
+        "kind": "Kind of part",
+        "lesson": "More of the course",
+        "exercise": "Exercise",
+        "title": "Title of the part (optional)",
+        "question": "Question of the exercise (optional)",
+        "choices": "Possible answers",
+        "choicesHint": "From 2 to 6 answers; tick the right one. Without answers, the learner confirms having done the exercise.",
+        "isAnswer": "Answer {{n}} is the right one",
+        "choice": "Answer {{n}}",
+        "removeChoice": "Remove answer {{n}}",
+        "addChoice": "Add an answer",
+        "explanation": "Explanation shown after the right answer (optional)"
       }
     },
     "quiz": {
@@ -1954,7 +1994,8 @@
       "premiumLink": "See the access levels",
       "totalDuration": "{{count}} min",
       "objectives": "Objectives",
-      "prerequisites": "Prerequisites"
+      "prerequisites": "Prerequisites",
+      "lessonLocked": "Locked"
     },
     "certification": {
       "title": "Certificate",
@@ -1989,7 +2030,10 @@
       "undo": "Undo completion",
       "formationDone": "Well done, you have completed every required course of this formation.",
       "certificateReady": "Your certificate is available.",
-      "lockedByCertificate": "The certificate has been issued: this lesson can no longer be marked as not completed."
+      "lockedByCertificate": "The certificate has been issued: this lesson can no longer be marked as not completed.",
+      "locked": "This lesson opens once the previous ones are validated.",
+      "goToCurrent": "Resume where I am",
+      "nextLocked": "The next lesson opens once this one is validated."
     },
     "mine": {
       "title": "My courses",
@@ -2004,6 +2048,19 @@
       "beginner": "Beginner",
       "intermediate": "Intermediate",
       "advanced": "Advanced"
+    },
+    "parts": {
+      "steps": "Progress in the lesson",
+      "partOf": "Part {{n}} of {{total}}",
+      "exercise": "Exercise",
+      "validated": "Validated",
+      "wrong": "That is not the right answer. Read the part again and try once more.",
+      "check": "Check my answer",
+      "exerciseDone": "I did the exercise",
+      "continue": "Continue",
+      "nextLocked_one": "{{count}} more part, opened after this one.",
+      "nextLocked_other": "{{count}} more parts, opened one at a time.",
+      "finishFirst": "Finish every part of the lesson to validate it."
     }
   },
   "certificate": {
@@ -2091,7 +2148,11 @@
     "copied": "Copied",
     "download": "Download",
     "table": "Table",
-    "external": "External link"
+    "external": "External link",
+    "part": {
+      "lesson": "New part",
+      "exercise": "Exercise"
+    }
   },
   "quiz": {
     "title": "Quiz",
@@ -2172,8 +2233,6 @@
       "insurance": "Insurance and guarantees",
       "onlineBanking": "Online account management"
     },
-    "creditFiches": "The 25 credit fiches of the referential (rate, term, down payment, age, income), with their source:",
-    "creditFichesLink": "see them",
     "bankTotal": "{{count}} banks in all",
     "browseTheme": "Browse",
     "estimatedCost": "Estimated annual cost",
@@ -2310,6 +2369,27 @@
       "devises": "Transfers, currency exchange, Swift and correspondent fees, allowances.",
       "operations-diverses": "Banking services that do not belong to the other sections.",
       "cheques": "Fees charged on cheque operations."
+    },
+    "choice": {
+      "title": "Compare your bank",
+      "intro": "Choose your bank, then one or two others: only the conditions of these institutions are shown.",
+      "mine": "Your institution",
+      "other": "Compare with",
+      "third": "And with (optional)",
+      "pick": "Choose…",
+      "none": "None",
+      "notListed": "My institution is not in the list",
+      "notListedBody": "We do not have your institution’s conditions yet. You can compare two other institutions meanwhile.",
+      "missingTheme": "We do not have the conditions of {{bank}} for this category.",
+      "missingSegment": "We do not have the conditions of {{bank}} for this audience.",
+      "nothingForChoice": "None of the chosen institutions has conditions in this category.",
+      "errorMine": "First choose your institution.",
+      "errorOther": "Choose at least one other institution to compare.",
+      "errorTwoOthers": "Choose two institutions to compare.",
+      "compare": "Compare",
+      "current": "Current comparison: {{banks}}",
+      "pickRubric": "Now choose a category below.",
+      "missingResult": "No conditions for {{banks}} here: only what is documented is shown."
     }
   },
   "simulators": {
@@ -4906,7 +4986,8 @@
       "space_task": "Tasks to do or overdue",
       "space_contribution": "Expected contributions",
       "space_goal_gap": "Delay on a common goal",
-      "space_permission": "Permission changes"
+      "space_permission": "Permission changes",
+      "reg_rule": "New rules that concern my organisation"
     },
     "messages": {
       "budgetAlert": {
@@ -4976,7 +5057,8 @@
         "admin": "You are now an administrator of a space.",
         "member": "You are now a member of a space.",
         "viewer": "You are now a viewer of a space."
-      }
+      },
+      "regRule": "New rule ({{theme}}): {{title}}. In force from {{date}}."
     },
     "families": {
       "budgets": "Budgets and accounts",
@@ -4986,7 +5068,8 @@
       "objectifs": "Goals and emergency fund",
       "formation": "Learning",
       "securite": "Security and sharing",
-      "collectif": "Shared management"
+      "collectif": "Shared management",
+      "reglementaire": "Regulatory watch"
     },
     "push": {
       "title": "Browser notifications",
@@ -5304,7 +5387,10 @@
         "campaign.commitment": "recorded a commitment",
         "campaign.confirmed": "confirmed a commitment",
         "campaign.cancelled": "cancelled a commitment",
-        "other": "carried out an operation"
+        "other": "carried out an operation",
+        "tax.regime": "declared the tax regime",
+        "tax.filed": "marked a return as filed",
+        "tax.unfiled": "removed the filing mark of a return"
       },
       "errors": {
         "roleForbidden": "Your role does not allow this action.",
@@ -5682,7 +5768,8 @@
         "team": "Team and journal",
         "payroll": "Payroll",
         "accounting": "Accounting",
-        "company": "Company file"
+        "company": "Company file",
+        "watch": "Regulatory watch"
       },
       "homes": {
         "PUB-01": "Liberal profession: fees, receivables, cash",
@@ -7375,6 +7462,12 @@
       "cancel": "Cancel the batch",
       "cancelled": "Batch cancelled: its invoices are available again.",
       "noDecision": "Batch prepared by the organisation. It is neither an assignment nor a financing decision."
+    },
+    "quick": {
+      "title": "Quick actions",
+      "invoice": "New invoice",
+      "quote": "New quote",
+      "purchase": "Record a purchase invoice"
     }
   },
   "creditSim": {
@@ -8884,7 +8977,8 @@
     "kinds": {
       "financer": "Financer",
       "institution": "Institution",
-      "cip": "Crowdfunding platform"
+      "cip": "Crowdfunding platform",
+      "accounting": "Accounting firm"
     },
     "licences": "Licences (0 = unlimited)",
     "threshold": "Anonymity threshold",
@@ -8924,7 +9018,8 @@
     "kindHelp": {
       "financer": "Financer: its members read the requests sent to its offers, and the passports and invoice batches organisations share with it.",
       "institution": "Institution: its members create programmes, cohorts, courses and sessions; they only see aggregated figures.",
-      "cip": "Crowdfunding platform: its members read the validated reports of the campaigns linked to it."
+      "cip": "Crowdfunding platform: its members read the validated reports of the campaigns linked to it.",
+      "accounting": "Accounting firm: its members see the companies that gave it a mandate — documents, anomalies, financial review, financing file. Add a manager first, who will assign the files."
     },
     "membersTitle_one": "Members ({{count}})",
     "membersTitle_other": "Members ({{count}})",
@@ -8972,13 +9067,14 @@
   },
   "partnerPortal": {
     "title": "Partner space",
-    "intro": "The space of FINCLUDIA’s partner financers, institutions and platforms.",
+    "intro": "The space of FINCLUDIA’s partner financers, institutions, platforms and accounting firms.",
     "none": "You are not a member of any partner space. FINCLUDIA’s administration opens these spaces.",
     "spaces": "Your spaces",
     "kinds": {
       "financer": "Financer: you see the requests sent to your offers and what each organisation chose to share.",
       "institution": "Institution: programmes, cohorts and courses, with aggregates only.",
-      "cip": "Crowdfunding platform: validated reports of the campaigns linked to you."
+      "cip": "Crowdfunding platform: validated reports of the campaigns linked to you.",
+      "accounting": "Accounting firm: the companies that gave you a mandate."
     },
     "downloadFailed": "The file could not be downloaded.",
     "filesTitle": "Consented files",
@@ -9083,7 +9179,16 @@
       "cohortNotFound": "This cohort no longer exists.",
       "formationNotFound": "This course is not published.",
       "memberNotFound": "This learner no longer exists.",
-      "invalidTransition": "This step does not apply now."
+      "invalidTransition": "This step does not apply now.",
+      "scopeMissing": "This company's mandate does not cover this part.",
+      "fourEyes": "A review is validated by someone else than its author.",
+      "roleForbidden": "Your role in the firm does not allow it.",
+      "noteRequired": "Say what is wrong.",
+      "lastManager": "The firm keeps at least one manager.",
+      "mandateNotFound": "This company has not given you a mandate in force.",
+      "pieceNotFound": "This request no longer exists.",
+      "anomalyNotFound": "This anomaly no longer exists.",
+      "reviewNotFound": "This review no longer exists."
     },
     "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
     "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
@@ -9412,22 +9517,25 @@
   },
   "workspaces": {
     "particulier": {
-      "name": "Individuals",
-      "title": "Individuals space",
+      "name": "Budget & shared management",
+      "title": "Budget & shared management",
       "intro": "Your personal budget, accounts and goals.",
-      "description": "Budget, accounts, goals, safety reserve and shared management with your family."
+      "description": "Budget, accounts, goals, safety reserve and shared management with your family.",
+      "short": "Your personal budget."
     },
     "professionnel": {
-      "name": "Professionals",
-      "title": "Professionals space",
+      "name": "Business",
+      "title": "Business space",
       "intro": "Your business cash, sales and organisation, apart from your personal budget.",
-      "description": "Liberal professions, auto-entrepreneurs, start-ups, micro-enterprises, SMEs and SMIs."
+      "description": "Liberal professions, auto-entrepreneurs, start-ups, micro-enterprises, SMEs and SMIs.",
+      "short": "Business, sales, cash and obligations."
     },
     "international": {
-      "name": "Diaspora & international trade",
-      "title": "Diaspora & international trade",
+      "name": "International trade & diaspora",
+      "title": "International trade & diaspora",
       "intro": "Your import-export operations, your projects in Algeria and your multi-currency assets.",
-      "description": "Diaspora, international trade, micro-importing, importing and exporting."
+      "description": "Diaspora, international trade, micro-importing, importing and exporting.",
+      "short": "Import-export, projects in Algeria, wealth."
     },
     "nav": {
       "community": "Community"
@@ -9448,6 +9556,584 @@
       "premiumBadge": "Premium",
       "open": "Open this space",
       "goPremium": "Discover Premium access"
+    },
+    "mine": "My spaces",
+    "budget": {
+      "intro": "Personal budget, accounts and goals."
+    },
+    "shared": {
+      "intro": "Expenses, budgets and tasks shared with your close ones."
     }
+  },
+  "firm": {
+    "title": "{{name}}",
+    "intro": "The companies that gave you a mandate: their documents, anomalies, financial review and financing file. Without a mandate in force nothing is visible; a revoked mandate closes the access at once.",
+    "myRole": "Your role: {{role}}",
+    "tabsLabel": "Parts of the firm",
+    "tabs": {
+      "portfolio": "Portfolio",
+      "pieces": "Documents",
+      "anomalies": "Anomalies",
+      "review": "Financial review",
+      "financing": "Financing file",
+      "journal": "Log",
+      "team": "Team",
+      "books": "Accounting"
+    },
+    "roles": {
+      "manager": "Firm manager",
+      "controller": "Controller",
+      "member": "Collaborator"
+    },
+    "roleLabel": "Role in the firm",
+    "roleOf": "Role of {{name}}",
+    "client": "Company",
+    "allClients": "All companies",
+    "chooseClient": "Choose a company",
+    "noClient": "No company has given you a mandate in force yet.",
+    "noAssigned": "No company is assigned to you yet: the firm manager assigns the files.",
+    "since": "mandate since {{date}}",
+    "openAnomalies_one": "{{count}} open anomaly",
+    "openAnomalies_other": "{{count}} open anomalies",
+    "scope": "Mandate scope",
+    "scopes": {
+      "documents": "documents",
+      "finance": "figures and accounting",
+      "financing": "financing file"
+    },
+    "scopesLong": {
+      "documents": "Supporting documents: the firm asks for and checks them",
+      "finance": "Figures and accounting: the firm reads cash, entries and reconciliations",
+      "financing": "Financing file: the firm prepares a passport that only you publish"
+    },
+    "piecesLine": "Documents: {{asked}} asked, {{provided}} provided, {{validated}} validated, {{late}} late",
+    "completeness": "completeness {{value}} %",
+    "completenessNone": "completeness not computed (nothing asked)",
+    "dossierLabel": "File state",
+    "dossier": {
+      "to_start": "To start",
+      "in_progress": "In progress",
+      "review": "In review",
+      "done": "Done"
+    },
+    "collaborator": "Collaborator in charge",
+    "unassigned": "Unassigned",
+    "saved": "Saved.",
+    "askPiece": "Ask for a document",
+    "period": "Period",
+    "pieceKind": "Kind of document",
+    "pieceKinds": {
+      "invoice": "Invoice",
+      "receipt": "Receipt",
+      "bank": "Bank statement",
+      "payroll": "Payroll",
+      "tax": "Tax return",
+      "other": "Other"
+    },
+    "dueAt": "To provide before",
+    "pieceLabel": "Document asked",
+    "ask": "Ask",
+    "pieceAsked": "Document asked to the company.",
+    "noPiece": "No document asked.",
+    "due": "before {{date}}",
+    "pieceStatus": {
+      "requested": "Asked",
+      "provided": "Provided",
+      "validated": "Validated",
+      "anomaly": "Anomaly"
+    },
+    "answer": "Company's answer: {{answer}}",
+    "note": "Firm's remark: {{note}}",
+    "flagNote": "What is wrong (required to flag)",
+    "validate": "Validate",
+    "flag": "Flag an anomaly",
+    "pieceValidated": "Document validated.",
+    "pieceFlagged": "Anomaly flagged.",
+    "runControls": "Run the checks",
+    "controlsHint": "The checks list the gaps of the books (unbalanced entry, old draft, unknown account, suspense account not cleared), bank reconciliation gaps and late documents. They flag: a person decides and closes.",
+    "controlsDone": "Checks done.",
+    "noAnomaly": "No anomaly.",
+    "sources": {
+      "ledger": "Accounting",
+      "bank": "Bank reconciliation",
+      "pieces": "Documents",
+      "manual": "Entered"
+    },
+    "anomalyStatus": {
+      "open": "Open",
+      "assigned": "Assigned",
+      "closed": "Closed"
+    },
+    "assignTo": "Assigned to",
+    "takeIt": "I'll take it",
+    "closeNote": "What was done",
+    "close": "Close",
+    "closedNote": "Closed: {{note}}",
+    "anomalyClosed": "Anomaly closed.",
+    "chooseFinanceClient": "Choose a company whose mandate covers figures and accounting.",
+    "readAt": "Figures read on {{date}}, as the company entered them.",
+    "provisional": "Books kept on default rules still to be confirmed: provisional figures.",
+    "notComputed": "not computed",
+    "figures": {
+      "tresorerie": "Cash",
+      "encaissements": "Receipts",
+      "decaissements": "Disbursements",
+      "creances": "Receivables",
+      "dettes": "Payables",
+      "echu": "Overdue",
+      "bfr": "Working capital need",
+      "resultatComptable": "Accounting result (simplified)"
+    },
+    "newReview": "New review",
+    "reviewNote": "Diagnosis and annotations",
+    "prepareReview": "Prepare the review",
+    "reviewPrepared": "Review prepared. Another person of the firm will validate it.",
+    "reviewsTitle": "Reviews",
+    "noReview": "No review.",
+    "reviewStatus": {
+      "draft": "Draft",
+      "validated": "Validated"
+    },
+    "validateReview": "Validate the review",
+    "reviewValidated": "Review validated: the company can read it.",
+    "fourEyes": "A review is validated by the manager or a controller, never by its author. It remains the firm's opinion, not a certification of the accounts.",
+    "financingIntro": "The firm prepares a draft financial passport; only the company publishes and shares it, with its consent.",
+    "from": "From",
+    "to": "To",
+    "passportItems": "Passport content",
+    "passportItem": {
+      "activity": "Activity",
+      "receivables": "Receivables",
+      "clients": "Customer base",
+      "books": "Accounting",
+      "quality": "Data quality"
+    },
+    "preparePassport": "Prepare the passport",
+    "passportPrepared": "Draft passport prepared. The company finds it under « Financing and partners ».",
+    "passportNumber": "Passport no. {{n}}",
+    "passportStatus": {
+      "draft": "Draft",
+      "published": "Published by the company",
+      "revoked": "Withdrawn"
+    },
+    "noJournal": "No action recorded.",
+    "actions": {
+      "mandate.granted": "Mandate given",
+      "mandate.revoked": "Mandate revoked",
+      "piece.requested": "Document asked",
+      "piece.provided": "Document provided",
+      "piece.validated": "Document validated",
+      "piece.flagged": "Anomaly flagged on a document",
+      "dossier.updated": "File updated",
+      "controls.run": "Checks run",
+      "anomaly.assigned": "Anomaly assigned",
+      "anomaly.closed": "Anomaly closed",
+      "review.prepared": "Review prepared",
+      "review.validated": "Review validated",
+      "passport.prepared": "Passport prepared",
+      "books": "worked on the accounts",
+      "tax": "worked on the taxes"
+    },
+    "teamIntro": "The firm manager assigns the files and sets the roles. A collaborator only sees the companies entrusted to them.",
+    "orgTitle": "Accounting firm",
+    "orgIntro": "Give your accounting firm a mandate: it only sees what the mandate covers, and only while it is in force. You can revoke it at any time.",
+    "orgNone": "No firm has a mandate.",
+    "mandateInForce": "In force",
+    "mandateNotInForce": "Not in force",
+    "mandateRevoked": "Revoked",
+    "revoke": "Revoke the mandate",
+    "revokeConfirm": "Revoke the mandate of {{name}}? The firm loses access immediately.",
+    "mandateRevokedOk": "Mandate revoked.",
+    "orgPieces": "Documents asked by the firm",
+    "orgAnswer": "Your answer",
+    "markProvided": "Mark as provided",
+    "pieceAnswered": "Answer sent to the firm.",
+    "orgAnomalies": "Anomalies noted by the firm",
+    "orgReviews": "Reviews validated by the firm",
+    "reviewOf": "Review {{period}}, validated on {{date}}",
+    "newMandate": "Give a mandate",
+    "noFirm": "No accounting firm is registered on FINCLUDIA yet.",
+    "firm": "Firm",
+    "chooseFirm": "Choose a firm",
+    "purpose": "Purpose of the mandate",
+    "purposeExample": "Bookkeeping and review of the 2026 financial year",
+    "startsAt": "Start (today if empty)",
+    "endsAt": "End (optional)",
+    "consent": "I agree: this firm reaches what the mandate covers, until it ends or is revoked.",
+    "grant": "Give the mandate",
+    "mandateGranted": "Mandate given to the firm.",
+    "errors": {
+      "mandateExists": "This firm already has a mandate in force.",
+      "scopeRequired": "Tick at least one scope.",
+      "consentRequired": "Your agreement is needed.",
+      "datesOutOfOrder": "The mandate ends before it starts.",
+      "firmNotFound": "This firm no longer exists.",
+      "invalidTransition": "This request already has an answer.",
+      "ageUnknown": "Give your age range in Settings to open a client’s accounting."
+    }
+  },
+  "tax": {
+    "title": "Taxes",
+    "intro": "The tax regime, the calendar of the year’s returns and the annual file prepared from the books. Amounts due are computed on the official forms: nothing is filed from here.",
+    "toVerify": "Default calendar and forms, taken from the public calendar of the tax administration: dates to check until FINCLUDIA’s administration confirms them.",
+    "regime": "Tax regime",
+    "byPublic": "From your activity: {{regime}}",
+    "noRegime": "No regime (project in preparation)",
+    "regimeSaved": "Tax regime saved.",
+    "regimes": {
+      "ifu": "Single flat-rate tax (IFU)",
+      "bnc": "Simplified regime of the liberal professions (BNC)",
+      "reel": "Real regime"
+    },
+    "regimeHelp": {
+      "ifu": "Returns G no. 12 (provisional) and G no. 12 bis (final); G no. 50 ter if you employ staff.",
+      "bnc": "Monthly returns G no. 50, special return G no. 13 and overall income return G no. 1.",
+      "reel": "Monthly returns G no. 50, corporate tax instalments and balance, annual return with the SCF tax file."
+    },
+    "calendar": "Calendar of the returns",
+    "year": "Year",
+    "next": "Next due date: {{what}}, on {{date}}.",
+    "late_one": "{{count}} return overdue.",
+    "late_other": "{{count}} returns overdue.",
+    "chooseRegime": "Choose the tax regime to show the returns.",
+    "cols": {
+      "declaration": "Return",
+      "form": "Form",
+      "period": "Period",
+      "due": "Due date",
+      "status": "Status",
+      "action": "Action"
+    },
+    "status": {
+      "filed": "Filed",
+      "late": "Overdue",
+      "upcoming": "Upcoming",
+      "past": "Earlier"
+    },
+    "markFiled": "Mark as filed",
+    "unfile": "Undo",
+    "referencePrompt": "Reference of the filing (optional, for instance the Jibayatic number):",
+    "filed": "Return marked as filed.",
+    "unfiled": "Filing mark removed.",
+    "obligations": {
+      "G50": "Monthly return (VAT, withheld income tax, instalments)",
+      "G50TER": "Quarterly return of the tax on salaries",
+      "IBS-AC1": "First corporate tax instalment",
+      "IBS-AC2": "Second corporate tax instalment",
+      "IBS-AC3": "Third corporate tax instalment",
+      "LIASSE": "Annual return of the results and tax file",
+      "IBS-SOLDE": "Balance of the corporate tax",
+      "G13": "Special return of the non-commercial profits",
+      "G1": "Annual return of the overall income",
+      "G12": "Provisional IFU return",
+      "G12BIS": "Final IFU return",
+      "DAS": "Annual return of the salaries",
+      "CNRC": "Filing of the annual accounts"
+    },
+    "returnTitle": "Annual tax file",
+    "downloadCsv": "Download (CSV)",
+    "returnNote": "Prepared from the validated entries of the year: a draft to check before filling in the official forms.",
+    "models": {
+      "liasse": "Tax file of the real regime: balance sheet, income statement and annexed tables (series G no. 4 or no. 11).",
+      "g13": "Special return of the non-commercial profits (series G no. 13): receipts, expenses, profit.",
+      "g12": "Turnover for the IFU returns G no. 12 and G no. 12 bis."
+    },
+    "emptyYear": "No validated entry in {{year}}: the file is empty.",
+    "toComplete": "To complete",
+    "unbalanced": "The balance sheet does not balance: gap of {{amount}}.",
+    "stockLine": "start {{start}}, end {{end}}",
+    "tables": {
+      "turnover": "Turnover",
+      "turnoverDetail": "Detail by account",
+      "receipts": "Receipts",
+      "expenses": "Expenses by nature",
+      "result": "Result",
+      "assets": "Balance sheet — assets",
+      "liabilities": "Balance sheet — liabilities",
+      "income": "Income statement by nature",
+      "stocks": "Inventory movements",
+      "staff": "Staff costs",
+      "taxes": "Taxes",
+      "fixedAssets": "Fixed assets and depreciation",
+      "taxResult": "From the accounting result to the taxable result"
+    },
+    "lines": {
+      "immoIncorporelles": "Intangible assets",
+      "immoCorporelles": "Tangible assets",
+      "immoFinancieres": "Financial assets",
+      "stocks": "Inventories",
+      "clients": "Customers",
+      "impotsActif": "Taxes (assets)",
+      "autresDebiteurs": "Other debtors",
+      "tresorerie": "Cash",
+      "total": "Total",
+      "capital": "Share capital",
+      "primesReserves": "Premiums and reserves",
+      "reportNouveau": "Retained earnings",
+      "resultatExercice": "Profit of the year",
+      "autresCapitaux": "Other equity",
+      "emprunts": "Borrowings and financial debts",
+      "provisions": "Provisions",
+      "fournisseurs": "Suppliers",
+      "impotsPassif": "Taxes (liabilities)",
+      "autresDettes": "Other debts",
+      "tresoreriePassif": "Bank overdrafts",
+      "ventes": "Turnover",
+      "production": "Output of the year",
+      "consommation": "Consumption of the year",
+      "valeurAjoutee": "Value added",
+      "personnel": "Staff costs",
+      "impotsTaxes": "Taxes and similar payments",
+      "ebe": "Gross operating surplus",
+      "resultatOperationnel": "Operating result",
+      "resultatFinancier": "Financial result",
+      "avantImpots": "Ordinary result before tax",
+      "impotsResultat": "Taxes on profits",
+      "resultatOrdinaire": "Net result of ordinary activities",
+      "extraordinaire": "Extraordinary items",
+      "resultat": "Net result of the year",
+      "realise": "Turnover achieved",
+      "anneePrecedente": "Turnover of the previous year",
+      "recettes": "Professional receipts",
+      "achats": "Purchases",
+      "servicesExterieurs": "External services",
+      "autresCharges": "Other expenses",
+      "chargesFinancieres": "Financial expenses",
+      "dotations": "Depreciation",
+      "depenses": "Total expenses",
+      "beneficeNet": "Net profit",
+      "cout": "Acquisition value",
+      "dotation": "Depreciation of the year",
+      "valeurNette": "Net value",
+      "resultatComptable": "Accounting result",
+      "reintegrations": "Add-backs",
+      "deductions": "Deductions"
+    }
+  },
+  "regWatch": {
+    "title": "Regulatory watch",
+    "intro": "The texts that concern your organisation, by its public and its wilaya. Each one was read in its official source, then checked by two people at FINCLUDIA before being published.",
+    "unread": "Unread: {{count}}",
+    "profileIncomplete": "The organisation’s file does not state its public or its wilaya: some rules are marked “impact to confirm”.",
+    "completeProfile": "Complete the file",
+    "views": {
+      "radar": "Headlines",
+      "changes": "Changes",
+      "history": "History",
+      "subscription": "My subscription"
+    },
+    "search": "Search a text, an article, an authority…",
+    "theme": "Theme",
+    "allThemes": "All themes",
+    "stateLabel": "Status",
+    "allStates": "All statuses",
+    "states": {
+      "inForce": "In force",
+      "upcoming": "Upcoming",
+      "expired": "No longer in force"
+    },
+    "onlyUnread": "Unread only",
+    "emptyAll": "No published rule concerns your organisation yet. You will be told as soon as a text does.",
+    "empty": {
+      "radar": "Nothing in force or upcoming with these filters.",
+      "changes": "No rule has changed version.",
+      "history": "No rule with these filters."
+    },
+    "disclaimer": "Watch information: always check the official text before deciding. Marking a rule as read is neither a filing nor compliance.",
+    "when": {
+      "upcoming": "In force on {{date}}",
+      "expired": "No longer in force since {{date}}",
+      "inForce": "In force since {{date}}"
+    },
+    "version": "Version {{version}}",
+    "indeterminate": "Impact to confirm",
+    "changesTitle": "What changed since version {{version}}",
+    "fields": {
+      "reference": "Text",
+      "article": "Article",
+      "title": "Title",
+      "summary": "Summary",
+      "theme": "Theme",
+      "sourceUrl": "Official source",
+      "effectiveFrom": "In force from",
+      "effectiveTo": "Until",
+      "publics": "Publics",
+      "wilayas": "Wilayas"
+    },
+    "source": "Official text",
+    "reminder": "Add to my calendar",
+    "reminderTitle": "Comes into force: {{title}}",
+    "readOn": "Read on {{date}}",
+    "markRead": "I have read it",
+    "themes": {
+      "fiscal": "Tax",
+      "social": "Social and employment",
+      "douane": "Customs",
+      "change": "Foreign exchange",
+      "commercial": "Trade and register",
+      "bancaire": "Banking and payments",
+      "donnees": "Personal data",
+      "autre": "Other"
+    },
+    "subscription": {
+      "title": "Regulatory bulletin",
+      "intro": "You are always told in the application when a rule concerns your organisation. Also choose the themes to follow and whether to receive them by email.",
+      "themes": "Themes followed",
+      "themesHint": "No theme ticked: every theme.",
+      "email": "Also receive new rules and the bulletin by email",
+      "noMail": "Emails are not enabled on the platform yet.",
+      "consent": "I agree that FINCLUDIA writes to my account’s address for the regulatory watch. I can unsubscribe here at any time.",
+      "consentGiven": "Consent given on {{date}}.",
+      "saved": "Subscription saved.",
+      "consentRequired": "Tick the consent to receive emails.",
+      "save": "Save"
+    }
+  },
+  "adminRegWatch": {
+    "title": "Regulatory watch",
+    "intro": "Each rule is written from an official source, approved by two administrators who are not its author, then published. Until then, no organisation sees it.",
+    "views": {
+      "rules": "Rules",
+      "sources": "Sources",
+      "bulletin": "Bulletin"
+    },
+    "statusFilter": "Status",
+    "allStatuses": "All statuses",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Under review",
+      "approved": "Approved",
+      "published": "Published",
+      "rejected": "Rejected",
+      "replaced": "Replaced",
+      "withdrawn": "Withdrawn"
+    },
+    "newRule": "New rule",
+    "noRules": "No rule with this status.",
+    "cols": {
+      "rule": "Rule",
+      "theme": "Theme",
+      "effect": "In force from",
+      "status": "Status",
+      "review": "Review"
+    },
+    "approvals": "Approvals: {{count}}/2",
+    "editRule": "Edit {{key}} (version {{version}})",
+    "formHint": "Write from the official text, without interpreting. Submitting the rule for review requires an official https address, a date of entry into force and a summary.",
+    "f": {
+      "title": "Title",
+      "reference": "Text",
+      "referenceHint": "Law, decree, order, note… and its number",
+      "article": "Article",
+      "theme": "Theme",
+      "source": "Followed source",
+      "noSource": "None",
+      "sourceUrl": "Address of the official text (https)",
+      "publishedOn": "Published on",
+      "effectiveFrom": "In force from",
+      "effectiveTo": "Until (optional)",
+      "summary": "Summary written by a person",
+      "publics": "Publics concerned",
+      "publicsHint": "None ticked: every organisation.",
+      "wilayas": "Wilayas concerned ({{count}})",
+      "wilayasHint": "None ticked: the whole country.",
+      "wilayasShort": "Wilayas"
+    },
+    "saveDraft": "Save the draft",
+    "back": "Back to the rules",
+    "everyPublic": "Every organisation",
+    "wholeCountry": "The whole country",
+    "noSourceYet": "To fill in before the review",
+    "rejectedBecause": "Rejected: {{reason}}",
+    "reviewSteps": "Review steps",
+    "steps": {
+      "author": "Drafting",
+      "first": "1st approval",
+      "second": "2nd approval",
+      "published": "Publication"
+    },
+    "cohort": "Concerns {{organisations}} organisation(s) and {{people}} person(s).",
+    "cohortIndeterminate": "Including {{count}} with an incomplete file (impact to confirm).",
+    "cannotApproveOwn": "You are the author: two other administrators must approve.",
+    "needsAnother": "You have already approved: another administrator must give the second approval.",
+    "edit": "Edit",
+    "submit": "Submit for review",
+    "approve": "Approve",
+    "reject": "Reject",
+    "publish": "Publish",
+    "publishConfirm": "Publish this rule? {{organisations}} organisation(s) will be told.",
+    "newVersion": "New version",
+    "withdraw": "Withdraw",
+    "reasonPrompt": "Reason (at least 3 characters):",
+    "commentPrompt": "Comment (optional):",
+    "changesFrom": "Changes since version {{version}}",
+    "noChange": "No change yet.",
+    "journal": "Journal",
+    "actions": {
+      "created": "Created",
+      "edited": "Edited",
+      "submitted": "Submitted",
+      "approved1": "1st approval",
+      "approved2": "2nd approval",
+      "rejected": "Rejected",
+      "published": "Published",
+      "notified": "Organisations told: {{count}}",
+      "withdrawn": "Withdrawn",
+      "versioned": "New version"
+    },
+    "done": {
+      "submitted": "Rule submitted for review.",
+      "approved": "Approval saved.",
+      "rejected": "Rule rejected.",
+      "published": "Rule published: the organisations concerned are told.",
+      "versioned": "New version created as a draft.",
+      "withdrawn": "Rule withdrawn.",
+      "sourceAdded": "Source added.",
+      "checked": "Check saved.",
+      "sent": "Bulletin sent. Recipients: {{count}}."
+    },
+    "errors": {
+      "ownRule": "The author of a rule cannot approve it.",
+      "alreadyApproved": "You have already approved this rule: another person is needed.",
+      "notSubmitted": "The rule is not under review.",
+      "notApproved": "Two approvals are needed before publishing.",
+      "notEditable": "Only a draft or a rejected rule can be edited.",
+      "incomplete": "The official source, the date of entry into force or the summary is missing.",
+      "sourceNotOfficial": "The source must be an official https address.",
+      "unknownSource": "Unknown source.",
+      "versionInProgress": "A new version is already being prepared.",
+      "notPublished": "Only a published rule can be sent or replaced.",
+      "mailUnavailable": "Email is not configured on the platform.",
+      "consentRequired": "Consent is required."
+    },
+    "sourcesIntro": "The official websites followed (Official Journal, tax administration, social security, Bank of Algeria…). A source is due for a check when its last check is older than its frequency.",
+    "noSources": "No source followed yet.",
+    "every": "Every {{count}} days",
+    "rulesCount": "Rules: {{count}}",
+    "staleSince": "Due for a check (checked on {{date}}, {{count}} days ago)",
+    "checkedOn": "Checked on {{date}}",
+    "neverChecked": "Never checked",
+    "checkedToday": "Checked today",
+    "addSource": "Add a source",
+    "s": {
+      "name": "Name",
+      "authority": "Authority",
+      "url": "Address (https)",
+      "frequency": "Check"
+    },
+    "bulletinIntro": "The bulletin gathers the rules published since the last one. It goes by email to the subscribers who gave their consent ({{count}}), by their themes.",
+    "newBulletin": "New bulletin",
+    "since": "Rules published since the bulletin of {{date}}.",
+    "sinceStart": "No bulletin sent yet: every published rule.",
+    "nothingNew": "No rule published since the last bulletin.",
+    "b": {
+      "title": "Bulletin subject",
+      "intro": "Introduction (optional)"
+    },
+    "send": "Send the bulletin",
+    "sendConfirm": "Send the bulletin to the subscribers ({{count}})?",
+    "sentBulletins": "Bulletins sent",
+    "bulletinStats": "rules: {{rules}} · recipients: {{count}}",
+    "cancel": "Cancel"
   }
 }

@@ -1,3 +1,4 @@
+import { lockedCourses, nextOpenCourse, partsNeeded, splitParts, toLearnerPart } from '../services/lessonParts.service.js';
 import { summarizeProgress } from '../services/progress.service.js';
 
 // Explicit allow-lists for what a LEARNER may see. Never included: storage keys,
@@ -120,6 +121,8 @@ function toSections(formation) {
 // user to help them decide; bodies and files are not (see toCourseContent).
 export function toFormationDetail(formation, { accessible, enrollment }) {
   const item = toCatalogItem(formation, { accessible, enrollment });
+  // R24: the lessons open in order; a later one is shown, never opened.
+  const locked = lockedCourses(formation, enrollment);
   return {
     ...item,
     certification: toCertificationInfo(formation),
@@ -137,7 +140,9 @@ export function toFormationDetail(formation, { accessible, enrollment }) {
       summary: c.summary,
       estimatedMinutes: c.estimatedMinutes,
       isRequired: c.isRequired,
+      locked: locked.has(c.id),
     })),
+    nextCourseId: enrollment ? nextOpenCourse(formation, enrollment) : null,
   };
 }
 
@@ -153,16 +158,27 @@ const learnerMedia = (m) => ({
 // A block as the reader gets it: its (already validated / sanitised) data and, for a file,
 // the authorised URL. Never a storage key, never a position or a database detail.
 export function toLearnerBlock(block) {
+  // R24: a part marker never reaches the reader as a block (see `parts`).
   return { id: block.id, type: block.type, data: block.data, media: block.media ? learnerMedia(block.media) : null };
 }
 
 // `blocks`: the blocks of the lesson (with their file). A lesson WITHOUT blocks (older data) is
 // still served the old way: `body` and `media`. For a lesson with blocks, `body` and `media`
 // are derived from them for the same reason (older clients); readers use `blocks`.
-export function toCourseContent(course, formation, media, blocks = []) {
+export function toCourseContent(course, formation, media, allBlocks = [], { partsDone = null, locked = new Set() } = {}) {
   const ordered = formation.courses;
   const index = ordered.findIndex((c) => c.id === course.id);
+  // R24: only the parts validated and the current one are served.
+  const parts = splitParts(allBlocks);
+  const shown = partsDone === null ? parts : parts.slice(0, Math.min(partsDone + 1, parts.length));
+  const blocks = shown.flatMap((part) => part.blocks);
+  const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1].id : null;
   return {
+    parts: shown.map((part) => toLearnerPart(part, partsDone !== null && part.index < partsDone, toLearnerBlock)),
+    partCount: parts.length,
+    partsDone: partsDone ?? parts.length,
+    partsNeeded: partsNeeded(parts),
+    nextLocked: next ? locked.has(next) : false,
     id: course.id,
     position: course.position,
     title: course.title,
@@ -174,6 +190,6 @@ export function toCourseContent(course, formation, media, blocks = []) {
     isRequired: course.isRequired,
     media: (blocks.length ? blocks.filter((b) => b.media).map((b) => b.media) : media).map(learnerMedia),
     previousId: index > 0 ? ordered[index - 1].id : null,
-    nextId: index >= 0 && index < ordered.length - 1 ? ordered[index + 1].id : null,
+    nextId: next,
   };
 }

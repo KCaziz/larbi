@@ -5,5 +5,7 @@ import { listActiveAccountTypes } from '../services/accountTypes.service.js';
 // the existing client code did not have to change.
 export async function getAccountTypes(req, res) {
   const types = await listActiveAccountTypes();
-  res.json(types.map((t) => ({ value: t.slug, label: t.label })));
+  // R22: with the space the category opens (Particuliers, Professionnels,
+  // Diaspora & commerce international), so registration can group them.
+  res.json(types.map((t) => ({ value: t.slug, label: t.label, space: t.space })));
 }

@@ -12,6 +12,12 @@ let learner;
 const get = (path, opts) => t.request('GET', path, opts);
 const adm = (method, path, json) => t.request(method, `/admin/comparator${path}`, { user: admin, json });
 const BANK_ID = (n) => `c0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+// R25-07: a rubric answers only the establishments chosen (two or three).
+const bankIds = async (...names) => {
+  const banks = await t.prisma.comparatorBank.findMany({ where: { name: { in: names } } });
+  return names.map((name) => banks.find((b) => b.name === name).id);
+};
+const chose = async (path, ...names) => get(`${path}?banques=${(await bankIds(...names)).join(',')}`);
 
 before(async () => {
   t = await boot();
@@ -40,6 +46,7 @@ describe('public comparator, free access', () => {
   test('summary without any session: 13 banks, 152 conditions, the 11 rubrics with their counts', async () => {
     const res = await get('/tools/comparator');
     assert.equal(res.status, 200);
+    assert.equal(res.body.banks.length, 13, 'the establishments to choose from (names only)');
     assert.equal(res.headers.get('cache-control'), 'no-cache');
     assert.equal(res.body.bankCount, 13);
     assert.equal(res.body.conditionCount, 152);
@@ -52,8 +59,9 @@ describe('public comparator, free access', () => {
   });
 
   test('a rubric: rows sorted by bank (A to Z), texts verbatim, estimated yearly cost', async () => {
-    const res = await get('/tools/comparator/themes/comptes');
+    const res = await chose('/tools/comparator/themes/comptes', 'Natixis', 'CPA', 'BADR');
     assert.equal(res.status, 200);
+    assert.ok(res.body.conditions.every((c) => ['Natixis', 'CPA', 'BADR'].includes(c.bank.name)), 'only the chosen establishments');
     assert.deepEqual(res.body.theme, { key: 'comptes', fields: ['fee', 'period'], category: false, hasMetric: true });
     const names = res.body.conditions.map((c) => c.bank.name);
     assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' })), 'neutral order: alphabetical');
@@ -64,14 +72,14 @@ describe('public comparator, free access', () => {
   });
 
   test('rubrics without a yearly cost send null, and the source corrections are visible', async () => {
-    const credits = (await get('/tools/comparator/themes/credits')).body;
+    const credits = (await chose('/tools/comparator/themes/credits', 'HSBC', 'BADR', 'CPA')).body;
     assert.equal(credits.theme.hasMetric, false);
     assert.ok(credits.conditions.every((c) => c.annualCost === null));
     const hsbc = credits.conditions.find((c) => c.bank.name === 'HSBC');
     assert.deepEqual(hsbc.values, { rate: 'Taux de référence + 7,25%' });
-    const diverse = (await get('/tools/comparator/themes/operations-diverses')).body.conditions;
+    const diverse = (await chose('/tools/comparator/themes/operations-diverses', 'Al Baraka', 'BADR')).body.conditions;
     assert.deepEqual(diverse.map((c) => [c.bank.name, c.category, c.label, c.values]), [['Al Baraka', 'Digital / pack', 'Pack "Smart" (E-banking, SMS)', { fee: '100 DA/mois' }]]);
-    const local = (await get('/tools/comparator/themes/carte-locale')).body.conditions;
+    const local = (await chose('/tools/comparator/themes/carte-locale', 'Al Baraka', 'BADR', 'CPA')).body.conditions;
     assert.ok(!local.some((c) => c.label.includes('Smart')), 'the e-banking pack is not a card');
   });
 
@@ -79,22 +87,57 @@ describe('public comparator, free access', () => {
     const res = await get('/tools/comparator/themes/coffres-forts');
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.conditions, []);
+    assert.ok(res.body.banks.every((bank) => bank.available === false), 'no establishment has anything to compare there');
   });
 
   test('segment comparison = only the conditions whose segment is stated (the client tab 12: 20 lines)', async () => {
-    let total = 0;
+    // Three establishments at a time (R25-07): every bank of the referential, in turns.
+    const all = (await get('/tools/comparator')).body.banks.map((b) => b.id);
+    const turns = [];
+    for (let i = 0; i < all.length; i += 3) turns.push(all.slice(i, i + 3).length >= 2 ? all.slice(i, i + 3) : [all[i], all[0]]);
+    const seen = new Set();
+    const themesOf = new Set();
     for (const segment of ['particulier', 'professionnel', 'entreprise']) {
-      const res = await get(`/tools/comparator/segments/${segment}`);
-      assert.equal(res.status, 200);
-      for (const group of res.body.groups) {
-        assert.ok(group.conditions.length > 0);
-        assert.ok(group.conditions.every((c) => c.segment === segment));
-        total += group.conditions.length;
+      for (const turn of turns) {
+        const res = await get(`/tools/comparator/segments/${segment}?banques=${turn.join(',')}`);
+        assert.equal(res.status, 200);
+        for (const group of res.body.groups) {
+          assert.ok(group.conditions.length > 0);
+          assert.ok(group.conditions.every((c) => c.segment === segment && turn.includes(c.bank.id)));
+          for (const c of group.conditions) seen.add(c.id);
+          if (segment === 'entreprise') themesOf.add(group.theme.key);
+        }
       }
     }
-    assert.equal(total, 20);
-    const entreprise = (await get('/tools/comparator/segments/entreprise')).body.groups;
-    assert.deepEqual(entreprise.map((g) => g.theme.key), ['comptes', 'credits'], 'rubric order kept, empty ones left out');
+    assert.equal(seen.size, 20);
+    assert.deepEqual([...themesOf].sort(), ['comptes', 'credits'], 'empty rubrics left out');
+  });
+
+  test('R25-07: nothing is laid out without a choice; two or three establishments, known ones only', async () => {
+    const open = (await get('/tools/comparator/themes/comptes')).body;
+    assert.deepEqual(open.conditions, [], 'no condition without a comparison');
+    assert.equal(open.selection, null);
+    assert.equal(open.banks.length, 13);
+    assert.deepEqual(Object.keys(open.banks[0]).sort(), ['available', 'id', 'name']);
+    assert.deepEqual((await get('/tools/comparator/segments/particulier')).body.groups, []);
+    const [cpa, badr, hsbc, natixis] = await bankIds('CPA', 'BADR', 'HSBC', 'Natixis');
+    const reason = async (query) => {
+      const res = await get(`/tools/comparator/themes/comptes?banques=${query}`);
+      return [res.status, res.body.error?.details?.reason];
+    };
+    assert.deepEqual(await reason(cpa), [422, 'compareWithAnother']);
+    assert.deepEqual(await reason(`${cpa},${cpa}`), [422, 'compareWithAnother'], 'the same one twice is one');
+    assert.deepEqual(await reason([cpa, badr, hsbc, natixis].join(',')), [422, 'tooManyBanks']);
+    assert.deepEqual(await reason(`${cpa},nope`), [422, 'invalidBanks']);
+    assert.deepEqual(await reason(`${cpa},00000000-0000-4000-8000-000000000000`), [422, 'unknownBank']);
+    // An establishment without conditions in the rubric is said so, not hidden.
+    const epargne = (await get('/tools/comparator/themes/epargne')).body.banks;
+    const without = epargne.find((b) => !b.available);
+    const withData = epargne.filter((b) => b.available).slice(0, 2).map((b) => b.id);
+    const res = await get(`/tools/comparator/themes/epargne?banques=${[without.id, ...withData].join(',')}`);
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.selection, { bankIds: [without.id, ...withData], missing: [without.id] });
+    assert.ok(res.body.conditions.length > 0 && res.body.conditions.every((c) => withData.includes(c.bank.id)));
   });
 
   test('unknown rubric or segment: 404; "non précisé" is not a segment page', async () => {
@@ -133,7 +176,7 @@ describe('administration of the comparator', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.condition.position, 26, 'after the 26 rows of the client file');
     assert.deepEqual(res.body.condition.values, { fee: '250 DA', period: 'Mensuel' });
-    const pub = (await get('/tools/comparator/themes/comptes')).body.conditions.find((c) => c.label === 'Compte Pro Essai');
+    const pub = (await chose('/tools/comparator/themes/comptes', 'CPA', 'BADR')).body.conditions.find((c) => c.label === 'Compte Pro Essai');
     assert.equal(pub.bank.name, 'CPA');
     assert.equal(pub.annualCost, 3000);
     assert.notEqual((await get('/tools/comparator')).body.updatedAt, before, 'the data date moved');
@@ -180,7 +223,7 @@ describe('administration of the comparator', () => {
     assert.equal(cnep.conditionCount, 2);
     assert.equal((await adm('DELETE', `/banks/${cnep.id}`)).status, 204);
     assert.equal(await t.prisma.comparatorCondition.count({ where: { bankId: cnep.id } }), 0);
-    assert.ok(!(await get('/tools/comparator/themes/epargne')).body.conditions.some((c) => c.bank.name === 'CNEP'));
+    assert.ok(!(await get('/tools/comparator/themes/epargne')).body.banks.some((b) => b.name === 'CNEP'));
   });
 });
 

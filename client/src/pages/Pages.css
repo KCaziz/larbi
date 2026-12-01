@@ -325,6 +325,12 @@
   margin-bottom: 12px;
 }
 
+/* R25 (2026-12-01): the five spaces of FINCLUDIA on one row on a wide screen. */
+.offers-grid-spaces {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
 .offer-card {
   display: flex;
   flex-direction: column;
@@ -346,6 +352,11 @@
 
 .offer-card > p {
   margin: 0;
+}
+
+/* R24: three cards side by side — their buttons on one line, at the foot. */
+.offer-card > :last-child {
+  margin-top: auto;
 }
 
 .offer-chips {

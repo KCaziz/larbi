@@ -33,6 +33,11 @@ model User {
   // for each new one. Allowed values are validated at the application
   // layer (see P1-06).
   accountType          String
+  // R22 (2026-11-29): the spaces this account has opened — a JSON array of
+  // "particulier" | "professionnel" | "international" (constants/userSpaces.js).
+  // Each space keeps its own data; the server refuses the routes of a space
+  // the account has not opened. NULL: derived from the account type.
+  spaces               Json?
   // "standard" | "premium" (see TASKS.md section 1, "Accès aux
   // fonctionnalités"). Same free-form-string reasoning as accountType.
   accessLevel          String                @default("standard")
@@ -1858,6 +1863,8 @@ model AccountType {
   id        String   @id @default(uuid())
   slug      String   @unique
   label     String
+  // R22: the space this category opens at registration (constants/userSpaces.js).
+  space     String   @default("particulier") @db.VarChar(16)
   isActive  Boolean  @default(true)
   order     Int      @default(0)
   createdAt DateTime @default(now())
@@ -2113,6 +2120,8 @@ model CourseProgress {
 
   // "in_progress" | "completed"
   status      String    @default("in_progress")
+  // R24: the parts of the lesson validated (one part at a time, in order).
+  partsDone   Int       @default(0)
   openedAt    DateTime  @default(now())
   completedAt DateTime?
 
@@ -2333,7 +2342,7 @@ model LessonBlock {
   courseId String
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  // text | image | video | file | code | table | quote | callout | resources (CHECK)
+  // text | image | video | file | code | table | quote | callout | resources | part (CHECK)
   type     String
   position Int
   data     Json   @default("{}")
@@ -2584,6 +2593,8 @@ model ComparatorMeta {
 // `userId` is the person who created it; who may do what is in its members
 // (roles), mandates and journal below — never in the public it declares.
 model FinBusiness {
+  // R23: the accounting firms this organisation gave a mandate to.
+  firmMandates         FinFirmMandate[]
   passports            FinBusinessPassport[]
   financingBatches     FinBusinessFinancingBatch[]
   shares               FinBusinessShare[]
@@ -2614,6 +2625,10 @@ model FinBusiness {
   // Début de l'exercice : un mois (1-12). Le client n'a fourni aucune règle
   // d'exercice, donc il est déclaré et non supposé janvier.
   fiscalYearStartMonth Int                         @default(1)
+  // R24: the tax regime DECLARED by the organisation (ifu | bnc | reel), which
+  // decides its declarations and its annual return; null = by its public.
+  taxRegime            String?                     @db.VarChar(8)
+  taxFilings           FinTaxFiling[]
   scope                String                      @default("business") @db.VarChar(20)
   source               String                      @db.VarChar(20)
   sourceRef            String?                     @db.VarChar(200)
@@ -3964,6 +3979,8 @@ model FinPartnerSpace {
   ownFormations       Formation[]             @relation("SpaceFormations")
   institutionSessions FinInstitutionSession[]
   businessShares      FinBusinessShare[]
+  // R23: the mandates organisations gave to this accounting firm.
+  firmMandates        FinFirmMandate[]
   id                  String                  @id @default(uuid())
   name                String                  @db.VarChar(160)
   kind                String                  @db.VarChar(12)
@@ -3986,6 +4003,10 @@ model FinPartnerSpaceMember {
   space     FinPartnerSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   userId    String
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // R23: in an accounting firm, « manager » (DRT-021: assigns the clients),
+  // « controller » (DRT-008: reviews and validates, never their own work) or
+  // « member » (a collaborator). The other kinds of space keep « member ».
+  role      String          @default("member") @db.VarChar(12)
   createdAt DateTime        @default(now())
 
   @@unique([spaceId, userId])
@@ -4453,4 +4474,265 @@ model FinInstitutionAttendance {
   @@unique([sessionId, memberId])
   @@index([memberId])
   @@map("fin_institution_attendance")
+}
+
+// R23 (2026-11-30): accounting firms — the « Partenaire comptable » screens of
+// the professionals' referential (ECR-0129 to 0133, PRT-001, PRT-030, DRT-008,
+// DRT-020, DRT-021). An organisation gives a firm a MANDATE (scope, purpose,
+// dates, revocable); the firm reaches nothing of it without one in force,
+// checked on every request, and never another client's data.
+model FinFirmMandate {
+  id               String           @id @default(uuid())
+  spaceId          String
+  space            FinPartnerSpace  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  businessId       String
+  business         FinBusiness      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // What the firm may reach: the supporting documents, the figures and the
+  // accounting, the preparation of a financing file (passport).
+  documents        Boolean          @default(true)
+  finance          Boolean          @default(false)
+  financing        Boolean          @default(false)
+  purpose          String           @db.VarChar(240)
+  startsAt         DateTime
+  endsAt           DateTime?
+  revokedAt        DateTime?
+  grantedById      String
+  // The firm's collaborator in charge (FinPartnerSpaceMember.id), set by its manager.
+  assignedMemberId String?
+  // to_start | in_progress | review | done (CHECK) — « État dossier » of ECR-0129.
+  dossierStatus    String           @default("to_start") @db.VarChar(12)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  pieces           FinFirmPiece[]
+  anomalies        FinFirmAnomaly[]
+  reviews          FinFirmReview[]
+
+  @@index([spaceId])
+  @@index([businessId])
+  @@map("fin_firm_mandates")
+}
+
+// A supporting document the firm asks for (ECR-0130).
+model FinFirmPiece {
+  id          String         @id @default(uuid())
+  mandateId   String
+  mandate     FinFirmMandate @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  // YYYY-MM
+  period      String         @db.VarChar(7)
+  // invoice | receipt | bank | payroll | tax | other (CHECK)
+  kind        String         @db.VarChar(12)
+  label       String         @db.VarChar(200)
+  dueAt       DateTime?
+  // requested | provided | validated | anomaly (CHECK)
+  status      String         @default("requested") @db.VarChar(12)
+  answer      String?        @db.Text
+  answeredAt  DateTime?
+  note        String?        @db.Text
+  createdById String
+  decidedById String?
+  decidedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([mandateId])
+  @@map("fin_firm_pieces")
+}
+
+// A gap found by a control or noted by the firm (ECR-0131).
+model FinFirmAnomaly {
+  id               String         @id @default(uuid())
+  mandateId        String
+  mandate          FinFirmMandate @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  // ledger | bank | pieces | manual (CHECK)
+  source           String         @db.VarChar(10)
+  code             String         @db.VarChar(40)
+  // The same gap found again by a later control is the same anomaly.
+  fingerprint      String         @db.VarChar(160)
+  label            String         @db.VarChar(240)
+  amount           Float?
+  period           String?        @db.VarChar(7)
+  // open | assigned | closed (CHECK)
+  status           String         @default("open") @db.VarChar(10)
+  assignedMemberId String?
+  closedNote       String?        @db.Text
+  closedById       String?
+  closedAt         DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([mandateId, fingerprint])
+  @@map("fin_firm_anomalies")
+}
+
+// The firm's annotated financial review of a client (ECR-0132): the figures as
+// read that day, the note, and the validation by ANOTHER person (DRT-008).
+model FinFirmReview {
+  id            String         @id @default(uuid())
+  mandateId     String
+  mandate       FinFirmMandate @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  period        String         @db.VarChar(7)
+  figures       Json
+  note          String         @db.Text
+  // draft | validated (CHECK)
+  status        String         @default("draft") @db.VarChar(10)
+  authorId      String
+  validatedById String?
+  validatedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([mandateId])
+  @@map("fin_firm_reviews")
+}
+
+// The firm's audit trail (PRT-030 « journal de révision »): never updated.
+model FinFirmEvent {
+  id         String   @id @default(uuid())
+  spaceId    String
+  businessId String
+  actorId    String
+  action     String   @db.VarChar(40)
+  objectId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([spaceId, createdAt])
+  @@index([businessId])
+  @@map("fin_firm_events")
+}
+
+// R24 (2026-11-30): a declaration of the tax calendar marked as filed — by
+// the organisation or its accounting firm — with its reference. One per
+// obligation and period.
+model FinTaxFiling {
+  id         String      @id @default(uuid())
+  businessId String
+  business   FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  obligation String      @db.VarChar(20)
+  period     String      @db.VarChar(10)
+  filedAt    DateTime
+  reference  String?     @db.VarChar(80)
+  note       String?     @db.VarChar(500)
+  byUserId   String
+  createdAt  DateTime    @default(now())
+
+  @@unique([businessId, obligation, period])
+  @@map("fin_tax_filings")
+}
+
+// ---- R25 (2026-12-01): veille réglementaire ----------------------------------
+// The client's « Veille & conformité » (ECR-0144 to ECR-0148, ECR-0295 to
+// ECR-0300): the official sources, the rules read from them, a human review
+// with two approvers who are not the author (DRT-013, SRV-0134), then the
+// publication — and only a published rule is ever shown to an organisation.
+model FinRegSource {
+  id            String       @id @default(uuid())
+  name          String       @db.VarChar(160)
+  authority     String       @db.VarChar(120)
+  url           String       @db.VarChar(500)
+  // ECR-0300: « âge source = date du jour − date de vérification ».
+  frequencyDays Int          @default(30)
+  lastCheckedAt DateTime?
+  checkedById   String?
+  active        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  rules         FinRegRule[]
+
+  @@map("fin_reg_sources")
+}
+
+model FinRegRule {
+  id               String          @id @default(uuid())
+  // The same rule across its versions (REG-0001), and the version.
+  ruleKey          String          @db.VarChar(20)
+  version          Int             @default(1)
+  previousId       String?
+  reference        String          @db.VarChar(200)
+  article          String?         @db.VarChar(120)
+  title            String          @db.VarChar(200)
+  summary          String          @db.Text
+  theme            String          @db.VarChar(20)
+  sourceId         String?
+  source           FinRegSource?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourceUrl        String?         @db.VarChar(500)
+  publishedOn      DateTime?       @db.Date
+  effectiveFrom    DateTime?       @db.Date
+  effectiveTo      DateTime?       @db.Date
+  // The publics it concerns (PUB-01 to PUB-10; empty: every organisation) and
+  // the wilayas (empty: the whole country).
+  publics          Json
+  wilayas          Json
+  // draft → submitted → approved (two approvals) → published; rejected;
+  // replaced (a newer version is published); withdrawn.
+  status           String          @default("draft") @db.VarChar(12)
+  authorId         String
+  firstApproverId  String?
+  firstApprovedAt  DateTime?
+  secondApproverId String?
+  secondApprovedAt DateTime?
+  publishedAt      DateTime?
+  publishedById    String?
+  rejectedReason   String?         @db.VarChar(500)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  events           FinRegEvent[]
+  receipts         FinRegReceipt[]
+
+  @@unique([ruleKey, version])
+  @@index([status, effectiveFrom])
+  @@map("fin_reg_rules")
+}
+
+// The journal of a rule: who wrote, submitted, approved, rejected, published.
+model FinRegEvent {
+  id        String     @id @default(uuid())
+  ruleId    String
+  rule      FinRegRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  actorId   String
+  action    String     @db.VarChar(20)
+  comment   String?    @db.VarChar(500)
+  createdAt DateTime   @default(now())
+
+  @@index([ruleId, createdAt])
+  @@map("fin_reg_events")
+}
+
+// ECR-0148: « accusé de lecture distinct de déclaration ou conformité accomplie ».
+model FinRegReceipt {
+  id     String     @id @default(uuid())
+  ruleId String
+  rule   FinRegRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  userId String
+  readAt DateTime   @default(now())
+
+  @@unique([ruleId, userId])
+  @@map("fin_reg_receipts")
+}
+
+// ECR-0298: the personalised regulatory newsletter — themes, by email or not,
+// with the consent and its date.
+model FinRegSubscription {
+  id        String    @id @default(uuid())
+  userId    String    @unique
+  themes    Json
+  email     Boolean   @default(false)
+  consentAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("fin_reg_subscriptions")
+}
+
+// ECR-0299: the bulletins sent, and which rules they carried.
+model FinRegBulletin {
+  id         String   @id @default(uuid())
+  title      String   @db.VarChar(200)
+  intro      String?  @db.Text
+  ruleIds    Json
+  sentById   String
+  recipients Int      @default(0)
+  sentAt     DateTime @default(now())
+
+  @@map("fin_reg_bulletins")
 }

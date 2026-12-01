@@ -1265,3 +1265,188 @@ span.business-document-warning {
 .business-form > p.fin-hint {
   margin-block: 8px 14px;
 }
+
+/* R23 (2026-11-30): the accounting firm's space (AccountingFirm.jsx). */
+.firm-client-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.firm-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0 20px;
+}
+.firm-figures > div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.firm-figures dt {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.firm-figures dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: var(--text-h);
+}
+.firm-items {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.firm-items legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.firm-mandate-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+/* A box and its sentence side by side, inside a business form. */
+.business-form label.checkbox-row {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+.business-form label.checkbox-row input {
+  margin-top: 2px;
+  flex: none;
+}
+/* The firm's rows of fields outside a form (dossier, documents, anomalies). */
+.firm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+.firm-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  min-width: 200px;
+}
+.firm-row input,
+.firm-row select {
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* ---- R24: the tax side (organisation and accounting firm) --------------------- */
+.tax-section {
+  margin-block-start: 28px;
+}
+
+.tax-section h3,
+.tax-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tax-warning {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+}
+
+.tax-toolbar {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tax-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.tax-table td {
+  vertical-align: middle;
+}
+
+.tax-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.tax-chip.is-filed {
+  border-color: transparent;
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.tax-chip.is-late {
+  border-color: transparent;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.tax-block {
+  margin-block: 14px;
+}
+
+.tax-block h4 {
+  margin: 0 0 8px;
+  color: var(--text-h);
+}
+
+.tax-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tax-detail li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.tax-detail li strong {
+  margin-inline-start: auto;
+}
+
+/* R25 (2026-12-01): the quick invoicing buttons of the business home. */
+.business-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.business-quick .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .business-quick .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

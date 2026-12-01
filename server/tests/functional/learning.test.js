@@ -62,7 +62,7 @@ describe('catalogue', () => {
     const f = await t.formation({ title: 'Détail', courses: [{ title: 'A', body: '<p>SECRET</p>' }] });
     const res = await get(`/formations/${slugOf(f)}`, u);
     assert.equal(res.status, 200);
-    assert.deepEqual(Object.keys(res.body.formation.courses[0]).sort(), ['estimatedMinutes', 'id', 'isRequired', 'position', 'summary', 'title']);
+    assert.deepEqual(Object.keys(res.body.formation.courses[0]).sort(), ['estimatedMinutes', 'id', 'isRequired', 'locked', 'position', 'summary', 'title']);
     assert.ok(!res.text.includes('SECRET'));
     assert.equal(res.body.formation.canEnroll, true);
     const draft = await t.formation({ title: 'Caché', status: 'draft' });
@@ -210,9 +210,10 @@ describe('progress', () => {
     const u = await t.user();
     const f = await t.formation({ certificationEnabled: false, courses: [{ title: 'A' }, { title: 'B' }] });
     await enroll(f, u);
-    await open(f, f.courses[0], u);
+    // R24: the lessons open in order — the race is on the last one.
+    await finish(f, u, [f.courses[0]]);
     await open(f, f.courses[1], u);
-    await Promise.all([complete(f, f.courses[0], u), complete(f, f.courses[1], u)]);
+    await Promise.all([complete(f, f.courses[1], u), complete(f, f.courses[1], u)]);
     assert.equal((await t.prisma.enrollment.findFirst({ where: { userId: u.id } })).status, 'completed');
   });
 });
@@ -247,9 +248,9 @@ describe('certificate', () => {
     const u = await t.user();
     const f = await t.formation({ courses: [{ title: 'A' }, { title: 'B' }] });
     await enroll(f, u);
-    await open(f, f.courses[0], u);
+    await finish(f, u, [f.courses[0]]);
     await open(f, f.courses[1], u);
-    const res = await Promise.all([complete(f, f.courses[0], u), complete(f, f.courses[1], u)]);
+    const res = await Promise.all([complete(f, f.courses[1], u), complete(f, f.courses[1], u)]);
     assert.ok(res.every((r) => r.status === 200));
     assert.equal(await t.prisma.certification.count({ where: { enrollment: { userId: u.id } } }), 1);
   });

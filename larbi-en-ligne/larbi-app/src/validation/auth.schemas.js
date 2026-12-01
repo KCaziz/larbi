@@ -42,3 +42,6 @@ export const changePasswordSchema = z
   .strict();
 
 export const loginSchema = z.object({ email, password: z.string().min(1).max(72) }).strict();
+
+// R22: opening another space.
+export const openSpaceSchema = z.object({ space: z.enum(['particulier', 'professionnel', 'international']) }).strict();

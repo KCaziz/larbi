@@ -17,7 +17,9 @@ import { campaignView } from './finLotG.service.js';
  * reports of the campaigns linked to it.
  */
 
-export const SPACE_KINDS = ['financer', 'institution', 'cip'];
+// R23: 'accounting' — an accounting firm (services/finAccountingFirm.service.js).
+export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting'];
+export const MEMBER_ROLES = ['manager', 'controller', 'member'];
 const FINANCER_STATUSES = ['received', 'in_review', 'answered', 'closed'];
 const DAY = 86400000;
 
@@ -33,11 +35,15 @@ export async function adminUpdateSpace(prisma, id, body) {
   return prisma.finPartnerSpace.update({ where: { id }, data: body });
 }
 
-export async function adminAddMember(prisma, id, { email }) {
-  if (!(await prisma.finPartnerSpace.findUnique({ where: { id } }))) throw new HttpError(404, 'Space not found', { reason: 'spaceNotFound' });
+export async function adminAddMember(prisma, id, { email, role }) {
+  const space = await prisma.finPartnerSpace.findUnique({ where: { id } });
+  if (!space) throw new HttpError(404, 'Space not found', { reason: 'spaceNotFound' });
   const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   if (!user) throw new HttpError(404, 'No account with this e-mail', { reason: 'accountNotFound' });
-  return prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: {}, create: { spaceId: id, userId: user.id } });
+  // R23: a role only means something in an accounting firm (manager,
+  // controller, member); adding the same person again changes it.
+  const chosen = space.kind === 'accounting' && MEMBER_ROLES.includes(role) ? role : 'member';
+  return prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
 }
 
 export async function adminRemoveMember(prisma, id, memberId) {
@@ -51,7 +57,7 @@ export async function adminRemoveMember(prisma, id, memberId) {
 
 export async function mySpaces(prisma, user) {
   const rows = await prisma.finPartnerSpaceMember.findMany({ where: { userId: user.id, space: { active: true } }, include: { space: true } });
-  return rows.map((r) => ({ id: r.space.id, name: r.space.name, kind: r.space.kind }));
+  return rows.map((r) => ({ id: r.space.id, name: r.space.name, kind: r.space.kind, role: r.role }));
 }
 
 export async function spaceOf(prisma, user, spaceId, kind) {

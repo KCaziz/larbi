@@ -41,7 +41,8 @@ export default function FormationPage() {
   const enrollment = f.enrollment;
   const canOpen = Boolean(enrollment) && f.accessible;
   const completedIds = new Set(enrollment?.progress.completedCourseIds ?? []);
-  const nextLesson = f.courses.find((c) => !completedIds.has(c.id)) ?? f.courses[0];
+  // R24: the lessons open in order; « Continuer » leads to the first one still to do.
+  const nextLesson = f.courses.find((c) => c.id === f.nextCourseId) ?? f.courses.find((c) => !completedIds.has(c.id) && !c.locked) ?? f.courses[0];
 
   const enroll = async () => {
     setEnrolling(true);
@@ -205,20 +206,22 @@ export default function FormationPage() {
                   </span>
                   {enrollment && (
                     <span className={`learn-lesson-state ${done ? 'done' : ''}`}>
-                      {done ? <CircleCheck size={18} strokeWidth={1.9} aria-hidden="true" /> : <Circle size={18} strokeWidth={1.7} aria-hidden="true" />}
-                      {done ? t('learn.detail.lessonDone') : t('learn.detail.lessonTodo')}
+                      {done ? <CircleCheck size={18} strokeWidth={1.9} aria-hidden="true" /> : course.locked ? <Lock size={17} strokeWidth={1.8} aria-hidden="true" /> : <Circle size={18} strokeWidth={1.7} aria-hidden="true" />}
+                      {done ? t('learn.detail.lessonDone') : course.locked ? t('learn.detail.lessonLocked') : t('learn.detail.lessonTodo')}
                     </span>
                   )}
                 </>
               );
               return (
                 <li key={course.id}>
-                  {canOpen ? (
+                  {canOpen && !course.locked ? (
                     <Link to={`${catalogue}/${slug}/cours/${course.id}`} className="learn-lesson is-link">
                       {body}
                     </Link>
                   ) : (
-                    <div className="learn-lesson">{body}</div>
+                    <div className={`learn-lesson ${course.locked ? 'is-locked' : ''}`} aria-disabled={course.locked || undefined}>
+                      {body}
+                    </div>
                   )}
                 </li>
               );

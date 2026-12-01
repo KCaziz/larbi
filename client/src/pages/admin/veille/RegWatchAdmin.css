@@ -1,0 +1,293 @@
+/* R25 (2026-12-01): the back-office of the veille réglementaire. */
+.regw-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.regw-views .business-tab {
+  width: auto;
+}
+.regw-section {
+  display: grid;
+  gap: 16px;
+}
+.regw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.regw-bar label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.regw-open {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+}
+.regw-open small {
+  color: var(--text);
+}
+.regw-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+}
+.regw-status.status-submitted,
+.regw-status.status-approved {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-color: transparent;
+}
+.regw-status.status-published {
+  color: var(--green);
+  background: var(--green-bg);
+  border-color: transparent;
+}
+.regw-status.status-rejected,
+.regw-status.status-withdrawn {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: transparent;
+}
+.regw-form {
+  display: grid;
+  gap: 14px;
+}
+.regw-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.regw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.regw-wide {
+  grid-column: 1 / -1;
+}
+.regw-fieldset {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.regw-fieldset summary,
+.regw-fieldset legend {
+  font-weight: 600;
+  cursor: pointer;
+}
+.regw-hint {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.regw-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.regw-wilayas {
+  max-height: 260px;
+  overflow: auto;
+}
+.regw-form .regw-pick,
+.regw-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.regw-pick.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.regw-detail {
+  display: grid;
+  gap: 10px;
+}
+.regw-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.regw-key {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.regw-detail h2 {
+  margin: 0;
+}
+.regw-ref {
+  margin: 0;
+  color: var(--text);
+}
+.regw-summary {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.regw-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.regw-facts dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.regw-facts dd {
+  margin: 2px 0 0;
+}
+.regw-missing {
+  color: var(--danger);
+}
+.regw-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.regw-steps li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.regw-steps li.is-done {
+  border-style: solid;
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+.regw-steps span {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.regw-cohort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+.regw-diff {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.regw-diff dd {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
+}
+.regw-diff del {
+  color: var(--danger);
+  background: var(--danger-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.regw-diff ins {
+  color: var(--green);
+  background: var(--green-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.regw-journal {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.regw-journal q {
+  margin-inline-start: 6px;
+  font-style: italic;
+}
+.regw-sources {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.regw-sources li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--green);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.regw-sources li.is-stale {
+  border-inline-start-color: var(--warn);
+}
+.regw-sources li div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.regw-sources a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.regw-fresh {
+  font-size: 0.85rem;
+  color: var(--green);
+}
+.regw-fresh.is-stale {
+  color: var(--warn);
+  font-weight: 600;
+}
+.regw-bulletin-rules {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.regw-bulletin-rules label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  .regw-sources li {
+    grid-template-columns: 1fr;
+  }
+}

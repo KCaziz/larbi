@@ -136,7 +136,9 @@ describe('P7-02 — une entreprise n’appartient qu’à son compte', () => {
 });
 
 describe('P7-02 — les règles que la base ne peut pas tenir', () => {
-  test('un document suit la devise de son entreprise', async () => {
+  // Depuis le lot D bis (FAC-013), un document peut être dans une autre devise,
+  // mais jamais sans son cours daté : « règle absente : aucune émission ».
+  test('un document dans une autre devise que son entreprise exige un cours', async () => {
     const user = await t.adult();
     await withBusiness(user);
     const res = await t.request('POST', '/fin/entreprise/documents', {
@@ -144,7 +146,7 @@ describe('P7-02 — les règles que la base ne peut pas tenir', () => {
       json: { ...sale, currency: 'EUR' },
     });
     assert.equal(res.status, 422);
-    assert.equal(res.body.error.details.reason, 'currencyMismatch');
+    assert.equal(res.body.error.details.reason, 'rateRequired');
   });
 
   test('un règlement suit la devise de son document', async () => {

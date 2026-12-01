@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { answerExerciseVariant, competenceForCourse, newExerciseVariant, pathProgress, saveCase, saveExercise, saveMission, skillsPassport, startPretest, submitPretest } from '../services/finSkills.service.js';
 import { assertCanRead, loadForUser } from './learn.controller.js';
+import { assertCourseOpen } from '../services/lessonParts.service.js';
 
 // P13-02: FINCLUDIA Academy for the person enrolled in it (same access rule as
 // reading a lesson): a module's validation, the integrative case, the entry
@@ -9,6 +10,8 @@ async function access(req, { course = true } = {}) {
   const { formation, enrollment } = await loadForUser(req.params.slug, req.user);
   assertCanRead(req.user, formation, enrollment);
   if (course && !formation.courses.some((c) => c.id === req.params.courseId)) throw new HttpError(404, 'Not found');
+  // R24: a lesson's validation opens with the lesson.
+  if (course) assertCourseOpen(formation, enrollment, req.params.courseId);
   return formation;
 }
 

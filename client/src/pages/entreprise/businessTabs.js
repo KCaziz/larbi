@@ -1,4 +1,4 @@
-import { BadgeCent, Boxes, Briefcase, Building2, Calculator, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, ReceiptText, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { BadgeCent, Boxes, Briefcase, Building2, Calculator, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useOrganisation } from '../../lib/organisation.js';
 
@@ -6,7 +6,7 @@ import { useOrganisation } from '../../lib/organisation.js';
 // R22, its own address (/pro/ventes, /international/import-export...): they
 // are the menu of the business spaces' sidebar.
 export const TAB_GROUPS = [
-  { key: 'steer', tabs: ['home', 'steer', 'tools'] },
+  { key: 'steer', tabs: ['home', 'steer', 'tools', 'watch'] },
   { key: 'trade', tabs: ['sales', 'stock', 'trade'] },
   { key: 'funding', tabs: ['projects', 'funding'] },
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
@@ -16,6 +16,8 @@ export const TAB_ICONS = {
   home: House,
   steer: Wallet,
   tools: Wrench,
+  // R25: la veille réglementaire.
+  watch: ShieldAlert,
   sales: ReceiptText,
   stock: Boxes,
   trade: Globe2,
@@ -32,6 +34,7 @@ export const TAB_SLUGS = {
   home: '',
   steer: 'pilotage',
   tools: 'outils',
+  watch: 'veille',
   sales: 'ventes',
   stock: 'stock',
   trade: 'import-export',
@@ -69,6 +72,8 @@ export function allowedTabs(space, permissions = [], hasBusiness = true) {
     can('ledger.read') && 'accounting',
     // Lot F: copilot, search, simulators and comparators.
     can('org.read') && 'tools',
+    // R25: every member reads the rules that concern the organisation.
+    can('org.read') && 'watch',
     readsFinance && 'steer',
     // R20: the company file (NIF, RC, NIS), read by every member, changed by the holder.
     can('org.read') && 'company',
@@ -82,7 +87,8 @@ export function allowedTabs(space, permissions = [], hasBusiness = true) {
 export function useBusinessTabs(space) {
   const [organisationId] = useOrganisation();
   // The organisation in the address only to read again when it changes.
-  const business = useApi(`/fin/entreprise?o=${encodeURIComponent(organisationId ?? '')}&s=${space}`);
+  // Outside a business space: nothing to read (the personal space has no organisation).
+  const business = useApi(space ? `/fin/entreprise?o=${encodeURIComponent(organisationId ?? '')}&s=${space}` : null);
   const hasBusiness = Boolean(business.data?.entreprise);
   return { hasBusiness, tabs: hasBusiness ? allowedTabs(space, business.data?.permissions ?? []) : [] };
 }

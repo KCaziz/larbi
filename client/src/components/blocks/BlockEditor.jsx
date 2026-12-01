@@ -18,6 +18,7 @@ import {
   Pencil,
   Plus,
   Quote,
+  SeparatorHorizontal,
   Table2,
   Trash2,
   Type,
@@ -49,6 +50,8 @@ const TYPES = [
   { type: 'quote', icon: Quote },
   { type: 'callout', icon: Info },
   { type: 'resources', icon: Link2 },
+  // R24: the start of a part (more of the course, or an exercise).
+  { type: 'part', icon: SeparatorHorizontal },
 ];
 const ICON = Object.fromEntries(TYPES.map((x) => [x.type, x.icon]));
 const AUTOSAVE_DELAY_MS = 900;

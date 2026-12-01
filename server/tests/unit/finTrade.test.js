@@ -128,6 +128,7 @@ describe('references', () => {
   });
 
   test('no trade figure computes a tax', () => {
-    assert.deepEqual(BUSINESS_FORMULAS.filter((f) => /taux|TVA/i.test(f.rule)).map((f) => f.id), []);
+    // « taux » seul n'est pas une taxe (E064 : taux d'avance et de frais d'un financement).
+    assert.deepEqual(BUSINESS_FORMULAS.filter((f) => /TVA|taux de taxe|taux d.imp[oô]t|droits? de douane/i.test(f.rule)).map((f) => f.id), []);
   });
 });

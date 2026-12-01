@@ -19,10 +19,11 @@ const as = (user, method, url, opts) => t.request(method, url, { user, ...opts }
 //   q2 multiple: prime numbers (2, 3, 5 right)          3 points
 //   q3 true/false: "the earth is round" (true)          1 point
 //   q4 text    : capital of France (Paris, "ville de Paris")   4 points
-async function build({ title = 'Quiz', required = false, extra = {}, enroll = true } = {}) {
+// `on`: the lesson the quiz closes (R24: a lesson's quiz opens with the lesson).
+async function build({ title = 'Quiz', required = false, extra = {}, enroll = true, on = 0 } = {}) {
   const f = await t.formation({ title, courses: [{ title: 'L1' }, { title: 'L2' }] });
   const [l1] = f.courses;
-  const quiz = (await api('POST', `/admin/formations/${f.id}/quizzes`, { json: { title: 'Contrôle', scope: 'course', courseId: l1.id } })).body.quiz;
+  const quiz = (await api('POST', `/admin/formations/${f.id}/quizzes`, { json: { title: 'Contrôle', scope: 'course', courseId: f.courses[on].id } })).body.quiz;
   await api('PATCH', `/admin/quizzes/${quiz.id}`, { json: { isRequired: required, passingScore: 60, ...extra } });
 
   const ask = async (type, content) => {
@@ -262,6 +263,8 @@ describe('what a learner may see BEFORE submitting', () => {
     const lesson = await as(learner, 'GET', `/learn/formations/${x.slug}/courses/${x.l1.id}`);
     assert.equal(lesson.body.quiz.id, x.quiz.id);
     assert.equal(lesson.body.quiz.questionCount, 4);
+    // R24: the second lesson opens once the first is done.
+    await as(learner, 'PUT', `/learn/formations/${x.slug}/courses/${x.l1.id}/completion`);
     assert.equal((await as(learner, 'GET', `/learn/formations/${x.slug}/courses/${x.l2.id}`)).body.quiz, null);
     const detail = (await as(learner, 'GET', `/learn/formations/${x.slug}`)).body.formation;
     assert.deepEqual(detail.quizzes.map((q) => q.id), [x.quiz.id]);
@@ -477,7 +480,7 @@ describe('a required quiz decides the end of the formation and the certificate',
   };
 
   test('all lessons done but the required quiz not passed: NOT finished, no certificate; passing it finishes and certifies, in one step', async () => {
-    const x = await build({ title: 'Obligatoire', required: true });
+    const x = await build({ title: 'Obligatoire', required: true, on: 1 });
     await completeLessons(x);
     assert.equal(await status(x), 'active');
     assert.equal(await certified(x), 0);
@@ -502,7 +505,10 @@ describe('a required quiz decides the end of the formation and the certificate',
   });
 
   test('passing the quiz BEFORE the last lesson: the last lesson then finishes and certifies', async () => {
-    const x = await build({ title: 'Ordre inverse', required: true });
+    const x = await build({ title: 'Ordre inverse', required: true, on: 1 });
+    // R24: the quiz of the last lesson opens with it, so the first lesson is done first.
+    await as(learner, 'GET', `/learn/formations/${x.slug}/courses/${x.l1.id}`);
+    await as(learner, 'PUT', `/learn/formations/${x.slug}/courses/${x.l1.id}/completion`);
     const attempt = (await start(x)).body.attempt;
     await submit(x, attempt.id, perfect(x));
     assert.equal(await status(x), 'active', 'lessons are still missing');
@@ -512,17 +518,17 @@ describe('a required quiz decides the end of the formation and the certificate',
   });
 
   test('an informative quiz never blocks; an incomplete required quiz cannot trap a learner', async () => {
-    const info = await build({ title: 'Informatif', required: false });
+    const info = await build({ title: 'Informatif', required: false, on: 1 });
     await completeLessons(info);
     assert.equal(await status(info), 'completed');
-    const trapped = await build({ title: 'Piège', required: true });
+    const trapped = await build({ title: 'Piège', required: true, on: 1 });
     await api('POST', `/admin/quizzes/${trapped.quiz.id}/questions`, { json: { type: 'single' } }); // now incomplete
     await completeLessons(trapped);
     assert.equal(await status(trapped), 'completed', 'a quiz nobody can take cannot block the formation');
   });
 
   test('the same learner passing twice does not issue two certificates; a passed quiz stays passed', async () => {
-    const x = await build({ title: 'Deux fois', required: true });
+    const x = await build({ title: 'Deux fois', required: true, on: 1 });
     await completeLessons(x);
     for (let i = 0; i < 2; i += 1) {
       const attempt = (await start(x)).body.attempt;
@@ -536,7 +542,7 @@ describe('a required quiz decides the end of the formation and the certificate',
   });
 
   test('making a quiz required AFTER a learner finished does not take the certificate away', async () => {
-    const x = await build({ title: 'Rétroactif' });
+    const x = await build({ title: 'Rétroactif', on: 1 });
     await completeLessons(x);
     assert.equal(await status(x), 'completed');
     await api('PATCH', `/admin/quizzes/${x.quiz.id}`, { json: { isRequired: true } });
@@ -546,7 +552,7 @@ describe('a required quiz decides the end of the formation and the certificate',
   });
 
   test('a chapter quiz and the final quiz count the same way', async () => {
-    const x = await build({ title: 'Portées', required: false });
+    const x = await build({ title: 'Portées', required: false, on: 1 });
     const final = (await api('POST', `/admin/formations/${x.f.id}/quizzes`, { json: { title: 'Final', scope: 'formation' } })).body.quiz;
     await api('PATCH', `/admin/quizzes/${final.id}`, { json: { isRequired: true, passingScore: 50 } });
     const q = (await api('POST', `/admin/quizzes/${final.id}/questions`, { json: { type: 'true_false' } })).body.question;

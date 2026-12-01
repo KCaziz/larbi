@@ -8,6 +8,7 @@ import PageHeader from '../../components/layout/PageHeader.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import { useToolsBase } from '../../lib/useToolsBase.js';
+import BankChoice, { banksQuery, useChosenBanks } from './BankChoice.jsx';
 import './Comparator.css';
 
 const SEGMENTS = ['particulier', 'professionnel', 'entreprise'];
@@ -16,6 +17,9 @@ export default function ComparatorPage() {
   const base = useToolsBase();
   const { t, i18n } = useTranslation();
   const summary = useApi('/tools/comparator');
+  // R25-07: the person names their establishment once; every rubric opens on that comparison.
+  const [chosen, choose] = useChosenBanks();
+  const query = banksQuery(chosen);
 
   useDocumentMeta(t('seo.pages.comparator.title'), t('seo.pages.comparator.description'));
 
@@ -37,7 +41,10 @@ export default function ComparatorPage() {
 
         <p className="comparator-disclaimer">{t('comparator.disclaimer')}</p>
 
-        <Link to={`${base}/outils/comparateur/adequation`} className="segment-card">
+        <BankChoice banks={summary.data.banks} chosen={chosen} onCompare={choose} />
+        {chosen.length > 0 && <p className="bank-choice-next" role="status">{t('comparator.choice.pickRubric')}</p>}
+
+        <Link to={`${base}/outils/comparateur/adequation${query}`} className="segment-card">
           <span className="segment-card-icon" aria-hidden="true">
             <Landmark size={20} strokeWidth={1.7} />
           </span>
@@ -68,7 +75,7 @@ export default function ComparatorPage() {
               );
             }
             return (
-              <Link key={theme.key} to={`${base}/outils/comparateur/${theme.key}`} className="theme-card">
+              <Link key={theme.key} to={`${base}/outils/comparateur/${theme.key}${query}`} className="theme-card">
                 <h3>{t(`comparator.themes.${theme.key}`)}</h3>
                 {counts}
                 <span className="theme-card-action">
@@ -103,7 +110,7 @@ export default function ComparatorPage() {
           <p className="comparator-segments-intro">{t('comparator.segmentsIntro')}</p>
           <div className="segment-cards">
             {SEGMENTS.map((seg) => (
-              <Link key={seg} to={`${base}/outils/comparateur/segments/${seg}`} className="segment-card">
+              <Link key={seg} to={`${base}/outils/comparateur/segments/${seg}${query}`} className="segment-card">
                 <span className="segment-card-icon" aria-hidden="true">
                   <Users size={20} strokeWidth={1.7} />
                 </span>

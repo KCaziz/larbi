@@ -155,6 +155,16 @@ function Block({ block }) {
         </section>
       ) : null;
 
+    // R24: in the author's preview, where a part starts (the learner sees one part at a time).
+    case 'part':
+      return (
+        <div className={`block-part ${data.kind === 'exercise' ? 'is-exercise' : ''}`} role="separator" aria-label={data.title || t(`blocks.part.${data.kind === 'exercise' ? 'exercise' : 'lesson'}`)}>
+          <span className="block-part-kind">{t(`blocks.part.${data.kind === 'exercise' ? 'exercise' : 'lesson'}`)}</span>
+          {data.title && <strong>{data.title}</strong>}
+          {data.kind === 'exercise' && data.question && <p>{data.question}</p>}
+        </div>
+      );
+
     default:
       return null;
   }

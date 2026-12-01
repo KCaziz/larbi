@@ -1,0 +1,559 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AlertTriangle, BookOpenCheck, Briefcase, Calculator, FileCheck2, FileSearch, History, Landmark, Users } from 'lucide-react';
+import { api, clearFirmContext, errorKey, setFirmContext } from '../../lib/api.js';
+import { LedgerSection } from '../entreprise/Ledger.jsx';
+import { TaxSection } from '../entreprise/Tax.jsx';
+import { useApi } from '../../lib/useApi.js';
+import { formatAmount, formatDate } from '../../lib/format.js';
+import Button from '../../components/ui/Button.jsx';
+import LoadingState from '../../components/ui/LoadingState.jsx';
+import DateInput from '../../components/ui/DateInput.jsx';
+
+// R23 (2026-11-30): the accounting firm's space — « Partenaire comptable » of
+// the professionals' referential (ECR-0129 to 0133). Everything goes through
+// the mandates the client companies gave; the server checks each one on every
+// request, and a collaborator sees only the clients assigned to them.
+
+const TABS = [
+  { key: 'portfolio', icon: Briefcase },
+  { key: 'pieces', icon: FileCheck2 },
+  { key: 'anomalies', icon: AlertTriangle },
+  { key: 'review', icon: FileSearch },
+  // R24: the client's SCF books and its taxes, kept from the firm's space.
+  { key: 'books', icon: Calculator },
+  { key: 'financing', icon: Landmark },
+  { key: 'journal', icon: History },
+  { key: 'team', icon: Users },
+];
+const DOSSIER = ['to_start', 'in_progress', 'review', 'done'];
+const PIECE_KINDS = ['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other'];
+const ROLES = ['manager', 'controller', 'member'];
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const nameOf = (business) => business?.tradeName || business?.name || '';
+
+export default function AccountingFirm({ spaceId, run }) {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState('portfolio');
+  const [client, setClient] = useState('');
+  const base = `/fin/partenaire/espaces/${spaceId}/cabinet`;
+  const data = useApi(base);
+  const p = data.data;
+  if (data.status === 'loading' && !p) return <LoadingState />;
+  if (!p) return null;
+  const clients = p.clients;
+  const lead = p.moi.role === 'manager' || p.moi.role === 'controller';
+  const act = async (action, okKey) => {
+    const done = await run(action, okKey);
+    if (done) data.reload();
+    return done;
+  };
+  const shared = { base, p, clients, client, setClient, act, lead };
+
+  return (
+    <section aria-labelledby="firm-title">
+      <h2 id="firm-title">
+        <BookOpenCheck size={20} aria-hidden="true" /> {t('firm.title', { name: p.cabinet.nom })}
+      </h2>
+      <p className="business-blocked-intro">{t('firm.intro')}</p>
+      <p className="inv-muted inv-note">{t('firm.myRole', { role: t(`firm.roles.${p.moi.role}`) })}</p>
+      <div className="business-tabs" role="tablist" aria-label={t('firm.tabsLabel')}>
+        {TABS.map(({ key, icon: Icon }) => (
+          <button key={key} id={`firm-tab-${key}`} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'business-tab is-on' : 'business-tab'} onClick={() => setTab(key)}>
+            <Icon size={16} aria-hidden="true" /> {t(`firm.tabs.${key}`)}
+          </button>
+        ))}
+      </div>
+      {tab === 'portfolio' && <Portfolio {...shared} />}
+      {tab === 'pieces' && <Pieces {...shared} />}
+      {tab === 'anomalies' && <Anomalies {...shared} />}
+      {tab === 'review' && <Review {...shared} />}
+      {tab === 'books' && <Books {...shared} spaceId={spaceId} run={run} />}
+      {tab === 'financing' && <Financing {...shared} />}
+      {tab === 'journal' && <Journal {...shared} />}
+      {tab === 'team' && <Team {...shared} />}
+    </section>
+  );
+}
+
+function ClientPicker({ clients, client, setClient, scope, allowAll = false }) {
+  const { t } = useTranslation();
+  const usable = scope ? clients.filter((c) => c.portee[scope]) : clients;
+  return (
+    <label className="firm-client-picker">
+      {t('firm.client')}
+      <select value={client} onChange={(e) => setClient(e.target.value)}>
+        <option value="">{allowAll ? t('firm.allClients') : t('firm.chooseClient')}</option>
+        {usable.map((c) => (
+          <option key={c.mandateId} value={c.mandateId}>
+            {nameOf(c.entreprise)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// ---- R24: the client's books, from the firm's space ----
+// The organisation's own accounting and tax screens, for the chosen client:
+// while this part is open every request of those screens is made through the
+// firm (`X-Cabinet`), and the server checks the « finance » mandate each time.
+function Books({ clients, client, setClient, spaceId, run }) {
+  const { t } = useTranslation();
+  const usable = clients.filter((c) => c.portee.finance);
+  const chosen = usable.find((c) => c.mandateId === client) ?? null;
+  return (
+    <>
+      <ClientPicker clients={clients} client={chosen ? client : ''} setClient={setClient} scope="finance" />
+      {chosen ? <ClientBooks key={chosen.mandateId} spaceId={spaceId} businessId={chosen.entreprise.id} run={run} /> : <p className="business-empty">{t('firm.chooseFinanceClient')}</p>}
+    </>
+  );
+}
+
+function ClientBooks({ spaceId, businessId, run }) {
+  const { t } = useTranslation();
+  // Set before the screens below ask anything, cleared when the part closes.
+  const [context] = useState(() => ({ spaceId, businessId }));
+  setFirmContext(context);
+  // Declared before the request below: set again on every mount (React's
+  // development mode mounts twice), cleared when the part closes.
+  useEffect(() => {
+    setFirmContext(context);
+    return () => clearFirmContext(context);
+  }, [context]);
+  const business = useApi('/fin/entreprise');
+  const entreprise = business.data?.entreprise;
+  if (!entreprise) {
+    if (business.status !== 'error') return <LoadingState />;
+    const reason = business.error?.details?.reason;
+    return <p className="form-error">{reason ? t(`firm.errors.${reason}`, { defaultValue: t(errorKey(business.error)) }) : t(errorKey(business.error))}</p>;
+  }
+  const can = (action) => (business.data?.permissions ?? []).includes(action);
+  return (
+    <>
+      <LedgerSection business={entreprise} can={can} run={run} />
+      <TaxSection can={can} run={run} currency={entreprise.currency} />
+    </>
+  );
+}
+
+// ---- ECR-0129 ----
+function Portfolio({ base, p, clients, act }) {
+  const { t, i18n } = useTranslation();
+  const isManager = p.moi.role === 'manager';
+  if (clients.length === 0) return <p className="business-empty">{t(p.moi.role === 'member' ? 'firm.noAssigned' : 'firm.noClient')}</p>;
+  return (
+    <ul className="business-documents">
+      {clients.map((c) => (
+        <li key={c.mandateId} className="business-document">
+          <div className="business-document-head">
+            <strong>{nameOf(c.entreprise)}</strong>
+            {c.entreprise.publicKey && <span>{t(`business.org.publics.${c.entreprise.publicKey}`)}</span>}
+            <span className="inv-muted">{t('firm.since', { date: formatDate(i18n.language, c.debut) })}</span>
+            <span className="business-document-state">{t(`firm.dossier.${c.etatDossier}`)}</span>
+            {c.anomaliesOuvertes > 0 && <span className="inv-badge">{t('firm.openAnomalies', { count: c.anomaliesOuvertes })}</span>}
+          </div>
+          <p className="inv-muted inv-note">
+            {t('firm.scope')} : {['documents', 'finance', 'financing'].filter((k) => c.portee[k]).map((k) => t(`firm.scopes.${k}`)).join(' · ')} — {c.objet}
+          </p>
+          <p className="inv-note">
+            {t('firm.piecesLine', { asked: c.pieces.demandees, provided: c.pieces.fournies, validated: c.pieces.validees, late: c.pieces.enRetard })}
+            {' · '}
+            {c.completude === null ? t('firm.completenessNone') : t('firm.completeness', { value: Math.round(c.completude * 100) })}
+          </p>
+          <div className="firm-row">
+            <label>
+              {t('firm.dossierLabel')}
+              <select value={c.etatDossier} onChange={(e) => act(() => api.put(`${base}/clients/${c.mandateId}`, { dossierStatus: e.target.value }), 'firm.saved')}>
+                {DOSSIER.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`firm.dossier.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('firm.collaborator')}
+              <select value={c.collaborateur ?? ''} disabled={!isManager} onChange={(e) => act(() => api.put(`${base}/clients/${c.mandateId}`, { assignedMemberId: e.target.value || null }), 'firm.saved')}>
+                <option value="">{t('firm.unassigned')}</option>
+                {p.membres.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nom || m.email}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ---- ECR-0130 ----
+function Pieces({ base, clients, client, setClient, act }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/pieces${client ? `?mandateId=${client}` : ''}`);
+  const [form, setForm] = useState({ period: thisMonth(), kind: 'invoice', label: '', dueAt: '' });
+  const [notes, setNotes] = useState({});
+  const reload = (done) => done && list.reload();
+  const ask = async (event) => {
+    event.preventDefault();
+    if (!client || !form.label.trim()) return;
+    const done = await act(() => api.post(`${base}/pieces`, { mandateId: client, period: form.period, kind: form.kind, label: form.label.trim(), dueAt: form.dueAt || null }), 'firm.pieceAsked');
+    if (done) {
+      setForm((f) => ({ ...f, label: '' }));
+      list.reload();
+    }
+  };
+  const decide = async (id, decision) => reload(await act(() => api.put(`${base}/pieces/${id}`, { decision, ...(notes[id] ? { note: notes[id] } : {}) }), decision === 'validated' ? 'firm.pieceValidated' : 'firm.pieceFlagged'));
+  const pieces = list.data?.pieces ?? [];
+  return (
+    <>
+      <ClientPicker clients={clients} client={client} setClient={setClient} scope="documents" allowAll />
+      {client && (
+        <form className="business-form" onSubmit={ask}>
+          <h3 className="pilot-subtitle">{t('firm.askPiece')}</h3>
+          <div className="firm-row">
+            <label>
+              {t('firm.period')}
+              <input type="month" value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} required />
+            </label>
+            <label>
+              {t('firm.pieceKind')}
+              <select value={form.kind} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value }))}>
+                {PIECE_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`firm.pieceKinds.${k}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t('firm.dueAt')}
+              <DateInput value={form.dueAt} onChange={(e) => setForm((f) => ({ ...f, dueAt: e.target.value }))} />
+            </label>
+          </div>
+          <label>
+            {t('firm.pieceLabel')}
+            <input value={form.label} onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))} maxLength={200} required />
+          </label>
+          <Button type="submit" variant="primary">
+            {t('firm.ask')}
+          </Button>
+        </form>
+      )}
+      {pieces.length === 0 ? (
+        <p className="business-empty">{t('firm.noPiece')}</p>
+      ) : (
+        <ul className="business-documents">
+          {pieces.map((piece) => (
+            <li key={piece.id} className="business-document">
+              <div className="business-document-head">
+                <strong>{piece.label}</strong>
+                <span>{nameOf(piece.mandate.business)}</span>
+                <span className="inv-muted">
+                  {t(`firm.pieceKinds.${piece.kind}`)} · {piece.period}
+                  {piece.dueAt ? ` · ${t('firm.due', { date: formatDate(i18n.language, piece.dueAt) })}` : ''}
+                </span>
+                <span className="business-document-state">{t(`firm.pieceStatus.${piece.status}`)}</span>
+              </div>
+              {piece.answer && <p className="inv-note">{t('firm.answer', { answer: piece.answer })}</p>}
+              {piece.note && <p className="inv-note inv-muted">{t('firm.note', { note: piece.note })}</p>}
+              {piece.status === 'provided' && (
+                <div className="firm-row">
+                  <label>
+                    {t('firm.flagNote')}
+                    <input value={notes[piece.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [piece.id]: e.target.value }))} maxLength={2000} />
+                  </label>
+                  <Button variant="primary" onClick={() => decide(piece.id, 'validated')}>
+                    {t('firm.validate')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => decide(piece.id, 'anomaly')}>
+                    {t('firm.flag')}
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+// ---- ECR-0131 ----
+function Anomalies({ base, p, clients, client, setClient, act }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/anomalies${client ? `?mandateId=${client}` : ''}`);
+  const [notes, setNotes] = useState({});
+  const items = list.data?.anomalies ?? [];
+  const currencyOf = (mandateId) => clients.find((c) => c.mandateId === mandateId)?.entreprise.currency ?? 'DZD';
+  const after = (done) => done && list.reload();
+  return (
+    <>
+      <ClientPicker clients={clients} client={client} setClient={setClient} allowAll />
+      {client && (
+        <Button variant="primary" onClick={async () => after(await act(() => api.post(`${base}/clients/${client}/controles`), 'firm.controlsDone'))}>
+          {t('firm.runControls')}
+        </Button>
+      )}
+      <p className="inv-muted inv-note">{t('firm.controlsHint')}</p>
+      {items.length === 0 ? (
+        <p className="business-empty">{t('firm.noAnomaly')}</p>
+      ) : (
+        <ul className="business-documents">
+          {items.map((a) => (
+            <li key={a.id} className="business-document">
+              <div className="business-document-head">
+                <strong>{a.label}</strong>
+                <span>{nameOf(a.mandate.business)}</span>
+                <span className="inv-muted">
+                  {t(`firm.sources.${a.source}`)}
+                  {a.period ? ` · ${a.period}` : ''}
+                  {a.amount !== null ? ` · ${formatAmount(i18n.language, a.amount, currencyOf(a.mandateId))}` : ''}
+                </span>
+                <span className="business-document-state">{t(`firm.anomalyStatus.${a.status}`)}</span>
+              </div>
+              {a.status === 'closed' ? (
+                <p className="inv-note inv-muted">{t('firm.closedNote', { note: a.closedNote })}</p>
+              ) : (
+                <div className="firm-row">
+                  <label>
+                    {t('firm.assignTo')}
+                    <select value={a.assignedMemberId ?? ''} disabled={p.moi.role !== 'manager'} onChange={async (e) => e.target.value && after(await act(() => api.put(`${base}/anomalies/${a.id}/affectation`, { memberId: e.target.value }), 'firm.saved'))}>
+                      <option value="">{t('firm.unassigned')}</option>
+                      {p.membres.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.nom || m.email}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {p.moi.role !== 'manager' && a.assignedMemberId !== p.moi.id && (
+                    <Button variant="ghost" onClick={async () => after(await act(() => api.put(`${base}/anomalies/${a.id}/affectation`, { memberId: p.moi.id }), 'firm.saved'))}>
+                      {t('firm.takeIt')}
+                    </Button>
+                  )}
+                  <label>
+                    {t('firm.closeNote')}
+                    <input value={notes[a.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [a.id]: e.target.value }))} maxLength={2000} />
+                  </label>
+                  <Button variant="secondary" disabled={(notes[a.id] ?? '').trim().length < 3} onClick={async () => after(await act(() => api.put(`${base}/anomalies/${a.id}/cloture`, { note: notes[a.id].trim() }), 'firm.anomalyClosed'))}>
+                    {t('firm.close')}
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+// ---- ECR-0132 ----
+const FIGURES = ['tresorerie', 'encaissements', 'decaissements', 'creances', 'dettes', 'echu', 'bfr', 'resultatComptable'];
+function Review({ base, clients, client, setClient, act, lead }) {
+  const { t, i18n } = useTranslation();
+  const view = useApi(client ? `${base}/clients/${client}/revue` : null);
+  const [form, setForm] = useState({ period: thisMonth(), note: '' });
+  const usable = clients.filter((c) => c.portee.finance);
+  const v = view.data;
+  const money = (value) => (value === null || value === undefined ? t('firm.notComputed') : formatAmount(i18n.language, value, v.chiffres.devise));
+  return (
+    <>
+      <ClientPicker clients={clients} client={usable.some((c) => c.mandateId === client) ? client : ''} setClient={setClient} scope="finance" />
+      {!client || !usable.some((c) => c.mandateId === client) ? (
+        <p className="business-empty">{t('firm.chooseFinanceClient')}</p>
+      ) : !v ? (
+        <LoadingState />
+      ) : (
+        <>
+          <p className="inv-muted inv-note">{t('firm.readAt', { date: formatDate(i18n.language, v.chiffres.luLe) })}</p>
+          {v.chiffres.provisoire && <p className="inv-muted inv-note">{t('firm.provisional')}</p>}
+          <dl className="firm-figures">
+            {FIGURES.map((k) => (
+              <div key={k}>
+                <dt>{t(`firm.figures.${k}`)}</dt>
+                <dd>{money(v.chiffres[k])}</dd>
+              </div>
+            ))}
+          </dl>
+          <form
+            className="business-form"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (await act(() => api.post(`${base}/clients/${client}/revues`, { period: form.period, note: form.note.trim() }), 'firm.reviewPrepared')) {
+                setForm((f) => ({ ...f, note: '' }));
+                view.reload();
+              }
+            }}
+          >
+            <h3 className="pilot-subtitle">{t('firm.newReview')}</h3>
+            <label>
+              {t('firm.period')}
+              <input type="month" value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} required />
+            </label>
+            <label>
+              {t('firm.reviewNote')}
+              <textarea className="inv-preview" rows={4} value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} maxLength={5000} required minLength={3} />
+            </label>
+            <Button type="submit" variant="primary">
+              {t('firm.prepareReview')}
+            </Button>
+          </form>
+          <h3 className="pilot-subtitle">{t('firm.reviewsTitle')}</h3>
+          {v.revues.length === 0 ? (
+            <p className="business-empty">{t('firm.noReview')}</p>
+          ) : (
+            <ul className="business-documents">
+              {v.revues.map((r) => (
+                <li key={r.id} className="business-document">
+                  <div className="business-document-head">
+                    <strong>{r.period}</strong>
+                    <span className="inv-muted">{formatDate(i18n.language, r.createdAt)}</span>
+                    <span className="business-document-state">{t(`firm.reviewStatus.${r.status}`)}</span>
+                  </div>
+                  <p className="forum-body">{r.note}</p>
+                  {r.status === 'draft' && lead && (
+                    <Button variant="secondary" onClick={async () => (await act(() => api.post(`${base}/revues/${r.id}/validation`), 'firm.reviewValidated')) && view.reload()}>
+                      {t('firm.validateReview')}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="inv-muted inv-note">{t('firm.fourEyes')}</p>
+        </>
+      )}
+    </>
+  );
+}
+
+// ---- ECR-0133 ----
+const PASSPORT_ITEMS = ['activity', 'receivables', 'clients', 'books', 'quality'];
+function Financing({ base, clients, client, setClient, act }) {
+  const { t, i18n } = useTranslation();
+  const usable = clients.filter((c) => c.portee.financing);
+  const chosen = usable.some((c) => c.mandateId === client) ? client : '';
+  const list = useApi(chosen ? `${base}/clients/${chosen}/passeports` : null);
+  const year = new Date().getFullYear();
+  const [form, setForm] = useState({ from: `${year}-01-01`, to: new Date().toISOString().slice(0, 10), items: ['activity', 'receivables'] });
+  const toggle = (item) => setForm((f) => ({ ...f, items: f.items.includes(item) ? f.items.filter((i) => i !== item) : [...f.items, item] }));
+  return (
+    <>
+      <ClientPicker clients={clients} client={chosen} setClient={setClient} scope="financing" />
+      <p className="inv-muted inv-note">{t('firm.financingIntro')}</p>
+      {chosen && (
+        <>
+          <form
+            className="business-form"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (form.items.length && (await act(() => api.post(`${base}/clients/${chosen}/passeports`, form), 'firm.passportPrepared'))) list.reload();
+            }}
+          >
+            <div className="firm-row">
+              <label>
+                {t('firm.from')}
+                <DateInput value={form.from} onChange={(e) => setForm((f) => ({ ...f, from: e.target.value }))} required />
+              </label>
+              <label>
+                {t('firm.to')}
+                <DateInput value={form.to} onChange={(e) => setForm((f) => ({ ...f, to: e.target.value }))} required />
+              </label>
+            </div>
+            <fieldset className="firm-items">
+              <legend>{t('firm.passportItems')}</legend>
+              {PASSPORT_ITEMS.map((item) => (
+                <label key={item} className="checkbox-row">
+                  <input type="checkbox" checked={form.items.includes(item)} onChange={() => toggle(item)} /> {t(`firm.passportItem.${item}`)}
+                </label>
+              ))}
+            </fieldset>
+            <Button type="submit" variant="primary" disabled={!form.items.length}>
+              {t('firm.preparePassport')}
+            </Button>
+          </form>
+          {(list.data?.passeports ?? []).length > 0 && (
+            <ul className="business-documents">
+              {list.data.passeports.map((pp) => (
+                <li key={pp.id} className="business-document">
+                  <div className="business-document-head">
+                    <strong>{t('firm.passportNumber', { n: pp.number })}</strong>
+                    <span className="inv-muted">
+                      {formatDate(i18n.language, pp.periodFrom)} → {formatDate(i18n.language, pp.periodTo)}
+                    </span>
+                    <span className="business-document-state">{t(`firm.passportStatus.${pp.status}`, { defaultValue: pp.status })}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+// ---- PRT-030: journal ----
+function Journal({ base, clients, client, setClient }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/journal${client ? `?mandateId=${client}` : ''}`);
+  const byBusiness = new Map(clients.map((c) => [c.entreprise.id, nameOf(c.entreprise)]));
+  const lines = list.data?.journal ?? [];
+  return (
+    <>
+      <ClientPicker clients={clients} client={client} setClient={setClient} allowAll />
+      {lines.length === 0 ? (
+        <p className="business-empty">{t('firm.noJournal')}</p>
+      ) : (
+        <ul className="business-documents">
+          {lines.map((line) => (
+            <li key={line.id} className="business-document">
+              <div className="business-document-head">
+                <span className="inv-muted">{formatDate(i18n.language, line.createdAt)}</span>
+                <strong>{t(`firm.actions.${line.action}`, { defaultValue: line.action })}</strong>
+                <span>{byBusiness.get(line.businessId) ?? ''}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+// ---- DRT-021: the firm's people ----
+function Team({ base, p, act }) {
+  const { t } = useTranslation();
+  const isManager = p.moi.role === 'manager';
+  return (
+    <>
+      <p className="inv-muted inv-note">{t('firm.teamIntro')}</p>
+      <ul className="business-documents">
+        {p.membres.map((m) => (
+          <li key={m.id} className="business-document">
+            <div className="business-document-head">
+              <strong>{m.nom || m.email}</strong>
+              <span className="inv-muted">{m.email}</span>
+              {isManager ? (
+                <select aria-label={t('firm.roleOf', { name: m.nom || m.email })} value={m.role} onChange={(e) => act(() => api.put(`${base}/membres/${m.id}`, { role: e.target.value }), 'firm.saved')}>
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {t(`firm.roles.${r}`)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="business-document-state">{t(`firm.roles.${m.role}`)}</span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

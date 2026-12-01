@@ -518,7 +518,7 @@ async function balanceAtStart(prisma, userId, budget) {
       account.currency === budget.currency &&
       (budget.accountId ? account.id === budget.accountId : account.includeInTotal) &&
       // An account opened after the period is over brought nothing to it.
-      (!account.openingDate || account.openingDate <= budget.periodEnd),
+      (!account.openingDate || account.openingDate <= throughEndOfDay(budget.periodEnd)),
   );
   if (inScope.length === 0) return null;
   return inScope.reduce((sum, account) => sum + (account.solde.resultat ?? 0), 0);

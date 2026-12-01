@@ -5,6 +5,7 @@ import { getLastResult, getQuiz, startAttempt, submitAttempt } from '../controll
 import { quizLimiter } from '../middleware/rateLimit.js';
 import { validateBody } from '../middleware/validate.js';
 import { submitAttemptSchema } from '../validation/quiz.schemas.js';
+import { partAnswerSchema } from '../validation/learn.schemas.js';
 import { skillCaseSchema, skillExerciseSchema, skillMissionSchema, skillVariantAnswerSchema } from '../validation/skills.schemas.js';
 import { getModuleCompetence, getPath, getSkillsPassport, postPretest, postPretestSubmit, postVariant, postVariantAnswer, putModuleCase, putModuleExercise, putModuleMission } from '../controllers/skills.controller.js';
 import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
@@ -22,6 +23,7 @@ import {
   listMyCertificates,
   myEnrollments,
   reopenLesson,
+  validatePart,
 } from '../controllers/learn.controller.js';
 
 // Learner API: catalogue, enrolment, lesson content. All routes need a session.
@@ -45,6 +47,8 @@ router.post('/formations/:slug/enroll', asyncRoute(enroll));
 router.get('/formations/:slug/cover', mediaVolumeLimiter, asyncRoute(getCover));
 router.get('/formations/:slug/courses/:courseId', asyncRoute(getCourse));
 router.put('/formations/:slug/courses/:courseId/completion', asyncRoute(completeLesson));
+// R24: one part of the lesson at a time.
+router.post('/formations/:slug/courses/:courseId/parties/:index([0-9]{1,3})', validateBody(partAnswerSchema), asyncRoute(validatePart));
 router.delete('/formations/:slug/courses/:courseId/completion', asyncRoute(reopenLesson));
 router.get('/certificates', asyncRoute(listMyCertificates));
 router.get('/formations/:slug/certificate', asyncRoute(getFormationCertificate));

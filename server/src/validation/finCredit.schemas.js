@@ -29,7 +29,7 @@ export const simulateCreditSchema = z
   .strict();
 
 export const offerQuerySchema = z
-  .object({ kind: z.enum([...new Set(CREDIT_KINDS)]).optional() })
+  .object({ kind: z.enum([...new Set(CREDIT_KINDS)]).optional(), banques: z.string().max(400).optional() })
   .strict();
 
 export const offerRefSchema = z.enum(CREDIT_OFFERS.map((row) => row.ref));

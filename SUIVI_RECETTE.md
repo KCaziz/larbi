@@ -1718,3 +1718,216 @@ Remarques notées par l'équipe en déroulant `SCENARIO_TEST_COMPLET.md` sur le 
 - Priorité : `🟡 medium`
 - Origine : `test.txt`, l. 8 : « pour les parcours on doit travailler avec le cahier des charges des professionnels, pas comme le premier pour la gestion budgétaire ».
 - À préciser avec l'utilisateur : les parcours de l'onglet `09_PARCOURS` du référentiel des professionnels (P13-05) doivent-ils remplacer, dans les espaces professionnel et international, les « premiers pas » de la gestion budgétaire ?
+
+## R24 — Anomalie trouvée pendant la recette du 2026-11-30
+
+### R24-01 — Budget : le dernier jour du mois, le solde d'un compte ouvert le jour même est ignoré
+- Statut : `✅ corrigé le 2026-11-30`
+- Priorité : `🟠 high`
+- Constat : un compte ouvert le dernier jour de la période du budget n'apportait pas son solde. Le « solde au début » et les « ressources totales » restaient « non calculés ».
+- Cause : l'heure d'ouverture du compte était comparée à minuit du dernier jour de la période, au lieu de la fin de ce jour.
+- Correction : `server/src/services/finBudget.service.js`, fonction `balanceAtStart`, qui compare désormais avec `throughEndOfDay`, comme les mouvements de la période.
+- Tests :
+  - `functional/finRecette17.test.js` passe à nouveau ;
+  - `functional/finBudget.test.js` (« période qui n'est pas un nombre entier de mois ») ne dépend plus de la date du jour : le salaire tombe le 20, hors de la fenêtre de 15 jours.
+
+## R25 — Retours du client du 2026-12-01 (`test.txt`)
+
+Constat commun : les espaces professionnels montrent le même menu à tous les publics. Le client demande que « chaque public ait ses propres solutions distinctes, telles que définies dans les cahiers des charges » (référentiel des professionnels, onglets `01_PUBLICS`, `02_ECRANS` et `09_PARCOURS`).
+
+### R25-01 — Espaces trop mélangés : un menu, un accueil et un parcours par public
+- Statut : `⏳ à faire`
+- Priorité : `🔴 high`
+- Origine : `test.txt`, l. 1 et l. 9.
+- Constat : le menu de l'entreprise (`client/src/pages/entreprise/businessTabs.js`) ne dépend que de l'espace et du rôle, jamais du public de l'organisation (`fin_businesses.publicKey`). Une profession libérale, une PMI et une micro-entreprise voient les mêmes onglets.
+- À faire, d'après le référentiel :
+  - pour chaque public (PUB-01 à PUB-10), un menu ordonné selon son parcours `09_PARCOURS` et limité à ses écrans `02_ECRANS` ;
+  - un accueil propre au public : son « accueil spécialisé » et ses indicateurs prioritaires (`01_PUBLICS`) ;
+  - le serveur refuse aussi les modules qui ne sont pas ceux du public, et pas seulement l'écran.
+  - Rôles et mandats inchangés : ils restreignent encore à l'intérieur du menu du public.
+
+### R25-02 — Diaspora & commerce international : des actions propres à l'import-export
+- Statut : `⏳ à faire` (avec R25-01)
+- Priorité : `🔴 high`
+- Origine : `test.txt`, l. 6.
+- Constat : en micro-import, on retrouve pratiquement les mêmes actions que dans les autres espaces.
+- À faire : le menu du micro-importateur, de l'importateur / exportateur et de la diaspora suit leurs parcours respectifs.
+  - Micro-import : opération, achat extérieur, coût rendu, réception, prix cible, pièces.
+  - Commerce international : Incoterms, moyens de paiement, change, transport, douane, risques.
+  - Diaspora : patrimoine, projets à distance, justificatifs, mandataires.
+- Les modules généraux (paie, RH…) disparaissent de leur menu s'ils ne figurent pas dans leurs écrans.
+
+### R25-03 — Gestion commune dans le sélecteur d'espaces, ergonomie du sélecteur
+- Statut : `✅ fait le 2026-12-01`
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 10.
+- Constat : la Gestion commune (`/partage`) n'est atteignable que depuis le petit commutateur « Gestion budgétaire / Gestion commune » de l'espace Particulier. Elle n'apparaît pas dans la liste des espaces.
+- À faire :
+  - la Gestion commune devient une entrée de la liste des espaces, sous l'espace Particulier dont elle dépend, avec son icône ;
+  - un sélecteur plus lisible : espace courant mis en évidence, une ligne de description par espace, espaces non ouverts proposés à part (Premium) ;
+  - le respect des rôles et des accès : un espace non ouvert n'est jamais un lien direct.
+- Fait :
+  - `client/src/components/layout/AppTopBar.jsx` : un seul sélecteur, titré « Mes espaces ». Il contient l'espace Particuliers avec ses deux parties (Gestion budgétaire, Gestion commune), puis les espaces professionnels ouverts ;
+  - chaque entrée a une ligne de description, et l'endroit où l'on se trouve est surligné et coché ;
+  - le bouton affiche « Gestion commune » quand on y est ;
+  - le menu se ferme avec Échap ;
+  - les espaces non ouverts sont rangés sous « Ouvrir un autre espace », avec un cadenas et la mention Premium, et mènent à `/mes-espaces` ;
+  - l'ancien commutateur séparé est retiré, l'entrée Administration reste ;
+  - sur téléphone, la liste prend la largeur de l'écran ;
+  - textes en fr, en et ar ;
+  - test adapté : `e2e/fin-shared-journey` (5/5) ; cohérence 83/83.
+
+### R25-04 — Facturation sans effet sur le stock ni sur les flux
+- Statut : `⏳ à faire`
+- Priorité : `🔴 high`
+- Origine : `test.txt`, l. 2.
+- Constat : les factures existent (devis, brouillon, émission, avoir, règlement), mais une ligne de facture est un libellé libre, sans lien avec un article du stock (`fin_business_document_lines` n'a pas d'`itemId`). Émettre une facture de vente ne fait sortir aucun stock et une facture d'achat n'en fait entrer aucun.
+- À faire :
+  - une ligne peut viser un article du stock ;
+  - à l'émission, la vente sort du stock (lot le plus ancien d'abord, avec son coût) et l'achat entre un lot ;
+  - un avoir fait le mouvement inverse ;
+  - le règlement alimente la trésorerie comme aujourd'hui ;
+  - la marge de la facture devient visible.
+
+### R25-05 — Lenteur du site en ligne
+- Statut : `⏳ à analyser`
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 3.
+- Mesure du 2026-12-01, sans rien modifier en ligne :
+  - l'API répond en 0,2 s ;
+  - la première ouverture de `/app` a pris 2,2 s pour une page de 1 Ko, puis 0,2 s les fois suivantes. L'application semble se mettre en veille chez l'hébergeur.
+- À faire : mesurer les écrans connectés (nombre d'appels au chargement, appels en double, taille des réponses) et réduire ce qui se répète. Pour la mise en veille, voir avec l'hébergeur (réglage de l'application Node).
+- Mesures du 2026-12-01 sur fincludia.com (pages publiques, lecture seule, ordinateur, et téléphone en 4G simulée) :
+  - **en temps normal, le site est rapide** :
+    - réponse du serveur en 50 à 80 ms ;
+    - page affichée en 0,1 à 0,7 s ;
+    - premier chargement d'environ 520 Ko, dont 290 Ko de JavaScript compressé.
+  - **des pics de 2 à 3 s, et jusqu'à 9 s sur téléphone, à des moments imprévisibles** :
+    - la réponse du serveur bloque environ 2,3 s ;
+    - même des fichiers statiques (CSS, JS) mettent 2 à 6 s à arriver.
+  - **cause probable** : l'application est servie par Phusion Passenger (cPanel), en HTTP/1.1.
+    - Passenger arrête l'application après quelques minutes sans visite, et démarre un nouveau processus Node quand plusieurs requêtes arrivent en même temps. Chaque démarrage coûte environ 2,3 s à la requête qui tombe dessus.
+    - Tous les fichiers du site (JS, CSS, images) passent aussi par Node (`public_site` servi par Express) : quand Node démarre, tout attend.
+  - chaque page publique lance aussi 5 appels d'API au chargement (assistant, questions du chatbot, session, réglages), même si l'assistant n'est pas ouvert.
+- Pistes, de la moins chère à la plus structurante :
+  1. garder l'application éveillée : tâche cron cPanel toutes les 5 min sur `/api/health`, et, si l'hébergeur l'accepte, `PassengerMinInstances 1` ;
+  2. faire servir `/assets` (fichiers à nom versionné) directement par le serveur web au lieu de Node ;
+  3. HTTP/2 côté hébergeur ;
+  4. ne charger les données de l'assistant qu'à son ouverture.
+
+### R25-06 — Demande d'utilisation des données (loi 18-07)
+- Statut : `⏳ à faire`
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 4.
+- Constat : il n'existe que la page de confidentialité et le consentement de l'inscription. Aucun formulaire ne permet d'exercer ses droits.
+- À faire, conformément à la loi 18-07 :
+  - un formulaire « Mes données » : accès, rectification, opposition, effacement, retrait du consentement ;
+  - la demande est enregistrée avec sa date et un suivi dans l'administration ;
+  - un accusé de réception est affiché.
+
+### R25-07 — Comparateur : choisir sa banque puis la comparer à une ou deux autres au plus
+- Statut : `✅ fait le 2026-12-01`
+- Priorité : `🔴 high`
+- Origine : `test.txt`, l. 5 et l. 11 (« Comparateur bancaire > Crédits », et toutes les pages du comparateur).
+- Constat : les pages par thème (dont Crédits) et par segment affichent en libre accès le tableau complet des conditions de tous les établissements.
+- À faire :
+  - l'utilisateur choisit son établissement, puis un ou deux autres au plus. Seules ces deux ou trois colonnes s'affichent ;
+  - si son établissement n'est pas dans le référentiel, on le lui dit clairement ;
+  - le serveur ne renvoie plus le tableau complet : il ne répond qu'à une comparaison de deux ou trois établissements.
+- Fait :
+  - **Serveur** (`server/src/controllers/comparator.controller.js`) :
+    - sans sélection, une rubrique (dont Crédits) ou un segment ne renvoie que la liste des établissements. Chacun indique s'il a des conditions dans la rubrique ;
+    - avec `?banques=a,b(,c)`, deux ou trois établissements, il ne renvoie que leurs conditions. Il signale dans `selection.missing` ceux qui n'ont rien dans la rubrique ;
+    - erreurs 422 : un seul établissement (`compareWithAnother`), quatre ou plus (`tooManyBanks`), identifiant invalide ou inconnu.
+  - **Écran** (nouveau composant `client/src/pages/outils/BankChoice.jsx`) :
+    - trois listes : « Votre établissement », « Comparer avec », « Et avec (facultatif) » ;
+    - le choix « Mon établissement n'est pas dans la liste » explique que nous ne l'avons pas encore et propose de comparer deux autres établissements ;
+    - un établissement sans conditions dans la rubrique est signalé ;
+    - le choix est gardé dans l'adresse et suit d'une rubrique à l'autre depuis l'accueil du comparateur ;
+    - s'applique aux rubriques, aux segments et à l'adéquation à l'usage ;
+    - textes en fr, en et ar ; affichage vérifié sur ordinateur et sur téléphone.
+  - **Tests** :
+    - `functional/comparator.test.js` (22/22, dont un nouveau test des règles R25-07) ;
+    - `e2e/comparator-journey` et `e2e/fin-comparator-journey` (13/13).
+- Tranché le 2026-12-01 (« oui il le faut ») : les 25 fiches du simulateur de crédit (`/outils/credit`) suivent la même règle. On ne voit que les fiches de sa banque et d'une ou deux autres (`/api/tools/credit/offres?banques=…`, avec les mêmes refus 422 que le comparateur). Tests : `functional/p4-05-validation`, `e2e/fin-comparator-journey`.
+- Retours du 2026-12-01 après livraison :
+  - la mention « Les 25 fiches de crédit du référentiel (taux, durée, apport, âge, revenu), avec leur source : les consulter » est retirée de la rubrique Crédits, avec ses textes en fr, en et ar ;
+  - sur `/outils/comparateur`, la carte « Adéquation de mon compte à mon usage » touchait la grille des rubriques (0 px). Elle a maintenant le même espacement que les cartes (20 px), vérifié sur ordinateur et sur téléphone.
+
+### R25-08 — Affichage mobile cassé par endroits
+- Statut : `⏳ à faire`
+- Priorité : `🟠 high`
+- Origine : `test.txt`, l. 7.
+- À faire : capture en largeur téléphone (390 px) de chaque écran des quatre espaces, puis correction des débordements et des chevauchements.
+
+### R25-09 — Fenêtre des valeurs réglementaires : « NaN DZD » pour les règles écrites en texte
+- Statut : `✅ corrigé le 2026-12-01`
+- Priorité : `🟠 high`
+- Constat : pour l'administrateur, la valeur proposée des règles en texte (barème IRG, échéances de paie, SCF, calendrier fiscal FISC-001, formulaires FISC-002) s'affichait « NaN DZD ».
+- Cause : `client/src/components/cms/RegulatoryConfirm.jsx` formatait toute valeur qui n'est pas un taux comme un montant.
+- Correction : pour une règle en texte, la fenêtre indique que la valeur proposée est préremplie ci-dessous, à vérifier (fr, en, ar).
+- Effet sur les tests : les données de test ne confirmaient pas FISC-001 et FISC-002, ajoutées en R24. La fenêtre couvrait donc les écrans d'administration des parcours e2e. Elles sont ajoutées aux valeurs confirmées de `tests/helpers/server.js`.
+
+### R25-10 — « Mes espaces » : 403 à l'ouverture pour un compte dont l'âge n'est pas déclaré
+- Statut : `✅ corrigé le 2026-12-01`
+- Priorité : `🟡 medium`
+- Constat : `/mes-espaces` lit `/api/fin/entreprise/organisations` pour afficher les invitations reçues. Pour un compte qui n'a pas déclaré sa tranche d'âge (un administrateur, par exemple), le serveur répondait 403 à chaque ouverture.
+- Correction : `server/src/routes/finBusiness.routes.js`. Pour un compte qui n'est pas reconnu majeur, cette lecture répond deux listes vides avec la raison (`ageUnknown` ou `adultsOnly`). Toutes les autres routes `/entreprise` restent réservées aux majeurs.
+
+### R25-11 — Tests e2e restés en échec depuis des changements d'écran antérieurs
+- Statut : `✅ corrigé le 2026-12-01`
+- `e2e/chatbot-journey` : la page d'administration de l'assistant a désormais des onglets. Le test attend le bouton « Ajouter une question » au lieu de l'ancien sous-titre (6/6).
+- `e2e/blog-journey` : le titre de la liste a changé pour le référencement. Le test le lit dans les traductions (20/20, avec R25-10).
+- `e2e/article-translations-journey` : passe de nouveau une fois FISC-001 et FISC-002 confirmées dans les données de test (R25-09).
+- `e2e/fin-comparator-journey` : le texte d'une rubrique non documentée est lu dans les traductions.
+- Suite complète du 2026-12-01 : 10 échecs sur 2 409, tous dans les tests, aucun dans l'application :
+  - `functional/finTax` attendait « à vérifier » alors que FISC-001 et FISC-002 sont désormais confirmées dans les données de test. Le test vérifie maintenant les deux cas : confirmé, puis non confirmé ;
+  - 9 tests de budget, tableau de bord, alertes et comptes (`finBudget`, `finDashboard`, `finAlerts`, `finAccount`) dataient leurs opérations de la veille, puis lisaient le mois en cours. Ils échouaient chaque 1er du mois. Ils datent maintenant leurs opérations d'une minute plus tôt (75/75).
+
+### R25-12 — Les cinq espaces FINCLUDIA, et l'ordre de l'accueil
+- Statut : `✅ fait le 2026-12-01`
+- Demande : « on a 5 espaces : gestion budgétaire, communes, entreprise, commerce international, diaspora ; modifie les mentions » et « dans l'accueil, interchange la section Nos univers avec Espaces FINCLUDIA ».
+- Fait (fr, en, ar) :
+  - l'accueil présente « Cinq espaces FINCLUDIA », avec une carte pour chacun : Gestion budgétaire, Gestion commune, Entreprise, Commerce international (micro-importateur, importateur / exportateur) et Diaspora (diaspora entrepreneuriale). Cette section prend la place de « Nos grands univers », qui passe après « Comment ça marche » ;
+  - partout dans l'application, les noms sont devenus : « Professionnels » → « Entreprise », « Particuliers » → « Gestion budgétaire & commune », « Diaspora & commerce international » → « Commerce international & diaspora » ;
+  - le sélecteur d'espaces montre Gestion budgétaire et Gestion commune comme deux espaces au même niveau que les autres, sans le titre « Particuliers ».
+- Reste : techniquement, Commerce international et Diaspora sont encore **un seul espace** (`international`), avec les mêmes menus et les mêmes données. Les séparer en deux espaces cloisonnés touche les comptes, le contrôle d'accès du serveur et les menus. C'est à faire avec R25-01 et R25-02.
+- Retour du 2026-12-01 (« vraiment moche ») : les cinq cartes sont remplacées par un anneau (`client/src/pages/accueil/SpacesOrbit.jsx`). Les cinq espaces tournent autour de la marque FINCLUDIA sur un bandeau sombre, et l'espace choisi s'affiche en détail à côté, ou dessous sur téléphone. L'anneau passe d'un espace à l'autre tout seul jusqu'au premier clic ; il est utilisable au clavier (flèches) et immobile si le système demande moins d'animations. Vérifié en fr et en ar (de droite à gauche), sur ordinateur et sur téléphone, sans débordement.
+- Retour du 2026-12-01 (« règle les couleurs, il y a un mode clair et un mode sombre ») : l'anneau suit le thème du site, qu'il vienne du système ou du bouton. En mode clair, fond clair et couleurs plus foncées pour rester lisibles sur blanc ; en mode sombre, le bandeau bleu nuit et ses couleurs vives. Chaque espace garde sa couleur dans la bulle, le trait, le panneau et la barre de progression. Les boutons sont ceux du thème. Vérifié dans les deux modes, sur ordinateur et sur téléphone.
+
+### R25-13 — « Nos grands univers » : les espaces réservés aux comptes mènent à la connexion
+- Statut : `✅ fait le 2026-12-01`
+- Demande : les cartes dont l'espace demande un compte menaient à `/fonctionnalites`. Elles doivent mener à l'écran de connexion. Le tableau `/fonctionnalites` sert à une personne connectée qui demande une ressource Premium.
+- Fait : Gestion budgétaire, Gestion commune, Espace entreprise et Portefeuille fictif ouvrent `/connexion`. Après connexion, la personne arrive dans l'espace choisi (`/app`, `/partage`, `/pro`, `/app/portefeuille`). Les cartes publiques (comparateurs, simulateurs, formations, Apprendre) ne changent pas. Dans l'anneau des cinq espaces, « Gestion budgétaire » et « Gestion commune » passent aussi par la connexion, et le lien « Voir le détail des accès » est retiré de l'accueil.
+- Reste : `ServicesPage` (`/services`) pointe encore vers `/fonctionnalites`, à revoir avec le client.
+
+### R25-14 — Veille réglementaire (le client insiste)
+- Statut : `✅ première version le 2026-12-01`
+- Référentiel : ECR-0144 à ECR-0148, ECR-0295 à ECR-0300, DRT-013, SRV-0134, DEC-013, CNV-11.
+- Back-office `/admin/veille` (administrateurs) :
+  - sources officielles suivies, avec leur fréquence et leur fraîcheur : « à revérifier » quand la dernière vérification dépasse la fréquence (ECR-0300) ;
+  - règles rédigées depuis le texte officiel : texte, article, thème, adresse https officielle, dates de publication et d'effet, publics PUB-01 à PUB-10, wilayas ;
+  - revue : soumission (source https, date d'effet et résumé obligatoires), puis **deux approbations par deux administrateurs qui ne sont pas l'auteur** (refus 403 sinon), puis publication. Rejet motivé. Toute modification renvoie au brouillon et efface les approbations. Journal complet ;
+  - avant publication, le nombre d'organisations et de personnes concernées, compté et jamais listé (ECR-0147), y compris les fiches incomplètes ;
+  - nouvelle version d'une règle publiée, avec les champs qui changent ; la version précédente passe « remplacée » à la publication ; retrait motivé ;
+  - bulletin (ECR-0299) : les règles publiées depuis le dernier envoi, par courriel aux abonnés consentants, selon leurs thèmes ; historique des envois.
+- Espace Entreprise et Commerce international & diaspora, menu « Veille réglementaire » (`/pro/veille`, `/international/veille`), pour tout membre :
+  - À la une : les règles publiées en vigueur ou à venir qui concernent le public et la wilaya de l'organisation ; « impact à confirmer » quand la fiche ne précise pas le public ou la wilaya ;
+  - recherche par mot, thème, situation et non-lues ; Changements entre versions ; Historique ;
+  - « J'ai lu » (accusé de lecture, qui ne vaut ni déclaration ni conformité, comme l'écran le dit) ; « Ajouter à mon agenda » (fichier .ics de la date d'effet) ; lien vers le texte officiel ;
+  - Mon abonnement : thèmes suivis, courriel avec consentement daté (ECR-0298).
+- À la publication : notification dans l'application (nouvelle famille « Veille réglementaire », désactivable) aux membres des organisations concernées, et courriel aux abonnés consentants du thème.
+- Garanties : une règle non publiée n'est jamais renvoyée aux organisations (SRV-0134) ; FINCLUDIA n'invente aucune règle, la base démarre vide.
+- Base : migration `20261214120000_fin_reg_watch` (6 tables `fin_reg_*`), **à appliquer en ligne**.
+- Tests : `functional/finRegWatch` (7 tests, dont auteur ≠ approbateurs, invisibilité avant publication, ciblage par public et par wilaya, versions, consentement, bulletin). Vérifié dans le navigateur en clair et en sombre, sur ordinateur et sur téléphone.
+- Pas encore fait :
+  - le rappel automatique de revérification des sources (aucune tâche planifiée sur l'hébergement) ;
+  - la page publique de la veille ;
+  - le rôle « validateur réglementaire » pour un cabinet comptable partenaire (DRT-013 : pour l'instant, seuls les administrateurs FINCLUDIA valident).
+
+### R25-15 — Facturation : un accès en un clic
+- Statut : `✅ fait le 2026-12-01`
+- Constat du client : « pour la facturation je n'ai pas trouvé où en faire ». La facturation est dans le menu « Ventes et achats » de l'espace Entreprise.
+- Fait : l'accueil de l'espace Entreprise montre trois boutons, « Nouvelle facture », « Nouveau devis » et « Saisir une facture d'achat ». Ils ouvrent le formulaire de « Ventes et achats » avec le bon type choisi et le curseur dans le premier champ. Ils n'apparaissent qu'aux rôles qui peuvent créer des documents.
+- Reste, demandé par le client : « plusieurs modes de facturation ». Sont déjà là devis, facture de vente, facture d'achat, avoir, brouillon, règlement partiel, 7 moyens de paiement, facture en devise et facture d'export. Manquent la facture pro forma, la facture d'acompte et le lien facture → stock et trésorerie (R25-04). Question posée au client.
+

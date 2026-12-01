@@ -744,3 +744,142 @@
 .learn-pedagogy > section {
   border-block-start: 4px solid var(--accent);
 }
+
+/* ---- R24: a lesson read one part at a time; later lessons locked ---------- */
+.learn-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.learn-parts-steps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-parts-steps li {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.learn-parts-steps li.done {
+  background: var(--green);
+}
+
+.learn-parts-steps li.current {
+  background: var(--accent);
+}
+
+.learn-part {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+  scroll-margin-top: 90px;
+}
+
+.learn-part.is-current {
+  border-color: var(--accent-border);
+}
+
+.learn-part.is-exercise {
+  border-inline-start: 4px solid var(--brass, var(--accent));
+}
+
+.learn-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 6px;
+}
+
+.learn-part-number {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[dir='rtl'] .learn-part-number {
+  letter-spacing: 0;
+}
+
+.learn-part > h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+
+.learn-chip-exercise {
+  border-color: transparent;
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+.learn-part-question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.learn-part-question legend {
+  margin-block-end: 8px;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.learn-part-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.learn-part-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.learn-part-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.learn-parts-next,
+.learn-pager-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.learn-outline-locked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  color: var(--text);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.learn-lesson.is-locked {
+  opacity: 0.65;
+}

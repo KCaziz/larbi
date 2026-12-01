@@ -1,0 +1,60 @@
+import { prisma } from '../config/prisma.js';
+import { resolveOrganization } from '../services/finOrganization.service.js';
+import {
+  acknowledge,
+  approveRule,
+  bulletinDraft,
+  checkSource,
+  createRule,
+  createSource,
+  getRuleAdmin,
+  listRulesAdmin,
+  listSources,
+  newVersion,
+  publishRule,
+  rejectRule,
+  sendBulletin,
+  setSubscription,
+  submitRule,
+  subscriptionOf,
+  updateRule,
+  updateSource,
+  watchOf,
+  withdrawRule,
+} from '../services/finRegWatch.service.js';
+
+// R25 (2026-12-01): la veille réglementaire — the back-office (administrators)
+// and the organisations' side (every member: knowing the rules that concern
+// your organisation is not a figure).
+
+// ---- back-office ----
+export const getRegSources = async (req, res) => res.json({ sources: await listSources(prisma) });
+export const postRegSource = async (req, res) => res.status(201).json({ source: await createSource(prisma, req.user, req.body) });
+export const patchRegSource = async (req, res) => res.json({ source: await updateSource(prisma, req.params.id, req.body) });
+export const postRegSourceCheck = async (req, res) => res.json({ source: await checkSource(prisma, req.user, req.params.id) });
+
+export const getRegRules = async (req, res) => res.json({ rules: await listRulesAdmin(prisma, req.query) });
+export const getRegRule = async (req, res) => res.json(await getRuleAdmin(prisma, req.params.id));
+export const postRegRule = async (req, res) => res.status(201).json(await createRule(prisma, req.user, req.body));
+export const putRegRule = async (req, res) => res.json(await updateRule(prisma, req.user, req.params.id, req.body));
+export const postRegSubmit = async (req, res) => res.json(await submitRule(prisma, req.user, req.params.id));
+export const postRegApprove = async (req, res) => res.json(await approveRule(prisma, req.user, req.params.id, req.body.comment));
+export const postRegReject = async (req, res) => res.json(await rejectRule(prisma, req.user, req.params.id, req.body.reason));
+export const postRegPublish = async (req, res) => res.json(await publishRule(prisma, req.user, req.params.id));
+export const postRegWithdraw = async (req, res) => res.json(await withdrawRule(prisma, req.user, req.params.id, req.body.reason));
+export const postRegVersion = async (req, res) => res.status(201).json(await newVersion(prisma, req.user, req.params.id));
+
+export const getRegBulletin = async (req, res) => res.json(await bulletinDraft(prisma));
+export const postRegBulletin = async (req, res) => res.status(201).json(await sendBulletin(prisma, req.user, req.body));
+
+// ---- the organisations ----
+export const getWatch = async (req, res) => res.json(await watchOf(prisma, await resolveOrganization(prisma, req, 'org.read'), req.user));
+export const postWatchRead = async (req, res) => res.json(await acknowledge(prisma, await resolveOrganization(prisma, req, 'org.read'), req.user, req.params.id));
+export const getWatchSubscription = async (req, res) => {
+  await resolveOrganization(prisma, req, 'org.read');
+  res.json(await subscriptionOf(prisma, req.user));
+};
+export const putWatchSubscription = async (req, res) => {
+  await resolveOrganization(prisma, req, 'org.read');
+  res.json(await setSubscription(prisma, req.user, req.body));
+};

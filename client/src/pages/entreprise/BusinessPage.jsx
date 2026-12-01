@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { spaceByKey } from '../../config/spaces.js';
 import { useTranslation } from 'react-i18next';
-import { Building2, TrendingUp } from 'lucide-react';
+import { Building2, FilePlus2, FileText, ReceiptText, TrendingUp } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useAuth } from '../../auth/useAuth.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -27,6 +27,9 @@ import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
 import { PayrollSection } from './Payroll.jsx';
 import { StaffSection } from './Staff.jsx';
 import { LedgerSection } from './Ledger.jsx';
+import { TaxSection } from './Tax.jsx';
+import { FirmsSection } from './Firms.jsx';
+import { WatchSection } from './Watch.jsx';
 import { allowedTabs, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
 import '../../components/fincludia/Fincludia.css';
 import './Business.css';
@@ -187,6 +190,20 @@ function BusinessSpace({ space }) {
                 <LoadingState />
               ) : (
                 <>
+                  {/* R25 (2026-12-01): invoicing one click away from the home. */}
+                  {can('documents.write') && tabs.includes('sales') && (
+                    <nav className="business-quick" aria-label={t('business.quick.title')}>
+                      <Button to={`${spaceByKey(space).home}/ventes?nouveau=invoice`} className="btn-lg">
+                        <FilePlus2 size={18} aria-hidden="true" /> {t('business.quick.invoice')}
+                      </Button>
+                      <Button to={`${spaceByKey(space).home}/ventes?nouveau=quote`} variant="secondary">
+                        <FileText size={18} aria-hidden="true" /> {t('business.quick.quote')}
+                      </Button>
+                      <Button to={`${spaceByKey(space).home}/ventes?nouveau=purchase`} variant="secondary">
+                        <ReceiptText size={18} aria-hidden="true" /> {t('business.quick.purchase')}
+                      </Button>
+                    </nav>
+                  )}
                   <SpecialisedHome publicKey={entreprise.publicKey} dashboard={dashboard.data} />
 
                   <section aria-labelledby="business-cash">
@@ -271,8 +288,11 @@ function BusinessSpace({ space }) {
           )}
           {current === 'payroll' && <PayrollSection business={entreprise} can={can} run={run} />}
           {current === 'accounting' && <LedgerSection business={entreprise} can={can} run={run} />}
+          {/* R24: the tax calendar and the annual return, under the books. */}
+          {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
+          {current === 'watch' && <WatchSection onOpenCompany={can('org.update') ? () => setTab('company') : null} />}
 
           {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} showValues={readsFinance} run={run} />}
 
@@ -307,6 +327,8 @@ function BusinessSpace({ space }) {
           {current === 'team' && (
             <>
               {can('members.manage') && <MembersSection />}
+              {/* R23: the accounting firm, under a mandate (PRT-001, DRT-020). */}
+              <FirmsSection canManage={can('mandates.manage')} canAnswer={can('documents.write')} currency={entreprise.currency} />
               {can('journal.read') && <JournalSection />}
             </>
           )}

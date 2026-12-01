@@ -22,7 +22,7 @@ export const NOTIFICATION_PRIORITIES = ACTION_PRIORITIES;
 // 2026-10-28): budgets, revenus, échéances, dettes, objectifs, formation,
 // sécurité. A family is a group of types; turning a family off turns off its
 // types. Account alerts belong to « budgets » (budgets et comptes).
-export const NOTIFICATION_FAMILIES = ['budgets', 'revenus', 'echeances', 'dettes', 'objectifs', 'formation', 'securite', 'collectif'];
+export const NOTIFICATION_FAMILIES = ['budgets', 'revenus', 'echeances', 'dettes', 'objectifs', 'formation', 'securite', 'collectif', 'reglementaire'];
 
 export const NOTIFICATION_TYPES = [
   // AL-P04 / AL-P05 (P6-05): an envelope crosses 80 % or 100 %.
@@ -64,6 +64,8 @@ export const NOTIFICATION_TYPES = [
   { key: 'space_permission', family: 'collectif', alert: null, category: 'information', priority: 'apprentissage', requiresOptIn: false, defaultEnabled: true },
   // P6-13: another member of a shared space changed what they share.
   { key: 'sharing_changed', family: 'securite', alert: null, category: 'information', priority: 'apprentissage', requiresOptIn: false, defaultEnabled: true },
+  // R25: a published regulatory rule that concerns one of the person's organisations.
+  { key: 'reg_rule', family: 'reglementaire', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
 ];
 
 export const NOTIFICATION_TYPE_KEYS = NOTIFICATION_TYPES.map((t) => t.key);

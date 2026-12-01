@@ -531,3 +531,62 @@
   color: var(--text);
   font-size: 0.88rem;
 }
+
+/* R25-07: the comparison starts with the person's own establishment. */
+.bank-choice {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--accent-border, var(--border));
+  border-radius: var(--radius-md, 14px);
+  background: var(--surface);
+}
+.bank-choice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.1rem;
+}
+.bank-choice-intro {
+  margin: 0;
+}
+.bank-choice-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.bank-choice-fields .form-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bank-choice-fields select {
+  width: 100%;
+  min-height: 44px;
+}
+.bank-choice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.bank-choice-current,
+.bank-choice-next {
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .bank-choice-fields {
+    grid-template-columns: 1fr;
+  }
+  .bank-choice {
+    padding: 14px;
+  }
+}
+
+/* R25 (2026-12-01): the « adéquation à l'usage » card stands between the
+   choice of the establishments and the rubrics, spaced like the grid's cards. */
+.comparator-home > .segment-card {
+  margin-bottom: 20px;
+}

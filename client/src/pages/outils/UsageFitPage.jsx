@@ -11,6 +11,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Section from '../../components/ui/Section.jsx';
 import Button from '../../components/ui/Button.jsx';
+import BankChoice, { banksQuery, useChosenBanks } from './BankChoice.jsx';
 import './Comparator.css';
 
 // "Adéquation à l'usage" bancaire (P4-13, écran ET06) : Σ(correspondance
@@ -25,7 +26,9 @@ const ANNUALISED = new Set(['accountFee', 'cardFee']);
 export default function UsageFitPage() {
   const { t, i18n } = useTranslation();
   useDocumentMeta(t('seo.pages.usageFit.title'), t('seo.pages.usageFit.description'));
-  const { status, data, reload } = useApi('/tools/comparator/themes/comptes');
+  // R25-07: the accounts offered are those of the establishments the person chose.
+  const [chosen, choose] = useChosenBanks();
+  const { status, data, reload } = useApi(`/tools/comparator/themes/comptes${banksQuery(chosen)}`);
 
   const [selected, setSelected] = useState([]);
   const [scored, setScored] = useState(false);
@@ -82,6 +85,17 @@ export default function UsageFitPage() {
           <Notice variant="info">{t('bankUsage.disclaimer')}</Notice>
         </div>
 
+        <BankChoice
+          banks={data.banks}
+          chosen={data.selection?.bankIds ?? []}
+          onCompare={(ids) => {
+            setSelected([]);
+            setAnswer(null);
+            choose(ids);
+          }}
+        />
+
+        {data.selection && (
         <form className="simulator-form" onSubmit={submit} noValidate>
           <fieldset className="simulator-list">
             <legend>{t('bankUsage.pickAccounts', { min: MIN, max: MAX })}</legend>
@@ -150,6 +164,7 @@ export default function UsageFitPage() {
             </Button>
           </div>
         </form>
+        )}
 
         {submitError && (
           <div className="narrow mt-lg">

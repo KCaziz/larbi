@@ -17,7 +17,9 @@ import { RateEquivalent, RatePeriodSelect } from '../../components/fincludia/Rat
 import { yearlyFraction } from '../../lib/ratePeriods.js';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { toMinorUnits } from '../../lib/money.js';
+import BankChoice, { useChosenBanks } from './BankChoice.jsx';
 import '../../components/fincludia/Fincludia.css';
+import './Comparator.css';
 import './CreditSimulator.css';
 
 // Simulateur de crédit (P4-02) et comparaison de financements (P4-15).
@@ -38,7 +40,9 @@ export default function CreditSimulatorPage() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const rules = useApi('/tools/credit/regles');
-  const offers = useApi('/tools/credit/offres');
+  // R25-07 (2026-12-01): the fiches of the person's bank and of one or two others only.
+  const [chosen, choose] = useChosenBanks();
+  const offers = useApi(`/tools/credit/offres?banques=${chosen.join(',')}`);
   useDocumentMeta(t('creditSim.title'), t('creditSim.intro'));
 
   const currency = user?.finCurrency ?? 'DZD';
@@ -205,34 +209,41 @@ export default function CreditSimulatorPage() {
       <Section title={t('creditSim.offersTitle')} subtitle={t('creditSim.offersIntro')}>
         {offers.status === 'loading' && !offers.data ? (
           <LoadingState />
+        ) : offers.status === 'error' ? (
+          <ErrorState message={t('state.loadError')} onRetry={() => choose([])} />
         ) : (
           <>
-            {/* Shown at the client's request (P8-28), each with its source. */}
-            <Notice variant="info">{offers.data?.affichage?.notice ?? t('creditSim.offersSource')}</Notice>
-            <ul className="credit-offers">
-              {(offers.data?.offres ?? []).map((offer) => (
-                <li key={offer.ref} className="credit-offer">
-                  <div className="credit-offer-head">
-                    <strong>{offer.banque}</strong>
-                    <span>{offer.produit}</span>
-                    <span className={offer.islamique ? 'credit-badge credit-badge-islamic' : 'credit-badge'}>
-                      {offer.islamique ? t('creditSim.islamic') : t('creditSim.conventional')}
-                    </span>
-                  </div>
-                  {offer.criteres && (
-                    <dl className="credit-offer-criteria">
-                      {['taux', 'duree', 'effort', 'apport', 'age', 'revenu'].map((key) => (
-                        <div key={key}>
-                          <dt>{t(`creditSim.criteria.${key}`)}</dt>
-                          <dd>{offer.criteres[key]}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  <p className="credit-offer-reason">{t('creditSim.declaredStatus', { status: offer.statutDeclare, source: offer.source })}</p>
-                </li>
-              ))}
-            </ul>
+            <BankChoice banks={offers.data.banques} chosen={offers.data.selection?.bankIds ?? []} onCompare={choose} />
+            {offers.data.selection && (
+              <>
+                {/* Shown at the client's request (P8-28), each with its source. */}
+                <Notice variant="info">{offers.data.affichage?.notice ?? t('creditSim.offersSource')}</Notice>
+                <ul className="credit-offers">
+                  {offers.data.offres.map((offer) => (
+                    <li key={offer.ref} className="credit-offer">
+                      <div className="credit-offer-head">
+                        <strong>{offer.banque}</strong>
+                        <span>{offer.produit}</span>
+                        <span className={offer.islamique ? 'credit-badge credit-badge-islamic' : 'credit-badge'}>
+                          {offer.islamique ? t('creditSim.islamic') : t('creditSim.conventional')}
+                        </span>
+                      </div>
+                      {offer.criteres && (
+                        <dl className="credit-offer-criteria">
+                          {['taux', 'duree', 'effort', 'apport', 'age', 'revenu'].map((key) => (
+                            <div key={key}>
+                              <dt>{t(`creditSim.criteria.${key}`)}</dt>
+                              <dd>{offer.criteres[key]}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      <p className="credit-offer-reason">{t('creditSim.declaredStatus', { status: offer.statutDeclare, source: offer.source })}</p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </>
         )}
       </Section>

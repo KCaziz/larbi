@@ -295,6 +295,11 @@ const adminRoutes = {
                   lazy: lazyPage(() => import('../pages/admin/forum/ForumModerationPage.jsx')),
                 },
                 {
+                  // R25: la veille réglementaire (sources, double validation, bulletin).
+                  path: 'veille',
+                  lazy: lazyPage(() => import('../pages/admin/veille/RegWatchAdminPage.jsx')),
+                },
+                {
                   path: 'cours-devises',
                   lazy: lazyPage(() => import('../pages/admin/currencies/CurrencyRatesAdminPage.jsx')),
                 },

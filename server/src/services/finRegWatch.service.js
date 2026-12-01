@@ -1,0 +1,501 @@
+import { env } from '../config/env.js';
+import { REG_EDITABLE, REG_THEMES, REG_UPCOMING_DAYS } from '../constants/finRegWatch.js';
+import { spaceOfPublic } from '../constants/userSpaces.js';
+import { HttpError } from '../utils/httpError.js';
+import { createNotification } from './finNotification.service.js';
+import { mailAvailable, sendMail } from './mail.service.js';
+
+// R25 (2026-12-01): la veille réglementaire. See constants/finRegWatch.js.
+//
+// The back-office side (FINCLUDIA's administrators): the official sources and
+// their freshness, the rules written from them, their review by TWO
+// administrators who are not the author, the publication with the
+// organisations it concerns, the bulletin.
+//
+// The organisations' side: only PUBLISHED rules, those that concern their
+// public and their wilaya; a reading receipt that is not a compliance
+// statement; the subscription to the bulletin.
+
+const DAY = 86_400_000;
+const live = { archivedAt: null, deletedAt: null };
+const startOfToday = () => {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+};
+const asList = (value) => (Array.isArray(value) ? value : []);
+const day = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
+
+// ---- shared -------------------------------------------------------------------
+
+async function namesOf(prisma, ids) {
+  const wanted = [...new Set(ids.filter(Boolean))];
+  if (wanted.length === 0) return new Map();
+  const users = await prisma.user.findMany({ where: { id: { in: wanted } }, select: { id: true, name: true } });
+  return new Map(users.map((user) => [user.id, user.name]));
+}
+
+function toRule(row, names = new Map()) {
+  return {
+    id: row.id,
+    ruleKey: row.ruleKey,
+    version: row.version,
+    previousId: row.previousId,
+    reference: row.reference,
+    article: row.article,
+    title: row.title,
+    summary: row.summary,
+    theme: row.theme,
+    source: row.source ? { id: row.source.id, name: row.source.name, authority: row.source.authority, url: row.source.url } : null,
+    sourceUrl: row.sourceUrl ?? row.source?.url ?? null,
+    publishedOn: day(row.publishedOn),
+    effectiveFrom: day(row.effectiveFrom),
+    effectiveTo: day(row.effectiveTo),
+    publics: asList(row.publics),
+    wilayas: asList(row.wilayas),
+    status: row.status,
+    author: { id: row.authorId, name: names.get(row.authorId) ?? null },
+    firstApprover: row.firstApproverId ? { id: row.firstApproverId, name: names.get(row.firstApproverId) ?? null, at: row.firstApprovedAt } : null,
+    secondApprover: row.secondApproverId ? { id: row.secondApproverId, name: names.get(row.secondApproverId) ?? null, at: row.secondApprovedAt } : null,
+    publishedAt: row.publishedAt,
+    rejectedReason: row.rejectedReason,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+const actorsOf = (rows) => rows.flatMap((row) => [row.authorId, row.firstApproverId, row.secondApproverId, row.publishedById]);
+
+/** in force, to come, or no longer in force — from the dates of effect. */
+function stateOf(rule, today = startOfToday()) {
+  if (rule.effectiveTo && new Date(rule.effectiveTo) < today) return 'expired';
+  if (rule.effectiveFrom && new Date(rule.effectiveFrom) > today) return 'upcoming';
+  return 'inForce';
+}
+
+/**
+ * Does a rule concern this organisation? 'concerned', 'indeterminate' (the
+ * profile lacks what the rule depends on — ECR-0144: « profil incomplet :
+ * impact indéterminé ») or null (it does not).
+ */
+function impactOn(rule, business) {
+  const publics = asList(rule.publics);
+  const wilayas = asList(rule.wilayas);
+  let indeterminate = false;
+  if (publics.length > 0) {
+    if (!business.publicKey) indeterminate = true;
+    else if (!publics.includes(business.publicKey)) return null;
+  }
+  if (wilayas.length > 0) {
+    if (!business.wilaya) indeterminate = true;
+    else if (!wilayas.includes(business.wilaya)) return null;
+  }
+  return indeterminate ? 'indeterminate' : 'concerned';
+}
+
+async function event(prisma, ruleId, actorId, action, comment = null) {
+  await prisma.finRegEvent.create({ data: { ruleId, actorId, action, comment } });
+}
+
+async function ruleOr404(prisma, id) {
+  const row = await prisma.finRegRule.findUnique({ where: { id }, include: { source: true } });
+  if (!row) throw new HttpError(404, 'Rule not found');
+  return row;
+}
+
+// ---- back-office: sources (ECR-0300) -------------------------------------------
+
+function toSource(row, today = new Date()) {
+  const ageDays = row.lastCheckedAt ? Math.floor((today - row.lastCheckedAt) / DAY) : null;
+  return {
+    id: row.id,
+    name: row.name,
+    authority: row.authority,
+    url: row.url,
+    frequencyDays: row.frequencyDays,
+    lastCheckedAt: row.lastCheckedAt,
+    ageDays,
+    // Never checked, or checked longer ago than its frequency: a review is due.
+    stale: ageDays === null || ageDays > row.frequencyDays,
+    active: row.active,
+    rules: row._count?.rules ?? 0,
+  };
+}
+
+export async function listSources(prisma) {
+  const rows = await prisma.finRegSource.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { rules: true } } } });
+  return rows.map((row) => toSource(row));
+}
+
+export async function createSource(prisma, admin, body) {
+  const row = await prisma.finRegSource.create({ data: { ...body, lastCheckedAt: new Date(), checkedById: admin.id }, include: { _count: { select: { rules: true } } } });
+  return toSource(row);
+}
+
+export async function updateSource(prisma, id, body) {
+  if (!(await prisma.finRegSource.findUnique({ where: { id } }))) throw new HttpError(404, 'Source not found');
+  const row = await prisma.finRegSource.update({ where: { id }, data: body, include: { _count: { select: { rules: true } } } });
+  return toSource(row);
+}
+
+/** « Actualiser » : the source was read again today, by this person. */
+export async function checkSource(prisma, admin, id) {
+  if (!(await prisma.finRegSource.findUnique({ where: { id } }))) throw new HttpError(404, 'Source not found');
+  const row = await prisma.finRegSource.update({ where: { id }, data: { lastCheckedAt: new Date(), checkedById: admin.id }, include: { _count: { select: { rules: true } } } });
+  return toSource(row);
+}
+
+// ---- back-office: rules (ECR-0145, ECR-0146, ECR-0297) ------------------------------
+
+export async function listRulesAdmin(prisma, { status } = {}) {
+  const rows = await prisma.finRegRule.findMany({
+    where: status ? { status } : {},
+    include: { source: true },
+    orderBy: [{ updatedAt: 'desc' }],
+    take: 500,
+  });
+  const names = await namesOf(prisma, actorsOf(rows));
+  return rows.map((row) => toRule(row, names));
+}
+
+export async function getRuleAdmin(prisma, id) {
+  const row = await ruleOr404(prisma, id);
+  const [events, previous] = await Promise.all([
+    prisma.finRegEvent.findMany({ where: { ruleId: id }, orderBy: { createdAt: 'asc' } }),
+    row.previousId ? prisma.finRegRule.findUnique({ where: { id: row.previousId }, include: { source: true } }) : null,
+  ]);
+  const names = await namesOf(prisma, [...actorsOf([row]), ...events.map((e) => e.actorId)]);
+  return {
+    rule: toRule(row, names),
+    previous: previous ? toRule(previous) : null,
+    changes: previous ? diff(previous, row) : [],
+    journal: events.map((e) => ({ id: e.id, action: e.action, comment: e.comment, at: e.createdAt, actor: names.get(e.actorId) ?? null })),
+    cohort: await cohortCounts(prisma, row),
+  };
+}
+
+async function nextKey(prisma) {
+  const rows = await prisma.finRegRule.findMany({ select: { ruleKey: true }, distinct: ['ruleKey'] });
+  const max = rows.reduce((top, row) => Math.max(top, Number(row.ruleKey.replace(/\D/g, '')) || 0), 0);
+  return `REG-${String(max + 1).padStart(4, '0')}`;
+}
+
+const ruleData = (body) => ({
+  reference: body.reference,
+  article: body.article ?? null,
+  title: body.title,
+  summary: body.summary,
+  theme: body.theme,
+  sourceId: body.sourceId ?? null,
+  sourceUrl: body.sourceUrl ?? null,
+  publishedOn: body.publishedOn ? new Date(body.publishedOn) : null,
+  effectiveFrom: body.effectiveFrom ? new Date(body.effectiveFrom) : null,
+  effectiveTo: body.effectiveTo ? new Date(body.effectiveTo) : null,
+  publics: body.publics ?? [],
+  wilayas: body.wilayas ?? [],
+});
+
+async function assertSource(prisma, sourceId) {
+  if (sourceId && !(await prisma.finRegSource.findUnique({ where: { id: sourceId } }))) throw new HttpError(422, 'Unknown source', { reason: 'unknownSource' });
+}
+
+export async function createRule(prisma, admin, body) {
+  await assertSource(prisma, body.sourceId);
+  const row = await prisma.finRegRule.create({ data: { ...ruleData(body), ruleKey: await nextKey(prisma), authorId: admin.id } });
+  await event(prisma, row.id, admin.id, 'created');
+  return getRuleAdmin(prisma, row.id);
+}
+
+export async function updateRule(prisma, admin, id, body) {
+  const row = await ruleOr404(prisma, id);
+  if (!REG_EDITABLE.includes(row.status)) throw new HttpError(409, 'Only a draft can be changed', { reason: 'notEditable', status: row.status });
+  await assertSource(prisma, body.sourceId);
+  // A change sends the rule back to draft: what was approved is no longer this text.
+  await prisma.finRegRule.update({
+    where: { id },
+    data: { ...ruleData(body), status: 'draft', rejectedReason: null, firstApproverId: null, firstApprovedAt: null, secondApproverId: null, secondApprovedAt: null },
+  });
+  await event(prisma, id, admin.id, 'edited');
+  return getRuleAdmin(prisma, id);
+}
+
+/** « Soumettre » : the source, its date of effect and the human summary are required. */
+export async function submitRule(prisma, admin, id) {
+  const row = await ruleOr404(prisma, id);
+  if (!REG_EDITABLE.includes(row.status)) throw new HttpError(409, 'Only a draft can be submitted', { reason: 'notEditable', status: row.status });
+  const url = row.sourceUrl ?? row.source?.url ?? null;
+  const missing = [!url && 'sourceUrl', !row.effectiveFrom && 'effectiveFrom', !row.summary?.trim() && 'summary'].filter(Boolean);
+  // ECR-0145: « source non officielle : publication interdite ».
+  if (missing.length > 0) throw new HttpError(422, 'Incomplete rule', { reason: 'incomplete', missing });
+  if (!/^https:\/\//i.test(url)) throw new HttpError(422, 'The source must be an official https address', { reason: 'sourceNotOfficial' });
+  await prisma.finRegRule.update({ where: { id }, data: { status: 'submitted', rejectedReason: null } });
+  await event(prisma, id, admin.id, 'submitted');
+  return getRuleAdmin(prisma, id);
+}
+
+/**
+ * ECR-0146 / DRT-013: two approvals, by two people, neither of them the
+ * author. The second one makes the rule « approved »; it is published apart.
+ */
+export async function approveRule(prisma, admin, id, comment = null) {
+  const row = await ruleOr404(prisma, id);
+  if (row.status !== 'submitted') throw new HttpError(409, 'Only a submitted rule can be approved', { reason: 'notSubmitted', status: row.status });
+  if (row.authorId === admin.id) throw new HttpError(403, 'The author cannot approve their own rule', { reason: 'ownRule' });
+  if (row.firstApproverId === admin.id) throw new HttpError(403, 'A second, different person must approve', { reason: 'alreadyApproved' });
+  const data = row.firstApproverId
+    ? { secondApproverId: admin.id, secondApprovedAt: new Date(), status: 'approved' }
+    : { firstApproverId: admin.id, firstApprovedAt: new Date() };
+  await prisma.finRegRule.update({ where: { id }, data });
+  await event(prisma, id, admin.id, row.firstApproverId ? 'approved2' : 'approved1', comment);
+  return getRuleAdmin(prisma, id);
+}
+
+export async function rejectRule(prisma, admin, id, reason) {
+  const row = await ruleOr404(prisma, id);
+  if (!['submitted', 'approved'].includes(row.status)) throw new HttpError(409, 'Only a rule under review can be rejected', { reason: 'notSubmitted', status: row.status });
+  await prisma.finRegRule.update({
+    where: { id },
+    data: { status: 'rejected', rejectedReason: reason, firstApproverId: null, firstApprovedAt: null, secondApproverId: null, secondApprovedAt: null },
+  });
+  await event(prisma, id, admin.id, 'rejected', reason);
+  return getRuleAdmin(prisma, id);
+}
+
+/**
+ * ECR-0147: the organisations a rule concerns, and their people — counted,
+ * never listed (« liste pseudonymisée »). Those whose profile lacks the public
+ * or the wilaya are counted apart: their impact is undetermined.
+ */
+async function cohort(prisma, rule) {
+  const businesses = await prisma.finBusiness.findMany({ where: live, select: { id: true, publicKey: true, wilaya: true } });
+  const concerned = [];
+  let indeterminate = 0;
+  for (const business of businesses) {
+    const impact = impactOn(rule, business);
+    if (impact === 'concerned') concerned.push(business.id);
+    if (impact === 'indeterminate') {
+      indeterminate += 1;
+      concerned.push(business.id);
+    }
+  }
+  const members = concerned.length
+    ? await prisma.finOrganizationMember.findMany({ where: { businessId: { in: concerned }, status: 'active', userId: { not: null } }, select: { userId: true, business: { select: { publicKey: true } } } })
+    : [];
+  return { organisations: concerned.length, indeterminate, people: new Set(members.map((m) => m.userId)).size, members };
+}
+
+async function cohortCounts(prisma, rule) {
+  const { members, ...counts } = await cohort(prisma, rule);
+  return counts;
+}
+
+/** « Publier » : only an approved rule; the version it replaces is closed. */
+export async function publishRule(prisma, admin, id) {
+  const row = await ruleOr404(prisma, id);
+  if (row.status !== 'approved') throw new HttpError(409, 'Only a rule approved twice can be published', { reason: 'notApproved', status: row.status });
+  const now = new Date();
+  await prisma.$transaction(async (tx) => {
+    if (row.previousId) await tx.finRegRule.updateMany({ where: { id: row.previousId, status: 'published' }, data: { status: 'replaced' } });
+    await tx.finRegRule.update({ where: { id }, data: { status: 'published', publishedAt: now, publishedById: admin.id } });
+    await tx.finRegEvent.create({ data: { ruleId: id, actorId: admin.id, action: 'published' } });
+  });
+  const published = await ruleOr404(prisma, id);
+  const reached = await announce(prisma, published);
+  await event(prisma, id, admin.id, 'notified', String(reached));
+  return getRuleAdmin(prisma, id);
+}
+
+/** A published rule taken back (an error, a cancelled text): no longer shown. */
+export async function withdrawRule(prisma, admin, id, reason) {
+  const row = await ruleOr404(prisma, id);
+  if (row.status !== 'published') throw new HttpError(409, 'Only a published rule can be withdrawn', { reason: 'notPublished', status: row.status });
+  await prisma.finRegRule.update({ where: { id }, data: { status: 'withdrawn' } });
+  await event(prisma, id, admin.id, 'withdrawn', reason);
+  return getRuleAdmin(prisma, id);
+}
+
+/** A new version of a published rule: a draft, reviewed again from the start. */
+export async function newVersion(prisma, admin, id) {
+  const row = await ruleOr404(prisma, id);
+  if (row.status !== 'published') throw new HttpError(409, 'A new version starts from the published one', { reason: 'notPublished', status: row.status });
+  if (await prisma.finRegRule.findFirst({ where: { ruleKey: row.ruleKey, status: { in: ['draft', 'submitted', 'approved', 'rejected'] } } })) {
+    throw new HttpError(409, 'A new version is already being prepared', { reason: 'versionInProgress' });
+  }
+  const top = await prisma.finRegRule.findFirst({ where: { ruleKey: row.ruleKey }, orderBy: { version: 'desc' } });
+  const copy = await prisma.finRegRule.create({
+    data: {
+      ...ruleData({ ...row, publishedOn: row.publishedOn, effectiveFrom: row.effectiveFrom, effectiveTo: row.effectiveTo }),
+      ruleKey: row.ruleKey,
+      version: top.version + 1,
+      previousId: row.id,
+      authorId: admin.id,
+    },
+  });
+  await event(prisma, copy.id, admin.id, 'versioned', `v${row.version}`);
+  return getRuleAdmin(prisma, copy.id);
+}
+
+// What changed between two versions (ECR-0296: « diff champ/version »).
+const DIFF_FIELDS = ['reference', 'article', 'title', 'summary', 'theme', 'sourceUrl', 'effectiveFrom', 'effectiveTo', 'publics', 'wilayas'];
+function diff(before, after) {
+  const value = (row, field) => {
+    if (field === 'effectiveFrom' || field === 'effectiveTo') return day(row[field]);
+    if (field === 'publics' || field === 'wilayas') return asList(row[field]).join(', ');
+    return row[field] ?? null;
+  };
+  return DIFF_FIELDS.filter((field) => value(before, field) !== value(after, field)).map((field) => ({ field, before: value(before, field), after: value(after, field) }));
+}
+
+// ---- notification and email at publication -----------------------------------------
+
+const spaceHome = (publicKey) => (spaceOfPublic(publicKey) === 'international' ? '/international' : '/pro');
+
+async function announce(prisma, rule) {
+  const { members } = await cohort(prisma, rule);
+  const seen = new Set();
+  let reached = 0;
+  for (const member of members) {
+    if (seen.has(member.userId)) continue;
+    seen.add(member.userId);
+    const created = await createNotification(prisma, member.userId, {
+      type: 'reg_rule',
+      params: { title: rule.title, theme: rule.theme, version: rule.version, date: day(rule.effectiveFrom) },
+      link: `${spaceHome(member.business.publicKey)}/veille`,
+      referenceId: rule.id,
+    });
+    if (created) reached += 1;
+  }
+  // The subscribers who chose « à chaque publication » by email.
+  if (mailAvailable() && seen.size > 0) {
+    const subscribers = await prisma.finRegSubscription.findMany({ where: { userId: { in: [...seen] }, email: true, consentAt: { not: null } } });
+    const wanted = subscribers.filter((s) => asList(s.themes).length === 0 || asList(s.themes).includes(rule.theme));
+    if (wanted.length > 0) {
+      const users = await prisma.user.findMany({ where: { id: { in: wanted.map((s) => s.userId) } }, select: { email: true } });
+      for (const user of users) {
+        await sendMail({ to: user.email, subject: `FINCLUDIA · Veille réglementaire : ${rule.title}`, text: mailText([rule]) }).catch(() => null);
+      }
+    }
+  }
+  return reached;
+}
+
+function mailText(rules, intro = null) {
+  const lines = rules.map((rule) =>
+    [
+      `• ${rule.title} (${rule.reference}${rule.article ? `, ${rule.article}` : ''})`,
+      `  En vigueur le ${day(rule.effectiveFrom) ?? '—'}${rule.effectiveTo ? `, jusqu’au ${day(rule.effectiveTo)}` : ''}.`,
+      `  ${rule.summary}`,
+      `  Source officielle : ${rule.sourceUrl ?? rule.source?.url ?? '—'}`,
+    ].join('\n'),
+  );
+  return [
+    intro,
+    lines.join('\n\n'),
+    'Information de veille, à vérifier dans le texte officiel avant toute décision. Elle ne vaut pas déclaration ni conformité.',
+    `Votre espace : ${env.publicUrl}/mes-espaces`,
+    'Vous recevez ce message parce que vous êtes abonné(e) au bulletin réglementaire de FINCLUDIA. Pour vous désabonner : Veille réglementaire > Mon abonnement.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+// ---- back-office: the bulletin (ECR-0299) -------------------------------------------
+
+export async function bulletinDraft(prisma) {
+  const last = await prisma.finRegBulletin.findFirst({ orderBy: { sentAt: 'desc' } });
+  const rows = await prisma.finRegRule.findMany({
+    where: { status: 'published', ...(last ? { publishedAt: { gt: last.sentAt } } : {}) },
+    include: { source: true },
+    orderBy: { publishedAt: 'asc' },
+  });
+  const subscribers = await prisma.finRegSubscription.count({ where: { email: true, consentAt: { not: null } } });
+  const history = await prisma.finRegBulletin.findMany({ orderBy: { sentAt: 'desc' }, take: 20 });
+  return {
+    since: last?.sentAt ?? null,
+    rules: rows.map((row) => toRule(row)),
+    subscribers,
+    mail: mailAvailable(),
+    history: history.map((b) => ({ id: b.id, title: b.title, rules: asList(b.ruleIds).length, recipients: b.recipients, sentAt: b.sentAt })),
+  };
+}
+
+export async function sendBulletin(prisma, admin, { title, intro, ruleIds }) {
+  const rules = await prisma.finRegRule.findMany({ where: { id: { in: ruleIds }, status: 'published' }, include: { source: true } });
+  // ECR-0299: « blocage sans source/date/validation humaine » — only published rules go out.
+  if (rules.length !== ruleIds.length) throw new HttpError(422, 'Only published rules can be sent', { reason: 'notPublished' });
+  if (!mailAvailable()) throw new HttpError(503, 'Email is not configured', { reason: 'mailUnavailable' });
+  const subscribers = await prisma.finRegSubscription.findMany({ where: { email: true, consentAt: { not: null } } });
+  const users = new Map((await prisma.user.findMany({ where: { id: { in: subscribers.map((s) => s.userId) } }, select: { id: true, email: true } })).map((u) => [u.id, u.email]));
+  let recipients = 0;
+  for (const subscriber of subscribers) {
+    const themes = asList(subscriber.themes);
+    const mine = rules.filter((rule) => themes.length === 0 || themes.includes(rule.theme));
+    const to = users.get(subscriber.userId);
+    if (mine.length === 0 || !to) continue;
+    await sendMail({ to, subject: `FINCLUDIA · ${title}`, text: mailText(mine, intro) }).catch(() => null);
+    recipients += 1;
+  }
+  const bulletin = await prisma.finRegBulletin.create({ data: { title, intro: intro ?? null, ruleIds, sentById: admin.id, recipients } });
+  return { id: bulletin.id, recipients };
+}
+
+// ---- the organisations' side (ECR-0144, ECR-0148, ECR-0295, ECR-0296, ECR-0298) ---------
+
+/**
+ * Every PUBLISHED rule that concerns the organisation (its public, its
+ * wilaya), in force, to come or past, with what this person has read.
+ */
+export async function watchOf(prisma, ctx, user) {
+  const today = startOfToday();
+  const rows = await prisma.finRegRule.findMany({ where: { status: 'published' }, include: { source: true }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }] });
+  const receipts = new Map((await prisma.finRegReceipt.findMany({ where: { userId: user.id, ruleId: { in: rows.map((r) => r.id) } } })).map((r) => [r.ruleId, r.readAt]));
+  const horizon = new Date(today.getTime() + REG_UPCOMING_DAYS * DAY);
+  const previousIds = rows.map((row) => row.previousId).filter(Boolean);
+  const previous = new Map((await prisma.finRegRule.findMany({ where: { id: { in: previousIds } }, include: { source: true } })).map((r) => [r.id, r]));
+  const rules = [];
+  for (const row of rows) {
+    const impact = impactOn(row, ctx.business);
+    if (!impact) continue;
+    const state = stateOf(row, today);
+    const before = row.previousId ? previous.get(row.previousId) : null;
+    rules.push({
+      ...toRule(row),
+      author: undefined,
+      firstApprover: undefined,
+      secondApprover: undefined,
+      rejectedReason: undefined,
+      state,
+      soon: state === 'upcoming' && row.effectiveFrom <= horizon,
+      impact,
+      readAt: receipts.get(row.id) ?? null,
+      changes: before ? diff(before, row) : [],
+      previousVersion: before ? before.version : null,
+    });
+  }
+  return {
+    profile: { publicKey: ctx.business.publicKey ?? null, wilaya: ctx.business.wilaya ?? null, complete: Boolean(ctx.business.publicKey && ctx.business.wilaya) },
+    themes: REG_THEMES,
+    rules,
+    unread: rules.filter((rule) => !rule.readAt && rule.state !== 'expired').length,
+  };
+}
+
+/** « Accuser lecture » — a receipt, never a statement of compliance. */
+export async function acknowledge(prisma, ctx, user, ruleId) {
+  const row = await prisma.finRegRule.findUnique({ where: { id: ruleId } });
+  if (!row || row.status !== 'published' || !impactOn(row, ctx.business)) throw new HttpError(404, 'Rule not found');
+  const receipt = await prisma.finRegReceipt.upsert({ where: { ruleId_userId: { ruleId, userId: user.id } }, update: {}, create: { ruleId, userId: user.id } });
+  return { ruleId, readAt: receipt.readAt };
+}
+
+export async function subscriptionOf(prisma, user) {
+  const row = await prisma.finRegSubscription.findUnique({ where: { userId: user.id } });
+  return { themes: asList(row?.themes), email: row?.email ?? false, consentAt: row?.consentAt ?? null, mail: mailAvailable() };
+}
+
+export async function setSubscription(prisma, user, { themes, email, consent }) {
+  // ECR-0298: no email without the consent, given here and dated.
+  if (email && consent !== true) throw new HttpError(422, 'Consent is required to receive emails', { reason: 'consentRequired' });
+  const data = { themes, email, consentAt: email ? new Date() : null };
+  await prisma.finRegSubscription.upsert({ where: { userId: user.id }, update: data, create: { userId: user.id, ...data } });
+  return subscriptionOf(prisma, user);
+}

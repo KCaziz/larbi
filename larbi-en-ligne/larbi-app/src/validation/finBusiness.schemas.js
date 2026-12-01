@@ -610,6 +610,18 @@ export const ledgerBankCheckSchema = z.object({ account: accountCode, checkedAt:
 // ---- lot H: payroll access, HR, fixed assets, bank ----------------------------------------------
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 export const payrollAccessSchema = z.object({ email: z.string().trim().email().max(254).nullable() }).strict();
+// R24: the tax side. A period is a year, a month (2026-03) or a quarter (2026-T1).
+export const taxQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional(), format: z.enum(['json', 'csv']).optional() }).strict();
+export const taxRegimeSchema = z.object({ regime: z.enum(['ifu', 'bnc', 'reel']).nullable() }).strict();
+export const taxFilingSchema = z
+  .object({
+    obligation: z.string().trim().regex(/^[A-Z0-9-]{2,20}$/),
+    period: z.string().trim().regex(/^\d{4}(-(0[1-9]|1[0-2]|T[1-4]))?$/),
+    filedAt: day.optional(),
+    reference: optionalText(80),
+    note: optionalText(500),
+  })
+  .strict();
 export const yearQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
 export const staffQuerySchema = z.object({ month: period.optional() }).strict();
 export const timesheetSchema = z.object({ workedOn: day, hours: z.number().min(0).max(24), overtimeHours: z.number().min(0).max(24).optional(), note: optionalText(300) }).strict();
@@ -632,7 +644,7 @@ export const bankMatchSchema = z.object({ lineId: z.string().uuid().nullable() }
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const partnerSpaceSchema = z.object({ name: shortText(160), kind: z.enum(SPACE_KINDS), licences: z.number().int().min(0).max(1_000_000).optional(), anonymityThreshold: z.number().int().min(1).max(100).optional() }).strict();
 export const partnerSpaceUpdateSchema = z.object({ name: shortText(160).optional(), licences: z.number().int().min(0).max(1_000_000).optional(), anonymityThreshold: z.number().int().min(1).max(100).optional(), active: z.boolean().optional() }).strict();
-export const partnerSpaceMemberSchema = z.object({ email: z.string().trim().email().max(254) }).strict();
+export const partnerSpaceMemberSchema = z.object({ email: z.string().trim().email().max(254), role: z.enum(['manager', 'controller', 'member']).optional() }).strict();
 export const platformLinkSchema = z.object({ spaceId: z.string().uuid().nullable() }).strict();
 export const campaignReportSchema = z.object({ from: isoDay, to: isoDay }).strict();
 export const partnerAnswerSchema = z.object({ body: z.string().trim().min(1).max(3000), replyToId: z.string().uuid().optional().nullable() }).strict();
@@ -749,3 +761,31 @@ export const sessionSchema = z
 export const sessionStatusSchema = z.object({ status: z.enum(['planned', 'done', 'cancelled']) }).strict();
 export const attendanceSchema = z.object({ memberId: z.string().uuid(), present: z.boolean() }).strict();
 
+
+// ---- R23 (2026-11-30): accounting firms (ECR-0129 to 0133) -------------------------------------
+const firmPeriod = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+export const firmMandateSchema = z
+  .object({
+    spaceId: z.string().uuid(),
+    documents: z.boolean(),
+    finance: z.boolean(),
+    financing: z.boolean(),
+    purpose: shortText(240),
+    startsAt: isoDay.optional(),
+    endsAt: isoDay.nullable().optional(),
+    consent: z.literal(true),
+  })
+  .strict();
+export const firmPieceAnswerSchema = z.object({ answer: z.string().trim().min(1).max(2000) }).strict();
+export const firmDossierSchema = z
+  .object({ dossierStatus: z.enum(['to_start', 'in_progress', 'review', 'done']).optional(), assignedMemberId: z.string().uuid().nullable().optional() })
+  .strict()
+  .refine((body) => body.dossierStatus !== undefined || body.assignedMemberId !== undefined, { message: 'Nothing to change' });
+export const firmMemberRoleSchema = z.object({ role: z.enum(['manager', 'controller', 'member']) }).strict();
+export const firmPieceSchema = z
+  .object({ mandateId: z.string().uuid(), period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), dueAt: isoDay.nullable().optional() })
+  .strict();
+export const firmPieceDecisionSchema = z.object({ decision: z.enum(['validated', 'anomaly']), note: z.string().trim().max(2000).optional() }).strict();
+export const firmAssignSchema = z.object({ memberId: z.string().uuid() }).strict();
+export const firmCloseSchema = z.object({ note: z.string().trim().min(3).max(2000) }).strict();
+export const firmReviewSchema = z.object({ period: firmPeriod, note: z.string().trim().min(3).max(5000) }).strict();

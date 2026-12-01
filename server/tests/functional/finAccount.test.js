@@ -9,6 +9,8 @@ let user;
 
 const DAY = 24 * 3600 * 1000;
 const daysAgo = (days) => new Date(Date.now() - days * DAY).toISOString();
+// A moment ago, so still this month: on the 1st, yesterday is last month (R25, 2026-12-01).
+const recent = () => new Date(Date.now() - 60_000);
 const accounts = async (who = user) => (await t.request('GET', '/fin/comptes', { user: who })).body;
 const createAccount = async (json) => (await t.request('POST', '/fin/comptes', { user, json: { currency: 'DZD', ...json } })).body.account;
 
@@ -119,7 +121,7 @@ describe('P8-05 — alerts, fees and the balance over time', () => {
   test('a transfer’s fees are an expense of the source account, the transfer is not', async () => {
     const current = await createAccount({ label: 'Courant', type: 'AC-02', openingBalance: 1000000, openingDate: daysAgo(30) });
     const ccp = await createAccount({ label: 'CCP', type: 'AC-03', openingDate: daysAgo(30) });
-    const res = await t.request('POST', '/fin/transferts', { user, json: { fromAccountId: current.id, toAccountId: ccp.id, value: 300000, fee: 2000, occurredAt: daysAgo(1) } });
+    const res = await t.request('POST', '/fin/transferts', { user, json: { fromAccountId: current.id, toAccountId: ccp.id, value: 300000, fee: 2000, occurredAt: recent().toISOString() } });
     assert.equal(res.status, 201);
     const balance = (id) => accounts().then((list) => list.accounts.find((account) => account.id === id).solde.resultat);
     assert.equal(await balance(current.id), 1000000 - 300000 - 2000);

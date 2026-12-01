@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Award, CircleCheck, Circle, Clock, Download, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, CircleCheck, Circle, Clock, Download, FileText, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -12,6 +12,7 @@ import ProgressBar from '../../components/learn/ProgressBar.jsx';
 import BlockRenderer from '../../components/blocks/BlockRenderer.jsx';
 import QuizCard from '../../components/quiz/QuizCard.jsx';
 import ModuleValidation from '../../components/learn/ModuleValidation.jsx';
+import LessonParts from '../../components/learn/LessonParts.jsx';
 import RichContent from '../../components/ui/RichContent.jsx';
 import { useCatalogueBase } from '../../lib/useToolsBase.js';
 import './Learn.css';
@@ -39,6 +40,8 @@ export default function CoursePage() {
       const res = done ? await api.put(path) : await api.delete(path);
       lesson.setData({ ...lesson.data, completed: res.completed });
       outline.setData({ formation: { ...outline.data.formation, enrollment: res.enrollment } });
+      // R24: the next lesson may open (or close again): read the plan and the lesson again, quietly.
+      await refresh();
     } catch (err) {
       const why = err instanceof ApiError ? err.details?.reason : null;
       const specific = { not_enrolled: 'learn.course.notEnrolled', premium_required: 'learn.course.premiumRequired' }[why];
@@ -46,6 +49,13 @@ export default function CoursePage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  // R24: after a part is validated, the lesson (its next part) and the plan, without a spinner.
+  async function refresh() {
+    const [freshLesson, freshOutline] = await Promise.all([api.get(`/learn/formations/${slug}/courses/${courseId}`), api.get(`/learn/formations/${slug}`)]);
+    lesson.setData(freshLesson);
+    outline.setData(freshOutline);
   }
 
   if (lesson.status === 'loading' || outline.status === 'loading') return <LoadingState />;
@@ -58,6 +68,23 @@ export default function CoursePage() {
         {t('learn.course.goToFormation')}
       </Button>
     );
+    // R24: a lesson further on is not open yet: back to the one to finish.
+    if (err instanceof ApiError && err.status === 403 && reason === 'locked') {
+      return (
+        <div className="learn-page">
+          <ErrorState message={t('learn.course.locked')} />
+          <p className="center">
+            {err.details?.courseId ? (
+              <Button to={`${catalogue}/${slug}/cours/${err.details.courseId}`} arrow>
+                {t('learn.course.goToCurrent')}
+              </Button>
+            ) : (
+              backToFormation
+            )}
+          </p>
+        </div>
+      );
+    }
     if (err instanceof ApiError && err.status === 403) {
       return (
         <div className="learn-page">
@@ -83,6 +110,9 @@ export default function CoursePage() {
   const completedIds = new Set(f.enrollment?.progress.completedCourseIds ?? []);
   // A lesson written with blocks is shown block by block; an older one (no blocks) as text + files.
   const hasBlocks = course.blocks.length > 0;
+  // R24: a lesson cut into parts is read one part at a time.
+  const inParts = (course.partCount ?? 1) > 1;
+  const partsReady = (course.partsDone ?? 0) >= (course.partsNeeded ?? 0);
   const hasContent = hasBlocks || Boolean(course.body) || course.media.length > 0;
 
   return (
@@ -99,21 +129,32 @@ export default function CoursePage() {
           <ol>
             {f.courses.map((c, index) => (
               <li key={c.id}>
-                <Link
-                  to={`${catalogue}/${slug}/cours/${c.id}`}
-                  className={c.id === course.id ? 'active' : undefined}
-                  aria-current={c.id === course.id ? 'page' : undefined}
-                >
-                  <span className="learn-lesson-number" aria-hidden="true">
-                    {index + 1}
+                {c.locked ? (
+                  // R24: a lesson further on is announced, never reachable before its turn.
+                  <span className="learn-outline-locked" aria-disabled="true">
+                    <span className="learn-lesson-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <span className="learn-outline-title">{c.title}</span>
+                    <Lock size={15} strokeWidth={1.8} aria-label={t('learn.detail.lessonLocked')} />
                   </span>
-                  <span className="learn-outline-title">{c.title}</span>
-                  {completedIds.has(c.id) ? (
-                    <CircleCheck className="done" size={16} strokeWidth={1.9} aria-label={t('learn.detail.lessonDone')} />
-                  ) : (
-                    <Circle size={16} strokeWidth={1.6} aria-label={t('learn.detail.lessonTodo')} />
-                  )}
-                </Link>
+                ) : (
+                  <Link
+                    to={`${catalogue}/${slug}/cours/${c.id}`}
+                    className={c.id === course.id ? 'active' : undefined}
+                    aria-current={c.id === course.id ? 'page' : undefined}
+                  >
+                    <span className="learn-lesson-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <span className="learn-outline-title">{c.title}</span>
+                    {completedIds.has(c.id) ? (
+                      <CircleCheck className="done" size={16} strokeWidth={1.9} aria-label={t('learn.detail.lessonDone')} />
+                    ) : (
+                      <Circle size={16} strokeWidth={1.6} aria-label={t('learn.detail.lessonTodo')} />
+                    )}
+                  </Link>
+                )}
               </li>
             ))}
           </ol>
@@ -138,7 +179,7 @@ export default function CoursePage() {
           <h1>{course.title}</h1>
           {course.summary && <p className="lead">{course.summary}</p>}
 
-          {hasBlocks && <BlockRenderer blocks={course.blocks} />}
+          {inParts ? <LessonParts slug={slug} courseId={courseId} course={course} onProgress={refresh} /> : hasBlocks && <BlockRenderer blocks={course.blocks} />}
 
           {!hasBlocks && course.body && <RichContent html={course.body} />}
 
@@ -212,11 +253,13 @@ export default function CoursePage() {
                   </Button>
                 )}
               </div>
-            ) : (
+            ) : partsReady ? (
               <Button onClick={() => changeCompletion(true)} disabled={saving}>
                 <CircleCheck size={16} strokeWidth={1.9} aria-hidden="true" />
                 {t('learn.course.markDone')}
               </Button>
+            ) : (
+              <p className="cms-muted">{t('learn.parts.finishFirst')}</p>
             )}
           </section>
 
@@ -229,7 +272,12 @@ export default function CoursePage() {
             ) : (
               <span />
             )}
-            {course.nextId ? (
+            {course.nextId && course.nextLocked ? (
+              // R24: the next lesson opens once this one (and its required quiz) is validated.
+              <span className="learn-pager-locked">
+                <Lock size={15} strokeWidth={1.8} aria-hidden="true" /> {t('learn.course.nextLocked')}
+              </span>
+            ) : course.nextId ? (
               <Button to={`${catalogue}/${slug}/cours/${course.nextId}`}>
                 {t('learn.course.next')}
                 <ArrowRight className="icon-dir" size={16} strokeWidth={1.9} aria-hidden="true" />

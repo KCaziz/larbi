@@ -23,7 +23,11 @@ describe('the pedagogical market', () => {
   test('lists every support with its hypotheses, its history and what that history shows', async () => {
     const res = await as('/portefeuille/marche');
     assert.equal(res.status, 200);
-    assert.equal(res.body.supports.length, MARKET_SUPPORTS.length);
+    // The 8 pedagogical supports, then the listed shares of the client's file
+    // (realMarket.js adds them since the real market data): every base support is there.
+    const keys = res.body.supports.map((support) => support.key);
+    for (const support of MARKET_SUPPORTS) assert.ok(keys.includes(support.key), support.key);
+    assert.ok(res.body.supports.length >= MARKET_SUPPORTS.length);
     assert.ok(res.body.version && res.body.hypothesesDate, 'the hypotheses are dated and versioned');
     for (const support of res.body.supports) {
       assert.ok(support.series.length >= 2, support.key);

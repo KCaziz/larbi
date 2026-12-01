@@ -11,12 +11,13 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import NotFoundPage from '../NotFoundPage.jsx';
 import { fieldLabel, isNotFound, labelHeader } from '../../lib/comparator.js';
 import CostLabel from './CostLabel.jsx';
+import BankChoice, { banksQuery, useChosenBanks } from './BankChoice.jsx';
+import Notice from '../../components/ui/Notice.jsx';
 import { useToolsBase } from '../../lib/useToolsBase.js';
 import './Comparator.css';
 
 const NO_ROWS = [];
 const SEGMENT_ORDER = ['particulier', 'professionnel', 'entreprise', 'non_precise'];
-const byName = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
 
 // Rows without an estimated cost go last, whatever the direction: they are not
 // "the cheapest", they are simply not comparable on that criterion.
@@ -31,9 +32,10 @@ export default function ComparatorThemePage() {
   const base = useToolsBase();
   const { theme: themeKey } = useParams();
   const { t, i18n } = useTranslation();
-  const { status, data, error, reload } = useApi(`/tools/comparator/themes/${themeKey}`);
+  // R25-07: nothing is shown before the person chooses the establishments to compare.
+  const [chosen, choose] = useChosenBanks();
+  const { status, data, error, reload } = useApi(`/tools/comparator/themes/${themeKey}${banksQuery(chosen)}`);
 
-  const [bankFilter, setBankFilter] = useState('');
   const [segmentFilter, setSegmentFilter] = useState('');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('name'); // 'name' | 'cost'
@@ -44,13 +46,11 @@ export default function ComparatorThemePage() {
   useDocumentMeta(t('seo.templates.comparatorTheme', { theme: themeLabel }), t('seo.templates.comparatorThemeDescription', { theme: themeLabel }));
 
   // Hooks stay above the early returns below (same order on every render).
-  const banks = useMemo(() => [...new Set(conditions.map((c) => c.bank.name))].sort(byName), [conditions]);
   const segments = useMemo(() => SEGMENT_ORDER.filter((s) => conditions.some((c) => c.segment === s)), [conditions]);
   const hasSegments = segments.some((s) => s !== 'non_precise');
 
   const filtered = useMemo(() => {
     let rows = conditions;
-    if (bankFilter) rows = rows.filter((c) => c.bank.name === bankFilter);
     if (segmentFilter) rows = rows.filter((c) => c.segment === segmentFilter);
     const q = search.trim().toLocaleLowerCase('fr');
     if (q) {
@@ -59,7 +59,7 @@ export default function ComparatorThemePage() {
     }
     if (sortBy === 'cost' && theme?.hasMetric) rows = [...rows].sort(byCost);
     return rows;
-  }, [conditions, bankFilter, segmentFilter, search, sortBy, theme]);
+  }, [conditions, segmentFilter, search, sortBy, theme]);
 
   if (status === 'loading') return <LoadingState />;
   if (status === 'error') {
@@ -68,7 +68,11 @@ export default function ComparatorThemePage() {
   }
 
   const { updatedAt } = data;
-  const filtering = Boolean(bankFilter || segmentFilter || search.trim());
+  const filtering = Boolean(segmentFilter || search.trim());
+  const selection = data.selection;
+  const nameOf = (id) => data.banks.find((bank) => bank.id === id)?.name ?? '';
+  // A rubric the client's file does not document: said so, nothing to choose.
+  const documented = data.banks.some((bank) => bank.available);
 
   return (
     <>
@@ -76,28 +80,29 @@ export default function ComparatorThemePage() {
 
       <div className="comparator-page">
         <nav className="comparator-breadcrumb" aria-label={t('comparator.title')}>
-          <Link to={`${base}/outils/comparateur`}>{t('comparator.title')}</Link>
+          <Link to={`${base}/outils/comparateur${banksQuery(chosen)}`}>{t('comparator.title')}</Link>
           <span className="sep" aria-hidden="true">
             <ChevronRight className="icon-dir" size={14} />
           </span>
           <span aria-current="page">{themeLabel}</span>
         </nav>
 
+        {documented && <BankChoice banks={data.banks} chosen={selection?.bankIds ?? []} onCompare={choose} />}
+
         <p className="comparator-meta">
-          <span>{t('comparator.conditionCount', { count: conditions.length })}</span>
+          {selection && <span>{t('comparator.conditionCount', { count: conditions.length })}</span>}
           {updatedAt && <span>{t('comparator.updatedAt', { date: formatDate(i18n.language, updatedAt) })}</span>}
         </p>
 
-        {/* P8-28: the 25 credit fiches of the client's referential, each with
-            its criteria and its source, live with the credit simulator. */}
-        {theme?.key === 'credits' && (
-          <p className="comparator-disclaimer">
-            {t('comparator.creditFiches')} <Link to={`${base}/outils/credit`}>{t('comparator.creditFichesLink')}</Link>
-          </p>
+
+        {selection?.missing.length > 0 && (
+          <Notice variant="info">{t('comparator.choice.missingResult', { banks: selection.missing.map(nameOf).join(', ') })}</Notice>
         )}
 
-        {conditions.length === 0 ? (
+        {!documented ? (
           <p className="comparator-disclaimer">{t('comparator.notDocumentedBody')}</p>
+        ) : !selection ? null : conditions.length === 0 ? (
+          <p className="comparator-disclaimer">{t('comparator.choice.nothingForChoice')}</p>
         ) : (
           <>
             <div className="comparator-controls">
@@ -108,15 +113,6 @@ export default function ComparatorThemePage() {
                 placeholder={t('comparator.search')}
                 aria-label={t('comparator.search')}
               />
-
-              <select value={bankFilter} onChange={(e) => setBankFilter(e.target.value)} aria-label={t('comparator.bank')}>
-                <option value="">{t('comparator.allBanks')}</option>
-                {banks.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
 
               {hasSegments && (
                 <select value={segmentFilter} onChange={(e) => setSegmentFilter(e.target.value)} aria-label={t('comparator.segment')}>

@@ -165,9 +165,23 @@ describe('P4-05 — critère 3 : le simulateur suit les règles fournies', () =>
   });
 
   test('les 25 offres sont montrées avec leur provenance, aucune ne sert à un calcul d’éligibilité (P8-28)', async () => {
-    const res = await t.request('GET', '/tools/credit/offres', { user });
+    // R25-07: nothing before the person names their bank and one or two others.
+    const none = await t.request('GET', '/tools/credit/offres', { user });
+    assert.equal(none.status, 200);
+    assert.equal(none.body.total, 25);
+    assert.deepEqual(none.body.offres, []);
+    assert.equal(none.body.selection, null);
+    assert.equal(none.body.banques.length, 18, 'the 18 establishments, to choose from');
+    for (const [banques, reason] of [['bna', 'compareWithAnother'], ['bna,cpa,bdl,bea', 'tooManyBanks'], ['bna,inconnue', 'unknownBank'], ['BNA;CPA', 'invalidBanks']]) {
+      const refused = await t.request('GET', `/tools/credit/offres?banques=${encodeURIComponent(banques)}`, { user });
+      assert.equal(refused.status, 422, banques);
+      assert.equal(refused.body.error?.details?.reason, reason, banques);
+    }
+    const res = await t.request('GET', '/tools/credit/offres?banques=bna,cpa,al-baraka', { user });
     assert.equal(res.status, 200);
-    assert.equal(res.body.total, 25);
+    assert.deepEqual([...new Set(res.body.offres.map((offer) => offer.banque))].sort(), ['Al Baraka', 'BNA', 'CPA']);
+    assert.equal(res.body.offres.length, 6);
+    assert.deepEqual(res.body.selection, { bankIds: ['bna', 'cpa', 'al-baraka'], missing: [] });
     assert.equal(res.body.publiables, 0, 'none is computable: its criteria are text');
     assert.ok(res.body.offres.every((offer) => typeof offer.criteres.taux === 'string' && offer.source), 'each fiche with its criteria and its source');
     assert.match(res.body.affichage.notice, /non vérifiée par FINCLUDIA/);

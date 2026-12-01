@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, Menu, Plus } from 'lucide-react';
+import { Check, ChevronDown, LayoutDashboard, LifeBuoy, Lock, LogOut, Menu, Plus, Users, Wallet } from 'lucide-react';
 import { SPACES, rememberedSpace, rememberSpace, userSpaces } from '../../config/spaces.js';
 import '../../pages/espaces/SpaceChoice.css';
 import { useAuth } from '../../auth/useAuth.js';
@@ -45,20 +45,11 @@ export default function AppTopBar({ app = 'budget', menu = null, space: spacePro
     }
   };
 
-  // « Gestion budgétaire / Gestion commune » (P9-01 point 1), and
-  // « Administration » for an administrator (recette R8-09): the one door
-  // between the windows, always at the same place.
-  // R22: « Gestion budgétaire / Gestion commune » belong to the personal space.
-  const apps = [
-    ...(personal && app !== 'admin'
-      ? [
-          { key: 'budget', to: '/app', labelKey: 'appNav.budgetApp', icon: ArrowLeftRight },
-          { key: 'shared', to: '/partage', labelKey: 'appNav.sharedApp', icon: ArrowLeftRight },
-        ]
-      : []),
-    ...(user?.role === 'admin' ? [{ key: 'admin', to: '/admin', labelKey: 'nav.admin', icon: LayoutDashboard }] : []),
-  ];
-  const home = apps.find((entry) => entry.key === app)?.to ?? SPACES.find((entry) => entry.key === space)?.home ?? '/app';
+  // « Administration » for an administrator (recette R8-09). R25-03: the
+  // « Gestion budgétaire / Gestion commune » halves moved into the space
+  // switcher, which lists every space of the account in one place.
+  const apps = user?.role === 'admin' ? [{ key: 'admin', to: '/admin', labelKey: 'nav.admin', icon: LayoutDashboard }] : [];
+  const home = app === 'shared' ? '/partage' : app === 'admin' ? '/admin' : (SPACES.find((entry) => entry.key === space)?.home ?? '/app');
 
   return (
     <header className={`app-topbar${menu ? ' app-topbar-with-menu' : ''}`}>
@@ -73,7 +64,7 @@ export default function AppTopBar({ app = 'budget', menu = null, space: spacePro
         <span>{t('common.brand')}</span>
       </Link>
 
-      <SpaceSwitch space={space} />
+      <SpaceSwitch space={space} app={app} />
 
       {apps.length > 0 && (
       <nav className="app-switcher" aria-label={t('appNav.switcher')}>
@@ -156,14 +147,41 @@ export default function AppTopBar({ app = 'budget', menu = null, space: spacePro
 
 // R22 (2026-11-29): which space the window is in, and the door to the
 // others the account has opened — or to opening another one (premium).
-function SpaceSwitch({ space }) {
+// R25-03 (2026-12-01): one list for every window of the account — the
+// personal space with its two halves (Gestion budgétaire, Gestion commune),
+// then the business spaces. A space the account has not opened is never a
+// direct link: it leads to the choice page, where opening one is Premium.
+function SpaceSwitch({ space, app }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => event.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [open]);
   const opened = userSpaces(user);
   const current = SPACES.find((entry) => entry.key === space) ?? SPACES[0];
+  // The window the person is in: a half of the personal space, or a space.
+  const here = app === 'shared' ? 'shared' : app === 'budget' ? 'budget' : space;
+  const halves = [
+    { key: 'budget', to: '/app', icon: Wallet, labelKey: 'appNav.budgetApp', introKey: 'workspaces.budget.intro' },
+    { key: 'shared', to: '/partage', icon: Users, labelKey: 'appNav.sharedApp', introKey: 'workspaces.shared.intro' },
+  ];
+  const item = (key, to, Icon, label, intro, onClick) => (
+    <Link to={to} className="app-space-item" aria-current={here === key ? 'true' : undefined} onClick={onClick}>
+      <Icon size={18} aria-hidden="true" />
+      <span className="app-space-text">
+        <strong>{label}</strong>
+        {intro && <small>{intro}</small>}
+      </span>
+      {here === key && <Check size={16} className="app-space-check" aria-hidden="true" />}
+    </Link>
+  );
+  const notOpened = SPACES.filter((entry) => !opened.includes(entry.key));
   return (
     <div
       className="app-space-switch"
@@ -172,28 +190,39 @@ function SpaceSwitch({ space }) {
       }}
     >
       <button type="button" className="app-space-button" aria-expanded={open} aria-controls="app-space-menu" title={t('workspaces.switch')} onClick={() => setOpen((value) => !value)}>
-        <current.icon size={16} aria-hidden="true" />
-        <span className="app-space-label">{t(`workspaces.${current.key}.name`)}</span>
+        {here === 'shared' ? <Users size={16} aria-hidden="true" /> : current.key === 'particulier' ? <Wallet size={16} aria-hidden="true" /> : <current.icon size={16} aria-hidden="true" />}
+        <span className="app-space-label">{here === 'shared' ? t('appNav.sharedApp') : current.key === 'particulier' ? t('appNav.budgetApp') : t(`workspaces.${current.key}.name`)}</span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {open && (
         <div id="app-space-menu" className="app-space-menu">
+          <p className="app-space-heading">{t('workspaces.mine')}</p>
           <ul>
-            {SPACES.filter((entry) => opened.includes(entry.key)).map((entry) => (
-              <li key={entry.key}>
-                <Link to={entry.home} className="app-space-item" aria-current={entry.key === space ? 'true' : undefined} onClick={() => rememberSpace(entry.key)}>
-                  <entry.icon size={16} aria-hidden="true" />
-                  {t(`workspaces.${entry.key}.name`)}
-                </Link>
-              </li>
-            ))}
+            {/* R25 (2026-12-01): the five spaces of FINCLUDIA side by side — gestion
+                budgétaire and gestion commune are the two windows of the personal space. */}
+            {SPACES.filter((entry) => opened.includes(entry.key)).flatMap((entry) =>
+              entry.key === 'particulier'
+                ? halves.map((half) => <li key={half.key}>{item(half.key, half.to, half.icon, t(half.labelKey), t(half.introKey), () => rememberSpace(entry.key))}</li>)
+                : [<li key={entry.key}>{item(entry.key, entry.home, entry.icon, t(`workspaces.${entry.key}.name`), t(`workspaces.${entry.key}.short`), () => rememberSpace(entry.key))}</li>],
+            )}
           </ul>
-          {opened.length < SPACES.length && (
+          {notOpened.length > 0 && (
             <div className="app-space-more">
-              <Link to="/mes-espaces" className="app-space-item">
-                <Plus size={16} aria-hidden="true" />
-                {t('workspaces.openAnother')}
-              </Link>
+              <p className="app-space-heading">{t('workspaces.openAnother')}</p>
+              <ul>
+                {notOpened.map((entry) => (
+                  <li key={entry.key}>
+                    <Link to="/mes-espaces" className="app-space-item app-space-locked">
+                      <entry.icon size={18} aria-hidden="true" />
+                      <span className="app-space-text">
+                        <strong>{t(`workspaces.${entry.key}.name`)}</strong>
+                        <small>{t('workspaces.choice.premiumBadge')}</small>
+                      </span>
+                      <Lock size={14} className="app-space-check" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

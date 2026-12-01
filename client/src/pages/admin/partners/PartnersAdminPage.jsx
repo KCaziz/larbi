@@ -334,7 +334,9 @@ function Requests({ requests, run }) {
 // ---- the partners' spaces ---------------------------------------------------------
 // Lot I (2026-11-25): the partners' own spaces (financer, institution,
 // crowdfunding platform), their members and licences.
-const KINDS = ['financer', 'institution', 'cip'];
+// R23: 'accounting' — an accounting firm, with its manager, controllers and collaborators.
+const KINDS = ['financer', 'institution', 'cip', 'accounting'];
+const FIRM_ROLES = ['manager', 'controller', 'member'];
 
 function Spaces({ spaces, run }) {
   const { t } = useTranslation();
@@ -407,6 +409,8 @@ function Spaces({ spaces, run }) {
 function SpaceCard({ space: sp, run, reload }) {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
+  const [role, setRole] = useState('manager');
+  const firm = sp.kind === 'accounting';
   return (
     <li className={`business-document partners-space partners-space-${sp.kind}${sp.active ? '' : ' is-off'}`}>
       <div className="business-document-head">
@@ -429,6 +433,7 @@ function SpaceCard({ space: sp, run, reload }) {
               <li key={m.id}>
                 <span>
                   <Mail size={14} aria-hidden="true" /> {m.user.email}
+                  {firm && <span className="inv-badge">{t(`firm.roles.${m.role}`)}</span>}
                 </span>
                 <Button type="button" variant="secondary" className="inv-danger" onClick={() => run(() => api.delete(`/admin/partenaires/espaces/${sp.id}/membres/${m.id}`), 'adminPartners.saved', reload)}>
                   <Trash2 size={15} aria-hidden="true" />
@@ -442,13 +447,25 @@ function SpaceCard({ space: sp, run, reload }) {
           className="partners-add-member"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await run(() => api.post(`/admin/partenaires/espaces/${sp.id}/membres`, { email: email.trim() }), 'adminPartners.memberAdded', reload)) setEmail('');
+            if (await run(() => api.post(`/admin/partenaires/espaces/${sp.id}/membres`, { email: email.trim(), ...(firm ? { role } : {}) }), 'adminPartners.memberAdded', reload)) setEmail('');
           }}
         >
           <label>
             {t('adminPartners.memberEmail')}
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} placeholder="nom@exemple.dz" required />
           </label>
+          {firm && (
+            <label>
+              {t('firm.roleLabel')}
+              <select value={role} onChange={(e) => setRole(e.target.value)}>
+                {FIRM_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {t(`firm.roles.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <Button type="submit" variant="primary">
             <UserPlus size={16} aria-hidden="true" />
             {t('adminPartners.addMember')}

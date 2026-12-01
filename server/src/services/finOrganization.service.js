@@ -1,6 +1,7 @@
 import {
   MANDATED_ROLES,
   MANDATE_SCOPE_OF,
+  FIRM_HEADER,
   ORGANIZATION_HEADER,
   PERMISSIONS,
   permissionsOf,
@@ -76,6 +77,12 @@ export async function listMyOrganizations(prisma, user, space = null) {
  */
 export async function resolveOrganization(prisma, req, action, { optional = false } = {}) {
   const wanted = req.get?.(ORGANIZATION_HEADER) || null;
+  // R24: an accounting firm working on a client's books from its own space.
+  const firm = req.get?.(FIRM_HEADER) || null;
+  if (firm) {
+    const { firmOrganizationContext } = await import('./finAccountingFirm.service.js');
+    return firmOrganizationContext(prisma, req.user, firm, wanted, action);
+  }
   const memberships = await prisma.finOrganizationMember.findMany({
     where: { userId: req.user.id, status: 'active', ...(wanted ? { businessId: wanted } : {}), business: live },
     include: { business: true, mandates: true },

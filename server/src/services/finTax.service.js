@@ -1,0 +1,216 @@
+import { HttpError } from '../utils/httpError.js';
+import { DEFAULT_REGIME_OF_PUBLIC, RETURN_OF_REGIME, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { confirmedValue } from './regulatoryParams.service.js';
+import { journal } from './finOrganization.service.js';
+import { afterCut, cutDate } from './finLedger.service.js';
+import { chartOf, statements, trialBalance } from './finLedgerView.js';
+import { listAssets } from './finLedgerClose.service.js';
+
+/**
+ * R24 (2026-11-30) — the tax side of the books, for the organisation AND its
+ * accounting firm (same routes, the firm under a « finance » mandate):
+ *   - the regime, declared on the company file (by default from its public);
+ *   - the calendar of its declarations for a year, each with its due date and
+ *     its state (filed, late, to come), « à vérifier » until the administration
+ *     confirms the calendar (FISC-001) and the forms (FISC-002);
+ *   - the annual return of its regime, laid out from the validated entries:
+ *     the SCF « liasse » for the real regime, the G13 statement of the liberal
+ *     professions, the turnover of the G12 / G12 bis for the IFU.
+ * No tax is computed (DEC-001): the figures are those of the books, the rates
+ * are the administration's to confirm, and every return is a draft to check
+ * before it is filed on the DGI's own forms.
+ */
+
+export const regimeOf = (business) => business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null;
+const pad = (n) => String(n).padStart(2, '0');
+const day = (y, m, d) => new Date(Date.UTC(y, m - 1, Math.min(d, new Date(Date.UTC(y, m, 0)).getUTCDate())));
+
+/** Every occurrence of an obligation for the declared year: { period, dueAt }. */
+export function occurrences(obligation, year) {
+  const due = obligation.due;
+  if (due.kind === 'monthly') return Array.from({ length: 12 }, (_, i) => ({ period: `${year}-${pad(i + 1)}`, dueAt: day(i === 11 ? year + 1 : year, i === 11 ? 1 : i + 2, due.day) }));
+  if (due.kind === 'quarterly') return [1, 2, 3, 4].map((q) => ({ period: `${year}-T${q}`, dueAt: day(q === 4 ? year + 1 : year, q === 4 ? 1 : q * 3 + 1, due.day) }));
+  return [{ period: String(year), dueAt: day(due.next ? year + 1 : year, due.month, due.day) }];
+}
+
+async function hasStaff(prisma, businessId) {
+  return (await prisma.finBusinessEmployee.count({ where: { businessId } })) > 0;
+}
+
+async function provisional(at) {
+  const keys = [];
+  for (const key of Object.values(TAX_RULE_KEYS)) if ((await confirmedValue(key, at)) === null) keys.push(key);
+  return keys;
+}
+
+/** The tax calendar of a year (ECR-0013, ECR-0027): what, which form, by when, done or not. */
+export async function taxCalendar(prisma, ctx, { year } = {}) {
+  const y = Number(year) || new Date().getUTCFullYear();
+  const regime = regimeOf(ctx.business);
+  const staff = await hasStaff(prisma, ctx.business.id);
+  const filings = await prisma.finTaxFiling.findMany({ where: { businessId: ctx.business.id } });
+  const filed = new Map(filings.map((f) => [`${f.obligation}|${f.period}`, f]));
+  const today = new Date();
+  const joined = new Date(ctx.business.createdAt ?? 0);
+  const rows = regime
+    ? TAX_OBLIGATIONS.filter((o) => o.regimes.includes(regime) && (!o.employer || staff)).flatMap((o) =>
+        occurrences(o, y).map(({ period, dueAt }) => {
+          const done = filed.get(`${o.key}|${period}`) ?? null;
+          return {
+            obligation: o.key,
+            form: o.form,
+            period,
+            dueAt,
+            // Due before the organisation came to FINCLUDIA: maybe filed already, never « late ».
+            status: done ? 'filed' : dueAt < joined ? 'past' : dueAt < today ? 'late' : 'upcoming',
+            filing: done ? { id: done.id, filedAt: done.filedAt, reference: done.reference, note: done.note } : null,
+          };
+        }),
+      )
+    : [];
+  rows.sort((a, b) => a.dueAt - b.dueAt || a.obligation.localeCompare(b.obligation));
+  const toVerify = await provisional(today);
+  return {
+    annee: y,
+    regime,
+    regimeDeclare: ctx.business.taxRegime ?? null,
+    regimes: TAX_REGIMES,
+    salaries: staff,
+    echeances: rows,
+    prochaine: rows.find((r) => r.status !== 'filed' && r.dueAt >= today) ?? null,
+    enRetard: rows.filter((r) => r.status === 'late').length,
+    aVerifier: toVerify.length > 0,
+    reglesAVerifier: toVerify,
+  };
+}
+
+/** The organisation declares its regime (the holder, or the firm under mandate). */
+export async function setRegime(prisma, ctx, { regime }) {
+  const business = await prisma.finBusiness.update({ where: { id: ctx.business.id }, data: { taxRegime: regime } });
+  await journal(prisma, { businessId: business.id, actorId: ctx.member.userId, action: 'tax.regime', objectType: 'business', objectId: business.id, details: { regime } });
+  return { regime: regimeOf(business), regimeDeclare: business.taxRegime };
+}
+
+/** A declaration of the calendar marked as filed (with its reference), or unmarked. */
+export async function markFiled(prisma, ctx, { obligation, period, filedAt, reference, note }) {
+  const regime = regimeOf(ctx.business);
+  const rule = TAX_OBLIGATIONS.find((o) => o.key === obligation);
+  if (!rule || !regime || !rule.regimes.includes(regime)) throw new HttpError(422, 'Not a declaration of this regime', { reason: 'obligationUnknown' });
+  const year = Number(period.slice(0, 4));
+  if (!occurrences(rule, year).some((o) => o.period === period)) throw new HttpError(422, 'Not a period of this declaration', { reason: 'periodInvalid' });
+  const data = { filedAt: filedAt ? new Date(filedAt) : new Date(), reference: reference ?? null, note: note ?? null, byUserId: ctx.member.userId };
+  const row = await prisma.finTaxFiling.upsert({
+    where: { businessId_obligation_period: { businessId: ctx.business.id, obligation, period } },
+    update: data,
+    create: { businessId: ctx.business.id, obligation, period, ...data },
+  });
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'tax.filed', objectType: 'tax', objectId: row.id, details: { obligation, period, reference: row.reference } });
+  return row;
+}
+
+export async function unmarkFiled(prisma, ctx, id) {
+  const row = await prisma.finTaxFiling.findFirst({ where: { id, businessId: ctx.business.id } });
+  if (!row) throw new HttpError(404, 'Not found');
+  await prisma.finTaxFiling.delete({ where: { id } });
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'tax.unfiled', objectType: 'tax', objectId: id, details: { obligation: row.obligation, period: row.period } });
+  return { ok: true };
+}
+
+// ---- the annual return, from the books ------------------------------------------------------
+
+const sumOf = (rows, prefixes, side) => rows.filter((r) => prefixes.some((p) => r.code.startsWith(p))).reduce((s, r) => s + (side === 'debit' ? r.debit - r.credit : r.credit - r.debit), 0);
+const detail = (rows, prefixes, side) =>
+  rows
+    .filter((r) => prefixes.some((p) => r.code.startsWith(p)))
+    .map((r) => ({ compte: r.code, libelle: r.label, montant: side === 'debit' ? r.debit - r.credit : r.credit - r.debit }))
+    .filter((r) => r.montant !== 0);
+
+/**
+ * The annual return of the regime for `year`, from the validated entries of
+ * that year (the movements) and the balances at its end (the balance sheet).
+ */
+export async function annualReturn(prisma, ctx, { year } = {}) {
+  const y = Number(year) || new Date().getUTCFullYear() - 1;
+  const regime = regimeOf(ctx.business);
+  const from = new Date(Date.UTC(y, 0, 1));
+  const to = new Date(Date.UTC(y, 11, 31, 23, 59, 59));
+  const [own, entries] = await Promise.all([
+    prisma.finLedgerAccount.findMany({ where: { businessId: ctx.business.id } }),
+    prisma.finLedgerEntry.findMany({ where: { businessId: ctx.business.id, status: 'validated' }, include: { lines: true } }),
+  ]);
+  const chart = chartOf(own);
+  // The opening entry (AN) of the year carries the balances, not movements of the year.
+  const movements = entries.filter((e) => e.journal !== 'AN');
+  const year_ = trialBalance(movements, { from, to }, chart).comptes;
+  const cut = await cutDate(prisma, ctx.business.id, to);
+  const states = statements(trialBalance(afterCut(entries, cut), { to }, chart));
+  const kind = regime ? RETURN_OF_REGIME[regime] : null;
+  const base = {
+    annee: y,
+    regime,
+    modele: kind,
+    vide: entries.filter((e) => new Date(e.date) >= from && new Date(e.date) <= to).length === 0,
+    aVerifier: (await provisional(new Date())).length > 0,
+    devise: ctx.business.currency,
+  };
+  if (kind === 'g12') {
+    const turnover = sumOf(year_, ['70'], 'credit');
+    const before = trialBalance(movements, { from: new Date(Date.UTC(y - 1, 0, 1)), to: new Date(Date.UTC(y - 1, 11, 31, 23, 59, 59)) }, chart).comptes;
+    return { ...base, tableaux: { chiffreAffaires: { realise: turnover, anneePrecedente: sumOf(before, ['70'], 'credit'), detail: detail(year_, ['70'], 'credit') } } };
+  }
+  if (kind === 'g13') {
+    const receipts = sumOf(year_, ['70', '75', '76', '77'], 'credit');
+    const groups = [
+      ['achats', ['60']],
+      ['servicesExterieurs', ['61', '62']],
+      ['personnel', ['63']],
+      ['impotsTaxes', ['64']],
+      ['autresCharges', ['65', '67']],
+      ['chargesFinancieres', ['66']],
+      ['dotations', ['68']],
+    ].map(([key, prefixes]) => ({ rubrique: key, montant: sumOf(year_, prefixes, 'debit') }));
+    const spent = groups.reduce((s, g) => s + g.montant, 0);
+    return { ...base, tableaux: { recettes: { total: receipts, detail: detail(year_, ['70', '75', '76', '77'], 'credit') }, depenses: { total: spent, rubriques: groups }, resultat: { beneficeNet: receipts - spent } } };
+  }
+  if (kind === 'liasse') {
+    const assets = await listAssets(prisma, ctx, { year: y });
+    // Stocks: the balance at the end of the year, and its change by the movements of the
+    // year (the opening entry excluded): the start is the end minus the change.
+    const closing = trialBalance(afterCut(entries, cut), { to }, chart).comptes.filter((r) => r.code.startsWith('3'));
+    const change = new Map(year_.filter((r) => r.code.startsWith('3')).map((r) => [r.code, r.debit - r.credit]));
+    return {
+      ...base,
+      tableaux: {
+        bilanActif: states.bilan.actif,
+        bilanPassif: states.bilan.passif,
+        ecartBilan: states.bilan.ecart,
+        compteResultat: states.resultat,
+        stocks: {
+          lignes: closing.map((r) => ({ compte: r.code, libelle: r.label, initial: r.closing - (change.get(r.code) ?? 0), final: r.closing, variation: change.get(r.code) ?? 0 })),
+        },
+        personnelImpots: { personnel: detail(year_, ['63'], 'debit'), impotsTaxes: detail(year_, ['64'], 'debit') },
+        immobilisations: { lignes: assets.immobilisations.map((a) => ({ libelle: a.label, compte: a.account, acquisition: a.acquiredAt, cout: a.cost, dotation: a.dotation, cumul: a.cumul, valeurNette: a.valeurNette })), totaux: assets.totaux },
+        resultatFiscal: { resultatComptable: states.resultat.resultat, reintegrations: null, deductions: null },
+      },
+    };
+  }
+  return { ...base, tableaux: null };
+}
+
+/** The annual return as a CSV file (one line per figure), for the accountant's own tools. */
+export function returnCsv(ret) {
+  const lines = [['tableau', 'rubrique', 'montant']];
+  const push = (table, key, amount) => lines.push([table, key, amount === null || amount === undefined ? '' : (amount / 100).toFixed(2)]);
+  const walk = (table, value) => {
+    if (value === null || value === undefined) return;
+    if (typeof value === 'number') return push(table, '', value);
+    if (Array.isArray(value)) return value.forEach((row) => push(table, row.compte ?? row.rubrique ?? row.libelle ?? '', row.montant ?? row.variation ?? row.valeurNette ?? null));
+    for (const [key, v] of Object.entries(value)) {
+      if (typeof v === 'number' || v === null) push(table, key, v);
+      else walk(`${table}.${key}`, v);
+    }
+  };
+  for (const [table, value] of Object.entries(ret.tableaux ?? {})) walk(table, value);
+  const cell = (v) => (/[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  return `${lines.map((row) => row.map(cell).join(';')).join('\n')}\n`;
+}

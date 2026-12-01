@@ -5,18 +5,19 @@ import {
   Briefcase,
   Calculator,
   CircleCheck,
+  Globe2,
   GraduationCap,
   Languages,
   Layers,
   Scale,
   ShieldCheck,
   TrendingUp,
-  Users,
   UsersRound,
   Wallet,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button.jsx';
+import SpacesOrbit from './accueil/SpacesOrbit.jsx';
 import Waves from '../components/ui/Waves.jsx';
 import Section from '../components/ui/Section.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
@@ -46,23 +47,22 @@ const stats = [
 
 // « Nos grands univers » (refonte 2026-11-16, after the client's model): every
 // card leads to something the platform really offers today.
+// R25 (2026-12-01): a card whose space needs an account opens the sign-in,
+// which then goes on to that space (`from`); /fonctionnalites is for a
+// signed-in person asking for a premium resource.
 const universes = [
-  { key: 'budget', icon: Wallet, to: '/fonctionnalites' },
-  { key: 'shared', icon: UsersRound, to: '/fonctionnalites' },
-  { key: 'business', icon: Briefcase, to: '/fonctionnalites' },
-  { key: 'paper', icon: TrendingUp, to: '/fonctionnalites' },
+  { key: 'budget', icon: Wallet, to: '/connexion', from: '/app' },
+  { key: 'shared', icon: UsersRound, to: '/connexion', from: '/partage' },
+  { key: 'business', icon: Briefcase, to: '/connexion', from: '/pro' },
+  { key: 'paper', icon: TrendingUp, to: '/connexion', from: '/app/portefeuille' },
   { key: 'compare', icon: Scale, to: '/outils/comparateur' },
   { key: 'simulate', icon: Calculator, to: '/outils/simulateurs' },
   { key: 'learn', icon: GraduationCap, to: '/formations' },
   { key: 'glossary', icon: BookOpenText, to: '/apprendre' },
 ];
 
-// Two FINCLUDIA solutions (client positioning, 2026-10): FINCLUDIA Particulier
-// (the 8 personal journeys, P3-18) and FINCLUDIA Entreprise (the pre-existing
-// auto-entrepreneur / PME / PMI categories). The 8 journey labels are read
-// from `account.fin.publics` — the exact list the profile form already uses
-// — rather than re-typed here, so the two can never drift apart.
-const businessTypes = ['autoEntrepreneur', 'pme', 'pmi'];
+// The 8 personal journey labels are read from `account.fin.publics`, the
+// exact list the profile form already uses, so the two can never drift apart.
 
 export default function HomePage() {
   const { t, i18n } = useTranslation();
@@ -140,12 +140,14 @@ export default function HomePage() {
                   {p.label.split(' — ')[0]}
                 </li>
               ))}
-            {businessTypes.map((key) => (
-              <li key={key} className="audience-business">
-                <Briefcase size={16} aria-hidden="true" />
-                {t(`accountTypes.${key}`)}
-              </li>
-            ))}
+            <li className="audience-business">
+              <Briefcase size={16} aria-hidden="true" />
+              {t('workspaces.professionnel.name')}
+            </li>
+            <li className="audience-business">
+              <Globe2 size={16} aria-hidden="true" />
+              {t('workspaces.international.name')}
+            </li>
           </ul>
           <Link to="/inscription" className="audience-cta">
             {t('home.audience.cta')} <ArrowRight size={16} aria-hidden="true" className="icon-dir" />
@@ -153,24 +155,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Section title={t('home.universes.title')} subtitle={t('home.universes.subtitle')}>
-        <div className="universe-grid">
-          {universes.map((universe, index) => (
-            <Reveal as="div" key={universe.key} delay={index * 40}>
-              <Link to={universe.to} className="universe-card">
-                <span className="universe-icon" aria-hidden="true">
-                  <universe.icon size={22} strokeWidth={1.75} />
-                </span>
-                <span className="universe-text">
-                  <strong>{t(`home.universes.items.${universe.key}.title`)}</strong>
-                  <span>{t(`home.universes.items.${universe.key}.body`)}</span>
-                </span>
-                <ArrowRight className="universe-arrow icon-dir" size={18} aria-hidden="true" />
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
+      <SpacesOrbit />
 
       <Section alt title={t('home.steps.title')} subtitle={t('home.steps.subtitle')}>
         <div className="steps">
@@ -184,47 +169,23 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section title={t('home.accounts.title')} subtitle={t('home.accounts.body')}>
-        <div className="offers-grid">
-          <Reveal as="article" className="offer-card">
-            <span className="icon-badge tone-primary" aria-hidden="true">
-              <Users size={22} strokeWidth={1.6} />
-            </span>
-            <h3>{t('home.accounts.individual.title')}</h3>
-            <p>{t('home.accounts.individual.body')}</p>
-            <div className="offer-chips">
-              {publics.map((p) => (
-                <span className="offer-chip" key={p.code}>
-                  {p.label}
+      <Section title={t('home.universes.title')} subtitle={t('home.universes.subtitle')}>
+        <div className="universe-grid">
+          {universes.map((universe, index) => (
+            <Reveal as="div" key={universe.key} delay={index * 40}>
+              <Link to={universe.to} state={universe.from ? { from: universe.from } : undefined} className="universe-card">
+                <span className="universe-icon" aria-hidden="true">
+                  <universe.icon size={22} strokeWidth={1.75} />
                 </span>
-              ))}
-            </div>
-            <Button to="/compte/fincludia" variant="ghost" arrow>
-              {t('home.accounts.individual.cta')}
-            </Button>
-          </Reveal>
-
-          <Reveal as="article" className="offer-card" delay={100}>
-            <span className="icon-badge tone-brass" aria-hidden="true">
-              <Briefcase size={22} strokeWidth={1.6} />
-            </span>
-            <h3>{t('home.accounts.business.title')}</h3>
-            <p>{t('home.accounts.business.body')}</p>
-            <div className="offer-chips">
-              {businessTypes.map((key) => (
-                <span className="offer-chip" key={key}>
-                  {t(`accountTypes.${key}`)}
+                <span className="universe-text">
+                  <strong>{t(`home.universes.items.${universe.key}.title`)}</strong>
+                  <span>{t(`home.universes.items.${universe.key}.body`)}</span>
                 </span>
-              ))}
-            </div>
-            <Button to="/compte/type" variant="ghost" arrow>
-              {t('home.accounts.business.cta')}
-            </Button>
-          </Reveal>
+                <ArrowRight className="universe-arrow icon-dir" size={18} aria-hidden="true" />
+              </Link>
+            </Reveal>
+          ))}
         </div>
-        <Button to="/fonctionnalites" variant="ghost" arrow className="mt-lg">
-          {t('home.accounts.cta')}
-        </Button>
       </Section>
 
       <section className="cta-band cta-band-gradient cta-has-waves">

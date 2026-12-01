@@ -262,3 +262,29 @@
 .block-resources small {
   color: var(--text);
 }
+
+/* R24: where a part starts, in the author's preview. */
+.block-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-block-start: 2px dashed var(--border-strong, var(--border));
+}
+
+.block-part-kind {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.block-part.is-exercise .block-part-kind {
+  color: var(--accent);
+}
+
+.block-part p {
+  flex-basis: 100%;
+  margin: 0;
+}

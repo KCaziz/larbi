@@ -72,6 +72,9 @@ export const PERMISSIONS = {
   // Accounting: the accountants, the external one under a « finance » mandate.
   'ledger.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   'ledger.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
+  // R24: the tax calendar and the annual return, the regime declared.
+  'tax.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
+  'tax.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
 };
 
 // The scope of mandate each action reaches, for a mandated role.
@@ -82,7 +85,16 @@ export const MANDATE_SCOPE_OF = {
   'stock.read': ['finance', 'documents'],
   'ledger.read': ['finance'],
   'ledger.write': ['finance'],
+  'tax.read': ['finance'],
+  'tax.write': ['finance'],
 };
+
+// R24: an accounting firm (R23) keeps the books of a client from its own space,
+// under a mandate in force covering « finance »: the request says which firm
+// (`X-Cabinet`) and which organisation (`X-Organisation`). It acts as the
+// external accountant, for these actions only.
+export const FIRM_HEADER = 'x-cabinet';
+export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write'];
 
 export const permissionsOf = (role) => Object.keys(PERMISSIONS).filter((action) => PERMISSIONS[action].includes(role));
 

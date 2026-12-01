@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { UserPlus } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/useAuth.js';
 import { ApiError, errorKey } from '../../lib/api.js';
@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const { status, register, login } = useAuth();
   const navigate = useNavigate();
   const accountTypes = useAccountTypes();
+  const [params] = useSearchParams();
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -30,7 +31,11 @@ export default function RegisterPage() {
 
   // Until the user picks one, default to the first type the API returned.
   // R22: the first one shown — the list is grouped by space, personal first.
-  const firstShown = SPACES.map((space) => accountTypes.types.find((type) => (type.space ?? 'particulier') === space.key)).find(Boolean);
+  // R24: `?espace=professionnel` (a card of the home page) starts on that space's first type.
+  const wanted = SPACES.find((space) => space.key === params.get('espace'));
+  const firstShown =
+    (wanted && accountTypes.types.find((type) => (type.space ?? 'particulier') === wanted.key)) ??
+    SPACES.map((space) => accountTypes.types.find((type) => (type.space ?? 'particulier') === space.key)).find(Boolean);
   const accountType = form.accountType || firstShown?.value || '';
 
   const handleChange = (event) => {

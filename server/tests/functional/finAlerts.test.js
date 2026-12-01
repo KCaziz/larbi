@@ -13,6 +13,8 @@ let generateAlerts;
 
 const DAY = 86_400_000;
 const iso = (date) => new Date(date).toISOString();
+// A moment ago, so still this month: on the 1st, yesterday is last month (R25, 2026-12-01).
+const recent = () => new Date(Date.now() - 60_000);
 const dayStart = (offset = 0) => {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) + offset * DAY);
@@ -69,7 +71,7 @@ describe('P8-18 — the client’s alerts', () => {
   test('AL-P10 — a debt due in two days, and one past its date; the share of income at the referential’s levels', async () => {
     await as('POST', '/fin/debts', { label: 'Téléphone', outstandingPrincipal: 2000000, monthlyInstalment: 200000, currency: 'DZD', dueDate: iso(dayStart(2)) });
     await as('POST', '/fin/debts', { label: 'Voiture', outstandingPrincipal: 9000000, monthlyInstalment: 2000000, currency: 'DZD', dueDate: iso(dayStart(-3)) });
-    await as('POST', '/fin/transactions', { kind: 'income', value: 5000000, currency: 'DZD', occurredAt: iso(dayStart(-1)) });
+    await as('POST', '/fin/transactions', { kind: 'income', value: 5000000, currency: 'DZD', occurredAt: iso(recent()) });
     const raised = await types();
     assert.ok(raised.includes('debt_due:soon'), raised.join(','));
     assert.ok(raised.includes('debt_due:overdue'), raised.join(','));

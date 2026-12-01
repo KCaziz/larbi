@@ -9,7 +9,7 @@ import { richTextToPlain, sanitizeRichText } from './sanitize.service.js';
 // as everywhere), links must be http(s), a code block is plain text, a table is a grid of
 // plain text cells — there is never a raw HTML fragment stored "as is".
 
-export const BLOCK_TYPES = ['text', 'image', 'video', 'file', 'code', 'table', 'quote', 'callout', 'resources'];
+export const BLOCK_TYPES = ['text', 'image', 'video', 'file', 'code', 'table', 'quote', 'callout', 'resources', 'part'];
 // Blocks that show an uploaded file, and the kind of file each one accepts.
 export const MEDIA_BLOCK_KIND = { image: 'image', video: 'video', file: 'document' };
 export const BLOCK_FOR_MEDIA_KIND = { image: 'image', video: 'video', document: 'file' };
@@ -71,6 +71,21 @@ const SCHEMAS = {
       items: z.array(z.object({ label: plain(150), url: httpUrl, description: plain(300) }).strict()).max(20).default([]),
     })
     .strict(),
+  // R24: the start of a part of the lesson — more of the course, or an exercise.
+  // An exercise may ask one question (2 to 6 choices, `answer` = the index of
+  // the right one): the learner goes on only with the right answer, checked by
+  // the server (the answer is never sent to the learner).
+  part: z
+    .object({
+      kind: z.enum(['lesson', 'exercise']).default('lesson'),
+      title: plain(150),
+      question: plain(500),
+      choices: z.array(plain(200)).max(6).default([]),
+      answer: z.number().int().min(0).max(5).nullable().default(null),
+      explanation: plain(1000),
+    })
+    .strict()
+    .refine((d) => d.answer === null || d.answer < d.choices.length, 'The answer must be one of the choices'),
 };
 
 // Returns the cleaned `data` of a block, or throws a 400.
@@ -109,6 +124,8 @@ export function blockHasContent(block) {
       return Boolean(d.title || richTextToPlain(d.html));
     case 'resources':
       return (d.items ?? []).length > 0;
+    case 'part':
+      return Boolean(d.title || d.question);
     default:
       return false;
   }

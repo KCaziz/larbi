@@ -115,7 +115,7 @@ export default function RegulatoryConfirm() {
                 <span className="regulatory-group">{t(`admin.regulatory.groups.${param.group}`)}</span>
               </div>
               <p className="regulatory-proposed">
-                {param.candidate === null ? t('admin.regulatory.noCandidate') : t('admin.regulatory.proposed', { value: param.kind === 'rate' ? `${shown(param, i18n)} %` : `${new Intl.NumberFormat(i18n.language).format(Number(param.candidate))} DZD` })}{' '}
+                {param.candidate === null ? t('admin.regulatory.noCandidate') : param.kind === 'text' ? t('admin.regulatory.proposedBelow') : t('admin.regulatory.proposed', { value: param.kind === 'rate' ? `${shown(param, i18n)} %` : `${new Intl.NumberFormat(i18n.language).format(Number(param.candidate))} DZD` })}{' '}
                 <a href={param.source} target="_blank" rel="noreferrer">
                   {t('admin.regulatory.source')} <ExternalLink size={12} aria-hidden="true" />
                 </a>

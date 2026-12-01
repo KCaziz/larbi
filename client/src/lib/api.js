@@ -12,8 +12,21 @@ const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const ORGANISATION_KEY = 'fincludia.organisation';
 // R22: and the space the page belongs to (`X-Espace`): the professional and
 // the international spaces each have their own organisations.
+// R24: an accounting firm keeps a client's books from its own space. While its
+// page of a client's accounting is open, the organisation's routes are asked
+// for that client, through the firm (the server checks the mandate each time).
+let firmContext = null;
+export function setFirmContext(context) {
+  firmContext = context;
+}
+// Cleared only by the page that set it: the page of the next client may already have set its own.
+export function clearFirmContext(context) {
+  if (firmContext === context) firmContext = null;
+}
+
 function organisationHeader(path) {
   if (!path.startsWith('/fin/entreprise')) return {};
+  if (firmContext) return { 'X-Cabinet': firmContext.spaceId, 'X-Organisation': firmContext.businessId };
   const where = typeof window !== 'undefined' ? window.location.pathname : '';
   const space = /^\/international(\/|$)/.test(where) ? 'international' : /^\/pro(\/|$)/.test(where) ? 'professionnel' : null;
   const headers = space ? { 'X-Espace': space } : {};
@@ -114,6 +127,17 @@ export const api = {
       }
       throw new ApiError(response.status, data?.error?.message ?? response.statusText, data?.error?.details);
     }
+    return response.blob();
+  },
+  // R24: GETs a file (a CSV export) with the same headers as every other call.
+  async getFile(path) {
+    let response;
+    try {
+      response = await fetch(`${BASE_URL}${path}`, { credentials: 'include', cache: 'no-store', headers: typeof window === 'undefined' ? {} : organisationHeader(path) });
+    } catch {
+      throw new ApiError(0, 'Network error');
+    }
+    if (!response.ok) throw new ApiError(response.status, response.statusText);
     return response.blob();
   },
 };

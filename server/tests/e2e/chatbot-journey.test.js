@@ -55,7 +55,8 @@ describe('guided assistant, end to end', { skip: findChrome() ? false : 'no Chro
   test('an administrator writes a question, it stays a draft until published', async () => {
     await setSession(admin);
     await b.goto(`${site.url}/admin/assistant`);
-    assert.ok(await b.waitText(c.admin.subtitle));
+    // The page has tabs since the guided paths: « Questions » opens first.
+    assert.ok(await b.waitText(c.admin.add));
     assert.ok(await b.click(c.admin.add));
     assert.ok(await b.waitFor("Boolean(document.querySelector('#cb-question'))"));
     await b.type('#cb-question', QUESTION);

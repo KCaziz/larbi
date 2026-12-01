@@ -241,12 +241,17 @@ describe('P7-02 — ce que ce module refuse de produire', () => {
   test('aucun chiffre du module ne prétend être un résultat comptable', () => {
     // Les libellés sont lus par des gens : « résultat » y serait compris comme
     // le résultat de l'exercice.
-    const suspicious = BUSINESS_FORMULAS.filter((f) => /résultat|bilan|TVA/i.test(f.label));
+    // Sauf E046 : le résultat de la comptabilité simplifiée du lot G, demandé par
+    // le client et présenté « simplifié, non certifié » (sa condition le dit).
+    const suspicious = BUSINESS_FORMULAS.filter((f) => /résultat|bilan|TVA/i.test(f.label) && f.id !== 'E046');
     assert.deepEqual(suspicious.map((f) => f.id), []);
+    assert.match(BUSINESS_FORMULAS.find((f) => f.id === 'E046').condition, /non certifiée/);
   });
 
   test('et aucun ne calcule une taxe', () => {
-    const taxing = BUSINESS_FORMULAS.filter((f) => /taux|TVA/i.test(f.rule));
+    // « taux » seul n'est pas une taxe : E064 applique le taux d'avance et le taux
+    // de frais d'un financement de factures. Ce qui est cherché : une taxe.
+    const taxing = BUSINESS_FORMULAS.filter((f) => /TVA|taux de taxe|taux d.imp[oô]t|droits? de douane/i.test(f.rule));
     assert.deepEqual(taxing.map((f) => f.id), []);
   });
 });

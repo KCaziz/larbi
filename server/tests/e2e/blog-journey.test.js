@@ -237,7 +237,7 @@ describe('blog: from the editor to the reader', { skip: findChrome() ? false : '
     test('a keyword leads to the filtered list; leaving the page restores the tab title', async () => {
       await b.clickWhere(`e => e.classList.contains('blog-tag') && e.textContent.trim() === 'TVA'`);
       assert.ok(await b.waitFor("location.pathname === '/blog' && new URLSearchParams(location.search).get('tag') === 'tva'"));
-      assert.ok(await b.waitFor("document.title === 'Blog · FINCLUDIA'"));
+      assert.ok(await b.waitFor(`document.title === ${JSON.stringify(`${fr.seo.pages.blog.title} · FINCLUDIA`)}`));
       // Waited for: the filtered list arrives after the address and the title.
       assert.ok(await b.waitText('La TVA expliquée'), 'the filtered list');
     });

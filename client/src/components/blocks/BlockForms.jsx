@@ -239,7 +239,61 @@ function ResourcesForm({ block, onChange, id }) {
   );
 }
 
-const FORMS = { text: TextForm, image: ImageForm, video: VideoForm, file: FileForm, code: CodeForm, table: TableForm, quote: QuoteForm, callout: CalloutForm, resources: ResourcesForm };
+// R24: the start of a part of the lesson. The learner sees one part at a time
+// and goes on with « Continuer »; an exercise with a question goes on only with
+// the right answer (checked by the server).
+function PartForm({ block, onChange, id }) {
+  const { t } = useTranslation();
+  const d = block.data;
+  const choices = d.choices ?? [];
+  const setChoices = (next, answer = d.answer) => onChange({ ...d, choices: next, answer: answer !== null && answer < next.length ? answer : null });
+  return (
+    <>
+      <p className="cms-muted">{t('admin.blocks.part.hint')}</p>
+      <Row label={t('admin.blocks.part.kind')} htmlFor={`${id}-kind`}>
+        <select id={`${id}-kind`} value={d.kind} onChange={(e) => onChange({ ...d, kind: e.target.value })}>
+          <option value="lesson">{t('admin.blocks.part.lesson')}</option>
+          <option value="exercise">{t('admin.blocks.part.exercise')}</option>
+        </select>
+      </Row>
+      <Row label={t('admin.blocks.part.title')} htmlFor={`${id}-title`}>
+        <input id={`${id}-title`} type="text" maxLength={150} value={d.title} onChange={(e) => onChange({ ...d, title: e.target.value })} />
+      </Row>
+      {d.kind === 'exercise' && (
+        <>
+          <Row label={t('admin.blocks.part.question')} htmlFor={`${id}-question`}>
+            <textarea id={`${id}-question`} rows={2} maxLength={500} value={d.question} onChange={(e) => onChange({ ...d, question: e.target.value })} />
+          </Row>
+          <fieldset className="cms-field">
+            <legend>{t('admin.blocks.part.choices')}</legend>
+            <p className="cms-muted">{t('admin.blocks.part.choicesHint')}</p>
+            <ul className="cms-resource-list">
+              {choices.map((choice, i) => (
+                <li key={i}>
+                  <input type="radio" name={`${id}-answer`} checked={d.answer === i} onChange={() => onChange({ ...d, answer: i })} aria-label={t('admin.blocks.part.isAnswer', { n: i + 1 })} title={t('admin.blocks.part.isAnswer', { n: i + 1 })} />
+                  <input type="text" maxLength={200} aria-label={t('admin.blocks.part.choice', { n: i + 1 })} value={choice} onChange={(e) => setChoices(choices.map((c, j) => (j === i ? e.target.value : c)))} />
+                  <button type="button" className="cms-icon-button danger" onClick={() => setChoices(choices.filter((_, j) => j !== i), d.answer === i ? null : d.answer !== null && d.answer > i ? d.answer - 1 : d.answer)} aria-label={t('admin.blocks.part.removeChoice', { n: i + 1 })} title={t('admin.blocks.part.removeChoice', { n: i + 1 })}>
+                    <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {choices.length < 6 && (
+              <Button type="button" variant="secondary" onClick={() => setChoices([...choices, ''])}>
+                {t('admin.blocks.part.addChoice')}
+              </Button>
+            )}
+          </fieldset>
+          <Row label={t('admin.blocks.part.explanation')} htmlFor={`${id}-explanation`}>
+            <textarea id={`${id}-explanation`} rows={2} maxLength={1000} value={d.explanation} onChange={(e) => onChange({ ...d, explanation: e.target.value })} />
+          </Row>
+        </>
+      )}
+    </>
+  );
+}
+
+const FORMS = { part: PartForm, text: TextForm, image: ImageForm, video: VideoForm, file: FileForm, code: CodeForm, table: TableForm, quote: QuoteForm, callout: CalloutForm, resources: ResourcesForm };
 
 export default function BlockForm({ block, onChange }) {
   const Form = FORMS[block.type];

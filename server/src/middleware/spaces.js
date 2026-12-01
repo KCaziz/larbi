@@ -14,7 +14,13 @@ import { requireAuth } from './auth.js';
 //
 // No session cookie: nothing to decide here, the router answers as usual
 // (public route, or 401). A cookie that does not authenticate: same.
+// R24: an accounting firm keeps a client's books from its own (partner) space:
+// those routes pass with the firm's header — the organisation's routes then
+// check the firm's mandate on every request (finOrganization.service).
+const FIRM_PATHS = /^\/entreprise(\/(compta|fiscalite)(\/.*)?)?\/?$/;
+
 export function spaceGate(req, res, next) {
+  if (req.get('x-cabinet') && FIRM_PATHS.test(req.path)) return next();
   const needed = spaceOfFinPath(req.path);
   if (!needed || !req.cookies?.[SESSION_COOKIE]) return next();
   requireAuth(req, res, async (authError) => {

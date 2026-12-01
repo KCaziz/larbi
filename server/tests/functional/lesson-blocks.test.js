@@ -454,6 +454,9 @@ describe('what the learner receives', () => {
   test('a lesson WITHOUT blocks is still served the old way (body), with an empty block list', async () => {
     const old = formation.courses[1];
     await t.prisma.lessonBlock.deleteMany({ where: { courseId: old.id } });
+    // R24: the second lesson opens once the first is done.
+    await read(formation.courses[0].id);
+    await t.request('PUT', `/learn/formations/${formation.slug}/courses/${formation.courses[0].id}/completion`, { user: learner });
     const { course: c } = (await read(old.id)).body;
     assert.deepEqual(c.blocks, []);
     assert.equal(c.body, '<p>Texte ancien</p>');

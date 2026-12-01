@@ -1,3 +1,36 @@
+import {
+  deleteOrgFirmMandate,
+  getAnomalies,
+  getClientPassports,
+  getFirmJournal,
+  getOrgFirms,
+  getPieces,
+  getPortfolio,
+  getReview,
+  postClientPassport,
+  postControls,
+  postOrgFirmMandate,
+  postOrgPieceAnswer,
+  postPiece,
+  postReview,
+  postReviewValidation,
+  putAnomalyAssign,
+  putAnomalyClose,
+  putDossier,
+  putFirmMember,
+  putPiece,
+} from '../controllers/finAccountingFirm.controller.js';
+import {
+  firmAssignSchema,
+  firmCloseSchema,
+  firmDossierSchema,
+  firmMandateSchema,
+  firmMemberRoleSchema,
+  firmPieceAnswerSchema,
+  firmPieceDecisionSchema,
+  firmPieceSchema,
+  firmReviewSchema,
+} from '../validation/finBusiness.schemas.js';
 import { Router } from 'express';
 import {
   deleteMandate,
@@ -163,6 +196,7 @@ import { deleteOwnLesson, getOwnFormations, getSessions, postOwnFormation, postO
 import { attendanceSchema, ownFormationSchema, ownLessonSchema, ownPublishSchema, ownQuizSchema, sessionSchema, sessionStatusSchema } from '../validation/finBusiness.schemas.js';
 import { idempotent } from '../middleware/idempotency.js';
 import { requireAdult, requireAuth } from '../middleware/auth.js';
+import { isAdultAgeRange } from '../constants/finPublics.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
 import {
@@ -256,7 +290,13 @@ import {
   ledgerMappingSchema,
   ledgerPeriodSchema,
   ledgerBankCheckSchema,
+  taxQuerySchema,
+  taxRegimeSchema,
+  taxFilingSchema,
 } from '../validation/finBusiness.schemas.js';
+import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putTaxRegime } from '../controllers/finTax.controller.js';
+import { getWatch, getWatchSubscription, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
+import { regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 
 // Espace entreprise (P7-02).
 //
@@ -274,6 +314,15 @@ router.use(requireAuth);
 router.param('id', uuidParam);
 router.param('sub', uuidParam);
 router.param('lesson', uuidParam);
+// R25 (2026-12-01): « Mes espaces » reads the person's organisations for every
+// account. Reading them is not a business gesture: an account not known to be
+// adult gets two empty lists (and why), not a refusal; everything else under
+// /entreprise stays reserved to adults just below.
+router.get('/entreprise/organisations', (req, res, next) => {
+  const adult = isAdultAgeRange(req.user?.finAgeRange);
+  if (adult === true) return next();
+  res.json({ organisations: [], invitations: [], reason: adult === null ? 'ageUnknown' : 'adultsOnly' });
+});
 router.use('/entreprise', requireAdult);
 // P13-05, lot G: the forum of the professionals, adults only like the business space.
 router.use('/forum', requireAdult);
@@ -487,6 +536,19 @@ router.post('/entreprise/compta/immobilisations', validateBody(assetSchema), onc
 router.put('/entreprise/compta/immobilisations/:id', validateBody(assetDisposalSchema), asyncRoute(putAsset));
 router.post('/entreprise/compta/dotations/:year', asyncRoute(postDepreciation));
 router.post('/entreprise/compta/exercices/:year/cloturer', asyncRoute(postYearClose));
+// R24: the tax calendar, the regime and the annual return (also for the firm, under mandate).
+router.get('/entreprise/fiscalite', validateQuery(taxQuerySchema), asyncRoute(getTaxCalendar));
+router.put('/entreprise/fiscalite/regime', validateBody(taxRegimeSchema), asyncRoute(putTaxRegime));
+router.post('/entreprise/fiscalite/declarations', validateBody(taxFilingSchema), asyncRoute(postTaxFiling));
+router.delete('/entreprise/fiscalite/declarations/:id', asyncRoute(deleteTaxFiling));
+router.get('/entreprise/fiscalite/liasse', validateQuery(taxQuerySchema), asyncRoute(getAnnualReturn));
+
+// R25 (2026-12-01): la veille réglementaire — the published rules that concern
+// the organisation, the reading receipt, the subscription to the bulletin.
+router.get('/entreprise/veille', asyncRoute(getWatch));
+router.post('/entreprise/veille/:id/lu', asyncRoute(postWatchRead));
+router.get('/entreprise/veille/abonnement', asyncRoute(getWatchSubscription));
+router.put('/entreprise/veille/abonnement', validateBody(regSubscriptionSchema), asyncRoute(putWatchSubscription));
 router.get('/entreprise/compta/banque', validateQuery(bankQuerySchema), asyncRoute(getBank));
 router.post('/entreprise/compta/banque/releve', validateBody(bankStatementSchema), asyncRoute(postBankStatement));
 router.post('/entreprise/compta/banque/pointer', validateBody(bankQuerySchema), asyncRoute(postBankAutoMatch));
@@ -499,5 +561,28 @@ router.post('/forum/:id/reponses', validateBody(forumReplySchema), once, asyncRo
 router.post('/forum/signalements', validateBody(forumReportSchema), asyncRoute(postForumReport));
 
 router.get('/entreprise/tableau-de-bord', validateQuery(dashboardQuerySchema), asyncRoute(getDashboard));
+
+// R23 (2026-11-30): accounting firms. The organisation chooses a firm and gives
+// it a mandate; the firm works only through mandates in force (ECR-0129 to 0133).
+router.get('/entreprise/cabinets', asyncRoute(getOrgFirms));
+router.post('/entreprise/cabinets/mandats', validateBody(firmMandateSchema), once, asyncRoute(postOrgFirmMandate));
+router.delete('/entreprise/cabinets/mandats/:id', asyncRoute(deleteOrgFirmMandate));
+router.post('/entreprise/cabinets/pieces/:id/reponse', validateBody(firmPieceAnswerSchema), asyncRoute(postOrgPieceAnswer));
+router.get('/partenaire/espaces/:id/cabinet', asyncRoute(getPortfolio));
+router.put('/partenaire/espaces/:id/cabinet/clients/:sub', validateBody(firmDossierSchema), asyncRoute(putDossier));
+router.put('/partenaire/espaces/:id/cabinet/membres/:sub', validateBody(firmMemberRoleSchema), asyncRoute(putFirmMember));
+router.get('/partenaire/espaces/:id/cabinet/pieces', asyncRoute(getPieces));
+router.post('/partenaire/espaces/:id/cabinet/pieces', validateBody(firmPieceSchema), once, asyncRoute(postPiece));
+router.put('/partenaire/espaces/:id/cabinet/pieces/:sub', validateBody(firmPieceDecisionSchema), asyncRoute(putPiece));
+router.get('/partenaire/espaces/:id/cabinet/anomalies', asyncRoute(getAnomalies));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/controles', asyncRoute(postControls));
+router.put('/partenaire/espaces/:id/cabinet/anomalies/:sub/affectation', validateBody(firmAssignSchema), asyncRoute(putAnomalyAssign));
+router.put('/partenaire/espaces/:id/cabinet/anomalies/:sub/cloture', validateBody(firmCloseSchema), asyncRoute(putAnomalyClose));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/revue', asyncRoute(getReview));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/revues', validateBody(firmReviewSchema), asyncRoute(postReview));
+router.post('/partenaire/espaces/:id/cabinet/revues/:sub/validation', asyncRoute(postReviewValidation));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/passeports', asyncRoute(getClientPassports));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/passeports', validateBody(passportSchema), once, asyncRoute(postClientPassport));
+router.get('/partenaire/espaces/:id/cabinet/journal', asyncRoute(getFirmJournal));
 
 export default router;

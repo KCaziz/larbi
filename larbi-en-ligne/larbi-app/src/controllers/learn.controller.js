@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { USER_SPACES } from '../constants/userSpaces.js';
 import { canOpenOwnedFormation } from '../services/finInstitutionTraining.service.js';
 import { FORMATION_STATUS } from '../constants/elearning.js';
 import { hasAccessLevel } from '../constants/roles.js';
@@ -14,6 +15,7 @@ import { claimCertificate, completeCourse, recordCourseOpened, reopenCourse } fr
 import { sendStoredMedia } from '../services/mediaResponse.js';
 import { isTargetedAt } from '../services/blogAccess.js';
 import { HttpError } from '../utils/httpError.js';
+import { assertCourseOpen, hasQuestion, lockedCourses, partsNeeded, splitParts } from '../services/lessonParts.service.js';
 import { logSecurityEvent } from '../utils/securityLog.js';
 
 // Learner-facing E-Learning API (P2-03). Every route requires a logged-in user;
@@ -70,7 +72,20 @@ export async function listCatalog(req, res) {
     include: ENROLLMENT_INCLUDE,
   });
   const byFormation = new Map(enrollments.map((e) => [e.formationId, e]));
-  const ordered = [...formations].sort((a, b) => Number(isTargetedAt(b, req.user)) - Number(isTargetedAt(a, req.user)));
+  // R22 (test.txt: « les modules de formation intégrés selon les publics
+  // cibles »): `?espace=` keeps the formations of that space — those aimed at
+  // one of its account types, and the general ones (no public targeted).
+  const space = USER_SPACES.includes(req.query.espace) ? req.query.espace : null;
+  let shown = formations;
+  if (space) {
+    const types = await prisma.accountType.findMany({ select: { slug: true, space: true } });
+    const spaceOf = new Map(types.map((type) => [type.slug, type.space]));
+    shown = formations.filter((f) => {
+      const targets = Array.isArray(f.targetAccountTypes) ? f.targetAccountTypes : [];
+      return targets.length === 0 || targets.some((slug) => spaceOf.get(slug) === space);
+    });
+  }
+  const ordered = [...shown].sort((a, b) => Number(isTargetedAt(b, req.user)) - Number(isTargetedAt(a, req.user)));
   res.json({
     formations: ordered.map((f) =>
       toCatalogItem(f, {
@@ -132,6 +147,8 @@ export async function getCourse(req, res) {
 
   const course = formation.courses.find((c) => c.id === req.params.courseId);
   if (!course) throw new HttpError(404, 'Not found');
+  // R24: the lessons open in order (going back is always possible).
+  assertCourseOpen(formation, enrollment, course.id);
 
   // Opening is recorded here, where the content is actually served, so it
   // cannot be skipped or faked from the browser.
@@ -140,9 +157,12 @@ export async function getCourse(req, res) {
   const blocks = await prisma.lessonBlock.findMany({ where: { courseId: course.id }, orderBy: { position: 'asc' }, include: { media: true } });
   const lessonQuiz = formation.quizzes.filter((q) => q.isComplete).map((q) => toQuizSummary(q, enrollment)).find((q) => q.scope === 'course' && q.courseId === course.id) ?? null;
   const completed = enrollment.courseProgress.some((p) => p.courseId === course.id && p.status === 'completed');
+  const row = await prisma.courseProgress.findUnique({ where: { enrollmentId_courseId: { enrollmentId: enrollment.id, courseId: course.id } }, select: { partsDone: true } });
+  // A lesson already completed (before its parts existed) shows every part.
+  const partsDone = completed ? splitParts(blocks).length : (row?.partsDone ?? 0);
   res.json({
     formation: { slug: formation.slug, title: formation.title },
-    course: toCourseContent(course, formation, media, blocks),
+    course: toCourseContent(course, formation, media, blocks, { partsDone, locked: lockedCourses(formation, enrollment) }),
     completed,
     // The quiz of this lesson, if it has a finished one (its questions are served by the quiz routes).
     quiz: lessonQuiz,
@@ -155,6 +175,16 @@ async function changeProgress(req, res, action) {
   assertCanRead(req.user, formation, enrollment);
   const course = formation.courses.find((c) => c.id === req.params.courseId);
   if (!course) throw new HttpError(404, 'Not found');
+  assertCourseOpen(formation, enrollment, course.id);
+  if (action === completeCourse) {
+    // R24: a lesson is done once its parts are validated (the last one, when it is
+    // not an exercise, is validated by « J'ai terminé »).
+    const parts = splitParts(await prisma.lessonBlock.findMany({ where: { courseId: course.id }, orderBy: { position: 'asc' }, select: { type: true, data: true } }));
+    const row = await prisma.courseProgress.findUnique({ where: { enrollmentId_courseId: { enrollmentId: enrollment.id, courseId: course.id } }, select: { partsDone: true, status: true } });
+    if (row?.status !== 'completed' && (row?.partsDone ?? 0) < partsNeeded(parts)) {
+      throw new HttpError(409, 'Validate every part of the lesson first', { reason: 'partsPending' });
+    }
+  }
 
   await action(enrollment, course, { user: req.user, formation });
 
@@ -164,6 +194,42 @@ async function changeProgress(req, res, action) {
 }
 
 export const completeLesson = (req, res) => changeProgress(req, res, completeCourse);
+
+// R24: validates the current part of a lesson — with the right answer for an
+// exercise that asks a question — and opens the next one. Only the current part
+// can be validated: never one further on.
+export async function validatePart(req, res) {
+  const { formation, enrollment } = await loadForUser(req.params.slug, req.user);
+  assertCanRead(req.user, formation, enrollment);
+  const course = formation.courses.find((c) => c.id === req.params.courseId);
+  if (!course) throw new HttpError(404, 'Not found');
+  assertCourseOpen(formation, enrollment, course.id);
+  const index = Number(req.params.index);
+  const parts = splitParts(await prisma.lessonBlock.findMany({ where: { courseId: course.id }, orderBy: { position: 'asc' }, select: { id: true, type: true, data: true } }));
+  const part = parts[index];
+  if (!part) throw new HttpError(404, 'Not found');
+  await recordCourseOpened(enrollment, course);
+  return withPartLock(enrollment.id, course.id, async (tx, row) => {
+    if (index > row.partsDone) throw new HttpError(409, 'Validate the parts before this one first', { reason: 'partLocked', partsDone: row.partsDone });
+    if (index < row.partsDone) return res.json({ correct: true, partsDone: row.partsDone, partCount: parts.length, explanation: part.marker?.data?.explanation || null });
+    if (hasQuestion(part)) {
+      const answer = req.body?.answer;
+      if (!Number.isInteger(answer)) throw new HttpError(400, 'An answer is required', { reason: 'answerRequired' });
+      if (answer !== part.marker.data.answer) return res.json({ correct: false, partsDone: row.partsDone, partCount: parts.length });
+    }
+    const updated = await tx.courseProgress.update({ where: { id: row.id }, data: { partsDone: index + 1 }, select: { partsDone: true } });
+    return res.json({ correct: true, partsDone: updated.partsDone, partCount: parts.length, explanation: hasQuestion(part) ? part.marker.data.explanation || null : null });
+  });
+}
+
+// Two clicks at once validate a part once: the progress row is locked.
+async function withPartLock(enrollmentId, courseId, work) {
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw`SELECT id, partsDone FROM course_progress WHERE enrollmentId = ${enrollmentId} AND courseId = ${courseId} FOR UPDATE`;
+    if (rows.length === 0) throw new HttpError(404, 'Not found');
+    return work(tx, { id: rows[0].id, partsDone: Number(rows[0].partsDone) });
+  });
+}
 export const reopenLesson = (req, res) => changeProgress(req, res, reopenCourse);
 
 // The certificate is issued automatically when the last required course is

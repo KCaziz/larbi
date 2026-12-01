@@ -20,6 +20,8 @@ const monthStart = (shift = 0) => new Date(Date.UTC(new Date().getUTCFullYear(),
 const monthEnd = (shift = 0) => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + shift + 1, 0));
 const iso = (date) => date.toISOString();
 const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
+// A moment ago, so still this month: on the 1st, yesterday is last month (R25, 2026-12-01).
+const recent = () => new Date(Date.now() - 60_000);
 
 before(async () => {
   t = await boot();
@@ -49,7 +51,7 @@ const createBudget = (json = {}) =>
 const addMovement = (json) =>
   t.request('POST', '/fin/transactions', {
     user,
-    json: { kind: 'expense', value: 100000, currency: 'DZD', occurredAt: ago(1), ...json },
+    json: { kind: 'expense', value: 100000, currency: 'DZD', occurredAt: iso(recent()), ...json },
   });
 
 describe('P6-05 — budgets: the period', () => {
@@ -277,7 +279,7 @@ describe('P6-05 — the figures of screen C06', () => {
     ).body.budget;
     await t.request('POST', '/fin/revenus', {
       user,
-      json: { label: 'Salaire', value: 4000000, currency: 'DZD', frequency: 'mensuel', startDate: ago(60), categoryId: salary },
+      json: { label: 'Salaire', value: 4000000, currency: 'DZD', frequency: 'mensuel', startDate: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 2, 20)).toISOString(), categoryId: salary },
     });
     const res = await t.request('GET', `/fin/budgets/${odd.id}`, { user });
     assert.equal(res.body.vue.periode.mois, null);

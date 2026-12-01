@@ -1,4 +1,4 @@
-import { Award, BookOpen, Coins, FileImage, GraduationCap, Handshake, Landmark, LayoutDashboard, Mail, MessageCircleQuestion, MessagesSquare, Newspaper, Receipt, Settings, Users, Target } from 'lucide-react';
+import { Award, BookOpen, Coins, FileImage, GraduationCap, Handshake, Landmark, LayoutDashboard, Mail, MessageCircleQuestion, MessagesSquare, Newspaper, Receipt, Settings, ShieldAlert, Users, Target } from 'lucide-react';
 
 // Entries of the CMS side menu. The CMS base is shared: each module (articles,
 // newsletter, users, media, certificates, settings...) simply adds its own entry
@@ -23,6 +23,8 @@ export const adminNavItems = [
   // P13-05, lot G: the partners' offers and requests; the forum's moderation.
   { to: '/admin/partenaires', icon: Handshake, labelKey: 'admin.nav.partners', section: 'finance' },
   { to: '/admin/forum', icon: MessagesSquare, labelKey: 'admin.nav.forum', section: 'content' },
+  // R25: la veille réglementaire.
+  { to: '/admin/veille', icon: ShieldAlert, labelKey: 'admin.nav.regWatch', section: 'content' },
   { to: '/admin/users', icon: Users, labelKey: 'admin.nav.users', section: 'platform' },
   { to: '/admin/settings', icon: Settings, labelKey: 'admin.nav.settings', section: 'platform' },
 ];

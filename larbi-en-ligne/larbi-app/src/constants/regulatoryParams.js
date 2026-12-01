@@ -46,6 +46,23 @@ export const REGULATORY_PARAMS = [
   },
   { key: 'SCF-001', group: 'accounting', kind: 'text', candidate: 'Nomenclature des comptes du SCF (classes 1 à 7), comptes principaux, sous-comptes libres sous ces racines.', source: 'https://www.joradp.dz/FTP/jo-francais/2009/F2009019.pdf' },
   { key: 'SCF-002', group: 'accounting', kind: 'text', candidate: 'Bilan et compte de résultat simplifiés par classe de comptes, non certifiés.', source: 'https://www.joradp.dz/FTP/jo-francais/2009/F2009019.pdf' },
+  // R24 (2026-11-30): the tax calendar and the forms by regime (constants/finTaxRules.js),
+  // shown « à vérifier » until confirmed (RGL-0041, RGL-0042, PARM-007).
+  {
+    key: 'FISC-001',
+    group: 'tax',
+    kind: 'text',
+    candidate:
+      'G50 avant le 20 du mois suivant (G50 ter trimestriel pour l’IFU employeur) ; acomptes IBS les 20 mars, 20 juin et 20 novembre ; déclaration annuelle des résultats et liasse fiscale, G13 et G1 avant le 30 avril de l’année suivante ; solde IBS le 20 mai ; G12 avant le 30 juin, G12 bis avant le 20 janvier suivant ; DAS avant le 31 janvier ; dépôt des comptes au CNRC avant le 31 juillet.',
+    source: 'https://www.mfdgi.gov.dz/',
+  },
+  {
+    key: 'FISC-002',
+    group: 'tax',
+    kind: 'text',
+    candidate: 'IFU : G12 et G12 bis. Professions libérales (régime simplifié BNC) : G50, G13 et G1. Régime réel (startups, micro-entreprises au réel, PME, PMI) : G50, acomptes et solde IBS, déclaration annuelle (G4 ou G11) avec la liasse fiscale SCF.',
+    source: 'https://www.mfdgi.gov.dz/',
+  },
 ];
 
 export const REGULATORY_KEYS = REGULATORY_PARAMS.map((param) => param.key);

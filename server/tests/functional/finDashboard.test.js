@@ -16,6 +16,8 @@ let goalCategory;
 const DAY = 24 * 3600 * 1000;
 const iso = (date) => date.toISOString();
 const ago = (days) => new Date(Date.now() - days * DAY);
+// A moment ago, so still this month: on the 1st, yesterday is last month (R25, 2026-12-01).
+const recent = () => new Date(Date.now() - 60_000);
 const inDays = (days) => new Date(Date.now() + days * DAY);
 const monthStart = (shift = 0) => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + shift, 1));
 const monthEnd = (shift = 0) => new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + shift + 1, 0));
@@ -45,7 +47,7 @@ const addIncome = (json = {}) =>
 const addMovement = (json = {}) =>
   t.request('POST', '/fin/transactions', {
     user,
-    json: { kind: 'expense', value: 500000, currency: 'DZD', occurredAt: iso(ago(1)), categoryId: food, ...json },
+    json: { kind: 'expense', value: 500000, currency: 'DZD', occurredAt: iso(recent()), categoryId: food, ...json },
   });
 
 describe('P6-06 — one request answers the screen', () => {

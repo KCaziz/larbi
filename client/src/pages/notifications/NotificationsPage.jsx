@@ -164,6 +164,9 @@ function NotificationText({ t, language, notification: n }) {
       return t(`notifications.messages.emergencyFund.${n.params.niveau}`);
     case 'learning_to_continue':
       return t('notifications.messages.learningToContinue', { label: n.params.label });
+    // R25: a published regulatory rule that concerns one of the person's organisations.
+    case 'reg_rule':
+      return t('notifications.messages.regRule', { title: n.params.title, theme: t(`regWatch.themes.${n.params.theme}`), date: n.params.date ? formatDate(language, n.params.date) : '—' });
     default:
       return n.type;
   }

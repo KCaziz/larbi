@@ -33,6 +33,17 @@ describe('bank comparator, end to end', { skip: findChrome() ? false : 'no Chrom
       select.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     })()`);
+  // R25-07: a rubric shows only the establishments chosen (?banques=, two or three).
+  const banksOf = async (...names) => {
+    const banks = await t.prisma.comparatorBank.findMany({ where: { name: { in: names } } });
+    return names.map((name) => banks.find((bank) => bank.name === name).id);
+  };
+  const withBanks = async (path, ...names) => `${site.url}${path}?banques=${(await banksOf(...names)).join(',')}`;
+  // The banks that have a condition matching `where`, plus others of the rubric, up to `count`.
+  const banksWith = async (theme, keep = () => true, count = 3) => {
+    const rows = await t.prisma.comparatorCondition.findMany({ where: { theme }, include: { bank: true } });
+    return [...new Set([...rows.filter(keep), ...rows].map((row) => row.bank.name))].slice(0, count);
+  };
   const clickLabelled = (label) => b.clickWhere(`e => (e.getAttribute('aria-label') ?? '') === ${JSON.stringify(label)}`);
   const setSession = (user) =>
     user ? b.send('Network.setCookie', { name: 'session', value: t.signSession(user.id), url: site.url, httpOnly: true }) : b.clearCookies();
@@ -70,35 +81,59 @@ describe('bank comparator, end to end', { skip: findChrome() ? false : 'no Chrom
     assert.ok(!text.includes('Bientôt disponible'), 'never « coming soon »: the source does not document them');
   });
 
-  test('a rubric: the client texts as written, filters, search, sort by estimated yearly cost', async () => {
+  test('a rubric: nothing before the choice; then the chosen banks only, texts as written, search, sort by cost', async () => {
     await b.goto(`${site.url}/outils/comparateur/comptes`);
-    assert.ok(await b.waitFor("document.querySelectorAll('.comparator-table tbody tr').length === 26"));
+    assert.ok(await b.waitFor("!!document.querySelector('.bank-choice #bank-mine')", 'the choice of the establishments'));
+    assert.equal(await b.ev("document.querySelectorAll('.comparator-table tbody tr, .condition-card').length"), 0, 'no condition laid out before a choice');
+
+    assert.ok(await choose('#bank-mine', 'Natixis'));
+    assert.ok(await choose('#bank-other-0', 'ABC Bank'));
+    assert.ok(await choose('#bank-other-1', 'CPA'));
+    assert.ok(await b.clickWhere(`e => e.tagName === 'BUTTON' && e.closest('.bank-choice') && e.textContent.trim() === ${JSON.stringify(c.choice.compare)}`));
+    assert.ok(await b.waitFor("document.querySelectorAll('.comparator-table tbody tr').length > 0", 'the comparison'));
+    const expected = await t.prisma.comparatorCondition.count({ where: { theme: 'comptes', bank: { name: { in: ['Natixis', 'ABC Bank', 'CPA'] } } } });
+    assert.equal((await rows()).length, expected);
+    assert.ok((await rows()).every((row) => /Natixis|ABC Bank|CPA/.test(row)), 'only the chosen banks');
+    assert.match(await b.ev('location.search'), /banques=/, 'the choice is in the address');
     assert.ok(await b.waitText('1 260,5 DA'), 'amounts are shown exactly as in the client file');
     assert.ok(await b.waitText(c.labelHeaders.comptes.toUpperCase()), "the rubric's own column name");
 
     assert.ok(await b.click(c.sortByCost));
     await b.waitFor("document.querySelector('.comparator-table tbody tr td.cost-cell')?.innerText.length > 0");
-    const sorted = await rows();
-    assert.match(sorted[0], new RegExp(c.free), 'free accounts first');
-    assert.match(sorted[3], /300 DA\/an/, 'then the cheapest paying one (75 DA x 4 or 300 DA a year)');
+    const costs = await b.ev("[...document.querySelectorAll('.comparator-table tbody td.cost-cell')].map((td) => td.innerText)");
+    const known = costs.findIndex((text) => !/\d|gratuit/i.test(text));
+    if (known !== -1) assert.ok(costs.slice(known).every((text) => !/\d|gratuit/i.test(text)), 'rows without a cost go last');
 
-    assert.ok(await choose('.comparator-controls select', 'CPA'));
-    assert.ok(await b.waitFor("document.querySelectorAll('.comparator-table tbody tr').length === 2"));
-    assert.ok(await choose('.comparator-controls select', c.allBanks));
     await b.type('.comparator-controls input[type=search]', 'Corporate');
     assert.ok(await b.waitFor("document.querySelectorAll('.comparator-table tbody tr').length === 1"));
     assert.match((await rows())[0], /ABC Bank/);
   });
 
-  test('savings: profit shares keep their own wording and are never ranked', async () => {
+  test('an establishment we do not have is said so (R25-07)', async () => {
+    await b.goto(`${site.url}/outils/comparateur`);
+    assert.ok(await b.waitFor("!!document.querySelector('#bank-mine')"));
+    assert.ok(await choose('#bank-mine', c.choice.notListed));
+    assert.ok(await b.waitText(c.choice.notListedBody));
+    const epargne = await t.prisma.comparatorCondition.findMany({ where: { theme: 'epargne' }, select: { bankId: true } });
+    const without = await t.prisma.comparatorBank.findFirst({ where: { id: { notIn: epargne.map((row) => row.bankId) } } });
     await b.goto(`${site.url}/outils/comparateur/epargne`);
+    assert.ok(await b.waitFor("!!document.querySelector('#bank-mine')"));
+    assert.ok(await choose('#bank-mine', without.name));
+    assert.ok(await b.waitText(c.choice.missingTheme.replace('{{bank}}', without.name)));
+  });
+
+  test('savings: profit shares keep their own wording and are never ranked', async () => {
+    await b.goto(await withBanks('/outils/comparateur/epargne', ...(await banksWith('epargne', (row) => JSON.stringify(row.values).includes('53,27%')))));
     assert.ok(await b.waitText(c.themeFields.epargne.rate.toUpperCase()));
     assert.ok(await b.waitText('53,27% (Part Client) / 46,73% (Part Banque)'));
     assert.equal(await b.ev(`document.body.innerText.includes(${JSON.stringify(c.sortByCost)})`), false, 'no cost sort for savings');
   });
 
   test('segment view = the client tab 12; unknown rubric and "non précisé" are not found', async () => {
-    await b.goto(`${site.url}/outils/comparateur/segments/entreprise`);
+    const entreprise = await t.prisma.comparatorCondition.findMany({ where: { segment: 'entreprise', label: { in: ['Compte Commercial DZD (Entreprise)', 'Financement Exploitation (Entreprise)'] } }, include: { bank: true } });
+    const names = [...new Set(entreprise.map((row) => row.bank.name))];
+    const particulier = await t.prisma.comparatorCondition.findFirst({ where: { label: 'Compte Chèque (Particulier)' }, include: { bank: true } });
+    await b.goto(await withBanks('/outils/comparateur/segments/entreprise', ...[...names, particulier.bank.name].filter((n, i, all) => all.indexOf(n) === i).slice(0, 3)));
     assert.ok(await b.waitText('Compte Commercial DZD (Entreprise)'));
     assert.ok(await b.waitText('Financement Exploitation (Entreprise)'));
     assert.ok(!(await b.text()).includes('Compte Chèque (Particulier)'));
@@ -113,8 +148,10 @@ describe('bank comparator, end to end', { skip: findChrome() ? false : 'no Chrom
     await b.setViewport(375);
     await b.goto(`${site.url}/a-propos`);
     await b.ev("localStorage.setItem('lang', 'ar')");
-    await b.goto(`${site.url}/outils/comparateur/carte-internationale`);
-    assert.ok(await b.waitFor("document.querySelectorAll('.condition-card').length === 12"));
+    const chosen = await banksWith('carte-internationale');
+    const cards = await t.prisma.comparatorCondition.count({ where: { theme: 'carte-internationale', bank: { name: { in: chosen } } } });
+    await b.goto(await withBanks('/outils/comparateur/carte-internationale', ...chosen));
+    assert.ok(await b.waitFor(`document.querySelectorAll('.condition-card').length === ${cards}`));
     assert.equal(await b.ev('document.documentElement.dir'), 'rtl');
     assert.equal(await b.ev("getComputedStyle(document.querySelector('.comparator-table-wrap')).display"), 'none');
     assert.equal(await b.ev('document.documentElement.scrollWidth - window.innerWidth <= 0'), true);
@@ -160,7 +197,7 @@ describe('bank comparator, end to end', { skip: findChrome() ? false : 'no Chrom
     assert.ok(await b.waitFor("!document.querySelector('.comparator-condition-form')"));
     assert.ok(await b.waitText('100 DA'));
 
-    await b.goto(`${site.url}/outils/comparateur/comptes`);
+    await b.goto(await withBanks('/outils/comparateur/comptes', BANK, 'CPA'));
     assert.ok(await b.waitText('Compte Essai'));
     const mine = (await rows()).find((r) => r.includes(BANK));
     assert.match(mine, /100 DA\s*Mensuel/);
@@ -176,7 +213,8 @@ describe('bank comparator, end to end', { skip: findChrome() ? false : 'no Chrom
     assert.equal(await t.prisma.comparatorCondition.count({ where: { label: 'Compte Essai' } }), 0, 'its conditions went with it');
 
     await b.goto(`${site.url}/outils/comparateur/comptes`);
-    assert.ok(await b.waitFor("document.querySelectorAll('.comparator-table tbody tr').length === 26"));
+    assert.ok(await b.waitFor("!!document.querySelector('#bank-mine')"));
+    assert.equal(await b.ev(`[...document.querySelectorAll('#bank-mine option')].some((o) => o.textContent === ${JSON.stringify(BANK)})`), false, 'the bank is gone from the choice');
   });
 
   test('no JavaScript error and no unexpected HTTP error during the whole journey', () => {

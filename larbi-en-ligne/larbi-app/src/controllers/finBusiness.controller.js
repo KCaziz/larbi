@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
+import { spaceOfPublic } from '../constants/userSpaces.js';
 import { officialRate } from '../services/finExchange.service.js';
 import { backtest, investLabOverview, stockSheet } from '../services/investLab.service.js';
 import {
@@ -113,6 +114,7 @@ import {
   listJournal,
   listMembers,
   listMyOrganizations,
+  requestSpace,
   resolveOrganization,
   revokeMandate,
   revokeMember,
@@ -155,16 +157,20 @@ export async function getBusiness(req, res) {
 
 // A new organisation: every adult may create one, and is its owner.
 export async function postBusiness(req, res) {
-  res.status(201).json({ entreprise: await createOrganization(prisma, req.user, req.body) });
+  res.status(201).json({ entreprise: await createOrganization(prisma, req.user, req.body, requestSpace(req)) });
 }
 
 export async function putBusiness(req, res) {
   const ctx = await resolve(req, 'org.update');
+  // R22: an organisation stays in its space — its public changes only within it.
+  if (req.body.publicKey !== undefined && spaceOfPublic(req.body.publicKey) !== spaceOfPublic(ctx.business.publicKey)) {
+    throw new HttpError(422, 'This public belongs to another space', { reason: 'publicOtherSpace' });
+  }
   res.json({ entreprise: await updateBusiness(prisma, ctx, req.body, req.get('if-match')) });
 }
 
 export async function getOrganizations(req, res) {
-  res.json(await listMyOrganizations(prisma, req.user));
+  res.json(await listMyOrganizations(prisma, req.user, requestSpace(req)));
 }
 
 export async function getContacts(req, res) {

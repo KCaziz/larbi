@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { BellRing, Check, Download, FileText, Plus, Printer, Receipt, Send, Trash2, Undo2, UserPlus, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -318,7 +319,17 @@ const emptyLine = () => ({ label: '', quantity: '1', unitPrice: '' });
 
 function NewDocument({ business, contacts, operations = [], run }) {
   const { t, i18n } = useTranslation();
-  const [type, setType] = useState('invoice');
+  // R25 (2026-12-01): the quick buttons of the business home open this form
+  // with its type chosen (?nouveau=invoice|quote|purchase).
+  const [params] = useSearchParams();
+  const asked = params.get('nouveau');
+  const [type, setType] = useState(['invoice', 'quote', 'purchase'].includes(asked) ? asked : 'invoice');
+  useEffect(() => {
+    if (!asked) return;
+    const field = document.getElementById('document-contact') ?? document.getElementById('document-type');
+    field?.closest('form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    field?.focus({ preventScroll: true });
+  }, [asked]);
   const [form, setForm] = useState({ contactId: '', number: '', label: '', issuedAt: today(), dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', category: '', costNature: '', paidNow: false, method: 'especes', operationId: '', currency: business.currency, rate: '', rateDate: today(), rateSource: '' });
   // Lot D bis (FAC-013, FAC-014): an invoice in another currency, with its dated
   // rate; the official rate of the Banque d'Algérie is proposed when it is empty.

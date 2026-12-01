@@ -111,6 +111,25 @@ import { listSettings, upsertSettingRoute } from '../controllers/admin/settings.
 import { upsertSettingSchema } from '../validation/settings.schemas.js';
 import { confirmRegulatory, listRegulatory } from '../controllers/admin/regulatory.controller.js';
 import { confirmRegulatorySchema } from '../validation/regulatoryParams.schemas.js';
+import {
+  getRegBulletin,
+  getRegRule,
+  getRegRules,
+  getRegSources,
+  patchRegSource,
+  postRegApprove,
+  postRegBulletin,
+  postRegPublish,
+  postRegReject,
+  postRegRule,
+  postRegSource,
+  postRegSourceCheck,
+  postRegSubmit,
+  postRegVersion,
+  postRegWithdraw,
+  putRegRule,
+} from '../controllers/finRegWatch.controller.js';
+import { regBulletinSchema, regCommentSchema, regReasonSchema, regRuleSchema, regRulesQuerySchema, regSourceSchema, regSourceUpdateSchema } from '../validation/finRegWatch.schemas.js';
 import { forumDecisionSchema, forumHeldSchema, partnerOfferSchema, partnerRequestStatusSchema, partnerSpaceMemberSchema, partnerSpaceSchema, partnerSpaceUpdateSchema, updatePartnerOfferSchema } from '../validation/finBusiness.schemas.js';
 import { deletePartnerSpaceMember, getModeration, getPartnerOffers, getPartnerRequestsAdmin, getPartnerSpaces, patchPartnerOffer, patchPartnerRequest, patchPartnerSpace, postHeldDecision, postPartnerOffer, postPartnerSpace, postPartnerSpaceMember, postReportDecision } from '../controllers/admin/lotG.controller.js';
 import {
@@ -299,6 +318,25 @@ router.post('/settings', validateBody(upsertSettingSchema), asyncRoute(upsertSet
 // P13-05: the regulatory values the client confirms (référentiel 25_PARAMETRES).
 router.get('/regulatory-params', asyncRoute(listRegulatory));
 router.put('/regulatory-params/:key', validateBody(confirmRegulatorySchema), asyncRoute(confirmRegulatory));
+
+// R25 (2026-12-01): la veille réglementaire — sources, rules reviewed by two
+// administrators who are not the author, publication, bulletin.
+router.get('/veille/sources', asyncRoute(getRegSources));
+router.post('/veille/sources', validateBody(regSourceSchema), asyncRoute(postRegSource));
+router.patch('/veille/sources/:id', validateBody(regSourceUpdateSchema), asyncRoute(patchRegSource));
+router.post('/veille/sources/:id/verification', asyncRoute(postRegSourceCheck));
+router.get('/veille/regles', validateQuery(regRulesQuerySchema), asyncRoute(getRegRules));
+router.post('/veille/regles', validateBody(regRuleSchema), asyncRoute(postRegRule));
+router.get('/veille/regles/:id', asyncRoute(getRegRule));
+router.put('/veille/regles/:id', validateBody(regRuleSchema), asyncRoute(putRegRule));
+router.post('/veille/regles/:id/soumettre', asyncRoute(postRegSubmit));
+router.post('/veille/regles/:id/approuver', validateBody(regCommentSchema), asyncRoute(postRegApprove));
+router.post('/veille/regles/:id/rejeter', validateBody(regReasonSchema), asyncRoute(postRegReject));
+router.post('/veille/regles/:id/publier', asyncRoute(postRegPublish));
+router.post('/veille/regles/:id/retirer', validateBody(regReasonSchema), asyncRoute(postRegWithdraw));
+router.post('/veille/regles/:id/version', asyncRoute(postRegVersion));
+router.get('/veille/bulletin', asyncRoute(getRegBulletin));
+router.post('/veille/bulletin', validateBody(regBulletinSchema), asyncRoute(postRegBulletin));
 
 // Certificates (P3-16)
 router.get('/certificates', validateQuery(certificatesQuerySchema), asyncRoute(listCertificates));

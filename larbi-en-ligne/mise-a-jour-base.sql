@@ -8960,3 +8960,484 @@ UPDATE `formations` SET `targetAccountTypes` = JSON_ARRAY('startup', 'micro-entr
 UPDATE `formations` SET `targetAccountTypes` = JSON_ARRAY('pme', 'pmi', 'micro-entreprise') WHERE `slug` = 'academy-finance-dentreprise-pme-pmi' AND JSON_LENGTH(`targetAccountTypes`) = 0;
 UPDATE `formations` SET `targetAccountTypes` = JSON_ARRAY('salarie', 'etudiant', 'lyceen') WHERE `slug` IN ('academy-fondamentaux-budget-rsilience', 'academy-finance-collective-familiale') AND JSON_LENGTH(`targetAccountTypes`) = 0;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ee2236baf3c2ee689d59ad38202cf1db69a7a987d04b65f1ef6298a58e23de9d', NOW(3), '20261211120000_user_spaces', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261211120000_user_spaces');
+
+-- =====================================================================================
+-- 2026-11-30 — Cabinets comptables (R23) : mandats, pièces, anomalies, revues, journal.
+-- Rejouable sans risque. Rien n'est supprimé.
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+-- R23 (2026-11-30): accounting firms — « Partenaire comptable » of the
+
+-- professionals' referential (ECR-0129 to 0133, PRT-001, PRT-030, DRT-008,
+
+-- DRT-020, DRT-021). An organisation gives a firm a revocable mandate; the
+
+-- firm sees nothing of it without one in force. Nothing is deleted; replayable.
+
+
+
+-- A fourth kind of partner space: the accounting firm.
+
+ALTER TABLE `fin_partner_spaces` DROP CONSTRAINT IF EXISTS `chk_partner_space_kind`;
+
+ALTER TABLE `fin_partner_spaces` ADD CONSTRAINT `chk_partner_space_kind` CHECK (`kind` IN ('financer', 'institution', 'cip', 'accounting'));
+
+
+
+-- AlterTable
+
+ALTER TABLE `fin_partner_space_members` ADD COLUMN IF NOT EXISTS `role` VARCHAR(12) NOT NULL DEFAULT 'member';
+
+
+
+-- CreateTable
+
+CREATE TABLE IF NOT EXISTS `fin_firm_mandates` (
+
+    `id` VARCHAR(191) NOT NULL,
+
+    `spaceId` VARCHAR(191) NOT NULL,
+
+    `businessId` VARCHAR(191) NOT NULL,
+
+    `documents` BOOLEAN NOT NULL DEFAULT true,
+
+    `finance` BOOLEAN NOT NULL DEFAULT false,
+
+    `financing` BOOLEAN NOT NULL DEFAULT false,
+
+    `purpose` VARCHAR(240) NOT NULL,
+
+    `startsAt` DATETIME(3) NOT NULL,
+
+    `endsAt` DATETIME(3) NULL,
+
+    `revokedAt` DATETIME(3) NULL,
+
+    `grantedById` VARCHAR(191) NOT NULL,
+
+    `assignedMemberId` VARCHAR(191) NULL,
+
+    `dossierStatus` VARCHAR(12) NOT NULL DEFAULT 'to_start',
+
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    `updatedAt` DATETIME(3) NOT NULL,
+
+
+
+    INDEX `fin_firm_mandates_spaceId_idx`(`spaceId`),
+
+    INDEX `fin_firm_mandates_businessId_idx`(`businessId`),
+
+    PRIMARY KEY (`id`)
+
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+
+
+-- CreateTable
+
+CREATE TABLE IF NOT EXISTS `fin_firm_pieces` (
+
+    `id` VARCHAR(191) NOT NULL,
+
+    `mandateId` VARCHAR(191) NOT NULL,
+
+    `period` VARCHAR(7) NOT NULL,
+
+    `kind` VARCHAR(12) NOT NULL,
+
+    `label` VARCHAR(200) NOT NULL,
+
+    `dueAt` DATETIME(3) NULL,
+
+    `status` VARCHAR(12) NOT NULL DEFAULT 'requested',
+
+    `answer` TEXT NULL,
+
+    `answeredAt` DATETIME(3) NULL,
+
+    `note` TEXT NULL,
+
+    `createdById` VARCHAR(191) NOT NULL,
+
+    `decidedById` VARCHAR(191) NULL,
+
+    `decidedAt` DATETIME(3) NULL,
+
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    `updatedAt` DATETIME(3) NOT NULL,
+
+
+
+    INDEX `fin_firm_pieces_mandateId_idx`(`mandateId`),
+
+    PRIMARY KEY (`id`)
+
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+
+
+-- CreateTable
+
+CREATE TABLE IF NOT EXISTS `fin_firm_anomalies` (
+
+    `id` VARCHAR(191) NOT NULL,
+
+    `mandateId` VARCHAR(191) NOT NULL,
+
+    `source` VARCHAR(10) NOT NULL,
+
+    `code` VARCHAR(40) NOT NULL,
+
+    `fingerprint` VARCHAR(160) NOT NULL,
+
+    `label` VARCHAR(240) NOT NULL,
+
+    `amount` DOUBLE NULL,
+
+    `period` VARCHAR(7) NULL,
+
+    `status` VARCHAR(10) NOT NULL DEFAULT 'open',
+
+    `assignedMemberId` VARCHAR(191) NULL,
+
+    `closedNote` TEXT NULL,
+
+    `closedById` VARCHAR(191) NULL,
+
+    `closedAt` DATETIME(3) NULL,
+
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    `updatedAt` DATETIME(3) NOT NULL,
+
+
+
+    UNIQUE INDEX `fin_firm_anomalies_mandateId_fingerprint_key`(`mandateId`, `fingerprint`),
+
+    PRIMARY KEY (`id`)
+
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+
+
+-- CreateTable
+
+CREATE TABLE IF NOT EXISTS `fin_firm_reviews` (
+
+    `id` VARCHAR(191) NOT NULL,
+
+    `mandateId` VARCHAR(191) NOT NULL,
+
+    `period` VARCHAR(7) NOT NULL,
+
+    `figures` JSON NOT NULL,
+
+    `note` TEXT NOT NULL,
+
+    `status` VARCHAR(10) NOT NULL DEFAULT 'draft',
+
+    `authorId` VARCHAR(191) NOT NULL,
+
+    `validatedById` VARCHAR(191) NULL,
+
+    `validatedAt` DATETIME(3) NULL,
+
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    `updatedAt` DATETIME(3) NOT NULL,
+
+
+
+    INDEX `fin_firm_reviews_mandateId_idx`(`mandateId`),
+
+    PRIMARY KEY (`id`)
+
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+
+
+-- CreateTable
+
+CREATE TABLE IF NOT EXISTS `fin_firm_events` (
+
+    `id` VARCHAR(191) NOT NULL,
+
+    `spaceId` VARCHAR(191) NOT NULL,
+
+    `businessId` VARCHAR(191) NOT NULL,
+
+    `actorId` VARCHAR(191) NOT NULL,
+
+    `action` VARCHAR(40) NOT NULL,
+
+    `objectId` VARCHAR(191) NULL,
+
+    `details` JSON NULL,
+
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+
+
+    INDEX `fin_firm_events_spaceId_createdAt_idx`(`spaceId`, `createdAt`),
+
+    INDEX `fin_firm_events_businessId_idx`(`businessId`),
+
+    PRIMARY KEY (`id`)
+
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+
+
+-- AddForeignKey
+
+ALTER TABLE `fin_firm_mandates` DROP FOREIGN KEY IF EXISTS `fin_firm_mandates_spaceId_fkey`;
+
+ALTER TABLE `fin_firm_mandates` ADD CONSTRAINT `fin_firm_mandates_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+-- AddForeignKey
+
+ALTER TABLE `fin_firm_mandates` DROP FOREIGN KEY IF EXISTS `fin_firm_mandates_businessId_fkey`;
+
+ALTER TABLE `fin_firm_mandates` ADD CONSTRAINT `fin_firm_mandates_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+-- AddForeignKey
+
+ALTER TABLE `fin_firm_pieces` DROP FOREIGN KEY IF EXISTS `fin_firm_pieces_mandateId_fkey`;
+
+ALTER TABLE `fin_firm_pieces` ADD CONSTRAINT `fin_firm_pieces_mandateId_fkey` FOREIGN KEY (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+-- AddForeignKey
+
+ALTER TABLE `fin_firm_anomalies` DROP FOREIGN KEY IF EXISTS `fin_firm_anomalies_mandateId_fkey`;
+
+ALTER TABLE `fin_firm_anomalies` ADD CONSTRAINT `fin_firm_anomalies_mandateId_fkey` FOREIGN KEY (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+-- AddForeignKey
+
+ALTER TABLE `fin_firm_reviews` DROP FOREIGN KEY IF EXISTS `fin_firm_reviews_mandateId_fkey`;
+
+ALTER TABLE `fin_firm_reviews` ADD CONSTRAINT `fin_firm_reviews_mandateId_fkey` FOREIGN KEY (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+-- The values each status may take.
+
+ALTER TABLE `fin_partner_space_members` DROP CONSTRAINT IF EXISTS `chk_partner_member_role`;
+
+ALTER TABLE `fin_partner_space_members` ADD CONSTRAINT `chk_partner_member_role` CHECK (`role` IN ('manager', 'controller', 'member'));
+
+ALTER TABLE `fin_firm_mandates` DROP CONSTRAINT IF EXISTS `chk_firm_mandate_status`;
+
+ALTER TABLE `fin_firm_mandates` ADD CONSTRAINT `chk_firm_mandate_status` CHECK (`dossierStatus` IN ('to_start', 'in_progress', 'review', 'done'));
+
+ALTER TABLE `fin_firm_pieces` DROP CONSTRAINT IF EXISTS `chk_firm_piece_kind`;
+
+ALTER TABLE `fin_firm_pieces` ADD CONSTRAINT `chk_firm_piece_kind` CHECK (`kind` IN ('invoice', 'receipt', 'bank', 'payroll', 'tax', 'other'));
+
+ALTER TABLE `fin_firm_pieces` DROP CONSTRAINT IF EXISTS `chk_firm_piece_status`;
+
+ALTER TABLE `fin_firm_pieces` ADD CONSTRAINT `chk_firm_piece_status` CHECK (`status` IN ('requested', 'provided', 'validated', 'anomaly'));
+
+ALTER TABLE `fin_firm_anomalies` DROP CONSTRAINT IF EXISTS `chk_firm_anomaly_source`;
+
+ALTER TABLE `fin_firm_anomalies` ADD CONSTRAINT `chk_firm_anomaly_source` CHECK (`source` IN ('ledger', 'bank', 'pieces', 'manual'));
+
+ALTER TABLE `fin_firm_anomalies` DROP CONSTRAINT IF EXISTS `chk_firm_anomaly_status`;
+
+ALTER TABLE `fin_firm_anomalies` ADD CONSTRAINT `chk_firm_anomaly_status` CHECK (`status` IN ('open', 'assigned', 'closed'));
+
+ALTER TABLE `fin_firm_reviews` DROP CONSTRAINT IF EXISTS `chk_firm_review_status`;
+
+ALTER TABLE `fin_firm_reviews` ADD CONSTRAINT `chk_firm_review_status` CHECK (`status` IN ('draft', 'validated'));
+
+-- A review is validated by someone else than its author (DRT-008).
+
+ALTER TABLE `fin_firm_reviews` DROP CONSTRAINT IF EXISTS `chk_firm_review_four_eyes`;
+
+ALTER TABLE `fin_firm_reviews` ADD CONSTRAINT `chk_firm_review_four_eyes` CHECK (`validatedById` IS NULL OR `validatedById` <> `authorId`);
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '60237b00a5719e6e3fefb630524ccc3ce5c2781c235af3afabb1c8b47d564203', NOW(3), '20261212120000_fin_accounting_firm', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261212120000_fin_accounting_firm');
+
+-- =====================================================================================
+-- 20261213120000_lesson_parts (R24 — formations : leçons découpées en parties, progression bloquée)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+-- R24 (2026-11-30, test.txt « coté formations »): a lesson is cut into parts by
+-- « part » markers (a part of the course, or an exercise); the learner sees one
+-- part at a time and goes on only once it is validated. `partsDone` is the
+-- number of parts of the lesson this learner has validated.
+-- Replayable: every statement can run twice.
+
+ALTER TABLE `lesson_blocks` DROP CONSTRAINT IF EXISTS `lesson_blocks_type_check`;
+ALTER TABLE `lesson_blocks`
+  ADD CONSTRAINT `lesson_blocks_type_check`
+    CHECK (`type` IN ('text', 'image', 'video', 'file', 'code', 'table', 'quote', 'callout', 'resources', 'part'));
+
+ALTER TABLE `course_progress` ADD COLUMN IF NOT EXISTS `partsDone` INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE `course_progress` DROP CONSTRAINT IF EXISTS `course_progress_parts_check`;
+ALTER TABLE `course_progress` ADD CONSTRAINT `course_progress_parts_check` CHECK (`partsDone` >= 0);
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'bb5c02839512b363d0e0c7d26f8addbf1d73529e2cabe355a91cac2f58c345b3', NOW(3), '20261213120000_lesson_parts', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261213120000_lesson_parts');
+
+-- =====================================================================================
+-- 20261213130000_fin_tax (R24 — fiscalité : régime, échéancier des déclarations)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+-- R24 (2026-11-30, test.txt): the tax side of the accounting — the regime
+-- declared by the organisation (IFU, BNC for the liberal professions, real
+-- regime), the declarations of its calendar marked as filed, and the annual
+-- return built from the books. Replayable: every statement can run twice.
+
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `taxRegime` VARCHAR(8) NULL;
+ALTER TABLE `fin_businesses` DROP CONSTRAINT IF EXISTS `fin_businesses_tax_regime_check`;
+ALTER TABLE `fin_businesses` ADD CONSTRAINT `fin_businesses_tax_regime_check` CHECK (`taxRegime` IS NULL OR `taxRegime` IN ('ifu', 'bnc', 'reel'));
+
+CREATE TABLE IF NOT EXISTS `fin_tax_filings` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `obligation` VARCHAR(20) NOT NULL,
+    `period` VARCHAR(10) NOT NULL,
+    `filedAt` DATETIME(3) NOT NULL,
+    `reference` VARCHAR(80) NULL,
+    `note` VARCHAR(500) NULL,
+    `byUserId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `fin_tax_filings_businessId_obligation_period_key`(`businessId`, `obligation`, `period`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_tax_filings` DROP FOREIGN KEY IF EXISTS `fin_tax_filings_businessId_fkey`;
+ALTER TABLE `fin_tax_filings` ADD CONSTRAINT `fin_tax_filings_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '8d92b49602b02cb46f7492a452c08f60e67455c6e5ac97acb7a57966e234eb1b', NOW(3), '20261213130000_fin_tax', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261213130000_fin_tax');
+
+-- =====================================================================================
+-- 20261214120000_fin_reg_watch (R25 — veille réglementaire : sources, règles, revue, abonnements, bulletins)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+-- R25 (2026-12-01): la veille réglementaire — sources officielles, règles
+-- versionnées, journal de revue, accusés de lecture, abonnements et bulletins.
+-- Replayable: every statement can run twice.
+
+CREATE TABLE IF NOT EXISTS `fin_reg_sources` (
+    `id` VARCHAR(191) NOT NULL,
+    `name` VARCHAR(160) NOT NULL,
+    `authority` VARCHAR(120) NOT NULL,
+    `url` VARCHAR(500) NOT NULL,
+    `frequencyDays` INTEGER NOT NULL DEFAULT 30,
+    `lastCheckedAt` DATETIME(3) NULL,
+    `checkedById` VARCHAR(191) NULL,
+    `active` BOOLEAN NOT NULL DEFAULT true,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_reg_rules` (
+    `id` VARCHAR(191) NOT NULL,
+    `ruleKey` VARCHAR(20) NOT NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `previousId` VARCHAR(191) NULL,
+    `reference` VARCHAR(200) NOT NULL,
+    `article` VARCHAR(120) NULL,
+    `title` VARCHAR(200) NOT NULL,
+    `summary` TEXT NOT NULL,
+    `theme` VARCHAR(20) NOT NULL,
+    `sourceId` VARCHAR(191) NULL,
+    `sourceUrl` VARCHAR(500) NULL,
+    `publishedOn` DATE NULL,
+    `effectiveFrom` DATE NULL,
+    `effectiveTo` DATE NULL,
+    `publics` JSON NOT NULL,
+    `wilayas` JSON NOT NULL,
+    `status` VARCHAR(12) NOT NULL DEFAULT 'draft',
+    `authorId` VARCHAR(191) NOT NULL,
+    `firstApproverId` VARCHAR(191) NULL,
+    `firstApprovedAt` DATETIME(3) NULL,
+    `secondApproverId` VARCHAR(191) NULL,
+    `secondApprovedAt` DATETIME(3) NULL,
+    `publishedAt` DATETIME(3) NULL,
+    `publishedById` VARCHAR(191) NULL,
+    `rejectedReason` VARCHAR(500) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_reg_rules_ruleKey_version_key`(`ruleKey`, `version`),
+    INDEX `fin_reg_rules_status_effectiveFrom_idx`(`status`, `effectiveFrom`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_reg_rules` DROP CONSTRAINT IF EXISTS `fin_reg_rules_status_check`;
+ALTER TABLE `fin_reg_rules` ADD CONSTRAINT `fin_reg_rules_status_check` CHECK (`status` IN ('draft', 'submitted', 'approved', 'published', 'rejected', 'replaced', 'withdrawn'));
+
+ALTER TABLE `fin_reg_rules` DROP FOREIGN KEY IF EXISTS `fin_reg_rules_sourceId_fkey`;
+ALTER TABLE `fin_reg_rules` ADD CONSTRAINT `fin_reg_rules_sourceId_fkey` FOREIGN KEY (`sourceId`) REFERENCES `fin_reg_sources`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_reg_events` (
+    `id` VARCHAR(191) NOT NULL,
+    `ruleId` VARCHAR(191) NOT NULL,
+    `actorId` VARCHAR(191) NOT NULL,
+    `action` VARCHAR(20) NOT NULL,
+    `comment` VARCHAR(500) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_reg_events_ruleId_createdAt_idx`(`ruleId`, `createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_reg_events` DROP FOREIGN KEY IF EXISTS `fin_reg_events_ruleId_fkey`;
+ALTER TABLE `fin_reg_events` ADD CONSTRAINT `fin_reg_events_ruleId_fkey` FOREIGN KEY (`ruleId`) REFERENCES `fin_reg_rules`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_reg_receipts` (
+    `id` VARCHAR(191) NOT NULL,
+    `ruleId` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `readAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `fin_reg_receipts_ruleId_userId_key`(`ruleId`, `userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_reg_receipts` DROP FOREIGN KEY IF EXISTS `fin_reg_receipts_ruleId_fkey`;
+ALTER TABLE `fin_reg_receipts` ADD CONSTRAINT `fin_reg_receipts_ruleId_fkey` FOREIGN KEY (`ruleId`) REFERENCES `fin_reg_rules`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_reg_subscriptions` (
+    `id` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `themes` JSON NOT NULL,
+    `email` BOOLEAN NOT NULL DEFAULT false,
+    `consentAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_reg_subscriptions_userId_key`(`userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_reg_bulletins` (
+    `id` VARCHAR(191) NOT NULL,
+    `title` VARCHAR(200) NOT NULL,
+    `intro` TEXT NULL,
+    `ruleIds` JSON NOT NULL,
+    `sentById` VARCHAR(191) NOT NULL,
+    `recipients` INTEGER NOT NULL DEFAULT 0,
+    `sentAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'a46e25c9022aefd2dcecfd00b4967325b113676ce61c5207f80dd6c69dea36ae', NOW(3), '20261214120000_fin_reg_watch', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261214120000_fin_reg_watch');

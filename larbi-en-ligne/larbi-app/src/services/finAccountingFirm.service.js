@@ -1,0 +1,492 @@
+import { HttpError } from '../utils/httpError.js';
+import { FIRM_ACTIONS, permissionsOf } from '../constants/finOrganization.js';
+import { journal } from './finOrganization.service.js';
+import { spaceOf } from './finPartnerPortal.service.js';
+import { businessDashboard } from './finBusiness.service.js';
+import { ledgerOverview } from './finLedger.service.js';
+import { preparePassport } from './finPassport.service.js';
+
+/**
+ * R23 (2026-11-30) — accounting firms, the « Partenaire comptable » of the
+ * professionals' referential:
+ *   - ECR-0129 portfolio of the client companies that gave a mandate;
+ *   - ECR-0130 supporting documents asked for, provided, validated;
+ *   - ECR-0131 anomalies found by a control, assigned, closed;
+ *   - ECR-0132 annotated financial review, validated by another person;
+ *   - ECR-0133 financing file (passport) prepared for a client.
+ *
+ * The client's rules (PRT-001, PRT-030, DRT-008, DRT-020, DRT-021):
+ *   - « jamais d'accès sans mandat client »: a firm reaches an organisation
+ *     only through a mandate in force — not revoked, started, not ended —
+ *     checked on every request, and only within its scope (documents,
+ *     figures and accounting, financing file);
+ *   - « pas d'accès à un autre mandant »: every read is by mandate, never by
+ *     a list of organisations;
+ *   - the firm's manager assigns the clients; a collaborator sees only the
+ *     clients assigned to them (« accès au contenu client selon délégation »);
+ *   - a review is validated by someone else than its author (separation
+ *     author / approver), and only by the manager or a controller;
+ *   - « ne remplace pas un logiciel de comptabilité statutaire », « avis
+ *     humain, non validation automatique »: nothing here validates the
+ *     accounts of a company; a control lists gaps, a person decides.
+ * Every action of the firm leaves a line in the firm's journal AND in the
+ * organisation's own journal: the client sees what its firm did.
+ */
+
+export const PIECE_KINDS = ['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other'];
+export const DOSSIER_STATUSES = ['to_start', 'in_progress', 'review', 'done'];
+const now = () => new Date();
+
+const inForce = (mandate, at = now()) => !mandate.revokedAt && mandate.startsAt <= at && (!mandate.endsAt || mandate.endsAt > at);
+// What the firm's screens show of a client company: its name and profile, nothing else.
+const brief = (business) => ({ id: business.id, name: business.name, tradeName: business.tradeName, publicKey: business.publicKey, currency: business.currency, wilaya: business.wilaya });
+const leads = (member) => member.role === 'manager' || member.role === 'controller';
+
+async function event(tx, { spaceId, businessId, actorId, action, objectId = null, details = null }) {
+  await tx.finFirmEvent.create({ data: { spaceId, businessId, actorId, action, objectId, details } });
+  await journal(tx, { businessId, actorId, action: `firm.${action}`, objectType: 'firm', objectId, details: { spaceId, ...(details ?? {}) } });
+}
+
+// ---- the organisation's side ----------------------------------------------------------------
+
+/** The accounting firms an organisation may choose (active spaces of that kind). */
+export const firmDirectory = (prisma) =>
+  prisma.finPartnerSpace.findMany({ where: { kind: 'accounting', active: true }, orderBy: { name: 'asc' }, select: { id: true, name: true } });
+
+/** The mandates an organisation gave, with what the firm asked and found. */
+export async function organisationMandates(prisma, ctx) {
+  const mandates = await prisma.finFirmMandate.findMany({
+    where: { businessId: ctx.business.id },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      space: { select: { id: true, name: true } },
+      pieces: { orderBy: { createdAt: 'desc' } },
+      anomalies: { where: { status: { not: 'closed' } }, orderBy: { createdAt: 'desc' } },
+      // Only what the firm validated: a draft review is the firm's own work.
+      reviews: { where: { status: 'validated' }, orderBy: { validatedAt: 'desc' } },
+    },
+  });
+  return mandates.map((mandate) => ({ ...mandate, enVigueur: inForce(mandate) }));
+}
+
+/**
+ * A mandate, given by the holder with an explicit consent: its scope, its
+ * purpose, its dates. One mandate in force per firm.
+ */
+export async function grantMandate(prisma, ctx, body) {
+  if (body.consent !== true) throw new HttpError(422, 'A mandate needs explicit consent', { reason: 'consentRequired' });
+  if (!body.documents && !body.finance && !body.financing) throw new HttpError(422, 'A mandate covers at least one scope', { reason: 'scopeRequired' });
+  const space = await prisma.finPartnerSpace.findFirst({ where: { id: body.spaceId, kind: 'accounting', active: true } });
+  if (!space) throw new HttpError(404, 'Accounting firm not found', { reason: 'firmNotFound' });
+  const startsAt = body.startsAt ? new Date(body.startsAt) : now();
+  const endsAt = body.endsAt ? new Date(body.endsAt) : null;
+  if (endsAt && endsAt <= startsAt) throw new HttpError(422, 'The mandate ends before it starts', { reason: 'datesOutOfOrder' });
+  const current = await prisma.finFirmMandate.findMany({ where: { businessId: ctx.business.id, spaceId: space.id, revokedAt: null } });
+  if (current.some((mandate) => !mandate.endsAt || mandate.endsAt > now())) throw new HttpError(409, 'A mandate is already in force for this firm', { reason: 'mandateExists' });
+  return prisma.$transaction(async (tx) => {
+    const mandate = await tx.finFirmMandate.create({
+      data: {
+        spaceId: space.id,
+        businessId: ctx.business.id,
+        documents: Boolean(body.documents),
+        finance: Boolean(body.finance),
+        financing: Boolean(body.financing),
+        purpose: body.purpose,
+        startsAt,
+        endsAt,
+        grantedById: ctx.member.userId,
+      },
+    });
+    await event(tx, { spaceId: space.id, businessId: ctx.business.id, actorId: ctx.member.userId, action: 'mandate.granted', objectId: mandate.id, details: { documents: mandate.documents, finance: mandate.finance, financing: mandate.financing, endsAt } });
+    return mandate;
+  });
+}
+
+export async function revokeMandate(prisma, ctx, id) {
+  const mandate = await prisma.finFirmMandate.findFirst({ where: { id, businessId: ctx.business.id } });
+  if (!mandate) throw new HttpError(404, 'Mandate not found', { reason: 'mandateNotFound' });
+  if (mandate.revokedAt) return mandate;
+  return prisma.$transaction(async (tx) => {
+    const revoked = await tx.finFirmMandate.update({ where: { id }, data: { revokedAt: now() } });
+    await event(tx, { spaceId: mandate.spaceId, businessId: mandate.businessId, actorId: ctx.member.userId, action: 'mandate.revoked', objectId: id });
+    return revoked;
+  });
+}
+
+/** The organisation answers a request for a document: provided, with its note. */
+export async function answerPiece(prisma, ctx, id, { answer }) {
+  const piece = await prisma.finFirmPiece.findFirst({ where: { id, mandate: { businessId: ctx.business.id } }, include: { mandate: true } });
+  if (!piece) throw new HttpError(404, 'Request not found', { reason: 'pieceNotFound' });
+  if (!['requested', 'anomaly'].includes(piece.status)) throw new HttpError(409, 'This request is already answered', { reason: 'invalidTransition' });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finFirmPiece.update({ where: { id }, data: { status: 'provided', answer, answeredAt: now() } });
+    await event(tx, { spaceId: piece.mandate.spaceId, businessId: piece.mandate.businessId, actorId: ctx.member.userId, action: 'piece.provided', objectId: id });
+    return updated;
+  });
+}
+
+// ---- the firm's side: access ------------------------------------------------------------------
+
+/** The person's membership of the firm (404 for anyone else). */
+export async function firmMember(prisma, user, spaceId) {
+  await spaceOf(prisma, user, spaceId, 'accounting');
+  return prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id }, include: { space: true } });
+}
+
+function requireLead(member) {
+  if (!leads(member)) throw new HttpError(403, 'Reserved to the firm manager or a controller', { reason: 'roleForbidden', role: member.role });
+}
+
+/** The mandates this member may work on: in force, and assigned to them unless they lead. */
+async function visibleMandates(prisma, member) {
+  const all = await prisma.finFirmMandate.findMany({
+    where: { spaceId: member.spaceId, revokedAt: null },
+    include: { business: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  return all.filter((mandate) => inForce(mandate) && (leads(member) || mandate.assignedMemberId === member.id));
+}
+
+/**
+ * One mandate, checked now: in force, of this firm, visible to this member,
+ * and covering `scope` when one is needed. Anything else is 404 (« pas
+ * d'accès à un autre mandant ») or 403 with the missing scope.
+ */
+async function mandateFor(prisma, member, mandateId, scope = null) {
+  const mandate = (await visibleMandates(prisma, member)).find((row) => row.id === mandateId);
+  if (!mandate) throw new HttpError(404, 'Mandate not found', { reason: 'mandateNotFound' });
+  if (scope && !mandate[scope]) throw new HttpError(403, 'The mandate does not cover this', { reason: 'scopeMissing', scope });
+  return mandate;
+}
+
+/**
+ * R24: the firm keeps a client's books from its own space. The context of the
+ * organisation's routes (accounting, taxes) for a member of the firm: the
+ * mandate must be in force, visible to this member and cover « finance ». The
+ * firm acts as the external accountant; every write leaves a line in the
+ * firm's journal and in the organisation's.
+ */
+export async function firmOrganizationContext(prisma, user, spaceId, businessId, action) {
+  if (!businessId) throw new HttpError(404, 'Organisation not found', { reason: 'organisationNotFound' });
+  const member = await firmMember(prisma, user, spaceId);
+  if (!member) throw new HttpError(404, 'Not found');
+  const mandate = (await visibleMandates(prisma, member)).find((row) => row.businessId === businessId);
+  if (!mandate || mandate.business.deletedAt) throw new HttpError(404, 'Mandate not found', { reason: 'mandateNotFound' });
+  if (!FIRM_ACTIONS.includes(action)) throw new HttpError(403, 'Your role does not allow this', { reason: 'roleForbidden', role: 'accountant_external' });
+  if (!mandate.finance) throw new HttpError(403, 'The mandate does not cover this', { reason: 'scopeMissing', scope: 'finance' });
+  if (action.endsWith('.write')) {
+    await prisma.finFirmEvent.create({ data: { spaceId, businessId, actorId: user.id, action: action === 'tax.write' ? 'tax' : 'books', objectId: mandate.id } });
+  }
+  const permissions = permissionsOf('accountant_external').filter((a) => FIRM_ACTIONS.includes(a));
+  return { business: mandate.business, member: { userId: user.id, role: 'accountant_external' }, role: 'accountant_external', permissions, firm: { spaceId, mandateId: mandate.id } };
+}
+
+// ---- ECR-0129: the portfolio ------------------------------------------------------------------
+
+export async function portfolio(prisma, user, spaceId, { status, memberId } = {}) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandates = await visibleMandates(prisma, member);
+  const ids = mandates.map((mandate) => mandate.id);
+  const [pieces, anomalies, members] = await Promise.all([
+    prisma.finFirmPiece.findMany({ where: { mandateId: { in: ids } } }),
+    prisma.finFirmAnomaly.findMany({ where: { mandateId: { in: ids }, status: { not: 'closed' } } }),
+    prisma.finPartnerSpaceMember.findMany({ where: { spaceId }, include: { user: { select: { name: true, email: true } } }, orderBy: { createdAt: 'asc' } }),
+  ]);
+  const at = now();
+  const clients = mandates
+    .filter((mandate) => (!status || mandate.dossierStatus === status) && (!memberId || mandate.assignedMemberId === memberId))
+    .map((mandate) => {
+      const own = pieces.filter((piece) => piece.mandateId === mandate.id);
+      const count = (s) => own.filter((piece) => piece.status === s).length;
+      return {
+        mandateId: mandate.id,
+        entreprise: brief(mandate.business),
+        portee: { documents: mandate.documents, finance: mandate.finance, financing: mandate.financing },
+        objet: mandate.purpose,
+        debut: mandate.startsAt,
+        fin: mandate.endsAt,
+        etatDossier: mandate.dossierStatus,
+        collaborateur: mandate.assignedMemberId,
+        pieces: {
+          demandees: count('requested'),
+          fournies: count('provided'),
+          validees: count('validated'),
+          anomalies: count('anomaly'),
+          enRetard: own.filter((piece) => piece.status === 'requested' && piece.dueAt && piece.dueAt < at).length,
+        },
+        // « Complétude pièces »: validated over asked, NULL when nothing was asked (never 0 %).
+        completude: own.length ? count('validated') / own.length : null,
+        anomaliesOuvertes: anomalies.filter((anomaly) => anomaly.mandateId === mandate.id).length,
+      };
+    });
+  return {
+    cabinet: { id: member.space.id, nom: member.space.name },
+    moi: { id: member.id, role: member.role },
+    membres: members.map((row) => ({ id: row.id, role: row.role, nom: row.user.name, email: row.user.email })),
+    clients,
+  };
+}
+
+/** Dossier state (any member on the mandate); collaborator in charge (manager only, DRT-021). */
+export async function updateDossier(prisma, user, spaceId, mandateId, { dossierStatus, assignedMemberId }) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId);
+  const data = {};
+  if (dossierStatus !== undefined) data.dossierStatus = dossierStatus;
+  if (assignedMemberId !== undefined) {
+    if (member.role !== 'manager') throw new HttpError(403, 'Only the firm manager assigns the clients', { reason: 'roleForbidden', role: member.role });
+    if (assignedMemberId && !(await prisma.finPartnerSpaceMember.findFirst({ where: { id: assignedMemberId, spaceId } }))) {
+      throw new HttpError(422, 'Not a member of this firm', { reason: 'memberNotFound' });
+    }
+    data.assignedMemberId = assignedMemberId;
+  }
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finFirmMandate.update({ where: { id: mandate.id }, data });
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'dossier.updated', objectId: mandate.id, details: data });
+    return updated;
+  });
+}
+
+/** The firm manager sets the role of its members (manager, controller, member). */
+export async function setMemberRole(prisma, user, spaceId, memberId, { role }) {
+  const member = await firmMember(prisma, user, spaceId);
+  if (member.role !== 'manager') throw new HttpError(403, 'Only the firm manager sets the roles', { reason: 'roleForbidden', role: member.role });
+  const target = await prisma.finPartnerSpaceMember.findFirst({ where: { id: memberId, spaceId } });
+  if (!target) throw new HttpError(404, 'Member not found', { reason: 'memberNotFound' });
+  if (target.role === 'manager' && role !== 'manager' && (await prisma.finPartnerSpaceMember.count({ where: { spaceId, role: 'manager' } })) <= 1) {
+    throw new HttpError(409, 'The firm keeps at least one manager', { reason: 'lastManager' });
+  }
+  return prisma.finPartnerSpaceMember.update({ where: { id: memberId }, data: { role } });
+}
+
+// ---- ECR-0130: supporting documents -----------------------------------------------------------
+
+export async function listPieces(prisma, user, spaceId, { mandateId, status, period } = {}) {
+  const member = await firmMember(prisma, user, spaceId);
+  const ids = (await visibleMandates(prisma, member)).filter((mandate) => mandate.documents).map((mandate) => mandate.id);
+  const wanted = mandateId ? ids.filter((id) => id === mandateId) : ids;
+  return prisma.finFirmPiece.findMany({
+    where: { mandateId: { in: wanted }, ...(status ? { status } : {}), ...(period ? { period } : {}) },
+    include: { mandate: { select: { business: { select: { name: true, tradeName: true } } } } },
+    orderBy: [{ status: 'asc' }, { dueAt: 'asc' }, { createdAt: 'desc' }],
+  });
+}
+
+export async function requestPiece(prisma, user, spaceId, body) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, body.mandateId, 'documents');
+  return prisma.$transaction(async (tx) => {
+    const piece = await tx.finFirmPiece.create({
+      data: { mandateId: mandate.id, period: body.period, kind: body.kind, label: body.label, dueAt: body.dueAt ? new Date(body.dueAt) : null, createdById: user.id },
+    });
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'piece.requested', objectId: piece.id, details: { period: body.period, kind: body.kind, label: body.label } });
+    return piece;
+  });
+}
+
+/** Validate a provided document, or flag it — a flagged one becomes an anomaly to follow. */
+export async function decidePiece(prisma, user, spaceId, id, { decision, note }) {
+  const member = await firmMember(prisma, user, spaceId);
+  const piece = await prisma.finFirmPiece.findFirst({ where: { id, mandate: { spaceId } } });
+  if (!piece) throw new HttpError(404, 'Request not found', { reason: 'pieceNotFound' });
+  const mandate = await mandateFor(prisma, member, piece.mandateId, 'documents');
+  if (piece.status !== 'provided') throw new HttpError(409, 'Only a provided document is decided', { reason: 'invalidTransition' });
+  if (decision === 'anomaly' && !note) throw new HttpError(422, 'Say what is wrong', { reason: 'noteRequired' });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finFirmPiece.update({ where: { id }, data: { status: decision === 'validated' ? 'validated' : 'anomaly', note: note ?? null, decidedById: user.id, decidedAt: now() } });
+    if (decision === 'anomaly') {
+      await tx.finFirmAnomaly.upsert({
+        where: { mandateId_fingerprint: { mandateId: mandate.id, fingerprint: `pieces:flagged:${id}` } },
+        update: { status: 'open', label: `${piece.label} — ${note}`.slice(0, 240), closedAt: null, closedById: null, closedNote: null },
+        create: { mandateId: mandate.id, source: 'pieces', code: 'pieceFlagged', fingerprint: `pieces:flagged:${id}`, label: `${piece.label} — ${note}`.slice(0, 240), period: piece.period },
+      });
+    }
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: decision === 'validated' ? 'piece.validated' : 'piece.flagged', objectId: id, details: note ? { note } : null });
+    return updated;
+  });
+}
+
+// ---- ECR-0131: anomalies ----------------------------------------------------------------------
+
+const LEDGER_LABELS = {
+  unbalanced: 'Écriture déséquilibrée',
+  oldDraft: 'Brouillon de plus de 30 jours',
+  unknownAccount: 'Compte inconnu du plan',
+  draftInClosedPeriod: 'Brouillon dans une période clôturée',
+  suspense: 'Compte d’attente non soldé',
+};
+
+/**
+ * « Lancer contrôle »: the gaps the books already show (ledger checks, bank
+ * reconciliations with a gap) and the documents asked for and overdue. A gap
+ * found again is the same anomaly; a closed one stays closed.
+ */
+export async function runControls(prisma, user, spaceId, mandateId) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId);
+  const found = [];
+  if (mandate.finance) {
+    const overview = await ledgerOverview(prisma, { business: mandate.business });
+    for (const gap of overview.anomalies) {
+      found.push({
+        source: 'ledger',
+        code: gap.kind,
+        fingerprint: `ledger:${gap.kind}:${gap.entryId ?? 'all'}`,
+        label: `${LEDGER_LABELS[gap.kind] ?? gap.kind}${gap.number ? ` (pièce ${gap.number})` : ''}`,
+        amount: gap.ecart ?? null,
+        period: gap.date ? new Date(gap.date).toISOString().slice(0, 7) : null,
+      });
+    }
+    for (const check of overview.rapprochements) {
+      const gap = check.ecart?.resultat;
+      if (gap !== null && gap !== undefined && Math.round(gap) !== 0) {
+        found.push({ source: 'bank', code: 'bankGap', fingerprint: `bank:${check.id}`, label: `Écart de rapprochement, compte ${check.account}`, amount: gap, period: new Date(check.checkedAt).toISOString().slice(0, 7) });
+      }
+    }
+  }
+  if (mandate.documents) {
+    const late = await prisma.finFirmPiece.findMany({ where: { mandateId, status: 'requested', dueAt: { lt: now() } } });
+    for (const piece of late) found.push({ source: 'pieces', code: 'pieceOverdue', fingerprint: `pieces:overdue:${piece.id}`, label: `Pièce en retard : ${piece.label}`.slice(0, 240), amount: null, period: piece.period });
+  }
+  await prisma.$transaction(async (tx) => {
+    for (const gap of found) {
+      await tx.finFirmAnomaly.upsert({
+        where: { mandateId_fingerprint: { mandateId, fingerprint: gap.fingerprint } },
+        update: { label: gap.label, amount: gap.amount },
+        create: { mandateId, ...gap },
+      });
+    }
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'controls.run', objectId: mandateId, details: { found: found.length } });
+  });
+  return { trouvees: found.length, anomalies: await listAnomalies(prisma, user, spaceId, { mandateId }) };
+}
+
+export async function listAnomalies(prisma, user, spaceId, { mandateId, status } = {}) {
+  const member = await firmMember(prisma, user, spaceId);
+  const ids = (await visibleMandates(prisma, member)).map((mandate) => mandate.id);
+  const wanted = mandateId ? ids.filter((id) => id === mandateId) : ids;
+  return prisma.finFirmAnomaly.findMany({
+    where: { mandateId: { in: wanted }, ...(status ? { status } : {}) },
+    include: { mandate: { select: { business: { select: { name: true, tradeName: true } } } } },
+    orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+  });
+}
+
+async function anomalyFor(prisma, member, id) {
+  const anomaly = await prisma.finFirmAnomaly.findFirst({ where: { id, mandate: { spaceId: member.spaceId } } });
+  if (!anomaly) throw new HttpError(404, 'Anomaly not found', { reason: 'anomalyNotFound' });
+  const mandate = await mandateFor(prisma, member, anomaly.mandateId);
+  return { anomaly, mandate };
+}
+
+export async function assignAnomaly(prisma, user, spaceId, id, { memberId }) {
+  const member = await firmMember(prisma, user, spaceId);
+  const { anomaly, mandate } = await anomalyFor(prisma, member, id);
+  if (anomaly.status === 'closed') throw new HttpError(409, 'A closed anomaly is not assigned', { reason: 'invalidTransition' });
+  // A collaborator takes it for themselves; giving it to someone else is the manager's.
+  if (memberId !== member.id && member.role !== 'manager') throw new HttpError(403, 'Only the firm manager assigns to someone else', { reason: 'roleForbidden', role: member.role });
+  if (!(await prisma.finPartnerSpaceMember.findFirst({ where: { id: memberId, spaceId } }))) throw new HttpError(422, 'Not a member of this firm', { reason: 'memberNotFound' });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finFirmAnomaly.update({ where: { id }, data: { status: 'assigned', assignedMemberId: memberId } });
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'anomaly.assigned', objectId: id, details: { memberId } });
+    return updated;
+  });
+}
+
+/** Closed by a person, with what was done — never automatically. */
+export async function closeAnomaly(prisma, user, spaceId, id, { note }) {
+  const member = await firmMember(prisma, user, spaceId);
+  const { anomaly, mandate } = await anomalyFor(prisma, member, id);
+  if (anomaly.status === 'closed') return anomaly;
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finFirmAnomaly.update({ where: { id }, data: { status: 'closed', closedNote: note, closedById: user.id, closedAt: now() } });
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'anomaly.closed', objectId: id, details: { note } });
+    return updated;
+  });
+}
+
+// ---- ECR-0132: financial review ---------------------------------------------------------------
+
+const valueOf = (answer) => (answer && typeof answer === 'object' && 'resultat' in answer ? answer.resultat : (answer ?? null));
+
+/** What the review reads: cash facts and, with the accounting, the working capital need. */
+async function reviewFigures(prisma, mandate) {
+  const ctx = { business: mandate.business };
+  const dashboard = await businessDashboard(prisma, ctx);
+  const ledger = await ledgerOverview(prisma, ctx);
+  return {
+    devise: mandate.business.currency,
+    encaissements: valueOf(dashboard.encaissements),
+    decaissements: valueOf(dashboard.decaissements),
+    tresorerie: valueOf(dashboard.tresorerie),
+    creances: valueOf(dashboard.creances),
+    dettes: valueOf(dashboard.dettes),
+    echu: valueOf(dashboard.echu),
+    bfr: valueOf(ledger.etats.bfr),
+    resultatComptable: valueOf(ledger.etats.resultatNet),
+    provisoire: Boolean(ledger.provisoire),
+    luLe: now(),
+  };
+}
+
+export async function reviewOf(prisma, user, spaceId, mandateId) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId, 'finance');
+  const [figures, reviews] = await Promise.all([reviewFigures(prisma, mandate), prisma.finFirmReview.findMany({ where: { mandateId }, orderBy: { createdAt: 'desc' } })]);
+  return { entreprise: brief(mandate.business), chiffres: figures, revues: reviews };
+}
+
+export async function createReview(prisma, user, spaceId, mandateId, { period, note }) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId, 'finance');
+  const figures = await reviewFigures(prisma, mandate);
+  return prisma.$transaction(async (tx) => {
+    const review = await tx.finFirmReview.create({ data: { mandateId, period, figures, note, authorId: user.id } });
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'review.prepared', objectId: review.id, details: { period } });
+    return review;
+  });
+}
+
+/** DRT-008: validated by the manager or a controller, and never by its author. */
+export async function validateReview(prisma, user, spaceId, id) {
+  const member = await firmMember(prisma, user, spaceId);
+  requireLead(member);
+  const review = await prisma.finFirmReview.findFirst({ where: { id, mandate: { spaceId } } });
+  if (!review) throw new HttpError(404, 'Review not found', { reason: 'reviewNotFound' });
+  const mandate = await mandateFor(prisma, member, review.mandateId, 'finance');
+  if (review.status !== 'draft') throw new HttpError(409, 'Only a draft is validated', { reason: 'invalidTransition' });
+  if (review.authorId === user.id) throw new HttpError(403, 'A review is validated by someone else than its author', { reason: 'fourEyes' });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finFirmReview.update({ where: { id }, data: { status: 'validated', validatedById: user.id, validatedAt: now() } });
+    await event(tx, { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'review.validated', objectId: id });
+    return updated;
+  });
+}
+
+// ---- ECR-0133: financing file -----------------------------------------------------------------
+
+/** The client's passports: the firm prepares a draft; only the client publishes it, with its consent. */
+export async function clientPassports(prisma, user, spaceId, mandateId) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId, 'financing');
+  return prisma.finBusinessPassport.findMany({ where: { businessId: mandate.businessId }, orderBy: { number: 'desc' }, select: { id: true, number: true, status: true, periodFrom: true, periodTo: true, items: true, provisional: true, preparedById: true, createdAt: true } });
+}
+
+export async function preparePassportFor(prisma, user, spaceId, mandateId, body) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId, 'financing');
+  const passport = await preparePassport(prisma, { business: mandate.business, member: { userId: user.id } }, body);
+  await prisma.finFirmEvent.create({ data: { spaceId, businessId: mandate.businessId, actorId: user.id, action: 'passport.prepared', objectId: passport.id, details: { number: passport.number } } });
+  return passport;
+}
+
+// ---- journal (PRT-030) ------------------------------------------------------------------------
+
+export async function firmJournal(prisma, user, spaceId, { mandateId } = {}) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandates = await prisma.finFirmMandate.findMany({ where: { spaceId }, select: { id: true, businessId: true, assignedMemberId: true } });
+  // A collaborator reads the lines of their own clients only.
+  const businesses = mandates.filter((mandate) => leads(member) || mandate.assignedMemberId === member.id).filter((mandate) => !mandateId || mandate.id === mandateId).map((mandate) => mandate.businessId);
+  return prisma.finFirmEvent.findMany({ where: { spaceId, businessId: { in: businesses } }, orderBy: { createdAt: 'desc' }, take: 200 });
+}
+

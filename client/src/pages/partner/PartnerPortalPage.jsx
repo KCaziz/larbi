@@ -12,6 +12,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { FinancerShares } from '../entreprise/Financing.jsx';
 import { OwnFormations, Sessions } from './InstitutionTraining.jsx';
+import AccountingFirm from './AccountingFirm.jsx';
 import { useAuth } from '../../auth/useAuth.js';
 import '../entreprise/Business.css';
 import DateInput from '../../components/ui/DateInput.jsx';
@@ -80,6 +81,7 @@ export default function PartnerPortalPage() {
               <li>{t('partnerPortal.kinds.financer')}</li>
               <li>{t('partnerPortal.kinds.institution')}</li>
               <li>{t('partnerPortal.kinds.cip')}</li>
+              <li>{t('partnerPortal.kinds.accounting')}</li>
             </ul>
             <p>
               <strong>{t('partnerPortal.noneHow')}</strong>
@@ -106,6 +108,8 @@ export default function PartnerPortalPage() {
             {current?.kind === 'financer' && <FinancerShares key={`shares-${current.id}`} spaceId={current.id} />}
             {current?.kind === 'institution' && <Institution key={current.id} spaceId={current.id} run={run} />}
             {current?.kind === 'cip' && <Platform key={current.id} spaceId={current.id} />}
+            {/* R23: the accounting firm (ECR-0129 to 0133). */}
+            {current?.kind === 'accounting' && <AccountingFirm key={current.id} spaceId={current.id} run={run} />}
           </>
         )}
       </div>

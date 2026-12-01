@@ -113,7 +113,10 @@ export function marketSupports(now = new Date()) {
   for (const [ticker, stock] of Object.entries(INVESTLAB.stocks)) {
     const pts = points(stock.prices ?? {});
     const series = seriesFrom(pts, { now });
-    if (!series.length) continue;
+    // R22 (2026-11-30): one price is not a history — no return, no volatility,
+    // and « 0 % » would be read as a figure. It stays in InvestLab, out of the
+    // pedagogical market, until a second price is known.
+    if (series.length < 2) continue;
     added.push({
       key: `cote-${ticker.toLowerCase()}`,
       name: `${stock.name} (${ticker})`,
@@ -138,7 +141,10 @@ export function marketSupports(now = new Date()) {
   for (const [metal, name] of [['silver', 'Argent'], ['platinum', 'Platine']]) {
     const pts = points(metalDzd(metal));
     const series = seriesFrom(pts, { now });
-    if (!series.length) continue;
+    // R22 (2026-11-30): one price is not a history — no return, no volatility,
+    // and « 0 % » would be read as a figure. It stays in InvestLab, out of the
+    // pedagogical market, until a second price is known.
+    if (series.length < 2) continue;
     added.push({ key: metal === 'silver' ? 'argent' : 'platine', name, description: 'Prix de l’once en DZD (prix en dollars × cours USD/DZD de fin d’année)', assetClass: 'commodities', liquidity: 'days', horizonMonths: 60, risk: 5, startPrice: series[0].price, ...statsOf(pts), source: 'client', sourceLabel: SOURCE, interpolated: true, series });
   }
   return [...archetypes, ...added];

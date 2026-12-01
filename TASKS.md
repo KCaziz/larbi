@@ -4968,6 +4968,82 @@ Règle ajoutée le 2026-09-18 (voir P1-10) : toute nouvelle page ou tout nouveau
 
 **En une phrase, corrigée le 2026-10-27 : les fonctions FINCLUDIA des Phases 1 à 6 sont construites et testées, mais plusieurs calculs sont faux et l'organisation ne correspond pas à la vision du client** : un seul moteur budgétaire, le même pour tous, dans une fenêtre distincte de la vitrine (Phase 8), et une gestion collective séparée (Phase 9). C'est désormais le travail prioritaire — en commençant par corriger les calculs (`P8-04`) —, avant la préparation d'une vraie mise en production (`P5-04` à `P5-06`). La partie entreprise/ERP de l'annexe 1 du contrat (`P7-01`/`03`/`04`/`05`) reste volontairement non commencée : aucun cahier des charges ne la décrit.
 
+### P13-06 — Cabinets comptables (« Partenaire comptable » du référentiel des professionnels)
+- Statut : `✅ done` (2026-11-30, code et tests ; recette par le client à faire)
+- Priorité : `🟠 high`
+- Origine : demande de l'utilisateur du 2026-11-30 ; référentiel des professionnels, écrans `ECR-0129` à `0133`, `PRT-001`, `PRT-030`, `DRT-008`, `DRT-020`, `DRT-021`, `SRV-0011`.
+- **Ce qui existait déjà** (lots A et G) : le comptable interne et le comptable externe invités dans une organisation, l'externe sous mandat vérifié à chaque requête.
+- **Ce qui est ajouté** : le cabinet comme partenaire, avec son portefeuille de toutes les entreprises qui l'ont mandaté.
+  - **Données** : migration `20261212120000_fin_accounting_firm`.
+    - 4ᵉ sorte d'espace partenaire, `accounting`.
+    - Rôle des membres : gestionnaire, contrôleur, collaborateur.
+    - Tables `fin_firm_mandates`, `fin_firm_pieces`, `fin_firm_anomalies`, `fin_firm_reviews` et `fin_firm_events` (journal, jamais modifié).
+  - **Administration** (page « Partenaires ») : créer un cabinet, y ajouter des membres avec leur rôle.
+  - **Côté entreprise** (« Équipe et journal », section « Cabinet comptable ») :
+    - le titulaire choisit un cabinet et lui donne un mandat : portée (pièces / chiffres et comptabilité / dossier de financement), objet, dates, **consentement explicite** ;
+    - un seul mandat en cours par cabinet ; retrait immédiat ;
+    - l'entreprise répond aux pièces demandées, voit les anomalies ouvertes et lit les revues **validées** (pas les brouillons) ;
+    - chaque action du cabinet est aussi écrite dans le journal de l'entreprise.
+  - **Côté cabinet** (« Espace partenaire ») :
+    - **Portefeuille** (`ECR-0129`) : les entreprises au mandat en cours, état du dossier, collaborateur en charge, pièces (demandées, fournies, validées, en retard), complétude (non calculée tant que rien n'est demandé, jamais 0 %), anomalies ouvertes ;
+    - **Justificatifs** (`ECR-0130`) : demander une pièce (période, type, échéance), la valider ou la signaler. Une pièce signalée devient une anomalie ;
+    - **Anomalies** (`ECR-0131`) : « Lancer les contrôles » relève les écarts de la comptabilité (`ledgerAnomalies`), les écarts de rapprochement bancaire et les pièces en retard. Une anomalie retrouvée n'est pas dupliquée, une anomalie clôturée le reste. Affectation, puis clôture par une personne avec ce qui a été fait ;
+    - **Revue financière** (`ECR-0132`) : trésorerie, encaissements, décaissements, créances, dettes, échu, BFR (`E047`), résultat simplifié (`E046`), lus le jour même. Diagnostic écrit, **validé par le gestionnaire ou un contrôleur, jamais par son auteur** (`DRT-008`, contrôle aussi en base) ;
+    - **Dossier financeur** (`ECR-0133`) : le cabinet prépare un passeport en brouillon ; seule l'entreprise le publie et le partage ;
+    - **Journal** (`PRT-030`) et **Équipe** : rôles fixés par le gestionnaire, qui garde au moins un gestionnaire.
+  - **Règles d'accès**, toutes contrôlées par le serveur :
+    - rien sans mandat en cours (ni retiré, ni pas commencé, ni fini), revérifié à chaque requête ;
+    - chaque lecture passe par un mandat, jamais par une liste d'organisations : un autre mandant répond 404 ;
+    - la portée est vérifiée (403 `scopeMissing`) ;
+    - un collaborateur ne voit que les entreprises qui lui sont confiées (`DRT-021`).
+- **Ce que le module ne fait pas, à dessein** : il ne remplace pas un logiciel de comptabilité officiel et ne valide pas les comptes (« avis humain, non validation automatique »). Les connecteurs vers d'autres logiciels (`SRV-0010`, `SRV-0033`) restent l'import CSV existant.
+- **Tests** : `functional/finAccountingFirm.test.js` (12), sur chaque règle ci-dessus. Vérifié dans l'application : administration, mandat donné par une PME, portefeuille, contrôles, revue, en arabe sombre et sur téléphone.
+
+### P13-07 — Comptabilité SCF chez le cabinet, fiscalité par catégorie, formations par parties (R24)
+
+`✅ fait le 2026-11-30` (code, tests et vérification dans l'application). Demande du client : intégrer le SCF « dans les deux » (cabinet et entreprise), les liasses fiscales de la profession libérale aux PMI avec les dates et échéances, et des formations découpées en parties avec une progression bloquée.
+
+- **Comptabilité tenue par le cabinet** :
+  - nouvel onglet « Comptabilité » de l'espace du cabinet : le cabinet choisit un client et travaille sur ses écrans de comptabilité et de fiscalité (écritures, validation, balance, états, import, clôtures) ;
+  - en-tête `X-Cabinet` ; le serveur vérifie à chaque requête un mandat en cours, visible par ce membre et couvrant « finance ». Seules la comptabilité et la fiscalité sont ouvertes, le reste de l'entreprise reste fermé ;
+  - le cabinet agit comme le comptable externe ; chaque écriture est tracée dans le journal de l'entreprise et dans celui du cabinet.
+- **Fiscalité** (`constants/finTaxRules.js`, `services/finTax.service.js`, section « Fiscalité » sous la comptabilité) :
+  - régime déclaré sur l'organisation, avec une valeur par défaut selon le public :
+    - IFU : auto-entrepreneur, micro-entreprise ;
+    - BNC : profession libérale ;
+    - réel : startup, PME, PMI, import-export, diaspora ;
+  - échéancier de l'année : G50, G50 ter, acomptes et solde IBS, déclaration annuelle avec liasse, G13, G1, G12, G12 bis, DAS, dépôt CNRC. Chaque déclaration a son état :
+    - déposée, avec sa référence ;
+    - en retard ;
+    - à venir ;
+    - antérieure, pour une échéance passée avant l'arrivée sur FINCLUDIA ;
+  - liasse annuelle préparée depuis les écritures validées, avec export CSV :
+    - régime du réel : bilan actif et passif, compte de résultat, stocks, personnel et impôts, immobilisations, passage au résultat fiscal ;
+    - BNC : recettes, dépenses et bénéfice (G13) ;
+    - IFU : chiffre d'affaires (G12 / G12 bis) ;
+  - aucun impôt n'est calculé (DEC-001). Le calendrier et les formulaires sont des valeurs par défaut affichées « à vérifier » jusqu'à confirmation de `FISC-001` et `FISC-002` dans la fenêtre des valeurs réglementaires, qui passe à 22 valeurs.
+- **Formations** :
+  - nouveau bloc « Début de partie », de type « suite du cours » ou « exercice ». Un exercice peut poser une question à choix, et sa bonne réponse ne quitte jamais le serveur ;
+  - l'apprenant lit une partie à la fois, clique sur « Continuer » et ne passe un exercice qu'avec la bonne réponse. Les parties suivantes ne sont pas envoyées au navigateur ;
+  - une leçon ne se valide qu'une fois toutes ses parties faites ;
+  - les leçons s'ouvrent dans l'ordre : la précédente doit être terminée et son quiz obligatoire réussi, ainsi que le quiz obligatoire du chapitre précédent. Le retour en arrière reste libre, et les quiz et la validation de module suivent la leçon.
+- **Page d'accueil du site** (retours du 2026-11-30) :
+  - « Trois espaces FINCLUDIA » : FINCLUDIA Particulier, FINCLUDIA Entreprise (profession libérale, auto-entrepreneur, startup, micro-entreprise, PME, PMI) et FINCLUDIA Diaspora & commerce international (micro-importateur, importateur / exportateur, diaspora entrepreneuriale). Chaque carte mène à l'inscription avec un type de compte de son espace déjà choisi (`/inscription?espace=professionnel` ou `international`) ;
+  - « Pour qui ? » cite les deux espaces professionnels à la place d'Auto-entrepreneur, PME et PMI.
+- **Données** :
+  - migrations `20261213120000_lesson_parts` (`course_progress.partsDone`, bloc `part`) et `20261213130000_fin_tax` (`fin_businesses.taxRegime`, table `fin_tax_filings`) ;
+  - ajoutées à `larbi-en-ligne/mise-a-jour-base.sql`.
+- **Tests** :
+  - nouveaux : `functional/lessonParts.test.js` (5) et `functional/finTax.test.js` (6) ;
+  - adaptés à l'ordre des leçons : `learning`, `quizzes`, `lesson-blocks` ;
+  - passés à 22 valeurs : `admin-regulatory` et `e2e/regulatory-confirm-journey`.
+- **Paquet de mise en ligne** : `larbi-en-ligne/larbi-app` et `larbi-app.zip` régénérés le 2026-11-30 (892 fichiers, sans `.env`) avec les migrations R22 à R24, qui manquaient au paquet du 2026-11-29. `mise-a-jour-base.sql` les contient toutes. Démarrage vérifié sur le port 4210 (`/api/health` 200, accueil et `/inscription?espace=international` servis).
+- **Recette du 2026-11-30, anomalie R24-01** (`SUIVI_RECETTE.md`) : le dernier jour du mois, un compte ouvert le jour même n'entrait pas dans le solde du budget. Corrigé.
+- **À confirmer par le client** :
+  - le calendrier fiscal et les formulaires par régime (`FISC-001`, `FISC-002`) ;
+  - le régime par défaut des micro-entreprises (IFU ou réel) ;
+  - les tableaux annexes de la liasse qu'il veut en plus (provisions, plus-values, filiales).
+
 ## Où en est chaque phase
 
 - **Phase 1 (socle, design)** — `✅ done`, validée (`P1-08`). Navigation, charte graphique officielle, sidebar classique repliable, barre supérieure (recherche, notifications, assistant) : tout est en place et câblé au serveur (`P1-12`, `P1-13`).
