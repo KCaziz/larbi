@@ -30,7 +30,9 @@ export const DOCUMENT_DIRECTION = { sale: 'in', purchase: 'out' };
 //   devis   : brouillon → envoyé → accepté | refusé → facturé
 //   facture : brouillon → émise (une facture émise ne se réécrit plus : CNV-02)
 //   avoir   : émis, toujours rattaché à la facture qu'il corrige
-export const DOCUMENT_TYPES = ['quote', 'invoice', 'credit_note'];
+export const DOCUMENT_TYPES = ['quote', 'proforma', 'invoice', 'credit_note'];
+// R25-04: a pro forma follows the path of a quote (sent, accepted, invoiced) and owes nothing.
+export const QUOTE_LIKE = ['quote', 'proforma'];
 export const DOCUMENT_STATES = {
   quote: ['draft', 'sent', 'accepted', 'refused', 'invoiced'],
   invoice: ['draft', 'issued'],
@@ -38,7 +40,7 @@ export const DOCUMENT_STATES = {
 };
 // Les numéros que FINCLUDIA attribue aux documents ÉMIS par l'organisation
 // (un achat garde le numéro de son fournisseur) : préfixe, année, rang.
-export const DOCUMENT_NUMBER_PREFIX = { quote: 'DEV', invoice: 'FAC', credit_note: 'AV' };
+export const DOCUMENT_NUMBER_PREFIX = { quote: 'DEV', proforma: 'PF', invoice: 'FAC', credit_note: 'AV' };
 
 // Les canaux d'une relance (FAC-008). FINCLUDIA prépare le texte ; la
 // personne l'envoie par son propre canal et l'enregistre.
@@ -258,6 +260,24 @@ export const BUSINESS_FORMULAS = [
   { id: 'E066', fn: 'sessionAttendance', unit: 'ratio', version: 1, label: 'Taux de présence', rule: 'participants présents / participants dont la présence est notée', condition: 'Au moins une présence notée' },
   { id: 'E067', fn: 'trainingScore', unit: 'ratio', version: 1, label: 'Score de formation', rule: 'points obtenus / points possibles des évaluations validées (moyenne pondérée)', condition: 'Au-dessus du seuil d’anonymat, au moins une évaluation validée' },
   { id: 'E047', fn: 'workingCapitalNeed', unit: 'money', version: 1, label: 'Besoin en fonds de roulement', rule: 'stocks + créances clients - dettes fournisseurs', condition: 'Au moins une écriture validée ; présentation simplifiée, non certifiée' },
+  // R30 (2026-12-03): the dashboards of each public (référentiel, 10_TABLEAUX).
+  { id: 'E068', fn: 'receivablesAged', unit: 'money', version: 1, label: 'Créances par ancienneté', rule: 'Σ restes dus des factures de vente ouvertes dont l’échéance (sinon l’émission) est passée depuis la tranche de jours lue', condition: 'Au moins une facture de vente ouverte' },
+  { id: 'E069', fn: 'invoiceCount', unit: 'count', version: 1, label: 'Nombre de factures émises', rule: 'nombre de factures de vente émises sur la période, hors avoirs', condition: 'Aucune : zéro facture est un compte exact' },
+  { id: 'E070', fn: 'unpaidShare', unit: 'ratio', version: 1, label: 'Part non payée', rule: 'restes dus des factures de vente de la période / total de ces factures', condition: 'Au moins une facture de vente sur la période' },
+  { id: 'E071', fn: 'fixedCharges', unit: 'money', version: 1, label: 'Charges fixes', rule: 'Σ achats hors taxe de la période dont la famille est fixe, nets des avoirs', condition: 'Au moins un achat sur la période' },
+  { id: 'E072', fn: 'variableCharges', unit: 'money', version: 1, label: 'Charges variables', rule: 'Σ achats hors taxe de la période dont la famille est variable, nets des avoirs', condition: 'Au moins un achat sur la période' },
+  { id: 'E073', fn: 'contributionMargin', unit: 'money', version: 1, label: 'Marge sur coûts variables', rule: 'CA hors taxe net des avoirs − charges variables de la période', condition: 'Au moins une vente sur la période' },
+  { id: 'E074', fn: 'operationsLandedCost', unit: 'money', version: 1, label: 'Coût rendu des opérations', rule: 'Σ coût rendu des opérations dont le coût est calculable (E025)', condition: 'Au moins une opération au coût rendu calculable' },
+  { id: 'E075', fn: 'operationsMargin', unit: 'money', version: 1, label: 'Marge des opérations', rule: 'Σ marges des opérations dont la marge est calculable (E027)', condition: 'Au moins une opération vendue au coût calculable' },
+  { id: 'E076', fn: 'operationsMarginRate', unit: 'ratio', version: 1, label: 'Taux de marge des opérations', rule: 'Σ marges / Σ ventes des opérations dont la marge est calculable', condition: 'Au moins une vente d’opération' },
+  { id: 'E077', fn: 'operationsFiles', unit: 'ratio', version: 1, label: 'Pièces des opérations acceptées', rule: 'Σ pièces acceptées / Σ pièces attendues des opérations', condition: 'Au moins une pièce attendue' },
+  { id: 'E078', fn: 'projectsGap', unit: 'money', version: 1, label: 'Écart budgétaire des projets', rule: 'Σ (dépenses validées − budget) des projets dans la devise de l’organisation', condition: 'Au moins un projet aux dépenses calculables' },
+  { id: 'E079', fn: 'projectsOverBudget', unit: 'count', version: 1, label: 'Projets en dépassement', rule: 'nombre de projets dont les dépenses validées dépassent le budget', condition: 'Au moins un projet aux dépenses calculables' },
+  { id: 'E080', fn: 'projectsJustified', unit: 'ratio', version: 1, label: 'Part justifiée des projets', rule: 'Σ dépenses validées / Σ dépenses déclarées (hors refusées) des projets', condition: 'Au moins une dépense déclarée' },
+  { id: 'E081', fn: 'projectsProgress', unit: 'ratio', version: 1, label: 'Avancement des jalons', rule: 'Σ poids des jalons acceptés / Σ poids des jalons (hors refusés), tous projets', condition: 'Au moins un jalon' },
+  { id: 'E082', fn: 'projectsToFinance', unit: 'money', version: 1, label: 'Reste à financer des projets', rule: 'Σ max(0, budget − dépenses validées − fonds confirmés) des projets', condition: 'Au moins un projet aux dépenses calculables' },
+  { id: 'E083', fn: 'projectsUnjustified', unit: 'money', version: 1, label: 'Dépenses non justifiées', rule: 'Σ dépenses déclarées non encore validées (hors refusées) des projets', condition: 'Au moins une dépense déclarée' },
+  { id: 'E084', fn: 'projectsRemaining', unit: 'money', version: 1, label: 'Disponible des projets', rule: 'Σ (budget − dépenses validées) des projets', condition: 'Au moins un projet aux dépenses calculables' },
   { id: 'E010', fn: 'averageSettlementDays', unit: 'days', version: 1, label: 'Délai moyen de règlement', rule: 'moyenne(date_règlement - date_émission) pondérée par le montant réglé', condition: 'Documents soldés uniquement : un document en cours n’a pas de délai' },
 ];
 

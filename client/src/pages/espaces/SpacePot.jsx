@@ -10,6 +10,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The common pot of a space (P9-09, the client's rule A1): what came in, what
 // went out, what is left — and, as a PROPOSAL, what a collective need would ask
@@ -129,7 +130,7 @@ export default function SpacePot({ t, language, spaceId, space, members, canAdmi
       <form className="spaces-form" onSubmit={add}>
         <div className="spaces-form-grid">
           <label htmlFor="pot-kind">
-            {t('spaces.pot.fields.kind')}
+            {fieldLabel(t('spaces.pot.fields.kind'))}
             <select id="pot-kind" value={form.kind} onChange={set('kind')}>
               {['contribution', 'other', ...(canAdmin ? ['opening'] : [])].map((kind) => (
                 <option key={kind} value={kind}>
@@ -140,7 +141,7 @@ export default function SpacePot({ t, language, spaceId, space, members, canAdmi
           </label>
           {form.kind === 'contribution' && (
             <label htmlFor="pot-member">
-              {t('spaces.pot.fields.member')}
+              {fieldLabel(t('spaces.pot.fields.member'))}
               <select id="pot-member" value={form.memberId} onChange={set('memberId')}>
                 {members
                   .filter((member) => canAdmin || member.isMe)
@@ -154,13 +155,13 @@ export default function SpacePot({ t, language, spaceId, space, members, canAdmi
           )}
           <AmountField id="pot-value" label={t('spaces.pot.fields.amount')} value={form.value} currency={space.currency} onChange={(value) => setForm({ ...form, value })} required />
           <label htmlFor="pot-date">
-            {t('spaces.pot.fields.date')}
+            {fieldLabel(t('spaces.pot.fields.date'))}
             <DateInput id="pot-date" value={form.date} onChange={set('date')} required />
           </label>
         </div>
         <label htmlFor="pot-planned" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <input id="pot-planned" type="checkbox" checked={form.planned} onChange={set('planned')} />
-          {t('spaces.pot.fields.planned')}
+          {fieldLabel(t('spaces.pot.fields.planned'))}
         </label>
         <div className="spaces-actions">
           <Button type="submit">{t('spaces.pot.add')}</Button>

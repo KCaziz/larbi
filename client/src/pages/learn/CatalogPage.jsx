@@ -13,6 +13,7 @@ import { useToolsBase } from '../../lib/useToolsBase.js';
 import { useAuth } from '../../auth/useAuth.js';
 import { rememberedSpace } from '../../config/spaces.js';
 import './Learn.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 export default function CatalogPage() {
   const inApp = Boolean(useToolsBase());
@@ -60,7 +61,7 @@ export default function CatalogPage() {
           <>
             <div className="learn-filters">
               <div className="form-field">
-                <label htmlFor="catalog-search">{t('learn.catalog.search')}</label>
+                <label htmlFor="catalog-search">{fieldLabel(t('learn.catalog.search'))}</label>
                 <input
                   id="catalog-search"
                   type="search"
@@ -71,7 +72,7 @@ export default function CatalogPage() {
               </div>
               {categories.length > 0 && (
                 <div className="form-field">
-                  <label htmlFor="catalog-category">{t('learn.catalog.category')}</label>
+                  <label htmlFor="catalog-category">{fieldLabel(t('learn.catalog.category'))}</label>
                   <select id="catalog-category" value={category} onChange={(e) => setCategory(e.target.value)}>
                     <option value="">{t('learn.catalog.allCategories')}</option>
                     {categories.map((c) => (

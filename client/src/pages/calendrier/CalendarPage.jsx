@@ -20,6 +20,7 @@ import '../../components/fincludia/Fincludia.css';
 import '../mouvements/Movements.css';
 import './Calendar.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { LabelHint, fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Financial calendar and recurring expenses (P6-07), screens C23 / SA03 / SA04.
 //
@@ -114,7 +115,13 @@ export default function CalendarPage() {
                 </button>
               ))}
             </div>
-
+            {/* R29: adding a regular income or expense, and the list of them, said at the top. */}
+            <Button variant="primary" to="/app/calendrier/regulier">
+              <Plus size={16} aria-hidden="true" /> {t('calendar.addRecurrence')}
+            </Button>
+            <a className="calendar-jump" href="#calendar-recurrences">
+              {t('calendar.seeRecurrences')}
+            </a>
           </div>
           <p className="fin-hint">{t('calendar.fromAccounts')}</p>
 
@@ -308,7 +315,7 @@ function OccurrenceActions({ event, day, currency, t, run }) {
         <span className="calendar-occurrence-form">
           <AmountField id={`occ-amount-${event.sourceId}-${day}`} label={t('calendar.fields.amount')} value={amount} onChange={setAmount} currency={currency} />
           <label htmlFor={`occ-date-${event.sourceId}-${day}`}>
-            {t('calendar.fields.realDate')}
+            {fieldLabel(t('calendar.fields.realDate'))}
             <DateInput id={`occ-date-${event.sourceId}-${day}`} value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
           </label>
           <Button
@@ -325,7 +332,7 @@ function OccurrenceActions({ event, day, currency, t, run }) {
       {mode === 'postpone' && (
         <span className="calendar-occurrence-form">
           <label htmlFor={`occ-post-${event.sourceId}-${day}`}>
-            {t('calendar.fields.newDate')}
+            {fieldLabel(t('calendar.fields.newDate'))}
             <DateInput id={`occ-post-${event.sourceId}-${day}`} value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <Button type="button" onClick={() => send('postpone', { postponedTo: new Date(`${date}T00:00:00.000Z`).toISOString() })}>
@@ -407,6 +414,17 @@ function RecurrenceSection({ t, language, currency, recurrences, subscriptions, 
               {subscriptionIds.has(row.id) && <span className="calendar-tag calendar-tag-subscription">{t('calendar.subscriptionTag')}</span>}
               <span className="calendar-row-date">{formatDate(language, row.nextDate)}</span>
               {row.detected && <span className="calendar-tag calendar-tag-detected">{t('calendar.detected')}</span>}
+              {/* R28: a monthly income: which month's budget it funds. */}
+              {row.kind === 'income' && row.frequency === 'mensuel' && (
+                <label className="money-check calendar-funds-next">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(row.fundsNextMonth)}
+                    onChange={(event) => run(() => api.patch(`/fin/recurrences/${row.id}`, { fundsNextMonth: event.target.checked }), 'calendar.fundsNextMonthSaved')}
+                  />{' '}
+                  {fieldLabel(t('calendar.fundsNextMonth'))}
+                </label>
+              )}
               <button
                 type="button"
                 className="calendar-icon"
@@ -488,6 +506,8 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
   const [accountId, setAccountId] = useState('');
   const [creationMode, setCreationMode] = useState('confirm');
   const [weekendRule, setWeekendRule] = useState('previous');
+  // R28: null = by the date (a monthly income from the 20th on funds the next month).
+  const [fundsNext, setFundsNext] = useState(null);
   const [reminders, setReminders] = useState([7, 0]);
   const [label, setLabel] = useState('');
   const [amount, setAmount] = useState('');
@@ -495,6 +515,7 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
   const [kind, setKind] = useState('expense');
   const [nextDate, setNextDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [error, setError] = useState(null);
+  const fundsNextValue = fundsNext ?? (Number(nextDate.slice(8, 10)) >= 20);
 
   async function submit(event) {
     event.preventDefault();
@@ -517,6 +538,7 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
           creationMode,
           weekendRule,
           reminderDays: reminders,
+          ...(kind === 'income' && frequency === 'mensuel' ? { fundsNextMonth: fundsNextValue } : {}),
         }),
       'calendar.recurrenceAdded',
     );
@@ -527,19 +549,19 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
     <form className="calendar-form" onSubmit={submit}>
       <div className="calendar-form-grid">
         <label htmlFor="rec-label">
-          {t('calendar.fields.label')}
+          {fieldLabel(t('calendar.fields.label'))}
           <input id="rec-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <AmountField id="rec-amount" label={t('calendar.fields.amount')} value={amount} onChange={setAmount} currency={currency} required />
         <label htmlFor="rec-kind">
-          {t('calendar.fields.kind')}
+          {fieldLabel(t('calendar.fields.kind'))}
           <select id="rec-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
             <option value="expense">{t('myMoney.kinds.expense')}</option>
             <option value="income">{t('myMoney.kinds.income')}</option>
           </select>
         </label>
         <label htmlFor="rec-frequency">
-          {t('calendar.fields.frequency')}
+          {fieldLabel(t('calendar.fields.frequency'))}
           <select id="rec-frequency" value={frequency} onChange={(event) => setFrequency(event.target.value)}>
             {(references?.frequencies ?? ['mensuel']).map((option) => (
               <option key={option} value={option}>
@@ -549,11 +571,11 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
           </select>
         </label>
         <label htmlFor="rec-next">
-          {kind === 'income' ? t('calendar.fields.salaryDay') : t('calendar.fields.nextDate')}
+          {fieldLabel(kind === 'income' ? t('calendar.fields.salaryDay') : t('calendar.fields.nextDate'))}
           <DateInput id="rec-next" value={nextDate} onChange={(event) => setNextDate(event.target.value)} required />
         </label>
         <label htmlFor="rec-account">
-          {t('movements.account')}
+          {fieldLabel(t('movements.account'))}
           <select id="rec-account" value={accountId} onChange={(event) => setAccountId(event.target.value)}>
             <option value="">{t('movements.defaultAccount')}</option>
             {accounts
@@ -566,7 +588,7 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
           </select>
         </label>
         <label htmlFor="rec-mode">
-          {t('calendar.fields.creationMode')}
+          {fieldLabel(t('calendar.fields.creationMode'))}
           <select id="rec-mode" value={creationMode} onChange={(event) => setCreationMode(event.target.value)}>
             {['confirm', 'auto_real', 'planned'].map((option) => (
               <option key={option} value={option}>
@@ -576,7 +598,7 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
           </select>
         </label>
         <label htmlFor="rec-weekend">
-          {t('calendar.fields.weekendRule')}
+          {fieldLabel(t('calendar.fields.weekendRule'))}
           <select id="rec-weekend" value={weekendRule} onChange={(event) => setWeekendRule(event.target.value)}>
             {['previous', 'next', 'none'].map((option) => (
               <option key={option} value={option}>
@@ -586,8 +608,14 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
           </select>
         </label>
       </div>
+      {kind === 'income' && frequency === 'mensuel' && (
+        <label className="money-check">
+          <input type="checkbox" checked={fundsNextValue} onChange={(event) => setFundsNext(event.target.checked)} /> {fieldLabel(t('calendar.fundsNextMonth'))}
+          <LabelHint text={t('calendar.fundsNextMonthHelp')} />
+        </label>
+      )}
       <fieldset className="calendar-reminders">
-        <legend>{t('calendar.fields.reminders')}</legend>
+        <legend>{fieldLabel(t('calendar.fields.reminders'))}</legend>
         {REMINDERS.map((offset) => (
           <label key={offset} className="money-check">
             <input
@@ -712,13 +740,13 @@ function ProvisionForm({ t, currency, run, onDone }) {
     <form className="calendar-form" onSubmit={submit}>
       <div className="calendar-form-grid">
         <label htmlFor="prov-label">
-          {t('calendar.fields.label')}
+          {fieldLabel(t('calendar.fields.label'))}
           <input id="prov-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <AmountField id="prov-amount" label={t('calendar.provisionTarget')} value={amount} onChange={setAmount} currency={currency} required />
         <AmountField id="prov-already" label={t('calendar.provisionSoFar')} value={already} onChange={setAlready} currency={currency} />
         <label htmlFor="prov-date">
-          {t('calendar.provisionDue')}
+          {fieldLabel(t('calendar.provisionDue'))}
           <DateInput id="prov-date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} required />
         </label>
       </div>

@@ -4,6 +4,7 @@ import { BellRing, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import Button from '../../components/ui/Button.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Browser notifications (Web Push, P8-24), in addition to the application: only
 // for who accepts, browser by browser, and switched off as easily as on. The
@@ -102,7 +103,7 @@ export default function BrowserPush() {
             <>
               <label className="notifications-check" htmlFor="push-consent">
                 <input id="push-consent" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-                {t('notifications.push.consent')}
+                {fieldLabel(t('notifications.push.consent'))}
               </label>
               <Button type="button" disabled={!consent || busy} onClick={enable}>
                 {t('notifications.push.turnOn')}

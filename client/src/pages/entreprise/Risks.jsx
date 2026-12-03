@@ -11,6 +11,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot D bis (2026-11-25): the register of the risks of international
 // trade (ECR-0370). Level = probability × impact on the server's versioned
@@ -62,7 +63,7 @@ function ScaleSelect({ id, label, value, onChange }) {
   const { t } = useTranslation();
   return (
     <label>
-      {label}
+      {fieldLabel(label)}
       <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {SCALE.map((n) => (
           <option key={n} value={n}>
@@ -106,7 +107,7 @@ function NewRisk({ business, operations, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.risk.category')}
+          {fieldLabel(t('business.risk.category'))}
           <select id="risk-category" value={form.category} onChange={set('category')}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -116,16 +117,16 @@ function NewRisk({ business, operations, run }) {
           </select>
         </label>
         <label>
-          {t('business.risk.counterparty')}
+          {fieldLabel(t('business.risk.counterparty'))}
           <input id="risk-counterparty" value={form.counterparty} onChange={set('counterparty')} maxLength={255} required />
         </label>
         <label>
-          {t('business.risk.country')}
+          {fieldLabel(t('business.risk.country'))}
           <input value={form.country} onChange={set('country')} maxLength={80} />
         </label>
         {operations.length > 0 && (
           <label>
-            {t('business.trade.linkOperation')}
+            {fieldLabel(t('business.trade.linkOperation'))}
             <select value={form.operationId} onChange={set('operationId')}>
               <option value="">{t('business.trade.noOperation')}</option>
               {operations.map((op) => (
@@ -141,7 +142,7 @@ function NewRisk({ business, operations, run }) {
         <ScaleSelect id="risk-probability" label={t('business.risk.probability')} value={form.probability} onChange={(v) => setForm((p) => ({ ...p, probability: v }))} />
         <ScaleSelect id="risk-impact" label={t('business.risk.impact')} value={form.impact} onChange={(v) => setForm((p) => ({ ...p, impact: v }))} />
         <label>
-          {t('business.risk.reviewAt')}
+          {fieldLabel(t('business.risk.reviewAt'))}
           <DateInput value={form.reviewAt} onChange={set('reviewAt')} required />
         </label>
       </div>
@@ -149,13 +150,13 @@ function NewRisk({ business, operations, run }) {
         <AmountField id="risk-exposure" label={t('business.risk.exposure')} currency={currency} value={form.exposure} onChange={(v) => setForm((p) => ({ ...p, exposure: v }))} />
         <AmountField id="risk-guaranteed" label={t('business.risk.guaranteedAmount')} currency={currency} value={form.guaranteedAmount} onChange={(v) => setForm((p) => ({ ...p, guaranteedAmount: v }))} />
         <label>
-          {t('business.risk.guarantee')}
+          {fieldLabel(t('business.risk.guarantee'))}
           <input value={form.guarantee} onChange={set('guarantee')} maxLength={255} placeholder={t('business.risk.guaranteeHint')} />
         </label>
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.risk.evidence')}
+          {fieldLabel(t('business.risk.evidence'))}
           <input value={form.evidenceRef} onChange={set('evidenceRef')} maxLength={255} placeholder={t('business.risk.evidenceHint')} />
         </label>
       </div>
@@ -264,15 +265,15 @@ function RiskCard({ risk, business, write, run }) {
             >
               <div className="business-form-row">
                 <label>
-                  {t('business.risk.actionLabel')}
+                  {fieldLabel(t('business.risk.actionLabel'))}
                   <input value={action.label} onChange={(e) => setAction((p) => ({ ...p, label: e.target.value }))} maxLength={255} required />
                 </label>
                 <label>
-                  {t('business.risk.owner')}
+                  {fieldLabel(t('business.risk.owner'))}
                   <input value={action.ownerName} onChange={(e) => setAction((p) => ({ ...p, ownerName: e.target.value }))} maxLength={160} required />
                 </label>
                 <label>
-                  {t('business.risk.dueAt')}
+                  {fieldLabel(t('business.risk.dueAt'))}
                   <DateInput value={action.dueAt} onChange={(e) => setAction((p) => ({ ...p, dueAt: e.target.value }))} />
                 </label>
               </div>
@@ -291,17 +292,17 @@ function RiskCard({ risk, business, write, run }) {
                   <ScaleSelect id={`risk-p-${risk.id}`} label={t('business.risk.probability')} value={rating.probability} onChange={(v) => setRating((p) => ({ ...p, probability: v }))} />
                   <ScaleSelect id={`risk-i-${risk.id}`} label={t('business.risk.impact')} value={rating.impact} onChange={(v) => setRating((p) => ({ ...p, impact: v }))} />
                   <label>
-                    {t('business.risk.reviewAt')}
+                    {fieldLabel(t('business.risk.reviewAt'))}
                     <DateInput value={rating.reviewAt} onChange={(e) => setRating((p) => ({ ...p, reviewAt: e.target.value }))} required />
                   </label>
                 </div>
                 <div className="business-form-row">
                   <label>
-                    {t('business.risk.evidence')}
+                    {fieldLabel(t('business.risk.evidence'))}
                     <input value={rating.evidenceRef} onChange={(e) => setRating((p) => ({ ...p, evidenceRef: e.target.value }))} maxLength={255} />
                   </label>
                   <label>
-                    {t('business.risk.note')}
+                    {fieldLabel(t('business.risk.note'))}
                     <input value={rating.note} onChange={(e) => setRating((p) => ({ ...p, note: e.target.value }))} maxLength={300} />
                   </label>
                 </div>

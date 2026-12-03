@@ -163,8 +163,29 @@ export function pilotFigures({ business, documents = [], payments = [], moves = 
   const burn = (outflow - inflow) / 3;
   const runway = cash.amount !== null && burn > 0 ? Math.round((cash.amount / burn) * 10) / 10 : null;
 
+  // R30 (2026-12-03): the figures the dashboards of each public add.
+  // Receivables by age: days since the due date (else the issue date).
+  const openSales = settled.filter((r) => r.document.kind === 'sale' && r.settlement.outstanding > 0);
+  const ageOf = (d) => Math.floor((now.getTime() - new Date(d.dueAt ?? d.issuedAt).getTime()) / DAY);
+  const aged = (min, max) => (openSales.length === 0 ? null : openSales.filter((r) => ageOf(r.document) >= min && ageOf(r.document) <= max).reduce((sum, r) => sum + r.settlement.outstanding, 0));
+  const periodSettled = settled.filter((r) => r.document.kind === 'sale' && inPeriod(r.document.issuedAt));
+  const periodTotal = periodSettled.reduce((sum, r) => sum + documentTotal(r.document), 0);
+  const unpaid = periodTotal > 0 ? periodSettled.reduce((sum, r) => sum + r.settlement.outstanding, 0) / periodTotal : null;
+  const anyPurchase = periodPurchases.length > 0;
+
   const inputs = { devise: currency, periode_jours: period.days };
+  const extra = {
+    creances0_30: computed('E068', aged(Number.NEGATIVE_INFINITY, 30), { inputs: { ...inputs, tranche: '0-30', factures_ouvertes: openSales.length }, currency, now }),
+    creances31_60: computed('E068', aged(31, 60), { inputs: { ...inputs, tranche: '31-60', factures_ouvertes: openSales.length }, currency, now }),
+    creances61: computed('E068', aged(61, Number.POSITIVE_INFINITY), { inputs: { ...inputs, tranche: '61+', factures_ouvertes: openSales.length }, currency, now }),
+    nombreFactures: computed('E069', periodSales.length, { inputs, currency, now }),
+    partNonPayee: computed('E070', unpaid, { inputs: { ...inputs, factures: periodSettled.length }, currency, now }),
+    chargesFixes: computed('E071', anyPurchase ? fixed : null, { inputs: { ...inputs, achats: periodPurchases.length, achats_non_classes: unclassified }, currency, now }),
+    chargesVariables: computed('E072', anyPurchase ? variable : null, { inputs: { ...inputs, achats: periodPurchases.length, achats_non_classes: unclassified }, currency, now }),
+    contribution: computed('E073', periodSales.length > 0 ? round(revenue - variable) : null, { inputs: { ...inputs, ventes: periodSales.length, charges_variables: variable }, currency, now }),
+  };
   return {
+    ...extra,
     stock: computed('E015', stock, { inputs: { ...inputs, lots: lots.length }, currency, now }),
     bfr: computed('E016', bfr, {
       inputs: { ...inputs, stock_connu: stock !== null, creances_connues: receivables !== null, dettes_connues: payables !== null },

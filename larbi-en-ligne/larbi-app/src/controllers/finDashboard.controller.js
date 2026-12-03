@@ -189,6 +189,16 @@ export async function getToday(req, res) {
   const toConfirm = collectEvents({ ...pastData, from: lookBack, to: endOfToday, currency, occurrencesOf: occurrencesWithOutcome }).filter(
     (event) => event.confirmable && !event.informational,
   );
+  // R26 (2026-12-02): « Encore attendu ce mois… Confirmer à réception » led to
+  // a page with nothing to confirm when the date (the 27th) had not come. The
+  // regular incomes still expected this month are listed too: a salary paid
+  // early is confirmed the day it arrives.
+  const restOfMonth = endOfToday < period.end ? await loadCalendarData(prisma, req.user.id, { from: new Date(endOfToday.getTime() + 1), to: period.end }) : null;
+  const expectedLater = restOfMonth
+    ? collectEvents({ ...restOfMonth, from: new Date(endOfToday.getTime() + 1), to: period.end, currency, occurrencesOf: occurrencesWithOutcome }).filter(
+        (event) => event.kind === 'recurrence' && event.inflow && event.confirmable && !event.informational,
+      )
+    : [];
   const [clearing, courses] = await Promise.all([
     clearingView(prisma, req.user.id, { now }),
     prisma.enrollment.findMany({
@@ -220,6 +230,7 @@ export async function getToday(req, res) {
   const aFaire = {
     actions: dashboard.actions,
     revenusAConfirmer: toConfirm.filter((event) => event.inflow),
+    revenusAttendus: expectedLater,
     paiementsAConfirmer: toConfirm.filter((event) => !event.inflow),
     aPointer: clearing.counts.unchecked + clearing.counts.to_verify,
     echeances: dashboard.echeances,

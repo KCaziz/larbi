@@ -8,6 +8,7 @@ import ConfirmDialog from '../../../components/cms/ConfirmDialog.jsx';
 import Field from '../../../components/cms/Field.jsx';
 import RichTextEditor from '../../../components/cms/RichTextEditor.jsx';
 import Notice from '../../../components/ui/Notice.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 const BLANK = { title: '', excerpt: '', body: '', metaTitle: '', metaDescription: '' };
 
@@ -129,7 +130,7 @@ function TranslationCard({ article, language, translation, onChanged }) {
                 <textarea id={`${id}-e`} rows={3} maxLength={300} value={form.excerpt} onChange={(e) => set('excerpt', e.target.value)} aria-describedby={`${id}-e-hint`} />
               </Field>
               <div className="form-field cms-field">
-                <label htmlFor={`${id}-b`}>{t('admin.articles.content.body')}</label>
+                <label htmlFor={`${id}-b`}>{fieldLabel(t('admin.articles.content.body'))}</label>
                 <RichTextEditor id={`${id}-b`} value={form.body} resetKey={resetKey} onChange={(html) => set('body', html)} />
               </div>
               <Field label={t('admin.articles.organize.metaTitle')} htmlFor={`${id}-mt`}>

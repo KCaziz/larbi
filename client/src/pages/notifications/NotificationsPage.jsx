@@ -14,6 +14,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import './Notifications.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The client's families of notifications (answer D7), in his order.
 const FAMILIES = ['budgets', 'revenus', 'echeances', 'dettes', 'objectifs', 'formation', 'securite', 'collectif'];
@@ -53,7 +54,7 @@ export default function NotificationsPage() {
       <div className="notifications-page">
         <div className="notifications-toolbar">
           <label className="sr-only" htmlFor="notif-category">
-            {t('notifications.filterCategory')}
+            {fieldLabel(t('notifications.filterCategory'))}
           </label>
           <select id="notif-category" value={category} onChange={(event) => setCategory(event.target.value)}>
             <option value="">{t('notifications.allCategories')}</option>
@@ -63,7 +64,7 @@ export default function NotificationsPage() {
           </select>
 
           <label className="sr-only" htmlFor="notif-read">
-            {t('notifications.filterRead')}
+            {fieldLabel(t('notifications.filterRead'))}
           </label>
           <select id="notif-read" value={readFilter} onChange={(event) => setReadFilter(event.target.value)}>
             <option value="">{t('notifications.allStatuses')}</option>
@@ -219,7 +220,7 @@ function NotificationSettings({ t, onDone }) {
             <legend>
               <label className="notifications-check notifications-family-toggle">
                 <input type="checkbox" checked={on} onChange={(event) => toggleFamily(rows, event.target.checked)} />
-                {t(`notifications.families.${family}`)}
+                {fieldLabel(t(`notifications.families.${family}`))}
               </label>
             </legend>
       <ul className="notifications-settings-list">
@@ -228,12 +229,12 @@ function NotificationSettings({ t, onDone }) {
             <span className="notifications-settings-label">{t(`notifications.typeLabels.${setting.type}`)}</span>
             <label className="notifications-check">
               <input type="checkbox" checked={setting.enabled} onChange={(event) => toggle(setting.type, 'enabled', event.target.checked)} />
-              {t('notifications.enabled')}
+              {fieldLabel(t('notifications.enabled'))}
             </label>
             {setting.requiresOptIn && (
               <label className="notifications-check">
                 <input type="checkbox" checked={setting.optedIn} onChange={(event) => toggle(setting.type, 'optedIn', event.target.checked)} />
-                {t('notifications.optedIn')}
+                {fieldLabel(t('notifications.optedIn'))}
               </label>
             )}
           </li>

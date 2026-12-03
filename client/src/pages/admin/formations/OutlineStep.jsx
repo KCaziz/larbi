@@ -18,6 +18,7 @@ import EmptyState from '../../../components/cms/EmptyState.jsx';
 import MoveButtons from '../../../components/cms/MoveButtons.jsx';
 import CourseCard from './CourseCard.jsx';
 import QuizAttach from '../../../components/quiz/QuizAttach.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // The plan of the formation: chapters, each with its lessons. Chapters and lessons are
 // reordered by drag and drop (mouse, touch or keyboard: Space to lift, arrows, Space to drop),
@@ -317,7 +318,7 @@ export default function OutlineStep({ formation, onChanged, onDirtyChange }) {
           {/* The first lesson creates "Chapitre 1" by itself: nobody has to understand chapters to start. */}
           <form className="cms-add-row" onSubmit={addFirstLesson}>
             <label htmlFor="new-course-title" className="sr-only">
-              {t('admin.courses.addLabel')}
+              {fieldLabel(t('admin.courses.addLabel'))}
             </label>
             <input
               id="new-course-title"
@@ -417,7 +418,7 @@ export default function OutlineStep({ formation, onChanged, onDirtyChange }) {
                     </SortableContext>
                     <form className="cms-add-row cms-chapter-add" onSubmit={(event) => addLesson(event, chapter)}>
                       <label htmlFor={`new-lesson-${chapter.id}`} className="sr-only">
-                        {t('admin.outline.addLessonLabel', { chapter: chapter.title })}
+                        {fieldLabel(t('admin.outline.addLessonLabel', { chapter: chapter.title }))}
                       </label>
                       <input
                         id={`new-lesson-${chapter.id}`}
@@ -449,7 +450,7 @@ export default function OutlineStep({ formation, onChanged, onDirtyChange }) {
 
       <form className="cms-add-row" onSubmit={addChapter}>
         <label htmlFor="new-chapter-title" className="sr-only">
-          {t('admin.outline.addChapterLabel')}
+          {fieldLabel(t('admin.outline.addChapterLabel'))}
         </label>
         <input
           id="new-chapter-title"

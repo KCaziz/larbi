@@ -23,6 +23,7 @@ import { toMinorUnits } from '../../lib/money.js';
 import '../../components/fincludia/Fincludia.css';
 import './Budget.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // One budget, computed (P6-05, screen C06): planned vs real per envelope, the
 // alerts at the declared thresholds, and what is still "non affecté". Nothing
@@ -153,6 +154,10 @@ export default function BudgetDetailPage() {
                 })}
               </p>
             )}
+            {/* R28: a salary paid at the end of the month funds the next one. */}
+            {vue.revenusMoisSuivant?.length > 0 && (
+              <p className="fin-hint">{t('budget.nextMonthIncome', { labels: vue.revenusMoisSuivant.map((row) => row.libelle).join(', ') })}</p>
+            )}
           </FigureCard>
           {budget.countBalance !== false && vue.soldeDebut?.resultat !== null && vue.soldeDebut?.resultat !== undefined && (
             <>
@@ -173,7 +178,17 @@ export default function BudgetDetailPage() {
               </p>
             )}
           </FigureCard>
-          <FigureCard label={t('budget.remainingToAllocate')} answer={vue.resteAAffecter} formula={formulas.get('F009')} />
+          {/* R28: what the other budgets of the same account already allocate. */}
+          {vue.autresBudgets?.total > 0 && (
+            <FigureCard label={t('budget.otherBudgets')} answer={{ resultat: vue.autresBudgets.total, unite: currency }}>
+              <p className="fin-hint">
+                {vue.autresBudgets.liste.map((row) => `${row.libelle} : ${formatAmount(i18n.language, row.montant, currency)}`).join(' · ')}
+              </p>
+            </FigureCard>
+          )}
+          <FigureCard label={t('budget.remainingToAllocate')} answer={vue.resteAAffecter} formula={formulas.get('F009')}>
+            {vue.autresBudgets?.total > 0 && <p className="fin-hint">{t('budget.remainingAfterOthers')}</p>}
+          </FigureCard>
           <FigureCard label={t('budget.dailyBudget')} answer={vue.budgetJournalier} formula={formulas.get('F012')} />
           {/* PB-F011 / PB-F012 / PB-F022 (tab 10B): the pace of the period. */}
           <FigureCard label={t('budget.dailyAverage')} answer={vue.moyenneJournaliere} />
@@ -189,7 +204,7 @@ export default function BudgetDetailPage() {
             checked={Boolean(budget.carryOver)}
             onChange={(event) => run(() => api.patch(`/fin/budgets/${id}`, { carryOver: event.target.checked }), 'budget.saved')}
           />
-          {t('budget.carryOver')}
+          {fieldLabel(t('budget.carryOver'))}
           {vue.report && vue.report.total > 0 && <span className="budget-row-tag">{t('budget.carried', { amount: formatAmount(i18n.language, vue.report.total, currency) })}</span>}
         </label>
         {/* The client's answer C1: an overspend is carried only if the person
@@ -200,7 +215,7 @@ export default function BudgetDetailPage() {
             checked={Boolean(budget.carryOverspend)}
             onChange={(event) => run(() => api.patch(`/fin/budgets/${id}`, { carryOverspend: event.target.checked }), 'budget.saved')}
           />
-          {t('budget.carryOverspend')}
+          {fieldLabel(t('budget.carryOverspend'))}
           {vue.report && vue.report.total < 0 && (
             <span className="budget-row-tag">{t('budget.carriedOverspend', { amount: formatAmount(i18n.language, -vue.report.total, currency) })}</span>
           )}
@@ -318,7 +333,7 @@ export function MethodPanel({ budgetId, budget, references, run }) {
       <h2>{t('budget.methods.title')}</h2>
       <p className="fin-hint">{t('budget.methods.intro')}</p>
       <div className="fin-field">
-        <label htmlFor="budget-method">{t('budget.methods.choose')}</label>
+        <label htmlFor="budget-method">{fieldLabel(t('budget.methods.choose'))}</label>
         <select id="budget-method" value={method} onChange={(event) => setMethod(event.target.value)}>
           <option value="">{t('budget.methods.none')}</option>
           {methods.map((row) => (
@@ -497,20 +512,20 @@ function EnvelopeForm({ budgetId, currency, usedGroups, categories, pickerGroups
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="budget-create-grid">
         <div className="fin-field">
-          <label htmlFor="env-category">{t('budget.category')}</label>
+          <label htmlFor="env-category">{fieldLabel(t('budget.category'))}</label>
           <CategoryPicker id="env-category" value={form.categoryId} groups={pickerGroups} emptyLabel={t('budget.chooseCategory')} onChange={(categoryId) => setForm({ ...form, categoryId })} />
           {alreadyCovered && <p className="form-error" role="alert">{t('budget.alreadyCovered')}</p>}
           <p className="fin-hint">{t('budget.mostSpecificHint')}</p>
         </div>
         <div className="fin-field">
-          <label htmlFor="env-kind">{t('budget.kind')}</label>
+          <label htmlFor="env-kind">{fieldLabel(t('budget.kind'))}</label>
           <select id="env-kind" value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })}>
             <option value="fixed">{t('budget.envelopeKinds.fixed')}</option>
             <option value="variable">{t('budget.envelopeKinds.variable')}</option>
           </select>
         </div>
         <div className="fin-field">
-          <label htmlFor="env-account">{t('budget.envelopeAccount')}</label>
+          <label htmlFor="env-account">{fieldLabel(t('budget.envelopeAccount'))}</label>
           <select id="env-account" value={form.accountId} onChange={(event) => setForm({ ...form, accountId: event.target.value })}>
             <option value="">{t('budget.envelopeAccountBudget')}</option>
             {accounts.map((account) => (
@@ -527,7 +542,7 @@ function EnvelopeForm({ budgetId, currency, usedGroups, categories, pickerGroups
         <AmountField id="env-cap" label={t('budget.capLabel')} value={form.cap} currency={currency} onChange={(cap) => setForm({ ...form, cap })} hint={t('budget.capHint')} />
       </div>
       <div className="fin-field">
-        <label htmlFor="env-note">{t('budget.note')}</label>
+        <label htmlFor="env-note">{fieldLabel(t('budget.note'))}</label>
         <input id="env-note" value={form.note} maxLength={300} onChange={(event) => setForm({ ...form, note: event.target.value })} />
       </div>
       <div className="budget-create-actions">

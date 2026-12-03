@@ -11,6 +11,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import '../Pages.css';
 import './FinProfile.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The collective profiles left for « Gestion commune » (P8-17): no longer offered.
 const COLLECTIVE = ['COL', 'COU', 'FAM'];
@@ -120,7 +121,7 @@ function FinProfileForm({ initial, onSaved }) {
   return (
     <form className="fin-profile-form form-card" onSubmit={submit}>
       <div className="form-field">
-        <label htmlFor="fin-public">{t('account.fin.publicLabel')}</label>
+        <label htmlFor="fin-public">{fieldLabel(t('account.fin.publicLabel'))}</label>
         {COLLECTIVE.includes(initial.finPublic) && <p className="form-status">{t('account.fin.chooseAgain')}</p>}
         <select id="fin-public" value={form.finPublic} onChange={(e) => setForm((f) => ({ ...f, finPublic: e.target.value }))}>
           <option value="">{t('account.fin.notSure')}</option>
@@ -135,14 +136,14 @@ function FinProfileForm({ initial, onSaved }) {
 
       {form.finPublic && (
         <fieldset className="fin-secondary-field">
-          <legend>{t('account.fin.secondaryLabel')}</legend>
+          <legend>{fieldLabel(t('account.fin.secondaryLabel'))}</legend>
           <div className="fin-secondary-options">
             {publics
               .filter(({ code }) => code !== form.finPublic)
               .map(({ code, label }) => (
                 <label key={code} className="fin-secondary-option">
                   <input type="checkbox" checked={form.finSecondaryPublics.includes(code)} onChange={() => toggleSecondary(code)} />
-                  {label}
+                  {fieldLabel(label)}
                 </label>
               ))}
           </div>
@@ -150,7 +151,7 @@ function FinProfileForm({ initial, onSaved }) {
       )}
 
       <div className="form-field">
-        <label htmlFor="fin-age">{t('account.fin.ageLabel')}</label>
+        <label htmlFor="fin-age">{fieldLabel(t('account.fin.ageLabel'))}</label>
         <select id="fin-age" value={form.finAgeRange} onChange={(e) => setForm((f) => ({ ...f, finAgeRange: e.target.value }))}>
           <option value="">{t('account.fin.notSure')}</option>
           {ageRanges.map(({ code, label }) => (
@@ -163,20 +164,20 @@ function FinProfileForm({ initial, onSaved }) {
 
       <div className="fin-grid">
         <div className="form-field">
-          <label htmlFor="fin-situation">{t('account.fin.situationLabel')}</label>
+          <label htmlFor="fin-situation">{fieldLabel(t('account.fin.situationLabel'))}</label>
           <input id="fin-situation" maxLength={120} value={form.finSituation} onChange={(e) => setForm((f) => ({ ...f, finSituation: e.target.value }))} />
         </div>
         <div className="form-field">
-          <label htmlFor="fin-intention">{t('account.fin.intentionLabel')}</label>
+          <label htmlFor="fin-intention">{fieldLabel(t('account.fin.intentionLabel'))}</label>
           <input id="fin-intention" maxLength={120} value={form.finMainIntention} onChange={(e) => setForm((f) => ({ ...f, finMainIntention: e.target.value }))} />
         </div>
         <div className="form-field">
-          <label htmlFor="fin-horizon">{t('account.fin.horizonLabel')}</label>
+          <label htmlFor="fin-horizon">{fieldLabel(t('account.fin.horizonLabel'))}</label>
           <input id="fin-horizon" maxLength={60} value={form.finHorizon} onChange={(e) => setForm((f) => ({ ...f, finHorizon: e.target.value }))} />
         </div>
         {/* GO-01, the client's answer C3: declared here, never changed by the system. */}
         <div className="form-field">
-          <label htmlFor="fin-regularity">{t('finProfile.incomeRegularity')}</label>
+          <label htmlFor="fin-regularity">{fieldLabel(t('finProfile.incomeRegularity'))}</label>
           <select id="fin-regularity" value={form.finIncomeRegularity} onChange={(e) => setForm((f) => ({ ...f, finIncomeRegularity: e.target.value }))}>
             {['stable', 'irregular', 'seasonal'].map((value) => (
               <option key={value} value={value}>
@@ -197,7 +198,7 @@ function FinProfileForm({ initial, onSaved }) {
           </ul>
           <label className="fin-consent-checkbox">
             <input type="checkbox" checked={acceptConsents} onChange={(e) => setAcceptConsents(e.target.checked)} required />
-            {t('account.fin.consentAccept')}
+            {fieldLabel(t('account.fin.consentAccept'))}
           </label>
         </div>
       )}

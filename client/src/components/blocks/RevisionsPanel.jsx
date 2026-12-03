@@ -7,6 +7,7 @@ import Button from '../ui/Button.jsx';
 import ConfirmDialog from '../cms/ConfirmDialog.jsx';
 import ErrorState from '../ui/ErrorState.jsx';
 import LoadingState from '../ui/LoadingState.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // History of a lesson: the versions saved automatically (before edits, at most one every few
 // minutes) and the ones the author named. Restoring keeps the current state as a version
@@ -68,7 +69,7 @@ export default function RevisionsPanel({ courseId, onRestored }) {
       <p className="cms-muted">{t('admin.blocks.revision.intro')}</p>
       <form className="cms-add-row" onSubmit={save}>
         <label htmlFor={`revision-label-${courseId}`} className="sr-only">
-          {t('admin.blocks.revision.labelField')}
+          {fieldLabel(t('admin.blocks.revision.labelField'))}
         </label>
         <input id={`revision-label-${courseId}`} type="text" maxLength={100} value={label} placeholder={t('admin.blocks.revision.placeholder')} onChange={(e) => setLabel(e.target.value)} />
         <Button type="submit" variant="secondary" disabled={busy}>

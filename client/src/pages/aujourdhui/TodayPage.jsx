@@ -53,10 +53,14 @@ export default function TodayPage() {
     event.kind === 'recurrence'
       ? run(() => api.post('/fin/calendrier/occurrences', { recurrenceId: event.sourceId, dueDate: new Date(`${event.dueDate}T00:00:00.000Z`).toISOString(), action: 'confirm' }), 'today.confirmed')
       : run(() => api.post(`/fin/transactions/${event.sourceId}/payer`, {}), 'today.confirmed');
+  // R26: an income of this month that arrives before its date (a salary paid
+  // early): recorded today, on the day it really arrived.
+  const receivedEarly = (event) =>
+    run(() => api.post('/fin/calendrier/occurrences', { recurrenceId: event.sourceId, dueDate: new Date(`${event.dueDate}T00:00:00.000Z`).toISOString(), action: 'modify', occurredAt: new Date().toISOString() }), 'today.confirmed');
   const alreadyIn = (event) =>
     run(() => api.post('/fin/calendrier/occurrences', { recurrenceId: event.sourceId, dueDate: new Date(`${event.dueDate}T00:00:00.000Z`).toISOString(), action: 'included' }), 'today.alreadyInDone');
 
-  const toConfirm = (id, titleKey, events) =>
+  const toConfirm = (id, titleKey, events, early = false) =>
     events.length > 0 && (
       <section aria-labelledby={id} className={`today-to-confirm ${id}`}>
         <h2 id={id}>
@@ -68,12 +72,12 @@ export default function TodayPage() {
               <span className="today-upcoming-date">{formatDate(language, event.date)}</span>
               <span className="today-upcoming-label">{event.label ?? t('calendar.noLabel')}</span>
               <span className="today-upcoming-amount">{formatAmount(language, event.value, view.currency)}</span>
-              <button type="button" className="today-confirm" onClick={() => confirm(event)}>
-                <CheckCircle2 size={16} aria-hidden="true" /> {t(event.inflow ? 'today.confirmIncome' : 'today.confirmPayment')}
+              <button type="button" className="today-confirm" onClick={() => (early ? receivedEarly(event) : confirm(event))}>
+                <CheckCircle2 size={16} aria-hidden="true" /> {t(early ? 'today.receivedEarly' : event.inflow ? 'today.confirmIncome' : 'today.confirmPayment')}
               </button>
               {/* R11-12: an income declared from the start, already in the account's
                   starting balance — settled, never credited a second time. */}
-              {event.kind === 'recurrence' && event.inflow && (
+              {!early && event.kind === 'recurrence' && event.inflow && (
                 <button type="button" className="today-confirm today-confirm-secondary" onClick={() => alreadyIn(event)}>
                   {t('today.alreadyInBalance')}
                 </button>
@@ -117,6 +121,7 @@ export default function TodayPage() {
         )}
 
         {toConfirm('today-income', 'today.incomeToConfirm', list.revenusAConfirmer)}
+        {toConfirm('today-expected', 'today.expectedThisMonth', list.revenusAttendus ?? [], true)}
         {toConfirm('today-payments', 'today.paymentsToConfirm', list.paiementsAConfirmer)}
 
         {/* Recette R9-11: loans and borrowings to repay, or to get repaid. */}

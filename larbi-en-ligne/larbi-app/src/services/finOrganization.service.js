@@ -8,7 +8,9 @@ import {
 } from '../constants/finOrganization.js';
 import { HttpError } from '../utils/httpError.js';
 import { BUSINESS_SPACES, PUBLICS_OF_SPACE, spaceOfPublic } from '../constants/userSpaces.js';
-import { openSpace, spacesOf } from './userSpaces.service.js';
+import { openSolution, openSpace, reachesPublic, solutionsOf, spacesOf } from './userSpaces.service.js';
+import { INTERNATIONAL_SOLUTIONS } from '../constants/userSpaces.js';
+import { ACTION_MODULE, PUBLIC_OF_ACCOUNT_TYPE, actionOpenTo, modulesOf } from '../constants/finPublicModules.js';
 
 // R22 (2026-11-29): the business space a request is made from — header
 // `X-Espace`, « professionnel » or « international ». Each space has its own
@@ -19,6 +21,19 @@ export const requestSpace = (req) => {
   return BUSINESS_SPACES.includes(value) ? value : null;
 };
 const inSpace = (business, space) => !space || spaceOfPublic(business?.publicKey) === space;
+// R29 (2026-12-03): and the PUBLIC the request is made from — header
+// `X-Public` (« PUB-06 »..., « aucun » for an organisation created before the
+// publics). Each public is a window of its own: in the PME window without a
+// PME organisation, the PMI one is never taken instead (the menu opened all of
+// its parts and every link led to the PMI).
+export const PUBLIC_HEADER = 'x-public';
+const ALL_PUBLICS = Object.values(PUBLICS_OF_SPACE).flat();
+export const requestPublic = (req) => {
+  const value = req.get?.(PUBLIC_HEADER) || null;
+  if (value === 'aucun') return 'aucun';
+  return ALL_PUBLICS.includes(value) ? value : null;
+};
+const inPublic = (business, publicKey) => !publicKey || (publicKey === 'aucun' ? !business?.publicKey : business?.publicKey === publicKey);
 
 /**
  * P13-05, lot A: organisations, members, roles, mandates and journal.
@@ -47,6 +62,7 @@ export function journal(prisma, { businessId, actorId, action, objectType, objec
 /** The organisations a person is an active member of, and the invitations waiting for them. */
 export async function listMyOrganizations(prisma, user, space = null) {
   const spaces = await spacesOf(prisma, user);
+  const solutions = await solutionsOf(prisma, user, spaces);
   const memberships = await prisma.finOrganizationMember.findMany({
     where: { userId: user.id, status: 'active', business: live },
     include: { business: { select: { id: true, name: true, tradeName: true, publicKey: true, currency: true } } },
@@ -60,7 +76,7 @@ export async function listMyOrganizations(prisma, user, space = null) {
   const at = now();
   return {
     organisations: memberships
-      .filter((member) => inForce(member, at) && inSpace(member.business, space) && spaces.includes(spaceOfPublic(member.business.publicKey)))
+      .filter((member) => inForce(member, at) && inSpace(member.business, space) && reachesPublic(spaces, solutions, member.business.publicKey))
       .map((member) => ({ ...member.business, role: member.role, memberId: member.id })),
     // Invitations are shown wherever the person is: accepting one opens the
     // space of that organisation.
@@ -75,24 +91,50 @@ export async function listMyOrganizations(prisma, user, space = null) {
  * header: the person's first organisation as owner, else their first one.
  * `optional`: answer null rather than 404 when the person has none at all.
  */
-export async function resolveOrganization(prisma, req, action, { optional = false } = {}) {
-  const wanted = req.get?.(ORGANIZATION_HEADER) || null;
+/**
+ * R25-01 (2026-12-02): an organisation reaches only the modules of its public
+ * (constants/finPublicModules.js). The permissions it is given back are those
+ * of its role AND of its public, so its menu shows nothing it cannot open.
+ */
+export async function resolveOrganization(prisma, req, action, options = {}) {
+  const ctx = await resolveMember(prisma, req, action, options);
+  if (!ctx) return ctx;
+  const publicKey = ctx.business.publicKey ?? null;
+  if (!actionOpenTo(action, publicKey)) {
+    throw new HttpError(403, 'This module is not part of this public', { reason: 'moduleNotForPublic', module: ACTION_MODULE[action], publicKey });
+  }
+  return { ...ctx, permissions: ctx.permissions.filter((name) => actionOpenTo(name, publicKey)), modules: modulesOf(publicKey) };
+}
+
+async function resolveMember(prisma, req, action, { optional = false } = {}) {
+  let wanted = req.get?.(ORGANIZATION_HEADER) || null;
   // R24: an accounting firm working on a client's books from its own space.
   const firm = req.get?.(FIRM_HEADER) || null;
   if (firm) {
     const { firmOrganizationContext } = await import('./finAccountingFirm.service.js');
     return firmOrganizationContext(prisma, req.user, firm, wanted, action);
   }
-  const memberships = await prisma.finOrganizationMember.findMany({
-    where: { userId: req.user.id, status: 'active', ...(wanted ? { businessId: wanted } : {}), business: live },
-    include: { business: true, mandates: true },
-    orderBy: { createdAt: 'asc' },
-  });
+  const find = (businessId) =>
+    prisma.finOrganizationMember.findMany({
+      where: { userId: req.user.id, status: 'active', ...(businessId ? { businessId } : {}), business: live },
+      include: { business: true, mandates: true },
+      orderBy: { createdAt: 'asc' },
+    });
+  let memberships = await find(wanted);
+  // R29: the organisation kept from another window (another public) is not
+  // this window's: the request is answered for this window's own, or none.
+  if (wanted && memberships.length > 0 && !inPublic(memberships[0].business, requestPublic(req))) {
+    wanted = null;
+    memberships = await find(null);
+  }
   // R22: only the organisations of the space the request comes from, and of
   // a space the person has opened. Another one answers 404, like a stranger's.
   const space = requestSpace(req);
   const spaces = await spacesOf(prisma, req.user);
-  const usable = memberships.filter((member) => inForce(member) && inSpace(member.business, space) && spaces.includes(spaceOfPublic(member.business.publicKey)));
+  // R27: and, in the international space, of a solution the person has opened.
+  const solutions = await solutionsOf(prisma, req.user, spaces);
+  const publicKey = requestPublic(req);
+  const usable = memberships.filter((member) => inForce(member) && inSpace(member.business, space) && inPublic(member.business, publicKey) && reachesPublic(spaces, solutions, member.business.publicKey));
   const member = usable.find((row) => row.role === 'owner') ?? usable[0];
   if (!member) {
     if (optional && !wanted) return null;
@@ -108,7 +150,11 @@ export async function resolveOrganization(prisma, req, action, { optional = fals
 }
 
 /** A new organisation, its creator as owner, and the first journal line. */
-export async function createOrganization(prisma, user, body, space = null) {
+export async function createOrganization(prisma, user, input, space = null) {
+  // R25-01: without a public chosen, the one of the account type, when it
+  // belongs to the space the organisation is made from.
+  const own = PUBLIC_OF_ACCOUNT_TYPE[user.accountType] ?? null;
+  const body = !input.publicKey && own && (!space || PUBLICS_OF_SPACE[space].includes(own)) ? { ...input, publicKey: own } : input;
   // R22: an organisation is created in the space it is made from, with one of
   // that space's publics (the international space has no default one), and
   // only in a space the person has opened.
@@ -116,8 +162,13 @@ export async function createOrganization(prisma, user, body, space = null) {
     throw new HttpError(422, 'This public belongs to another space', { reason: 'publicOtherSpace' });
   }
   if (space === 'international' && !body.publicKey) throw new HttpError(422, 'Choose the public of the organisation', { reason: 'publicRequired' });
-  if (!(await spacesOf(prisma, user)).includes(spaceOfPublic(body.publicKey))) {
+  const spaces = await spacesOf(prisma, user);
+  if (!spaces.includes(spaceOfPublic(body.publicKey))) {
     throw new HttpError(403, 'This space is not open for this account', { reason: 'spaceClosed', space: spaceOfPublic(body.publicKey) });
+  }
+  // R27: an international organisation only of a solution the account has opened.
+  if (INTERNATIONAL_SOLUTIONS.includes(body.publicKey) && !(await solutionsOf(prisma, user, spaces)).includes(body.publicKey)) {
+    throw new HttpError(403, 'This solution is not open for this account', { reason: 'solutionClosed', publicKey: body.publicKey });
   }
   return prisma.$transaction(async (tx) => {
     const business = await tx.finBusiness.create({
@@ -241,7 +292,9 @@ export async function answerInvitation(prisma, user, id, accept) {
   if (!member || (member.expiresAt && member.expiresAt <= now())) throw new HttpError(404, 'Invitation not found', { reason: 'invitationNotFound' });
   // R22: joining an organisation opens its space for the person (they were
   // invited: this is not « opening another space » by choice, so not premium).
-  if (accept) await openSpace(prisma, user, spaceOfPublic(member.business.publicKey), { free: true });
+  // R27: an international organisation opens its solution (and its space).
+  if (accept && INTERNATIONAL_SOLUTIONS.includes(member.business.publicKey)) await openSolution(prisma, user, member.business.publicKey, { free: true });
+  else if (accept) await openSpace(prisma, user, spaceOfPublic(member.business.publicKey), { free: true });
   return prisma.$transaction(async (tx) => {
     const updated = await tx.finOrganizationMember.update({
       where: { id: member.id },

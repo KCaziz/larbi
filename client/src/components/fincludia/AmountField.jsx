@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { MAX_MINOR_UNITS, fractionDigits } from '../../lib/money.js';
 import './Fincludia.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // An amount field (P1-12's "champ montant", used by P6-03 and P6-04). The
 // conversion to and from the integer minor units the API speaks lives in
@@ -16,8 +17,8 @@ export default function AmountField({ id, label, value, currency, onChange, requ
   return (
     <div className="fin-field">
       <label htmlFor={id}>
-        {label}
-        {!required && <span className="fin-optional"> {t('fincludia.optional')}</span>}
+        {fieldLabel(label)}
+        {!required && <span className="label-tag">{t('fincludia.optional')}</span>}
       </label>
       <div className="fin-amount">
         <input

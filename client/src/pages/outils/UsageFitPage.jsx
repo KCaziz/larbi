@@ -13,6 +13,7 @@ import Section from '../../components/ui/Section.jsx';
 import Button from '../../components/ui/Button.jsx';
 import BankChoice, { banksQuery, useChosenBanks } from './BankChoice.jsx';
 import './Comparator.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // "Adéquation à l'usage" bancaire (P4-13, écran ET06) : Σ(correspondance
 // critère × poids) / Σ poids sur des comptes réels déjà publics du
@@ -98,7 +99,7 @@ export default function UsageFitPage() {
         {data.selection && (
         <form className="simulator-form" onSubmit={submit} noValidate>
           <fieldset className="simulator-list">
-            <legend>{t('bankUsage.pickAccounts', { min: MIN, max: MAX })}</legend>
+            <legend>{fieldLabel(t('bankUsage.pickAccounts', { min: MIN, max: MAX }))}</legend>
             <p className="simulator-hypotheses">{t('bankUsage.selectedCount', { count: selected.length, max: MAX })}</p>
             {conditions.length === 0 ? (
               <p className="comparator-disclaimer">{t('bankUsage.noneAvailable')}</p>
@@ -124,14 +125,14 @@ export default function UsageFitPage() {
           <div className="comparison-weights">
             <label className="comparison-toggle" htmlFor="scored">
               <input id="scored" type="checkbox" checked={scored} onChange={(e) => setScored(e.target.checked)} />
-              {t('bankUsage.useScore')}
+              {fieldLabel(t('bankUsage.useScore'))}
             </label>
             <p className="comparison-note">{t('bankUsage.scoreNote')}</p>
             {scored && (
               <div className="simulator-fields">
                 {CRITERIA.map((key) => (
                   <div className="form-field" key={key}>
-                    <label htmlFor={`weight-${key}`}>{t('jobOffers.weightOf', { criterion: t(`comparison.criteria.${key}`) })}</label>
+                    <label htmlFor={`weight-${key}`}>{fieldLabel(t('jobOffers.weightOf', { criterion: t(`comparison.criteria.${key}`) }))}</label>
                     <input
                       id={`weight-${key}`}
                       type="number"

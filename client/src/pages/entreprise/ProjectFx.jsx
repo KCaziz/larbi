@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot D bis (2026-11-25): the exchange effect on a diaspora project
 // (ECR-0378). An amount in the person's currency, converted into the project's
@@ -66,18 +67,18 @@ export function ProjectFx({ project, base, contribute, run }) {
       >
         <div className="business-form-row">
           <label>
-            {t('business.fx.from')}
+            {fieldLabel(t('business.fx.from'))}
             <CurrencySelect value={form.from} onChange={(v) => setForm((p) => ({ ...p, from: v }))} />
           </label>
           <AmountField id={`fx-amount-${project.id}`} label={t('business.fx.amount')} currency={from || 'EUR'} value={form.amount} onChange={(v) => setForm((x) => ({ ...x, amount: v }))} required />
           <label>
-            {t('business.trade.rateField', { from: from || '—', to: project.currency })}
+            {fieldLabel(t('business.trade.rateField', { from: from || '—', to: project.currency }))}
             <input type="number" min="0.000001" step="any" value={form.referenceRate} onChange={set('referenceRate')} required />
           </label>
         </div>
         <div className="business-form-row">
           <label>
-            {t('business.fx.scenarioRates')}
+            {fieldLabel(t('business.fx.scenarioRates'))}
             <input value={form.rates} onChange={set('rates')} placeholder={t('business.fx.scenarioRatesHint')} />
           </label>
         </div>
@@ -152,7 +153,7 @@ export function ProjectFx({ project, base, contribute, run }) {
             >
               <div className="business-form-row">
                 <label>
-                  {t('business.fx.label')}
+                  {fieldLabel(t('business.fx.label'))}
                   <input value={form.label} onChange={set('label')} maxLength={160} required />
                 </label>
               </div>

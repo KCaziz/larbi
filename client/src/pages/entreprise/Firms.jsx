@@ -7,6 +7,7 @@ import { formatAmount, formatDate } from '../../lib/format.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // R23 (2026-11-30): the organisation and its accounting firm (PRT-001,
 // DRT-020: « jamais d'accès sans mandat client »). The holder chooses a firm
@@ -114,7 +115,7 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
                         {canAnswer && ['requested', 'anomaly'].includes(piece.status) && !m.revokedAt && (
                           <span className="firm-row">
                             <label>
-                              {t('firm.orgAnswer')}
+                              {fieldLabel(t('firm.orgAnswer'))}
                               <input value={answers[piece.id] ?? ''} onChange={(e) => setAnswers((a) => ({ ...a, [piece.id]: e.target.value }))} maxLength={2000} />
                             </label>
                             <Button variant="secondary" disabled={!(answers[piece.id] ?? '').trim()} onClick={() => run(() => api.post(`/fin/entreprise/cabinets/pieces/${piece.id}/reponse`, { answer: answers[piece.id].trim() }), 'firm.pieceAnswered')}>
@@ -166,7 +167,7 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
           ) : (
             <>
               <label>
-                {t('firm.firm')}
+                {fieldLabel(t('firm.firm'))}
                 <select value={form.spaceId} onChange={(e) => setForm((f) => ({ ...f, spaceId: e.target.value }))} required>
                   <option value="">{t('firm.chooseFirm')}</option>
                   {directory.map((d) => (
@@ -177,29 +178,29 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
                 </select>
               </label>
               <fieldset className="firm-items">
-                <legend>{t('firm.scope')}</legend>
+                <legend>{fieldLabel(t('firm.scope'))}</legend>
                 {SCOPES.map((k) => (
                   <label key={k} className="checkbox-row">
-                    <input type="checkbox" checked={form[k]} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.checked }))} /> {t(`firm.scopesLong.${k}`)}
+                    <input type="checkbox" checked={form[k]} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.checked }))} /> {fieldLabel(t(`firm.scopesLong.${k}`))}
                   </label>
                 ))}
               </fieldset>
               <label>
-                {t('firm.purpose')}
+                {fieldLabel(t('firm.purpose'))}
                 <input value={form.purpose} onChange={(e) => setForm((f) => ({ ...f, purpose: e.target.value }))} maxLength={240} required placeholder={t('firm.purposeExample')} />
               </label>
               <div className="business-form-row">
                 <label>
-                  {t('firm.startsAt')}
+                  {fieldLabel(t('firm.startsAt'))}
                   <DateInput value={form.startsAt} onChange={(e) => setForm((f) => ({ ...f, startsAt: e.target.value }))} />
                 </label>
                 <label>
-                  {t('firm.endsAt')}
+                  {fieldLabel(t('firm.endsAt'))}
                   <DateInput value={form.endsAt} onChange={(e) => setForm((f) => ({ ...f, endsAt: e.target.value }))} />
                 </label>
               </div>
               <label className="checkbox-row">
-                <input type="checkbox" checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} /> {t('firm.consent')}
+                <input type="checkbox" checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} /> {fieldLabel(t('firm.consent'))}
               </label>
               <Button type="submit" variant="primary" disabled={!form.spaceId || !form.purpose.trim() || !form.consent || !SCOPES.some((k) => form[k])}>
                 <Plus size={16} aria-hidden="true" /> {t('firm.grant')}

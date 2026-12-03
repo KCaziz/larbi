@@ -2,6 +2,8 @@ import { prisma } from '../config/prisma.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import {
   acknowledge,
+  firmDecide,
+  firmRulesToValidate,
   approveRule,
   bulletinDraft,
   checkSource,
@@ -46,6 +48,10 @@ export const postRegVersion = async (req, res) => res.status(201).json(await new
 
 export const getRegBulletin = async (req, res) => res.json(await bulletinDraft(prisma));
 export const postRegBulletin = async (req, res) => res.status(201).json(await sendBulletin(prisma, req.user, req.body));
+
+// ---- a partner accounting firm, regulatory validator (DRT-013) ----
+export const getFirmRules = async (req, res) => res.json(await firmRulesToValidate(prisma, req.user, req.params.id));
+export const postFirmDecision = async (req, res) => res.json(await firmDecide(prisma, req.user, req.params.id, req.params.sub, req.params.decision, req.body.comment ?? req.body.reason));
 
 // ---- the organisations ----
 export const getWatch = async (req, res) => res.json(await watchOf(prisma, await resolveOrganization(prisma, req, 'org.read'), req.user));

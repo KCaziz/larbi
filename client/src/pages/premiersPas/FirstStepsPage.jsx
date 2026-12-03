@@ -15,6 +15,7 @@ import IncomeDeclarationForm from '../../components/fincludia/IncomeDeclarationF
 import '../../components/fincludia/Fincludia.css';
 import './FirstSteps.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { LabelHint, fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Premiers pas » (P8-23, tab 02_Premier_Demarrage, PB-PR-03): eight steps,
 // each optional except the first, in any order, resumed later. A step is done
@@ -164,7 +165,7 @@ export function ProfileStep({ done, run }) {
   return (
     <form className="steps-form" onSubmit={submit} noValidate>
       <div className="fin-field">
-        <label htmlFor="steps-profile">{t('account.fin.publicLabel')}</label>
+        <label htmlFor="steps-profile">{fieldLabel(t('account.fin.publicLabel'))}</label>
         <select id="steps-profile" value={choice} onChange={(event) => setChoice(event.target.value)}>
           <option value="">{t('firstSteps.choose')}</option>
           {options.map(({ code, label }) => (
@@ -184,7 +185,7 @@ export function ProfileStep({ done, run }) {
           </ul>
           <label className="money-check" htmlFor="steps-consent">
             <input id="steps-consent" type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-            {t('account.fin.consentAccept')}
+            {fieldLabel(t('account.fin.consentAccept'))}
           </label>
         </div>
       )}
@@ -243,6 +244,8 @@ function SalaryStep({ salary, currency, run, done }) {
     weekendRule: salary?.weekendRule ?? 'previous',
     creationMode: salary?.creationMode ?? 'confirm',
     accountId: salary?.accountId ?? '',
+    // R28: the salary paid at the end of the month funds the next one.
+    fundsNextMonth: salary?.fundsNextMonth ?? false,
   }));
   if (!salary) return <p className="fin-hint">{t('firstSteps.salary.needIncome')}</p>;
   const own = accounts.data?.accounts?.filter((account) => !account.archivedAt && !account.liability && account.currency === currency) ?? [];
@@ -279,6 +282,7 @@ function SalaryStep({ salary, currency, run, done }) {
         weekendRule: form.weekendRule,
         creationMode: form.creationMode,
         accountId: form.accountId || null,
+        ...(salary.frequency === 'mensuel' ? { fundsNextMonth: form.fundsNextMonth } : {}),
       }),
     );
     if (ok) setEditing(false);
@@ -293,11 +297,17 @@ function SalaryStep({ salary, currency, run, done }) {
         </p>
       )}
       <div className="fin-field">
-        <label htmlFor="salary-date">{t('firstSteps.salary.day')}</label>
+        <label htmlFor="salary-date">{fieldLabel(t('firstSteps.salary.day'))}</label>
         <DateInput id="salary-date" value={form.nextDate} required onChange={set('nextDate')} />
       </div>
+      {salary.frequency === 'mensuel' && (
+        <label className="money-check">
+          <input type="checkbox" checked={form.fundsNextMonth} onChange={(event) => setForm({ ...form, fundsNextMonth: event.target.checked })} /> {fieldLabel(t('calendar.fundsNextMonth'))}
+          <LabelHint text={t('calendar.fundsNextMonthHelp')} />
+        </label>
+      )}
       <div className="fin-field">
-        <label htmlFor="salary-weekend">{t('calendar.fields.weekendRule')}</label>
+        <label htmlFor="salary-weekend">{fieldLabel(t('calendar.fields.weekendRule'))}</label>
         <select id="salary-weekend" value={form.weekendRule} onChange={set('weekendRule')}>
           {['previous', 'next', 'none'].map((option) => (
             <option key={option} value={option}>
@@ -307,7 +317,7 @@ function SalaryStep({ salary, currency, run, done }) {
         </select>
       </div>
       <div className="fin-field">
-        <label htmlFor="salary-account">{t('movements.account')}</label>
+        <label htmlFor="salary-account">{fieldLabel(t('movements.account'))}</label>
         <select id="salary-account" value={form.accountId} required onChange={set('accountId')}>
           <option value="">{t('firstSteps.choose')}</option>
           {own.map((account) => (
@@ -322,7 +332,7 @@ function SalaryStep({ salary, currency, run, done }) {
         </p>
       </div>
       <div className="fin-field">
-        <label htmlFor="salary-mode">{t('calendar.fields.creationMode')}</label>
+        <label htmlFor="salary-mode">{fieldLabel(t('calendar.fields.creationMode'))}</label>
         <select id="salary-mode" value={form.creationMode} onChange={set('creationMode')}>
           {['confirm', 'auto_real'].map((option) => (
             <option key={option} value={option}>

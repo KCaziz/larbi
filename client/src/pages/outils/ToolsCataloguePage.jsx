@@ -10,6 +10,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Section from '../../components/ui/Section.jsx';
 import './ToolsCatalogue.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Le catalogue unique des Outils dans l'application (P8-15, OUT-01, OUT-02) :
 // tous les calculateurs du client, cherchables et rangés par famille. Chacun
@@ -84,7 +85,7 @@ export default function ToolsCataloguePage() {
         <div className="tools-filters">
           <label className="tools-search">
             <Search size={16} aria-hidden="true" />
-            <span className="sr-only">{t('toolsCatalogue.search')}</span>
+            <span className="sr-only">{fieldLabel(t('toolsCatalogue.search'))}</span>
             <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('toolsCatalogue.search')} />
           </label>
           <div className="tools-families" role="group" aria-label={t('toolsCatalogue.families')}>

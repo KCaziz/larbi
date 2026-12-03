@@ -1,11 +1,12 @@
 // R25 (2026-12-01, the client insists): la veille réglementaire — tabs
 // 02_ECRANS (ECR-0144 to ECR-0148, ECR-0295 to ECR-0300), 22_AUTORISATIONS
-// (DRT-013, the regulatory validator: « double validation, journal ») and
-// 26_PRODUCTION (SRV-0134: « texte non approuvé invisible aux utilisateurs »).
+// (DRT-013, the regulatory validator) and 26_PRODUCTION (SRV-0134: « texte non
+// approuvé invisible aux utilisateurs »).
 //
 // FINCLUDIA invents no rule: a rule is written by a person from an official
-// source, approved by two other people, then published. Until then it does
-// not exist for the organisations.
+// source, validated by an administrator (R25, 2026-12-02: one is enough, the
+// client found three administrators too many), then published. Until then it
+// does not exist for the organisations.
 
 export const REG_THEMES = ['fiscal', 'social', 'douane', 'change', 'commercial', 'bancaire', 'donnees', 'autre'];
 

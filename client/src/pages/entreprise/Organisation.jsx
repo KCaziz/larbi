@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Building2, FileBadge, History, Plus, Save, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { api, ApiError, errorKey, WRITE_DONE_EVENT } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -9,6 +10,7 @@ import Button from '../../components/ui/Button.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import { RuledInput, WilayaSelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot A (2026-11-23): the organisations of the client's référentiel —
 // which one I work in, the invitations I received, the members and their
@@ -23,7 +25,7 @@ const INTERNATIONAL_PUBLICS = ['PUB-08', 'PUB-09', 'PUB-10'];
 export const spaceOfPublic = (key) => (INTERNATIONAL_PUBLICS.includes(key) ? 'international' : 'professionnel');
 export const publicsOfSpace = (space) => PUBLICS.filter((key) => spaceOfPublic(key) === space);
 export const ROLES = ['owner', 'finance_manager', 'accountant_internal', 'accountant_external', 'collaborator', 'project_manager', 'storekeeper', 'hr_manager', 'reader'];
-const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound'];
+const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound', 'solutionClosed'];
 
 // The words of a refusal: the reason the server gave when we know it.
 export function organisationError(t, err) {
@@ -42,7 +44,7 @@ export function OrganisationBar({ organisations, invitations, current, role, onS
     try {
       const res = await api.post(`/fin/entreprise/invitations/${invitation.id}/${accept ? 'accepter' : 'refuser'}`, {});
       setMessage({ kind: 'ok', text: t(accept ? 'business.org.accepted' : 'business.org.declined') });
-      onAnswered(accept ? res.invitation.organisationId : null);
+      onAnswered(accept ? res.invitation.organisationId : null, invitation.organisation?.publicKey ?? null);
     } catch (err) {
       setMessage({ kind: 'error', text: organisationError(t, err) });
     }
@@ -56,7 +58,7 @@ export function OrganisationBar({ organisations, invitations, current, role, onS
         <div className="org-bar-row">
           <Building2 size={18} aria-hidden="true" />
           <label htmlFor="org-switch" className="org-bar-label">
-            {t('business.org.switch')}
+            {fieldLabel(t('business.org.switch'))}
           </label>
           <select id="org-switch" value={current ?? ''} onChange={(event) => onSwitch(event.target.value)}>
             {organisations.map((org) => (
@@ -101,10 +103,13 @@ export function OrganisationBar({ organisations, invitations, current, role, onS
 }
 
 /** A new organisation (ECR-0162, ECR-0163): name, trade name, professional profile, wilaya. */
-export function CreateOrganisation({ currency, onCreated, onCancel, space = 'professionnel' }) {
+export function CreateOrganisation({ currency, onCreated, onCancel, space = 'professionnel', ownPublic = null, solutions = null }) {
   const { t } = useTranslation();
-  const publics = publicsOfSpace(space);
-  const [form, setForm] = useState({ name: '', tradeName: '', publicKey: space === 'international' ? publics[0] : '', wilaya: '' });
+  // R27: in the international space, only the solutions the account has opened.
+  const publics = publicsOfSpace(space).filter((key) => space !== 'international' || !solutions || solutions.includes(key));
+  const closedSolutions = space === 'international' && solutions ? publicsOfSpace(space).filter((key) => !solutions.includes(key)) : [];
+  // R25-01: the public of the account type first — its solution, its modules.
+  const [form, setForm] = useState({ name: '', tradeName: '', publicKey: ownPublic && publics.includes(ownPublic) ? ownPublic : space === 'international' ? publics[0] : '', wilaya: '' });
   const [key] = useState(newIdempotencyKey);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -127,7 +132,7 @@ export function CreateOrganisation({ currency, onCreated, onCancel, space = 'pro
         },
         { idempotencyKey: key },
       );
-      onCreated(res.entreprise.id);
+      onCreated(res.entreprise.id, res.entreprise.publicKey ?? null);
     } catch (err) {
       setError(organisationError(t, err));
     } finally {
@@ -141,17 +146,17 @@ export function CreateOrganisation({ currency, onCreated, onCancel, space = 'pro
       <p>{t('business.createIntro')}</p>
       <div className="business-form-row">
         <label htmlFor="business-name">
-          {t('business.nameLabel')}
+          {fieldLabel(t('business.nameLabel'))}
           <input id="business-name" value={form.name} onChange={set('name')} maxLength={160} required />
         </label>
         <label htmlFor="business-trade">
-          {t('business.org.tradeName')}
+          {fieldLabel(t('business.org.tradeName'))}
           <input id="business-trade" value={form.tradeName} onChange={set('tradeName')} maxLength={160} />
         </label>
       </div>
       <div className="business-form-row">
         <label htmlFor="business-public">
-          {t('business.org.public')}
+          {fieldLabel(t('business.org.public'))}
           <select id="business-public" value={form.publicKey} onChange={set('publicKey')}>
             {space !== 'international' && <option value="">{t('business.org.publicNone')}</option>}
             {publics.map((key) => (
@@ -162,11 +167,17 @@ export function CreateOrganisation({ currency, onCreated, onCancel, space = 'pro
           </select>
         </label>
         <label htmlFor="business-wilaya">
-          {t('business.org.wilaya')}
+          {fieldLabel(t('business.org.wilaya'))}
           <WilayaSelect id="business-wilaya" value={form.wilaya} onChange={(wilaya) => setForm((previous) => ({ ...previous, wilaya }))} />
         </label>
       </div>
       <p className="fin-hint">{t('business.org.publicHint')}</p>
+      {closedSolutions.length > 0 && (
+        <p className="business-solution-more">
+          {t('business.org.solutionsMore', { names: closedSolutions.map((key) => t(`business.org.publics.${key}`)).join(', ') })}{' '}
+          <Link to="/mes-espaces">{t('business.org.solutionsMoreLink')}</Link>
+        </p>
+      )}
       <p className="fin-hint">{t('business.org.identityLater')}</p>
       {error && (
         <p className="form-error" role="alert">
@@ -239,15 +250,15 @@ export function IdentitySection({ business, canWrite, onSaved }) {
         <fieldset disabled={!canWrite || busy} className="business-fieldset">
           <div className="business-form-row">
             <label>
-              {t('business.nameLabel')}
+              {fieldLabel(t('business.nameLabel'))}
               <input value={form.name} onChange={set('name')} maxLength={160} required />
             </label>
             <label>
-              {t('business.org.tradeName')}
+              {fieldLabel(t('business.org.tradeName'))}
               <input value={form.tradeName} onChange={set('tradeName')} maxLength={160} />
             </label>
             <label>
-              {t('business.org.identity.legalForm')}
+              {fieldLabel(t('business.org.identity.legalForm'))}
               <select value={form.legalForm} onChange={set('legalForm')}>
                 <option value="">{t('business.org.identity.notSaid')}</option>
                 {LEGAL_FORMS.map((key) => (
@@ -260,38 +271,38 @@ export function IdentitySection({ business, canWrite, onSaved }) {
           </div>
           <div className="business-form-row">
             <label>
-              {t('business.org.identity.taxId')}
+              {fieldLabel(t('business.org.identity.taxId'))}
               <RuledInput kind="nif" value={form.taxId} onChange={setValue('taxId')} placeholder="000216001234567" />
-              <span className="fin-hint">{t('fields.rules.nif')}</span>
+              <span className="fin-hint">{fieldLabel(t('fields.rules.nif'))}</span>
             </label>
             <label>
-              {t('business.org.identity.tradeRegister')}
+              {fieldLabel(t('business.org.identity.tradeRegister'))}
               <RuledInput kind="rc" value={form.tradeRegister} onChange={setValue('tradeRegister')} placeholder="16/00-0123456 B 12" />
-              <span className="fin-hint">{t('fields.rules.rc')}</span>
+              <span className="fin-hint">{fieldLabel(t('fields.rules.rc'))}</span>
             </label>
             <label>
-              {t('business.org.identity.statisticalId')}
+              {fieldLabel(t('business.org.identity.statisticalId'))}
               <RuledInput kind="nis" value={form.statisticalId} onChange={setValue('statisticalId')} placeholder="000216010012345" />
-              <span className="fin-hint">{t('fields.rules.nis')}</span>
+              <span className="fin-hint">{fieldLabel(t('fields.rules.nis'))}</span>
             </label>
           </div>
           <div className="business-form-row">
             <label>
-              {t('business.org.identity.sector')}
+              {fieldLabel(t('business.org.identity.sector'))}
               <input value={form.sector} onChange={set('sector')} maxLength={160} />
             </label>
             <label>
-              {t('business.org.identity.activity')}
+              {fieldLabel(t('business.org.identity.activity'))}
               <input value={form.activity} onChange={set('activity')} maxLength={160} />
             </label>
             <label>
-              {t('business.org.wilaya')}
+              {fieldLabel(t('business.org.wilaya'))}
               <WilayaSelect value={form.wilaya} onChange={setValue('wilaya')} />
             </label>
           </div>
           <div className="business-form-row">
             <label>
-              {t('business.org.public')}
+              {fieldLabel(t('business.org.public'))}
               <select value={form.publicKey} onChange={set('publicKey')}>
                 {spaceOfPublic(business.publicKey) !== 'international' && <option value="">{t('business.org.publicNone')}</option>}
                 {publicsOfSpace(spaceOfPublic(business.publicKey)).map((key) => (
@@ -302,7 +313,7 @@ export function IdentitySection({ business, canWrite, onSaved }) {
               </select>
             </label>
             <label>
-              {t('business.org.identity.fiscalYear')}
+              {fieldLabel(t('business.org.identity.fiscalYear'))}
               <select value={form.fiscalYearStartMonth} onChange={set('fiscalYearStartMonth')}>
                 {MONTHS.map((month) => (
                   <option key={month} value={String(month)}>
@@ -387,7 +398,7 @@ export function MembersSection() {
             {member.status !== 'revoked' && (
               <div className="org-member-actions">
                 <label className="sr-only" htmlFor={`role-${member.id}`}>
-                  {t('business.org.role')}
+                  {fieldLabel(t('business.org.role'))}
                 </label>
                 <select
                   id={`role-${member.id}`}
@@ -422,11 +433,11 @@ export function MembersSection() {
         </h3>
         <div className="business-form-row">
           <label>
-            {t('business.org.email')}
+            {fieldLabel(t('business.org.email'))}
             <input type="email" value={invite.email} onChange={(event) => setInvite({ ...invite, email: event.target.value })} maxLength={254} required />
           </label>
           <label>
-            {t('business.org.role')}
+            {fieldLabel(t('business.org.role'))}
             <select value={invite.role} onChange={(event) => setInvite({ ...invite, role: event.target.value })}>
               {ROLES.map((role) => (
                 <option key={role} value={role}>
@@ -436,7 +447,7 @@ export function MembersSection() {
             </select>
           </label>
           <label>
-            {t('business.org.expires')}
+            {fieldLabel(t('business.org.expires'))}
             <DateInput value={invite.expiresAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setInvite({ ...invite, expiresAt: event.target.value })} />
           </label>
         </div>
@@ -488,18 +499,18 @@ function Mandates({ member, run }) {
       )}
       <form className="business-form-row org-mandate-form" onSubmit={grant}>
         <label>
-          {t('business.org.scope')}
+          {fieldLabel(t('business.org.scope'))}
           <select value={form.scope} onChange={(event) => setForm({ ...form, scope: event.target.value })}>
             <option value="finance">{t('business.org.scopes.finance')}</option>
             <option value="documents">{t('business.org.scopes.documents')}</option>
           </select>
         </label>
         <label>
-          {t('business.org.purpose')}
+          {fieldLabel(t('business.org.purpose'))}
           <input value={form.purpose} onChange={(event) => setForm({ ...form, purpose: event.target.value })} maxLength={200} required />
         </label>
         <label>
-          {t('business.org.endsAt')}
+          {fieldLabel(t('business.org.endsAt'))}
           <DateInput value={form.endsAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} />
         </label>
         <Button type="submit" variant="secondary">

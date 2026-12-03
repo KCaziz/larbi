@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
 
           <form className="form-stack" onSubmit={handleSubmit} noValidate>
             <div className="form-field">
-              <label htmlFor="email">{t('auth.forgot.emailLabel')}</label>
+              <label htmlFor="email">{fieldLabel(t('auth.forgot.emailLabel'))}</label>
               <input
                 id="email"
                 name="email"

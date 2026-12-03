@@ -10,6 +10,7 @@ import Button from '../../components/ui/Button.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot H (2026-11-24): the rest of human resources (ECR-0274 to 0277):
 // timesheets approved by another person (approved overtime feeds the payroll),
@@ -43,7 +44,7 @@ export function StaffSection({ business, can, run }) {
         </h2>
         <p className="business-blocked-intro">{t('business.staff.timeIntro')}</p>
         <label className="pilot-inline">
-          {t('business.staff.month')}
+          {fieldLabel(t('business.staff.month'))}
           <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
         </label>
         {data.salaries.length === 0 ? (
@@ -128,15 +129,15 @@ function Timesheet({ employee, manage, run }) {
               }}
             >
               <label>
-                {t('business.staff.day')}
+                {fieldLabel(t('business.staff.day'))}
                 <DateInput value={form.workedOn} onChange={(e) => setForm((p) => ({ ...p, workedOn: e.target.value }))} required />
               </label>
               <label>
-                {t('business.staff.hours')}
+                {fieldLabel(t('business.staff.hours'))}
                 <input type="number" min="0" max="24" step="0.25" value={form.hours} onChange={(e) => setForm((p) => ({ ...p, hours: e.target.value }))} required />
               </label>
               <label>
-                {t('business.staff.overtime')}
+                {fieldLabel(t('business.staff.overtime'))}
                 <input type="number" min="0" max="24" step="0.25" value={form.overtimeHours} onChange={(e) => setForm((p) => ({ ...p, overtimeHours: e.target.value }))} />
               </label>
               <Button type="submit" variant="secondary">
@@ -186,11 +187,11 @@ function Skills({ employee, manage, run }) {
           }}
         >
           <label>
-            {t('business.staff.skill')}
+            {fieldLabel(t('business.staff.skill'))}
             <input value={form.skill} onChange={(e) => setForm((p) => ({ ...p, skill: e.target.value }))} maxLength={120} required />
           </label>
           <label>
-            {t('business.staff.level')}
+            {fieldLabel(t('business.staff.level'))}
             <select value={form.level} onChange={(e) => setForm((p) => ({ ...p, level: e.target.value }))}>
               {[1, 2, 3, 4].map((l) => (
                 <option key={l} value={l}>
@@ -239,15 +240,15 @@ function Trainings({ business, data, employees, manage, run }) {
         >
           <div className="business-form-row">
             <label>
-              {t('business.staff.trainingName')}
+              {fieldLabel(t('business.staff.trainingName'))}
               <input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} maxLength={160} required />
             </label>
             <label>
-              {t('business.staff.provider')}
+              {fieldLabel(t('business.staff.provider'))}
               <input value={form.provider} onChange={(e) => setForm((p) => ({ ...p, provider: e.target.value }))} maxLength={160} />
             </label>
             <label>
-              {t('business.staff.forWhom')}
+              {fieldLabel(t('business.staff.forWhom'))}
               <select value={form.employeeId} onChange={(e) => setForm((p) => ({ ...p, employeeId: e.target.value }))}>
                 <option value="">{t('business.staff.everyone')}</option>
                 {employees.map((e) => (
@@ -258,7 +259,7 @@ function Trainings({ business, data, employees, manage, run }) {
               </select>
             </label>
             <label>
-              {t('business.staff.plannedAt')}
+              {fieldLabel(t('business.staff.plannedAt'))}
               <DateInput value={form.plannedAt} onChange={(e) => setForm((p) => ({ ...p, plannedAt: e.target.value }))} required />
             </label>
             {amounts && <AmountField id="training-cost" label={t('business.staff.cost')} currency={business.currency} value={form.cost} onChange={(v) => setForm((p) => ({ ...p, cost: v }))} />}
@@ -325,15 +326,15 @@ function Recruitment({ data, manage, run }) {
           }}
         >
           <label>
-            {t('business.staff.vacancy')}
+            {fieldLabel(t('business.staff.vacancy'))}
             <input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} maxLength={160} required />
           </label>
           <label>
-            {t('business.staff.department')}
+            {fieldLabel(t('business.staff.department'))}
             <input value={form.department} onChange={(e) => setForm((p) => ({ ...p, department: e.target.value }))} maxLength={120} />
           </label>
           <label>
-            {t('business.staff.contract')}
+            {fieldLabel(t('business.staff.contract'))}
             <select value={form.contract} onChange={(e) => setForm((p) => ({ ...p, contract: e.target.value }))}>
               {CONTRACTS.map((c) => (
                 <option key={c} value={c}>
@@ -415,7 +416,7 @@ function Vacancy({ vacancy, manage, run, lang }) {
             }}
           >
             <label>
-              {t('business.staff.candidate')}
+              {fieldLabel(t('business.staff.candidate'))}
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={160} required />
             </label>
             <Button type="submit" variant="secondary">

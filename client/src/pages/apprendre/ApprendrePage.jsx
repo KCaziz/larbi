@@ -14,6 +14,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import { useToolsBase } from '../../lib/useToolsBase.js';
 import './Apprendre.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 
@@ -151,7 +152,7 @@ export default function ApprendrePage() {
 
         <form className="apprendre-search" onSubmit={submit} role="search">
           <label className="sr-only" htmlFor="apprendre-q">
-            {t('apprendre.searchLabel')}
+            {fieldLabel(t('apprendre.searchLabel'))}
           </label>
           <div className="apprendre-search-input">
             <Search size={18} aria-hidden="true" />

@@ -5,6 +5,7 @@ import { readPayslipFile } from '../../lib/payslipImport.js';
 import { parsePayslip } from '../../lib/payslipParse.js';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Importer une fiche » (P8-30): a PDF or a photo of the payslip, read IN THE
 // BROWSER, whose lines the person CONFIRMS — kept, corrected or dropped — before
@@ -54,7 +55,7 @@ export default function PayslipImport({ kinds, kindLabel, onUse }) {
       </h2>
       <p className="fin-hint">{t('payslip.import.privacy')}</p>
       <label htmlFor="payslip-file" className="btn btn-secondary payslip-import-pick">
-        {t('payslip.import.choose')}
+        {fieldLabel(t('payslip.import.choose'))}
         <input id="payslip-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="sr-only" onChange={choose} disabled={state === 'reading'} />
       </label>
 
@@ -108,11 +109,11 @@ export default function PayslipImport({ kinds, kindLabel, onUse }) {
           </table>
           <div className="payslip-import-extra">
             <label htmlFor="payslip-import-net">
-              {t('payslip.import.net')}
+              {fieldLabel(t('payslip.import.net'))}
               <input id="payslip-import-net" type="text" inputMode="decimal" value={net} onChange={(event) => setNet(event.target.value)} />
             </label>
             <label htmlFor="payslip-import-period">
-              {t('payslip.import.period')}
+              {fieldLabel(t('payslip.import.period'))}
               <input id="payslip-import-period" type="month" value={period} onChange={(event) => setPeriod(event.target.value)} />
             </label>
           </div>

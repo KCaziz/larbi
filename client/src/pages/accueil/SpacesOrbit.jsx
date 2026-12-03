@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Briefcase, Globe2, Plane, UsersRound, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
+import { PUBLIC_OF_ACCOUNT_TYPE } from '../../config/spaces.js';
 import brandMark from '../../assets/brand/fincludia-mark.png';
 import './SpacesOrbit.css';
 
@@ -12,11 +14,13 @@ import './SpacesOrbit.css';
 const SPACES = [
   { key: 'individual', icon: Wallet, tone: 'budget', to: '/connexion', from: '/app/parametres/fincludia' },
   { key: 'shared', icon: UsersRound, tone: 'shared', to: '/connexion', from: '/partage' },
-  { key: 'business', icon: Briefcase, tone: 'business', to: '/inscription?espace=professionnel', publics: ['PUB-01', 'PUB-02', 'PUB-04', 'PUB-05', 'PUB-06', 'PUB-07'] },
-  { key: 'international', icon: Globe2, tone: 'trade', to: '/inscription?espace=international', publics: ['PUB-08', 'PUB-09'] },
-  { key: 'diaspora', icon: Plane, tone: 'diaspora', to: '/inscription?espace=international', publics: ['PUB-10'] },
+  { key: 'business', icon: Briefcase, tone: 'business', to: '/inscription?espace=professionnel', publics: ['PUB-01', 'PUB-02', 'PUB-03', 'PUB-04', 'PUB-05', 'PUB-06', 'PUB-07'] },
+  { key: 'international', icon: Globe2, tone: 'trade', to: '/inscription?type=import-export', publics: ['PUB-08', 'PUB-09'] },
+  { key: 'diaspora', icon: Plane, tone: 'diaspora', to: '/inscription?type=diaspora', publics: ['PUB-10'] },
 ];
 const TURN_MS = 4500;
+// R25-01: each professional public signs up to its own solution (its account type).
+const TYPE_OF_PUBLIC = Object.fromEntries(Object.entries(PUBLIC_OF_ACCOUNT_TYPE).map(([type, code]) => [code, type]));
 
 export default function SpacesOrbit() {
   const { t } = useTranslation();
@@ -48,7 +52,10 @@ export default function SpacesOrbit() {
 
   const space = SPACES[active];
   const personal = t('account.fin.publics', { returnObjects: true });
-  const chips = space.key === 'individual' ? (Array.isArray(personal) ? personal.map((p) => p.label.split(' — ')[0]) : []) : (space.publics ?? []).map((code) => t(`business.org.publics.${code}`));
+  const chips =
+    space.key === 'individual'
+      ? (Array.isArray(personal) ? personal.map((p) => ({ label: p.label.split(' — ')[0] })) : [])
+      : (space.publics ?? []).map((code) => ({ label: t(`business.org.publics.${code}`), to: TYPE_OF_PUBLIC[code] ? `/inscription?type=${TYPE_OF_PUBLIC[code]}` : null }));
 
   return (
     <section className="spaces-band" aria-labelledby="spaces-title" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
@@ -115,8 +122,8 @@ export default function SpacesOrbit() {
               <p>{t(`home.accounts.${space.key}.body`)}</p>
               {chips.length > 0 && (
                 <ul className="spaces-chips">
-                  {chips.map((label) => (
-                    <li key={label}>{label}</li>
+                  {chips.map((chip) => (
+                    <li key={chip.label}>{chip.to ? <Link to={chip.to}>{chip.label}</Link> : chip.label}</li>
                   ))}
                 </ul>
               )}

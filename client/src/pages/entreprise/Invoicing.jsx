@@ -16,6 +16,7 @@ import { organisationError } from './Organisation.jsx';
 import { EXPENSE_CATEGORIES } from './Pilot.jsx';
 import { CurrencySelect, RuledInput } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
 // 19_CYCLE_FACTURE describes it. Quote → invoice (drafted, then issued with
@@ -24,6 +25,17 @@ import DateInput from '../../components/ui/DateInput.jsx';
 // can take now, and the person's role allows.
 
 const REASONS = [
+  // R26: the validation workshop.
+  'resultRequired',
+  // R27: the creation path of a startup being created.
+  'creationStepsLeft',
+  'notInCreation',
+  'stepCounted',
+  'quoteNotAccepted',
+  'depositExceedsQuote',
+  // R25-04: the stock an invoice draws on.
+  'notEnoughStock',
+  'stockEntryPurchaseOnly',
   'clientRequired',
   'linesRequired',
   'supplierNumberRequired',
@@ -133,11 +145,13 @@ const REASONS = [
 
 export function invoicingError(t, err) {
   const reason = err instanceof ApiError ? err.details?.reason : null;
-  if (REASONS.includes(reason)) return t(`business.inv.errors.${reason}`);
+  if (REASONS.includes(reason)) return t(`business.inv.errors.${reason}`, err.details ?? {});
   return organisationError(t, err);
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+// R25-04: a quote or a pro forma.
+const isQuoteLike = (doc) => doc.docType === 'quote' || doc.docType === 'proforma';
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const CHANNELS = ['email', 'telephone', 'sms', 'courrier', 'visite', 'autre'];
 
@@ -150,6 +164,9 @@ export function InvoicingSection({ business, documents, can, run }) {
   // Lot D: a sale or a purchase may belong to an international operation.
   const operations = useApi('/fin/entreprise/operations');
   const openOperations = (operations.data?.operations ?? []).filter((op) => op.status !== 'cancelled');
+  // R25-04: a line can sell a stock item, a purchase can bring one in.
+  const stock = useApi(can('stock.read') ? '/fin/entreprise/stock' : null);
+  const items = (stock.data?.articles ?? stock.data?.items ?? (Array.isArray(stock.data) ? stock.data : [])).filter((item) => !item.archivedAt);
   const runAndReload = async (action, okKey) => {
     const done = await run(action, okKey);
     if (done) contacts.reload();
@@ -158,7 +175,7 @@ export function InvoicingSection({ business, documents, can, run }) {
 
   const shown = documents.filter((doc) => {
     if (doc.docType === 'credit_note') return false;
-    if (filter === 'quote') return doc.docType === 'quote';
+    if (filter === 'quote') return isQuoteLike(doc) || doc.docType === 'proforma';
     if (filter === 'draft') return doc.docType === 'invoice' && doc.state === 'draft';
     if (filter === 'sale') return doc.docType === 'invoice' && doc.state === 'issued' && doc.kind === 'sale';
     if (filter === 'purchase') return doc.kind === 'purchase';
@@ -185,7 +202,7 @@ export function InvoicingSection({ business, documents, can, run }) {
           </Button>
         </div>
         <p className="business-blocked-intro">{t('business.inv.intro')}</p>
-        {can('documents.write') && <NewDocument business={business} contacts={list} operations={openOperations} run={run} />}
+        {can('documents.write') && <NewDocument business={business} contacts={list} operations={openOperations} items={items} run={run} />}
 
         <div className="inv-filters" role="group" aria-label={t('business.inv.filter')}>
           {['all', 'quote', 'draft', 'sale', 'purchase'].map((key) => (
@@ -272,35 +289,35 @@ function Contacts({ contacts, canWrite, run }) {
         >
           <div className="business-form-row">
             <label>
-              {t('business.kind')}
+              {fieldLabel(t('business.kind'))}
               <select value={form.kind} onChange={set('kind')}>
                 <option value="client">{t('business.inv.contactKinds.client')}</option>
                 <option value="supplier">{t('business.inv.contactKinds.supplier')}</option>
               </select>
             </label>
             <label>
-              {t('business.inv.contactName')}
+              {fieldLabel(t('business.inv.contactName'))}
               <input id="contact-name" value={form.name} onChange={set('name')} maxLength={160} required />
             </label>
             <label>
-              {t('business.org.email')}
+              {fieldLabel(t('business.org.email'))}
               <input type="email" value={form.email} onChange={set('email')} maxLength={254} />
             </label>
             <label>
-              {t('business.inv.phone')}
+              {fieldLabel(t('business.inv.phone'))}
               <RuledInput kind="phone" value={form.phone} onChange={(phone) => setForm((p) => ({ ...p, phone }))} placeholder="0550 12 34 56" />
             </label>
           </div>
           <div className="business-form-row">
             <label>
-              {t('business.org.identity.taxId')}
+              {fieldLabel(t('business.org.identity.taxId'))}
               <RuledInput kind="nif" value={form.taxId} onChange={(taxId) => setForm((p) => ({ ...p, taxId }))} placeholder="000216001234567" />
-              <span className="fin-hint">{t('fields.rules.nif')}</span>
+              <span className="fin-hint">{fieldLabel(t('fields.rules.nif'))}</span>
             </label>
             <label>
-              {t('business.org.identity.tradeRegister')}
+              {fieldLabel(t('business.org.identity.tradeRegister'))}
               <RuledInput kind="rc" value={form.tradeRegister} onChange={(tradeRegister) => setForm((p) => ({ ...p, tradeRegister }))} placeholder="16/00-0123456 B 12" />
-              <span className="fin-hint">{t('fields.rules.rc')}</span>
+              <span className="fin-hint">{fieldLabel(t('fields.rules.rc'))}</span>
             </label>
           </div>
           <Button type="submit" variant="secondary">
@@ -315,9 +332,9 @@ function Contacts({ contacts, canWrite, run }) {
 
 // ---- a new quote or invoice -------------------------------------------------
 
-const emptyLine = () => ({ label: '', quantity: '1', unitPrice: '' });
+const emptyLine = () => ({ label: '', quantity: '1', unitPrice: '', itemId: '' });
 
-function NewDocument({ business, contacts, operations = [], run }) {
+function NewDocument({ business, contacts, operations = [], items = [], run }) {
   const { t, i18n } = useTranslation();
   // R25 (2026-12-01): the quick buttons of the business home open this form
   // with its type chosen (?nouveau=invoice|quote|purchase).
@@ -341,7 +358,8 @@ function NewDocument({ business, contacts, operations = [], run }) {
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (event) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
   const purchase = type === 'purchase';
-  const quote = type === 'quote';
+  // R25-04: a pro forma follows the path of a quote.
+  const quote = type === 'quote' || type === 'proforma';
   const wanted = purchase ? 'supplier' : 'client';
   const choices = contacts.filter((c) => c.kind === wanted);
 
@@ -356,7 +374,7 @@ function NewDocument({ business, contacts, operations = [], run }) {
 
   const submit = async (draft) => {
     const body = {
-      ...(quote ? { docType: 'quote' } : {}),
+      ...(quote ? { docType: type } : {}),
       kind: purchase ? 'purchase' : 'sale',
       label: form.label.trim(),
       issuedAt: iso(form.issuedAt),
@@ -365,12 +383,13 @@ function NewDocument({ business, contacts, operations = [], run }) {
       ...(!quote && form.dueAt ? { dueAt: iso(form.dueAt) } : {}),
       ...(quote && form.validUntil ? { validUntil: iso(form.validUntil) } : {}),
       ...(purchase
-        ? { amountExcl: excl }
+        ? { amountExcl: excl, ...(form.stockItemId && Number(form.stockQuantity) > 0 ? { stockEntry: { itemId: form.stockItemId, quantity: Number(String(form.stockQuantity).replace(',', '.')) } } : {}) }
         : {
             lines: lines.map((line) => ({
               label: line.label.trim(),
               quantity: Number(String(line.quantity).replace(',', '.')),
               unitPrice: toMinorUnits(line.unitPrice, currency, { allowZero: true }),
+              ...(line.itemId ? { itemId: line.itemId } : {}),
             })),
           }),
       taxAmount: tax ?? 0,
@@ -402,15 +421,16 @@ function NewDocument({ business, contacts, operations = [], run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.inv.type')}
+          {fieldLabel(t('business.inv.type'))}
           <select id="document-type" value={type} onChange={(event) => setType(event.target.value)}>
             <option value="invoice">{t('business.inv.types.saleInvoice')}</option>
             <option value="quote">{t('business.inv.types.quote')}</option>
+            <option value="proforma">{t('business.inv.types.proforma')}</option>
             <option value="purchase">{t('business.inv.types.purchaseInvoice')}</option>
           </select>
         </label>
         <label>
-          {t(purchase ? 'business.inv.supplier' : 'business.inv.client')}
+          {fieldLabel(t(purchase ? 'business.inv.supplier' : 'business.inv.client'))}
           <select id="document-contact" value={form.contactId} onChange={set('contactId')} required={quote}>
             <option value="">{t('business.inv.noContact')}</option>
             {choices.map((c) => (
@@ -422,12 +442,12 @@ function NewDocument({ business, contacts, operations = [], run }) {
         </label>
         {purchase && (
           <label>
-            {t('business.inv.supplierNumber')}
+            {fieldLabel(t('business.inv.supplierNumber'))}
             <input value={form.number} onChange={set('number')} maxLength={40} required />
           </label>
         )}
         <label>
-          {t('business.label')}
+          {fieldLabel(t('business.label'))}
           <input id="document-label" value={form.label} onChange={set('label')} maxLength={200} required />
         </label>
       </div>
@@ -436,13 +456,13 @@ function NewDocument({ business, contacts, operations = [], run }) {
       {!quote && (
         <div className="business-form-row">
           <label>
-            {t('business.inv.fx.currency')}
+            {fieldLabel(t('business.inv.fx.currency'))}
             <CurrencySelect id="document-currency" value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
           </label>
           {foreign && (
             <>
               <label>
-                {t('business.trade.rateField', { from: currency, to: business.currency })}
+                {fieldLabel(t('business.trade.rateField', { from: currency, to: business.currency }))}
                 <input id="document-rate" type="number" min="0.000001" step="any" value={form.rate} onChange={set('rate')} required />
               </label>
             </>
@@ -454,17 +474,17 @@ function NewDocument({ business, contacts, operations = [], run }) {
 
       <div className="business-form-row">
         <label>
-          {t('business.issuedAt')}
+          {fieldLabel(t('business.issuedAt'))}
           <DateInput value={form.issuedAt} onChange={set('issuedAt')} required />
         </label>
         {quote ? (
           <label>
-            {t('business.inv.validUntil')}
+            {fieldLabel(t('business.inv.validUntil'))}
             <DateInput value={form.validUntil} onChange={set('validUntil')} min={form.issuedAt} />
           </label>
         ) : (
           <label>
-            {t('business.dueAt')}
+            {fieldLabel(t('business.dueAt'))}
             <DateInput value={form.dueAt} onChange={set('dueAt')} min={form.issuedAt} />
           </label>
         )}
@@ -474,7 +494,7 @@ function NewDocument({ business, contacts, operations = [], run }) {
         <div className="business-form-row">
           <AmountField id="business-amount" label={t('business.amountExcl')} currency={currency} value={form.amountExcl} onChange={(value) => setForm((p) => ({ ...p, amountExcl: value }))} required />
           <label>
-            {t('business.pilot.family')}
+            {fieldLabel(t('business.pilot.family'))}
             <select id="document-category" value={form.category} onChange={set('category')}>
               <option value="">{t('business.pilot.categories.unclassified')}</option>
               {EXPENSE_CATEGORIES.map((c) => (
@@ -485,25 +505,65 @@ function NewDocument({ business, contacts, operations = [], run }) {
             </select>
           </label>
           <label>
-            {t('business.pilot.nature')}
+            {fieldLabel(t('business.pilot.nature'))}
             <select id="document-nature" value={form.costNature} onChange={set('costNature')}>
               <option value="">{t('business.pilot.natureDefault')}</option>
               <option value="fixed">{t('business.pilot.natures.fixed')}</option>
               <option value="variable">{t('business.pilot.natures.variable')}</option>
             </select>
           </label>
+          {items.length > 0 && (
+            <>
+              <label>
+                {fieldLabel(t('business.inv.stockEntry'))}
+                <select id="document-stock-item" value={form.stockItemId ?? ''} onChange={set('stockItemId')}>
+                  <option value="">{t('business.inv.noStockEntry')}</option>
+                  {items.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {form.stockItemId && (
+                <label>
+                  {fieldLabel(t('business.inv.stockQuantity'))}
+                  <input id="document-stock-quantity" type="number" min="0.001" step="0.001" value={form.stockQuantity ?? ''} onChange={set('stockQuantity')} required />
+                </label>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <fieldset className="inv-lines">
-          <legend>{t('business.inv.lines')}</legend>
+          <legend>{fieldLabel(t('business.inv.lines'))}</legend>
           {lines.map((line, index) => (
             <div className="inv-line" key={index}>
+              {items.length > 0 && (
+                <label>
+                  {fieldLabel(t('business.inv.stockItem'))}
+                  <select
+                    value={line.itemId}
+                    onChange={(e) => {
+                      const item = items.find((it) => it.id === e.target.value);
+                      setLines((all) => all.map((l, i) => (i === index ? { ...l, itemId: e.target.value, label: item && !l.label ? item.name : l.label } : l)));
+                    }}
+                  >
+                    <option value="">{t('business.inv.noStockItem')}</option>
+                    {items.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} ({t('business.inv.inStock', { count: item.quantite ?? 0, unit: item.unit })})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
-                {t('business.inv.lineLabel')}
+                {fieldLabel(t('business.inv.lineLabel'))}
                 <input value={line.label} onChange={(e) => setLines((all) => all.map((l, i) => (i === index ? { ...l, label: e.target.value } : l)))} maxLength={200} required />
               </label>
               <label>
-                {t('business.inv.quantity')}
+                {fieldLabel(t('business.inv.quantity'))}
                 <input type="number" min="0.001" step="0.001" value={line.quantity} onChange={(e) => setLines((all) => all.map((l, i) => (i === index ? { ...l, quantity: e.target.value } : l)))} required />
               </label>
               <AmountField
@@ -539,7 +599,7 @@ function NewDocument({ business, contacts, operations = [], run }) {
       {!quote && operations.length > 0 && (
         <div className="business-form-row">
           <label>
-            {t('business.trade.linkOperation')}
+            {fieldLabel(t('business.trade.linkOperation'))}
             <select id="document-operation" value={form.operationId} onChange={set('operationId')}>
               <option value="">{t('business.trade.noOperation')}</option>
               {operations.map((op) => (
@@ -556,11 +616,11 @@ function NewDocument({ business, contacts, operations = [], run }) {
         <div className="business-form-row">
           <label className="pilot-check">
             <input id="document-paid-now" type="checkbox" checked={form.paidNow} onChange={(e) => setForm((p) => ({ ...p, paidNow: e.target.checked }))} />
-            {t(purchase ? 'business.pilot.paidNowPurchase' : 'business.pilot.paidNowSale')}
+            {fieldLabel(t(purchase ? 'business.pilot.paidNowPurchase' : 'business.pilot.paidNowSale'))}
           </label>
           {form.paidNow && (
             <label>
-              {t('business.pilot.method')}
+              {fieldLabel(t('business.pilot.method'))}
               <select value={form.method} onChange={set('method')}>
                 {['especes', 'cheque', 'virement', 'carte', 'ccp', 'effet', 'autre'].map((m) => (
                   <option key={m} value={m}>
@@ -630,6 +690,13 @@ function DocumentCard({ doc, business, can, run }) {
     facturer: () => api.post(`/fin/entreprise/documents/${doc.id}/facturer`, {}, once()),
     emettre: () => api.post(`/fin/entreprise/documents/${doc.id}/emettre`, {}, once()),
   };
+  // R25-04: une facture d'acompte, deducted from the final invoice.
+  const deposit = () => {
+    const typed = window.prompt(t('business.inv.depositPrompt'));
+    const amountExcl = typed ? toMinorUnits(typed, doc.currency) : null;
+    if (!amountExcl) return;
+    run(() => api.post(`/fin/entreprise/documents/${doc.id}/acompte`, { amountExcl }, once()), 'business.inv.depositOk');
+  };
   const step = (name, okKey) => run(STEPS[name], okKey);
   const discard = async () => {
     if (!(await askConfirm(t('business.inv.discardConfirm')))) return;
@@ -638,7 +705,7 @@ function DocumentCard({ doc, business, can, run }) {
 
   let stateLabel;
   let tone;
-  if (doc.docType === 'quote') {
+  if (isQuoteLike(doc)) {
     stateLabel = doc.expire ? t('business.inv.expired') : t(`business.inv.quoteStates.${doc.state}`);
     tone = doc.expire || doc.state === 'refused' ? 'overpaid' : doc.state === 'accepted' || doc.state === 'invoiced' ? 'paid' : 'partial';
   } else if (!issued) {
@@ -648,7 +715,7 @@ function DocumentCard({ doc, business, can, run }) {
     stateLabel = t(`business.states.${settlement.state}`);
     tone = settlement.state;
   }
-  const typeLabel = doc.docType === 'quote' ? t('business.inv.types.quote') : t(doc.kind === 'sale' ? 'business.inv.types.saleInvoice' : 'business.inv.types.purchaseInvoice');
+  const typeLabel = doc.docType === 'proforma' ? t('business.inv.types.proforma') : isQuoteLike(doc) ? t('business.inv.types.quote') : doc.deposit ? t('business.inv.types.deposit') : t(doc.kind === 'sale' ? 'business.inv.types.saleInvoice' : 'business.inv.types.purchaseInvoice');
 
   return (
     <li className={`business-document business-document-${tone}`}>
@@ -669,7 +736,7 @@ function DocumentCard({ doc, business, can, run }) {
             {t('business.dueAt')} : {formatDate(i18n.language, doc.dueAt)}
           </span>
         )}
-        {doc.docType === 'quote' && doc.validUntil && (
+        {isQuoteLike(doc) && doc.validUntil && (
           <span className="inv-muted">
             {t('business.inv.validUntil')} : {formatDate(i18n.language, doc.validUntil)}
           </span>
@@ -701,7 +768,13 @@ function DocumentCard({ doc, business, can, run }) {
         </ul>
       )}
 
-      {doc.related && <p className="inv-muted inv-note">{t(doc.related.docType === 'quote' ? 'business.inv.fromQuote' : 'business.inv.fromInvoice', { number: doc.related.number ?? '' })}</p>}
+      {doc.related && <p className="inv-muted inv-note">{t(doc.related.docType === 'proforma' ? 'business.inv.fromProforma' : doc.related.docType === 'quote' ? 'business.inv.fromQuote' : 'business.inv.fromInvoice', { number: doc.related.number ?? '' })}</p>}
+      {/* R25-04: the down payments of its quote, already invoiced, deducted here. */}
+      {doc.acomptes?.length > 0 && (
+        <p className="inv-muted inv-note">
+          {t('business.inv.depositsDeducted', { list: doc.acomptes.map((d) => `${d.number} (${formatAmount(i18n.language, d.total, doc.currency)})`).join(', ') })}
+        </p>
+      )}
       {doc.avoirs?.length > 0 && (
         <p className="inv-muted inv-note">
           {t('business.inv.creditNotes')} {doc.avoirs.map((c) => `${c.number} (${money(c.total)})`).join(', ')}
@@ -727,28 +800,34 @@ function DocumentCard({ doc, business, can, run }) {
       </div>
       {printing && <PrintSheet doc={doc} business={business} onDone={() => setPrinting(false)} />}
 
-      {write && doc.docType === 'quote' && doc.state === 'draft' && <p className="fin-hint inv-note">{t('business.inv.sendHint')}</p>}
+      {write && isQuoteLike(doc) && doc.state === 'draft' && <p className="fin-hint inv-note">{t('business.inv.sendHint')}</p>}
       {write && (
         <div className="inv-actions">
-          {doc.docType === 'quote' && doc.state === 'draft' && (
+          {isQuoteLike(doc) && doc.state === 'draft' && (
             <Button type="button" variant="ghost" onClick={() => step('envoyer', 'business.inv.sent')}>
               <Send size={16} aria-hidden="true" />
               {t('business.inv.send')}
             </Button>
           )}
-          {doc.docType === 'quote' && ['draft', 'sent'].includes(doc.state) && !doc.expire && (
+          {isQuoteLike(doc) && ['draft', 'sent'].includes(doc.state) && !doc.expire && (
             <Button type="button" variant="ghost" onClick={() => step('accepter', 'business.inv.acceptedOk')}>
               <Check size={16} aria-hidden="true" />
               {t('business.inv.accept')}
             </Button>
           )}
-          {doc.docType === 'quote' && ['draft', 'sent'].includes(doc.state) && (
+          {isQuoteLike(doc) && ['draft', 'sent'].includes(doc.state) && (
             <Button type="button" variant="ghost" onClick={() => step('refuser', 'business.inv.refusedOk')}>
               <X size={16} aria-hidden="true" />
               {t('business.inv.refuse')}
             </Button>
           )}
-          {doc.docType === 'quote' && doc.state === 'accepted' && (
+          {isQuoteLike(doc) && doc.state === 'accepted' && (
+            <Button type="button" variant="ghost" onClick={deposit}>
+              <Receipt size={16} aria-hidden="true" />
+              {t('business.inv.toDeposit')}
+            </Button>
+          )}
+          {isQuoteLike(doc) && doc.state === 'accepted' && (
             <Button type="button" variant="secondary" onClick={() => step('facturer', 'business.inv.invoicedOk')}>
               <FileText size={16} aria-hidden="true" />
               {t('business.inv.toInvoice')}
@@ -829,7 +908,7 @@ function PrintSheet({ doc, business, onDone }) {
   // A total the invoice carries in its own currency is printed as it is, not converted back.
   const exact = (base, inCurrency) => (fx ? formatAmount(i18n.language, inCurrency ?? 0, fx.currency) : formatAmount(i18n.language, base, doc.currency));
   const date = (value) => formatDate(i18n.language, value);
-  const title = doc.docType === 'quote' ? t('business.inv.print.quote') : doc.kind === 'purchase' ? t('business.inv.types.purchaseInvoice') : t('business.inv.print.invoice');
+  const title = doc.docType === 'proforma' ? t('business.inv.types.proforma') : isQuoteLike(doc) ? t('business.inv.print.quote') : doc.deposit ? t('business.inv.types.deposit') : doc.kind === 'purchase' ? t('business.inv.types.purchaseInvoice') : t('business.inv.print.invoice');
   const draft = doc.state === 'draft' && doc.docType === 'invoice';
   const lines = doc.lines?.length > 0 ? doc.lines : [{ id: 'one', label: doc.label, quantity: 1, unitPrice: doc.amountExcl, amount: doc.amountExcl }];
   const settlement = doc.reglement;
@@ -867,7 +946,7 @@ function PrintSheet({ doc, business, onDone }) {
                 {t('business.dueAt')} : {date(doc.dueAt)}
               </div>
             )}
-            {doc.docType === 'quote' && doc.validUntil && (
+            {isQuoteLike(doc) && doc.validUntil && (
               <div>
                 {t('business.inv.validUntil')} : {date(doc.validUntil)}
               </div>
@@ -1022,11 +1101,11 @@ function NewForeignPayment({ doc, run }) {
     >
       <AmountField id={`payment-${doc.id}`} label={t('business.paymentAmount')} currency={doc.foreignCurrency} value={form.value} onChange={(v) => setForm((p) => ({ ...p, value: v }))} required />
       <label>
-        {t('business.paymentDate')}
+        {fieldLabel(t('business.paymentDate'))}
         <DateInput value={form.receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={set('receivedAt')} required />
       </label>
       <label>
-        {t('business.trade.rateField', { from: doc.foreignCurrency, to: doc.currency })}
+        {fieldLabel(t('business.trade.rateField', { from: doc.foreignCurrency, to: doc.currency }))}
         <input type="number" min="0.000001" step="any" value={form.rate} onChange={set('rate')} required />
       </label>
       {proposed && <p className="inv-muted inv-note">{t('business.trade.officialProposed')}</p>}
@@ -1058,7 +1137,7 @@ function NewLocalPayment({ doc, run }) {
     >
       <AmountField id={`payment-${doc.id}`} label={t('business.paymentAmount')} currency={doc.currency} value={value} onChange={setValue} required />
       <label>
-        {t('business.paymentDate')}
+        {fieldLabel(t('business.paymentDate'))}
         <DateInput value={receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={(event) => setReceivedAt(event.target.value)} required />
       </label>
       <Button type="submit" variant="secondary">
@@ -1100,18 +1179,18 @@ function CreditNoteForm({ doc, run, onDone }) {
       <p className="inv-note">{t('business.inv.creditIntro', { amount: formatAmount(i18n.language, net, cur) })}</p>
       {purchase && (
         <label>
-          {t('business.inv.supplierNumber')}
+          {fieldLabel(t('business.inv.supplierNumber'))}
           <input value={number} onChange={(e) => setNumber(e.target.value)} maxLength={40} required />
         </label>
       )}
       <label>
-        {t('business.inv.reason')}
+        {fieldLabel(t('business.inv.reason'))}
         <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={200} placeholder={doc.label} />
       </label>
       <AmountField id={`credit-${doc.id}`} label={t('business.amountExcl')} currency={cur} value={amountExcl} onChange={setAmountExcl} required />
       <AmountField id={`credit-tax-${doc.id}`} label={t('business.taxAmount')} currency={cur} value={taxAmount} onChange={setTaxAmount} />
       <label>
-        {t('business.issuedAt')}
+        {fieldLabel(t('business.issuedAt'))}
         <DateInput value={issuedAt} min={doc.issuedAt.slice(0, 10)} onChange={(e) => setIssuedAt(e.target.value)} required />
       </label>
       <Button type="submit" variant="secondary">
@@ -1176,7 +1255,7 @@ function ReminderForm({ doc, business, run, onDone }) {
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.inv.channel')}
+          {fieldLabel(t('business.inv.channel'))}
           <select value={channel} onChange={(e) => setChannel(e.target.value)}>
             {CHANNELS.map((c) => (
               <option key={c} value={c}>
@@ -1186,11 +1265,11 @@ function ReminderForm({ doc, business, run, onDone }) {
           </select>
         </label>
         <label>
-          {t('business.inv.reminderNote')}
+          {fieldLabel(t('business.inv.reminderNote'))}
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         </label>
         <label>
-          {t('business.inv.nextActionAt')}
+          {fieldLabel(t('business.inv.nextActionAt'))}
           <DateInput value={nextActionAt} min={today()} onChange={(e) => setNextActionAt(e.target.value)} />
         </label>
       </div>

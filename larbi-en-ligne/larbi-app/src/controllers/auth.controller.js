@@ -5,7 +5,8 @@ import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } f
 import { createSession, hasOpenSession, revokeOtherSessions, revokeSession } from '../services/session.service.js';
 import { isSubscriber } from '../services/subscription.service.js';
 import { isSelectableAccountType } from '../services/accountTypes.service.js';
-import { openSpace, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
+import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
+import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
 
 const BCRYPT_COST = 12;
 // Compared against when the email is unknown so login timing does not reveal
@@ -26,7 +27,11 @@ export function toPublicUser(user) {
 
 // R22: with the spaces the account has opened (particulier, professionnel,
 // international), so the interface knows where to go after signing in.
-const publicUser = async (user) => ({ ...toPublicUser(user), spaces: await spacesOf(prisma, user) });
+// R27: and, inside the international space, the solutions it has opened.
+const publicUser = async (user) => {
+  const spaces = await spacesOf(prisma, user);
+  return { ...toPublicUser(user), spaces, solutions: await solutionsOf(prisma, user, spaces) };
+};
 
 export async function register(req, res, next) {
   try {
@@ -39,7 +44,7 @@ export async function register(req, res, next) {
       // role / accessLevel are deliberately NOT taken from the request.
       // R22: the account type says which space opens (Particuliers,
       // Professionnels, Diaspora & commerce international).
-      user = await prisma.user.create({ data: { name, email, passwordHash, accountType, spaces: [await spaceOfAccountType(prisma, accountType)] } });
+      user = await prisma.user.create({ data: { name, email, passwordHash, accountType, spaces: [await spaceOfAccountType(prisma, accountType)], solutions: solutionsOfAccountType(accountType) } });
     } catch (err) {
       if (err.code === 'P2002') throw new HttpError(409, 'Email already registered');
       throw err;
@@ -91,6 +96,25 @@ export async function updateMe(req, res, next) {
     const { name, email, accountType, currentPassword } = req.body;
     if (accountType !== undefined && !(await isSelectableAccountType(accountType))) {
       throw new HttpError(400, 'Unknown account type');
+    }
+    // R27 (2026-12-02, decided with the client): the account type names the
+    // space; changing it never opens another space nor another international
+    // solution. Those open from « Mes espaces » (Premium).
+    if (accountType !== undefined && accountType !== req.user.accountType) {
+      const spaces = await spacesOf(prisma, req.user);
+      const space = await spaceOfAccountType(prisma, accountType);
+      const solution = solutionsOfAccountType(accountType)?.[0] ?? null;
+      if (!spaces.includes(space) || (solution && !(await solutionsOf(prisma, req.user, spaces)).includes(solution))) {
+        throw new HttpError(403, 'This account type belongs to a space that is not open', { reason: 'typeOtherSpace', space });
+      }
+      // R29 (2026-12-03): each public is a window of its own. Changing the
+      // type never creates one: only the type of a window the person already
+      // works in (an organisation of that public) can be chosen.
+      const publicKey = PUBLIC_OF_ACCOUNT_TYPE[accountType] ?? null;
+      if (publicKey && !solutionsOfAccountType(accountType)?.length) {
+        const member = await prisma.finOrganizationMember.findFirst({ where: { userId: req.user.id, status: 'active', business: { publicKey, archivedAt: null, deletedAt: null } }, select: { id: true } });
+        if (!member) throw new HttpError(403, 'No window of this public yet', { reason: 'typeOtherSpace', space });
+      }
     }
     // Changing the e-mail (the login) needs the password: a stolen open session
     // must not be enough to take the account over.
@@ -164,7 +188,10 @@ export async function me(req, res, next) {
 // 2026-11-29). Each space keeps its own data: nothing is copied over.
 export async function postSpace(req, res, next) {
   try {
-    await openSpace(prisma, req.user, req.body.space);
+    // R27: the international space opens one solution at a time.
+    if (req.body.solution) await openSolution(prisma, req.user, req.body.solution);
+    else if (req.body.space === 'international') throw new HttpError(422, 'Choose the solution to open', { reason: 'solutionRequired' });
+    else await openSpace(prisma, req.user, req.body.space);
     res.status(201).json({ user: await publicUser(req.user) });
   } catch (err) {
     next(err);

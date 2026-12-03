@@ -46,6 +46,8 @@ import finTrustRoutes from './finTrust.routes.js';
 import finSearchRoutes from './finSearch.routes.js';
 import finPasseportRoutes from './finPasseport.routes.js';
 import { spaceGate } from '../middleware/spaces.js';
+import dataRequestsRoutes from './dataRequests.routes.js';
+import regWatchPublicRoutes from './regWatchPublic.routes.js';
 
 const router = Router();
 
@@ -54,6 +56,10 @@ router.use('/auth', authRoutes);
 router.use('/admin', adminRoutes);
 router.use('/learn', learnRoutes);
 router.use('/contact', contactRoutes);
+// R25-06: les demandes sur ses données (loi 18-07).
+router.use('/donnees', dataRequestsRoutes);
+// R25: the public page of the regulatory watch.
+router.use('/veille', regWatchPublicRoutes);
 router.use('/certificates', certificatesRoutes);
 router.use('/blog', blogRoutes);
 router.use('/newsletter', newsletterRoutes);

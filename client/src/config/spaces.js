@@ -1,4 +1,4 @@
-import { Briefcase, Globe2, UserRound } from 'lucide-react';
+import { Briefcase, Building2, Factory, Globe2, Lightbulb, Package, Plane, Rocket, Scale, Ship, Store, UserRound, Wrench } from 'lucide-react';
 
 // R22 (2026-11-29): the three spaces of FINCLUDIA, closed to one another
 // (test.txt). Each has its own window and its own menu; the server refuses the
@@ -10,6 +10,12 @@ export const SPACES = [
 ];
 export const BUSINESS_SPACES = ['professionnel', 'international'];
 export const spaceByKey = (key) => SPACES.find((space) => space.key === key) ?? SPACES[0];
+
+// R27 (2026-12-02): inside the international space, each solution is its own
+// access (PUB-08 micro-importation, PUB-09 import-export, PUB-10 diaspora).
+export const INTERNATIONAL_SOLUTIONS = ['PUB-08', 'PUB-09', 'PUB-10'];
+/** The international solutions an account has opened (the server always says). */
+export const userSolutions = (user) => (Array.isArray(user?.solutions) ? user.solutions : []);
 
 /** The spaces an account has opened (the server always says; « particulier » by default). */
 export const userSpaces = (user) => (Array.isArray(user?.spaces) && user.spaces.length > 0 ? user.spaces : ['particulier']);
@@ -58,4 +64,91 @@ export function rememberSpace(key) {
 export function homeAfterSignIn(user) {
   const spaces = userSpaces(user);
   return spaces.length > 1 ? '/mes-espaces' : spaceByKey(spaces[0]).home;
+}
+
+// R25-01 (2026-12-02): each public is its own solution — the account type a
+// person registered with names it (same list as the server's
+// constants/finPublicModules.js), and the space it lives in is named after it:
+// « Diaspora », « Micro-importation », « Profession libérale »...
+export const PUBLIC_OF_ACCOUNT_TYPE = {
+  'profession-liberale': 'PUB-01',
+  'auto-entrepreneur': 'PUB-02',
+  // R27: the startup being created, then the operating startup.
+  'startup-creation': 'PUB-03',
+  startup: 'PUB-04',
+  'micro-entreprise': 'PUB-05',
+  pme: 'PUB-06',
+  pmi: 'PUB-07',
+  'micro-importateur': 'PUB-08',
+  'import-export': 'PUB-09',
+  diaspora: 'PUB-10',
+};
+const INTERNATIONAL_PUBLICS = ['PUB-08', 'PUB-09', 'PUB-10'];
+export const spaceOfPublicKey = (publicKey) => (!publicKey ? null : INTERNATIONAL_PUBLICS.includes(publicKey) ? 'international' : 'professionnel');
+
+// R29 (2026-12-03): each public, its own face (« plus de personnalisation »):
+// an icon, and the modules of its space (same list as the server's
+// constants/finPublicModules.js PUBLIC_MODULES).
+export const PUBLIC_ICONS = {
+  'PUB-01': Scale,
+  'PUB-02': Wrench,
+  'PUB-03': Lightbulb,
+  'PUB-04': Rocket,
+  'PUB-05': Store,
+  'PUB-06': Building2,
+  'PUB-07': Factory,
+  'PUB-08': Package,
+  'PUB-09': Ship,
+  'PUB-10': Plane,
+};
+export const PUBLIC_MODULES = {
+  'PUB-01': ['sales', 'funding', 'accounting'],
+  'PUB-02': ['sales', 'funding', 'accounting'],
+  'PUB-03': ['validation', 'funding'],
+  'PUB-04': ['validation', 'sales', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-05': ['sales', 'stock', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-06': ['sales', 'stock', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-07': ['sales', 'stock', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-08': ['trade', 'sales', 'stock'],
+  'PUB-09': ['trade', 'sales', 'stock', 'funding', 'accounting'],
+  'PUB-10': ['projects', 'funding'],
+};
+
+// R28 (2026-12-03): « Tu vois comment la gestion budgétaire et la gestion commune
+// sont séparées, c'est la même chose pour chaque type de compte » — each public
+// is a window of its own in the space switcher, in this order.
+export const PUBLIC_ORDER = Object.values(PUBLIC_OF_ACCOUNT_TYPE);
+export const PUBLICS_BY_SPACE = {
+  professionnel: PUBLIC_ORDER.filter((key) => spaceOfPublicKey(key) === 'professionnel'),
+  international: PUBLIC_ORDER.filter((key) => spaceOfPublicKey(key) === 'international'),
+};
+
+/**
+ * The publics of a business space this person works in — those of their
+ * organisations, of their account type and (international) of the solutions
+ * they opened — in the order of PUBLIC_ORDER. `null` stands for organisations
+ * created before the publics, shown under the space's own name.
+ */
+export function publicsOfSpace(user, spaceKey, organisations = []) {
+  const keys = new Set();
+  for (const org of organisations) {
+    const key = org.publicKey ?? null;
+    if ((key ? spaceOfPublicKey(key) : 'professionnel') === spaceKey) keys.add(key);
+  }
+  const own = publicOfUser(user, spaceKey);
+  if (own) keys.add(own);
+  if (spaceKey === 'international') userSolutions(user).forEach((key) => keys.add(key));
+  return [...keys].sort((a, b) => (a === null ? -1 : b === null ? 1 : PUBLIC_ORDER.indexOf(a) - PUBLIC_ORDER.indexOf(b)));
+}
+
+/** The public of this person in a business space, from their account type (null otherwise). */
+export function publicOfUser(user, spaceKey) {
+  const publicKey = PUBLIC_OF_ACCOUNT_TYPE[user?.accountType] ?? null;
+  return publicKey && spaceOfPublicKey(publicKey) === spaceKey ? publicKey : null;
+}
+
+/** The name of a space for this person: their solution's when they have one there. */
+export function spaceName(t, spaceKey, user, publicKey = null) {
+  const own = publicKey ?? publicOfUser(user, spaceKey);
+  return own ? t(`workspaces.publics.${own}.name`) : t(`workspaces.${spaceKey}.name`);
 }

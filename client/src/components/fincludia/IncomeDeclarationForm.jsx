@@ -7,6 +7,7 @@ import Button from '../ui/Button.jsx';
 import AmountField from './AmountField.jsx';
 import CategoryPicker from './CategoryPicker.jsx';
 import DateInput from '../ui/DateInput.jsx';
+import { LabelHint, fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const FREQUENCIES = ['mensuel', 'hebdomadaire', 'trimestriel', 'semestriel', 'annuel'];
 const CASH_TYPE = 'AC-01';
@@ -37,6 +38,8 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
     endDate: income?.endDate ? new Date(income.endDate).toISOString().slice(0, 10) : '',
     arrived: null, // 'included' | 'add' | 'notYet' — asked only for a new income whose date has come
     autoCredit: income?.versement?.creationMode === 'auto_real',
+    // R28/R29: null = by the date (a monthly income from the 20th on funds the next month).
+    fundsNext: income?.versement ? Boolean(income.versement.fundsNextMonth) : null,
   }));
   const [error, setError] = useState(null);
   const set = (patch) => setState((current) => ({ ...current, ...patch }));
@@ -49,6 +52,7 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
   const asksArrival = !income && state.date <= todayKey();
   const value = toMinorUnits(state.amount, currency);
   const dateText = formatDate(i18n.language, `${state.date}T12:00:00.000Z`);
+  const fundsNextValue = state.fundsNext ?? Number(state.date.slice(8, 10)) >= 20;
 
   const submit = (event) => {
     event.preventDefault();
@@ -73,6 +77,7 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
       nextDate,
       received,
       autoCredit: state.autoCredit,
+      ...(state.frequency === 'mensuel' ? { fundsNextMonth: fundsNextValue } : {}),
       endDate: state.endDate ? new Date(`${state.endDate}T00:00:00.000Z`).toISOString() : null,
       // The resource counts from its first payment, or from today when that is ahead.
       startDate: income?.startDate ?? (state.date <= todayKey() ? nextDate : new Date(`${todayKey()}T00:00:00.000Z`).toISOString()),
@@ -92,20 +97,20 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
   return (
     <form className="income-declaration" onSubmit={submit}>
       <fieldset>
-        <legend>{t('incomeForm.what')}</legend>
+        <legend>{fieldLabel(t('incomeForm.what'))}</legend>
         <div className="fin-field">
-          <label htmlFor={id('label')}>{t('firstSteps.income.label')}</label>
+          <label htmlFor={id('label')}>{fieldLabel(t('firstSteps.income.label'))}</label>
           <input id={id('label')} value={state.label} maxLength={80} required onChange={(event) => set({ label: event.target.value })} />
         </div>
         {categoryGroups && (
           <div className="fin-field">
-            <label htmlFor={id('category')}>{t('myMoney.category')}</label>
+            <label htmlFor={id('category')}>{fieldLabel(t('myMoney.category'))}</label>
             <CategoryPicker id={id('category')} value={state.categoryId} groups={categoryGroups} emptyLabel={t('myMoney.noCategory')} onChange={(categoryId) => set({ categoryId })} />
           </div>
         )}
         {categories && !categoryGroups && (
           <div className="fin-field">
-            <label htmlFor={id('category')}>{t('myMoney.category')}</label>
+            <label htmlFor={id('category')}>{fieldLabel(t('myMoney.category'))}</label>
             <select id={id('category')} value={state.categoryId} onChange={(event) => set({ categoryId: event.target.value })}>
               <option value="">{t('myMoney.noCategory')}</option>
               {categories.map((category) => (
@@ -119,7 +124,7 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
         )}
         <AmountField id={id('amount')} label={t('firstSteps.income.amount')} value={state.amount} currency={currency} onChange={(amount) => set({ amount })} required />
         <div className="fin-field">
-          <label htmlFor={id('frequency')}>{t('calendar.fields.frequency')}</label>
+          <label htmlFor={id('frequency')}>{fieldLabel(t('calendar.fields.frequency'))}</label>
           <select id={id('frequency')} value={state.frequency} onChange={(event) => set({ frequency: event.target.value })}>
             {FREQUENCIES.map((option) => (
               <option key={option} value={option}>
@@ -131,9 +136,9 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
       </fieldset>
 
       <fieldset>
-        <legend>{t('incomeForm.where')}</legend>
+        <legend>{fieldLabel(t('incomeForm.where'))}</legend>
         <div className="fin-field">
-          <label htmlFor={id('account')}>{t('firstSteps.income.account')}</label>
+          <label htmlFor={id('account')}>{fieldLabel(t('firstSteps.income.account'))}</label>
           <select id={id('account')} value={state.accountId} onChange={(event) => set({ accountId: event.target.value })}>
             <option value="">{t('movements.defaultAccount')}</option>
             {own.map((row) => (
@@ -152,14 +157,14 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
       </fieldset>
 
       <fieldset>
-        <legend>{t('incomeForm.when')}</legend>
+        <legend>{fieldLabel(t('incomeForm.when'))}</legend>
         <div className="fin-field">
-          <label htmlFor={id('date')}>{income ? t('firstSteps.income.nextDate') : t('incomeForm.date')}</label>
+          <label htmlFor={id('date')}>{fieldLabel(income ? t('firstSteps.income.nextDate') : t('incomeForm.date'))}</label>
           <DateInput id={id('date')} value={state.date} required onChange={(event) => set({ date: event.target.value, arrived: null })} />
           {!income && <p className="fin-hint">{t('incomeForm.dateHint')}</p>}
         </div>
         <div className="fin-field">
-          <label htmlFor={id('end')}>{t('incomes.endDate')}</label>
+          <label htmlFor={id('end')}>{fieldLabel(t('incomes.endDate'))}</label>
           <DateInput id={id('end')} value={state.endDate} min={state.date} onChange={(event) => set({ endDate: event.target.value })} />
         </div>
         {asksArrival && (
@@ -168,22 +173,29 @@ export default function IncomeDeclarationForm({ currency, accounts = [], income 
             {['included', 'add', 'notYet'].map((choice) => (
               <label key={choice} className="money-check" htmlFor={id(`arrived-${choice}`)}>
                 <input id={id(`arrived-${choice}`)} type="radio" name={id('arrived')} checked={state.arrived === choice} onChange={() => set({ arrived: choice })} />
-                {t(`incomeForm.arrived.${choice}`, { account: accountName })}
+                {fieldLabel(t(`incomeForm.arrived.${choice}`, { account: accountName }))}
               </label>
             ))}
           </div>
         )}
       </fieldset>
 
+      {state.frequency === 'mensuel' && (
+        <label className="money-check">
+          <input type="checkbox" checked={fundsNextValue} onChange={(event) => set({ fundsNext: event.target.checked })} /> {fieldLabel(t('calendar.fundsNextMonth'))}
+          <LabelHint text={t('calendar.fundsNextMonthHelp')} />
+        </label>
+      )}
+
       <fieldset>
-        <legend>{t('incomeForm.next')}</legend>
+        <legend>{fieldLabel(t('incomeForm.next'))}</legend>
         <label className="money-check" htmlFor={id('next-confirm')}>
           <input id={id('next-confirm')} type="radio" name={id('next')} checked={!state.autoCredit} onChange={() => set({ autoCredit: false })} />
-          {t('incomeForm.nextConfirm')}
+          {fieldLabel(t('incomeForm.nextConfirm'))}
         </label>
         <label className="money-check" htmlFor={id('next-auto')}>
           <input id={id('next-auto')} type="radio" name={id('next')} checked={state.autoCredit} onChange={() => set({ autoCredit: true })} />
-          {t('incomeForm.nextAuto')}
+          {fieldLabel(t('incomeForm.nextAuto'))}
         </label>
       </fieldset>
 

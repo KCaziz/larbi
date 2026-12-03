@@ -57,14 +57,14 @@ export async function getIncomes(req, res) {
   // Recette R10-05: each income with the recurrence that brings it in.
   const recurrences = await prisma.finRecurrence.findMany({
     where: { userId: req.user.id, deletedAt: null, incomeId: { in: incomes.map((income) => income.id) } },
-    select: { id: true, incomeId: true, accountId: true, nextDate: true, creationMode: true, frequency: true, weekendRule: true, endDate: true },
+    select: { id: true, incomeId: true, accountId: true, nextDate: true, creationMode: true, frequency: true, weekendRule: true, endDate: true, fundsNextMonth: true },
   });
   // The NEXT payment still to come: one already confirmed (or said missed) is
   // past, whatever the recurrence's first date says.
   const outcomes = await prisma.finOccurrence.findMany({ where: { recurrenceId: { in: recurrences.map((row) => row.id) } }, select: { recurrenceId: true, dueDate: true, outcome: true, postponedTo: true, transactionId: true } });
   const horizon = new Date(Date.now() + 400 * 24 * 3600 * 1000);
   const nextOf = (row) => occurrencesWithOutcome(row, outcomes, row.nextDate, horizon).find((occurrence) => !['confirmed', 'missed', 'included'].includes(occurrence.outcome))?.date ?? null;
-  const byIncome = new Map(recurrences.map((row) => [row.incomeId, { accountId: row.accountId, creationMode: row.creationMode, nextDate: nextOf(row) }]));
+  const byIncome = new Map(recurrences.map((row) => [row.incomeId, { accountId: row.accountId, creationMode: row.creationMode, nextDate: nextOf(row), fundsNextMonth: row.fundsNextMonth }]));
   // The monthly equivalent (F001) is the engine's; the screen draws the share of each source from it.
   res.json({
     incomes: incomes.map((income) => ({ ...income, monthlyValue: monthlyAmount(income.value, income.frequency), versement: byIncome.get(income.id) ?? null })),
@@ -72,17 +72,17 @@ export async function getIncomes(req, res) {
 }
 
 export async function postIncome(req, res) {
-  const { accountId, nextDate, received, autoCredit, ...body } = req.body;
+  const { accountId, nextDate, received, autoCredit, fundsNextMonth, ...body } = req.body;
   const income = await createIncome(prisma, req.user.id, body);
   // Recette R10-05: a declared income always comes with its recurrence.
-  const recurrence = await attachRecurrence(prisma, req.user.id, income, { accountId: accountId ?? null, nextDate: nextDate ?? null, received: received ?? false, creationMode: autoCredit ? 'auto_real' : 'confirm' });
+  const recurrence = await attachRecurrence(prisma, req.user.id, income, { accountId: accountId ?? null, nextDate: nextDate ?? null, received: received ?? false, creationMode: autoCredit ? 'auto_real' : 'confirm', fundsNextMonth });
   res.status(201).json({ income, recurrence });
 }
 
 export async function patchIncome(req, res) {
-  const { accountId, nextDate, autoCredit, ...body } = req.body;
+  const { accountId, nextDate, autoCredit, fundsNextMonth, ...body } = req.body;
   const income = Object.keys(body).some((key) => key !== 'reason') ? await updateIncome(prisma, req.user.id, req.params.id, body) : await ownIncomeRow(req.user.id, req.params.id);
-  await syncRecurrence(prisma, req.user.id, income, { accountId, nextDate, creationMode: autoCredit === undefined ? undefined : autoCredit ? 'auto_real' : 'confirm' });
+  await syncRecurrence(prisma, req.user.id, income, { accountId, nextDate, fundsNextMonth, creationMode: autoCredit === undefined ? undefined : autoCredit ? 'auto_real' : 'confirm' });
   res.json({ income });
 }
 

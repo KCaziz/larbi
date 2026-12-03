@@ -9,6 +9,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Section from '../../components/ui/Section.jsx';
 import './PostalReference.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Algérie Poste / CCP services (P4-17), rebuilt around what a person comes to
 // look for (recette R5-03): find a service by its name or by its family, and
@@ -55,7 +56,7 @@ export default function PostalReferencePage() {
             <div className="postal-tools">
               <label className="postal-search">
                 <Search size={16} aria-hidden="true" />
-                <span className="sr-only">{t('postal.searchLabel')}</span>
+                <span className="sr-only">{fieldLabel(t('postal.searchLabel'))}</span>
                 <input type="search" value={query} placeholder={t('postal.searchPlaceholder')} onChange={(event) => setQuery(event.target.value)} />
               </label>
               <div className="postal-chips" role="group" aria-label={t('postal.familyLabel')}>

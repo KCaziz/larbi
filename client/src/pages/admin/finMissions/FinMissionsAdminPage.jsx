@@ -10,6 +10,7 @@ import ConfirmDialog from '../../../components/cms/ConfirmDialog.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import StatusBadge from '../../../components/cms/StatusBadge.jsx';
 import './FinMissionsAdmin.css';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // The pedagogical missions (P8-17), entered as a form (recette R8-11): a
 // mission used to be typed as a raw JSON document. The form builds the same
@@ -223,13 +224,13 @@ function MissionForm({ mission, onChange, onSave, onCancel }) {
       <p className="missions-admin-intro">{t('admin.missions.howItWorks')}</p>
 
       <fieldset>
-        <legend>{t('admin.missions.sections.general')}</legend>
+        <legend>{fieldLabel(t('admin.missions.sections.general'))}</legend>
         <div className="form-field">
-          <label htmlFor="mission-title">{t('admin.missions.fields.title')}</label>
+          <label htmlFor="mission-title">{fieldLabel(t('admin.missions.fields.title'))}</label>
           <input id="mission-title" value={mission.title} maxLength={120} required onChange={(event) => set({ title: event.target.value })} />
         </div>
         <div className="form-field">
-          <label htmlFor="mission-summary">{t('admin.missions.fields.summary')}</label>
+          <label htmlFor="mission-summary">{fieldLabel(t('admin.missions.fields.summary'))}</label>
           <textarea id="mission-summary" rows={2} value={mission.summary} maxLength={500} required onChange={(event) => set({ summary: event.target.value })} />
         </div>
         <div className="form-field">
@@ -242,14 +243,14 @@ function MissionForm({ mission, onChange, onSave, onCancel }) {
                   checked={mission.profiles.includes(code)}
                   onChange={(event) => set({ profiles: event.target.checked ? [...mission.profiles, code] : mission.profiles.filter((row) => row !== code) })}
                 />
-                {t(`admin.missions.profiles.${code}`)}
+                {fieldLabel(t(`admin.missions.profiles.${code}`))}
               </label>
             ))}
           </div>
           <small className="form-hint">{t('admin.missions.fields.profilesHint')}</small>
         </div>
         <div className="form-field">
-          <label htmlFor="mission-amount">{t('admin.missions.fields.startingAmount')}</label>
+          <label htmlFor="mission-amount">{fieldLabel(t('admin.missions.fields.startingAmount'))}</label>
           <input id="mission-amount" type="number" step="0.01" min="0" value={mission.startingAmount} onChange={(event) => set({ startingAmount: event.target.value })} />
           <small className="form-hint">{t('admin.missions.fields.startingAmountHint')}</small>
         </div>
@@ -257,14 +258,14 @@ function MissionForm({ mission, onChange, onSave, onCancel }) {
 
       {mission.steps.map((step, stepIndex) => (
         <fieldset key={stepIndex} className="missions-admin-step">
-          <legend>{t('admin.missions.sections.step', { number: stepIndex + 1 })}</legend>
+          <legend>{fieldLabel(t('admin.missions.sections.step', { number: stepIndex + 1 }))}</legend>
           {mission.steps.length > 1 && (
             <button type="button" className="missions-admin-remove" onClick={() => set({ steps: mission.steps.filter((_, i) => i !== stepIndex) })}>
               <X size={14} aria-hidden="true" /> {t('admin.missions.removeStep')}
             </button>
           )}
           <div className="form-field">
-            <label htmlFor={`step-${stepIndex}`}>{t('admin.missions.fields.prompt')}</label>
+            <label htmlFor={`step-${stepIndex}`}>{fieldLabel(t('admin.missions.fields.prompt'))}</label>
             <textarea id={`step-${stepIndex}`} rows={2} value={step.prompt} maxLength={400} onChange={(event) => setStep(stepIndex, { prompt: event.target.value })} />
           </div>
           {step.choices.map((choice, choiceIndex) => (
@@ -279,23 +280,23 @@ function MissionForm({ mission, onChange, onSave, onCancel }) {
               </div>
               <div className="missions-admin-grid">
                 <div className="form-field missions-admin-wide">
-                  <label htmlFor={`choice-${stepIndex}-${choiceIndex}`}>{t('admin.missions.fields.choiceLabel')}</label>
+                  <label htmlFor={`choice-${stepIndex}-${choiceIndex}`}>{fieldLabel(t('admin.missions.fields.choiceLabel'))}</label>
                   <input id={`choice-${stepIndex}-${choiceIndex}`} value={choice.label} maxLength={160} onChange={(event) => setChoice(stepIndex, choiceIndex, { label: event.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor={`cash-${stepIndex}-${choiceIndex}`}>{t('admin.missions.fields.cash')}</label>
+                  <label htmlFor={`cash-${stepIndex}-${choiceIndex}`}>{fieldLabel(t('admin.missions.fields.cash'))}</label>
                   <input id={`cash-${stepIndex}-${choiceIndex}`} type="number" step="0.01" value={choice.cash} onChange={(event) => setChoice(stepIndex, choiceIndex, { cash: event.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor={`savings-${stepIndex}-${choiceIndex}`}>{t('admin.missions.fields.savings')}</label>
+                  <label htmlFor={`savings-${stepIndex}-${choiceIndex}`}>{fieldLabel(t('admin.missions.fields.savings'))}</label>
                   <input id={`savings-${stepIndex}-${choiceIndex}`} type="number" step="0.01" value={choice.savings} onChange={(event) => setChoice(stepIndex, choiceIndex, { savings: event.target.value })} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor={`resilience-${stepIndex}-${choiceIndex}`}>{t('admin.missions.fields.resilience')}</label>
+                  <label htmlFor={`resilience-${stepIndex}-${choiceIndex}`}>{fieldLabel(t('admin.missions.fields.resilience'))}</label>
                   <input id={`resilience-${stepIndex}-${choiceIndex}`} type="number" step="1" min="-100" max="100" value={choice.resilience} onChange={(event) => setChoice(stepIndex, choiceIndex, { resilience: event.target.value })} />
                 </div>
                 <div className="form-field missions-admin-wide">
-                  <label htmlFor={`explanation-${stepIndex}-${choiceIndex}`}>{t('admin.missions.fields.explanation')}</label>
+                  <label htmlFor={`explanation-${stepIndex}-${choiceIndex}`}>{fieldLabel(t('admin.missions.fields.explanation'))}</label>
                   <textarea id={`explanation-${stepIndex}-${choiceIndex}`} rows={2} value={choice.explanation} maxLength={400} onChange={(event) => setChoice(stepIndex, choiceIndex, { explanation: event.target.value })} />
                 </div>
               </div>
@@ -315,16 +316,16 @@ function MissionForm({ mission, onChange, onSave, onCancel }) {
       )}
 
       <fieldset>
-        <legend>{t('admin.missions.sections.badges')}</legend>
+        <legend>{fieldLabel(t('admin.missions.sections.badges'))}</legend>
         <p className="form-hint">{t('admin.missions.badgesHint')}</p>
         {mission.badges.map((badge, index) => (
           <div key={index} className="missions-admin-grid">
             <div className="form-field missions-admin-wide">
-              <label htmlFor={`badge-${index}`}>{t('admin.missions.fields.badgeLabel')}</label>
+              <label htmlFor={`badge-${index}`}>{fieldLabel(t('admin.missions.fields.badgeLabel'))}</label>
               <input id={`badge-${index}`} value={badge.label} maxLength={60} onChange={(event) => setBadge(index, { label: event.target.value })} />
             </div>
             <div className="form-field">
-              <label htmlFor={`badge-min-${index}`}>{t('admin.missions.fields.minResilience')}</label>
+              <label htmlFor={`badge-min-${index}`}>{fieldLabel(t('admin.missions.fields.minResilience'))}</label>
               <input id={`badge-min-${index}`} type="number" step="1" value={badge.minResilience} onChange={(event) => setBadge(index, { minResilience: event.target.value })} />
             </div>
             <button type="button" className="missions-admin-remove" onClick={() => set({ badges: mission.badges.filter((_, i) => i !== index) })}>

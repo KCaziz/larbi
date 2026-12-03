@@ -11,6 +11,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot C (2026-11-23): steering the organisation — the home of its
 // public (01_PUBLICS « accueil spécialisé »), stock by lot (CNV-16), budgets,
@@ -23,7 +24,7 @@ export const EXPENSE_CATEGORIES = ['marchandises', 'matieres', 'sous_traitance',
 
 // What each public sees first (01_PUBLICS, « KPI prioritaires »), among the
 // figures that exist so far.
-const HOME_FIGURES = {
+export const HOME_FIGURES = {
   'PUB-01': ['caFacture', 'encaissements', 'creances', 'marge', 'tresorerieDisponible'],
   'PUB-02': ['caFacture', 'encaissements', 'creances', 'echu', 'tresorerieDisponible'],
   'PUB-03': ['budget', 'tresorerieDisponible', 'autonomie', 'decaissements'],
@@ -31,6 +32,13 @@ const HOME_FIGURES = {
   'PUB-05': ['tresorerieDisponible', 'encaissements', 'stock', 'creances', 'marge', 'seuil'],
   'PUB-06': ['caFacture', 'marge', 'bfr', 'delaiClients', 'delaiFournisseurs', 'tresorerieDisponible'],
   'PUB-07': ['stock', 'marge', 'bfr', 'seuil', 'delaiFournisseurs', 'tresorerieDisponible'],
+  // R25-01 (2026-12-02): the international solutions had the invoicing home of
+  // the default. Tab 01_PUBLICS: the micro-importer follows its lots and its
+  // stock, the importer-exporter its receivables and cash, the diaspora its
+  // projects' budget and what has been paid out.
+  'PUB-08': ['stock', 'decaissements', 'encaissements', 'tresorerieDisponible'],
+  'PUB-09': ['creances', 'encaissements', 'decaissements', 'tresorerieDisponible'],
+  'PUB-10': ['budget', 'decaissements', 'tresorerieDisponible'],
 };
 const DEFAULT_HOME = ['caFacture', 'encaissements', 'creances', 'tresorerieDisponible'];
 const figureOf = (dashboard, key) => dashboard?.[key] ?? dashboard?.pilotage?.[key] ?? null;
@@ -101,7 +109,7 @@ export function BudgetSection({ currency, canWrite, run }) {
         <CalendarRange size={18} aria-hidden="true" /> {t('business.pilot.budgetTitle')}
       </h2>
       <label className="pilot-inline">
-        {t('business.pilot.month')}
+        {fieldLabel(t('business.pilot.month'))}
         <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
       </label>
       {board.status === 'loading' && !board.data ? (
@@ -147,7 +155,7 @@ export function BudgetSection({ currency, canWrite, run }) {
           }}
         >
           <label>
-            {t('business.pilot.family')}
+            {fieldLabel(t('business.pilot.family'))}
             <select id="budget-category" value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}>
               {EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -209,10 +217,10 @@ export function CashPlanSection({ currency, canWrite, run }) {
           <AmountField id="cash-balance" label={t('business.pilot.balance')} currency={currency} value={balance.amount} onChange={(v) => setBalance((p) => ({ ...p, amount: v }))} required />
           <label className="pilot-check">
             <input type="checkbox" checked={balance.negative} onChange={(e) => setBalance((p) => ({ ...p, negative: e.target.checked }))} />
-            {t('business.pilot.overdraft')}
+            {fieldLabel(t('business.pilot.overdraft'))}
           </label>
           <label>
-            {t('business.pilot.observedAt')}
+            {fieldLabel(t('business.pilot.observedAt'))}
             <DateInput value={balance.observedAt} max={today()} onChange={(e) => setBalance((p) => ({ ...p, observedAt: e.target.value }))} required />
           </label>
           <Button type="submit" variant="primary">
@@ -235,7 +243,7 @@ export function CashPlanSection({ currency, canWrite, run }) {
         <>
           <div className="pilot-plan-head">
             <label className="pilot-inline">
-              {t('business.pilot.scenario')}
+              {fieldLabel(t('business.pilot.scenario'))}
               <select id="cash-scenario" value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
                 {[0, 15, 30, 60].map((d) => (
                   <option key={d} value={d}>
@@ -361,11 +369,11 @@ export function StockSection({ currency, canWrite, showValues, run }) {
             }}
           >
             <label>
-              {t('business.pilot.itemName')}
+              {fieldLabel(t('business.pilot.itemName'))}
               <input id="item-name" value={item.name} onChange={(e) => setItem((p) => ({ ...p, name: e.target.value }))} maxLength={160} required />
             </label>
             <label>
-              {t('business.pilot.unit')}
+              {fieldLabel(t('business.pilot.unit'))}
               <input id="item-unit" value={item.unit} onChange={(e) => setItem((p) => ({ ...p, unit: e.target.value }))} maxLength={20} placeholder={t('business.pilot.unitHint')} required />
             </label>
             <Button type="submit" variant="secondary">
@@ -395,7 +403,7 @@ export function StockSection({ currency, canWrite, showValues, run }) {
             >
               <div className="business-form-row">
                 <label>
-                  {t('business.pilot.item')}
+                  {fieldLabel(t('business.pilot.item'))}
                   <select id="move-item" value={move.itemId} onChange={(e) => setMove((p) => ({ ...p, itemId: e.target.value, lotId: '' }))} required>
                     <option value="">{t('business.inv.noContact')}</option>
                     {items.map((i) => (
@@ -406,7 +414,7 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                   </select>
                 </label>
                 <label>
-                  {t('business.pilot.moveKind')}
+                  {fieldLabel(t('business.pilot.moveKind'))}
                   <select id="move-kind" value={move.kind} onChange={(e) => setMove((p) => ({ ...p, kind: e.target.value }))}>
                     {['in', 'out', 'loss'].map((k) => (
                       <option key={k} value={k}>
@@ -416,11 +424,11 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                   </select>
                 </label>
                 <label>
-                  {t('business.inv.quantity')}
+                  {fieldLabel(t('business.inv.quantity'))}
                   <input id="move-quantity" type="number" min="0.001" step="0.001" value={move.quantity} onChange={(e) => setMove((p) => ({ ...p, quantity: e.target.value }))} required />
                 </label>
                 <label>
-                  {t('business.pilot.date')}
+                  {fieldLabel(t('business.pilot.date'))}
                   <DateInput value={move.movedAt} onChange={(e) => setMove((p) => ({ ...p, movedAt: e.target.value }))} required />
                 </label>
               </div>
@@ -429,14 +437,14 @@ export function StockSection({ currency, canWrite, showValues, run }) {
                   <>
                     <AmountField id="move-cost" label={t('business.pilot.lotCost')} currency={currency} value={move.totalCost} onChange={(v) => setMove((p) => ({ ...p, totalCost: v }))} hint={t('business.pilot.lotCostHint')} required />
                     <label>
-                      {t('business.pilot.lotRef')}
+                      {fieldLabel(t('business.pilot.lotRef'))}
                       <input value={move.lotRef} onChange={(e) => setMove((p) => ({ ...p, lotRef: e.target.value }))} maxLength={60} placeholder={t('business.pilot.lotRefExample')} />
-                      <span className="fin-hint">{t('business.pilot.lotRefHint')}</span>
+                      <span className="fin-hint">{fieldLabel(t('business.pilot.lotRefHint'))}</span>
                     </label>
                   </>
                 ) : (
                   <label>
-                    {t('business.pilot.fromLot')}
+                    {fieldLabel(t('business.pilot.fromLot'))}
                     <select id="move-lot" value={move.lotId} onChange={(e) => setMove((p) => ({ ...p, lotId: e.target.value }))} required>
                       <option value="">{t('business.inv.noContact')}</option>
                       {openLots.map((lot) => (

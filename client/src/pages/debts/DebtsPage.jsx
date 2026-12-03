@@ -23,6 +23,7 @@ import '../../components/fincludia/Fincludia.css';
 import './Debts.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Debts (P6-10), screens C13-C14. The "qualification productive / neutre /
 // sous pression" the client asks for is deliberately absent: its thresholds
@@ -117,7 +118,7 @@ export default function DebtsPage() {
         <div className="debts-toolbar">
           <label className="debts-check" htmlFor="debts-archived">
             <input id="debts-archived" type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-            {t('debts.showArchived')}
+            {fieldLabel(t('debts.showArchived'))}
           </label>
           <Button variant="ghost" to="/app/dettes/strategies">
             {t('debts.compareStrategies')}
@@ -268,7 +269,7 @@ function DebtRow({ debt, accounts, budgetCategories, run }) {
           {debt.direction !== 'lent' && debt.monthlyInstalment > 0 && budgetCategories.length > 0 && (
             <form className="debts-budget-form" onSubmit={planInBudget}>
               <div className="fin-field">
-                <label htmlFor={`debt-budget-${debt.id}`}>{t('debts.budgetCategory')}</label>
+                <label htmlFor={`debt-budget-${debt.id}`}>{fieldLabel(t('debts.budgetCategory'))}</label>
                 <select id={`debt-budget-${debt.id}`} value={budgetCategory} onChange={(event) => setBudgetCategory(event.target.value)}>
                   {budgetCategories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -296,7 +297,7 @@ function DebtRow({ debt, accounts, budgetCategories, run }) {
             {/* On its own account, a payment is a real transfer (P8-13). */}
             {debt.accountId && usable.length > 0 && (
               <div className="fin-field">
-                <label htmlFor={`debt-account-${debt.id}`}>{t(debt.direction === 'lent' ? 'debts.toAccount' : 'debts.fromAccount')}</label>
+                <label htmlFor={`debt-account-${debt.id}`}>{fieldLabel(t(debt.direction === 'lent' ? 'debts.toAccount' : 'debts.fromAccount'))}</label>
                 <select id={`debt-account-${debt.id}`} value={paymentAccount} onChange={(event) => setPaymentAccount(event.target.value)}>
                   {usable.map((account) => (
                     <option key={account.id} value={account.id}>
@@ -373,11 +374,11 @@ export function LoanForm({ direction, accounts, run }) {
   return (
     <form className="debts-create-form debts-loan-form" onSubmit={submit}>
       <div className="fin-field">
-        <label htmlFor="loan-who">{t(`debts.loans.${direction}Who`)}</label>
+        <label htmlFor="loan-who">{fieldLabel(t(`debts.loans.${direction}Who`))}</label>
         <input id="loan-who" value={state.counterparty} maxLength={60} required onChange={(event) => setState({ ...state, counterparty: event.target.value })} />
       </div>
       <div className="fin-field">
-        <label htmlFor="loan-account">{t(direction === 'lent' ? 'debts.fromAccount' : 'debts.toAccount')}</label>
+        <label htmlFor="loan-account">{fieldLabel(t(direction === 'lent' ? 'debts.fromAccount' : 'debts.toAccount'))}</label>
         <select id="loan-account" value={state.accountId} onChange={(event) => setState({ ...state, accountId: event.target.value })}>
           {usable.map((row) => (
             <option key={row.id} value={row.id}>
@@ -388,11 +389,11 @@ export function LoanForm({ direction, accounts, run }) {
       </div>
       <AmountField id="loan-amount" label={t('debts.loans.amount')} value={state.amount} currency={account?.currency ?? 'DZD'} onChange={(amount) => setState({ ...state, amount })} required />
       <div className="fin-field">
-        <label htmlFor="loan-date">{t('myMoney.date')}</label>
+        <label htmlFor="loan-date">{fieldLabel(t('myMoney.date'))}</label>
         <DateInput id="loan-date" value={state.date} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setState({ ...state, date: event.target.value })} />
       </div>
       <div className="fin-field">
-        <label htmlFor="loan-due">{t('debts.loans.dueDate')}</label>
+        <label htmlFor="loan-due">{fieldLabel(t('debts.loans.dueDate'))}</label>
         <DateInput id="loan-due" value={state.dueDate} onChange={(event) => setState({ ...state, dueDate: event.target.value })} />
       </div>
       <AmountField id="loan-instalment" label={t('debts.loans.instalment')} value={state.instalment} currency={account?.currency ?? 'DZD'} onChange={(instalment) => setState({ ...state, instalment })} hint={t('debts.loans.instalmentHint')} />
@@ -435,18 +436,18 @@ export function CreateDebtForm({ defaultCurrency, onDone, onCancel }) {
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="debts-create-grid">
         <div className="fin-field">
-          <label htmlFor="new-debt-label">{t('debts.label')}</label>
+          <label htmlFor="new-debt-label">{fieldLabel(t('debts.label'))}</label>
           <input id="new-debt-label" value={form.label} maxLength={80} required onChange={(event) => setForm({ ...form, label: event.target.value })} />
         </div>
         <div className="fin-field">
-          <label htmlFor="new-debt-lender">{t('debts.lender')}</label>
+          <label htmlFor="new-debt-lender">{fieldLabel(t('debts.lender'))}</label>
           <input id="new-debt-lender" value={form.lender} maxLength={120} onChange={(event) => setForm({ ...form, lender: event.target.value })} />
         </div>
         <AmountField id="new-debt-principal" label={t('debts.outstandingPrincipal')} value={form.outstandingPrincipal} currency={defaultCurrency} onChange={(v) => setForm({ ...form, outstandingPrincipal: v })} required />
         <AmountField id="new-debt-instalment" label={t('debts.monthlyInstalment')} value={form.monthlyInstalment} currency={defaultCurrency} onChange={(v) => setForm({ ...form, monthlyInstalment: v })} required />
         <RateField id="new-debt-rate" label={t('rate.interestKnown')} value={form.rate} period={form.ratePeriod} onChange={(rate) => setForm({ ...form, rate })} onPeriodChange={(ratePeriod) => setForm({ ...form, ratePeriod })} hint={t('debts.rateHint')} />
         <div className="fin-field">
-          <label htmlFor="new-debt-due">{t('debts.dueDate')}</label>
+          <label htmlFor="new-debt-due">{fieldLabel(t('debts.dueDate'))}</label>
           <DateInput id="new-debt-due" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} />
         </div>
       </div>

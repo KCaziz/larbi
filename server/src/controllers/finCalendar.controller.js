@@ -33,6 +33,8 @@ import {
 import { buildCalendar, buildProvisionView, collectEvents, recurringCost } from '../services/finCalendarView.service.js';
 import { describeFormula } from '../services/finance/describe.js';
 import { HttpError } from '../utils/httpError.js';
+import { ensureIncomeOf, linkedRecurrences } from '../services/finIncomeLink.service.js';
+import { deleteIncome, setIncomeArchived, updateIncome } from '../services/finMoney.service.js';
 
 // Financial calendar and recurring expenses (P6-07), screens C23 / SA03 / SA04
 // / ET04 / FA04. Session required everywhere, and every read and write is
@@ -125,24 +127,45 @@ export async function getRecurrences(req, res) {
   res.json({ recurrences });
 }
 
+// R29 (2026-12-03): an income followed here is a declared income too — one
+// thing, whichever side it is entered or corrected from (finIncomeLink.service.js).
 export async function postRecurrence(req, res) {
-  res.status(201).json({ recurrence: await createRecurrence(prisma, req.user.id, req.body) });
+  const recurrence = await createRecurrence(prisma, req.user.id, req.body);
+  res.status(201).json({ recurrence: await ensureIncomeOf(prisma, req.user.id, recurrence) });
+}
+
+const INCOME_FIELDS = ['label', 'value', 'frequency', 'endDate'];
+async function linkedIncome(userId, id) {
+  const row = await prisma.finRecurrence.findFirst({ where: { id, userId, deletedAt: null }, select: { incomeId: true } });
+  if (!row?.incomeId) return null;
+  return prisma.finIncome.findFirst({ where: { id: row.incomeId, userId, deletedAt: null }, select: { id: true, archivedAt: true } });
 }
 
 export async function patchRecurrence(req, res) {
-  res.json({ recurrence: await updateRecurrence(prisma, req.user.id, req.params.id, req.body) });
+  const recurrence = await updateRecurrence(prisma, req.user.id, req.params.id, req.body);
+  const income = await linkedIncome(req.user.id, req.params.id);
+  const fields = Object.fromEntries(INCOME_FIELDS.filter((key) => req.body[key] !== undefined).map((key) => [key, req.body[key]]));
+  if (income && Object.keys(fields).length > 0) await updateIncome(prisma, req.user.id, income.id, { ...fields, reason: req.body.reason ?? undefined });
+  res.json({ recurrence });
 }
 
 export async function putRecurrenceArchived(req, res) {
   const { archived, reason } = req.body;
-  res.json({ recurrence: await setRecurrenceArchived(prisma, req.user.id, req.params.id, archived, { reason }) });
+  const income = await linkedIncome(req.user.id, req.params.id);
+  const recurrence = await setRecurrenceArchived(prisma, req.user.id, req.params.id, archived, { reason });
+  if (income && Boolean(income.archivedAt) !== archived) await setIncomeArchived(prisma, req.user.id, income.id, archived, { reason });
+  res.json({ recurrence });
 }
 
 export async function removeRecurrence(req, res) {
   // Note for whoever reads the interface text: this stops TRACKING a
   // subscription. It cancels nothing — the client forbids any automatic
   // termination, and FINCLUDIA never contacts a provider.
-  res.json(await deleteRecurrence(prisma, req.user.id, req.params.id, { reason: req.body?.reason }));
+  const income = await linkedIncome(req.user.id, req.params.id);
+  const result = await deleteRecurrence(prisma, req.user.id, req.params.id, { reason: req.body?.reason });
+  // R29: no longer followed, no longer declared (unless another recurrence still brings it in).
+  if (income && (await linkedRecurrences(prisma, req.user.id, income.id)).length === 0) await deleteIncome(prisma, req.user.id, income.id, { reason: req.body?.reason });
+  res.json(result);
 }
 
 export async function getRecurrenceHistory(req, res) {
@@ -178,7 +201,8 @@ export async function getDetection(req, res) {
 }
 
 export async function postRecurrenceConfirmed(req, res) {
-  res.status(201).json({ recurrence: await confirmCandidate(prisma, req.user.id, req.body) });
+  const recurrence = await confirmCandidate(prisma, req.user.id, req.body);
+  res.status(201).json({ recurrence: { ...recurrence, ...(await ensureIncomeOf(prisma, req.user.id, recurrence)) } });
 }
 
 // ---- provisions ------------------------------------------------------------

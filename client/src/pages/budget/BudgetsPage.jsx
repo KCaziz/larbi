@@ -14,6 +14,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Budget.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Budgets and envelopes (P6-05), screen C06 « Budget du mois ». This page is
 // the list (create, duplicate, archive, delete); one budget's own figures
@@ -58,7 +59,7 @@ export default function BudgetsPage() {
         <div className="budget-toolbar">
           <label className="budget-check" htmlFor="budget-archived">
             <input id="budget-archived" type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-            {t('budget.showArchived')}
+            {fieldLabel(t('budget.showArchived'))}
           </label>
           {/* BUD-02 at its own address (P8-25). */}
           <Button to="/app/budgets/nouveau">

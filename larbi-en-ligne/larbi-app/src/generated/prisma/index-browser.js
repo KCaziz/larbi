@@ -127,6 +127,7 @@ exports.Prisma.UserScalarFieldEnum = {
   name: 'name',
   accountType: 'accountType',
   spaces: 'spaces',
+  solutions: 'solutions',
   accessLevel: 'accessLevel',
   role: 'role',
   status: 'status',
@@ -574,6 +575,7 @@ exports.Prisma.FinRecurrenceScalarFieldEnum = {
   accountId: 'accountId',
   creationMode: 'creationMode',
   weekendRule: 'weekendRule',
+  fundsNextMonth: 'fundsNextMonth',
   note: 'note',
   scope: 'scope',
   source: 'source',
@@ -1283,6 +1285,8 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   currency: 'currency',
   fiscalYearStartMonth: 'fiscalYearStartMonth',
   taxRegime: 'taxRegime',
+  creationSteps: 'creationSteps',
+  createdAsStartupAt: 'createdAsStartupAt',
   scope: 'scope',
   source: 'source',
   sourceRef: 'sourceRef',
@@ -1374,6 +1378,7 @@ exports.Prisma.FinBusinessContactScalarFieldEnum = {
 };
 
 exports.Prisma.FinBusinessDocumentScalarFieldEnum = {
+  deposit: 'deposit',
   id: 'id',
   businessId: 'businessId',
   contactId: 'contactId',
@@ -1425,6 +1430,7 @@ exports.Prisma.FinBusinessDocumentLineScalarFieldEnum = {
   quantity: 'quantity',
   unitPrice: 'unitPrice',
   amount: 'amount',
+  itemId: 'itemId',
   createdAt: 'createdAt'
 };
 
@@ -2628,6 +2634,46 @@ exports.Prisma.FinRegBulletinScalarFieldEnum = {
   sentAt: 'sentAt'
 };
 
+exports.Prisma.DataRequestScalarFieldEnum = {
+  id: 'id',
+  reference: 'reference',
+  userId: 'userId',
+  name: 'name',
+  email: 'email',
+  kind: 'kind',
+  message: 'message',
+  status: 'status',
+  answer: 'answer',
+  answeredAt: 'answeredAt',
+  answeredById: 'answeredById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessHypothesisScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  statement: 'statement',
+  test: 'test',
+  criterion: 'criterion',
+  result: 'result',
+  status: 'status',
+  testedAt: 'testedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FinBusinessMilestoneScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  label: 'label',
+  dueDate: 'dueDate',
+  doneAt: 'doneAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3521,7 +3567,8 @@ exports.Prisma.FinBusinessDocumentOrderByRelevanceFieldEnum = {
 exports.Prisma.FinBusinessDocumentLineOrderByRelevanceFieldEnum = {
   id: 'id',
   documentId: 'documentId',
-  label: 'label'
+  label: 'label',
+  itemId: 'itemId'
 };
 
 exports.Prisma.FinBusinessItemOrderByRelevanceFieldEnum = {
@@ -4321,6 +4368,36 @@ exports.Prisma.FinRegBulletinOrderByRelevanceFieldEnum = {
   sentById: 'sentById'
 };
 
+exports.Prisma.DataRequestOrderByRelevanceFieldEnum = {
+  id: 'id',
+  reference: 'reference',
+  userId: 'userId',
+  name: 'name',
+  email: 'email',
+  kind: 'kind',
+  message: 'message',
+  status: 'status',
+  answer: 'answer',
+  answeredById: 'answeredById'
+};
+
+exports.Prisma.FinBusinessHypothesisOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  statement: 'statement',
+  test: 'test',
+  criterion: 'criterion',
+  result: 'result',
+  status: 'status'
+};
+
+exports.Prisma.FinBusinessMilestoneOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  label: 'label'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -4491,7 +4568,10 @@ exports.Prisma.ModelName = {
   FinRegEvent: 'FinRegEvent',
   FinRegReceipt: 'FinRegReceipt',
   FinRegSubscription: 'FinRegSubscription',
-  FinRegBulletin: 'FinRegBulletin'
+  FinRegBulletin: 'FinRegBulletin',
+  DataRequest: 'DataRequest',
+  FinBusinessHypothesis: 'FinBusinessHypothesis',
+  FinBusinessMilestone: 'FinBusinessMilestone'
 };
 
 /**

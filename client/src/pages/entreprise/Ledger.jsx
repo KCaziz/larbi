@@ -12,6 +12,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot G, second part (2026-11-24): accounting (ECR-0108, 0243 to 0250,
 // 0330), on the default SCF chart until the administration confirms it. Entries
@@ -46,11 +47,11 @@ export function LedgerSection({ business, can, run }) {
       {data?.provisoire && <Notice variant="action-needed">{t('business.ledger.provisional')}</Notice>}
       <div className="inv-actions">
         <label className="pilot-inline">
-          {t('business.ledger.from')}
+          {fieldLabel(t('business.ledger.from'))}
           <DateInput value={range.from} onChange={(e) => setRange((p) => ({ ...p, from: e.target.value }))} />
         </label>
         <label className="pilot-inline">
-          {t('business.ledger.to')}
+          {fieldLabel(t('business.ledger.to'))}
           <DateInput value={range.to} onChange={(e) => setRange((p) => ({ ...p, to: e.target.value }))} />
         </label>
       </div>
@@ -109,7 +110,7 @@ function Entries({ business, chart, range, write, run, counts }) {
       {write && <NewEntry business={business} chart={chart} run={act} />}
       <div className="inv-actions">
         <label className="pilot-inline">
-          {t('business.ledger.journal')}
+          {fieldLabel(t('business.ledger.journal'))}
           <select value={filter.journal} onChange={(e) => setFilter((p) => ({ ...p, journal: e.target.value }))}>
             <option value="">{t('business.ledger.all')}</option>
             {JOURNALS.map((j) => (
@@ -120,7 +121,7 @@ function Entries({ business, chart, range, write, run, counts }) {
           </select>
         </label>
         <label className="pilot-inline">
-          {t('business.ledger.status')}
+          {fieldLabel(t('business.ledger.status'))}
           <select value={filter.status} onChange={(e) => setFilter((p) => ({ ...p, status: e.target.value }))}>
             <option value="">{t('business.ledger.all')}</option>
             <option value="draft">{t('business.ledger.statuses.draft')}</option>
@@ -236,7 +237,7 @@ function NewEntry({ business, chart, run }) {
       <h3 className="pilot-subtitle">{t('business.ledger.newEntry')}</h3>
       <div className="business-form-row">
         <label>
-          {t('business.ledger.journal')}
+          {fieldLabel(t('business.ledger.journal'))}
           <select value={form.journal} onChange={(e) => setForm((p) => ({ ...p, journal: e.target.value }))}>
             {JOURNALS.map((j) => (
               <option key={j} value={j}>
@@ -246,15 +247,15 @@ function NewEntry({ business, chart, run }) {
           </select>
         </label>
         <label>
-          {t('business.ledger.date')}
+          {fieldLabel(t('business.ledger.date'))}
           <DateInput value={form.date} onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} required />
         </label>
         <label>
-          {t('business.ledger.piece')}
+          {fieldLabel(t('business.ledger.piece'))}
           <input value={form.number} onChange={(e) => setForm((p) => ({ ...p, number: e.target.value }))} maxLength={40} placeholder={t('business.ledger.pieceAuto')} />
         </label>
         <label>
-          {t('business.ledger.entryLabel')}
+          {fieldLabel(t('business.ledger.entryLabel'))}
           <input id="ledger-label" value={form.label} onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} maxLength={200} required />
         </label>
       </div>
@@ -268,11 +269,11 @@ function NewEntry({ business, chart, run }) {
       {lines.map((l, i) => (
         <div key={i} className="business-form-row ledger-line">
           <label>
-            {t('business.ledger.account')}
+            {fieldLabel(t('business.ledger.account'))}
             <input list="ledger-accounts" inputMode="numeric" value={l.account} onChange={(e) => setLine(i, 'account', e.target.value)} maxLength={10} />
           </label>
           <label>
-            {t('business.ledger.lineLabel')}
+            {fieldLabel(t('business.ledger.lineLabel'))}
             <input value={l.label} onChange={(e) => setLine(i, 'label', e.target.value)} maxLength={200} />
           </label>
           <AmountField id={`ledger-debit-${i}`} label={t('business.ledger.debit')} currency={business.currency} value={l.debit} onChange={(v) => setLine(i, 'debit', v)} disabled={l.credit !== ''} />
@@ -501,11 +502,11 @@ function Assets({ business, write, run }) {
         >
           <div className="business-form-row">
             <label>
-              {t('business.ledger.assetLabel')}
+              {fieldLabel(t('business.ledger.assetLabel'))}
               <input value={form.label} onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} maxLength={160} required />
             </label>
             <label>
-              {t('business.ledger.assetCategory')}
+              {fieldLabel(t('business.ledger.assetCategory'))}
               <select value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}>
                 {ASSET_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -515,12 +516,12 @@ function Assets({ business, write, run }) {
               </select>
             </label>
             <label>
-              {t('business.ledger.acquiredAt')}
+              {fieldLabel(t('business.ledger.acquiredAt'))}
               <DateInput value={form.acquiredAt} onChange={(e) => setForm((p) => ({ ...p, acquiredAt: e.target.value }))} required />
             </label>
             <AmountField id="asset-cost" label={t('business.ledger.assetCost')} currency={business.currency} value={form.cost} onChange={(v) => setForm((p) => ({ ...p, cost: v }))} required />
             <label>
-              {t('business.ledger.duration')}
+              {fieldLabel(t('business.ledger.duration'))}
               <input type="number" min="1" max="1200" value={form.durationMonths} placeholder={months ? String(months) : ''} onChange={(e) => setForm((p) => ({ ...p, durationMonths: e.target.value }))} />
             </label>
           </div>
@@ -532,7 +533,7 @@ function Assets({ business, write, run }) {
       )}
       <div className="inv-actions">
         <label className="pilot-inline">
-          {t('business.ledger.year')}
+          {fieldLabel(t('business.ledger.year'))}
           <input type="number" min="2000" max="2100" value={year} onChange={(e) => setYear(Number(e.target.value))} />
         </label>
         {write && (
@@ -616,7 +617,7 @@ function Bank({ business, chart, write, run }) {
       <p className="inv-muted inv-note">{t('business.ledger.bankIntro')}</p>
       <div className="inv-actions">
         <label className="pilot-inline">
-          {t('business.ledger.cashAccount')}
+          {fieldLabel(t('business.ledger.cashAccount'))}
           <select value={account} onChange={(e) => setAccount(e.target.value)}>
             {chart
               .filter((a) => a.code.startsWith('5'))
@@ -630,7 +631,7 @@ function Bank({ business, chart, write, run }) {
         {write && (
           <>
             <label className="pilot-inline">
-              {t('business.ledger.statementFile')}
+              {fieldLabel(t('business.ledger.statementFile'))}
               <input
                 type="file"
                 accept=".csv,.txt"
@@ -747,11 +748,11 @@ function Chart({ data, write, run }) {
           }}
         >
           <label>
-            {t('business.ledger.subAccount')}
+            {fieldLabel(t('business.ledger.subAccount'))}
             <input inputMode="numeric" value={account.code} onChange={(e) => setAccount((p) => ({ ...p, code: e.target.value }))} maxLength={10} required />
           </label>
           <label>
-            {t('business.ledger.accountLabel')}
+            {fieldLabel(t('business.ledger.accountLabel'))}
             <input value={account.label} onChange={(e) => setAccount((p) => ({ ...p, label: e.target.value }))} maxLength={160} required />
           </label>
           <Button type="submit" variant="secondary">
@@ -786,7 +787,7 @@ function Chart({ data, write, run }) {
       </div>
       {write && (
         <label className="business-form">
-          {t('business.ledger.chartFile')}
+          {fieldLabel(t('business.ledger.chartFile'))}
           <input
             type="file"
             accept=".csv,.txt"
@@ -859,7 +860,7 @@ function Import({ write, run }) {
       <p className="inv-muted inv-note">{t('business.ledger.importIntro')}</p>
       <pre className="ledger-sample">journal;piece;date;compte;libelle;debit;credit{'\n'}VT;F-001;2026-11-02;411;Facture;11900;{'\n'}VT;F-001;2026-11-02;700;Facture;;10000{'\n'}VT;F-001;2026-11-02;4457;Facture;;1900</pre>
       <label className="business-form">
-        {t('business.ledger.entriesFile')}
+        {fieldLabel(t('business.ledger.entriesFile'))}
         <input
           type="file"
           accept=".csv,.txt"
@@ -959,7 +960,7 @@ function Closing({ business, data, write, run }) {
           }}
         >
           <label>
-            {t('business.ledger.month')}
+            {fieldLabel(t('business.ledger.month'))}
             <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} required />
           </label>
           <Button type="submit" variant="secondary">
@@ -1020,7 +1021,7 @@ function Closing({ business, data, write, run }) {
           }}
         >
           <label>
-            {t('business.ledger.cashAccount')}
+            {fieldLabel(t('business.ledger.cashAccount'))}
             <select value={check.account} onChange={(e) => setCheck((p) => ({ ...p, account: e.target.value }))}>
               {data.plan
                 .filter((a) => a.code.startsWith('5'))
@@ -1032,15 +1033,15 @@ function Closing({ business, data, write, run }) {
             </select>
           </label>
           <label>
-            {t('business.ledger.date')}
+            {fieldLabel(t('business.ledger.date'))}
             <DateInput value={check.checkedAt} onChange={(e) => setCheck((p) => ({ ...p, checkedAt: e.target.value }))} required />
           </label>
           <label>
-            {t('business.ledger.statementBalance', { currency: business.currency })}
+            {fieldLabel(t('business.ledger.statementBalance', { currency: business.currency }))}
             <input type="number" step="0.01" value={check.statementBalance} onChange={(e) => setCheck((p) => ({ ...p, statementBalance: e.target.value }))} required />
           </label>
           <label>
-            {t('business.ledger.note')}
+            {fieldLabel(t('business.ledger.note'))}
             <input value={check.note} onChange={(e) => setCheck((p) => ({ ...p, note: e.target.value }))} maxLength={300} />
           </label>
           <Button type="submit" variant="secondary">
@@ -1081,7 +1082,7 @@ function YearClose({ run }) {
       }}
     >
       <label>
-        {t('business.ledger.year')}
+        {fieldLabel(t('business.ledger.year'))}
         <input type="number" min="2000" max="2100" value={year} onChange={(e) => setYear(Number(e.target.value))} required />
       </label>
       <Button type="submit" variant="secondary">

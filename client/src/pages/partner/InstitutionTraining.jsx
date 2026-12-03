@@ -7,6 +7,7 @@ import { formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot I bis (2026-11-25): an institution's own courses and sessions
 // (ECR-0294). A course written here is never in the public catalogue: only the
@@ -48,11 +49,11 @@ export function OwnFormations({ spaceId, run, onChange }) {
       >
         <div className="business-form-row">
           <label>
-            {t('institution.formationTitle')}
+            {fieldLabel(t('institution.formationTitle'))}
             <input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} maxLength={150} required />
           </label>
           <label>
-            {t('institution.formationDescription')}
+            {fieldLabel(t('institution.formationDescription'))}
             <input value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} maxLength={3000} required />
           </label>
         </div>
@@ -127,16 +128,16 @@ function FormationEditor({ formation, base, act }) {
         >
           <div className="business-form-row">
             <label>
-              {t('institution.lessonTitle')}
+              {fieldLabel(t('institution.lessonTitle'))}
               <input value={lesson.title} onChange={(e) => setLesson((p) => ({ ...p, title: e.target.value }))} maxLength={190} required />
             </label>
             <label>
-              {t('institution.lessonMinutes')}
+              {fieldLabel(t('institution.lessonMinutes'))}
               <input type="number" min="1" max="600" value={lesson.minutes} onChange={(e) => setLesson((p) => ({ ...p, minutes: e.target.value }))} />
             </label>
           </div>
           <label className="academy-field">
-            <span>{t('institution.lessonText')}</span>
+            <span>{fieldLabel(t('institution.lessonText'))}</span>
             <textarea rows={6} maxLength={20000} value={lesson.text} onChange={(e) => setLesson((p) => ({ ...p, text: e.target.value }))} required />
           </label>
           <Button type="submit" variant="ghost">
@@ -160,12 +161,12 @@ function FormationEditor({ formation, base, act }) {
           }}
         >
           <label>
-            {t('institution.passingScore')}
+            {fieldLabel(t('institution.passingScore'))}
             <input type="number" min="1" max="100" value={passingScore} onChange={(e) => setPassingScore(e.target.value)} required />
           </label>
           {questions.map((q, i) => (
             <fieldset key={i} className="academy-pretest-question">
-              <legend>{t('institution.question', { n: i + 1 })}</legend>
+              <legend>{fieldLabel(t('institution.question', { n: i + 1 }))}</legend>
               <input value={q.prompt} onChange={(e) => setQ(i, { prompt: e.target.value })} maxLength={1000} placeholder={t('institution.questionPrompt')} required />
               {q.choices.map((c, j) => (
                 <label key={j} className="academy-step">
@@ -230,7 +231,7 @@ export function Sessions({ spaceId, cohorts, run }) {
         >
           <div className="business-form-row">
             <label>
-              {t('institution.cohort')}
+              {fieldLabel(t('institution.cohort'))}
               <select value={form.cohortId} onChange={(e) => setForm((p) => ({ ...p, cohortId: e.target.value, formationId: '' }))}>
                 {cohorts.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -240,7 +241,7 @@ export function Sessions({ spaceId, cohorts, run }) {
               </select>
             </label>
             <label>
-              {t('institution.sessionFormation')}
+              {fieldLabel(t('institution.sessionFormation'))}
               <select value={form.formationId} onChange={set('formationId')}>
                 <option value="">{t('institution.noSessionFormation')}</option>
                 {(cohort?.formations ?? []).map((f) => (
@@ -251,29 +252,29 @@ export function Sessions({ spaceId, cohorts, run }) {
               </select>
             </label>
             <label>
-              {t('institution.sessionTitle')}
+              {fieldLabel(t('institution.sessionTitle'))}
               <input value={form.title} onChange={set('title')} maxLength={160} required />
             </label>
             <label>
-              {t('institution.trainer')}
+              {fieldLabel(t('institution.trainer'))}
               <input value={form.trainerName} onChange={set('trainerName')} maxLength={160} required />
             </label>
           </div>
           <div className="business-form-row">
             <label>
-              {t('institution.date')}
+              {fieldLabel(t('institution.date'))}
               <DateInput value={form.date} onChange={set('date')} required />
             </label>
             <label>
-              {t('institution.from')}
+              {fieldLabel(t('institution.from'))}
               <input type="time" value={form.from} onChange={set('from')} required />
             </label>
             <label>
-              {t('institution.to')}
+              {fieldLabel(t('institution.to'))}
               <input type="time" value={form.to} onChange={set('to')} required />
             </label>
             <label>
-              {t('institution.location')}
+              {fieldLabel(t('institution.location'))}
               <input value={form.location} onChange={set('location')} maxLength={200} />
             </label>
           </div>
@@ -326,7 +327,7 @@ export function Sessions({ spaceId, cohorts, run }) {
                       <span>{p.email}</span>
                       <label className="pilot-check">
                         <input type="checkbox" checked={p.present === true} disabled={s.status === 'cancelled'} onChange={(e) => act(() => api.put(`${base}/${s.id}/presence`, { memberId: p.memberId, present: e.target.checked }), 'institution.attendanceSaved')} />
-                        {t('institution.present')}
+                        {fieldLabel(t('institution.present'))}
                       </label>
                     </li>
                   ))}

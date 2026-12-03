@@ -262,7 +262,7 @@ export function invoicingFigures({ allDocuments, settlements, currency, now, fro
   const today = startOfDay(now);
   const openQuotes = allDocuments.filter(
     (d) =>
-      d.docType === 'quote' &&
+      (d.docType === 'quote' || d.docType === 'proforma') &&
       d.currency === currency &&
       (d.state === 'sent' || d.state === 'accepted') &&
       (!d.validUntil || new Date(d.validUntil) >= today),

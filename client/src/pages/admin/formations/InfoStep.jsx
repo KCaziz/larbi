@@ -7,6 +7,7 @@ import Button from '../../../components/ui/Button.jsx';
 import Field from '../../../components/cms/Field.jsx';
 import ImageField from '../../../components/cms/ImageField.jsx';
 import LinesInput from '../../../components/cms/LinesInput.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // The client's six educational profiles (P8-17), in his order.
 const EDUCATION_PROFILES = ['LYC', 'ETU', 'JAC', 'SAL', 'EPG', 'AUT'];
@@ -77,7 +78,7 @@ export default function InfoStep({ draft, setField, titleError, formation, categ
       </Field>
 
       <fieldset className="cms-fieldset">
-        <legend>{t('admin.info.pedagogyTitle')}</legend>
+        <legend>{fieldLabel(t('admin.info.pedagogyTitle'))}</legend>
         <Field label={t('admin.info.level')} htmlFor="f-level" hint={t('admin.info.levelHint')}>
           <select id="f-level" value={draft.level} onChange={(e) => setField('level', e.target.value)} aria-describedby="f-level-hint">
             <option value="">{t('admin.info.levelNone')}</option>
@@ -150,7 +151,7 @@ export default function InfoStep({ draft, setField, titleError, formation, categ
       {/* P8-17: the client's educational profiles it is recommended to.
           None ticked = recommended to everyone. */}
       <fieldset className="cms-fieldset">
-        <legend>{t('admin.info.educationProfiles')}</legend>
+        <legend>{fieldLabel(t('admin.info.educationProfiles'))}</legend>
         <small className="form-hint">{t('admin.info.educationProfilesHint')}</small>
         {EDUCATION_PROFILES.map((code) => (
           <label key={code} className="cms-check">
@@ -167,7 +168,7 @@ export default function InfoStep({ draft, setField, titleError, formation, categ
       </fieldset>
 
       <fieldset className="cms-fieldset">
-        <legend>{t('admin.info.audience')}</legend>
+        <legend>{fieldLabel(t('admin.info.audience'))}</legend>
         <small className="form-hint">{t('admin.info.audienceHint')}</small>
         {accountTypes.types.map((type) => (
           <label key={type.value} className="cms-check">

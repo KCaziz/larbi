@@ -10,6 +10,7 @@ import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot F bis (2026-11-25): the financial passport of the organisation
 // (FAC-010, ECR-0107) and the receivables to finance (FAC-011, ECR-0104).
@@ -132,7 +133,7 @@ function ShareForm({ kind, id, financers, run, onDone }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.passport.financer')}
+          {fieldLabel(t('business.passport.financer'))}
           <select value={spaceId} onChange={(e) => setSpaceId(e.target.value)}>
             {financers.map((f) => (
               <option key={f.id} value={f.id}>
@@ -142,13 +143,13 @@ function ShareForm({ kind, id, financers, run, onDone }) {
           </select>
         </label>
         <label>
-          {t('business.passport.until')}
+          {fieldLabel(t('business.passport.until'))}
           <DateInput value={expiresAt} min={inDays(1)} max={inDays(180)} onChange={(e) => setExpiresAt(e.target.value)} required />
         </label>
       </div>
       <label className="pilot-check">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
-        {t(kind === 'batch' ? 'business.passport.consentBatch' : 'business.passport.consentPassport')}
+        {fieldLabel(t(kind === 'batch' ? 'business.passport.consentBatch' : 'business.passport.consentPassport'))}
       </label>
       <Button type="submit" variant="secondary" disabled={!consent}>
         <Share2 size={16} aria-hidden="true" />
@@ -212,16 +213,16 @@ export function PassportSection({ can, run }) {
         >
           <div className="business-form-row">
             <label>
-              {t('business.passport.from')}
+              {fieldLabel(t('business.passport.from'))}
               <DateInput value={form.from} onChange={(e) => setForm((p) => ({ ...p, from: e.target.value }))} required />
             </label>
             <label>
-              {t('business.passport.to')}
+              {fieldLabel(t('business.passport.to'))}
               <DateInput value={form.to} min={form.from} onChange={(e) => setForm((p) => ({ ...p, to: e.target.value }))} required />
             </label>
           </div>
           <fieldset className="business-form-row">
-            <legend>{t('business.passport.itemsLegend')}</legend>
+            <legend>{fieldLabel(t('business.passport.itemsLegend'))}</legend>
             {ITEMS.map((item) => (
               <label key={item} className="pilot-check">
                 <input
@@ -229,7 +230,7 @@ export function PassportSection({ can, run }) {
                   checked={form.items.includes(item)}
                   onChange={(e) => setForm((p) => ({ ...p, items: e.target.checked ? [...p.items, item] : p.items.filter((x) => x !== item) }))}
                 />
-                {t(`business.passport.items.${item}`)}
+                {fieldLabel(t(`business.passport.items.${item}`))}
               </label>
             ))}
           </fieldset>
@@ -340,11 +341,11 @@ export function ReceivablesFinancingSection({ business, can, run }) {
       <p className="business-blocked-intro">{t('business.financing.intro')}</p>
       <div className="business-form-row">
         <label>
-          {t('business.financing.advanceRate')}
+          {fieldLabel(t('business.financing.advanceRate'))}
           <input type="number" min="1" max="100" step="any" value={rates.advance} onChange={(e) => setRates((p) => ({ ...p, advance: e.target.value }))} />
         </label>
         <label>
-          {t('business.financing.feeRate')}
+          {fieldLabel(t('business.financing.feeRate'))}
           <input type="number" min="0" max="99" step="any" value={rates.fee} onChange={(e) => setRates((p) => ({ ...p, fee: e.target.value }))} />
         </label>
       </div>
@@ -386,7 +387,7 @@ export function ReceivablesFinancingSection({ business, can, run }) {
               {write && (
                 <div className="business-form-row">
                   <label>
-                    {t('business.financing.batchLabel')}
+                    {fieldLabel(t('business.financing.batchLabel'))}
                     <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={160} required />
                   </label>
                   <Button type="submit" variant="secondary" disabled={chosen.length === 0 || !valid}>

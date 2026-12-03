@@ -1736,7 +1736,7 @@ Remarques notées par l'équipe en déroulant `SCENARIO_TEST_COMPLET.md` sur le 
 Constat commun : les espaces professionnels montrent le même menu à tous les publics. Le client demande que « chaque public ait ses propres solutions distinctes, telles que définies dans les cahiers des charges » (référentiel des professionnels, onglets `01_PUBLICS`, `02_ECRANS` et `09_PARCOURS`).
 
 ### R25-01 — Espaces trop mélangés : un menu, un accueil et un parcours par public
-- Statut : `⏳ à faire`
+- Statut : `✅ fait le 2026-12-02` (voir R26-03)
 - Priorité : `🔴 high`
 - Origine : `test.txt`, l. 1 et l. 9.
 - Constat : le menu de l'entreprise (`client/src/pages/entreprise/businessTabs.js`) ne dépend que de l'espace et du rôle, jamais du public de l'organisation (`fin_businesses.publicKey`). Une profession libérale, une PMI et une micro-entreprise voient les mêmes onglets.
@@ -1747,7 +1747,7 @@ Constat commun : les espaces professionnels montrent le même menu à tous les p
   - Rôles et mandats inchangés : ils restreignent encore à l'intérieur du menu du public.
 
 ### R25-02 — Diaspora & commerce international : des actions propres à l'import-export
-- Statut : `⏳ à faire` (avec R25-01)
+- Statut : `✅ fait le 2026-12-02` (voir R26-03)
 - Priorité : `🔴 high`
 - Origine : `test.txt`, l. 6.
 - Constat : en micro-import, on retrouve pratiquement les mêmes actions que dans les autres espaces.
@@ -1778,7 +1778,7 @@ Constat commun : les espaces professionnels montrent le même menu à tous les p
   - test adapté : `e2e/fin-shared-journey` (5/5) ; cohérence 83/83.
 
 ### R25-04 — Facturation sans effet sur le stock ni sur les flux
-- Statut : `⏳ à faire`
+- Statut : `✅ fait le 2026-12-02` (voir R26-04)
 - Priorité : `🔴 high`
 - Origine : `test.txt`, l. 2.
 - Constat : les factures existent (devis, brouillon, émission, avoir, règlement), mais une ligne de facture est un libellé libre, sans lien avec un article du stock (`fin_business_document_lines` n'a pas d'`itemId`). Émettre une facture de vente ne fait sortir aucun stock et une facture d'achat n'en fait entrer aucun.
@@ -1816,7 +1816,7 @@ Constat commun : les espaces professionnels montrent le même menu à tous les p
   4. ne charger les données de l'assistant qu'à son ouverture.
 
 ### R25-06 — Demande d'utilisation des données (loi 18-07)
-- Statut : `⏳ à faire`
+- Statut : `✅ fait le 2026-12-02` (voir R26-05)
 - Priorité : `🟠 high`
 - Origine : `test.txt`, l. 4.
 - Constat : il n'existe que la page de confidentialité et le consentement de l'inscription. Aucun formulaire ne permet d'exercer ses droits.
@@ -1855,7 +1855,7 @@ Constat commun : les espaces professionnels montrent le même menu à tous les p
   - sur `/outils/comparateur`, la carte « Adéquation de mon compte à mon usage » touchait la grille des rubriques (0 px). Elle a maintenant le même espacement que les cartes (20 px), vérifié sur ordinateur et sur téléphone.
 
 ### R25-08 — Affichage mobile cassé par endroits
-- Statut : `⏳ à faire`
+- Statut : `✅ fait le 2026-12-02` (voir R26-06)
 - Priorité : `🟠 high`
 - Origine : `test.txt`, l. 7.
 - À faire : capture en largeur téléphone (390 px) de chaque écran des quatre espaces, puis correction des débordements et des chevauchements.
@@ -1931,3 +1931,218 @@ Constat commun : les espaces professionnels montrent le même menu à tous les p
 - Fait : l'accueil de l'espace Entreprise montre trois boutons, « Nouvelle facture », « Nouveau devis » et « Saisir une facture d'achat ». Ils ouvrent le formulaire de « Ventes et achats » avec le bon type choisi et le curseur dans le premier champ. Ils n'apparaissent qu'aux rôles qui peuvent créer des documents.
 - Reste, demandé par le client : « plusieurs modes de facturation ». Sont déjà là devis, facture de vente, facture d'achat, avoir, brouillon, règlement partiel, 7 moyens de paiement, facture en devise et facture d'export. Manquent la facture pro forma, la facture d'acompte et le lien facture → stock et trésorerie (R25-04). Question posée au client.
 
+## R26 — Retours du client du 2026-12-02 (`test.txt`)
+
+### R26-01 — Veille réglementaire : un seul administrateur suffit
+- Statut : `✅ fait le 2026-12-02`
+- Demande : « il faut supprimer la règle comme quoi il faut 3 admins, un admin suffit ».
+- Fait : une règle est soumise, **validée par un administrateur (l'auteur peut valider sa propre règle)**, puis publiée. La publication reste une étape à part, après le comptage des organisations concernées. Les écrans d'administration et les textes (fr, en, ar) ne parlent plus de double validation. Tests : `functional/finRegWatch` 7/7.
+
+### R26-02 — Salaire : doublon dans le solde et dans les ressources du budget, et « Confirmer à réception » sans issue
+- Statut : `✅ corrigé le 2026-12-02`
+- Constat du client : salaire mensuel le 27 ; une fois confirmé, le solde « augmente » ; dans un budget, les ressources totales comptent deux fois le revenu ; « Encore attendu ce mois : 120 000,00 DZD. Confirmer à réception » mène à une page où il ne se passe rien.
+- Reproduit (compte ouvert le 2 décembre avec 150 000, salaire du 27 novembre de 120 000) :
+  - « Confirmer » : solde 270 000, ressources du budget de décembre 390 000 ;
+  - « Déjà dans le solde de départ » : solde 150 000, ressources 270 000.
+  - Le salaire du 27 novembre est antérieur à l'ouverture du compte : il est forcément déjà dans le solde saisi à l'ouverture, et « Confirmer » l'ajoutait une seconde fois.
+- Correction (`server/src/services/finOccurrence.service.js`) : un versement daté d'avant l'ouverture de son compte est enregistré comme « déjà dans le solde de départ ». Il compte dans les revenus de son mois, le solde de départ est ramené à ce qu'il était avant lui, et le solde ne bouge pas. Les deux boutons donnent maintenant le même résultat. Un versement après l'ouverture est crédité comme avant : il alimente le compte et il entre dans les revenus.
+- « Aujourd'hui » (`/app/aujourdhui`) liste aussi les revenus réguliers encore attendus ce mois-ci, avec « Reçu aujourd'hui » : un salaire versé en avance s'enregistre le jour où il arrive. Le lien de l'Accueil ne mène plus à une page vide.
+- Tests : `functional/finSalaryR26` (3 tests).
+
+### R26-03 — Chaque public a sa propre solution (accès, inscription, rubriques)
+- Statut : `✅ fait le 2026-12-02`
+- Demande : « commerce international, diaspora et micro-importation sont tout à fait différents, mais on les trouve identiques, sans accès ni inscription spécifiques » ; « l'accès de la profession libérale et de l'auto-entrepreneur n'est pas le même, alors qu'on retrouve un modèle standard pour l'ensemble des publics ». Le client veut qu'on ne trouve pas les mêmes fonctionnalités ni les mêmes rubriques d'un public à l'autre.
+- Fait, d'après les onglets 01_PUBLICS et 02_ECRANS du référentiel (`server/src/constants/finPublicModules.js`) :
+  - chaque public a ses modules ; un module absent n'est ni dans son menu ni ouvert par le serveur (403 `moduleNotForPublic`, quel que soit le rôle). Communs à tous : accueil, budget et trésorerie, outils, veille réglementaire, fiche, équipe.
+
+    | Public | Modules propres |
+    |---|---|
+    | Profession libérale | honoraires et factures, financement, obligations et comptabilité |
+    | Auto-entrepreneur | ventes et factures, financement, obligations fiscales et sociales |
+    | Start-uppeur | financement du projet (pas de factures ni de comptabilité avant l'immatriculation) |
+    | Startup | ventes, financement, personnel, paie, comptabilité |
+    | Micro-entreprise, PME, PMI | ventes, stock, financement, personnel, paie, comptabilité |
+    | Micro-importation | opérations de micro-importation, ventes, stock |
+    | Commerce international | opérations d'import-export, ventes, stock, financement, comptabilité |
+    | Diaspora | projets en Algérie et patrimoine, financement des projets |
+  - l'espace porte le nom de la solution : « Espace Diaspora », « Espace Micro-importation », « Espace Profession libérale »… dans le titre, le sélecteur d'espaces et le menu, avec les mots du public (« Honoraires et factures », « Opérations de micro-importation »…) ;
+  - l'accueil de chaque solution a ses indicateurs et son premier bouton : « Nouvelle opération » pour la micro-importation et l'import-export, « Mes projets en Algérie » pour la diaspora, les boutons de facture là où il y a des ventes ;
+  - l'inscription est propre à chaque solution : `/inscription?type=diaspora`, `?type=micro-importateur`, `?type=import-export`, `?type=profession-liberale`… L'anneau de l'accueil y mène, chaque public étant un lien, et le formulaire dit quelle solution on crée ;
+  - l'organisation est créée avec le public du type de compte.
+- Vérifié dans le navigateur avec un compte Diaspora, Micro-importation et Profession libérale : titre, sélecteur et menu propres, refus du serveur sur le personnel.
+- Reste : Commerce international, Micro-importation et Diaspora partagent encore l'adresse `/international` et le même droit d'espace dans le compte. Ce qui les distingue est le public de l'organisation. Ouvrir une deuxième solution internationale (par exemple Diaspora en plus de Micro-importation) se fait en créant une seconde organisation de l'autre public.
+
+### R26-04 — Facture → stock et marge ; facture pro forma ; facture d'acompte
+- Statut : `✅ fait le 2026-12-02`
+- Facture et stock (`server/src/services/finBusiness.service.js`, migration `20261215120000_fin_invoice_stock`) :
+  - une ligne de facture peut viser un article du stock (« Article du stock » dans le formulaire) ;
+  - à l'émission, une vente sort l'article du stock, lot le plus ancien d'abord, et le coût de ces lots devient le coût direct de la facture : sa marge est visible sans saisie ;
+  - une facture d'achat peut faire entrer un lot (« Entrée en stock », quantité reçue), au coût hors taxes de la pièce ;
+  - un avoir total remet le stock comme avant la facture (retour client ou retour fournisseur) ;
+  - un stock insuffisant refuse l'émission en nommant l'article et la quantité manquante ;
+  - le règlement alimente la trésorerie comme avant : la facture n'est pas un encaissement.
+  - Vérifié : 10 chaises achetées, 4 vendues → stock 6, coût de la vente 4 000 DZD ; une vente de 50 refusée (« il en manque 44 »).
+- Facture pro forma (migrations `20261215140000_fin_proforma_deposit`, `20261215150000_fin_proforma_states`) : type « Facture pro forma », numérotée `PF-AAAA-0001`. Elle suit le chemin d'un devis (envoyée, acceptée ou refusée, puis facturée) et ne crée aucune créance.
+- Facture d'acompte : sur un devis ou une pro forma accepté, « Facturer un acompte » émet une vraie facture (numéro, créance, règlement, relances). La TVA suit le taux du devis. La facture finale déduit les acomptes déjà facturés et les liste (« Acomptes déjà facturés et déduits »). Jamais plus que ce que le devis vaut encore. Vérifié : pro forma 10 000 HT, acompte 3 000 → facture finale 7 000 HT, TVA déduite au prorata.
+
+### R26-05 — « Mes données » : les demandes au titre de la loi 18-07
+- Statut : `✅ fait le 2026-12-02`
+- Page publique `/mes-donnees` (et `/en`, `/ar`), dans le pied de page et la politique de confidentialité :
+  - les droits expliqués (accès, rectification, opposition, effacement, retrait du consentement), avec la référence à la loi n° 18-07 du 10 juin 2018 ;
+  - le formulaire, connecté ou non ; un accusé de réception à l'écran (référence `DD-AAAA-0001`, date) et par courriel ;
+  - une personne connectée suit ses demandes et lit les réponses sur la même page.
+- Administration `/admin/donnees` : liste par statut (reçue, en cours, répondue, refusée), prise en charge, réponse ou refus motivé, envoyés par courriel à la personne. Le tableau de bord de l'administration signale les demandes en attente.
+- Migration `20261215130000_data_requests`.
+
+### R26-06 — Passe mobile complète
+- Statut : `✅ fait le 2026-12-02`
+- 43 écrans parcourus en largeur téléphone (390 px) : site public, espace personnel, gestion commune, espace entreprise et tous ses onglets.
+- Deux débordements trouvés et corrigés :
+  - `/pro/outils` : une liste aux options très longues élargissait la page à 561 px ;
+  - `/pro/ventes` : la bulle d'aide cachée d'un champ (« ? ») dépassait de l'écran.
+- Les autres écrans tiennent dans la largeur de l'écran.
+
+### R26-07 — Lenteur en ligne : premières actions
+- Statut : `🟡 en partie`
+- Fait :
+  - l'assistant ne charge plus ses questions et ses parcours sur chaque page : seulement quand on l'ouvre ou qu'on le survole. Trois requêtes de moins à chaque première visite ;
+  - les fichiers du site (`/assets`) sont déjà gardés un an par le navigateur (`immutable`) : après la première visite, ils ne sont plus retéléchargés. Rien à copier ailleurs.
+- À faire par l'hébergement : une tâche cron toutes les 5 minutes sur `/api/health` pour garder l'application éveillée (ligne fournie avec la mise en ligne).
+
+### R26-08 — Veille réglementaire : compléments
+- Statut : `✅ fait le 2026-12-02`
+- Page publique `/veille-reglementaire` (et pied de page) : les règles publiées en vigueur ou à venir, avec leur texte officiel, recherche et thèmes, et une invitation à créer son espace pour celles qui concernent son activité.
+- Rappels sans tâche planifiée : le tableau de bord de l'administration affiche les sources à revérifier, les règles à valider et les règles validées à publier.
+- Validateur réglementaire partenaire (DRT-013) : dans le portail d'un cabinet comptable, son responsable ou son contrôleur valide ou rejette les règles soumises. Les collaborateurs les lisent seulement. La publication reste à FINCLUDIA.
+
+### R26-09 — Une adresse par solution internationale
+- Statut : `✅ fait le 2026-12-02`
+- `/diaspora`, `/micro-importation` et `/commerce-international` ouvrent l'espace international sur l'organisation de ce public, ou sur sa création avec ce public déjà choisi.
+- Reste : le droit d'accès du compte reste commun aux trois solutions (« international »).
+
+### R26-10 — Start-uppeur : l'atelier de validation du projet
+- Statut : `✅ fait le 2026-12-02`
+- Référentiel : PUB-03, « Idée → marché → hypothèses → tests → plan → lancement », KPI « hypothèses testées » ; écrans « Validation » (Start-uppeur et Startup).
+- Onglet « Validation du projet » (`/pro/validation`), pour le Start-uppeur et la Startup seulement :
+  - les hypothèses (problème, solution, marché, prix, canal), chacune avec son test, le critère qui dit qu'elle tient, puis ce qui a été observé : validée ou invalidée. Rien ne se conclut sans écrire ce que le test a montré ;
+  - les jalons du projet, datés et cochés ;
+  - les indicateurs comptés : hypothèses testées, part testée, validées, jalons atteints.
+- Bouton « Valider mon projet » sur l'accueil de ces deux publics. Les autres publics n'ont pas ce module (refus 403 du serveur).
+- Migration `20261215160000_fin_startup_validation`.
+
+### Tests
+- Les tests automatiques de R26-04 à R26-10 restent à écrire et la suite complète à relancer, à la demande de l'utilisateur (« d'abord les changements, les tests ensuite »). Chaque fonction a été vérifiée par un appel réel sur la base de développement, et les données de démonstration ont été supprimées.
+
+### R27-01 — Import-export pour la PME et la PMI
+- Statut : `✅ fait le 2026-12-02`
+- Demande du client : « une PME ou PMI dans le cadre de son exercice pourrait bien faire des opérations d'importation et d'exportation ».
+- Les publics PUB-06 (PME) et PUB-07 (PMI) ont maintenant le module Import-export (`server/src/constants/finPublicModules.js`). L'onglet apparaît dans leur Espace Entreprise (`/pro/import-export`) : opérations, coût de revient rendu, pièces, réception en stock.
+- Les autres publics de l'Espace Entreprise ne l'ont pas (refus 403 du serveur). Les projets de la diaspora restent propres à l'espace Diaspora.
+- Vérifié : une PME a le module et peut lire les références du commerce international (200).
+
+### R27-02 — Startup en création ≠ startup en activité
+- Statut : `✅ fait le 2026-12-02`
+- Demande du client : « une startup en création n'est pas la même chose qu'une startup fonctionnelle […] C'est lors de l'enregistrement […] si on est une startup en création nous aurons en premier les différentes étapes de création d'une startup ensuite on accède au tableau de bord de gestion. Une startup fonctionnelle accède directement au tableau de bord. »
+- Deux types de compte à l'inscription (migration `20261216120000_startup_creation`) : « Startup en création » (`startup-creation`, PUB-03) et « Startup en activité » (`startup`, PUB-04, l'ancien type renommé). L'anneau de l'accueil propose les deux.
+- Startup en création : son accueil est le parcours « Créer votre startup, étape par étape », avec une barre d'avancement :
+  - 1. Le projet : décrire l'idée, étudier le marché, écrire les hypothèses (comptée : au moins 3 dans l'atelier de validation), les tester (comptée : au moins 3 testées dont une validée), établir le plan, réunir le financement ;
+  - 2. La création de l'entreprise : label « Startup » (facultatif), forme juridique et statuts, registre du commerce (comptée dès que le RC est dans la fiche), NIF et NIS (comptée dès qu'ils sont dans la fiche), compte bancaire, affiliation à la sécurité sociale ;
+  - chaque étape mène à l'écran où elle se fait (fiche, atelier de validation, budget, financement). Les étapes comptées ne se cochent pas à la main.
+  - Aucune règle juridique inventée : les formalités sont nommées, leur contenu dépend de la forme juridique et se vérifie auprès des organismes.
+- « Ma startup est créée » (titulaire seulement) : possible quand toutes les étapes obligatoires sont faites (sinon 422 `creationStepsLeft`). L'organisation devient « Startup en activité » (PUB-04) et son accueil devient le tableau de bord de gestion. La date est gardée (`createdAsStartupAt`).
+- Startup en activité : accès direct au tableau de bord, comme avant.
+- Vérifié : 0/11 au départ, fin anticipée refusée, étape comptée refusée à la main, 11/11 puis passage en PUB-04 et accueil « Startup : autonomie financière et croissance ».
+
+### R27-03 — Profil : le type de compte affiché par son nom
+- Statut : `✅ fait le 2026-12-02`
+- La page Profil affichait le code du type de compte (« startup-creation », « pme »…). Elle affiche maintenant son nom (« Startup en création », « PME »…).
+
+### R27-04 — Un accès par solution internationale
+- Statut : `✅ fait le 2026-12-02`
+- Micro-importation (PUB-08), Import-export (PUB-09) et Diaspora (PUB-10) ne partagent plus un seul droit d'accès « international » : le compte garde la liste des solutions qu'il a ouvertes (migration `20261216130000_user_solutions`, colonne `users.solutions`).
+- À l'inscription, le type de compte ouvre sa solution (un compte « Diaspora » ouvre la Diaspora seulement).
+- Ouvrir une autre solution se fait depuis « Mes espaces », une solution à la fois, comme un autre espace : réservé aux comptes Premium. Une invitation dans une organisation d'une autre solution l'ouvre sans Premium.
+- Le serveur refuse de créer une organisation d'une solution non ouverte (403 `solutionClosed`), de basculer une organisation vers une telle solution, et n'atteint plus une organisation d'une solution fermée (404, comme une organisation inconnue).
+- À l'écran : le formulaire de création ne propose que les solutions ouvertes et nomme les autres avec un lien vers « Mes espaces » ; `/micro-importation`, `/commerce-international` ou `/diaspora` pour une solution non ouverte explique comment l'ouvrir.
+- Comptes existants : chacun garde les solutions qu'il utilise vraiment (celle de son type de compte et celles de ses organisations). Un compte qui n'en utilise aucune garde l'accès à toutes, comme avant.
+- Vérifié : compte Diaspora → création Micro-importation refusée, ouverture refusée sans Premium ; en Premium, ouverture puis création acceptées.
+
+### R27-05 — Le choix de l'espace à l'inscription, dit et tenu
+- Statut : `✅ fait le 2026-12-02` (décision : options 1 et 3)
+- Inscription : sous le type de compte, « Votre type de compte ouvre votre espace. Ouvrir d'autres espaces ou d'autres solutions est réservé aux comptes Premium, depuis « Mes espaces ». »
+- Changer de type de compte (profil, « Type de compte ») ne propose plus que les types des espaces et des solutions déjà ouverts ; le serveur refuse les autres (403 `typeOtherSpace`). Avant, changer de type changeait le nom affiché sans ouvrir l'espace, ce qui trompait.
+
+### R27-06 — Page Premium : remarque « aperçu » retirée
+- Statut : `✅ fait le 2026-12-02`
+- La remarque « Ceci est un aperçu : l'accès réel est vérifié à chaque consultation. » n'apparaît plus.
+
+
+### R28-01 — Budget : un salaire de fin de mois compté deux fois
+- Statut : `✅ fait le 2026-12-03`
+- Constat : compte à 28 350 DZD, salaire de 60 000 DZD le 27 → ressources affichées 148 350 DZD au lieu de 88 350 DZD : le salaire du mois précédent était déjà dans le solde de début et celui du 27 du mois était compté en plus comme « attendu ».
+- Correction : un revenu mensuel versé à partir du 20 « finance le mois suivant » (case à cocher dans le calendrier, la liste des revenus récurrents et « Premiers pas » ; cochée par défaut pour un revenu du 20 au 31). Le versement dû dans la période compte pour le budget suivant ; celui du mois précédent est déjà dans le solde de début (ou compté comme reçu quand le solde n'est pas repris, ou comme attendu s'il n'est pas encore arrivé).
+- La carte « Ressources » le dit : « Compté pour le mois suivant (versé en fin de mois) : … ».
+- Une période qui n'est pas un nombre entier de mois n'est pas concernée (aucun chiffre inventé, comme avant).
+
+### R28-02 — Deuxième budget sur le même compte
+- Statut : `✅ fait le 2026-12-03`
+- Constat : un deuxième budget sur le même compte repartait du solde entier, comme si le premier n'avait rien alloué.
+- Correction : le « reste à affecter » retire ce que les autres budgets du même compte allouent sur la même période (au prorata des jours communs), et ainsi de suite pour un troisième. Nouvelle carte « Déjà alloué par vos autres budgets », avec la liste.
+
+### R28-03 — Un espace par type de compte, comme Gestion budgétaire / Gestion commune
+- Statut : `✅ fait le 2026-12-03`
+- Constat : « Pour diaspora et micro-importation ils ne sont pas séparés » ; « la PME seule, la PMI seule, la diaspora seule, la micro-importation seule, le commerce international seul ».
+- Correction : le sélecteur d'espace (barre du haut) présente chaque public comme une fenêtre à part (PME, PMI, Diaspora, Micro-importation…), avec son nom, son accueil et son menu. La barre « Organisation » ne propose plus que les organisations du public où l'on se trouve ; passer de la PME à la PMI ou de la Diaspora à la Micro-importation se fait par le sélecteur, comme entre Gestion budgétaire et Gestion commune.
+- « Ouvrir un autre espace » liste aussi les fenêtres une par une : Gestion budgétaire, Gestion commune, chaque solution internationale (l'espace Entreprise reste une seule ouverture : il donne accès à tous ses types).
+- Vérifié à l'écran : compte PME avec une organisation PMI → deux fenêtres « PME » et « PMI », chacune avec sa seule organisation ; compte Diaspora → fenêtre « Diaspora », Micro-importation et Commerce international proposés à part.
+
+## R29 — Retours de la batterie de tests du 2026-12-03
+
+### R29-01 — Revenus : une seule source (calendrier = revenus déclarés)
+- Statut : `✅ fait le 2026-12-03`
+- Constat : une récurrence « Salaire » déclarée dans le calendrier, puis un revenu « Salaire » déclaré → deux occurrences de salaire.
+- Correction : un revenu suivi dans le calendrier est aussi un revenu déclaré (le même) : il apparaît dans « Revenus », et le corriger, l'archiver ou le supprimer d'un côté le fait de l'autre. Déclarer un revenu qui porte le nom d'une récurrence déjà suivie reprend cette récurrence au lieu d'en créer une deuxième (et inversement). Les dépenses régulières n'existent que dans le calendrier : pas de doublon possible.
+- Données déjà en base : deux « Salaire » saisis avant cette correction restent deux ; en supprimer un suffit.
+
+### R29-02 — Calendrier : ajouter un revenu, trouver la liste
+- Statut : `✅ fait le 2026-12-03`
+- En haut du calendrier : bouton « Ajouter un revenu ou une dépense régulière » et lien « Voir mes revenus et dépenses réguliers ». La section s'appelle « Revenus et dépenses réguliers (salaires, loyers, abonnements…) ».
+- La case « Ce revenu finance le mois suivant » est aussi dans le formulaire de « Revenus » (et la liste l'indique). Un mouvement ponctuel (« Ajouter un mouvement ») n'a pas cette case : il n'est pas régulier.
+
+### R29-03 — Fenêtres PME / PMI, Diaspora / Micro-importation vraiment séparées
+- Statut : `✅ fait le 2026-12-03`
+- Constat : dans la fenêtre PME sans organisation PME, tout le menu s'ouvrait et chaque lien menait à la PMI (idem Diaspora / Micro-importation).
+- Correction : la fenêtre ouverte est retenue et envoyée au serveur ; une organisation d'une autre fenêtre n'est jamais prise à la place. Fenêtre sans organisation : menu réduit et formulaire de démarrage.
+
+### R29-04 — Changer de type de compte ne crée plus d'espace
+- Statut : `✅ fait le 2026-12-03`
+- Seuls les types des fenêtres existantes sont proposés (une organisation de ce type, ou une solution internationale ouverte) ; le serveur refuse les autres (403 `typeOtherSpace`). Pour un autre type : créer d'abord son organisation (« Mes espaces » → « Démarrer cet espace »).
+
+### R29-05 — Bulles « ? » : survol limité au titre, bulle au-dessus du champ
+- Statut : `✅ fait le 2026-12-03`
+- Le survol ne s'active plus sur tout le champ, seulement sur le libellé et son « ? » ; la bulle s'ouvre au-dessus du champ et ne cache plus la saisie.
+
+### R29-06 — Deux budgets du même nom
+- Statut : `✅ fait le 2026-12-03`
+- Refusé sur la même période (majuscules comprises) ; le même nom d'un mois à l'autre reste possible (budget reconduit).
+
+### R29-07 — « Mes espaces » : tous les parcours, chacun personnalisé
+- Statut : `✅ fait le 2026-12-03`
+- « Mes espaces » montre une carte par fenêtre (Gestion budgétaire, Gestion commune, PME, PMI, Diaspora…) avec son icône et sa description, puis « Tous les parcours » : les 12 parcours, chacun avec son action (« Démarrer cet espace » pour un type de son espace, Premium pour un autre espace ou une autre solution).
+- Une fenêtre pas encore démarrée montre ce qu'elle contient (ses modules) et ce que suit son tableau de bord, avec l'icône de son public en tête de page.
+
+## R30 — Bulles d'aide, parenthèses des formulaires, tableaux de bord par public (2026-12-03)
+
+### R30-01 — Les icônes « ? » n'affichaient plus leur texte
+- Statut : `✅ fait le 2026-12-03`
+- Cause : une règle CSS invalide (`:has()` imbriqué) annulait toutes les bulles. Réécrite ; au survol du libellé ou au focus du champ, le texte d'aide s'affiche au-dessus du champ.
+
+### R30-02 — Plus de parenthèses dans les formulaires
+- Statut : `✅ fait le 2026-12-03`
+- Toute précision entre parenthèses d'un libellé passe dans une bulle « ? » (ex. « Prochaine date » → bulle « pour un salaire : le jour du mois où vous le recevez ») ; une courte mention (« facultatif ») devient une étiquette discrète. Appliqué à tous les formulaires (fr, en, ar).
+
+### R30-03 — Un tableau de bord spécifique par public, pas de tableau standard
+- Statut : `✅ fait le 2026-12-03`
+- Chaque public de l'espace professionnel (profession libérale, auto-entrepreneur… jusqu'à la PMI) et de l'international (micro-importation, import-export, diaspora) a ses propres tableaux, nommés et remplis comme dans le référentiel : PME « Cockpit de direction », « BFR et recouvrement »… ; PMI « Direction industrielle », « Production et capacité », « Qualité et coûts »… ; Diaspora « Portefeuille de projets », « Patrimoine et change »…
+- 101 tableaux, 389 indicateurs : 204 calculés à partir des données de l'organisation ; les autres affichent « non calculé » avec la raison (donnée pas encore suivie), jamais 0.
+- Tests : finDashboardsR30 + ciblés (94/94).

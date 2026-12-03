@@ -295,7 +295,12 @@ const adminRoutes = {
                   lazy: lazyPage(() => import('../pages/admin/forum/ForumModerationPage.jsx')),
                 },
                 {
-                  // R25: la veille réglementaire (sources, double validation, bulletin).
+                  // R25-06: les demandes sur ses données (loi 18-07).
+                  path: 'donnees',
+                  lazy: lazyPage(() => import('../pages/admin/dataRequests/DataRequestsAdminPage.jsx')),
+                },
+                {
+                  // R25: la veille réglementaire (sources, validation, bulletin).
                   path: 'veille',
                   lazy: lazyPage(() => import('../pages/admin/veille/RegWatchAdminPage.jsx')),
                 },
@@ -344,6 +349,10 @@ const publicPages = () => [
       { path: 'contact', lazy: lazyPage(() => import('../pages/ContactPage.jsx')) },
       { path: 'mentions-legales', lazy: lazyPage(() => import('../pages/legal/LegalNoticePage.jsx')) },
       { path: 'confidentialite', lazy: lazyPage(() => import('../pages/legal/PrivacyPolicyPage.jsx')) },
+      // R25-06: les demandes sur ses données (loi 18-07), signed in or not.
+      { path: 'mes-donnees', lazy: lazyPage(() => import('../pages/legal/DataRequestPage.jsx')) },
+      // R25: the public page of the regulatory watch.
+      { path: 'veille-reglementaire', lazy: lazyPage(() => import('../pages/legal/RegWatchPublicPage.jsx')) },
       { path: 'inscription', lazy: lazyPage(() => import('../pages/auth/RegisterPage.jsx')) },
       { path: 'mot-de-passe-oublie', lazy: lazyPage(() => import('../pages/auth/ForgotPasswordPage.jsx')) },
       // Public: anyone holding a certificate number can check it.
@@ -386,6 +395,11 @@ export const router = createBrowserRouter([
   appRoutes,
   businessRoutes('/pro', 'professionnel'),
   businessRoutes('/international', 'international'),
+  // R26 (2026-12-02): each international solution has its own address — it
+  // opens its organisation in the international space (or its creation).
+  { path: '/diaspora', element: <Navigate to="/international?public=PUB-10" replace /> },
+  { path: '/micro-importation', element: <Navigate to="/international?public=PUB-08" replace /> },
+  { path: '/commerce-international', element: <Navigate to="/international?public=PUB-09" replace /> },
   spaceChoiceRoute,
   sharedRoutes,
   adminRoutes,

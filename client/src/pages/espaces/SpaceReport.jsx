@@ -8,6 +8,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import RingChart from '../../components/fincludia/RingChart.jsx';
 import BarList from '../../components/fincludia/charts/BarList.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The report of a space for one month, and its export (P9-10). Everything here
 // is what the space holds in common; nothing personal. The export leaves the
@@ -45,7 +46,7 @@ export default function SpaceReport({ t, language, spaceId }) {
       <h2>{t('spaces.report.title')}</h2>
       <p className="spaces-help">{t('spaces.report.intro')}</p>
       <label htmlFor="space-report-month">
-        {t('spaces.budgets.month')}
+        {fieldLabel(t('spaces.budgets.month'))}
         <input id="space-report-month" type="month" value={month} onChange={(event) => event.target.value && setMonth(event.target.value)} />
       </label>
 
@@ -130,7 +131,7 @@ export default function SpaceReport({ t, language, spaceId }) {
         <p className="spaces-help">{t('spaces.report.exportHelp')}</p>
         <label htmlFor="space-export-consent" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <input id="space-export-consent" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-          {t('spaces.report.consent')}
+          {fieldLabel(t('spaces.report.consent'))}
         </label>
         <div className="spaces-actions">
           <Button type="button" variant="secondary" disabled={!consent} onClick={() => download('csv')}>

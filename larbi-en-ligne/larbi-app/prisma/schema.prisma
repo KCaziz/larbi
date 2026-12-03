@@ -38,6 +38,10 @@ model User {
   // Each space keeps its own data; the server refuses the routes of a space
   // the account has not opened. NULL: derived from the account type.
   spaces               Json?
+  // R27: the international solutions the account has opened (PUB-08
+  // micro-importation, PUB-09 import-export, PUB-10 diaspora): each one is
+  // its own access. NULL = not set (older account): every one of them.
+  solutions            Json?
   // "standard" | "premium" (see TASKS.md section 1, "Accès aux
   // fonctionnalités"). Same free-form-string reasoning as accountType.
   accessLevel          String                @default("standard")
@@ -1043,6 +1047,10 @@ model FinRecurrence {
   account      FinAccount?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
   creationMode String          @default("confirm") @db.VarChar(12)
   weekendRule  String          @default("previous") @db.VarChar(10)
+  // R28 (2026-12-03, le client): a monthly income paid at the end of the
+  // month (a salary on the 27th) funds the NEXT month: its budget counts it
+  // there, never twice in one month (the starting balance already holds it).
+  fundsNextMonth Boolean       @default(false)
   occurrences  FinOccurrence[]
   note         String?         @db.VarChar(300)
   scope        String          @default("personal") @db.VarChar(20)
@@ -2628,6 +2636,10 @@ model FinBusiness {
   // R24: the tax regime DECLARED by the organisation (ifu | bnc | reel), which
   // decides its declarations and its annual return; null = by its public.
   taxRegime            String?                     @db.VarChar(8)
+  // R27: the creation steps a startup being created has ticked (PUB-03), and
+  // when it declared itself created and became an operating startup (PUB-04).
+  creationSteps        Json?
+  createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
   scope                String                      @default("business") @db.VarChar(20)
   source               String                      @db.VarChar(20)
@@ -2792,6 +2804,9 @@ model FinBusinessContact {
 }
 
 model FinBusinessDocument {
+  // R25-04 (2026-12-02): an invoice of a down payment on a quote or a pro forma,
+  // deducted from the final invoice.
+  deposit          Boolean                     @default(false)
   financingItems    FinBusinessFinancingItem[]
   id                String                     @id @default(uuid())
   businessId        String
@@ -2880,9 +2895,14 @@ model FinBusinessDocumentLine {
   quantity   Float
   unitPrice  Float
   amount     Float
+  // R25-04 (2026-12-02): the stock item the line sells — issuing the invoice
+  // draws it from the stock, oldest lot first.
+  itemId     String?
+  item       FinBusinessItem?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
   createdAt  DateTime            @default(now())
 
   @@index([documentId])
+  @@index([itemId])
   @@map("fin_business_document_lines")
 }
 
@@ -2900,6 +2920,7 @@ model FinBusinessItem {
   updatedAt  DateTime               @updatedAt
   moves      FinBusinessStockMove[]
   operations FinBusinessOperation[]
+  lines      FinBusinessDocumentLine[]
 
   @@unique([businessId, name])
   @@map("fin_business_items")
@@ -4736,3 +4757,63 @@ model FinRegBulletin {
 
   @@map("fin_reg_bulletins")
 }
+
+// ---- R25-06 (2026-12-02): les demandes sur ses données (loi 18-07) -----------
+// Accès, rectification, opposition, effacement, retrait du consentement : la
+// demande est enregistrée avec sa date et sa référence, suivie par
+// l'administration, et la réponse est gardée.
+model DataRequest {
+  id           String    @id @default(uuid())
+  reference    String    @unique @db.VarChar(20)
+  userId       String?
+  name         String    @db.VarChar(120)
+  email        String    @db.VarChar(254)
+  kind         String    @db.VarChar(20)
+  message      String    @db.Text
+  status       String    @default("received") @db.VarChar(12)
+  answer       String?   @db.Text
+  answeredAt   DateTime?
+  answeredById String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status, createdAt])
+  @@map("data_requests")
+}
+
+// ---- R26 (2026-12-02): l'atelier de validation du start-uppeur -------------
+// Tab 01_PUBLICS, PUB-03: « Idée → marché → hypothèses → tests → plan →
+// lancement », KPI « hypothèses testées ». Each hypothesis has its test, the
+// criterion that says it holds, and what was observed; the milestones of the
+// project are dated and ticked.
+model FinBusinessHypothesis {
+  id         String    @id @default(uuid())
+  businessId String
+  kind       String    @db.VarChar(12)
+  statement  String    @db.VarChar(500)
+  test       String?   @db.VarChar(500)
+  criterion  String?   @db.VarChar(300)
+  result     String?   @db.VarChar(1000)
+  status     String    @default("a_tester") @db.VarChar(12)
+  testedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([businessId])
+  @@map("fin_business_hypotheses")
+}
+
+model FinBusinessMilestone {
+  id         String    @id @default(uuid())
+  businessId String
+  label      String    @db.VarChar(200)
+  dueDate    DateTime? @db.Date
+  doneAt     DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([businessId])
+  @@map("fin_business_milestones")
+}
+

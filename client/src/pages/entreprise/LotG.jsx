@@ -11,6 +11,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot G (2026-11-24): partners (ECR-0159 to 0161), crowdfunding
 // preparation (ECR-0301 to 0306), human resources without payroll
@@ -44,7 +45,7 @@ export function PartnersSection({ business, can, run }) {
       </h2>
       <p className="business-blocked-intro">{t('business.g.partnersIntro')}</p>
       <label className="pilot-inline">
-        {t('business.g.partnerType')}
+        {fieldLabel(t('business.g.partnerType'))}
         <select value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">{t('business.g.allTypes')}</option>
           {PARTNER_TYPES.map((k) => (
@@ -150,27 +151,27 @@ function RequestForm({ offer, business, run, onDone }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.g.motive')}
+          {fieldLabel(t('business.g.motive'))}
           <input value={form.motive} onChange={(e) => setForm((p) => ({ ...p, motive: e.target.value }))} maxLength={300} required />
         </label>
         <AmountField id={`request-amount-${offer.id}`} label={t('business.g.amount')} currency={business.currency} value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} />
       </div>
       <label>
-        {t('business.g.message')}
+        {fieldLabel(t('business.g.message'))}
         <textarea className="inv-preview" rows={3} value={form.message} onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))} maxLength={3000} />
       </label>
       <fieldset className="inv-lines">
-        <legend>{t('business.g.shared')}</legend>
+        <legend>{fieldLabel(t('business.g.shared'))}</legend>
         {SHAREABLE.map((item) => (
           <label key={item} className="pilot-check">
             <input type="checkbox" checked={form.shared.includes(item)} onChange={() => toggle(item)} />
-            {t(`business.g.shareable.${item}`)}
+            {fieldLabel(t(`business.g.shareable.${item}`))}
           </label>
         ))}
       </fieldset>
       <label className="pilot-check">
         <input type="checkbox" checked={form.consent} onChange={(e) => setForm((p) => ({ ...p, consent: e.target.checked }))} required />
-        {t('business.g.consent', { partner: offer.partnerName })}
+        {fieldLabel(t('business.g.consent', { partner: offer.partnerName }))}
       </label>
       <Button type="submit" variant="secondary" disabled={!form.consent}>
         <Send size={16} aria-hidden="true" />
@@ -239,7 +240,7 @@ export function CampaignsSection({ business, can, run }) {
                     {manage ? (
                       <label className="pilot-check">
                         <input type="checkbox" checked={check.done} onChange={(e) => reload(() => api.put(`/fin/entreprise/campagnes/${c.id}`, { check: { key: check.key, done: e.target.checked } }), 'business.g.saved')} />
-                        {t('business.g.done')}
+                        {fieldLabel(t('business.g.done'))}
                       </label>
                     ) : (
                       <span className="business-document-state">{check.done ? t('business.g.done') : t('business.g.todo')}</span>
@@ -284,11 +285,11 @@ function NewCampaign({ business, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.g.campaignName')}
+          {fieldLabel(t('business.g.campaignName'))}
           <input value={form.name} onChange={set('name')} maxLength={160} required />
         </label>
         <label>
-          {t('business.g.instrument')}
+          {fieldLabel(t('business.g.instrument'))}
           <select value={form.instrument} onChange={set('instrument')}>
             {INSTRUMENTS.map((k) => (
               <option key={k} value={k}>
@@ -302,11 +303,11 @@ function NewCampaign({ business, run }) {
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.g.platform')}
+          {fieldLabel(t('business.g.platform'))}
           <input value={form.platformName} onChange={set('platformName')} maxLength={160} />
         </label>
         <label>
-          {t('business.g.endsAt')}
+          {fieldLabel(t('business.g.endsAt'))}
           <DateInput value={form.endsAt} onChange={set('endsAt')} />
         </label>
       </div>
@@ -328,7 +329,7 @@ function CampaignActions({ campaign, business, run }) {
     <div className="trade-details">
       <div className="business-form business-payment">
         <label>
-          {t('business.g.authorizationField')}
+          {fieldLabel(t('business.g.authorizationField'))}
           <input value={auth} onChange={(e) => setAuth(e.target.value)} maxLength={160} />
         </label>
         <Button type="button" variant="ghost" onClick={() => run(() => api.put(base, { platformAuthorization: auth.trim(), platformChecked: true }), 'business.g.saved')} disabled={!auth.trim()}>
@@ -386,11 +387,11 @@ function CampaignActions({ campaign, business, run }) {
         >
           <AmountField id={`commit-${campaign.id}`} label={t('business.g.commitment')} currency={business.currency} value={commit.amount} onChange={(v) => setCommit((p) => ({ ...p, amount: v }))} required />
           <label>
-            {t('business.g.declaredBy')}
+            {fieldLabel(t('business.g.declaredBy'))}
             <input value={commit.source} onChange={(e) => setCommit((p) => ({ ...p, source: e.target.value }))} maxLength={160} required />
           </label>
           <label>
-            {t('business.pilot.date')}
+            {fieldLabel(t('business.pilot.date'))}
             <DateInput value={commit.declaredAt} onChange={(e) => setCommit((p) => ({ ...p, declaredAt: e.target.value }))} required />
           </label>
           <Button type="submit" variant="secondary">
@@ -480,19 +481,19 @@ function NewEmployee({ run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.g.fullName')}
+          {fieldLabel(t('business.g.fullName'))}
           <input id="employee-name" value={form.fullName} onChange={set('fullName')} maxLength={160} required />
         </label>
         <label>
-          {t('business.g.position')}
+          {fieldLabel(t('business.g.position'))}
           <input value={form.position} onChange={set('position')} maxLength={120} required />
         </label>
         <label>
-          {t('business.g.department')}
+          {fieldLabel(t('business.g.department'))}
           <input value={form.department} onChange={set('department')} maxLength={120} />
         </label>
         <label>
-          {t('business.g.contract')}
+          {fieldLabel(t('business.g.contract'))}
           <select value={form.contract} onChange={set('contract')}>
             {CONTRACTS.map((c) => (
               <option key={c} value={c}>
@@ -504,15 +505,15 @@ function NewEmployee({ run }) {
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.g.manager')}
+          {fieldLabel(t('business.g.manager'))}
           <input value={form.managerName} onChange={set('managerName')} maxLength={160} />
         </label>
         <label>
-          {t('business.g.startedAt')}
+          {fieldLabel(t('business.g.startedAt'))}
           <DateInput value={form.startedAt} onChange={set('startedAt')} required />
         </label>
         <label>
-          {t('business.g.leaveRights')}
+          {fieldLabel(t('business.g.leaveRights'))}
           <input type="number" min="0" max="366" step="0.5" value={form.leaveRightsPerYear} onChange={set('leaveRightsPerYear')} />
         </label>
       </div>
@@ -595,7 +596,7 @@ function Employee({ e, manage, run, lang }) {
               }}
             >
               <label>
-                {t('business.g.absenceKind')}
+                {fieldLabel(t('business.g.absenceKind'))}
                 <select value={form.kind} onChange={(ev) => setForm((p) => ({ ...p, kind: ev.target.value }))}>
                   {ABSENCE_KINDS.map((k) => (
                     <option key={k} value={k}>
@@ -605,15 +606,15 @@ function Employee({ e, manage, run, lang }) {
                 </select>
               </label>
               <label>
-                {t('business.g.from')}
+                {fieldLabel(t('business.g.from'))}
                 <DateInput value={form.startsAt} onChange={(ev) => setForm((p) => ({ ...p, startsAt: ev.target.value }))} required />
               </label>
               <label>
-                {t('business.g.to')}
+                {fieldLabel(t('business.g.to'))}
                 <DateInput value={form.endsAt} min={form.startsAt} onChange={(ev) => setForm((p) => ({ ...p, endsAt: ev.target.value }))} required />
               </label>
               <label>
-                {t('business.g.daysField')}
+                {fieldLabel(t('business.g.daysField'))}
                 <input type="number" min="0.5" step="0.5" value={form.days} onChange={(ev) => setForm((p) => ({ ...p, days: ev.target.value }))} required />
               </label>
               <Button type="submit" variant="secondary">
@@ -673,7 +674,7 @@ function RequestMessages({ request, run }) {
               }}
             >
               <label>
-                {t('business.g.answerTo')}
+                {fieldLabel(t('business.g.answerTo'))}
                 <select value={answer.replyToId} onChange={(e) => setAnswer((p) => ({ ...p, replyToId: e.target.value }))}>
                   <option value="">{t('business.g.generalAnswer')}</option>
                   {list
@@ -686,7 +687,7 @@ function RequestMessages({ request, run }) {
                 </select>
               </label>
               <label>
-                {t('business.g.answer')}
+                {fieldLabel(t('business.g.answer'))}
                 <textarea className="inv-preview" rows={3} value={answer.body} onChange={(e) => setAnswer((p) => ({ ...p, body: e.target.value }))} maxLength={3000} required />
               </label>
               <Button type="submit" variant="secondary">
@@ -740,7 +741,7 @@ function CampaignReports({ campaign, manage, run }) {
           {manage && (
             <div className="inv-actions">
               <label className="pilot-inline">
-                {t('business.g.platformSpace')}
+                {fieldLabel(t('business.g.platformSpace'))}
                 <select value={campaign.platformSpaceId ?? ''} onChange={(e) => run(() => api.put(`${base}/plateforme`, { spaceId: e.target.value || null }), 'business.g.saved')}>
                   <option value="">{t('business.g.noPlatformSpace')}</option>
                   {(platforms.data?.plateformes ?? []).map((p) => (
@@ -761,11 +762,11 @@ function CampaignReports({ campaign, manage, run }) {
               }}
             >
               <label>
-                {t('business.g.from')}
+                {fieldLabel(t('business.g.from'))}
                 <DateInput value={period.from} onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))} required />
               </label>
               <label>
-                {t('business.g.to')}
+                {fieldLabel(t('business.g.to'))}
                 <DateInput value={period.to} min={period.from} onChange={(e) => setPeriod((p) => ({ ...p, to: e.target.value }))} required />
               </label>
               <Button type="submit" variant="secondary">

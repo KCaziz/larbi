@@ -19,6 +19,7 @@ import Gauge from '../../components/fincludia/charts/Gauge.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Reserve.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Safety reserve (P6-09), screen C12. Rebuilt as three steps (recette R6-01):
 // the page said « non calculé » without saying what was missing nor where to
@@ -177,7 +178,7 @@ export default function ReservePage() {
             {hasTarget && <p>{t(r.cibleParDefaut ? 'reserve.steps.target.default' : 'reserve.steps.target.done', { months: r.cibleMois })}</p>}
             <form className="reserve-inline-form" onSubmit={saveTarget}>
               <div className="fin-field">
-                <label htmlFor="reserve-target">{t('reserve.chooseTarget')}</label>
+                <label htmlFor="reserve-target">{fieldLabel(t('reserve.chooseTarget'))}</label>
                 <input id="reserve-target" type="number" min="0" max="60" placeholder={r.cibleMois ?? ''} value={target} onChange={(event) => setTarget(event.target.value)} required />
               </div>
               <Button type="submit" variant="secondary" disabled={busy}>

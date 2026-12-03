@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import { yearByYear } from './GoalYears.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P11-03 — two quick simulators on a goal, nothing saved until asked:
 //  - « how much a month to reach it by this date? »
@@ -51,7 +52,7 @@ export default function GoalPlanner({ goal, run }) {
       <section className="goals-planner-box" aria-labelledby={`plan-date-${goal.id}`}>
         <h4 id={`plan-date-${goal.id}`}>{t('goals.planner.byDateTitle')}</h4>
         <div className="fin-field">
-          <label htmlFor={`plan-date-input-${goal.id}`}>{t('goals.planner.byDateLabel')}</label>
+          <label htmlFor={`plan-date-input-${goal.id}`}>{fieldLabel(t('goals.planner.byDateLabel'))}</label>
           <DateInput id={`plan-date-input-${goal.id}`} value={date} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setDate(event.target.value)} />
         </div>
         <p className="goals-planner-result">

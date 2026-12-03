@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Field from '../../../components/cms/Field.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 export default function CertificationStep({ draft, setField }) {
   const { t } = useTranslation();
@@ -14,7 +15,7 @@ export default function CertificationStep({ draft, setField }) {
           checked={draft.certificationEnabled}
           onChange={(e) => setField('certificationEnabled', e.target.checked)}
         />
-        <span>{t('admin.certification.enabled')}</span>
+        <span>{fieldLabel(t('admin.certification.enabled'))}</span>
       </label>
 
       {draft.certificationEnabled ? (

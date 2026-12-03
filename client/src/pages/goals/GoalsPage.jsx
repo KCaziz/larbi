@@ -26,6 +26,7 @@ import '../../components/fincludia/Fincludia.css';
 import './Goals.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Financial goals (P6-08), screens C09-C11. The client's catalogue of
 // templates only ever supplies a label — never a suggested amount, which the
@@ -98,7 +99,7 @@ export default function GoalsPage() {
         <div className="goals-toolbar">
           <label className="goals-check" htmlFor="goals-archived">
             <input id="goals-archived" type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-            {t('goals.showArchived')}
+            {fieldLabel(t('goals.showArchived'))}
           </label>
           <Button to="/app/objectifs/nouveau">
             <Plus size={16} aria-hidden="true" /> {t('goals.create')}
@@ -178,7 +179,7 @@ export function GoalDetail({ goal, formulas, statuses, accounts, contributions, 
           {goal.capitalSource === 'account' && <span className="fin-hint"> {t('goals.capitalFromAccount')}</span>}
         </p>
         <label className="goals-status" htmlFor={`goal-status-${goal.id}`}>
-          {t('goals.status')}
+          {fieldLabel(t('goals.status'))}
           <select
             id={`goal-status-${goal.id}`}
             value={goal.progressStatus ?? 'active'}
@@ -329,7 +330,7 @@ function ContributionForm({ goal, accounts, run }) {
   return (
     <form className="goals-edit-form" onSubmit={submit}>
       <div className="fin-field">
-        <label htmlFor={`goal-from-${goal.id}`}>{t('goals.contributeFrom')}</label>
+        <label htmlFor={`goal-from-${goal.id}`}>{fieldLabel(t('goals.contributeFrom'))}</label>
         <select id={`goal-from-${goal.id}`} value={state.from} onChange={(event) => setState({ ...state, from: event.target.value })}>
           {sources.map((account) => (
             <option key={account.id} value={account.id}>
@@ -340,7 +341,7 @@ function ContributionForm({ goal, accounts, run }) {
       </div>
       <AmountField id={`goal-contribute-${goal.id}`} label={t('goals.contribution')} value={state.amount} currency={goal.currency} onChange={(amount) => setState({ ...state, amount })} required />
       <div className="fin-field">
-        <label htmlFor={`goal-date-${goal.id}`}>{t('myMoney.date')}</label>
+        <label htmlFor={`goal-date-${goal.id}`}>{fieldLabel(t('myMoney.date'))}</label>
         <DateInput
           id={`goal-date-${goal.id}`}
           value={state.date}
@@ -355,7 +356,7 @@ function ContributionForm({ goal, accounts, run }) {
           checked={state.planned}
           onChange={(event) => setState({ ...state, planned: event.target.checked, date: event.target.checked && state.date <= today ? new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) : today })}
         />
-        {t('goals.plannedContribution')}
+        {fieldLabel(t('goals.plannedContribution'))}
       </label>
       {state.planned && <p className="fin-hint">{t('goals.plannedContributionHint')}</p>}
       <Button type="submit" variant="secondary">
@@ -391,7 +392,7 @@ function ScenarioForm({ goal }) {
   };
   const field = (name, label, props = {}) => (
     <div className="fin-field">
-      <label htmlFor={`scenario-${name}-${goal.id}`}>{label}</label>
+      <label htmlFor={`scenario-${name}-${goal.id}`}>{fieldLabel(label)}</label>
       <input id={`scenario-${name}-${goal.id}`} inputMode="decimal" value={state[name]} onChange={(event) => setState({ ...state, [name]: event.target.value })} {...props} />
     </div>
   );
@@ -513,7 +514,7 @@ export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel })
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="goals-create-grid">
         <div className="fin-field">
-          <label htmlFor="new-goal-template">{t('goals.template')}</label>
+          <label htmlFor="new-goal-template">{fieldLabel(t('goals.template'))}</label>
           <select
             id="new-goal-template"
             value={form.templateKey}
@@ -543,18 +544,18 @@ export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel })
               </div>
             </div>
             <div className="fin-field">
-              <label htmlFor="new-goal-color">{t('goals.color')}</label>
+              <label htmlFor="new-goal-color">{fieldLabel(t('goals.color'))}</label>
               <input id="new-goal-color" type="color" value={form.color} onChange={(event) => setForm({ ...form, color: event.target.value })} />
             </div>
           </>
         )}
         <div className="fin-field">
-          <label htmlFor="new-goal-label">{t('goals.label')}</label>
+          <label htmlFor="new-goal-label">{fieldLabel(t('goals.label'))}</label>
           <input id="new-goal-label" value={form.label} maxLength={80} required onChange={(event) => setForm({ ...form, label: event.target.value })} />
         </div>
         <AmountField id="new-goal-target" label={t('goals.target')} value={form.target} currency={defaultCurrency} onChange={(target) => setForm({ ...form, target })} required />
         <div className="fin-field">
-          <label htmlFor="new-goal-date">{t('goals.targetDate')}</label>
+          <label htmlFor="new-goal-date">{fieldLabel(t('goals.targetDate'))}</label>
           {/* Optional, as its label says (recette R1-07): without a date the
               goal is kept and followed; what needs a horizon says « non
               calculé » until one is given. */}

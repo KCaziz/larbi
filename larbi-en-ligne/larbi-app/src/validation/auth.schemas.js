@@ -44,4 +44,11 @@ export const changePasswordSchema = z
 export const loginSchema = z.object({ email, password: z.string().min(1).max(72) }).strict();
 
 // R22: opening another space.
-export const openSpaceSchema = z.object({ space: z.enum(['particulier', 'professionnel', 'international']) }).strict();
+export const openSpaceSchema = z
+  .object({
+    space: z.enum(['particulier', 'professionnel', 'international']),
+    // R27: in the international space, the solution to open.
+    solution: z.enum(['PUB-08', 'PUB-09', 'PUB-10']).optional(),
+  })
+  .strict()
+  .refine((body) => !body.solution || body.space === 'international', { message: 'A solution belongs to the international space', path: ['solution'] });

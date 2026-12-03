@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Field from '../../../components/cms/Field.jsx';
 import RichTextEditor from '../../../components/cms/RichTextEditor.jsx';
 import { CONTENT_LANGUAGES } from '../../../lib/contentLanguage.js';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // Step 1: what the article says.
 export default function ContentStep({ draft, setField, titleError, resetKey }) {
@@ -42,7 +43,7 @@ export default function ContentStep({ draft, setField, titleError, resetKey }) {
       </Field>
 
       <div className="form-field cms-field">
-        <label htmlFor="a-body">{t('admin.articles.content.body')}</label>
+        <label htmlFor="a-body">{fieldLabel(t('admin.articles.content.body'))}</label>
         <small id="a-body-hint" className="form-hint">
           {t('admin.articles.content.bodyHint')}
         </small>

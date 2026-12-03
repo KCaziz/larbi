@@ -1,5 +1,6 @@
 import { prisma } from '../../config/prisma.js';
 import { articleReadiness, formationReadiness } from '../../services/readiness.service.js';
+import { listSources } from '../../services/finRegWatch.service.js';
 
 // Numbers and shortcuts for the administration home page (P3-11): what exists, what is
 // waiting for a review, and what still misses something before it can be published.
@@ -21,12 +22,22 @@ export async function getDashboard(req, res) {
     }),
     prisma.article.findMany({ orderBy: { updatedAt: 'desc' }, take: 6 }),
   ]);
+  // R25 (2026-12-02): the regulatory watch has no scheduled task on the host,
+  // so its reminders are read here, each time the administration opens: the
+  // sources due for a check, the rules waiting for a validation or a publication.
+  const [sources, toValidate, toPublish] = await Promise.all([
+    listSources(prisma),
+    prisma.finRegRule.count({ where: { status: 'submitted' } }),
+    prisma.finRegRule.count({ where: { status: 'approved' } }),
+  ]);
 
   res.json({
     formations: { byStatus: { draft: 0, in_review: 0, published: 0, archived: 0, ...countBy(formationGroups) } },
     articles: { byStatus: { draft: 0, published: 0, ...countBy(articleGroups) } },
     learning: { enrollments, completed },
     newsletter: { confirmed: subscribers },
+    veille: { staleSources: sources.filter((s) => s.active && s.stale).length, toValidate, toPublish },
+    dataRequests: { open: await prisma.dataRequest.count({ where: { status: { in: ['received', 'in_progress'] } } }) },
     recentFormations: formations.map((f) => ({
       id: f.id,
       title: f.title,

@@ -12,6 +12,7 @@ import ConfirmDialog from '../cms/ConfirmDialog.jsx';
 import Field from '../cms/Field.jsx';
 import LinesInput from '../cms/LinesInput.jsx';
 import './Quiz.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Editor of ONE quiz: its settings, then its questions (four types), reordered by drag and drop.
 // Every question is saved on its own with its own button and tells what is still missing; a quiz
@@ -118,7 +119,7 @@ function QuestionCard({ question, index, onSaved, onDelete }) {
 
         {(question.type === 'single' || question.type === 'multiple') && (
           <fieldset className="quiz-choices">
-            <legend>{t(question.type === 'single' ? 'admin.quiz.question.choicesSingle' : 'admin.quiz.question.choicesMultiple')}</legend>
+            <legend>{fieldLabel(t(question.type === 'single' ? 'admin.quiz.question.choicesSingle' : 'admin.quiz.question.choicesMultiple'))}</legend>
             {draft.choices.map((choice, i) => (
               <div key={choice.id ?? `new-${i}`} className="quiz-choice">
                 <input
@@ -143,11 +144,11 @@ function QuestionCard({ question, index, onSaved, onDelete }) {
 
         {question.type === 'true_false' && (
           <fieldset className="quiz-choices">
-            <legend>{t('admin.quiz.question.rightAnswer')}</legend>
+            <legend>{fieldLabel(t('admin.quiz.question.rightAnswer'))}</legend>
             {[true, false].map((value) => (
               <label key={String(value)} className="cms-check">
                 <input type="radio" name={`${id}-tf`} checked={draft.correctTrue === value} onChange={() => set({ correctTrue: value })} />
-                {t(value ? 'admin.quiz.question.true' : 'admin.quiz.question.false')}
+                {fieldLabel(t(value ? 'admin.quiz.question.true' : 'admin.quiz.question.false'))}
               </label>
             ))}
           </fieldset>
@@ -170,8 +171,8 @@ function QuestionCard({ question, index, onSaved, onDelete }) {
         <label className="cms-check">
           <input type="checkbox" checked={draft.critical} onChange={(e) => set({ critical: e.target.checked })} />
           <span>
-            {t('admin.quiz.question.critical')}
-            <small className="form-hint">{t('admin.quiz.question.criticalHint')}</small>
+            {fieldLabel(t('admin.quiz.question.critical'))}
+            <small className="form-hint">{fieldLabel(t('admin.quiz.question.criticalHint'))}</small>
           </span>
         </label>
 
@@ -336,7 +337,7 @@ export default function QuizEditor({ quizId, onChanged, onDeleted }) {
       </div>
 
       <fieldset className="cms-fieldset">
-        <legend>{t('admin.quiz.settings')}</legend>
+        <legend>{fieldLabel(t('admin.quiz.settings'))}</legend>
         <Field label={t('admin.quiz.title')} htmlFor={`quiz-title-${quiz.id}`}>
           <input id={`quiz-title-${quiz.id}`} type="text" maxLength={150} value={settings.title} onChange={(e) => setField({ title: e.target.value })} />
         </Field>
@@ -357,20 +358,20 @@ export default function QuizEditor({ quizId, onChanged, onDeleted }) {
         <label className="cms-check">
           <input type="checkbox" checked={settings.isRequired} onChange={(e) => setField({ isRequired: e.target.checked })} />
           <span>
-            {t('admin.quiz.required')}
-            <small className="form-hint">{t('admin.quiz.requiredHint')}</small>
+            {fieldLabel(t('admin.quiz.required'))}
+            <small className="form-hint">{fieldLabel(t('admin.quiz.requiredHint'))}</small>
           </span>
         </label>
         <label className="cms-check">
           <input type="checkbox" checked={settings.showCorrection} onChange={(e) => setField({ showCorrection: e.target.checked })} />
           <span>
-            {t('admin.quiz.showCorrection')}
-            <small className="form-hint">{t('admin.quiz.showCorrectionHint')}</small>
+            {fieldLabel(t('admin.quiz.showCorrection'))}
+            <small className="form-hint">{fieldLabel(t('admin.quiz.showCorrectionHint'))}</small>
           </span>
         </label>
         <label className="cms-check">
           <input type="checkbox" checked={settings.shuffleQuestions} onChange={(e) => setField({ shuffleQuestions: e.target.checked })} />
-          {t('admin.quiz.shuffle')}
+          {fieldLabel(t('admin.quiz.shuffle'))}
         </label>
         <div className="cms-course-actions">
           {message && (

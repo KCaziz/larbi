@@ -2,6 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button.jsx';
 import RichTextEditor from '../cms/RichTextEditor.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // One small form per type of block. Each receives the block and `onChange(data)` with the
 // COMPLETE new `data` of the block; the server validates and cleans it again on save.
@@ -11,7 +12,7 @@ const CODE_LANGUAGE_LABEL = { plaintext: 'Texte brut', csharp: 'C#', html: 'HTML
 function Row({ label, htmlFor, hint, children }) {
   return (
     <div className="form-field cms-field">
-      <label htmlFor={htmlFor}>{label}</label>
+      <label htmlFor={htmlFor}>{fieldLabel(label)}</label>
       {hint && <small className="form-hint">{hint}</small>}
       {children}
     </div>
@@ -22,7 +23,7 @@ function TextForm({ block, onChange, id }) {
   const { t } = useTranslation();
   return (
     <div className="form-field cms-field">
-      <label htmlFor={id}>{t('admin.blocks.text.label')}</label>
+      <label htmlFor={id}>{fieldLabel(t('admin.blocks.text.label'))}</label>
       <RichTextEditor id={id} value={block.data.html} onChange={(html) => onChange({ html })} />
     </div>
   );
@@ -203,7 +204,7 @@ function CalloutForm({ block, onChange, id }) {
         <input id={`${id}-title`} type="text" maxLength={100} value={d.title} onChange={(e) => onChange({ ...d, title: e.target.value })} />
       </Row>
       <div className="form-field cms-field">
-        <label htmlFor={`${id}-html`}>{t('admin.blocks.callout.text')}</label>
+        <label htmlFor={`${id}-html`}>{fieldLabel(t('admin.blocks.callout.text'))}</label>
         <RichTextEditor id={`${id}-html`} value={d.html} onChange={(html) => onChange({ ...d, html })} />
       </div>
     </>
@@ -265,7 +266,7 @@ function PartForm({ block, onChange, id }) {
             <textarea id={`${id}-question`} rows={2} maxLength={500} value={d.question} onChange={(e) => onChange({ ...d, question: e.target.value })} />
           </Row>
           <fieldset className="cms-field">
-            <legend>{t('admin.blocks.part.choices')}</legend>
+            <legend>{fieldLabel(t('admin.blocks.part.choices'))}</legend>
             <p className="cms-muted">{t('admin.blocks.part.choicesHint')}</p>
             <ul className="cms-resource-list">
               {choices.map((choice, i) => (

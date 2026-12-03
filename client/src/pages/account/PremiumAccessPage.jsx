@@ -28,7 +28,6 @@ export default function PremiumAccessPage() {
           <OffersList />
         </>
       )}
-      <Notice variant="info">{t('account.premium.footNote')}</Notice>
     </div>
     </>
   );

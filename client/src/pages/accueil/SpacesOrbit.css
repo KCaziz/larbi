@@ -422,6 +422,17 @@
   background: var(--sp-chip-bg);
   border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
 }
+.spaces-chips a {
+  color: inherit;
+  text-decoration: none;
+}
+.spaces-chips li:has(a):hover {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.spaces-chips li:has(a) {
+  cursor: pointer;
+}
 .spaces-dots {
   display: flex;
   gap: 8px;

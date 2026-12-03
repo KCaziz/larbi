@@ -9,6 +9,7 @@ import AuthAside from '../../components/layout/AuthAside.jsx';
 import Button from '../../components/ui/Button.jsx';
 import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const initialForm = { email: '', password: '' };
 
@@ -66,7 +67,7 @@ export default function LoginPage() {
 
           <form className="form-stack" onSubmit={handleSubmit} noValidate>
             <div className="form-field">
-              <label htmlFor="email">{t('auth.login.emailLabel')}</label>
+              <label htmlFor="email">{fieldLabel(t('auth.login.emailLabel'))}</label>
               <input
                 id="email"
                 name="email"
@@ -77,7 +78,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="form-field">
-              <label htmlFor="password">{t('auth.login.passwordLabel')}</label>
+              <label htmlFor="password">{fieldLabel(t('auth.login.passwordLabel'))}</label>
               <input
                 id="password"
                 name="password"

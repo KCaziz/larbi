@@ -81,6 +81,32 @@ export default function AdminDashboardPage() {
         </Button>
       </PageToolbar>
 
+      {/* R25: what waits for an administrator — the regulatory watch and the data requests. */}
+      {(data.veille?.staleSources > 0 || data.veille?.toValidate > 0 || data.veille?.toPublish > 0 || data.dataRequests?.open > 0) && (
+        <ul className="dash-reminders">
+          {data.veille.staleSources > 0 && (
+            <li>
+              <Link to="/admin/veille">{t('admin.dashboard.staleSources', { count: data.veille.staleSources })}</Link>
+            </li>
+          )}
+          {data.veille.toValidate > 0 && (
+            <li>
+              <Link to="/admin/veille">{t('admin.dashboard.rulesToValidate', { count: data.veille.toValidate })}</Link>
+            </li>
+          )}
+          {data.veille.toPublish > 0 && (
+            <li>
+              <Link to="/admin/veille">{t('admin.dashboard.rulesToPublish', { count: data.veille.toPublish })}</Link>
+            </li>
+          )}
+          {data.dataRequests.open > 0 && (
+            <li>
+              <Link to="/admin/donnees">{t('admin.dashboard.dataRequestsOpen', { count: data.dataRequests.open })}</Link>
+            </li>
+          )}
+        </ul>
+      )}
+
       <div className="dash-stats">
         <Stat icon={GraduationCap} label={t('admin.dashboard.formationsPublished')} value={f.published} to="/admin/formations" />
         <Stat icon={GraduationCap} label={t('admin.status.in_review')} value={f.in_review} to="/admin/formations" />

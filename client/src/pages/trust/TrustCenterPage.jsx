@@ -14,6 +14,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import './Trust.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Trust and data centre (P6-19), screen C25. Lifts the "droit à l'effacement"
 // point: account deletion is complete and immediate (decided 2026-10-11,
@@ -168,7 +169,7 @@ function ShareConsentRow({ partage, t, onWithdraw }) {
           }}
         >
           <label className="sr-only" htmlFor={`withdraw-pwd-${partage.spaceId}-${partage.kind}`}>
-            {t('trust.currentPassword')}
+            {fieldLabel(t('trust.currentPassword'))}
           </label>
           <input
             id={`withdraw-pwd-${partage.spaceId}-${partage.kind}`}
@@ -238,7 +239,7 @@ function DevicesList({ data, t, language, onDone, onError }) {
       {asking && (
         <form className="trust-inline-form" onSubmit={submit}>
           <label className="sr-only" htmlFor="device-password">
-            {t('trust.currentPassword')}
+            {fieldLabel(t('trust.currentPassword'))}
           </label>
           <input id="device-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t('trust.currentPassword')} required />
           <Button type="submit">{t('trust.confirm')}</Button>
@@ -290,27 +291,27 @@ function ResetForm({ t, onDone, onError }) {
   return (
     <form className="trust-reset-form" onSubmit={submit} noValidate>
       <fieldset>
-        <legend>{t('trust.reset.choose')}</legend>
+        <legend>{fieldLabel(t('trust.reset.choose'))}</legend>
         <label>
           <input type="checkbox" checked={all} onChange={() => setParts(all ? [] : [...RESET_PARTS])} />
-          <strong>{t('trust.reset.all')}</strong>
+          <strong>{fieldLabel(t('trust.reset.all'))}</strong>
         </label>
         {RESET_PARTS.map((part) => (
           <label key={part}>
             <input type="checkbox" checked={parts.includes(part)} onChange={() => toggle(part)} />
-            {t(`trust.reset.parts.${part}`, { count: counts[part] ?? 0 })}
+            {fieldLabel(t(`trust.reset.parts.${part}`, { count: counts[part] ?? 0 }))}
           </label>
         ))}
       </fieldset>
       {parts.includes('accounts') && <p className="fin-hint">{t('trust.reset.accountsNote')}</p>}
       <p className="fin-hint">{t('trust.reset.keeps')}</p>
       <div className="fin-field">
-        <label htmlFor="reset-password">{t('trust.currentPassword')}</label>
+        <label htmlFor="reset-password">{fieldLabel(t('trust.currentPassword'))}</label>
         <input id="reset-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
       </div>
       <label>
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-        {t('trust.reset.consent')}
+        {fieldLabel(t('trust.reset.consent'))}
       </label>
       <Button type="submit" variant="danger" disabled={busy || parts.length === 0 || !password}>
         {t('trust.reset.submit')}
@@ -357,7 +358,7 @@ function ExportForm({ t, onDone, onError }) {
   return (
     <form className="trust-inline-form" onSubmit={submit}>
       <label className="sr-only" htmlFor="export-password">
-        {t('trust.currentPassword')}
+        {fieldLabel(t('trust.currentPassword'))}
       </label>
       <input id="export-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t('trust.currentPassword')} required />
       <Button type="submit" disabled={busy}>
@@ -400,11 +401,11 @@ function DeleteAccountForm({ t, userEmail, onDone, onError }) {
   return (
     <form className="trust-delete-form" onSubmit={submit}>
       <div className="fin-field">
-        <label htmlFor="delete-email">{t('trust.typeEmail', { email: userEmail })}</label>
+        <label htmlFor="delete-email">{fieldLabel(t('trust.typeEmail', { email: userEmail }))}</label>
         <input id="delete-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
       </div>
       <div className="fin-field">
-        <label htmlFor="delete-password">{t('trust.currentPassword')}</label>
+        <label htmlFor="delete-password">{fieldLabel(t('trust.currentPassword'))}</label>
         <input id="delete-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
       </div>
       <div className="trust-inline-form">

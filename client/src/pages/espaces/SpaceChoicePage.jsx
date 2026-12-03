@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Check, Lock, Mail, Plus } from 'lucide-react';
+import { ArrowRight, Check, Lock, Mail, Plus, Users, Wallet } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth.js';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
-import { SPACES, rememberSpace, spaceByKey, userSpaces } from '../../config/spaces.js';
+import { INTERNATIONAL_SOLUTIONS, PUBLIC_ICONS, PUBLICS_BY_SPACE, publicsOfSpace, rememberSpace, spaceByKey, userSolutions, userSpaces } from '../../config/spaces.js';
 import Button from '../../components/ui/Button.jsx';
 import brandMark from '../../assets/brand/fincludia-mark.png';
 import './SpaceChoice.css';
@@ -33,12 +33,24 @@ export default function SpaceChoicePage() {
     navigate(spaceByKey(key).home);
   };
 
-  const open = async (key) => {
-    setBusy(key);
+  // R29: a window — gestion budgétaire, gestion commune, or one public.
+  const enter = (window) => {
+    rememberSpace(window.space);
+    navigate(window.to);
+  };
+
+  // R27: a space, or (in the international space) one solution.
+  // R29: and, opened, straight into the window asked.
+  const open = async (key, solution = null, window = null) => {
+    setBusy(window?.id ?? solution ?? key);
     setError(null);
     try {
-      await api.post('/auth/espaces', { space: key });
+      await api.post('/auth/espaces', solution ? { space: key, solution } : { space: key });
       await refresh();
+      if (window) {
+        enter(window);
+        return;
+      }
       go(key);
     } catch (err) {
       setError(t(errorKey(err)));
@@ -64,7 +76,49 @@ export default function SpaceChoicePage() {
     }
   };
 
-  const closed = SPACES.filter((space) => !opened.includes(space.key));
+  // R29 (2026-12-03), the client: « là il devrait y avoir plus de choix […]
+  // mets tous les parcours ». Every window of FINCLUDIA, one card each: the
+  // ones the person works in first, then all the others, each with what it
+  // takes to start it (nothing for a public of an opened space, Premium for
+  // another space or another international solution).
+  const solutions = userSolutions(user);
+  const orgs = organisations.data?.organisations ?? [];
+  const halves = [
+    { id: 'budget', space: 'particulier', to: '/app', icon: Wallet, name: t('appNav.budgetApp'), text: t('workspaces.budget.intro') },
+    { id: 'shared', space: 'particulier', to: '/partage', icon: Users, name: t('appNav.sharedApp'), text: t('workspaces.shared.intro') },
+  ];
+  const publicWindow = (space, key) => ({
+    id: key ?? `${space}:aucun`,
+    space,
+    publicKey: key,
+    to: `${spaceByKey(space).home}?public=${key ?? 'aucun'}`,
+    icon: (key && PUBLIC_ICONS[key]) || spaceByKey(space).icon,
+    name: key ? t(`workspaces.publics.${key}.name`) : t(`workspaces.${space}.name`),
+    text: key ? t(`workspaces.publics.${key}.intro`) : t(`workspaces.${space}.description`),
+  });
+  const mineWindows = [
+    ...(opened.includes('particulier') ? halves : []),
+    ...['professionnel', 'international'].filter((space) => opened.includes(space)).flatMap((space) => publicsOfSpace(user, space, orgs).map((key) => publicWindow(space, key))),
+  ];
+  const mineIds = new Set(mineWindows.map((window) => window.id));
+  const others = [
+    ...(opened.includes('particulier') ? [] : halves.map((window) => ({ ...window, action: 'premium', spaceKey: 'particulier' }))),
+    ...PUBLICS_BY_SPACE.professionnel
+      .filter((key) => !mineIds.has(key))
+      .map((key) => ({ ...publicWindow('professionnel', key), action: opened.includes('professionnel') ? 'start' : 'premium', spaceKey: 'professionnel' })),
+    ...INTERNATIONAL_SOLUTIONS.filter((key) => !mineIds.has(key) && !solutions.includes(key)).map((key) => ({ ...publicWindow('international', key), action: 'premium', spaceKey: 'international', solution: key })),
+  ];
+
+  const card = (window, children, extra = '') => (
+    <>
+      <span className="space-card-icon" aria-hidden="true">
+        <window.icon size={extra ? 22 : 26} />
+      </span>
+      <span className="space-card-name">{window.name}</span>
+      <span className="space-card-text">{window.text}</span>
+      {children}
+    </>
+  );
 
   return (
     <main className="space-choice">
@@ -77,17 +131,15 @@ export default function SpaceChoicePage() {
         <p className="space-choice-intro">{t('workspaces.choice.intro')}</p>
 
         <ul className="space-choice-grid">
-          {SPACES.filter((space) => opened.includes(space.key)).map((space) => (
-            <li key={space.key}>
-              <button type="button" className={`space-card space-card-${space.key}`} onClick={() => go(space.key)}>
-                <span className="space-card-icon" aria-hidden="true">
-                  <space.icon size={26} />
-                </span>
-                <span className="space-card-name">{t(`workspaces.${space.key}.name`)}</span>
-                <span className="space-card-text">{t(`workspaces.${space.key}.description`)}</span>
-                <span className="space-card-go">
-                  {t('workspaces.choice.enter')} <ArrowRight size={16} aria-hidden="true" className="icon-dir" />
-                </span>
+          {mineWindows.map((window) => (
+            <li key={window.id}>
+              <button type="button" className={`space-card space-card-${window.space} space-card-window-${window.id}`} onClick={() => enter(window)}>
+                {card(
+                  window,
+                  <span className="space-card-go">
+                    {t('workspaces.choice.enter')} <ArrowRight size={16} aria-hidden="true" className="icon-dir" />
+                  </span>,
+                )}
               </button>
             </li>
           ))}
@@ -116,33 +168,36 @@ export default function SpaceChoicePage() {
           </section>
         )}
 
-        {closed.length > 0 && (
+        {others.length > 0 && (
           <section className="space-choice-section" aria-labelledby="space-more">
             <h2 id="space-more">
-              <Plus size={18} aria-hidden="true" /> {t('workspaces.choice.moreTitle')}
+              <Plus size={18} aria-hidden="true" /> {t('workspaces.choice.allTitle')}
             </h2>
-            <p>{t(premium ? 'workspaces.choice.moreIntro' : 'workspaces.choice.premiumOnly')}</p>
+            <p>{t(premium ? 'workspaces.choice.allIntroPremium' : 'workspaces.choice.allIntro')}</p>
             <ul className="space-choice-grid space-choice-grid-closed">
-              {closed.map((space) => (
-                <li key={space.key} className="space-card space-card-closed">
-                  <span className="space-card-icon" aria-hidden="true">
-                    <space.icon size={22} />
-                  </span>
-                  <span className="space-card-name">{t(`workspaces.${space.key}.name`)}</span>
-                  <span className="space-card-text">{t(`workspaces.${space.key}.description`)}</span>
-                  {premium ? (
-                    <Button variant="secondary" disabled={busy === space.key} onClick={() => open(space.key)}>
-                      <Plus size={16} aria-hidden="true" /> {t('workspaces.choice.open')}
-                    </Button>
-                  ) : (
-                    <span className="space-card-lock">
-                      <Lock size={14} aria-hidden="true" /> {t('workspaces.choice.premiumBadge')}
-                    </span>
+              {others.map((window) => (
+                <li key={window.id} className="space-card space-card-closed">
+                  {card(
+                    window,
+                    window.action === 'start' ? (
+                      <Button variant="secondary" onClick={() => enter(window)}>
+                        <Plus size={16} aria-hidden="true" /> {t('workspaces.choice.start')}
+                      </Button>
+                    ) : premium ? (
+                      <Button variant="secondary" disabled={busy === window.id} onClick={() => open(window.spaceKey, window.solution ?? null, window)}>
+                        <Plus size={16} aria-hidden="true" /> {t(window.solution ? 'workspaces.choice.openSolution' : 'workspaces.choice.open')}
+                      </Button>
+                    ) : (
+                      <span className="space-card-lock">
+                        <Lock size={14} aria-hidden="true" /> {t('workspaces.choice.premiumBadge')}
+                      </span>
+                    ),
+                    'closed',
                   )}
                 </li>
               ))}
             </ul>
-            {!premium && (
+            {!premium && others.some((window) => window.action === 'premium') && (
               <Button to="/app/parametres/premium" variant="secondary" arrow>
                 {t('workspaces.choice.goPremium')}
               </Button>

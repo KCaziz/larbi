@@ -31,15 +31,22 @@ function Assistant() {
   const audience = pathname.startsWith('/app') ? 'app' : 'site';
   // Fetched once per visit and shared by every page (useSharedApi): they only
   // change when an administrator publishes.
-  const entries = useSharedApi(`/chatbot/entries?lang=${lang}&audience=${audience}`, { ttl: 300_000 });
+  // R25-05 (2026-12-02): loaded the first time the assistant is opened (or
+  // hovered), not on every page: three requests fewer on each first visit.
+  const [wanted, setWanted] = useState(false);
+  const entries = useSharedApi(wanted ? `/chatbot/entries?lang=${lang}&audience=${audience}` : null, { ttl: 300_000 });
   // The deterministic resolver (P3-19) is content of its own: the panel must
   // be reachable when an administrator published intents but no predefined
   // question yet. Without this, the free-text field could never be used.
-  const intents = useSharedApi(`/fin-assistant/intents?lang=${lang}`, { ttl: 300_000 });
+  const intents = useSharedApi(wanted ? `/fin-assistant/intents?lang=${lang}` : null, { ttl: 300_000 });
   // Guided paths an administrator published (R11-03): a question, then the next.
-  const flows = useSharedApi('/fin-assistant/flows', { ttl: 300_000 });
+  const flows = useSharedApi(wanted ? '/fin-assistant/flows' : null, { ttl: 300_000 });
   const [flow, setFlow] = useState(null); // { flow, stepKey } | { flow, ended: true }
   const [open, setOpen] = useState(false);
+  // Opening the panel (from its button or from the top bar) asks for its content.
+  useEffect(() => {
+    if (open) setWanted(true);
+  }, [open]);
   const [selectedId, setSelectedId] = useState(null);
   const [query, setQuery] = useState('');
   const [resolving, setResolving] = useState(false);
@@ -152,7 +159,9 @@ function Assistant() {
   // own empty state — the footer offers the contact page in every state, which
   // is the way out a person actually needs.
   const empty = list.length === 0 && !hasResolver && flowList.length === 0;
-  if (empty && !open) return null;
+  // Before its content is asked for, the button shows; once read and empty, it hides.
+  const loaded = entries.status !== 'loading' && intents.status !== 'loading' && flows.status !== 'loading';
+  if (wanted && loaded && empty && !open) return null;
 
   const showingResolvedIntent = resolved?.type === 'intent';
   const showingFallback = resolved?.type === 'fallback';
@@ -333,13 +342,15 @@ function Assistant() {
 
       {/* The floating launcher appears only when there is something to launch;
           the panel above answers the top bar either way. */}
-      {!empty && (
+      {(!empty || !wanted) && (
         <button
           ref={toggleRef}
           type="button"
           className="chatbot-toggle"
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
+          onMouseEnter={() => setWanted(true)}
+          onFocus={() => setWanted(true)}
           onClick={() => (open ? close() : setOpen(true))}
         >
           {open ? <X size={20} strokeWidth={2} aria-hidden="true" /> : <MessageCircleQuestion size={20} strokeWidth={1.9} aria-hidden="true" />}

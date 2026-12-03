@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { FlaskConical, Wallet } from 'lucide-react';
 import { REALITIES } from '../../lib/finControls.js';
 import './Fincludia.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The client's « sélecteur Réel / Fictif » (P1-12), with the strong visual
 // separation and the permanent SIMULATION badge.
@@ -22,7 +23,7 @@ export default function RealityToggle({ value, onChange, name = 'fin-reality' })
 
   return (
     <fieldset className={fictional ? 'fin-reality fin-reality-fictional' : 'fin-reality'}>
-      <legend>{t('fincludia.reality.legend')}</legend>
+      <legend>{fieldLabel(t('fincludia.reality.legend'))}</legend>
       <div className="fin-reality-options">
         {REALITIES.map((reality) => {
           const Icon = reality === 'fictif' ? FlaskConical : Wallet;
@@ -39,7 +40,7 @@ export default function RealityToggle({ value, onChange, name = 'fin-reality' })
                 onChange={() => onChange(reality)}
               />
               <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t(`fincludia.reality.${reality}`)}</span>
+              <span>{fieldLabel(t(`fincludia.reality.${reality}`))}</span>
             </label>
           );
         })}

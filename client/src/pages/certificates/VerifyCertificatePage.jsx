@@ -13,6 +13,7 @@ import Section from '../../components/ui/Section.jsx';
 import '../Pages.css';
 import '../learn/Certificate.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Same format as the server (services/certificate.service.js); the server stays
 // the authority, this only saves a request for an obvious typo.
@@ -49,7 +50,7 @@ export default function VerifyCertificatePage() {
           <div className="form-card">
             <form className="verify-form" onSubmit={submit} noValidate>
               <div className="form-field">
-                <label htmlFor="certificate-number">{t('verify.label')}</label>
+                <label htmlFor="certificate-number">{fieldLabel(t('verify.label'))}</label>
                 <input
                   id="certificate-number"
                   name="number"

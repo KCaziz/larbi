@@ -45,6 +45,8 @@ export const createRecurrenceSchema = z
     accountId: z.string().uuid().nullable().optional(),
     creationMode: z.enum(CREATION_MODES).optional(),
     weekendRule: z.enum(WEEKEND_RULES).optional(),
+    // R28: a monthly income paid at the end of the month funds the next month.
+    fundsNextMonth: z.boolean().optional(),
     note,
     scope: scopeSchema.optional(),
     consentUses: consentUsesSchema.optional(),
@@ -67,6 +69,8 @@ export const updateRecurrenceSchema = z
     accountId: z.string().uuid().nullable().optional(),
     creationMode: z.enum(CREATION_MODES).optional(),
     weekendRule: z.enum(WEEKEND_RULES).optional(),
+    // R28: a monthly income paid at the end of the month funds the next month.
+    fundsNextMonth: z.boolean().optional(),
     note,
     scope: scopeSchema.optional(),
     consentUses: consentUsesSchema.optional(),

@@ -14,6 +14,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Section from '../../components/ui/Section.jsx';
 import './Simulators.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The simulation workshop (P4-16), screen C18: one entry point for every
 // calculator. Search a type of simulation, run it, keep the scenario with its
@@ -124,7 +125,7 @@ export default function WorkshopPage() {
 
       <Section>
         <div className="form-field workshop-search">
-          <label htmlFor="workshop-search">{t('workshop.searchLabel')}</label>
+          <label htmlFor="workshop-search">{fieldLabel(t('workshop.searchLabel'))}</label>
           <input id="workshop-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
 

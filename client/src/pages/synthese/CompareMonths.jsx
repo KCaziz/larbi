@@ -5,6 +5,7 @@ import { formatAmount, formatRatio } from '../../lib/format.js';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import GroupedBars from '../../components/fincludia/charts/GroupedBars.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Comparer deux mois » (P8-24): two months of the person's choosing, side by
 // side. Each figure and its change (PB-F023) come from the server; the screen
@@ -33,11 +34,11 @@ export default function CompareMonths() {
       <p className="fin-hint">{t('synthesis.compare.intro')}</p>
       <div className="synthesis-compare-pickers">
         <label htmlFor="compare-a">
-          {t('synthesis.compare.first')}
+          {fieldLabel(t('synthesis.compare.first'))}
           <input id="compare-a" type="month" value={a} onChange={(event) => event.target.value && setA(event.target.value)} />
         </label>
         <label htmlFor="compare-b">
-          {t('synthesis.compare.second')}
+          {fieldLabel(t('synthesis.compare.second'))}
           <input id="compare-b" type="month" value={b} onChange={(event) => event.target.value && setB(event.target.value)} />
         </label>
       </div>

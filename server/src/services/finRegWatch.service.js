@@ -8,8 +8,8 @@ import { mailAvailable, sendMail } from './mail.service.js';
 // R25 (2026-12-01): la veille réglementaire. See constants/finRegWatch.js.
 //
 // The back-office side (FINCLUDIA's administrators): the official sources and
-// their freshness, the rules written from them, their review by TWO
-// administrators who are not the author, the publication with the
+// their freshness, the rules written from them, their validation by an
+// administrator (R25, 2026-12-02: one is enough), the publication with the
 // organisations it concerns, the bulletin.
 //
 // The organisations' side: only PUBLISHED rules, those that concern their
@@ -233,19 +233,16 @@ export async function submitRule(prisma, admin, id) {
 }
 
 /**
- * ECR-0146 / DRT-013: two approvals, by two people, neither of them the
- * author. The second one makes the rule « approved »; it is published apart.
+ * ECR-0146: the human validation before publication. R25 (2026-12-02, the
+ * client): ONE administrator is enough — the author may validate their own
+ * rule. Publishing stays a separate step, after the organisations concerned
+ * are counted.
  */
 export async function approveRule(prisma, admin, id, comment = null) {
   const row = await ruleOr404(prisma, id);
   if (row.status !== 'submitted') throw new HttpError(409, 'Only a submitted rule can be approved', { reason: 'notSubmitted', status: row.status });
-  if (row.authorId === admin.id) throw new HttpError(403, 'The author cannot approve their own rule', { reason: 'ownRule' });
-  if (row.firstApproverId === admin.id) throw new HttpError(403, 'A second, different person must approve', { reason: 'alreadyApproved' });
-  const data = row.firstApproverId
-    ? { secondApproverId: admin.id, secondApprovedAt: new Date(), status: 'approved' }
-    : { firstApproverId: admin.id, firstApprovedAt: new Date() };
-  await prisma.finRegRule.update({ where: { id }, data });
-  await event(prisma, id, admin.id, row.firstApproverId ? 'approved2' : 'approved1', comment);
+  await prisma.finRegRule.update({ where: { id }, data: { firstApproverId: admin.id, firstApprovedAt: new Date(), status: 'approved' } });
+  await event(prisma, id, admin.id, 'approved', comment);
   return getRuleAdmin(prisma, id);
 }
 
@@ -291,7 +288,7 @@ async function cohortCounts(prisma, rule) {
 /** « Publier » : only an approved rule; the version it replaces is closed. */
 export async function publishRule(prisma, admin, id) {
   const row = await ruleOr404(prisma, id);
-  if (row.status !== 'approved') throw new HttpError(409, 'Only a rule approved twice can be published', { reason: 'notApproved', status: row.status });
+  if (row.status !== 'approved') throw new HttpError(409, 'Only a validated rule can be published', { reason: 'notApproved', status: row.status });
   const now = new Date();
   await prisma.$transaction(async (tx) => {
     if (row.previousId) await tx.finRegRule.updateMany({ where: { id: row.previousId, status: 'published' }, data: { status: 'replaced' } });
@@ -479,6 +476,39 @@ export async function watchOf(prisma, ctx, user) {
   };
 }
 
+/**
+ * R25 (2026-12-02): the public page of the watch — the published rules in
+ * force or coming, with their text, dates and official source. Who they
+ * concern exactly is said inside each organisation's space.
+ */
+export async function publicWatch(prisma) {
+  const today = startOfToday();
+  const rows = await prisma.finRegRule.findMany({
+    where: { status: 'published', OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] },
+    include: { source: true },
+    orderBy: [{ publishedAt: 'desc' }],
+    take: 60,
+  });
+  return {
+    themes: REG_THEMES,
+    rules: rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      summary: row.summary,
+      theme: row.theme,
+      reference: row.reference,
+      article: row.article,
+      sourceUrl: row.sourceUrl ?? row.source?.url ?? null,
+      authority: row.source?.authority ?? null,
+      effectiveFrom: day(row.effectiveFrom),
+      effectiveTo: day(row.effectiveTo),
+      state: stateOf(row, today),
+      publics: asList(row.publics),
+      version: row.version,
+    })),
+  };
+}
+
 /** « Accuser lecture » — a receipt, never a statement of compliance. */
 export async function acknowledge(prisma, ctx, user, ruleId) {
   const row = await prisma.finRegRule.findUnique({ where: { id: ruleId } });
@@ -499,3 +529,30 @@ export async function setSubscription(prisma, user, { themes, email, consent }) 
   await prisma.finRegSubscription.upsert({ where: { userId: user.id }, update: data, create: { userId: user.id, ...data } });
   return subscriptionOf(prisma, user);
 }
+
+// ---- R25 (2026-12-02): the regulatory validator of a partner accounting firm ----------
+// DRT-013 (« validateur réglementaire »): besides FINCLUDIA's administrators, the
+// manager or the controller of an accounting firm validates — or rejects — the
+// rules submitted. Its members (« member ») only read. Publishing stays with
+// FINCLUDIA.
+const VALIDATOR_ROLES = ['manager', 'controller'];
+
+async function firmValidator(prisma, user, spaceId) {
+  const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id, space: { active: true, kind: 'accounting' } } });
+  if (!member) throw new HttpError(404, 'Space not found', { reason: 'spaceNotFound' });
+  return member;
+}
+
+export async function firmRulesToValidate(prisma, user, spaceId) {
+  const member = await firmValidator(prisma, user, spaceId);
+  const rows = await prisma.finRegRule.findMany({ where: { status: 'submitted' }, include: { source: true }, orderBy: { updatedAt: 'asc' } });
+  return { canValidate: VALIDATOR_ROLES.includes(member.role), rules: rows.map((row) => ({ ...toRule(row), author: undefined })) };
+}
+
+export async function firmDecide(prisma, user, spaceId, ruleId, decision, text) {
+  const member = await firmValidator(prisma, user, spaceId);
+  if (!VALIDATOR_ROLES.includes(member.role)) throw new HttpError(403, 'Your role does not allow this', { reason: 'roleForbidden', role: member.role });
+  const result = decision === 'approuver' ? await approveRule(prisma, user, ruleId, text ?? null) : await rejectRule(prisma, user, ruleId, text);
+  return { rule: { ...result.rule, author: undefined } };
+}
+

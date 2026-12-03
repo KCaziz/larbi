@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '../../lib/format.js';
 import { RATE_PERIODS, convertRate } from '../../lib/ratePeriods.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // A period beside a rate (recette R11-14): per month, quarter, half-year or
 // year. Used alone (RatePeriodSelect) where a form already draws its own input.
@@ -30,7 +31,7 @@ export function RateEquivalent({ value, period, target = 'annuel' }) {
 export default function RateField({ id, label, value, period, onChange, onPeriodChange, hint, required = false }) {
   return (
     <div className="fin-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{fieldLabel(label)}</label>
       <div className="rate-field">
         <input id={id} type="number" step="0.001" min="0" max="100" inputMode="decimal" value={value} required={required} onChange={(event) => onChange(event.target.value)} />
         <span className="rate-field-unit">%</span>

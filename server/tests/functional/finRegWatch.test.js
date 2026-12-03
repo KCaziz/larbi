@@ -41,8 +41,8 @@ const rule = (extra = {}) => ({
 });
 
 describe('R25 — veille réglementaire : the review', () => {
-  test('two approvers who are not the author, then the publication; nothing shows before', async () => {
-    const [author, second, third] = [await t.admin(), await t.admin(), await t.admin()];
+  test('one administrator writes, validates and publishes; nothing shows before', async () => {
+    const author = await t.admin();
     const pme = await company('PUB-06');
     const pmi = await company('PUB-07');
 
@@ -55,19 +55,14 @@ describe('R25 — veille réglementaire : the review', () => {
     const watch = async (c) => (await t.request('GET', '/fin/entreprise/veille', { user: c.owner, headers: c.as })).body;
     assert.deepEqual((await watch(pme)).rules, [], 'a draft is invisible to the organisations');
 
-    assert.equal((await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author })).status, 200);
-    const own = await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: {} });
-    assert.equal(own.status, 403);
-    assert.equal(own.body.error.details.reason, 'ownRule');
-    assert.equal((await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: second, json: {} })).status, 200);
-    const twice = await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: second, json: {} });
-    assert.equal(twice.status, 403);
-    assert.equal(twice.body.error.details.reason, 'alreadyApproved');
     const early = await t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author });
-    assert.equal(early.status, 409, 'one approval is not enough');
+    assert.equal(early.status, 409, 'not validated yet');
+    assert.equal((await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author })).status, 200);
     assert.deepEqual((await watch(pme)).rules, [], 'still invisible');
 
-    const approved = await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: third, json: { comment: 'Conforme au JO' } });
+    // R25 (2026-12-02): one administrator is enough, the author included.
+    const approved = await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: { comment: 'Conforme au JO' } });
+    assert.equal(approved.status, 200);
     assert.equal(approved.body.rule.status, 'approved');
     assert.deepEqual({ organisations: approved.body.cohort.organisations, people: approved.body.cohort.people }, { organisations: 1, people: 1 }, 'counted, never listed');
     assert.equal(approved.body.cohort.members, undefined);
@@ -76,7 +71,7 @@ describe('R25 — veille réglementaire : the review', () => {
     assert.equal(published.body.rule.status, 'published');
     assert.deepEqual(
       published.body.journal.map((e) => e.action),
-      ['created', 'submitted', 'approved1', 'approved2', 'published', 'notified'],
+      ['created', 'submitted', 'approved', 'published', 'notified'],
     );
 
     const seen = await watch(pme);
@@ -110,8 +105,9 @@ describe('R25 — veille réglementaire : the review', () => {
     assert.equal(insecure.body.error.details.reason, 'sourceNotOfficial');
   });
 
-  test('a rejection sends the rule back to its author; a change clears the approvals', async () => {
-    const [author, reviewer] = [await t.admin(), await t.admin()];
+  test('a rejection sends the rule back to draft; a change clears the validation', async () => {
+    const author = await t.admin();
+    const reviewer = author;
     const id = (await t.request('POST', '/admin/veille/regles', { user: author, json: rule() })).body.rule.id;
     await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
     await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: reviewer, json: {} });
@@ -123,12 +119,11 @@ describe('R25 — veille réglementaire : the review', () => {
   });
 
   test('a new version replaces the published one, and the organisation sees what changed', async () => {
-    const [author, a, b] = [await t.admin(), await t.admin(), await t.admin()];
+    const author = await t.admin();
     const pme = await company('PUB-06');
     const publish = async (id) => {
       await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
-      await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: a, json: {} });
-      await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: b, json: {} });
+      await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: {} });
       return t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author });
     };
     const v1 = (await t.request('POST', '/admin/veille/regles', { user: author, json: rule() })).body.rule.id;
@@ -149,12 +144,11 @@ describe('R25 — veille réglementaire : the review', () => {
 
 describe('R25 — veille réglementaire : the organisations', () => {
   test('a profile without its wilaya: the impact of a local rule is undetermined, and said so', async () => {
-    const [author, a, b] = [await t.admin(), await t.admin(), await t.admin()];
+    const author = await t.admin();
     const pme = await company('PUB-06', null);
     const id = (await t.request('POST', '/admin/veille/regles', { user: author, json: rule({ publics: [], wilayas: ['31 — Oran'] }) })).body.rule.id;
     await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
-    await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: a, json: {} });
-    await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: b, json: {} });
+    await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: {} });
     await t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author });
     const seen = (await t.request('GET', '/fin/entreprise/veille', { user: pme.owner, headers: pme.as })).body;
     assert.equal(seen.profile.complete, false);
@@ -162,7 +156,7 @@ describe('R25 — veille réglementaire : the organisations', () => {
   });
 
   test('the bulletin by email needs the consent; the subscriber receives the rules of their themes', async () => {
-    const [author, a, b] = [await t.admin(), await t.admin(), await t.admin()];
+    const author = await t.admin();
     const pme = await company('PUB-06');
     const noConsent = await t.request('PUT', '/fin/entreprise/veille/abonnement', { user: pme.owner, headers: pme.as, json: { themes: ['fiscal'], email: true } });
     assert.equal(noConsent.status, 422);
@@ -172,8 +166,7 @@ describe('R25 — veille réglementaire : the organisations', () => {
 
     const id = (await t.request('POST', '/admin/veille/regles', { user: author, json: rule() })).body.rule.id;
     await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
-    await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: a, json: {} });
-    await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: b, json: {} });
+    await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: {} });
     const before = outbox.length;
     await t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author });
     const sent = outbox.slice(before).filter((mail) => mail.to === pme.owner.email);

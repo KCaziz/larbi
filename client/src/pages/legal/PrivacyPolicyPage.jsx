@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
 import PageHeader from '../../components/layout/PageHeader.jsx';
@@ -32,7 +33,9 @@ export default function PrivacyPolicyPage() {
           <h2>{t('privacy.rightsTitle')}</h2>
           <dl>
             <dt>{t('privacy.rightsContact')}</dt>
-            <dd className="todo">{t('privacy.toComplete')}</dd>
+            <dd>
+              {t('privacy.rightsForm')} <Link to="/mes-donnees">{t('nav.myData')}</Link>
+            </dd>
           </dl>
         </div>
       </Section>

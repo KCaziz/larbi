@@ -11,6 +11,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import { useCatalogueBase } from '../../lib/useToolsBase.js';
 import '../../components/quiz/Quiz.css';
 import './Learn.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // A quiz, as a learner takes it: introduction -> questions -> result. The questions come without
 // their answers (the server keeps them), and the answers are graded by the server: this page
@@ -37,7 +38,7 @@ function Question({ question, index, answer, onChange, feedback }) {
   return (
     <fieldset className="quiz-item">
       <legend>
-        <span className="sr-only">{t('quiz.questionNumber', { n: index + 1 })}: </span>
+        <span className="sr-only">{fieldLabel(t('quiz.questionNumber', { n: index + 1 }))}: </span>
         {index + 1}. {question.prompt}
       </legend>
       <small>

@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api.js';
 import Button from '../ui/Button.jsx';
 import './Newsletter.css';
 import { track } from '../../lib/analytics.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Newsletter sign-up (double opt-in): the server sends a confirmation link and
 // nothing is subscribed until it is clicked. The page never learns whether the
@@ -48,7 +49,7 @@ export default function NewsletterForm() {
       ) : (
         <form className="newsletter-form" onSubmit={submit} noValidate>
           <label htmlFor="newsletter-email" className="sr-only">
-            {t('newsletter.emailLabel')}
+            {fieldLabel(t('newsletter.emailLabel'))}
           </label>
           <input
             id="newsletter-email"

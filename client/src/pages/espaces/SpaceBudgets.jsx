@@ -9,6 +9,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import GroupedBars from '../../components/fincludia/charts/GroupedBars.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The common budgets of one space (P9-05): an envelope per category and month,
 // the remainder (COL-F06, which may be negative) and the consumption (COL-F07).
@@ -46,7 +47,7 @@ export default function SpaceBudgets({ t, language, spaceId, space, canEdit, run
       <h2>{t('spaces.budgets.title')}</h2>
       <p className="spaces-help">{t('spaces.budgets.intro')}</p>
       <label htmlFor="space-budget-month">
-        {t('spaces.budgets.month')}
+        {fieldLabel(t('spaces.budgets.month'))}
         <input id="space-budget-month" type="month" value={month} onChange={(event) => event.target.value && setMonth(event.target.value)} />
       </label>
 
@@ -102,7 +103,7 @@ export default function SpaceBudgets({ t, language, spaceId, space, canEdit, run
         <form className="spaces-form" onSubmit={save}>
           <div className="spaces-form-grid">
             <label htmlFor="space-budget-category">
-              {t('spaces.budgets.category')}
+              {fieldLabel(t('spaces.budgets.category'))}
               <select id="space-budget-category" value={category} onChange={(event) => setCategory(event.target.value)}>
                 {data.categories.map((item) => (
                   <option key={item.key} value={item.key}>

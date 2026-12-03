@@ -15,6 +15,7 @@ import EmptyState from '../../../components/cms/EmptyState.jsx';
 import Field from '../../../components/cms/Field.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import './Platform.css';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 const ROLES = ['user', 'admin'];
 const LEVELS = ['standard', 'premium'];
@@ -320,7 +321,7 @@ function AccountTypes() {
       render: (type) => (
         <label className="cms-check">
           <input type="checkbox" checked={type.isActive} onChange={() => toggleActive(type)} />
-          {type.isActive ? t('admin.accountTypes.active') : t('admin.accountTypes.inactive')}
+          {fieldLabel(type.isActive ? t('admin.accountTypes.active') : t('admin.accountTypes.inactive'))}
         </label>
       ),
     },

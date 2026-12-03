@@ -8,6 +8,7 @@ import { formatDate } from '../../lib/format.js';
 import FigureCard from '../fincludia/FigureCard.jsx';
 import Button from '../ui/Button.jsx';
 import './ModuleValidation.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const STEPS = ['diagnostic', 'method', 'result', 'interpretation', 'decision'];
 const RATINGS = [1, 0.5, 0];
@@ -128,7 +129,7 @@ function ModuleBlock({ base, module, onChange }) {
       <h3 id="academy-exercise">{t('academy.exerciseTitle')}</h3>
       <p className="academy-text">{module.exercise || t('academy.exerciseInLesson')}</p>
       <label className="academy-field">
-        <span>{t('academy.yourAnswer')}</span>
+        <span>{fieldLabel(t('academy.yourAnswer'))}</span>
         <textarea rows={4} maxLength={5000} value={text} onChange={(e) => setAnswer(e.target.value)} />
       </label>
       <Button variant="secondary" disabled={busy || !text.trim()} onClick={() => save('exercice', { answer: text }, 'academy.answerSaved', reset)}>
@@ -140,12 +141,12 @@ function ModuleBlock({ base, module, onChange }) {
           <CorrectionTitle />
           <p className="academy-text">{module.correction}</p>
           <fieldset>
-            <legend>{t('academy.stepsLegend')}</legend>
+            <legend>{fieldLabel(t('academy.stepsLegend'))}</legend>
             {STEPS.map((step, i) => (
               <label key={step} className="academy-step">
                 <input type="checkbox" checked={ticked.includes(i)} onChange={() => toggle(i)} />
                 <span>
-                  <strong>{t(`academy.steps.${step}`)}</strong> — {t(`academy.stepsHint.${step}`)}
+                  <strong>{fieldLabel(t(`academy.steps.${step}`))}</strong> — {fieldLabel(t(`academy.stepsHint.${step}`))}
                 </span>
               </label>
             ))}
@@ -163,7 +164,7 @@ function ModuleBlock({ base, module, onChange }) {
       {module.challenge && <p className="academy-text academy-muted">{t('academy.challenge', { text: module.challenge })}</p>}
       {module.proof && <p className="academy-text academy-muted">{t('academy.proof', { text: module.proof })}</p>}
       <label className="academy-field">
-        <span>{t('academy.evidence')}</span>
+        <span>{fieldLabel(t('academy.evidence'))}</span>
         <input type="text" maxLength={300} value={ref} onChange={(e) => setEvidence(e.target.value)} placeholder={t('academy.evidencePlaceholder')} />
       </label>
       <div className="academy-actions">
@@ -223,7 +224,7 @@ function CaseBlock({ base, item, onChange }) {
         </>
       )}
       <label className="academy-field">
-        <span>{t('academy.caseAnswer')}</span>
+        <span>{fieldLabel(t('academy.caseAnswer'))}</span>
         <textarea rows={8} maxLength={10000} value={text} onChange={(e) => setAnswer(e.target.value)} />
       </label>
       <Button variant="secondary" disabled={busy || !text.trim()} onClick={() => save('cas', { answer: text }, 'academy.answerSaved', reset)}>
@@ -266,8 +267,8 @@ function CaseBlock({ base, item, onChange }) {
           <label className={criticalError ? 'academy-step academy-critical is-on' : 'academy-step academy-critical'}>
             <input type="checkbox" checked={criticalError} onChange={(e) => setCritical(e.target.checked)} />
             <span>
-              {t('academy.caseCritical')}
-              <small>{t('academy.caseCriticalEffect')}</small>
+              {fieldLabel(t('academy.caseCritical'))}
+              <small>{fieldLabel(t('academy.caseCriticalEffect'))}</small>
             </span>
           </label>
           <Button disabled={busy || !complete} onClick={() => save('cas', { ratings: rated, criticalError }, criticalError ? 'academy.caseSavedCritical' : 'academy.caseSaved', reset)}>
@@ -314,7 +315,7 @@ function VariantExercise({ base, variant, onChange }) {
               }}
             >
               <label className="academy-field">
-                <span>{t('academy.variantAnswer', { unit: variant.unit || '—' })}</span>
+                <span>{fieldLabel(t('academy.variantAnswer', { unit: variant.unit || '—' }))}</span>
                 <input type="text" inputMode="decimal" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={40} required />
               </label>
               <Button type="submit" variant="secondary" disabled={busy || !answer.trim()}>

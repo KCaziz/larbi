@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, errorKey } from '../../lib/api.js';
 import Button from '../ui/Button.jsx';
 import BlockRenderer from '../blocks/BlockRenderer.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // R24 (2026-11-30, test.txt « coté formations »): a lesson read one part at a
 // time. The parts already validated stay readable (going back), the current
@@ -85,7 +86,7 @@ export default function LessonParts({ slug, courseId, course, onProgress }) {
                   part.choices.map((label, i) => (
                     <label key={i} className="learn-part-choice">
                       <input type="radio" name={`part-${part.index}`} checked={choice[part.index] === i} onChange={() => setChoice((c) => ({ ...c, [part.index]: i }))} />
-                      <span>{label}</span>
+                      <span>{fieldLabel(label)}</span>
                     </label>
                   ))}
               </fieldset>

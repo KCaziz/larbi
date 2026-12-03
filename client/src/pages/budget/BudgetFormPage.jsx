@@ -14,6 +14,7 @@ import ColorPicker from '../../components/fincludia/ColorPicker.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Budget.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // BUD-02 « Créer / modifier budget », at its own address (P8-25):
 // `/app/budgets/nouveau` and `/app/budgets/:id/modifier`. A new budget opens
@@ -127,19 +128,19 @@ function BudgetForm({ budget, onSubmit }) {
       )}
       <div className="budget-create-grid">
         <div className="fin-field">
-          <label htmlFor="new-budget-label">{t('budget.label')}</label>
+          <label htmlFor="new-budget-label">{fieldLabel(t('budget.label'))}</label>
           <input id="new-budget-label" value={form.label} maxLength={80} required onChange={(event) => setForm({ ...form, label: event.target.value })} />
         </div>
         <div className="fin-field">
-          <label htmlFor="new-budget-start">{t('budget.periodStart')}</label>
+          <label htmlFor="new-budget-start">{fieldLabel(t('budget.periodStart'))}</label>
           <DateInput id="new-budget-start" value={form.periodStart} required onChange={(event) => setForm({ ...form, periodStart: event.target.value })} />
         </div>
         <div className="fin-field">
-          <label htmlFor="new-budget-end">{t('budget.periodEnd')}</label>
+          <label htmlFor="new-budget-end">{fieldLabel(t('budget.periodEnd'))}</label>
           <DateInput id="new-budget-end" value={form.periodEnd} required onChange={(event) => setForm({ ...form, periodEnd: event.target.value })} />
         </div>
         <div className="fin-field">
-          <label htmlFor="new-budget-recurrence">{t('budget.recurrence')}</label>
+          <label htmlFor="new-budget-recurrence">{fieldLabel(t('budget.recurrence'))}</label>
           <select id="new-budget-recurrence" value={form.recurrence} onChange={(event) => setForm({ ...form, recurrence: event.target.value })}>
             {['none', 'weekly', 'monthly', 'quarterly', 'yearly'].map((option) => (
               <option key={option} value={option}>
@@ -149,7 +150,7 @@ function BudgetForm({ budget, onSubmit }) {
           </select>
         </div>
         <div className="fin-field">
-          <label htmlFor="new-budget-account">{t('budget.account')}</label>
+          <label htmlFor="new-budget-account">{fieldLabel(t('budget.account'))}</label>
           <select id="new-budget-account" value={form.accountId} onChange={(event) => setForm({ ...form, accountId: event.target.value })}>
             <option value="">{t('budget.accountAll')}</option>
             {spendable.map((account) => (
@@ -164,7 +165,7 @@ function BudgetForm({ budget, onSubmit }) {
         </div>
         {budget && (
           <div className="fin-field">
-            <label htmlFor="new-budget-note">{t('budget.note')}</label>
+            <label htmlFor="new-budget-note">{fieldLabel(t('budget.note'))}</label>
             <input id="new-budget-note" value={form.note} maxLength={300} onChange={(event) => setForm({ ...form, note: event.target.value })} />
           </div>
         )}
@@ -175,8 +176,8 @@ function BudgetForm({ budget, onSubmit }) {
       <label className={form.countBalance ? 'budget-option budget-option-on' : 'budget-option'} htmlFor="new-budget-balance">
         <input id="new-budget-balance" type="checkbox" role="switch" className="budget-switch" checked={form.countBalance} onChange={(event) => setForm({ ...form, countBalance: event.target.checked })} />
         <span className="budget-option-text">
-          <strong>{t('budget.countBalance')}</strong>
-          <span>{t('budget.countBalanceHelp')}</span>
+          <strong>{fieldLabel(t('budget.countBalance'))}</strong>
+          <span>{fieldLabel(t('budget.countBalanceHelp'))}</span>
         </span>
       </label>
       {/* P10-02 */}

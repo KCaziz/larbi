@@ -38,6 +38,7 @@ import {
   getBusiness,
   getContacts,
   getDashboard,
+  getPublicDashboards,
   getDocuments,
   getJournal,
   getMembers,
@@ -100,6 +101,7 @@ import {
   getReminders,
   postContact,
   postCreditNote,
+  postDeposit,
   postDocument,
   postDocumentStep,
   postReminder,
@@ -240,6 +242,7 @@ import {
   setBudgetSchema,
   createContactSchema,
   createCreditNoteSchema,
+  depositSchema,
   createDocumentSchema,
   createReminderSchema,
   issueDocumentSchema,
@@ -295,8 +298,10 @@ import {
   taxFilingSchema,
 } from '../validation/finBusiness.schemas.js';
 import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putTaxRegime } from '../controllers/finTax.controller.js';
-import { getWatch, getWatchSubscription, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
-import { regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
+import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
+import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
+import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
+import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 
 // Espace entreprise (P7-02).
 //
@@ -360,6 +365,8 @@ router.get('/entreprise/documents/export', validateQuery(dashboardQuerySchema), 
 router.put('/entreprise/documents/:id', validateBody(updateDocumentSchema), asyncRoute(putDocument));
 router.delete('/entreprise/documents/:id', asyncRoute(deleteDocument));
 router.post('/entreprise/documents/:id/avoirs', validateBody(createCreditNoteSchema), once, asyncRoute(postCreditNote));
+// R25-04: une facture d'acompte sur un devis ou une pro forma accepté.
+router.post('/entreprise/documents/:id/acompte', validateBody(depositSchema), once, asyncRoute(postDeposit));
 router.get('/entreprise/documents/:id/relances', asyncRoute(getReminders));
 router.post('/entreprise/documents/:id/relances', validateBody(createReminderSchema), once, asyncRoute(postReminder));
 router.post('/entreprise/documents/:id/:step(envoyer|accepter|refuser|facturer|emettre)', validateBody(issueDocumentSchema), once, asyncRoute(postDocumentStep));
@@ -455,6 +462,21 @@ router.get('/entreprise/lots-factures/:id/export', asyncRoute(getBatchCsv));
 router.post('/entreprise/partages-financeur', validateBody(shareSchema), once, asyncRoute(postShare));
 router.delete('/entreprise/partages-financeur/:id', asyncRoute(deleteShare));
 // Lot I bis: an institution's own courses and sessions (ECR-0294).
+// R26: l'atelier de validation du start-uppeur (hypothèses, tests, jalons).
+router.get('/entreprise/validation', asyncRoute(getValidation));
+router.post('/entreprise/validation/hypotheses', validateBody(hypothesisSchema), asyncRoute(postHypothesis));
+router.put('/entreprise/validation/hypotheses/:id', validateBody(hypothesisUpdateSchema), asyncRoute(putHypothesis));
+router.delete('/entreprise/validation/hypotheses/:id', asyncRoute(removeHypothesis));
+router.post('/entreprise/validation/jalons', validateBody(milestoneSchema), asyncRoute(postStartupMilestone));
+router.put('/entreprise/validation/jalons/:id', validateBody(milestoneUpdateSchema), asyncRoute(putStartupMilestone));
+router.delete('/entreprise/validation/jalons/:id', asyncRoute(removeStartupMilestone));
+// R27: the creation path of a startup being created, then « ma startup est créée ».
+router.get('/entreprise/creation', asyncRoute(getCreation));
+router.put('/entreprise/creation/etapes/:key', validateBody(creationStepSchema), asyncRoute(putCreationStep));
+router.post('/entreprise/creation/terminer', once, asyncRoute(postCreationDone));
+// R25: an accounting firm validates the regulatory rules submitted (DRT-013).
+router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
+router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));
 router.get('/partenaire/espaces/:id/formations', asyncRoute(getOwnFormations));
 router.post('/partenaire/espaces/:id/formations', validateBody(ownFormationSchema), asyncRoute(postOwnFormation));
 router.post('/partenaire/espaces/:id/formations/:sub/lecons', validateBody(ownLessonSchema), asyncRoute(postOwnLesson));
@@ -561,6 +583,8 @@ router.post('/forum/:id/reponses', validateBody(forumReplySchema), once, asyncRo
 router.post('/forum/signalements', validateBody(forumReportSchema), asyncRoute(postForumReport));
 
 router.get('/entreprise/tableau-de-bord', validateQuery(dashboardQuerySchema), asyncRoute(getDashboard));
+// R30: each public's own dashboards.
+router.get('/entreprise/tableaux', validateQuery(dashboardQuerySchema), asyncRoute(getPublicDashboards));
 
 // R23 (2026-11-30): accounting firms. The organisation chooses a firm and gives
 // it a mandate; the firm works only through mandates in force (ECR-0129 to 0133).

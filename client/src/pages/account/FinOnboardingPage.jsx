@@ -14,6 +14,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import '../Pages.css';
 import './FinOnboarding.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Progressive financial onboarding (P6-03, screens C03, LY01, ET01, SA01,
 // EP01). The client's shape, kept literally: the fewest questions that give a
@@ -183,14 +184,14 @@ function AnswersForm({ questions, confirmations, currency, onSave, onFinish, sho
       {questions.map((question) => (
         <fieldset className="fin-onboarding-question" key={question.key}>
           <legend>
-            {t(`finOnboarding.questions.${question.key}`, { defaultValue: question.key })}
+            {fieldLabel(t(`finOnboarding.questions.${question.key}`, { defaultValue: question.key }))}
             <button
               type="button"
               className="fin-onboarding-why"
               aria-expanded={openWhy === question.key}
               onClick={() => setOpenWhy((current) => (current === question.key ? null : question.key))}
             >
-              <CircleHelp size={15} aria-hidden="true" /> {t('finOnboarding.whyAsked')}
+              <CircleHelp size={15} aria-hidden="true" /> {fieldLabel(t('finOnboarding.whyAsked'))}
             </button>
           </legend>
 
@@ -208,7 +209,7 @@ function AnswersForm({ questions, confirmations, currency, onSave, onFinish, sho
 
           <label className="fin-onboarding-skip">
             <input type="checkbox" checked={Boolean(draft[question.key]?.skipped)} onChange={(event) => change(question.key, { skipped: event.target.checked })} />
-            {t('finOnboarding.skip')}
+            {fieldLabel(t('finOnboarding.skip'))}
           </label>
         </fieldset>
       ))}
@@ -282,7 +283,7 @@ function QuestionFields({ question, value, currency, onChange, needsConfirmation
   if (question.kind === 'choice') {
     return (
       <div className="fin-field">
-        <label htmlFor={`q-${question.key}`}>{t('finOnboarding.chooseOne')}</label>
+        <label htmlFor={`q-${question.key}`}>{fieldLabel(t('finOnboarding.chooseOne'))}</label>
         <select id={`q-${question.key}`} value={value.choice ?? ''} onChange={(event) => onChange({ choice: event.target.value })} disabled={disabled}>
           <option value="">{t('finOnboarding.noChoice')}</option>
           {question.options.map((option) => (
@@ -298,7 +299,7 @@ function QuestionFields({ question, value, currency, onChange, needsConfirmation
   if (question.kind === 'text') {
     return (
       <div className="fin-field">
-        <label htmlFor={`q-${question.key}`}>{t('finOnboarding.yourAnswer')}</label>
+        <label htmlFor={`q-${question.key}`}>{fieldLabel(t('finOnboarding.yourAnswer'))}</label>
         <input id={`q-${question.key}`} value={value.text ?? ''} maxLength={80} onChange={(event) => onChange({ text: event.target.value })} disabled={disabled} />
       </div>
     );
@@ -319,7 +320,7 @@ function QuestionFields({ question, value, currency, onChange, needsConfirmation
           would turn a yearly grant into twelve times itself. */}
       {question.needsFrequency && (
         <div className="fin-field">
-          <label htmlFor={`f-${question.key}`}>{t('finOnboarding.frequency')}</label>
+          <label htmlFor={`f-${question.key}`}>{fieldLabel(t('finOnboarding.frequency'))}</label>
           <select id={`f-${question.key}`} value={value.frequency ?? ''} onChange={(event) => onChange({ frequency: event.target.value })} disabled={disabled}>
             <option value="">{question.kind === 'expense' ? t('finOnboarding.monthlyDefault') : t('finOnboarding.pickFrequency')}</option>
             {['hebdomadaire', 'mensuel', 'trimestriel', 'semestriel', 'annuel'].map((frequency) => (
@@ -333,7 +334,7 @@ function QuestionFields({ question, value, currency, onChange, needsConfirmation
       {needsConfirmation && (
         <label className="fin-onboarding-confirm">
           <input type="checkbox" checked={Boolean(value.confirmed)} onChange={(event) => onChange({ confirmed: event.target.checked })} />
-          {t('finOnboarding.confirmAnyway')}
+          {fieldLabel(t('finOnboarding.confirmAnyway'))}
         </label>
       )}
     </>

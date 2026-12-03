@@ -13,6 +13,7 @@ import CategoryIcon from '../../components/fincludia/CategoryIcon.jsx';
 import '../Pages.css';
 import './FinCategories.css';
 import ColorPicker from '../../components/fincludia/ColorPicker.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // "Mes catégories" (P6-02): the client's own category reference (onglet
 // "03_Categories", 91 standard categories in 8 families), what this account
@@ -85,7 +86,7 @@ export default function FinCategoriesPage() {
 
       <label className="fincat-archived">
         <input type="checkbox" checked={includeArchived} onChange={(event) => setIncludeArchived(event.target.checked)} />
-        {t('finCategories.showArchived')}
+        {fieldLabel(t('finCategories.showArchived'))}
       </label>
 
       {groups.data.groups.map((group) => (
@@ -145,7 +146,7 @@ function FamilySection({ group, query, openHistory, onToggleHistory, run }) {
       {adding ? (
         <form className="fincat-add" onSubmit={add}>
           <label className="sr-only" htmlFor={`fincat-new-${group.code}`}>
-            {t('finCategories.newLabel')}
+            {fieldLabel(t('finCategories.newLabel'))}
           </label>
           <input
             id={`fincat-new-${group.code}`}
@@ -205,7 +206,7 @@ function CategoryRow({ category, historyOpen, onToggleHistory, run }) {
       {editing ? (
         <form className="fincat-edit" onSubmit={save}>
           <label className="sr-only" htmlFor={`fincat-edit-${category.id}`}>
-            {t('finCategories.renameLabel')}
+            {fieldLabel(t('finCategories.renameLabel'))}
           </label>
           <input id={`fincat-edit-${category.id}`} value={label} onChange={(event) => setLabel(event.target.value)} maxLength={80} required />
           <button type="submit" className="fincat-icon" title={t('finCategories.save')}>
@@ -246,7 +247,7 @@ function CategoryRow({ category, historyOpen, onToggleHistory, run }) {
             {category.family !== 'income' && (
               <label className="fincat-essential">
                 <input type="checkbox" checked={category.essential} onChange={(event) => setEssential(event.target.checked)} />
-                {t('finCategories.essential')}
+                {fieldLabel(t('finCategories.essential'))}
               </label>
             )}
             <button type="button" className="fincat-plain" aria-expanded={coloring} onClick={() => setColoring((value) => !value)}>

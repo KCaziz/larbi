@@ -12,6 +12,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import '../entreprise/Business.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-01 (2026-11-25): InvestLab — the client's real market data 2020–2026
 // (Bourse d'Alger, DZAIRINDEX, sovereign debt, deposits, foreign-currency
@@ -118,7 +119,7 @@ function StockSheet({ actions }) {
     <section aria-labelledby="investlab-stock">
       <h2 id="investlab-stock">{t('investLab.stockTitle')}</h2>
       <label className="pilot-inline">
-        {t('investLab.share')}
+        {fieldLabel(t('investLab.share'))}
         <select value={ticker} onChange={(e) => setTicker(e.target.value)}>
           {actions.map((a) => (
             <option key={a.ticker} value={a.ticker}>
@@ -205,7 +206,7 @@ function Backtest() {
       >
         <AmountField id="investlab-amount" label={t('investLab.amount')} currency="DZD" value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} required />
         <label>
-          {t('investLab.from')}
+          {fieldLabel(t('investLab.from'))}
           <select value={form.from} onChange={(e) => setForm((p) => ({ ...p, from: e.target.value }))}>
             {[2020, 2021, 2022, 2023, 2024, 2025].map((y) => (
               <option key={y} value={y}>
@@ -215,7 +216,7 @@ function Backtest() {
           </select>
         </label>
         <label>
-          {t('investLab.to')}
+          {fieldLabel(t('investLab.to'))}
           <select value={form.to} onChange={(e) => setForm((p) => ({ ...p, to: e.target.value }))}>
             {[2021, 2022, 2023, 2024, 2025, 2026]
               .filter((y) => y > Number(form.from))

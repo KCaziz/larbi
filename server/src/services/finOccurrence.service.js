@@ -165,7 +165,19 @@ export async function recordOccurrence(prisma, userId, body) {
     if (body.action === 'confirm' || body.action === 'modify') {
       const occurredAt = body.action === 'modify' && body.occurredAt ? body.occurredAt : shiftForWeekend(dueDate, recurrence.weekendRule);
       if (occurredAt.getTime() > Date.now()) throw new HttpError(422, 'Not yet happened', { reason: 'futureDate' });
-      ({ transactionId } = await realise(tx, userId, recurrence, { dueDate, value: body.action === 'modify' && body.value ? body.value : recurrence.value, occurredAt, source: 'manual' }));
+      const value = body.action === 'modify' && body.value ? body.value : recurrence.value;
+      // R26 (2026-12-02, the client: « il y a un doublon »): a payment dated
+      // BEFORE its account was opened is, by definition, already inside the
+      // starting balance the person typed. Confirming it used to add it on top
+      // (opened with 150 000, November's 120 000 salary confirmed: 270 000).
+      // It is now recorded as « déjà dans le solde de départ »: a movement of
+      // its own month, the starting balance brought back before it, the
+      // balance unchanged — the same result whichever button was pressed.
+      const opened = recurrence.accountId ? (await tx.finAccount.findFirst({ where: { id: recurrence.accountId, userId }, select: { openingDate: true } }))?.openingDate : null;
+      const beforeOpening = Boolean(opened) && occurredAt.getTime() < new Date(`${dayKey(opened)}T00:00:00.000Z`).getTime();
+      let accountId;
+      ({ transactionId, accountId } = await realise(tx, userId, recurrence, { dueDate, value, occurredAt, source: 'manual', ...(beforeOpening ? { outcome: 'included' } : {}) }));
+      if (beforeOpening) await takeOutOfOpeningBalance(tx, userId, accountId, SIGNS[recurrence.kind] * value);
     } else if (body.action === 'included') {
       // « Déjà compté dans le solde de départ » (R11-12, recette R12-03). It
       // used to be settled with nothing written: the balance was right, but

@@ -8,6 +8,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import ColorPicker from '../../components/fincludia/ColorPicker.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The pieces of « Mes comptes » that the list, the detail, the form and the
 // transfer screens share (P8-25: each screen of the client at its own
@@ -75,11 +76,11 @@ export function AccountForm({ types, currency, initial, onSubmit }) {
   return (
     <form className="accounts-form" onSubmit={submit}>
       <div className="fin-field">
-        <label htmlFor="account-label">{t('accounts.fields.label')}</label>
+        <label htmlFor="account-label">{fieldLabel(t('accounts.fields.label'))}</label>
         <input id="account-label" value={state.label} maxLength={80} required onChange={(event) => setState({ ...state, label: event.target.value })} />
       </div>
       <div className="fin-field">
-        <label htmlFor="account-type">{t('accounts.fields.type')}</label>
+        <label htmlFor="account-type">{fieldLabel(t('accounts.fields.type'))}</label>
         <select id="account-type" value={state.type} onChange={(event) => setState({ ...state, type: event.target.value, includeInTotal: null, includeInNetWorth: null })}>
           {types.map((type) => (
             <option key={type.id} value={type.id}>
@@ -90,7 +91,7 @@ export function AccountForm({ types, currency, initial, onSubmit }) {
         <p className="fin-hint">{types.find((type) => type.id === state.type)?.rule}</p>
       </div>
       <div className="fin-field">
-        <label htmlFor="account-currency">{t('accounts.fields.currency')}</label>
+        <label htmlFor="account-currency">{fieldLabel(t('accounts.fields.currency'))}</label>
         <select id="account-currency" value={state.currency} onChange={(event) => setState({ ...state, currency: event.target.value })}>
           {(currencies.data?.devises ?? [currency]).map((code) => (
             <option key={code} value={code}>
@@ -101,24 +102,24 @@ export function AccountForm({ types, currency, initial, onSubmit }) {
         {state.currency !== (currencies.data?.officielle ?? 'DZD') && <p className="fin-hint">{t('accounts.foreignHint')}</p>}
       </div>
       <div className="fin-field">
-        <label htmlFor="account-opening">{t('accounts.fields.opening', { currency: accountCurrency })}</label>
+        <label htmlFor="account-opening">{fieldLabel(t('accounts.fields.opening', { currency: accountCurrency }))}</label>
         <input id="account-opening" inputMode="decimal" value={state.opening} onChange={(event) => setState({ ...state, opening: event.target.value })} aria-invalid={Boolean(error)} />
         {error && <p className="form-error">{error}</p>}
       </div>
       <div className="fin-field">
-        <label htmlFor="account-opening-date">{t('accounts.fields.openingDate')}</label>
+        <label htmlFor="account-opening-date">{fieldLabel(t('accounts.fields.openingDate'))}</label>
         <DateInput id="account-opening-date" value={state.openingDate} required onChange={(event) => setState({ ...state, openingDate: event.target.value })} />
       </div>
       <fieldset className="accounts-include">
-        <legend>{t('accounts.include.title')}</legend>
+        <legend>{fieldLabel(t('accounts.include.title'))}</legend>
         <label>
           <input type="checkbox" checked={inTotal} onChange={(event) => setState({ ...state, includeInTotal: event.target.checked })} />
-          {t('accounts.fields.includeInTotal')}
+          {fieldLabel(t('accounts.fields.includeInTotal'))}
         </label>
         <p className="fin-hint">{t(inTotal ? 'accounts.include.totalYes' : 'accounts.include.totalNo')}</p>
         <label>
           <input type="checkbox" checked={inNetWorth} onChange={(event) => setState({ ...state, includeInNetWorth: event.target.checked })} />
-          {t('accounts.fields.includeInNetWorth')}
+          {fieldLabel(t('accounts.fields.includeInNetWorth'))}
         </label>
         <p className="fin-hint">{t(inNetWorth ? 'accounts.include.netWorthYes' : 'accounts.include.netWorthNo')}</p>
         <p className="fin-hint">{t('accounts.include.later')}</p>
@@ -199,43 +200,43 @@ export function AccountEditForm({ account, types = [], onSubmit }) {
       </dl>
       <p className="fin-hint">{t('accounts.details.fixed')}</p>
       <div className="fin-field">
-        <label htmlFor={id('label')}>{t('accounts.fields.label')}</label>
+        <label htmlFor={id('label')}>{fieldLabel(t('accounts.fields.label'))}</label>
         <input id={id('label')} value={state.label} maxLength={80} required onChange={(event) => setState({ ...state, label: event.target.value })} />
       </div>
       <div className="fin-field">
-        <label htmlFor={id('opening')}>{t('accounts.fields.opening', { currency: account.currency })}</label>
+        <label htmlFor={id('opening')}>{fieldLabel(t('accounts.fields.opening', { currency: account.currency }))}</label>
         <input id={id('opening')} inputMode="decimal" value={state.opening} onChange={(event) => setState({ ...state, opening: event.target.value })} aria-invalid={Boolean(error)} />
         <p className="fin-hint">{t('accounts.details.openingHint')}</p>
       </div>
       <div className="fin-field">
-        <label htmlFor={id('opening-date')}>{t('accounts.fields.openingDate')}</label>
+        <label htmlFor={id('opening-date')}>{fieldLabel(t('accounts.fields.openingDate'))}</label>
         <DateInput id={id('opening-date')} value={state.openingDate} required onChange={(event) => setState({ ...state, openingDate: event.target.value })} />
       </div>
       <fieldset className="accounts-include">
-        <legend>{t('accounts.include.title')}</legend>
+        <legend>{fieldLabel(t('accounts.include.title'))}</legend>
         <label>
           <input type="checkbox" checked={state.includeInTotal} onChange={(event) => setState({ ...state, includeInTotal: event.target.checked })} />
-          {t('accounts.fields.includeInTotal')}
+          {fieldLabel(t('accounts.fields.includeInTotal'))}
         </label>
         <p className="fin-hint">{t(state.includeInTotal ? 'accounts.include.totalYes' : 'accounts.include.totalNo')}</p>
         <label>
           <input type="checkbox" checked={state.includeInNetWorth} onChange={(event) => setState({ ...state, includeInNetWorth: event.target.checked })} />
-          {t('accounts.fields.includeInNetWorth')}
+          {fieldLabel(t('accounts.fields.includeInNetWorth'))}
         </label>
         <p className="fin-hint">{t(state.includeInNetWorth ? 'accounts.include.netWorthYes' : 'accounts.include.netWorthNo')}</p>
       </fieldset>
       <div className="fin-field">
-        <label htmlFor={id('min')}>{t('accounts.fields.minBalanceAlert', { currency: account.currency })}</label>
+        <label htmlFor={id('min')}>{fieldLabel(t('accounts.fields.minBalanceAlert', { currency: account.currency }))}</label>
         <input id={id('min')} inputMode="decimal" value={state.minBalanceAlert} onChange={(event) => setState({ ...state, minBalanceAlert: event.target.value })} />
       </div>
       {!account.liability && (
         <div className="fin-field">
-          <label htmlFor={id('overdraft')}>{t('accounts.fields.overdraftAllowed', { currency: account.currency })}</label>
+          <label htmlFor={id('overdraft')}>{fieldLabel(t('accounts.fields.overdraftAllowed', { currency: account.currency }))}</label>
           <input id={id('overdraft')} inputMode="decimal" value={state.overdraftAllowed} onChange={(event) => setState({ ...state, overdraftAllowed: event.target.value })} />
         </div>
       )}
       <div className="fin-field">
-        <label htmlFor={id('note')}>{t('accounts.fields.note')}</label>
+        <label htmlFor={id('note')}>{fieldLabel(t('accounts.fields.note'))}</label>
         <input id={id('note')} value={state.note} maxLength={300} onChange={(event) => setState({ ...state, note: event.target.value })} />
       </div>
       {/* P10-02 */}
@@ -270,7 +271,7 @@ export function TransferForm({ accounts, onSubmit }) {
       <p className="fin-hint">{t('accounts.transferHint')}</p>
       {['from', 'to'].map((side) => (
         <div className="fin-field" key={side}>
-          <label htmlFor={`transfer-${side}`}>{t(`accounts.fields.${side}`)}</label>
+          <label htmlFor={`transfer-${side}`}>{fieldLabel(t(`accounts.fields.${side}`))}</label>
           <select id={`transfer-${side}`} value={state[side]} onChange={(event) => setState({ ...state, [side]: event.target.value })}>
             {accounts.map((account) => (
               <option key={account.id} value={account.id}>
@@ -281,21 +282,21 @@ export function TransferForm({ accounts, onSubmit }) {
         </div>
       ))}
       <div className="fin-field">
-        <label htmlFor="transfer-amount">{t('accounts.fields.amount')}</label>
+        <label htmlFor="transfer-amount">{fieldLabel(t('accounts.fields.amount'))}</label>
         <input id="transfer-amount" inputMode="decimal" value={state.amount} required onChange={(event) => setState({ ...state, amount: event.target.value })} aria-invalid={Boolean(error)} />
       </div>
       <div className="fin-field">
-        <label htmlFor="transfer-fee">{t('accounts.fields.fee')}</label>
+        <label htmlFor="transfer-fee">{fieldLabel(t('accounts.fields.fee'))}</label>
         <input id="transfer-fee" inputMode="decimal" value={state.fee} onChange={(event) => setState({ ...state, fee: event.target.value })} />
         <p className="fin-hint">{t('accounts.feeHint')}</p>
       </div>
       {error && <p className="form-error">{error}</p>}
       <div className="fin-field">
-        <label htmlFor="transfer-date">{t('accounts.fields.date')}</label>
+        <label htmlFor="transfer-date">{fieldLabel(t('accounts.fields.date'))}</label>
         <DateInput id="transfer-date" value={state.date} required onChange={(event) => setState({ ...state, date: event.target.value })} />
       </div>
       <div className="fin-field">
-        <label htmlFor="transfer-note">{t('accounts.fields.note')}</label>
+        <label htmlFor="transfer-note">{fieldLabel(t('accounts.fields.note'))}</label>
         <input id="transfer-note" value={state.note} maxLength={300} onChange={(event) => setState({ ...state, note: event.target.value })} />
       </div>
       <Button type="submit" disabled={state.from === state.to}>

@@ -10,6 +10,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { invoicingError } from './Invoicing.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot F (2026-11-24): the copilot (closed questions, CNV-08), the
 // universal search (REC-001), the simulators and comparators of the client's
@@ -189,9 +190,9 @@ function InputField({ id, input, currency, value, onChange }) {
   if (input.unit === 'money') return <AmountField id={id} label={label} currency={currency} value={value ?? ''} onChange={onChange} required={!input.optional} />;
   return (
     <label>
-      {label}
+      {fieldLabel(label)}
       {input.unit === 'ratio' ? ' (%)' : ''}
-      {input.optional && <span className="fin-optional"> {t('fincludia.optional')}</span>}
+      {input.optional && <span className="label-tag">{t('fincludia.optional')}</span>}
       <input id={id} type="number" step="any" value={value ?? ''} onChange={(e) => onChange(e.target.value)} required={!input.optional} />
     </label>
   );
@@ -240,7 +241,7 @@ function SimulatorsPanel({ business }) {
       {mode === 'simulate' && (
         <>
           <label className="pilot-inline">
-            {t('business.tools.sim.choose')}
+            {fieldLabel(t('business.tools.sim.choose'))}
             <select id="simulator-code" value={code} onChange={(e) => setCode(e.target.value)}>
               {data.simulateurs.map((s) => (
                 <option key={s.code} value={s.code}>
@@ -258,7 +259,7 @@ function SimulatorsPanel({ business }) {
       {mode === 'catalogue' && (
         <>
           <label className="pilot-inline">
-            {t('business.tools.sim.public')}
+            {fieldLabel(t('business.tools.sim.public'))}
             <select value={publicFilter} onChange={(e) => setPublicFilter(e.target.value)}>
               <option value="">{t('business.tools.sim.allPublics')}</option>
               {publics.map((p) => (
@@ -365,7 +366,7 @@ function Comparator({ data, business }) {
   return (
     <>
       <label className="pilot-inline">
-        {t('business.tools.sim.compareChoose')}
+        {fieldLabel(t('business.tools.sim.compareChoose'))}
         <select
           id="comparator-code"
           value={code}
@@ -397,7 +398,7 @@ function Comparator({ data, business }) {
         <div className="tools-options">
           {Array.from({ length: count }, (_, i) => (
             <fieldset key={i} className="inv-lines">
-              <legend>{t('business.tools.sim.option', { n: i + 1 })}</legend>
+              <legend>{fieldLabel(t('business.tools.sim.option', { n: i + 1 }))}</legend>
               {spec.entrees.map((input) => (
                 <InputField
                   key={input.key}

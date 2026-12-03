@@ -16,6 +16,11 @@ export const PUBLICS_OF_SPACE = {
 };
 
 /** The space an organisation belongs to: by its public (none → professionnel). */
+// R27 (2026-12-02): inside the international space, each solution is its own
+// access: micro-importation, import-export and diaspora are different offers
+// (the client), not one shared right.
+export const INTERNATIONAL_SOLUTIONS = PUBLICS_OF_SPACE.international;
+
 export const spaceOfPublic = (publicKey) => (PUBLICS_OF_SPACE.international.includes(publicKey) ? 'international' : 'professionnel');
 
 // Which space a route under /api/fin belongs to, by its first segment.

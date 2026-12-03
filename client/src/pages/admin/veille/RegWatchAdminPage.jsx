@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ExternalLink, FilePlus2, GitBranch, Globe, History, Mail, RefreshCw, Send, ShieldCheck, Undo2, XCircle } from 'lucide-react';
 import { api, errorKey } from '../../../lib/api.js';
 import { useApi } from '../../../lib/useApi.js';
-import { useAuth } from '../../../auth/useAuth.js';
 import { formatDate } from '../../../lib/format.js';
 import { WILAYAS } from '../../../lib/wilayas.js';
 import Button from '../../../components/ui/Button.jsx';
@@ -14,10 +13,11 @@ import Notice from '../../../components/ui/Notice.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import '../../entreprise/Business.css';
 import './RegWatchAdmin.css';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // R25 (2026-12-01, the client insists): the back-office of the veille
 // réglementaire — ECR-0145 (a rule and its versions), ECR-0146 / ECR-0297
-// (the review: two approvers who are not the author), ECR-0147 (the
+// (the validation: one administrator, R25 2026-12-02), ECR-0147 (the
 // organisations concerned, counted), ECR-0299 (the bulletin), ECR-0300 (the
 // sources and their freshness).
 
@@ -84,7 +84,7 @@ function Rules() {
     <section className="regw-section">
       <div className="regw-bar">
         <label>
-          {t('adminRegWatch.statusFilter')}
+          {fieldLabel(t('adminRegWatch.statusFilter'))}
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             {STATUSES.map((key) => (
               <option key={key} value={key}>
@@ -127,7 +127,7 @@ function Rules() {
                   <td>
                     <span className={`regw-status status-${rule.status}`}>{t(`adminRegWatch.status.${rule.status}`)}</span>
                   </td>
-                  <td>{t('adminRegWatch.approvals', { count: [rule.firstApprover, rule.secondApprover].filter(Boolean).length })}</td>
+                  <td>{rule.firstApprover ? t('adminRegWatch.validatedBy', { name: rule.firstApprover.name ?? '—' }) : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -173,19 +173,19 @@ function RuleForm({ rule = null, sources, onCancel, onSaved }) {
       <Notice variant="info">{t('adminRegWatch.formHint')}</Notice>
       <div className="regw-grid">
         <label className="regw-wide">
-          {t('adminRegWatch.f.title')}
+          {fieldLabel(t('adminRegWatch.f.title'))}
           <input value={form.title} onChange={set('title')} required minLength={3} maxLength={200} />
         </label>
         <label>
-          {t('adminRegWatch.f.reference')}
+          {fieldLabel(t('adminRegWatch.f.reference'))}
           <input value={form.reference} onChange={set('reference')} required maxLength={200} placeholder={t('adminRegWatch.f.referenceHint')} />
         </label>
         <label>
-          {t('adminRegWatch.f.article')}
+          {fieldLabel(t('adminRegWatch.f.article'))}
           <input value={form.article} onChange={set('article')} maxLength={120} />
         </label>
         <label>
-          {t('adminRegWatch.f.theme')}
+          {fieldLabel(t('adminRegWatch.f.theme'))}
           <select value={form.theme} onChange={set('theme')}>
             {THEMES.map((key) => (
               <option key={key} value={key}>
@@ -195,7 +195,7 @@ function RuleForm({ rule = null, sources, onCancel, onSaved }) {
           </select>
         </label>
         <label>
-          {t('adminRegWatch.f.source')}
+          {fieldLabel(t('adminRegWatch.f.source'))}
           <select value={form.sourceId} onChange={set('sourceId')}>
             <option value="">{t('adminRegWatch.f.noSource')}</option>
             {sources.map((source) => (
@@ -206,34 +206,34 @@ function RuleForm({ rule = null, sources, onCancel, onSaved }) {
           </select>
         </label>
         <label className="regw-wide">
-          {t('adminRegWatch.f.sourceUrl')}
+          {fieldLabel(t('adminRegWatch.f.sourceUrl'))}
           <input type="url" value={form.sourceUrl} onChange={set('sourceUrl')} placeholder="https://" maxLength={500} />
         </label>
         <label>
-          {t('adminRegWatch.f.publishedOn')}
+          {fieldLabel(t('adminRegWatch.f.publishedOn'))}
           <DateInput value={form.publishedOn} onChange={set('publishedOn')} />
         </label>
         <label>
-          {t('adminRegWatch.f.effectiveFrom')}
+          {fieldLabel(t('adminRegWatch.f.effectiveFrom'))}
           <DateInput value={form.effectiveFrom} onChange={set('effectiveFrom')} />
         </label>
         <label>
-          {t('adminRegWatch.f.effectiveTo')}
+          {fieldLabel(t('adminRegWatch.f.effectiveTo'))}
           <DateInput value={form.effectiveTo} onChange={set('effectiveTo')} />
         </label>
         <label className="regw-wide">
-          {t('adminRegWatch.f.summary')}
+          {fieldLabel(t('adminRegWatch.f.summary'))}
           <textarea value={form.summary} onChange={set('summary')} rows={6} required minLength={10} maxLength={5000} />
         </label>
       </div>
       <fieldset className="regw-fieldset">
-        <legend>{t('adminRegWatch.f.publics')}</legend>
+        <legend>{fieldLabel(t('adminRegWatch.f.publics'))}</legend>
         <p className="regw-hint">{t('adminRegWatch.f.publicsHint')}</p>
         <div className="regw-picks">
           {PUBLICS.map((code) => (
             <label key={code} className={form.publics.includes(code) ? 'regw-pick is-on' : 'regw-pick'}>
               <input type="checkbox" checked={form.publics.includes(code)} onChange={() => toggle('publics', code)} />
-              {t(`business.org.publics.${code}`)}
+              {fieldLabel(t(`business.org.publics.${code}`))}
             </label>
           ))}
         </div>
@@ -267,7 +267,6 @@ function RuleForm({ rule = null, sources, onCancel, onSaved }) {
 
 function RuleDetail({ id, sources, onBack, onOpen }) {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
   const detail = useApi(`/admin/veille/regles/${id}`);
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState(null);
@@ -301,8 +300,6 @@ function RuleDetail({ id, sources, onBack, onOpen }) {
     const reason = window.prompt(t('adminRegWatch.reasonPrompt'));
     if (reason && reason.trim().length >= 3) act(path, { reason: reason.trim() }, okKey);
   };
-  const isAuthor = rule.author.id === user?.id;
-  const approvedByMe = rule.firstApprover?.id === user?.id;
   const editable = ['draft', 'rejected'].includes(rule.status);
 
   return (
@@ -363,12 +360,8 @@ function RuleDetail({ id, sources, onBack, onOpen }) {
             <strong>{rule.author.name ?? '—'}</strong>
           </li>
           <li className={rule.firstApprover ? 'is-done' : ''}>
-            <span>{t('adminRegWatch.steps.first')}</span>
+            <span>{t('adminRegWatch.steps.validation')}</span>
             <strong>{rule.firstApprover ? `${rule.firstApprover.name} · ${date(rule.firstApprover.at)}` : '—'}</strong>
-          </li>
-          <li className={rule.secondApprover ? 'is-done' : ''}>
-            <span>{t('adminRegWatch.steps.second')}</span>
-            <strong>{rule.secondApprover ? `${rule.secondApprover.name} · ${date(rule.secondApprover.at)}` : '—'}</strong>
           </li>
           <li className={rule.publishedAt ? 'is-done' : ''}>
             <span>{t('adminRegWatch.steps.published')}</span>
@@ -382,8 +375,6 @@ function RuleDetail({ id, sources, onBack, onOpen }) {
             {cohort.indeterminate > 0 && ` ${t('adminRegWatch.cohortIndeterminate', { count: cohort.indeterminate })}`}
           </p>
         )}
-        {rule.status === 'submitted' && isAuthor && <p className="regw-hint">{t('adminRegWatch.cannotApproveOwn')}</p>}
-        {rule.status === 'submitted' && approvedByMe && <p className="regw-hint">{t('adminRegWatch.needsAnother')}</p>}
 
         {message && (
           <p className={message.kind === 'ok' ? 'form-status' : 'form-error'} role="status">
@@ -402,7 +393,7 @@ function RuleDetail({ id, sources, onBack, onOpen }) {
               </Button>
             </>
           )}
-          {rule.status === 'submitted' && !isAuthor && !approvedByMe && (
+          {rule.status === 'submitted' && (
             <Button type="button" onClick={() => act('approuver', { comment: window.prompt(t('adminRegWatch.commentPrompt')) || null }, 'adminRegWatch.done.approved')}>
               <CheckCircle2 size={16} aria-hidden="true" /> {t('adminRegWatch.approve')}
             </Button>
@@ -535,19 +526,19 @@ function Sources() {
         <h3>{t('adminRegWatch.addSource')}</h3>
         <div className="regw-grid">
           <label>
-            {t('adminRegWatch.s.name')}
+            {fieldLabel(t('adminRegWatch.s.name'))}
             <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} maxLength={160} />
           </label>
           <label>
-            {t('adminRegWatch.s.authority')}
+            {fieldLabel(t('adminRegWatch.s.authority'))}
             <input value={form.authority} onChange={(e) => setForm({ ...form, authority: e.target.value })} required minLength={2} maxLength={120} />
           </label>
           <label className="regw-wide">
-            {t('adminRegWatch.s.url')}
+            {fieldLabel(t('adminRegWatch.s.url'))}
             <input type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} required pattern="https://.*" />
           </label>
           <label>
-            {t('adminRegWatch.s.frequency')}
+            {fieldLabel(t('adminRegWatch.s.frequency'))}
             <select value={form.frequencyDays} onChange={(e) => setForm({ ...form, frequencyDays: e.target.value })}>
               {FREQUENCIES.map((days) => (
                 <option key={days} value={days}>
@@ -617,18 +608,18 @@ function Bulletin() {
                   <label>
                     <input type="checkbox" checked={chosen.includes(rule.id)} onChange={() => setPicked(chosen.includes(rule.id) ? chosen.filter((x) => x !== rule.id) : [...chosen, rule.id])} />
                     <span>
-                      <strong>{rule.title}</strong> · {t(`regWatch.themes.${rule.theme}`)} · {rule.reference}
+                      <strong>{rule.title}</strong> · {fieldLabel(t(`regWatch.themes.${rule.theme}`))} · {rule.reference}
                     </span>
                   </label>
                 </li>
               ))}
             </ul>
             <label>
-              {t('adminRegWatch.b.title')}
+              {fieldLabel(t('adminRegWatch.b.title'))}
               <input value={title} onChange={(e) => setTitle(e.target.value)} required minLength={3} maxLength={200} />
             </label>
             <label>
-              {t('adminRegWatch.b.intro')}
+              {fieldLabel(t('adminRegWatch.b.intro'))}
               <textarea value={intro} onChange={(e) => setIntro(e.target.value)} rows={4} maxLength={2000} />
             </label>
             <Button type="submit" disabled={!d.mail || chosen.length === 0}>

@@ -20,6 +20,7 @@ const DAY = 24 * 3600 * 1000;
 
 const RECURRENCE_SELECT = {
   id: true,
+  fundsNextMonth: true,
   label: true,
   categoryId: true,
   kind: true,
@@ -118,6 +119,8 @@ export async function createRecurrence(prisma, userId, body) {
         // safe default for everything: nothing real happens without the person.
         creationMode: body.creationMode ?? 'confirm',
         weekendRule: body.weekendRule ?? 'previous',
+        // R28: by default, a monthly income paid from the 20th on funds the next month.
+        fundsNextMonth: body.fundsNextMonth ?? defaultFundsNextMonth(body),
         // `detected` is only ever set by confirming a detection, never by the
         // caller: it says where the row came from, and a client that could
         // claim it would make that trace worthless.
@@ -569,6 +572,9 @@ export async function copyPlanFromPreviousMonth(prisma, userId, { month, currenc
 
 // Everything the calendar of [from, to] needs, in one place so the page and the
 // home screen (P6-06) cannot read it two different ways.
+/** R28: a monthly income that falls from the 20th on funds the next month. */
+export const defaultFundsNextMonth = (body) => body.kind === 'income' && body.frequency === 'mensuel' && new Date(body.nextDate).getUTCDate() >= 20;
+
 export async function loadCalendarData(prisma, userId, { from, to }) {
   const [planned, recurrences, provisions, realised] = await Promise.all([
     prisma.finTransaction.findMany({
@@ -590,6 +596,7 @@ export async function loadCalendarData(prisma, userId, { from, to }) {
         accountId: true,
         creationMode: true,
         weekendRule: true,
+        fundsNextMonth: true,
         // The reminders read it (P8-11): without it, no recurrence was ever
         // reminded of (found by QA-P05, 2026-10-28).
         reminderDays: true,

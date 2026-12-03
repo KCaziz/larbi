@@ -858,6 +858,21 @@ export type FinRegSubscription = $Result.DefaultSelection<Prisma.$FinRegSubscrip
  * 
  */
 export type FinRegBulletin = $Result.DefaultSelection<Prisma.$FinRegBulletinPayload>
+/**
+ * Model DataRequest
+ * 
+ */
+export type DataRequest = $Result.DefaultSelection<Prisma.$DataRequestPayload>
+/**
+ * Model FinBusinessHypothesis
+ * 
+ */
+export type FinBusinessHypothesis = $Result.DefaultSelection<Prisma.$FinBusinessHypothesisPayload>
+/**
+ * Model FinBusinessMilestone
+ * 
+ */
+export type FinBusinessMilestone = $Result.DefaultSelection<Prisma.$FinBusinessMilestonePayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -2669,6 +2684,36 @@ export class PrismaClient<
     * ```
     */
   get finRegBulletin(): Prisma.FinRegBulletinDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.dataRequest`: Exposes CRUD operations for the **DataRequest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DataRequests
+    * const dataRequests = await prisma.dataRequest.findMany()
+    * ```
+    */
+  get dataRequest(): Prisma.DataRequestDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.finBusinessHypothesis`: Exposes CRUD operations for the **FinBusinessHypothesis** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FinBusinessHypotheses
+    * const finBusinessHypotheses = await prisma.finBusinessHypothesis.findMany()
+    * ```
+    */
+  get finBusinessHypothesis(): Prisma.FinBusinessHypothesisDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.finBusinessMilestone`: Exposes CRUD operations for the **FinBusinessMilestone** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FinBusinessMilestones
+    * const finBusinessMilestones = await prisma.finBusinessMilestone.findMany()
+    * ```
+    */
+  get finBusinessMilestone(): Prisma.FinBusinessMilestoneDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -3284,7 +3329,10 @@ export namespace Prisma {
     FinRegEvent: 'FinRegEvent',
     FinRegReceipt: 'FinRegReceipt',
     FinRegSubscription: 'FinRegSubscription',
-    FinRegBulletin: 'FinRegBulletin'
+    FinRegBulletin: 'FinRegBulletin',
+    DataRequest: 'DataRequest',
+    FinBusinessHypothesis: 'FinBusinessHypothesis',
+    FinBusinessMilestone: 'FinBusinessMilestone'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3300,7 +3348,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -14458,6 +14506,204 @@ export namespace Prisma {
           }
         }
       }
+      DataRequest: {
+        payload: Prisma.$DataRequestPayload<ExtArgs>
+        fields: Prisma.DataRequestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DataRequestFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DataRequestFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>
+          }
+          findFirst: {
+            args: Prisma.DataRequestFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DataRequestFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>
+          }
+          findMany: {
+            args: Prisma.DataRequestFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>[]
+          }
+          create: {
+            args: Prisma.DataRequestCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>
+          }
+          createMany: {
+            args: Prisma.DataRequestCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.DataRequestDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>
+          }
+          update: {
+            args: Prisma.DataRequestUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>
+          }
+          deleteMany: {
+            args: Prisma.DataRequestDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DataRequestUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.DataRequestUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DataRequestPayload>
+          }
+          aggregate: {
+            args: Prisma.DataRequestAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDataRequest>
+          }
+          groupBy: {
+            args: Prisma.DataRequestGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DataRequestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DataRequestCountArgs<ExtArgs>
+            result: $Utils.Optional<DataRequestCountAggregateOutputType> | number
+          }
+        }
+      }
+      FinBusinessHypothesis: {
+        payload: Prisma.$FinBusinessHypothesisPayload<ExtArgs>
+        fields: Prisma.FinBusinessHypothesisFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FinBusinessHypothesisFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FinBusinessHypothesisFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>
+          }
+          findFirst: {
+            args: Prisma.FinBusinessHypothesisFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FinBusinessHypothesisFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>
+          }
+          findMany: {
+            args: Prisma.FinBusinessHypothesisFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>[]
+          }
+          create: {
+            args: Prisma.FinBusinessHypothesisCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>
+          }
+          createMany: {
+            args: Prisma.FinBusinessHypothesisCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FinBusinessHypothesisDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>
+          }
+          update: {
+            args: Prisma.FinBusinessHypothesisUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>
+          }
+          deleteMany: {
+            args: Prisma.FinBusinessHypothesisDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FinBusinessHypothesisUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FinBusinessHypothesisUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessHypothesisPayload>
+          }
+          aggregate: {
+            args: Prisma.FinBusinessHypothesisAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFinBusinessHypothesis>
+          }
+          groupBy: {
+            args: Prisma.FinBusinessHypothesisGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessHypothesisGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FinBusinessHypothesisCountArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessHypothesisCountAggregateOutputType> | number
+          }
+        }
+      }
+      FinBusinessMilestone: {
+        payload: Prisma.$FinBusinessMilestonePayload<ExtArgs>
+        fields: Prisma.FinBusinessMilestoneFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FinBusinessMilestoneFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FinBusinessMilestoneFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>
+          }
+          findFirst: {
+            args: Prisma.FinBusinessMilestoneFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FinBusinessMilestoneFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>
+          }
+          findMany: {
+            args: Prisma.FinBusinessMilestoneFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>[]
+          }
+          create: {
+            args: Prisma.FinBusinessMilestoneCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>
+          }
+          createMany: {
+            args: Prisma.FinBusinessMilestoneCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FinBusinessMilestoneDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>
+          }
+          update: {
+            args: Prisma.FinBusinessMilestoneUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>
+          }
+          deleteMany: {
+            args: Prisma.FinBusinessMilestoneDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FinBusinessMilestoneUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FinBusinessMilestoneUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessMilestonePayload>
+          }
+          aggregate: {
+            args: Prisma.FinBusinessMilestoneAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFinBusinessMilestone>
+          }
+          groupBy: {
+            args: Prisma.FinBusinessMilestoneGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessMilestoneGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FinBusinessMilestoneCountArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessMilestoneCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -14750,6 +14996,9 @@ export namespace Prisma {
     finRegReceipt?: FinRegReceiptOmit
     finRegSubscription?: FinRegSubscriptionOmit
     finRegBulletin?: FinRegBulletinOmit
+    dataRequest?: DataRequestOmit
+    finBusinessHypothesis?: FinBusinessHypothesisOmit
+    finBusinessMilestone?: FinBusinessMilestoneOmit
   }
 
   /* Types for Logging */
@@ -17119,11 +17368,13 @@ export namespace Prisma {
   export type FinBusinessItemCountOutputType = {
     moves: number
     operations: number
+    lines: number
   }
 
   export type FinBusinessItemCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     moves?: boolean | FinBusinessItemCountOutputTypeCountMovesArgs
     operations?: boolean | FinBusinessItemCountOutputTypeCountOperationsArgs
+    lines?: boolean | FinBusinessItemCountOutputTypeCountLinesArgs
   }
 
   // Custom InputTypes
@@ -17149,6 +17400,13 @@ export namespace Prisma {
    */
   export type FinBusinessItemCountOutputTypeCountOperationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FinBusinessOperationWhereInput
+  }
+
+  /**
+   * FinBusinessItemCountOutputType without action
+   */
+  export type FinBusinessItemCountOutputTypeCountLinesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessDocumentLineWhereInput
   }
 
 
@@ -18371,6 +18629,7 @@ export namespace Prisma {
     name: number
     accountType: number
     spaces: number
+    solutions: number
     accessLevel: number
     role: number
     status: number
@@ -18454,6 +18713,7 @@ export namespace Prisma {
     name?: true
     accountType?: true
     spaces?: true
+    solutions?: true
     accessLevel?: true
     role?: true
     status?: true
@@ -18568,6 +18828,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces: JsonValue | null
+    solutions: JsonValue | null
     accessLevel: string
     role: string
     status: string
@@ -18614,6 +18875,7 @@ export namespace Prisma {
     name?: boolean
     accountType?: boolean
     spaces?: boolean
+    solutions?: boolean
     accessLevel?: boolean
     role?: boolean
     status?: boolean
@@ -18697,6 +18959,7 @@ export namespace Prisma {
     name?: boolean
     accountType?: boolean
     spaces?: boolean
+    solutions?: boolean
     accessLevel?: boolean
     role?: boolean
     status?: boolean
@@ -18717,7 +18980,7 @@ export namespace Prisma {
     finNotificationSettings?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     caseRecords?: boolean | User$caseRecordsArgs<ExtArgs>
     pretests?: boolean | User$pretestsArgs<ExtArgs>
@@ -18839,6 +19102,7 @@ export namespace Prisma {
       name: string
       accountType: string
       spaces: Prisma.JsonValue | null
+      solutions: Prisma.JsonValue | null
       accessLevel: string
       role: string
       status: string
@@ -19285,6 +19549,7 @@ export namespace Prisma {
     readonly name: FieldRef<"User", 'String'>
     readonly accountType: FieldRef<"User", 'String'>
     readonly spaces: FieldRef<"User", 'Json'>
+    readonly solutions: FieldRef<"User", 'Json'>
     readonly accessLevel: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'String'>
     readonly status: FieldRef<"User", 'String'>
@@ -44585,6 +44850,7 @@ export namespace Prisma {
     accountId: string | null
     creationMode: string | null
     weekendRule: string | null
+    fundsNextMonth: boolean | null
     note: string | null
     scope: string | null
     source: string | null
@@ -44616,6 +44882,7 @@ export namespace Prisma {
     accountId: string | null
     creationMode: string | null
     weekendRule: string | null
+    fundsNextMonth: boolean | null
     note: string | null
     scope: string | null
     source: string | null
@@ -44648,6 +44915,7 @@ export namespace Prisma {
     accountId: number
     creationMode: number
     weekendRule: number
+    fundsNextMonth: number
     note: number
     scope: number
     source: number
@@ -44692,6 +44960,7 @@ export namespace Prisma {
     accountId?: true
     creationMode?: true
     weekendRule?: true
+    fundsNextMonth?: true
     note?: true
     scope?: true
     source?: true
@@ -44723,6 +44992,7 @@ export namespace Prisma {
     accountId?: true
     creationMode?: true
     weekendRule?: true
+    fundsNextMonth?: true
     note?: true
     scope?: true
     source?: true
@@ -44755,6 +45025,7 @@ export namespace Prisma {
     accountId?: true
     creationMode?: true
     weekendRule?: true
+    fundsNextMonth?: true
     note?: true
     scope?: true
     source?: true
@@ -44875,6 +45146,7 @@ export namespace Prisma {
     accountId: string | null
     creationMode: string
     weekendRule: string
+    fundsNextMonth: boolean
     note: string | null
     scope: string
     source: string
@@ -44927,6 +45199,7 @@ export namespace Prisma {
     accountId?: boolean
     creationMode?: boolean
     weekendRule?: boolean
+    fundsNextMonth?: boolean
     note?: boolean
     scope?: boolean
     source?: boolean
@@ -44967,6 +45240,7 @@ export namespace Prisma {
     accountId?: boolean
     creationMode?: boolean
     weekendRule?: boolean
+    fundsNextMonth?: boolean
     note?: boolean
     scope?: boolean
     source?: boolean
@@ -44983,7 +45257,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinRecurrenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "label" | "incomeId" | "categoryId" | "kind" | "value" | "currency" | "frequency" | "nextDate" | "endDate" | "reminderDays" | "detected" | "accountId" | "creationMode" | "weekendRule" | "note" | "scope" | "source" | "sourceRef" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finRecurrence"]>
+  export type FinRecurrenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "label" | "incomeId" | "categoryId" | "kind" | "value" | "currency" | "frequency" | "nextDate" | "endDate" | "reminderDays" | "detected" | "accountId" | "creationMode" | "weekendRule" | "fundsNextMonth" | "note" | "scope" | "source" | "sourceRef" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finRecurrence"]>
   export type FinRecurrenceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     category?: boolean | FinRecurrence$categoryArgs<ExtArgs>
@@ -45017,6 +45291,7 @@ export namespace Prisma {
       accountId: string | null
       creationMode: string
       weekendRule: string
+      fundsNextMonth: boolean
       note: string | null
       scope: string
       source: string
@@ -45420,6 +45695,7 @@ export namespace Prisma {
     readonly accountId: FieldRef<"FinRecurrence", 'String'>
     readonly creationMode: FieldRef<"FinRecurrence", 'String'>
     readonly weekendRule: FieldRef<"FinRecurrence", 'String'>
+    readonly fundsNextMonth: FieldRef<"FinRecurrence", 'Boolean'>
     readonly note: FieldRef<"FinRecurrence", 'String'>
     readonly scope: FieldRef<"FinRecurrence", 'String'>
     readonly source: FieldRef<"FinRecurrence", 'String'>
@@ -100372,6 +100648,7 @@ export namespace Prisma {
     currency: string | null
     fiscalYearStartMonth: number | null
     taxRegime: string | null
+    createdAsStartupAt: Date | null
     scope: string | null
     source: string | null
     sourceRef: string | null
@@ -100402,6 +100679,7 @@ export namespace Prisma {
     currency: string | null
     fiscalYearStartMonth: number | null
     taxRegime: string | null
+    createdAsStartupAt: Date | null
     scope: string | null
     source: string | null
     sourceRef: string | null
@@ -100432,6 +100710,8 @@ export namespace Prisma {
     currency: number
     fiscalYearStartMonth: number
     taxRegime: number
+    creationSteps: number
+    createdAsStartupAt: number
     scope: number
     source: number
     sourceRef: number
@@ -100475,6 +100755,7 @@ export namespace Prisma {
     currency?: true
     fiscalYearStartMonth?: true
     taxRegime?: true
+    createdAsStartupAt?: true
     scope?: true
     source?: true
     sourceRef?: true
@@ -100505,6 +100786,7 @@ export namespace Prisma {
     currency?: true
     fiscalYearStartMonth?: true
     taxRegime?: true
+    createdAsStartupAt?: true
     scope?: true
     source?: true
     sourceRef?: true
@@ -100535,6 +100817,8 @@ export namespace Prisma {
     currency?: true
     fiscalYearStartMonth?: true
     taxRegime?: true
+    creationSteps?: true
+    createdAsStartupAt?: true
     scope?: true
     source?: true
     sourceRef?: true
@@ -100653,6 +100937,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth: number
     taxRegime: string | null
+    creationSteps: JsonValue | null
+    createdAsStartupAt: Date | null
     scope: string
     source: string
     sourceRef: string | null
@@ -100703,6 +100989,8 @@ export namespace Prisma {
     currency?: boolean
     fiscalYearStartMonth?: boolean
     taxRegime?: boolean
+    creationSteps?: boolean
+    createdAsStartupAt?: boolean
     scope?: boolean
     source?: boolean
     sourceRef?: boolean
@@ -100773,6 +101061,8 @@ export namespace Prisma {
     currency?: boolean
     fiscalYearStartMonth?: boolean
     taxRegime?: boolean
+    creationSteps?: boolean
+    createdAsStartupAt?: boolean
     scope?: boolean
     source?: boolean
     sourceRef?: boolean
@@ -100787,7 +101077,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
+  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
   export type FinBusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmMandates?: boolean | FinBusiness$firmMandatesArgs<ExtArgs>
     passports?: boolean | FinBusiness$passportsArgs<ExtArgs>
@@ -100885,6 +101175,8 @@ export namespace Prisma {
       currency: string
       fiscalYearStartMonth: number
       taxRegime: string | null
+      creationSteps: Prisma.JsonValue | null
+      createdAsStartupAt: Date | null
       scope: string
       source: string
       sourceRef: string | null
@@ -101318,6 +101610,8 @@ export namespace Prisma {
     readonly currency: FieldRef<"FinBusiness", 'String'>
     readonly fiscalYearStartMonth: FieldRef<"FinBusiness", 'Int'>
     readonly taxRegime: FieldRef<"FinBusiness", 'String'>
+    readonly creationSteps: FieldRef<"FinBusiness", 'Json'>
+    readonly createdAsStartupAt: FieldRef<"FinBusiness", 'DateTime'>
     readonly scope: FieldRef<"FinBusiness", 'String'>
     readonly source: FieldRef<"FinBusiness", 'String'>
     readonly sourceRef: FieldRef<"FinBusiness", 'String'>
@@ -107941,6 +108235,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentMinAggregateOutputType = {
+    deposit: boolean | null
     id: string | null
     businessId: string | null
     contactId: string | null
@@ -107984,6 +108279,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentMaxAggregateOutputType = {
+    deposit: boolean | null
     id: string | null
     businessId: string | null
     contactId: string | null
@@ -108027,6 +108323,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCountAggregateOutputType = {
+    deposit: number
     id: number
     businessId: number
     contactId: number
@@ -108093,6 +108390,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentMinAggregateInputType = {
+    deposit?: true
     id?: true
     businessId?: true
     contactId?: true
@@ -108136,6 +108434,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentMaxAggregateInputType = {
+    deposit?: true
     id?: true
     businessId?: true
     contactId?: true
@@ -108179,6 +108478,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCountAggregateInputType = {
+    deposit?: true
     id?: true
     businessId?: true
     contactId?: true
@@ -108310,6 +108610,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentGroupByOutputType = {
+    deposit: boolean
     id: string
     businessId: string
     contactId: string | null
@@ -108373,6 +108674,7 @@ export namespace Prisma {
 
 
   export type FinBusinessDocumentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    deposit?: boolean
     id?: boolean
     businessId?: boolean
     contactId?: boolean
@@ -108430,6 +108732,7 @@ export namespace Prisma {
 
 
   export type FinBusinessDocumentSelectScalar = {
+    deposit?: boolean
     id?: boolean
     businessId?: boolean
     contactId?: boolean
@@ -108473,7 +108776,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "contactId" | "kind" | "docType" | "state" | "relatedId" | "validUntil" | "costExcl" | "category" | "costNature" | "operationId" | "number" | "label" | "issuedAt" | "dueAt" | "amountExcl" | "taxAmount" | "currency" | "foreignCurrency" | "foreignAmountExcl" | "foreignTaxAmount" | "bookingRate" | "rateDate" | "rateSource" | "disputedAt" | "disputeNote" | "note" | "scope" | "source" | "sourceRef" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessDocument"]>
+  export type FinBusinessDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"deposit" | "id" | "businessId" | "contactId" | "kind" | "docType" | "state" | "relatedId" | "validUntil" | "costExcl" | "category" | "costNature" | "operationId" | "number" | "label" | "issuedAt" | "dueAt" | "amountExcl" | "taxAmount" | "currency" | "foreignCurrency" | "foreignAmountExcl" | "foreignTaxAmount" | "bookingRate" | "rateDate" | "rateSource" | "disputedAt" | "disputeNote" | "note" | "scope" | "source" | "sourceRef" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessDocument"]>
   export type FinBusinessDocumentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     financingItems?: boolean | FinBusinessDocument$financingItemsArgs<ExtArgs>
     business?: boolean | FinBusinessDefaultArgs<ExtArgs>
@@ -108503,6 +108806,7 @@ export namespace Prisma {
       stockMoves: Prisma.$FinBusinessStockMovePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
+      deposit: boolean
       id: string
       businessId: string
       contactId: string | null
@@ -108627,8 +108931,8 @@ export namespace Prisma {
      * // Get first 10 FinBusinessDocuments
      * const finBusinessDocuments = await prisma.finBusinessDocument.findMany({ take: 10 })
      * 
-     * // Only select the `id`
-     * const finBusinessDocumentWithIdOnly = await prisma.finBusinessDocument.findMany({ select: { id: true } })
+     * // Only select the `deposit`
+     * const finBusinessDocumentWithDepositOnly = await prisma.finBusinessDocument.findMany({ select: { deposit: true } })
      * 
      */
     findMany<T extends FinBusinessDocumentFindManyArgs>(args?: SelectSubset<T, FinBusinessDocumentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -108923,6 +109227,7 @@ export namespace Prisma {
    * Fields of the FinBusinessDocument model
    */
   interface FinBusinessDocumentFieldRefs {
+    readonly deposit: FieldRef<"FinBusinessDocument", 'Boolean'>
     readonly id: FieldRef<"FinBusinessDocument", 'String'>
     readonly businessId: FieldRef<"FinBusinessDocument", 'String'>
     readonly contactId: FieldRef<"FinBusinessDocument", 'String'>
@@ -109565,6 +109870,7 @@ export namespace Prisma {
     quantity: number | null
     unitPrice: number | null
     amount: number | null
+    itemId: string | null
     createdAt: Date | null
   }
 
@@ -109576,6 +109882,7 @@ export namespace Prisma {
     quantity: number | null
     unitPrice: number | null
     amount: number | null
+    itemId: string | null
     createdAt: Date | null
   }
 
@@ -109587,6 +109894,7 @@ export namespace Prisma {
     quantity: number
     unitPrice: number
     amount: number
+    itemId: number
     createdAt: number
     _all: number
   }
@@ -109614,6 +109922,7 @@ export namespace Prisma {
     quantity?: true
     unitPrice?: true
     amount?: true
+    itemId?: true
     createdAt?: true
   }
 
@@ -109625,6 +109934,7 @@ export namespace Prisma {
     quantity?: true
     unitPrice?: true
     amount?: true
+    itemId?: true
     createdAt?: true
   }
 
@@ -109636,6 +109946,7 @@ export namespace Prisma {
     quantity?: true
     unitPrice?: true
     amount?: true
+    itemId?: true
     createdAt?: true
     _all?: true
   }
@@ -109734,6 +110045,7 @@ export namespace Prisma {
     quantity: number
     unitPrice: number
     amount: number
+    itemId: string | null
     createdAt: Date
     _count: FinBusinessDocumentLineCountAggregateOutputType | null
     _avg: FinBusinessDocumentLineAvgAggregateOutputType | null
@@ -109764,8 +110076,10 @@ export namespace Prisma {
     quantity?: boolean
     unitPrice?: boolean
     amount?: boolean
+    itemId?: boolean
     createdAt?: boolean
     document?: boolean | FinBusinessDocumentDefaultArgs<ExtArgs>
+    item?: boolean | FinBusinessDocumentLine$itemArgs<ExtArgs>
   }, ExtArgs["result"]["finBusinessDocumentLine"]>
 
 
@@ -109778,18 +110092,21 @@ export namespace Prisma {
     quantity?: boolean
     unitPrice?: boolean
     amount?: boolean
+    itemId?: boolean
     createdAt?: boolean
   }
 
-  export type FinBusinessDocumentLineOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "documentId" | "position" | "label" | "quantity" | "unitPrice" | "amount" | "createdAt", ExtArgs["result"]["finBusinessDocumentLine"]>
+  export type FinBusinessDocumentLineOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "documentId" | "position" | "label" | "quantity" | "unitPrice" | "amount" | "itemId" | "createdAt", ExtArgs["result"]["finBusinessDocumentLine"]>
   export type FinBusinessDocumentLineInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     document?: boolean | FinBusinessDocumentDefaultArgs<ExtArgs>
+    item?: boolean | FinBusinessDocumentLine$itemArgs<ExtArgs>
   }
 
   export type $FinBusinessDocumentLinePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "FinBusinessDocumentLine"
     objects: {
       document: Prisma.$FinBusinessDocumentPayload<ExtArgs>
+      item: Prisma.$FinBusinessItemPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -109799,6 +110116,7 @@ export namespace Prisma {
       quantity: number
       unitPrice: number
       amount: number
+      itemId: string | null
       createdAt: Date
     }, ExtArgs["result"]["finBusinessDocumentLine"]>
     composites: {}
@@ -110141,6 +110459,7 @@ export namespace Prisma {
   export interface Prisma__FinBusinessDocumentLineClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     document<T extends FinBusinessDocumentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDocumentDefaultArgs<ExtArgs>>): Prisma__FinBusinessDocumentClient<$Result.GetResult<Prisma.$FinBusinessDocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    item<T extends FinBusinessDocumentLine$itemArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDocumentLine$itemArgs<ExtArgs>>): Prisma__FinBusinessItemClient<$Result.GetResult<Prisma.$FinBusinessItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -110177,6 +110496,7 @@ export namespace Prisma {
     readonly quantity: FieldRef<"FinBusinessDocumentLine", 'Float'>
     readonly unitPrice: FieldRef<"FinBusinessDocumentLine", 'Float'>
     readonly amount: FieldRef<"FinBusinessDocumentLine", 'Float'>
+    readonly itemId: FieldRef<"FinBusinessDocumentLine", 'String'>
     readonly createdAt: FieldRef<"FinBusinessDocumentLine", 'DateTime'>
   }
     
@@ -110526,6 +110846,25 @@ export namespace Prisma {
   }
 
   /**
+   * FinBusinessDocumentLine.item
+   */
+  export type FinBusinessDocumentLine$itemArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessItem
+     */
+    select?: FinBusinessItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessItem
+     */
+    omit?: FinBusinessItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessItemInclude<ExtArgs> | null
+    where?: FinBusinessItemWhereInput
+  }
+
+  /**
    * FinBusinessDocumentLine without action
    */
   export type FinBusinessDocumentLineDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -110777,6 +111116,7 @@ export namespace Prisma {
     business?: boolean | FinBusinessDefaultArgs<ExtArgs>
     moves?: boolean | FinBusinessItem$movesArgs<ExtArgs>
     operations?: boolean | FinBusinessItem$operationsArgs<ExtArgs>
+    lines?: boolean | FinBusinessItem$linesArgs<ExtArgs>
     _count?: boolean | FinBusinessItemCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["finBusinessItem"]>
 
@@ -110799,6 +111139,7 @@ export namespace Prisma {
     business?: boolean | FinBusinessDefaultArgs<ExtArgs>
     moves?: boolean | FinBusinessItem$movesArgs<ExtArgs>
     operations?: boolean | FinBusinessItem$operationsArgs<ExtArgs>
+    lines?: boolean | FinBusinessItem$linesArgs<ExtArgs>
     _count?: boolean | FinBusinessItemCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -110808,6 +111149,7 @@ export namespace Prisma {
       business: Prisma.$FinBusinessPayload<ExtArgs>
       moves: Prisma.$FinBusinessStockMovePayload<ExtArgs>[]
       operations: Prisma.$FinBusinessOperationPayload<ExtArgs>[]
+      lines: Prisma.$FinBusinessDocumentLinePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -111162,6 +111504,7 @@ export namespace Prisma {
     business<T extends FinBusinessDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDefaultArgs<ExtArgs>>): Prisma__FinBusinessClient<$Result.GetResult<Prisma.$FinBusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     moves<T extends FinBusinessItem$movesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessItem$movesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessStockMovePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     operations<T extends FinBusinessItem$operationsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessItem$operationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessOperationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    lines<T extends FinBusinessItem$linesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessItem$linesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessDocumentLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -111593,6 +111936,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinBusinessOperationScalarFieldEnum | FinBusinessOperationScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessItem.lines
+   */
+  export type FinBusinessItem$linesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessDocumentLine
+     */
+    select?: FinBusinessDocumentLineSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessDocumentLine
+     */
+    omit?: FinBusinessDocumentLineOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessDocumentLineInclude<ExtArgs> | null
+    where?: FinBusinessDocumentLineWhereInput
+    orderBy?: FinBusinessDocumentLineOrderByWithRelationInput | FinBusinessDocumentLineOrderByWithRelationInput[]
+    cursor?: FinBusinessDocumentLineWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FinBusinessDocumentLineScalarFieldEnum | FinBusinessDocumentLineScalarFieldEnum[]
   }
 
   /**
@@ -200333,6 +200700,2843 @@ export namespace Prisma {
 
 
   /**
+   * Model DataRequest
+   */
+
+  export type AggregateDataRequest = {
+    _count: DataRequestCountAggregateOutputType | null
+    _min: DataRequestMinAggregateOutputType | null
+    _max: DataRequestMaxAggregateOutputType | null
+  }
+
+  export type DataRequestMinAggregateOutputType = {
+    id: string | null
+    reference: string | null
+    userId: string | null
+    name: string | null
+    email: string | null
+    kind: string | null
+    message: string | null
+    status: string | null
+    answer: string | null
+    answeredAt: Date | null
+    answeredById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DataRequestMaxAggregateOutputType = {
+    id: string | null
+    reference: string | null
+    userId: string | null
+    name: string | null
+    email: string | null
+    kind: string | null
+    message: string | null
+    status: string | null
+    answer: string | null
+    answeredAt: Date | null
+    answeredById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DataRequestCountAggregateOutputType = {
+    id: number
+    reference: number
+    userId: number
+    name: number
+    email: number
+    kind: number
+    message: number
+    status: number
+    answer: number
+    answeredAt: number
+    answeredById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DataRequestMinAggregateInputType = {
+    id?: true
+    reference?: true
+    userId?: true
+    name?: true
+    email?: true
+    kind?: true
+    message?: true
+    status?: true
+    answer?: true
+    answeredAt?: true
+    answeredById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DataRequestMaxAggregateInputType = {
+    id?: true
+    reference?: true
+    userId?: true
+    name?: true
+    email?: true
+    kind?: true
+    message?: true
+    status?: true
+    answer?: true
+    answeredAt?: true
+    answeredById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DataRequestCountAggregateInputType = {
+    id?: true
+    reference?: true
+    userId?: true
+    name?: true
+    email?: true
+    kind?: true
+    message?: true
+    status?: true
+    answer?: true
+    answeredAt?: true
+    answeredById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DataRequestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DataRequest to aggregate.
+     */
+    where?: DataRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DataRequests to fetch.
+     */
+    orderBy?: DataRequestOrderByWithRelationInput | DataRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DataRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DataRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DataRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DataRequests
+    **/
+    _count?: true | DataRequestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DataRequestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DataRequestMaxAggregateInputType
+  }
+
+  export type GetDataRequestAggregateType<T extends DataRequestAggregateArgs> = {
+        [P in keyof T & keyof AggregateDataRequest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDataRequest[P]>
+      : GetScalarType<T[P], AggregateDataRequest[P]>
+  }
+
+
+
+
+  export type DataRequestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DataRequestWhereInput
+    orderBy?: DataRequestOrderByWithAggregationInput | DataRequestOrderByWithAggregationInput[]
+    by: DataRequestScalarFieldEnum[] | DataRequestScalarFieldEnum
+    having?: DataRequestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DataRequestCountAggregateInputType | true
+    _min?: DataRequestMinAggregateInputType
+    _max?: DataRequestMaxAggregateInputType
+  }
+
+  export type DataRequestGroupByOutputType = {
+    id: string
+    reference: string
+    userId: string | null
+    name: string
+    email: string
+    kind: string
+    message: string
+    status: string
+    answer: string | null
+    answeredAt: Date | null
+    answeredById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: DataRequestCountAggregateOutputType | null
+    _min: DataRequestMinAggregateOutputType | null
+    _max: DataRequestMaxAggregateOutputType | null
+  }
+
+  type GetDataRequestGroupByPayload<T extends DataRequestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DataRequestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DataRequestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DataRequestGroupByOutputType[P]>
+            : GetScalarType<T[P], DataRequestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DataRequestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reference?: boolean
+    userId?: boolean
+    name?: boolean
+    email?: boolean
+    kind?: boolean
+    message?: boolean
+    status?: boolean
+    answer?: boolean
+    answeredAt?: boolean
+    answeredById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["dataRequest"]>
+
+
+
+  export type DataRequestSelectScalar = {
+    id?: boolean
+    reference?: boolean
+    userId?: boolean
+    name?: boolean
+    email?: boolean
+    kind?: boolean
+    message?: boolean
+    status?: boolean
+    answer?: boolean
+    answeredAt?: boolean
+    answeredById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DataRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "reference" | "userId" | "name" | "email" | "kind" | "message" | "status" | "answer" | "answeredAt" | "answeredById" | "createdAt" | "updatedAt", ExtArgs["result"]["dataRequest"]>
+
+  export type $DataRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DataRequest"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      reference: string
+      userId: string | null
+      name: string
+      email: string
+      kind: string
+      message: string
+      status: string
+      answer: string | null
+      answeredAt: Date | null
+      answeredById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["dataRequest"]>
+    composites: {}
+  }
+
+  type DataRequestGetPayload<S extends boolean | null | undefined | DataRequestDefaultArgs> = $Result.GetResult<Prisma.$DataRequestPayload, S>
+
+  type DataRequestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DataRequestFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DataRequestCountAggregateInputType | true
+    }
+
+  export interface DataRequestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DataRequest'], meta: { name: 'DataRequest' } }
+    /**
+     * Find zero or one DataRequest that matches the filter.
+     * @param {DataRequestFindUniqueArgs} args - Arguments to find a DataRequest
+     * @example
+     * // Get one DataRequest
+     * const dataRequest = await prisma.dataRequest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DataRequestFindUniqueArgs>(args: SelectSubset<T, DataRequestFindUniqueArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DataRequest that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DataRequestFindUniqueOrThrowArgs} args - Arguments to find a DataRequest
+     * @example
+     * // Get one DataRequest
+     * const dataRequest = await prisma.dataRequest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DataRequestFindUniqueOrThrowArgs>(args: SelectSubset<T, DataRequestFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DataRequest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestFindFirstArgs} args - Arguments to find a DataRequest
+     * @example
+     * // Get one DataRequest
+     * const dataRequest = await prisma.dataRequest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DataRequestFindFirstArgs>(args?: SelectSubset<T, DataRequestFindFirstArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DataRequest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestFindFirstOrThrowArgs} args - Arguments to find a DataRequest
+     * @example
+     * // Get one DataRequest
+     * const dataRequest = await prisma.dataRequest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DataRequestFindFirstOrThrowArgs>(args?: SelectSubset<T, DataRequestFindFirstOrThrowArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DataRequests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DataRequests
+     * const dataRequests = await prisma.dataRequest.findMany()
+     * 
+     * // Get first 10 DataRequests
+     * const dataRequests = await prisma.dataRequest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const dataRequestWithIdOnly = await prisma.dataRequest.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DataRequestFindManyArgs>(args?: SelectSubset<T, DataRequestFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DataRequest.
+     * @param {DataRequestCreateArgs} args - Arguments to create a DataRequest.
+     * @example
+     * // Create one DataRequest
+     * const DataRequest = await prisma.dataRequest.create({
+     *   data: {
+     *     // ... data to create a DataRequest
+     *   }
+     * })
+     * 
+     */
+    create<T extends DataRequestCreateArgs>(args: SelectSubset<T, DataRequestCreateArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DataRequests.
+     * @param {DataRequestCreateManyArgs} args - Arguments to create many DataRequests.
+     * @example
+     * // Create many DataRequests
+     * const dataRequest = await prisma.dataRequest.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DataRequestCreateManyArgs>(args?: SelectSubset<T, DataRequestCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a DataRequest.
+     * @param {DataRequestDeleteArgs} args - Arguments to delete one DataRequest.
+     * @example
+     * // Delete one DataRequest
+     * const DataRequest = await prisma.dataRequest.delete({
+     *   where: {
+     *     // ... filter to delete one DataRequest
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DataRequestDeleteArgs>(args: SelectSubset<T, DataRequestDeleteArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DataRequest.
+     * @param {DataRequestUpdateArgs} args - Arguments to update one DataRequest.
+     * @example
+     * // Update one DataRequest
+     * const dataRequest = await prisma.dataRequest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DataRequestUpdateArgs>(args: SelectSubset<T, DataRequestUpdateArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DataRequests.
+     * @param {DataRequestDeleteManyArgs} args - Arguments to filter DataRequests to delete.
+     * @example
+     * // Delete a few DataRequests
+     * const { count } = await prisma.dataRequest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DataRequestDeleteManyArgs>(args?: SelectSubset<T, DataRequestDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DataRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DataRequests
+     * const dataRequest = await prisma.dataRequest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DataRequestUpdateManyArgs>(args: SelectSubset<T, DataRequestUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one DataRequest.
+     * @param {DataRequestUpsertArgs} args - Arguments to update or create a DataRequest.
+     * @example
+     * // Update or create a DataRequest
+     * const dataRequest = await prisma.dataRequest.upsert({
+     *   create: {
+     *     // ... data to create a DataRequest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DataRequest we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DataRequestUpsertArgs>(args: SelectSubset<T, DataRequestUpsertArgs<ExtArgs>>): Prisma__DataRequestClient<$Result.GetResult<Prisma.$DataRequestPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DataRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestCountArgs} args - Arguments to filter DataRequests to count.
+     * @example
+     * // Count the number of DataRequests
+     * const count = await prisma.dataRequest.count({
+     *   where: {
+     *     // ... the filter for the DataRequests we want to count
+     *   }
+     * })
+    **/
+    count<T extends DataRequestCountArgs>(
+      args?: Subset<T, DataRequestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DataRequestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DataRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DataRequestAggregateArgs>(args: Subset<T, DataRequestAggregateArgs>): Prisma.PrismaPromise<GetDataRequestAggregateType<T>>
+
+    /**
+     * Group by DataRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DataRequestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DataRequestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DataRequestGroupByArgs['orderBy'] }
+        : { orderBy?: DataRequestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DataRequestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDataRequestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DataRequest model
+   */
+  readonly fields: DataRequestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DataRequest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DataRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DataRequest model
+   */
+  interface DataRequestFieldRefs {
+    readonly id: FieldRef<"DataRequest", 'String'>
+    readonly reference: FieldRef<"DataRequest", 'String'>
+    readonly userId: FieldRef<"DataRequest", 'String'>
+    readonly name: FieldRef<"DataRequest", 'String'>
+    readonly email: FieldRef<"DataRequest", 'String'>
+    readonly kind: FieldRef<"DataRequest", 'String'>
+    readonly message: FieldRef<"DataRequest", 'String'>
+    readonly status: FieldRef<"DataRequest", 'String'>
+    readonly answer: FieldRef<"DataRequest", 'String'>
+    readonly answeredAt: FieldRef<"DataRequest", 'DateTime'>
+    readonly answeredById: FieldRef<"DataRequest", 'String'>
+    readonly createdAt: FieldRef<"DataRequest", 'DateTime'>
+    readonly updatedAt: FieldRef<"DataRequest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DataRequest findUnique
+   */
+  export type DataRequestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which DataRequest to fetch.
+     */
+    where: DataRequestWhereUniqueInput
+  }
+
+  /**
+   * DataRequest findUniqueOrThrow
+   */
+  export type DataRequestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which DataRequest to fetch.
+     */
+    where: DataRequestWhereUniqueInput
+  }
+
+  /**
+   * DataRequest findFirst
+   */
+  export type DataRequestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which DataRequest to fetch.
+     */
+    where?: DataRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DataRequests to fetch.
+     */
+    orderBy?: DataRequestOrderByWithRelationInput | DataRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DataRequests.
+     */
+    cursor?: DataRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DataRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DataRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DataRequests.
+     */
+    distinct?: DataRequestScalarFieldEnum | DataRequestScalarFieldEnum[]
+  }
+
+  /**
+   * DataRequest findFirstOrThrow
+   */
+  export type DataRequestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which DataRequest to fetch.
+     */
+    where?: DataRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DataRequests to fetch.
+     */
+    orderBy?: DataRequestOrderByWithRelationInput | DataRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DataRequests.
+     */
+    cursor?: DataRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DataRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DataRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DataRequests.
+     */
+    distinct?: DataRequestScalarFieldEnum | DataRequestScalarFieldEnum[]
+  }
+
+  /**
+   * DataRequest findMany
+   */
+  export type DataRequestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which DataRequests to fetch.
+     */
+    where?: DataRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DataRequests to fetch.
+     */
+    orderBy?: DataRequestOrderByWithRelationInput | DataRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DataRequests.
+     */
+    cursor?: DataRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DataRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DataRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DataRequests.
+     */
+    distinct?: DataRequestScalarFieldEnum | DataRequestScalarFieldEnum[]
+  }
+
+  /**
+   * DataRequest create
+   */
+  export type DataRequestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * The data needed to create a DataRequest.
+     */
+    data: XOR<DataRequestCreateInput, DataRequestUncheckedCreateInput>
+  }
+
+  /**
+   * DataRequest createMany
+   */
+  export type DataRequestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DataRequests.
+     */
+    data: DataRequestCreateManyInput | DataRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DataRequest update
+   */
+  export type DataRequestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * The data needed to update a DataRequest.
+     */
+    data: XOR<DataRequestUpdateInput, DataRequestUncheckedUpdateInput>
+    /**
+     * Choose, which DataRequest to update.
+     */
+    where: DataRequestWhereUniqueInput
+  }
+
+  /**
+   * DataRequest updateMany
+   */
+  export type DataRequestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DataRequests.
+     */
+    data: XOR<DataRequestUpdateManyMutationInput, DataRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which DataRequests to update
+     */
+    where?: DataRequestWhereInput
+    /**
+     * Limit how many DataRequests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DataRequest upsert
+   */
+  export type DataRequestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * The filter to search for the DataRequest to update in case it exists.
+     */
+    where: DataRequestWhereUniqueInput
+    /**
+     * In case the DataRequest found by the `where` argument doesn't exist, create a new DataRequest with this data.
+     */
+    create: XOR<DataRequestCreateInput, DataRequestUncheckedCreateInput>
+    /**
+     * In case the DataRequest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DataRequestUpdateInput, DataRequestUncheckedUpdateInput>
+  }
+
+  /**
+   * DataRequest delete
+   */
+  export type DataRequestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+    /**
+     * Filter which DataRequest to delete.
+     */
+    where: DataRequestWhereUniqueInput
+  }
+
+  /**
+   * DataRequest deleteMany
+   */
+  export type DataRequestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DataRequests to delete
+     */
+    where?: DataRequestWhereInput
+    /**
+     * Limit how many DataRequests to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DataRequest without action
+   */
+  export type DataRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DataRequest
+     */
+    select?: DataRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DataRequest
+     */
+    omit?: DataRequestOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FinBusinessHypothesis
+   */
+
+  export type AggregateFinBusinessHypothesis = {
+    _count: FinBusinessHypothesisCountAggregateOutputType | null
+    _min: FinBusinessHypothesisMinAggregateOutputType | null
+    _max: FinBusinessHypothesisMaxAggregateOutputType | null
+  }
+
+  export type FinBusinessHypothesisMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    kind: string | null
+    statement: string | null
+    test: string | null
+    criterion: string | null
+    result: string | null
+    status: string | null
+    testedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessHypothesisMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    kind: string | null
+    statement: string | null
+    test: string | null
+    criterion: string | null
+    result: string | null
+    status: string | null
+    testedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessHypothesisCountAggregateOutputType = {
+    id: number
+    businessId: number
+    kind: number
+    statement: number
+    test: number
+    criterion: number
+    result: number
+    status: number
+    testedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FinBusinessHypothesisMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    statement?: true
+    test?: true
+    criterion?: true
+    result?: true
+    status?: true
+    testedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessHypothesisMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    statement?: true
+    test?: true
+    criterion?: true
+    result?: true
+    status?: true
+    testedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessHypothesisCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    statement?: true
+    test?: true
+    criterion?: true
+    result?: true
+    status?: true
+    testedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FinBusinessHypothesisAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessHypothesis to aggregate.
+     */
+    where?: FinBusinessHypothesisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessHypotheses to fetch.
+     */
+    orderBy?: FinBusinessHypothesisOrderByWithRelationInput | FinBusinessHypothesisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FinBusinessHypothesisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessHypotheses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessHypotheses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FinBusinessHypotheses
+    **/
+    _count?: true | FinBusinessHypothesisCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FinBusinessHypothesisMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FinBusinessHypothesisMaxAggregateInputType
+  }
+
+  export type GetFinBusinessHypothesisAggregateType<T extends FinBusinessHypothesisAggregateArgs> = {
+        [P in keyof T & keyof AggregateFinBusinessHypothesis]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFinBusinessHypothesis[P]>
+      : GetScalarType<T[P], AggregateFinBusinessHypothesis[P]>
+  }
+
+
+
+
+  export type FinBusinessHypothesisGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessHypothesisWhereInput
+    orderBy?: FinBusinessHypothesisOrderByWithAggregationInput | FinBusinessHypothesisOrderByWithAggregationInput[]
+    by: FinBusinessHypothesisScalarFieldEnum[] | FinBusinessHypothesisScalarFieldEnum
+    having?: FinBusinessHypothesisScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FinBusinessHypothesisCountAggregateInputType | true
+    _min?: FinBusinessHypothesisMinAggregateInputType
+    _max?: FinBusinessHypothesisMaxAggregateInputType
+  }
+
+  export type FinBusinessHypothesisGroupByOutputType = {
+    id: string
+    businessId: string
+    kind: string
+    statement: string
+    test: string | null
+    criterion: string | null
+    result: string | null
+    status: string
+    testedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FinBusinessHypothesisCountAggregateOutputType | null
+    _min: FinBusinessHypothesisMinAggregateOutputType | null
+    _max: FinBusinessHypothesisMaxAggregateOutputType | null
+  }
+
+  type GetFinBusinessHypothesisGroupByPayload<T extends FinBusinessHypothesisGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FinBusinessHypothesisGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FinBusinessHypothesisGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FinBusinessHypothesisGroupByOutputType[P]>
+            : GetScalarType<T[P], FinBusinessHypothesisGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FinBusinessHypothesisSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    kind?: boolean
+    statement?: boolean
+    test?: boolean
+    criterion?: boolean
+    result?: boolean
+    status?: boolean
+    testedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["finBusinessHypothesis"]>
+
+
+
+  export type FinBusinessHypothesisSelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    kind?: boolean
+    statement?: boolean
+    test?: boolean
+    criterion?: boolean
+    result?: boolean
+    status?: boolean
+    testedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FinBusinessHypothesisOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "kind" | "statement" | "test" | "criterion" | "result" | "status" | "testedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessHypothesis"]>
+
+  export type $FinBusinessHypothesisPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FinBusinessHypothesis"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      kind: string
+      statement: string
+      test: string | null
+      criterion: string | null
+      result: string | null
+      status: string
+      testedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["finBusinessHypothesis"]>
+    composites: {}
+  }
+
+  type FinBusinessHypothesisGetPayload<S extends boolean | null | undefined | FinBusinessHypothesisDefaultArgs> = $Result.GetResult<Prisma.$FinBusinessHypothesisPayload, S>
+
+  type FinBusinessHypothesisCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FinBusinessHypothesisFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FinBusinessHypothesisCountAggregateInputType | true
+    }
+
+  export interface FinBusinessHypothesisDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FinBusinessHypothesis'], meta: { name: 'FinBusinessHypothesis' } }
+    /**
+     * Find zero or one FinBusinessHypothesis that matches the filter.
+     * @param {FinBusinessHypothesisFindUniqueArgs} args - Arguments to find a FinBusinessHypothesis
+     * @example
+     * // Get one FinBusinessHypothesis
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FinBusinessHypothesisFindUniqueArgs>(args: SelectSubset<T, FinBusinessHypothesisFindUniqueArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FinBusinessHypothesis that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FinBusinessHypothesisFindUniqueOrThrowArgs} args - Arguments to find a FinBusinessHypothesis
+     * @example
+     * // Get one FinBusinessHypothesis
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FinBusinessHypothesisFindUniqueOrThrowArgs>(args: SelectSubset<T, FinBusinessHypothesisFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessHypothesis that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisFindFirstArgs} args - Arguments to find a FinBusinessHypothesis
+     * @example
+     * // Get one FinBusinessHypothesis
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FinBusinessHypothesisFindFirstArgs>(args?: SelectSubset<T, FinBusinessHypothesisFindFirstArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessHypothesis that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisFindFirstOrThrowArgs} args - Arguments to find a FinBusinessHypothesis
+     * @example
+     * // Get one FinBusinessHypothesis
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FinBusinessHypothesisFindFirstOrThrowArgs>(args?: SelectSubset<T, FinBusinessHypothesisFindFirstOrThrowArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FinBusinessHypotheses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FinBusinessHypotheses
+     * const finBusinessHypotheses = await prisma.finBusinessHypothesis.findMany()
+     * 
+     * // Get first 10 FinBusinessHypotheses
+     * const finBusinessHypotheses = await prisma.finBusinessHypothesis.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const finBusinessHypothesisWithIdOnly = await prisma.finBusinessHypothesis.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FinBusinessHypothesisFindManyArgs>(args?: SelectSubset<T, FinBusinessHypothesisFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FinBusinessHypothesis.
+     * @param {FinBusinessHypothesisCreateArgs} args - Arguments to create a FinBusinessHypothesis.
+     * @example
+     * // Create one FinBusinessHypothesis
+     * const FinBusinessHypothesis = await prisma.finBusinessHypothesis.create({
+     *   data: {
+     *     // ... data to create a FinBusinessHypothesis
+     *   }
+     * })
+     * 
+     */
+    create<T extends FinBusinessHypothesisCreateArgs>(args: SelectSubset<T, FinBusinessHypothesisCreateArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FinBusinessHypotheses.
+     * @param {FinBusinessHypothesisCreateManyArgs} args - Arguments to create many FinBusinessHypotheses.
+     * @example
+     * // Create many FinBusinessHypotheses
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FinBusinessHypothesisCreateManyArgs>(args?: SelectSubset<T, FinBusinessHypothesisCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FinBusinessHypothesis.
+     * @param {FinBusinessHypothesisDeleteArgs} args - Arguments to delete one FinBusinessHypothesis.
+     * @example
+     * // Delete one FinBusinessHypothesis
+     * const FinBusinessHypothesis = await prisma.finBusinessHypothesis.delete({
+     *   where: {
+     *     // ... filter to delete one FinBusinessHypothesis
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FinBusinessHypothesisDeleteArgs>(args: SelectSubset<T, FinBusinessHypothesisDeleteArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FinBusinessHypothesis.
+     * @param {FinBusinessHypothesisUpdateArgs} args - Arguments to update one FinBusinessHypothesis.
+     * @example
+     * // Update one FinBusinessHypothesis
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FinBusinessHypothesisUpdateArgs>(args: SelectSubset<T, FinBusinessHypothesisUpdateArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FinBusinessHypotheses.
+     * @param {FinBusinessHypothesisDeleteManyArgs} args - Arguments to filter FinBusinessHypotheses to delete.
+     * @example
+     * // Delete a few FinBusinessHypotheses
+     * const { count } = await prisma.finBusinessHypothesis.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FinBusinessHypothesisDeleteManyArgs>(args?: SelectSubset<T, FinBusinessHypothesisDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FinBusinessHypotheses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FinBusinessHypotheses
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FinBusinessHypothesisUpdateManyArgs>(args: SelectSubset<T, FinBusinessHypothesisUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FinBusinessHypothesis.
+     * @param {FinBusinessHypothesisUpsertArgs} args - Arguments to update or create a FinBusinessHypothesis.
+     * @example
+     * // Update or create a FinBusinessHypothesis
+     * const finBusinessHypothesis = await prisma.finBusinessHypothesis.upsert({
+     *   create: {
+     *     // ... data to create a FinBusinessHypothesis
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FinBusinessHypothesis we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FinBusinessHypothesisUpsertArgs>(args: SelectSubset<T, FinBusinessHypothesisUpsertArgs<ExtArgs>>): Prisma__FinBusinessHypothesisClient<$Result.GetResult<Prisma.$FinBusinessHypothesisPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FinBusinessHypotheses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisCountArgs} args - Arguments to filter FinBusinessHypotheses to count.
+     * @example
+     * // Count the number of FinBusinessHypotheses
+     * const count = await prisma.finBusinessHypothesis.count({
+     *   where: {
+     *     // ... the filter for the FinBusinessHypotheses we want to count
+     *   }
+     * })
+    **/
+    count<T extends FinBusinessHypothesisCountArgs>(
+      args?: Subset<T, FinBusinessHypothesisCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FinBusinessHypothesisCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FinBusinessHypothesis.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FinBusinessHypothesisAggregateArgs>(args: Subset<T, FinBusinessHypothesisAggregateArgs>): Prisma.PrismaPromise<GetFinBusinessHypothesisAggregateType<T>>
+
+    /**
+     * Group by FinBusinessHypothesis.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessHypothesisGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FinBusinessHypothesisGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FinBusinessHypothesisGroupByArgs['orderBy'] }
+        : { orderBy?: FinBusinessHypothesisGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FinBusinessHypothesisGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFinBusinessHypothesisGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FinBusinessHypothesis model
+   */
+  readonly fields: FinBusinessHypothesisFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FinBusinessHypothesis.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FinBusinessHypothesisClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FinBusinessHypothesis model
+   */
+  interface FinBusinessHypothesisFieldRefs {
+    readonly id: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly businessId: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly kind: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly statement: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly test: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly criterion: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly result: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly status: FieldRef<"FinBusinessHypothesis", 'String'>
+    readonly testedAt: FieldRef<"FinBusinessHypothesis", 'DateTime'>
+    readonly createdAt: FieldRef<"FinBusinessHypothesis", 'DateTime'>
+    readonly updatedAt: FieldRef<"FinBusinessHypothesis", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FinBusinessHypothesis findUnique
+   */
+  export type FinBusinessHypothesisFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessHypothesis to fetch.
+     */
+    where: FinBusinessHypothesisWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessHypothesis findUniqueOrThrow
+   */
+  export type FinBusinessHypothesisFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessHypothesis to fetch.
+     */
+    where: FinBusinessHypothesisWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessHypothesis findFirst
+   */
+  export type FinBusinessHypothesisFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessHypothesis to fetch.
+     */
+    where?: FinBusinessHypothesisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessHypotheses to fetch.
+     */
+    orderBy?: FinBusinessHypothesisOrderByWithRelationInput | FinBusinessHypothesisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessHypotheses.
+     */
+    cursor?: FinBusinessHypothesisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessHypotheses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessHypotheses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessHypotheses.
+     */
+    distinct?: FinBusinessHypothesisScalarFieldEnum | FinBusinessHypothesisScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessHypothesis findFirstOrThrow
+   */
+  export type FinBusinessHypothesisFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessHypothesis to fetch.
+     */
+    where?: FinBusinessHypothesisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessHypotheses to fetch.
+     */
+    orderBy?: FinBusinessHypothesisOrderByWithRelationInput | FinBusinessHypothesisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessHypotheses.
+     */
+    cursor?: FinBusinessHypothesisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessHypotheses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessHypotheses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessHypotheses.
+     */
+    distinct?: FinBusinessHypothesisScalarFieldEnum | FinBusinessHypothesisScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessHypothesis findMany
+   */
+  export type FinBusinessHypothesisFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessHypotheses to fetch.
+     */
+    where?: FinBusinessHypothesisWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessHypotheses to fetch.
+     */
+    orderBy?: FinBusinessHypothesisOrderByWithRelationInput | FinBusinessHypothesisOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FinBusinessHypotheses.
+     */
+    cursor?: FinBusinessHypothesisWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessHypotheses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessHypotheses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessHypotheses.
+     */
+    distinct?: FinBusinessHypothesisScalarFieldEnum | FinBusinessHypothesisScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessHypothesis create
+   */
+  export type FinBusinessHypothesisCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FinBusinessHypothesis.
+     */
+    data: XOR<FinBusinessHypothesisCreateInput, FinBusinessHypothesisUncheckedCreateInput>
+  }
+
+  /**
+   * FinBusinessHypothesis createMany
+   */
+  export type FinBusinessHypothesisCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FinBusinessHypotheses.
+     */
+    data: FinBusinessHypothesisCreateManyInput | FinBusinessHypothesisCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FinBusinessHypothesis update
+   */
+  export type FinBusinessHypothesisUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FinBusinessHypothesis.
+     */
+    data: XOR<FinBusinessHypothesisUpdateInput, FinBusinessHypothesisUncheckedUpdateInput>
+    /**
+     * Choose, which FinBusinessHypothesis to update.
+     */
+    where: FinBusinessHypothesisWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessHypothesis updateMany
+   */
+  export type FinBusinessHypothesisUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FinBusinessHypotheses.
+     */
+    data: XOR<FinBusinessHypothesisUpdateManyMutationInput, FinBusinessHypothesisUncheckedUpdateManyInput>
+    /**
+     * Filter which FinBusinessHypotheses to update
+     */
+    where?: FinBusinessHypothesisWhereInput
+    /**
+     * Limit how many FinBusinessHypotheses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessHypothesis upsert
+   */
+  export type FinBusinessHypothesisUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FinBusinessHypothesis to update in case it exists.
+     */
+    where: FinBusinessHypothesisWhereUniqueInput
+    /**
+     * In case the FinBusinessHypothesis found by the `where` argument doesn't exist, create a new FinBusinessHypothesis with this data.
+     */
+    create: XOR<FinBusinessHypothesisCreateInput, FinBusinessHypothesisUncheckedCreateInput>
+    /**
+     * In case the FinBusinessHypothesis was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FinBusinessHypothesisUpdateInput, FinBusinessHypothesisUncheckedUpdateInput>
+  }
+
+  /**
+   * FinBusinessHypothesis delete
+   */
+  export type FinBusinessHypothesisDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+    /**
+     * Filter which FinBusinessHypothesis to delete.
+     */
+    where: FinBusinessHypothesisWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessHypothesis deleteMany
+   */
+  export type FinBusinessHypothesisDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessHypotheses to delete
+     */
+    where?: FinBusinessHypothesisWhereInput
+    /**
+     * Limit how many FinBusinessHypotheses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessHypothesis without action
+   */
+  export type FinBusinessHypothesisDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessHypothesis
+     */
+    select?: FinBusinessHypothesisSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessHypothesis
+     */
+    omit?: FinBusinessHypothesisOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FinBusinessMilestone
+   */
+
+  export type AggregateFinBusinessMilestone = {
+    _count: FinBusinessMilestoneCountAggregateOutputType | null
+    _min: FinBusinessMilestoneMinAggregateOutputType | null
+    _max: FinBusinessMilestoneMaxAggregateOutputType | null
+  }
+
+  export type FinBusinessMilestoneMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    label: string | null
+    dueDate: Date | null
+    doneAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessMilestoneMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    label: string | null
+    dueDate: Date | null
+    doneAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessMilestoneCountAggregateOutputType = {
+    id: number
+    businessId: number
+    label: number
+    dueDate: number
+    doneAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FinBusinessMilestoneMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    label?: true
+    dueDate?: true
+    doneAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessMilestoneMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    label?: true
+    dueDate?: true
+    doneAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessMilestoneCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    label?: true
+    dueDate?: true
+    doneAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FinBusinessMilestoneAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessMilestone to aggregate.
+     */
+    where?: FinBusinessMilestoneWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessMilestones to fetch.
+     */
+    orderBy?: FinBusinessMilestoneOrderByWithRelationInput | FinBusinessMilestoneOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FinBusinessMilestoneWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessMilestones from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessMilestones.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FinBusinessMilestones
+    **/
+    _count?: true | FinBusinessMilestoneCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FinBusinessMilestoneMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FinBusinessMilestoneMaxAggregateInputType
+  }
+
+  export type GetFinBusinessMilestoneAggregateType<T extends FinBusinessMilestoneAggregateArgs> = {
+        [P in keyof T & keyof AggregateFinBusinessMilestone]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFinBusinessMilestone[P]>
+      : GetScalarType<T[P], AggregateFinBusinessMilestone[P]>
+  }
+
+
+
+
+  export type FinBusinessMilestoneGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessMilestoneWhereInput
+    orderBy?: FinBusinessMilestoneOrderByWithAggregationInput | FinBusinessMilestoneOrderByWithAggregationInput[]
+    by: FinBusinessMilestoneScalarFieldEnum[] | FinBusinessMilestoneScalarFieldEnum
+    having?: FinBusinessMilestoneScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FinBusinessMilestoneCountAggregateInputType | true
+    _min?: FinBusinessMilestoneMinAggregateInputType
+    _max?: FinBusinessMilestoneMaxAggregateInputType
+  }
+
+  export type FinBusinessMilestoneGroupByOutputType = {
+    id: string
+    businessId: string
+    label: string
+    dueDate: Date | null
+    doneAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FinBusinessMilestoneCountAggregateOutputType | null
+    _min: FinBusinessMilestoneMinAggregateOutputType | null
+    _max: FinBusinessMilestoneMaxAggregateOutputType | null
+  }
+
+  type GetFinBusinessMilestoneGroupByPayload<T extends FinBusinessMilestoneGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FinBusinessMilestoneGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FinBusinessMilestoneGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FinBusinessMilestoneGroupByOutputType[P]>
+            : GetScalarType<T[P], FinBusinessMilestoneGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FinBusinessMilestoneSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    label?: boolean
+    dueDate?: boolean
+    doneAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["finBusinessMilestone"]>
+
+
+
+  export type FinBusinessMilestoneSelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    label?: boolean
+    dueDate?: boolean
+    doneAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FinBusinessMilestoneOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "label" | "dueDate" | "doneAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessMilestone"]>
+
+  export type $FinBusinessMilestonePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FinBusinessMilestone"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      label: string
+      dueDate: Date | null
+      doneAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["finBusinessMilestone"]>
+    composites: {}
+  }
+
+  type FinBusinessMilestoneGetPayload<S extends boolean | null | undefined | FinBusinessMilestoneDefaultArgs> = $Result.GetResult<Prisma.$FinBusinessMilestonePayload, S>
+
+  type FinBusinessMilestoneCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FinBusinessMilestoneFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FinBusinessMilestoneCountAggregateInputType | true
+    }
+
+  export interface FinBusinessMilestoneDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FinBusinessMilestone'], meta: { name: 'FinBusinessMilestone' } }
+    /**
+     * Find zero or one FinBusinessMilestone that matches the filter.
+     * @param {FinBusinessMilestoneFindUniqueArgs} args - Arguments to find a FinBusinessMilestone
+     * @example
+     * // Get one FinBusinessMilestone
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FinBusinessMilestoneFindUniqueArgs>(args: SelectSubset<T, FinBusinessMilestoneFindUniqueArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FinBusinessMilestone that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FinBusinessMilestoneFindUniqueOrThrowArgs} args - Arguments to find a FinBusinessMilestone
+     * @example
+     * // Get one FinBusinessMilestone
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FinBusinessMilestoneFindUniqueOrThrowArgs>(args: SelectSubset<T, FinBusinessMilestoneFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessMilestone that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneFindFirstArgs} args - Arguments to find a FinBusinessMilestone
+     * @example
+     * // Get one FinBusinessMilestone
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FinBusinessMilestoneFindFirstArgs>(args?: SelectSubset<T, FinBusinessMilestoneFindFirstArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessMilestone that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneFindFirstOrThrowArgs} args - Arguments to find a FinBusinessMilestone
+     * @example
+     * // Get one FinBusinessMilestone
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FinBusinessMilestoneFindFirstOrThrowArgs>(args?: SelectSubset<T, FinBusinessMilestoneFindFirstOrThrowArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FinBusinessMilestones that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FinBusinessMilestones
+     * const finBusinessMilestones = await prisma.finBusinessMilestone.findMany()
+     * 
+     * // Get first 10 FinBusinessMilestones
+     * const finBusinessMilestones = await prisma.finBusinessMilestone.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const finBusinessMilestoneWithIdOnly = await prisma.finBusinessMilestone.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FinBusinessMilestoneFindManyArgs>(args?: SelectSubset<T, FinBusinessMilestoneFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FinBusinessMilestone.
+     * @param {FinBusinessMilestoneCreateArgs} args - Arguments to create a FinBusinessMilestone.
+     * @example
+     * // Create one FinBusinessMilestone
+     * const FinBusinessMilestone = await prisma.finBusinessMilestone.create({
+     *   data: {
+     *     // ... data to create a FinBusinessMilestone
+     *   }
+     * })
+     * 
+     */
+    create<T extends FinBusinessMilestoneCreateArgs>(args: SelectSubset<T, FinBusinessMilestoneCreateArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FinBusinessMilestones.
+     * @param {FinBusinessMilestoneCreateManyArgs} args - Arguments to create many FinBusinessMilestones.
+     * @example
+     * // Create many FinBusinessMilestones
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FinBusinessMilestoneCreateManyArgs>(args?: SelectSubset<T, FinBusinessMilestoneCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FinBusinessMilestone.
+     * @param {FinBusinessMilestoneDeleteArgs} args - Arguments to delete one FinBusinessMilestone.
+     * @example
+     * // Delete one FinBusinessMilestone
+     * const FinBusinessMilestone = await prisma.finBusinessMilestone.delete({
+     *   where: {
+     *     // ... filter to delete one FinBusinessMilestone
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FinBusinessMilestoneDeleteArgs>(args: SelectSubset<T, FinBusinessMilestoneDeleteArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FinBusinessMilestone.
+     * @param {FinBusinessMilestoneUpdateArgs} args - Arguments to update one FinBusinessMilestone.
+     * @example
+     * // Update one FinBusinessMilestone
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FinBusinessMilestoneUpdateArgs>(args: SelectSubset<T, FinBusinessMilestoneUpdateArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FinBusinessMilestones.
+     * @param {FinBusinessMilestoneDeleteManyArgs} args - Arguments to filter FinBusinessMilestones to delete.
+     * @example
+     * // Delete a few FinBusinessMilestones
+     * const { count } = await prisma.finBusinessMilestone.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FinBusinessMilestoneDeleteManyArgs>(args?: SelectSubset<T, FinBusinessMilestoneDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FinBusinessMilestones.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FinBusinessMilestones
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FinBusinessMilestoneUpdateManyArgs>(args: SelectSubset<T, FinBusinessMilestoneUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FinBusinessMilestone.
+     * @param {FinBusinessMilestoneUpsertArgs} args - Arguments to update or create a FinBusinessMilestone.
+     * @example
+     * // Update or create a FinBusinessMilestone
+     * const finBusinessMilestone = await prisma.finBusinessMilestone.upsert({
+     *   create: {
+     *     // ... data to create a FinBusinessMilestone
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FinBusinessMilestone we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FinBusinessMilestoneUpsertArgs>(args: SelectSubset<T, FinBusinessMilestoneUpsertArgs<ExtArgs>>): Prisma__FinBusinessMilestoneClient<$Result.GetResult<Prisma.$FinBusinessMilestonePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FinBusinessMilestones.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneCountArgs} args - Arguments to filter FinBusinessMilestones to count.
+     * @example
+     * // Count the number of FinBusinessMilestones
+     * const count = await prisma.finBusinessMilestone.count({
+     *   where: {
+     *     // ... the filter for the FinBusinessMilestones we want to count
+     *   }
+     * })
+    **/
+    count<T extends FinBusinessMilestoneCountArgs>(
+      args?: Subset<T, FinBusinessMilestoneCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FinBusinessMilestoneCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FinBusinessMilestone.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FinBusinessMilestoneAggregateArgs>(args: Subset<T, FinBusinessMilestoneAggregateArgs>): Prisma.PrismaPromise<GetFinBusinessMilestoneAggregateType<T>>
+
+    /**
+     * Group by FinBusinessMilestone.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessMilestoneGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FinBusinessMilestoneGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FinBusinessMilestoneGroupByArgs['orderBy'] }
+        : { orderBy?: FinBusinessMilestoneGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FinBusinessMilestoneGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFinBusinessMilestoneGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FinBusinessMilestone model
+   */
+  readonly fields: FinBusinessMilestoneFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FinBusinessMilestone.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FinBusinessMilestoneClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FinBusinessMilestone model
+   */
+  interface FinBusinessMilestoneFieldRefs {
+    readonly id: FieldRef<"FinBusinessMilestone", 'String'>
+    readonly businessId: FieldRef<"FinBusinessMilestone", 'String'>
+    readonly label: FieldRef<"FinBusinessMilestone", 'String'>
+    readonly dueDate: FieldRef<"FinBusinessMilestone", 'DateTime'>
+    readonly doneAt: FieldRef<"FinBusinessMilestone", 'DateTime'>
+    readonly createdAt: FieldRef<"FinBusinessMilestone", 'DateTime'>
+    readonly updatedAt: FieldRef<"FinBusinessMilestone", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FinBusinessMilestone findUnique
+   */
+  export type FinBusinessMilestoneFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessMilestone to fetch.
+     */
+    where: FinBusinessMilestoneWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessMilestone findUniqueOrThrow
+   */
+  export type FinBusinessMilestoneFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessMilestone to fetch.
+     */
+    where: FinBusinessMilestoneWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessMilestone findFirst
+   */
+  export type FinBusinessMilestoneFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessMilestone to fetch.
+     */
+    where?: FinBusinessMilestoneWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessMilestones to fetch.
+     */
+    orderBy?: FinBusinessMilestoneOrderByWithRelationInput | FinBusinessMilestoneOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessMilestones.
+     */
+    cursor?: FinBusinessMilestoneWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessMilestones from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessMilestones.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessMilestones.
+     */
+    distinct?: FinBusinessMilestoneScalarFieldEnum | FinBusinessMilestoneScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessMilestone findFirstOrThrow
+   */
+  export type FinBusinessMilestoneFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessMilestone to fetch.
+     */
+    where?: FinBusinessMilestoneWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessMilestones to fetch.
+     */
+    orderBy?: FinBusinessMilestoneOrderByWithRelationInput | FinBusinessMilestoneOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessMilestones.
+     */
+    cursor?: FinBusinessMilestoneWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessMilestones from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessMilestones.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessMilestones.
+     */
+    distinct?: FinBusinessMilestoneScalarFieldEnum | FinBusinessMilestoneScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessMilestone findMany
+   */
+  export type FinBusinessMilestoneFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessMilestones to fetch.
+     */
+    where?: FinBusinessMilestoneWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessMilestones to fetch.
+     */
+    orderBy?: FinBusinessMilestoneOrderByWithRelationInput | FinBusinessMilestoneOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FinBusinessMilestones.
+     */
+    cursor?: FinBusinessMilestoneWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessMilestones from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessMilestones.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessMilestones.
+     */
+    distinct?: FinBusinessMilestoneScalarFieldEnum | FinBusinessMilestoneScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessMilestone create
+   */
+  export type FinBusinessMilestoneCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FinBusinessMilestone.
+     */
+    data: XOR<FinBusinessMilestoneCreateInput, FinBusinessMilestoneUncheckedCreateInput>
+  }
+
+  /**
+   * FinBusinessMilestone createMany
+   */
+  export type FinBusinessMilestoneCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FinBusinessMilestones.
+     */
+    data: FinBusinessMilestoneCreateManyInput | FinBusinessMilestoneCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FinBusinessMilestone update
+   */
+  export type FinBusinessMilestoneUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FinBusinessMilestone.
+     */
+    data: XOR<FinBusinessMilestoneUpdateInput, FinBusinessMilestoneUncheckedUpdateInput>
+    /**
+     * Choose, which FinBusinessMilestone to update.
+     */
+    where: FinBusinessMilestoneWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessMilestone updateMany
+   */
+  export type FinBusinessMilestoneUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FinBusinessMilestones.
+     */
+    data: XOR<FinBusinessMilestoneUpdateManyMutationInput, FinBusinessMilestoneUncheckedUpdateManyInput>
+    /**
+     * Filter which FinBusinessMilestones to update
+     */
+    where?: FinBusinessMilestoneWhereInput
+    /**
+     * Limit how many FinBusinessMilestones to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessMilestone upsert
+   */
+  export type FinBusinessMilestoneUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FinBusinessMilestone to update in case it exists.
+     */
+    where: FinBusinessMilestoneWhereUniqueInput
+    /**
+     * In case the FinBusinessMilestone found by the `where` argument doesn't exist, create a new FinBusinessMilestone with this data.
+     */
+    create: XOR<FinBusinessMilestoneCreateInput, FinBusinessMilestoneUncheckedCreateInput>
+    /**
+     * In case the FinBusinessMilestone was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FinBusinessMilestoneUpdateInput, FinBusinessMilestoneUncheckedUpdateInput>
+  }
+
+  /**
+   * FinBusinessMilestone delete
+   */
+  export type FinBusinessMilestoneDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+    /**
+     * Filter which FinBusinessMilestone to delete.
+     */
+    where: FinBusinessMilestoneWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessMilestone deleteMany
+   */
+  export type FinBusinessMilestoneDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessMilestones to delete
+     */
+    where?: FinBusinessMilestoneWhereInput
+    /**
+     * Limit how many FinBusinessMilestones to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessMilestone without action
+   */
+  export type FinBusinessMilestoneDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessMilestone
+     */
+    select?: FinBusinessMilestoneSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessMilestone
+     */
+    omit?: FinBusinessMilestoneOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -200353,6 +203557,7 @@ export namespace Prisma {
     name: 'name',
     accountType: 'accountType',
     spaces: 'spaces',
+    solutions: 'solutions',
     accessLevel: 'accessLevel',
     role: 'role',
     status: 'status',
@@ -200866,6 +204071,7 @@ export namespace Prisma {
     accountId: 'accountId',
     creationMode: 'creationMode',
     weekendRule: 'weekendRule',
+    fundsNextMonth: 'fundsNextMonth',
     note: 'note',
     scope: 'scope',
     source: 'source',
@@ -201734,6 +204940,8 @@ export namespace Prisma {
     currency: 'currency',
     fiscalYearStartMonth: 'fiscalYearStartMonth',
     taxRegime: 'taxRegime',
+    creationSteps: 'creationSteps',
+    createdAsStartupAt: 'createdAsStartupAt',
     scope: 'scope',
     source: 'source',
     sourceRef: 'sourceRef',
@@ -201843,6 +205051,7 @@ export namespace Prisma {
 
 
   export const FinBusinessDocumentScalarFieldEnum: {
+    deposit: 'deposit',
     id: 'id',
     businessId: 'businessId',
     contactId: 'contactId',
@@ -201897,6 +205106,7 @@ export namespace Prisma {
     quantity: 'quantity',
     unitPrice: 'unitPrice',
     amount: 'amount',
+    itemId: 'itemId',
     createdAt: 'createdAt'
   };
 
@@ -203361,6 +206571,55 @@ export namespace Prisma {
   export type FinRegBulletinScalarFieldEnum = (typeof FinRegBulletinScalarFieldEnum)[keyof typeof FinRegBulletinScalarFieldEnum]
 
 
+  export const DataRequestScalarFieldEnum: {
+    id: 'id',
+    reference: 'reference',
+    userId: 'userId',
+    name: 'name',
+    email: 'email',
+    kind: 'kind',
+    message: 'message',
+    status: 'status',
+    answer: 'answer',
+    answeredAt: 'answeredAt',
+    answeredById: 'answeredById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DataRequestScalarFieldEnum = (typeof DataRequestScalarFieldEnum)[keyof typeof DataRequestScalarFieldEnum]
+
+
+  export const FinBusinessHypothesisScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    kind: 'kind',
+    statement: 'statement',
+    test: 'test',
+    criterion: 'criterion',
+    result: 'result',
+    status: 'status',
+    testedAt: 'testedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FinBusinessHypothesisScalarFieldEnum = (typeof FinBusinessHypothesisScalarFieldEnum)[keyof typeof FinBusinessHypothesisScalarFieldEnum]
+
+
+  export const FinBusinessMilestoneScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    label: 'label',
+    dueDate: 'dueDate',
+    doneAt: 'doneAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FinBusinessMilestoneScalarFieldEnum = (typeof FinBusinessMilestoneScalarFieldEnum)[keyof typeof FinBusinessMilestoneScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -204515,7 +207774,8 @@ export namespace Prisma {
   export const FinBusinessDocumentLineOrderByRelevanceFieldEnum: {
     id: 'id',
     documentId: 'documentId',
-    label: 'label'
+    label: 'label',
+    itemId: 'itemId'
   };
 
   export type FinBusinessDocumentLineOrderByRelevanceFieldEnum = (typeof FinBusinessDocumentLineOrderByRelevanceFieldEnum)[keyof typeof FinBusinessDocumentLineOrderByRelevanceFieldEnum]
@@ -205576,6 +208836,45 @@ export namespace Prisma {
   export type FinRegBulletinOrderByRelevanceFieldEnum = (typeof FinRegBulletinOrderByRelevanceFieldEnum)[keyof typeof FinRegBulletinOrderByRelevanceFieldEnum]
 
 
+  export const DataRequestOrderByRelevanceFieldEnum: {
+    id: 'id',
+    reference: 'reference',
+    userId: 'userId',
+    name: 'name',
+    email: 'email',
+    kind: 'kind',
+    message: 'message',
+    status: 'status',
+    answer: 'answer',
+    answeredById: 'answeredById'
+  };
+
+  export type DataRequestOrderByRelevanceFieldEnum = (typeof DataRequestOrderByRelevanceFieldEnum)[keyof typeof DataRequestOrderByRelevanceFieldEnum]
+
+
+  export const FinBusinessHypothesisOrderByRelevanceFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    kind: 'kind',
+    statement: 'statement',
+    test: 'test',
+    criterion: 'criterion',
+    result: 'result',
+    status: 'status'
+  };
+
+  export type FinBusinessHypothesisOrderByRelevanceFieldEnum = (typeof FinBusinessHypothesisOrderByRelevanceFieldEnum)[keyof typeof FinBusinessHypothesisOrderByRelevanceFieldEnum]
+
+
+  export const FinBusinessMilestoneOrderByRelevanceFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    label: 'label'
+  };
+
+  export type FinBusinessMilestoneOrderByRelevanceFieldEnum = (typeof FinBusinessMilestoneOrderByRelevanceFieldEnum)[keyof typeof FinBusinessMilestoneOrderByRelevanceFieldEnum]
+
+
   /**
    * Field references
    */
@@ -205643,6 +208942,7 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     accountType?: StringFilter<"User"> | string
     spaces?: JsonNullableFilter<"User">
+    solutions?: JsonNullableFilter<"User">
     accessLevel?: StringFilter<"User"> | string
     role?: StringFilter<"User"> | string
     status?: StringFilter<"User"> | string
@@ -205723,6 +209023,7 @@ export namespace Prisma {
     name?: SortOrder
     accountType?: SortOrder
     spaces?: SortOrderInput | SortOrder
+    solutions?: SortOrderInput | SortOrder
     accessLevel?: SortOrder
     role?: SortOrder
     status?: SortOrder
@@ -205807,6 +209108,7 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     accountType?: StringFilter<"User"> | string
     spaces?: JsonNullableFilter<"User">
+    solutions?: JsonNullableFilter<"User">
     accessLevel?: StringFilter<"User"> | string
     role?: StringFilter<"User"> | string
     status?: StringFilter<"User"> | string
@@ -205887,6 +209189,7 @@ export namespace Prisma {
     name?: SortOrder
     accountType?: SortOrder
     spaces?: SortOrderInput | SortOrder
+    solutions?: SortOrderInput | SortOrder
     accessLevel?: SortOrder
     role?: SortOrder
     status?: SortOrder
@@ -205922,6 +209225,7 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"User"> | string
     accountType?: StringWithAggregatesFilter<"User"> | string
     spaces?: JsonNullableWithAggregatesFilter<"User">
+    solutions?: JsonNullableWithAggregatesFilter<"User">
     accessLevel?: StringWithAggregatesFilter<"User"> | string
     role?: StringWithAggregatesFilter<"User"> | string
     status?: StringWithAggregatesFilter<"User"> | string
@@ -208483,6 +211787,7 @@ export namespace Prisma {
     accountId?: StringNullableFilter<"FinRecurrence"> | string | null
     creationMode?: StringFilter<"FinRecurrence"> | string
     weekendRule?: StringFilter<"FinRecurrence"> | string
+    fundsNextMonth?: BoolFilter<"FinRecurrence"> | boolean
     note?: StringNullableFilter<"FinRecurrence"> | string | null
     scope?: StringFilter<"FinRecurrence"> | string
     source?: StringFilter<"FinRecurrence"> | string
@@ -208520,6 +211825,7 @@ export namespace Prisma {
     accountId?: SortOrderInput | SortOrder
     creationMode?: SortOrder
     weekendRule?: SortOrder
+    fundsNextMonth?: SortOrder
     note?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -208561,6 +211867,7 @@ export namespace Prisma {
     accountId?: StringNullableFilter<"FinRecurrence"> | string | null
     creationMode?: StringFilter<"FinRecurrence"> | string
     weekendRule?: StringFilter<"FinRecurrence"> | string
+    fundsNextMonth?: BoolFilter<"FinRecurrence"> | boolean
     note?: StringNullableFilter<"FinRecurrence"> | string | null
     scope?: StringFilter<"FinRecurrence"> | string
     source?: StringFilter<"FinRecurrence"> | string
@@ -208598,6 +211905,7 @@ export namespace Prisma {
     accountId?: SortOrderInput | SortOrder
     creationMode?: SortOrder
     weekendRule?: SortOrder
+    fundsNextMonth?: SortOrder
     note?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -208639,6 +211947,7 @@ export namespace Prisma {
     accountId?: StringNullableWithAggregatesFilter<"FinRecurrence"> | string | null
     creationMode?: StringWithAggregatesFilter<"FinRecurrence"> | string
     weekendRule?: StringWithAggregatesFilter<"FinRecurrence"> | string
+    fundsNextMonth?: BoolWithAggregatesFilter<"FinRecurrence"> | boolean
     note?: StringNullableWithAggregatesFilter<"FinRecurrence"> | string | null
     scope?: StringWithAggregatesFilter<"FinRecurrence"> | string
     source?: StringWithAggregatesFilter<"FinRecurrence"> | string
@@ -213215,6 +216524,8 @@ export namespace Prisma {
     currency?: StringFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntFilter<"FinBusiness"> | number
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
+    creationSteps?: JsonNullableFilter<"FinBusiness">
+    createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
     sourceRef?: StringNullableFilter<"FinBusiness"> | string | null
@@ -213282,6 +216593,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrderInput | SortOrder
+    creationSteps?: SortOrderInput | SortOrder
+    createdAsStartupAt?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
     sourceRef?: SortOrderInput | SortOrder
@@ -213353,6 +216666,8 @@ export namespace Prisma {
     currency?: StringFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntFilter<"FinBusiness"> | number
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
+    creationSteps?: JsonNullableFilter<"FinBusiness">
+    createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
     sourceRef?: StringNullableFilter<"FinBusiness"> | string | null
@@ -213420,6 +216735,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrderInput | SortOrder
+    creationSteps?: SortOrderInput | SortOrder
+    createdAsStartupAt?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
     sourceRef?: SortOrderInput | SortOrder
@@ -213459,6 +216776,8 @@ export namespace Prisma {
     currency?: StringWithAggregatesFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntWithAggregatesFilter<"FinBusiness"> | number
     taxRegime?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
+    creationSteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
+    createdAsStartupAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
     scope?: StringWithAggregatesFilter<"FinBusiness"> | string
     source?: StringWithAggregatesFilter<"FinBusiness"> | string
     sourceRef?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
@@ -213972,6 +217291,7 @@ export namespace Prisma {
     AND?: FinBusinessDocumentWhereInput | FinBusinessDocumentWhereInput[]
     OR?: FinBusinessDocumentWhereInput[]
     NOT?: FinBusinessDocumentWhereInput | FinBusinessDocumentWhereInput[]
+    deposit?: BoolFilter<"FinBusinessDocument"> | boolean
     id?: StringFilter<"FinBusinessDocument"> | string
     businessId?: StringFilter<"FinBusinessDocument"> | string
     contactId?: StringNullableFilter<"FinBusinessDocument"> | string | null
@@ -214026,6 +217346,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentOrderByWithRelationInput = {
+    deposit?: SortOrder
     id?: SortOrder
     businessId?: SortOrder
     contactId?: SortOrderInput | SortOrder
@@ -214086,6 +217407,7 @@ export namespace Prisma {
     AND?: FinBusinessDocumentWhereInput | FinBusinessDocumentWhereInput[]
     OR?: FinBusinessDocumentWhereInput[]
     NOT?: FinBusinessDocumentWhereInput | FinBusinessDocumentWhereInput[]
+    deposit?: BoolFilter<"FinBusinessDocument"> | boolean
     businessId?: StringFilter<"FinBusinessDocument"> | string
     contactId?: StringNullableFilter<"FinBusinessDocument"> | string | null
     kind?: StringFilter<"FinBusinessDocument"> | string
@@ -214139,6 +217461,7 @@ export namespace Prisma {
   }, "id" | "businessId_kind_docType_number">
 
   export type FinBusinessDocumentOrderByWithAggregationInput = {
+    deposit?: SortOrder
     id?: SortOrder
     businessId?: SortOrder
     contactId?: SortOrderInput | SortOrder
@@ -214191,6 +217514,7 @@ export namespace Prisma {
     AND?: FinBusinessDocumentScalarWhereWithAggregatesInput | FinBusinessDocumentScalarWhereWithAggregatesInput[]
     OR?: FinBusinessDocumentScalarWhereWithAggregatesInput[]
     NOT?: FinBusinessDocumentScalarWhereWithAggregatesInput | FinBusinessDocumentScalarWhereWithAggregatesInput[]
+    deposit?: BoolWithAggregatesFilter<"FinBusinessDocument"> | boolean
     id?: StringWithAggregatesFilter<"FinBusinessDocument"> | string
     businessId?: StringWithAggregatesFilter<"FinBusinessDocument"> | string
     contactId?: StringNullableWithAggregatesFilter<"FinBusinessDocument"> | string | null
@@ -214245,8 +217569,10 @@ export namespace Prisma {
     quantity?: FloatFilter<"FinBusinessDocumentLine"> | number
     unitPrice?: FloatFilter<"FinBusinessDocumentLine"> | number
     amount?: FloatFilter<"FinBusinessDocumentLine"> | number
+    itemId?: StringNullableFilter<"FinBusinessDocumentLine"> | string | null
     createdAt?: DateTimeFilter<"FinBusinessDocumentLine"> | Date | string
     document?: XOR<FinBusinessDocumentScalarRelationFilter, FinBusinessDocumentWhereInput>
+    item?: XOR<FinBusinessItemNullableScalarRelationFilter, FinBusinessItemWhereInput> | null
   }
 
   export type FinBusinessDocumentLineOrderByWithRelationInput = {
@@ -214257,8 +217583,10 @@ export namespace Prisma {
     quantity?: SortOrder
     unitPrice?: SortOrder
     amount?: SortOrder
+    itemId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     document?: FinBusinessDocumentOrderByWithRelationInput
+    item?: FinBusinessItemOrderByWithRelationInput
     _relevance?: FinBusinessDocumentLineOrderByRelevanceInput
   }
 
@@ -214273,8 +217601,10 @@ export namespace Prisma {
     quantity?: FloatFilter<"FinBusinessDocumentLine"> | number
     unitPrice?: FloatFilter<"FinBusinessDocumentLine"> | number
     amount?: FloatFilter<"FinBusinessDocumentLine"> | number
+    itemId?: StringNullableFilter<"FinBusinessDocumentLine"> | string | null
     createdAt?: DateTimeFilter<"FinBusinessDocumentLine"> | Date | string
     document?: XOR<FinBusinessDocumentScalarRelationFilter, FinBusinessDocumentWhereInput>
+    item?: XOR<FinBusinessItemNullableScalarRelationFilter, FinBusinessItemWhereInput> | null
   }, "id">
 
   export type FinBusinessDocumentLineOrderByWithAggregationInput = {
@@ -214285,6 +217615,7 @@ export namespace Prisma {
     quantity?: SortOrder
     unitPrice?: SortOrder
     amount?: SortOrder
+    itemId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: FinBusinessDocumentLineCountOrderByAggregateInput
     _avg?: FinBusinessDocumentLineAvgOrderByAggregateInput
@@ -214304,6 +217635,7 @@ export namespace Prisma {
     quantity?: FloatWithAggregatesFilter<"FinBusinessDocumentLine"> | number
     unitPrice?: FloatWithAggregatesFilter<"FinBusinessDocumentLine"> | number
     amount?: FloatWithAggregatesFilter<"FinBusinessDocumentLine"> | number
+    itemId?: StringNullableWithAggregatesFilter<"FinBusinessDocumentLine"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FinBusinessDocumentLine"> | Date | string
   }
 
@@ -214323,6 +217655,7 @@ export namespace Prisma {
     business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
     moves?: FinBusinessStockMoveListRelationFilter
     operations?: FinBusinessOperationListRelationFilter
+    lines?: FinBusinessDocumentLineListRelationFilter
   }
 
   export type FinBusinessItemOrderByWithRelationInput = {
@@ -214338,6 +217671,7 @@ export namespace Prisma {
     business?: FinBusinessOrderByWithRelationInput
     moves?: FinBusinessStockMoveOrderByRelationAggregateInput
     operations?: FinBusinessOperationOrderByRelationAggregateInput
+    lines?: FinBusinessDocumentLineOrderByRelationAggregateInput
     _relevance?: FinBusinessItemOrderByRelevanceInput
   }
 
@@ -214358,6 +217692,7 @@ export namespace Prisma {
     business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
     moves?: FinBusinessStockMoveListRelationFilter
     operations?: FinBusinessOperationListRelationFilter
+    lines?: FinBusinessDocumentLineListRelationFilter
   }, "id" | "businessId_name">
 
   export type FinBusinessItemOrderByWithAggregationInput = {
@@ -222085,6 +225420,245 @@ export namespace Prisma {
     sentAt?: DateTimeWithAggregatesFilter<"FinRegBulletin"> | Date | string
   }
 
+  export type DataRequestWhereInput = {
+    AND?: DataRequestWhereInput | DataRequestWhereInput[]
+    OR?: DataRequestWhereInput[]
+    NOT?: DataRequestWhereInput | DataRequestWhereInput[]
+    id?: StringFilter<"DataRequest"> | string
+    reference?: StringFilter<"DataRequest"> | string
+    userId?: StringNullableFilter<"DataRequest"> | string | null
+    name?: StringFilter<"DataRequest"> | string
+    email?: StringFilter<"DataRequest"> | string
+    kind?: StringFilter<"DataRequest"> | string
+    message?: StringFilter<"DataRequest"> | string
+    status?: StringFilter<"DataRequest"> | string
+    answer?: StringNullableFilter<"DataRequest"> | string | null
+    answeredAt?: DateTimeNullableFilter<"DataRequest"> | Date | string | null
+    answeredById?: StringNullableFilter<"DataRequest"> | string | null
+    createdAt?: DateTimeFilter<"DataRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"DataRequest"> | Date | string
+  }
+
+  export type DataRequestOrderByWithRelationInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    kind?: SortOrder
+    message?: SortOrder
+    status?: SortOrder
+    answer?: SortOrderInput | SortOrder
+    answeredAt?: SortOrderInput | SortOrder
+    answeredById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: DataRequestOrderByRelevanceInput
+  }
+
+  export type DataRequestWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    reference?: string
+    AND?: DataRequestWhereInput | DataRequestWhereInput[]
+    OR?: DataRequestWhereInput[]
+    NOT?: DataRequestWhereInput | DataRequestWhereInput[]
+    userId?: StringNullableFilter<"DataRequest"> | string | null
+    name?: StringFilter<"DataRequest"> | string
+    email?: StringFilter<"DataRequest"> | string
+    kind?: StringFilter<"DataRequest"> | string
+    message?: StringFilter<"DataRequest"> | string
+    status?: StringFilter<"DataRequest"> | string
+    answer?: StringNullableFilter<"DataRequest"> | string | null
+    answeredAt?: DateTimeNullableFilter<"DataRequest"> | Date | string | null
+    answeredById?: StringNullableFilter<"DataRequest"> | string | null
+    createdAt?: DateTimeFilter<"DataRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"DataRequest"> | Date | string
+  }, "id" | "reference">
+
+  export type DataRequestOrderByWithAggregationInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    kind?: SortOrder
+    message?: SortOrder
+    status?: SortOrder
+    answer?: SortOrderInput | SortOrder
+    answeredAt?: SortOrderInput | SortOrder
+    answeredById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DataRequestCountOrderByAggregateInput
+    _max?: DataRequestMaxOrderByAggregateInput
+    _min?: DataRequestMinOrderByAggregateInput
+  }
+
+  export type DataRequestScalarWhereWithAggregatesInput = {
+    AND?: DataRequestScalarWhereWithAggregatesInput | DataRequestScalarWhereWithAggregatesInput[]
+    OR?: DataRequestScalarWhereWithAggregatesInput[]
+    NOT?: DataRequestScalarWhereWithAggregatesInput | DataRequestScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DataRequest"> | string
+    reference?: StringWithAggregatesFilter<"DataRequest"> | string
+    userId?: StringNullableWithAggregatesFilter<"DataRequest"> | string | null
+    name?: StringWithAggregatesFilter<"DataRequest"> | string
+    email?: StringWithAggregatesFilter<"DataRequest"> | string
+    kind?: StringWithAggregatesFilter<"DataRequest"> | string
+    message?: StringWithAggregatesFilter<"DataRequest"> | string
+    status?: StringWithAggregatesFilter<"DataRequest"> | string
+    answer?: StringNullableWithAggregatesFilter<"DataRequest"> | string | null
+    answeredAt?: DateTimeNullableWithAggregatesFilter<"DataRequest"> | Date | string | null
+    answeredById?: StringNullableWithAggregatesFilter<"DataRequest"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DataRequest"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DataRequest"> | Date | string
+  }
+
+  export type FinBusinessHypothesisWhereInput = {
+    AND?: FinBusinessHypothesisWhereInput | FinBusinessHypothesisWhereInput[]
+    OR?: FinBusinessHypothesisWhereInput[]
+    NOT?: FinBusinessHypothesisWhereInput | FinBusinessHypothesisWhereInput[]
+    id?: StringFilter<"FinBusinessHypothesis"> | string
+    businessId?: StringFilter<"FinBusinessHypothesis"> | string
+    kind?: StringFilter<"FinBusinessHypothesis"> | string
+    statement?: StringFilter<"FinBusinessHypothesis"> | string
+    test?: StringNullableFilter<"FinBusinessHypothesis"> | string | null
+    criterion?: StringNullableFilter<"FinBusinessHypothesis"> | string | null
+    result?: StringNullableFilter<"FinBusinessHypothesis"> | string | null
+    status?: StringFilter<"FinBusinessHypothesis"> | string
+    testedAt?: DateTimeNullableFilter<"FinBusinessHypothesis"> | Date | string | null
+    createdAt?: DateTimeFilter<"FinBusinessHypothesis"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessHypothesis"> | Date | string
+  }
+
+  export type FinBusinessHypothesisOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    statement?: SortOrder
+    test?: SortOrderInput | SortOrder
+    criterion?: SortOrderInput | SortOrder
+    result?: SortOrderInput | SortOrder
+    status?: SortOrder
+    testedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: FinBusinessHypothesisOrderByRelevanceInput
+  }
+
+  export type FinBusinessHypothesisWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FinBusinessHypothesisWhereInput | FinBusinessHypothesisWhereInput[]
+    OR?: FinBusinessHypothesisWhereInput[]
+    NOT?: FinBusinessHypothesisWhereInput | FinBusinessHypothesisWhereInput[]
+    businessId?: StringFilter<"FinBusinessHypothesis"> | string
+    kind?: StringFilter<"FinBusinessHypothesis"> | string
+    statement?: StringFilter<"FinBusinessHypothesis"> | string
+    test?: StringNullableFilter<"FinBusinessHypothesis"> | string | null
+    criterion?: StringNullableFilter<"FinBusinessHypothesis"> | string | null
+    result?: StringNullableFilter<"FinBusinessHypothesis"> | string | null
+    status?: StringFilter<"FinBusinessHypothesis"> | string
+    testedAt?: DateTimeNullableFilter<"FinBusinessHypothesis"> | Date | string | null
+    createdAt?: DateTimeFilter<"FinBusinessHypothesis"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessHypothesis"> | Date | string
+  }, "id">
+
+  export type FinBusinessHypothesisOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    statement?: SortOrder
+    test?: SortOrderInput | SortOrder
+    criterion?: SortOrderInput | SortOrder
+    result?: SortOrderInput | SortOrder
+    status?: SortOrder
+    testedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FinBusinessHypothesisCountOrderByAggregateInput
+    _max?: FinBusinessHypothesisMaxOrderByAggregateInput
+    _min?: FinBusinessHypothesisMinOrderByAggregateInput
+  }
+
+  export type FinBusinessHypothesisScalarWhereWithAggregatesInput = {
+    AND?: FinBusinessHypothesisScalarWhereWithAggregatesInput | FinBusinessHypothesisScalarWhereWithAggregatesInput[]
+    OR?: FinBusinessHypothesisScalarWhereWithAggregatesInput[]
+    NOT?: FinBusinessHypothesisScalarWhereWithAggregatesInput | FinBusinessHypothesisScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FinBusinessHypothesis"> | string
+    businessId?: StringWithAggregatesFilter<"FinBusinessHypothesis"> | string
+    kind?: StringWithAggregatesFilter<"FinBusinessHypothesis"> | string
+    statement?: StringWithAggregatesFilter<"FinBusinessHypothesis"> | string
+    test?: StringNullableWithAggregatesFilter<"FinBusinessHypothesis"> | string | null
+    criterion?: StringNullableWithAggregatesFilter<"FinBusinessHypothesis"> | string | null
+    result?: StringNullableWithAggregatesFilter<"FinBusinessHypothesis"> | string | null
+    status?: StringWithAggregatesFilter<"FinBusinessHypothesis"> | string
+    testedAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessHypothesis"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FinBusinessHypothesis"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessHypothesis"> | Date | string
+  }
+
+  export type FinBusinessMilestoneWhereInput = {
+    AND?: FinBusinessMilestoneWhereInput | FinBusinessMilestoneWhereInput[]
+    OR?: FinBusinessMilestoneWhereInput[]
+    NOT?: FinBusinessMilestoneWhereInput | FinBusinessMilestoneWhereInput[]
+    id?: StringFilter<"FinBusinessMilestone"> | string
+    businessId?: StringFilter<"FinBusinessMilestone"> | string
+    label?: StringFilter<"FinBusinessMilestone"> | string
+    dueDate?: DateTimeNullableFilter<"FinBusinessMilestone"> | Date | string | null
+    doneAt?: DateTimeNullableFilter<"FinBusinessMilestone"> | Date | string | null
+    createdAt?: DateTimeFilter<"FinBusinessMilestone"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessMilestone"> | Date | string
+  }
+
+  export type FinBusinessMilestoneOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    label?: SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    doneAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: FinBusinessMilestoneOrderByRelevanceInput
+  }
+
+  export type FinBusinessMilestoneWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FinBusinessMilestoneWhereInput | FinBusinessMilestoneWhereInput[]
+    OR?: FinBusinessMilestoneWhereInput[]
+    NOT?: FinBusinessMilestoneWhereInput | FinBusinessMilestoneWhereInput[]
+    businessId?: StringFilter<"FinBusinessMilestone"> | string
+    label?: StringFilter<"FinBusinessMilestone"> | string
+    dueDate?: DateTimeNullableFilter<"FinBusinessMilestone"> | Date | string | null
+    doneAt?: DateTimeNullableFilter<"FinBusinessMilestone"> | Date | string | null
+    createdAt?: DateTimeFilter<"FinBusinessMilestone"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessMilestone"> | Date | string
+  }, "id">
+
+  export type FinBusinessMilestoneOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    label?: SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    doneAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FinBusinessMilestoneCountOrderByAggregateInput
+    _max?: FinBusinessMilestoneMaxOrderByAggregateInput
+    _min?: FinBusinessMilestoneMinOrderByAggregateInput
+  }
+
+  export type FinBusinessMilestoneScalarWhereWithAggregatesInput = {
+    AND?: FinBusinessMilestoneScalarWhereWithAggregatesInput | FinBusinessMilestoneScalarWhereWithAggregatesInput[]
+    OR?: FinBusinessMilestoneScalarWhereWithAggregatesInput[]
+    NOT?: FinBusinessMilestoneScalarWhereWithAggregatesInput | FinBusinessMilestoneScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FinBusinessMilestone"> | string
+    businessId?: StringWithAggregatesFilter<"FinBusinessMilestone"> | string
+    label?: StringWithAggregatesFilter<"FinBusinessMilestone"> | string
+    dueDate?: DateTimeNullableWithAggregatesFilter<"FinBusinessMilestone"> | Date | string | null
+    doneAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessMilestone"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FinBusinessMilestone"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessMilestone"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -222092,6 +225666,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -222172,6 +225747,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -222252,6 +225828,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -222332,6 +225909,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -222412,6 +225990,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -222439,6 +226018,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -222466,6 +226046,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -225420,6 +229001,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -225457,6 +229039,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -225488,6 +229071,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -225525,6 +229109,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -225559,6 +229144,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -225589,6 +229175,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -225622,6 +229209,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -230565,6 +234153,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -230632,6 +234222,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -230697,6 +234289,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -230764,6 +234358,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -230830,6 +234426,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -230860,6 +234458,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -230891,6 +234491,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -231444,6 +235046,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -231494,6 +235097,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -231544,6 +235148,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -231594,6 +235199,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -231644,6 +235250,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateManyInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -231688,6 +235295,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateManyMutationInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -231728,6 +235336,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -231780,6 +235389,7 @@ export namespace Prisma {
     amount: number
     createdAt?: Date | string
     document: FinBusinessDocumentCreateNestedOneWithoutLinesInput
+    item?: FinBusinessItemCreateNestedOneWithoutLinesInput
   }
 
   export type FinBusinessDocumentLineUncheckedCreateInput = {
@@ -231790,6 +235400,7 @@ export namespace Prisma {
     quantity: number
     unitPrice: number
     amount: number
+    itemId?: string | null
     createdAt?: Date | string
   }
 
@@ -231802,6 +235413,7 @@ export namespace Prisma {
     amount?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     document?: FinBusinessDocumentUpdateOneRequiredWithoutLinesNestedInput
+    item?: FinBusinessItemUpdateOneWithoutLinesNestedInput
   }
 
   export type FinBusinessDocumentLineUncheckedUpdateInput = {
@@ -231812,6 +235424,7 @@ export namespace Prisma {
     quantity?: FloatFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     amount?: FloatFieldUpdateOperationsInput | number
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -231823,6 +235436,7 @@ export namespace Prisma {
     quantity: number
     unitPrice: number
     amount: number
+    itemId?: string | null
     createdAt?: Date | string
   }
 
@@ -231844,6 +235458,7 @@ export namespace Prisma {
     quantity?: FloatFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     amount?: FloatFieldUpdateOperationsInput | number
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -231859,6 +235474,7 @@ export namespace Prisma {
     business: FinBusinessCreateNestedOneWithoutItemsInput
     moves?: FinBusinessStockMoveCreateNestedManyWithoutItemInput
     operations?: FinBusinessOperationCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemUncheckedCreateInput = {
@@ -231873,6 +235489,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     moves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutItemInput
     operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemUpdateInput = {
@@ -231887,6 +235504,7 @@ export namespace Prisma {
     business?: FinBusinessUpdateOneRequiredWithoutItemsNestedInput
     moves?: FinBusinessStockMoveUpdateManyWithoutItemNestedInput
     operations?: FinBusinessOperationUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessItemUncheckedUpdateInput = {
@@ -231901,6 +235519,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     moves?: FinBusinessStockMoveUncheckedUpdateManyWithoutItemNestedInput
     operations?: FinBusinessOperationUncheckedUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessItemCreateManyInput = {
@@ -240365,6 +243984,286 @@ export namespace Prisma {
     sentAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DataRequestCreateInput = {
+    id?: string
+    reference: string
+    userId?: string | null
+    name: string
+    email: string
+    kind: string
+    message: string
+    status?: string
+    answer?: string | null
+    answeredAt?: Date | string | null
+    answeredById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DataRequestUncheckedCreateInput = {
+    id?: string
+    reference: string
+    userId?: string | null
+    name: string
+    email: string
+    kind: string
+    message: string
+    status?: string
+    answer?: string | null
+    answeredAt?: Date | string | null
+    answeredById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DataRequestUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    answer?: NullableStringFieldUpdateOperationsInput | string | null
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    answeredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DataRequestUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    answer?: NullableStringFieldUpdateOperationsInput | string | null
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    answeredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DataRequestCreateManyInput = {
+    id?: string
+    reference: string
+    userId?: string | null
+    name: string
+    email: string
+    kind: string
+    message: string
+    status?: string
+    answer?: string | null
+    answeredAt?: Date | string | null
+    answeredById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DataRequestUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    answer?: NullableStringFieldUpdateOperationsInput | string | null
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    answeredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DataRequestUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    answer?: NullableStringFieldUpdateOperationsInput | string | null
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    answeredById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessHypothesisCreateInput = {
+    id?: string
+    businessId: string
+    kind: string
+    statement: string
+    test?: string | null
+    criterion?: string | null
+    result?: string | null
+    status?: string
+    testedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessHypothesisUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    kind: string
+    statement: string
+    test?: string | null
+    criterion?: string | null
+    result?: string | null
+    status?: string
+    testedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessHypothesisUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    statement?: StringFieldUpdateOperationsInput | string
+    test?: NullableStringFieldUpdateOperationsInput | string | null
+    criterion?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    testedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessHypothesisUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    statement?: StringFieldUpdateOperationsInput | string
+    test?: NullableStringFieldUpdateOperationsInput | string | null
+    criterion?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    testedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessHypothesisCreateManyInput = {
+    id?: string
+    businessId: string
+    kind: string
+    statement: string
+    test?: string | null
+    criterion?: string | null
+    result?: string | null
+    status?: string
+    testedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessHypothesisUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    statement?: StringFieldUpdateOperationsInput | string
+    test?: NullableStringFieldUpdateOperationsInput | string | null
+    criterion?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    testedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessHypothesisUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    statement?: StringFieldUpdateOperationsInput | string
+    test?: NullableStringFieldUpdateOperationsInput | string | null
+    criterion?: NullableStringFieldUpdateOperationsInput | string | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    testedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessMilestoneCreateInput = {
+    id?: string
+    businessId: string
+    label: string
+    dueDate?: Date | string | null
+    doneAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessMilestoneUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    label: string
+    dueDate?: Date | string | null
+    doneAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessMilestoneUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doneAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessMilestoneUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doneAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessMilestoneCreateManyInput = {
+    id?: string
+    businessId: string
+    label: string
+    dueDate?: Date | string | null
+    doneAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessMilestoneUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doneAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessMilestoneUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doneAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -240992,6 +244891,7 @@ export namespace Prisma {
     name?: SortOrder
     accountType?: SortOrder
     spaces?: SortOrder
+    solutions?: SortOrder
     accessLevel?: SortOrder
     role?: SortOrder
     status?: SortOrder
@@ -242898,6 +246798,7 @@ export namespace Prisma {
     accountId?: SortOrder
     creationMode?: SortOrder
     weekendRule?: SortOrder
+    fundsNextMonth?: SortOrder
     note?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -242935,6 +246836,7 @@ export namespace Prisma {
     accountId?: SortOrder
     creationMode?: SortOrder
     weekendRule?: SortOrder
+    fundsNextMonth?: SortOrder
     note?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -242966,6 +246868,7 @@ export namespace Prisma {
     accountId?: SortOrder
     creationMode?: SortOrder
     weekendRule?: SortOrder
+    fundsNextMonth?: SortOrder
     note?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -246415,6 +250318,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrder
+    creationSteps?: SortOrder
+    createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
     sourceRef?: SortOrder
@@ -246451,6 +250356,7 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrder
+    createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
     sourceRef?: SortOrder
@@ -246481,6 +250387,7 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrder
+    createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
     sourceRef?: SortOrder
@@ -246856,6 +250763,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCountOrderByAggregateInput = {
+    deposit?: SortOrder
     id?: SortOrder
     businessId?: SortOrder
     contactId?: SortOrder
@@ -246910,6 +250818,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentMaxOrderByAggregateInput = {
+    deposit?: SortOrder
     id?: SortOrder
     businessId?: SortOrder
     contactId?: SortOrder
@@ -246953,6 +250862,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentMinOrderByAggregateInput = {
+    deposit?: SortOrder
     id?: SortOrder
     businessId?: SortOrder
     contactId?: SortOrder
@@ -247010,6 +250920,11 @@ export namespace Prisma {
     isNot?: FinBusinessDocumentWhereInput
   }
 
+  export type FinBusinessItemNullableScalarRelationFilter = {
+    is?: FinBusinessItemWhereInput | null
+    isNot?: FinBusinessItemWhereInput | null
+  }
+
   export type FinBusinessDocumentLineOrderByRelevanceInput = {
     fields: FinBusinessDocumentLineOrderByRelevanceFieldEnum | FinBusinessDocumentLineOrderByRelevanceFieldEnum[]
     sort: SortOrder
@@ -247024,6 +250939,7 @@ export namespace Prisma {
     quantity?: SortOrder
     unitPrice?: SortOrder
     amount?: SortOrder
+    itemId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -247042,6 +250958,7 @@ export namespace Prisma {
     quantity?: SortOrder
     unitPrice?: SortOrder
     amount?: SortOrder
+    itemId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -247053,6 +250970,7 @@ export namespace Prisma {
     quantity?: SortOrder
     unitPrice?: SortOrder
     amount?: SortOrder
+    itemId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -247190,11 +251108,6 @@ export namespace Prisma {
   export type FinBusinessStockMoveSumOrderByAggregateInput = {
     quantity?: SortOrder
     totalCost?: SortOrder
-  }
-
-  export type FinBusinessItemNullableScalarRelationFilter = {
-    is?: FinBusinessItemWhereInput | null
-    isNot?: FinBusinessItemWhereInput | null
   }
 
   export type FinBusinessOperationCostListRelationFilter = {
@@ -252230,6 +256143,144 @@ export namespace Prisma {
 
   export type FinRegBulletinSumOrderByAggregateInput = {
     recipients?: SortOrder
+  }
+
+  export type DataRequestOrderByRelevanceInput = {
+    fields: DataRequestOrderByRelevanceFieldEnum | DataRequestOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type DataRequestCountOrderByAggregateInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    kind?: SortOrder
+    message?: SortOrder
+    status?: SortOrder
+    answer?: SortOrder
+    answeredAt?: SortOrder
+    answeredById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DataRequestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    kind?: SortOrder
+    message?: SortOrder
+    status?: SortOrder
+    answer?: SortOrder
+    answeredAt?: SortOrder
+    answeredById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DataRequestMinOrderByAggregateInput = {
+    id?: SortOrder
+    reference?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    kind?: SortOrder
+    message?: SortOrder
+    status?: SortOrder
+    answer?: SortOrder
+    answeredAt?: SortOrder
+    answeredById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessHypothesisOrderByRelevanceInput = {
+    fields: FinBusinessHypothesisOrderByRelevanceFieldEnum | FinBusinessHypothesisOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type FinBusinessHypothesisCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    statement?: SortOrder
+    test?: SortOrder
+    criterion?: SortOrder
+    result?: SortOrder
+    status?: SortOrder
+    testedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessHypothesisMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    statement?: SortOrder
+    test?: SortOrder
+    criterion?: SortOrder
+    result?: SortOrder
+    status?: SortOrder
+    testedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessHypothesisMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    statement?: SortOrder
+    test?: SortOrder
+    criterion?: SortOrder
+    result?: SortOrder
+    status?: SortOrder
+    testedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessMilestoneOrderByRelevanceInput = {
+    fields: FinBusinessMilestoneOrderByRelevanceFieldEnum | FinBusinessMilestoneOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type FinBusinessMilestoneCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    label?: SortOrder
+    dueDate?: SortOrder
+    doneAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessMilestoneMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    label?: SortOrder
+    dueDate?: SortOrder
+    doneAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessMilestoneMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    label?: SortOrder
+    dueDate?: SortOrder
+    doneAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type FinCaseRecordCreateNestedManyWithoutUserInput = {
@@ -261718,12 +265769,28 @@ export namespace Prisma {
     connect?: FinBusinessDocumentWhereUniqueInput
   }
 
+  export type FinBusinessItemCreateNestedOneWithoutLinesInput = {
+    create?: XOR<FinBusinessItemCreateWithoutLinesInput, FinBusinessItemUncheckedCreateWithoutLinesInput>
+    connectOrCreate?: FinBusinessItemCreateOrConnectWithoutLinesInput
+    connect?: FinBusinessItemWhereUniqueInput
+  }
+
   export type FinBusinessDocumentUpdateOneRequiredWithoutLinesNestedInput = {
     create?: XOR<FinBusinessDocumentCreateWithoutLinesInput, FinBusinessDocumentUncheckedCreateWithoutLinesInput>
     connectOrCreate?: FinBusinessDocumentCreateOrConnectWithoutLinesInput
     upsert?: FinBusinessDocumentUpsertWithoutLinesInput
     connect?: FinBusinessDocumentWhereUniqueInput
     update?: XOR<XOR<FinBusinessDocumentUpdateToOneWithWhereWithoutLinesInput, FinBusinessDocumentUpdateWithoutLinesInput>, FinBusinessDocumentUncheckedUpdateWithoutLinesInput>
+  }
+
+  export type FinBusinessItemUpdateOneWithoutLinesNestedInput = {
+    create?: XOR<FinBusinessItemCreateWithoutLinesInput, FinBusinessItemUncheckedCreateWithoutLinesInput>
+    connectOrCreate?: FinBusinessItemCreateOrConnectWithoutLinesInput
+    upsert?: FinBusinessItemUpsertWithoutLinesInput
+    disconnect?: FinBusinessItemWhereInput | boolean
+    delete?: FinBusinessItemWhereInput | boolean
+    connect?: FinBusinessItemWhereUniqueInput
+    update?: XOR<XOR<FinBusinessItemUpdateToOneWithWhereWithoutLinesInput, FinBusinessItemUpdateWithoutLinesInput>, FinBusinessItemUncheckedUpdateWithoutLinesInput>
   }
 
   export type FinBusinessCreateNestedOneWithoutItemsInput = {
@@ -261746,6 +265813,13 @@ export namespace Prisma {
     connect?: FinBusinessOperationWhereUniqueInput | FinBusinessOperationWhereUniqueInput[]
   }
 
+  export type FinBusinessDocumentLineCreateNestedManyWithoutItemInput = {
+    create?: XOR<FinBusinessDocumentLineCreateWithoutItemInput, FinBusinessDocumentLineUncheckedCreateWithoutItemInput> | FinBusinessDocumentLineCreateWithoutItemInput[] | FinBusinessDocumentLineUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: FinBusinessDocumentLineCreateOrConnectWithoutItemInput | FinBusinessDocumentLineCreateOrConnectWithoutItemInput[]
+    createMany?: FinBusinessDocumentLineCreateManyItemInputEnvelope
+    connect?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+  }
+
   export type FinBusinessStockMoveUncheckedCreateNestedManyWithoutItemInput = {
     create?: XOR<FinBusinessStockMoveCreateWithoutItemInput, FinBusinessStockMoveUncheckedCreateWithoutItemInput> | FinBusinessStockMoveCreateWithoutItemInput[] | FinBusinessStockMoveUncheckedCreateWithoutItemInput[]
     connectOrCreate?: FinBusinessStockMoveCreateOrConnectWithoutItemInput | FinBusinessStockMoveCreateOrConnectWithoutItemInput[]
@@ -261758,6 +265832,13 @@ export namespace Prisma {
     connectOrCreate?: FinBusinessOperationCreateOrConnectWithoutItemInput | FinBusinessOperationCreateOrConnectWithoutItemInput[]
     createMany?: FinBusinessOperationCreateManyItemInputEnvelope
     connect?: FinBusinessOperationWhereUniqueInput | FinBusinessOperationWhereUniqueInput[]
+  }
+
+  export type FinBusinessDocumentLineUncheckedCreateNestedManyWithoutItemInput = {
+    create?: XOR<FinBusinessDocumentLineCreateWithoutItemInput, FinBusinessDocumentLineUncheckedCreateWithoutItemInput> | FinBusinessDocumentLineCreateWithoutItemInput[] | FinBusinessDocumentLineUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: FinBusinessDocumentLineCreateOrConnectWithoutItemInput | FinBusinessDocumentLineCreateOrConnectWithoutItemInput[]
+    createMany?: FinBusinessDocumentLineCreateManyItemInputEnvelope
+    connect?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
   }
 
   export type FinBusinessUpdateOneRequiredWithoutItemsNestedInput = {
@@ -261796,6 +265877,20 @@ export namespace Prisma {
     deleteMany?: FinBusinessOperationScalarWhereInput | FinBusinessOperationScalarWhereInput[]
   }
 
+  export type FinBusinessDocumentLineUpdateManyWithoutItemNestedInput = {
+    create?: XOR<FinBusinessDocumentLineCreateWithoutItemInput, FinBusinessDocumentLineUncheckedCreateWithoutItemInput> | FinBusinessDocumentLineCreateWithoutItemInput[] | FinBusinessDocumentLineUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: FinBusinessDocumentLineCreateOrConnectWithoutItemInput | FinBusinessDocumentLineCreateOrConnectWithoutItemInput[]
+    upsert?: FinBusinessDocumentLineUpsertWithWhereUniqueWithoutItemInput | FinBusinessDocumentLineUpsertWithWhereUniqueWithoutItemInput[]
+    createMany?: FinBusinessDocumentLineCreateManyItemInputEnvelope
+    set?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    disconnect?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    delete?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    connect?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    update?: FinBusinessDocumentLineUpdateWithWhereUniqueWithoutItemInput | FinBusinessDocumentLineUpdateWithWhereUniqueWithoutItemInput[]
+    updateMany?: FinBusinessDocumentLineUpdateManyWithWhereWithoutItemInput | FinBusinessDocumentLineUpdateManyWithWhereWithoutItemInput[]
+    deleteMany?: FinBusinessDocumentLineScalarWhereInput | FinBusinessDocumentLineScalarWhereInput[]
+  }
+
   export type FinBusinessStockMoveUncheckedUpdateManyWithoutItemNestedInput = {
     create?: XOR<FinBusinessStockMoveCreateWithoutItemInput, FinBusinessStockMoveUncheckedCreateWithoutItemInput> | FinBusinessStockMoveCreateWithoutItemInput[] | FinBusinessStockMoveUncheckedCreateWithoutItemInput[]
     connectOrCreate?: FinBusinessStockMoveCreateOrConnectWithoutItemInput | FinBusinessStockMoveCreateOrConnectWithoutItemInput[]
@@ -261822,6 +265917,20 @@ export namespace Prisma {
     update?: FinBusinessOperationUpdateWithWhereUniqueWithoutItemInput | FinBusinessOperationUpdateWithWhereUniqueWithoutItemInput[]
     updateMany?: FinBusinessOperationUpdateManyWithWhereWithoutItemInput | FinBusinessOperationUpdateManyWithWhereWithoutItemInput[]
     deleteMany?: FinBusinessOperationScalarWhereInput | FinBusinessOperationScalarWhereInput[]
+  }
+
+  export type FinBusinessDocumentLineUncheckedUpdateManyWithoutItemNestedInput = {
+    create?: XOR<FinBusinessDocumentLineCreateWithoutItemInput, FinBusinessDocumentLineUncheckedCreateWithoutItemInput> | FinBusinessDocumentLineCreateWithoutItemInput[] | FinBusinessDocumentLineUncheckedCreateWithoutItemInput[]
+    connectOrCreate?: FinBusinessDocumentLineCreateOrConnectWithoutItemInput | FinBusinessDocumentLineCreateOrConnectWithoutItemInput[]
+    upsert?: FinBusinessDocumentLineUpsertWithWhereUniqueWithoutItemInput | FinBusinessDocumentLineUpsertWithWhereUniqueWithoutItemInput[]
+    createMany?: FinBusinessDocumentLineCreateManyItemInputEnvelope
+    set?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    disconnect?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    delete?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    connect?: FinBusinessDocumentLineWhereUniqueInput | FinBusinessDocumentLineWhereUniqueInput[]
+    update?: FinBusinessDocumentLineUpdateWithWhereUniqueWithoutItemInput | FinBusinessDocumentLineUpdateWithWhereUniqueWithoutItemInput[]
+    updateMany?: FinBusinessDocumentLineUpdateManyWithWhereWithoutItemInput | FinBusinessDocumentLineUpdateManyWithWhereWithoutItemInput[]
+    deleteMany?: FinBusinessDocumentLineScalarWhereInput | FinBusinessDocumentLineScalarWhereInput[]
   }
 
   export type FinBusinessCreateNestedOneWithoutStockMovesInput = {
@@ -267209,6 +271318,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -267244,6 +271354,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -267780,6 +271891,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -267845,6 +271958,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -269515,6 +273630,7 @@ export namespace Prisma {
     accountId?: StringNullableFilter<"FinRecurrence"> | string | null
     creationMode?: StringFilter<"FinRecurrence"> | string
     weekendRule?: StringFilter<"FinRecurrence"> | string
+    fundsNextMonth?: BoolFilter<"FinRecurrence"> | boolean
     note?: StringNullableFilter<"FinRecurrence"> | string | null
     scope?: StringFilter<"FinRecurrence"> | string
     source?: StringFilter<"FinRecurrence"> | string
@@ -269948,6 +274064,8 @@ export namespace Prisma {
     currency?: StringFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntFilter<"FinBusiness"> | number
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
+    creationSteps?: JsonNullableFilter<"FinBusiness">
+    createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
     sourceRef?: StringNullableFilter<"FinBusiness"> | string | null
@@ -270550,6 +274668,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -270629,6 +274748,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -270724,6 +274844,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -270803,6 +274924,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -270940,6 +275062,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -271019,6 +275142,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -271173,6 +275297,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -271252,6 +275377,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -271477,6 +275603,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -271556,6 +275683,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -271651,6 +275779,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -271730,6 +275859,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -271809,6 +275939,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -271888,6 +276019,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -271983,6 +276115,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -272062,6 +276195,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -272141,6 +276275,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -272220,6 +276355,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -272315,6 +276451,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -272394,6 +276531,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -272473,6 +276611,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -272552,6 +276691,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -272647,6 +276787,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -272726,6 +276867,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -272805,6 +276947,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -272884,6 +277027,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -273177,6 +277321,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -273212,6 +277357,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -273499,6 +277645,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -273578,6 +277725,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -273817,6 +277965,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -273896,6 +278045,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -273991,6 +278141,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -274070,6 +278221,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -274149,6 +278301,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -274228,6 +278381,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -274396,6 +278550,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -274475,6 +278630,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -274633,6 +278789,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -274712,6 +278869,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -275019,6 +279177,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -275054,6 +279213,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -275247,6 +279407,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -275326,6 +279487,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -275501,6 +279663,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -275580,6 +279743,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -275671,6 +279835,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -275707,6 +279872,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -275746,6 +279912,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -275825,6 +279992,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -275922,6 +280090,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -275958,6 +280127,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -275981,6 +280151,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -276060,6 +280231,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -276308,6 +280480,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -276387,6 +280560,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -276626,6 +280800,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -276705,6 +280880,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -277103,6 +281279,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -277182,6 +281359,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -277517,6 +281695,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -277596,6 +281775,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -277691,6 +281871,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -277770,6 +281951,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -277849,6 +282031,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -277928,6 +282111,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -278162,6 +282346,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -278241,6 +282426,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -278417,6 +282603,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -278496,6 +282683,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -278806,6 +282994,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -278885,6 +283074,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -279197,6 +283387,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -279276,6 +283467,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -279446,6 +283638,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -279525,6 +283718,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -279685,6 +283879,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -279764,6 +283959,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -279966,6 +284162,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -280045,6 +284242,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -280221,6 +284419,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -280300,6 +284499,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -280466,6 +284666,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -280545,6 +284746,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -280701,6 +284903,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -280780,6 +284983,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -281071,6 +285275,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -281150,6 +285355,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -281405,6 +285611,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -281484,6 +285691,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -281652,6 +285860,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -281731,6 +285940,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -281889,6 +286099,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -281968,6 +286179,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -282136,6 +286348,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -282215,6 +286428,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -283172,6 +287386,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -283251,6 +287466,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -283757,6 +287973,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -283836,6 +288053,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -284139,6 +288357,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -284218,6 +288437,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -284302,6 +288522,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -284381,6 +288602,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -284541,6 +288763,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -284620,6 +288843,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -284710,6 +288934,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -284789,6 +289014,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -284868,6 +289094,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -284947,6 +289174,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -285112,6 +289340,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -285191,6 +289420,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -287828,6 +292058,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -287907,6 +292138,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -288002,6 +292234,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -288081,6 +292314,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -288403,6 +292637,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -288482,6 +292717,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -288577,6 +292813,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -288656,6 +292893,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -289077,6 +293315,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -289156,6 +293395,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -289732,6 +293972,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -289811,6 +294052,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -290795,6 +295037,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -290874,6 +295117,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -291374,6 +295618,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -291453,6 +295698,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -291903,6 +296149,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -291982,6 +296229,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -292247,6 +296495,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -292326,6 +296575,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -292962,6 +297212,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -293041,6 +297292,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -293306,6 +297558,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -293385,6 +297638,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -294321,6 +298575,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -294400,6 +298655,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -294546,6 +298802,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -294625,6 +298882,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -296283,6 +300541,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -296362,6 +300621,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -296536,6 +300796,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutBusinessInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -296585,6 +300846,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutBusinessInput = {
+    deposit?: boolean
     id?: string
     contactId?: string | null
     kind: string
@@ -296744,6 +301006,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     moves?: FinBusinessStockMoveCreateNestedManyWithoutItemInput
     operations?: FinBusinessOperationCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemUncheckedCreateWithoutBusinessInput = {
@@ -296757,6 +301020,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     moves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutItemInput
     operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemCreateOrConnectWithoutBusinessInput = {
@@ -297887,6 +302151,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -297966,6 +302231,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -298134,6 +302400,7 @@ export namespace Prisma {
     AND?: FinBusinessDocumentScalarWhereInput | FinBusinessDocumentScalarWhereInput[]
     OR?: FinBusinessDocumentScalarWhereInput[]
     NOT?: FinBusinessDocumentScalarWhereInput | FinBusinessDocumentScalarWhereInput[]
+    deposit?: BoolFilter<"FinBusinessDocument"> | boolean
     id?: StringFilter<"FinBusinessDocument"> | string
     businessId?: StringFilter<"FinBusinessDocument"> | string
     contactId?: StringNullableFilter<"FinBusinessDocument"> | string | null
@@ -298988,6 +303255,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -299054,6 +303323,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -299114,6 +303385,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -299193,6 +303465,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -299277,6 +303550,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -299356,6 +303630,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -299524,6 +303799,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299590,6 +303867,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299656,6 +303935,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -299735,6 +304015,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -299825,6 +304106,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -299904,6 +304186,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -300038,6 +304321,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -300104,6 +304389,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -300203,6 +304490,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -300282,6 +304570,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -300386,6 +304675,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -300452,6 +304743,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -300563,6 +304856,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -300642,6 +304936,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -300730,6 +305025,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -300796,6 +305093,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -300856,6 +305155,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -300935,6 +305235,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -301039,6 +305340,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -301105,6 +305408,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -301171,6 +305476,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -301250,6 +305556,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -301329,6 +305636,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -301408,6 +305716,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -301503,6 +305812,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -301582,6 +305892,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -301670,6 +305981,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -301736,6 +306049,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -301790,6 +306105,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutContactInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -301839,6 +306155,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutContactInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     kind: string
@@ -301986,6 +306303,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302052,6 +306371,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302170,6 +306491,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -302236,6 +306559,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -302349,6 +306674,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutDerivedInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -302398,6 +306724,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutDerivedInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -302452,6 +306779,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutRelatedInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -302501,6 +306829,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutRelatedInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -302684,6 +307013,7 @@ export namespace Prisma {
     unitPrice: number
     amount: number
     createdAt?: Date | string
+    item?: FinBusinessItemCreateNestedOneWithoutLinesInput
   }
 
   export type FinBusinessDocumentLineUncheckedCreateWithoutDocumentInput = {
@@ -302693,6 +307023,7 @@ export namespace Prisma {
     quantity: number
     unitPrice: number
     amount: number
+    itemId?: string | null
     createdAt?: Date | string
   }
 
@@ -302831,6 +307162,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302897,6 +307230,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303022,6 +307357,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutDerivedInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -303071,6 +307407,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutDerivedInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303241,6 +307578,7 @@ export namespace Prisma {
     quantity?: FloatFilter<"FinBusinessDocumentLine"> | number
     unitPrice?: FloatFilter<"FinBusinessDocumentLine"> | number
     amount?: FloatFilter<"FinBusinessDocumentLine"> | number
+    itemId?: StringNullableFilter<"FinBusinessDocumentLine"> | string | null
     createdAt?: DateTimeFilter<"FinBusinessDocumentLine"> | Date | string
   }
 
@@ -303277,6 +307615,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutLinesInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -303326,6 +307665,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutLinesInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -303379,6 +307719,39 @@ export namespace Prisma {
     create: XOR<FinBusinessDocumentCreateWithoutLinesInput, FinBusinessDocumentUncheckedCreateWithoutLinesInput>
   }
 
+  export type FinBusinessItemCreateWithoutLinesInput = {
+    id?: string
+    name: string
+    unit: string
+    reference?: string | null
+    archivedAt?: Date | string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    business: FinBusinessCreateNestedOneWithoutItemsInput
+    moves?: FinBusinessStockMoveCreateNestedManyWithoutItemInput
+    operations?: FinBusinessOperationCreateNestedManyWithoutItemInput
+  }
+
+  export type FinBusinessItemUncheckedCreateWithoutLinesInput = {
+    id?: string
+    businessId: string
+    name: string
+    unit: string
+    reference?: string | null
+    archivedAt?: Date | string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    moves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutItemInput
+    operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutItemInput
+  }
+
+  export type FinBusinessItemCreateOrConnectWithoutLinesInput = {
+    where: FinBusinessItemWhereUniqueInput
+    create: XOR<FinBusinessItemCreateWithoutLinesInput, FinBusinessItemUncheckedCreateWithoutLinesInput>
+  }
+
   export type FinBusinessDocumentUpsertWithoutLinesInput = {
     update: XOR<FinBusinessDocumentUpdateWithoutLinesInput, FinBusinessDocumentUncheckedUpdateWithoutLinesInput>
     create: XOR<FinBusinessDocumentCreateWithoutLinesInput, FinBusinessDocumentUncheckedCreateWithoutLinesInput>
@@ -303391,6 +307764,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutLinesInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -303440,6 +307814,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutLinesInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303488,6 +307863,45 @@ export namespace Prisma {
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
   }
 
+  export type FinBusinessItemUpsertWithoutLinesInput = {
+    update: XOR<FinBusinessItemUpdateWithoutLinesInput, FinBusinessItemUncheckedUpdateWithoutLinesInput>
+    create: XOR<FinBusinessItemCreateWithoutLinesInput, FinBusinessItemUncheckedCreateWithoutLinesInput>
+    where?: FinBusinessItemWhereInput
+  }
+
+  export type FinBusinessItemUpdateToOneWithWhereWithoutLinesInput = {
+    where?: FinBusinessItemWhereInput
+    data: XOR<FinBusinessItemUpdateWithoutLinesInput, FinBusinessItemUncheckedUpdateWithoutLinesInput>
+  }
+
+  export type FinBusinessItemUpdateWithoutLinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    unit?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    business?: FinBusinessUpdateOneRequiredWithoutItemsNestedInput
+    moves?: FinBusinessStockMoveUpdateManyWithoutItemNestedInput
+    operations?: FinBusinessOperationUpdateManyWithoutItemNestedInput
+  }
+
+  export type FinBusinessItemUncheckedUpdateWithoutLinesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    unit?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    moves?: FinBusinessStockMoveUncheckedUpdateManyWithoutItemNestedInput
+    operations?: FinBusinessOperationUncheckedUpdateManyWithoutItemNestedInput
+  }
+
   export type FinBusinessCreateWithoutItemsInput = {
     id?: string
     name: string
@@ -303504,6 +307918,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -303570,6 +307986,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -303727,6 +308145,38 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FinBusinessDocumentLineCreateWithoutItemInput = {
+    id?: string
+    position: number
+    label: string
+    quantity: number
+    unitPrice: number
+    amount: number
+    createdAt?: Date | string
+    document: FinBusinessDocumentCreateNestedOneWithoutLinesInput
+  }
+
+  export type FinBusinessDocumentLineUncheckedCreateWithoutItemInput = {
+    id?: string
+    documentId: string
+    position: number
+    label: string
+    quantity: number
+    unitPrice: number
+    amount: number
+    createdAt?: Date | string
+  }
+
+  export type FinBusinessDocumentLineCreateOrConnectWithoutItemInput = {
+    where: FinBusinessDocumentLineWhereUniqueInput
+    create: XOR<FinBusinessDocumentLineCreateWithoutItemInput, FinBusinessDocumentLineUncheckedCreateWithoutItemInput>
+  }
+
+  export type FinBusinessDocumentLineCreateManyItemInputEnvelope = {
+    data: FinBusinessDocumentLineCreateManyItemInput | FinBusinessDocumentLineCreateManyItemInput[]
+    skipDuplicates?: boolean
+  }
+
   export type FinBusinessUpsertWithoutItemsInput = {
     update: XOR<FinBusinessUpdateWithoutItemsInput, FinBusinessUncheckedUpdateWithoutItemsInput>
     create: XOR<FinBusinessCreateWithoutItemsInput, FinBusinessUncheckedCreateWithoutItemsInput>
@@ -303754,6 +308204,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303820,6 +308272,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303900,6 +308354,22 @@ export namespace Prisma {
     data: XOR<FinBusinessOperationUpdateManyMutationInput, FinBusinessOperationUncheckedUpdateManyWithoutItemInput>
   }
 
+  export type FinBusinessDocumentLineUpsertWithWhereUniqueWithoutItemInput = {
+    where: FinBusinessDocumentLineWhereUniqueInput
+    update: XOR<FinBusinessDocumentLineUpdateWithoutItemInput, FinBusinessDocumentLineUncheckedUpdateWithoutItemInput>
+    create: XOR<FinBusinessDocumentLineCreateWithoutItemInput, FinBusinessDocumentLineUncheckedCreateWithoutItemInput>
+  }
+
+  export type FinBusinessDocumentLineUpdateWithWhereUniqueWithoutItemInput = {
+    where: FinBusinessDocumentLineWhereUniqueInput
+    data: XOR<FinBusinessDocumentLineUpdateWithoutItemInput, FinBusinessDocumentLineUncheckedUpdateWithoutItemInput>
+  }
+
+  export type FinBusinessDocumentLineUpdateManyWithWhereWithoutItemInput = {
+    where: FinBusinessDocumentLineScalarWhereInput
+    data: XOR<FinBusinessDocumentLineUpdateManyMutationInput, FinBusinessDocumentLineUncheckedUpdateManyWithoutItemInput>
+  }
+
   export type FinBusinessCreateWithoutStockMovesInput = {
     id?: string
     name: string
@@ -303916,6 +308386,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -303982,6 +308454,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -304046,6 +308520,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     business: FinBusinessCreateNestedOneWithoutItemsInput
     operations?: FinBusinessOperationCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemUncheckedCreateWithoutMovesInput = {
@@ -304059,6 +308534,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemCreateOrConnectWithoutMovesInput = {
@@ -304146,6 +308622,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutStockMovesInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -304195,6 +308672,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutStockMovesInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -304332,6 +308810,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -304398,6 +308878,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -304468,6 +308950,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     business?: FinBusinessUpdateOneRequiredWithoutItemsNestedInput
     operations?: FinBusinessOperationUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessItemUncheckedUpdateWithoutMovesInput = {
@@ -304481,6 +308964,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     operations?: FinBusinessOperationUncheckedUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessStockMoveUpsertWithoutDrawnInput = {
@@ -304554,6 +309038,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutStockMovesInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -304603,6 +309088,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutStockMovesInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -304790,6 +309276,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -304856,6 +309344,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -304979,6 +309469,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     business: FinBusinessCreateNestedOneWithoutItemsInput
     moves?: FinBusinessStockMoveCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemUncheckedCreateWithoutOperationsInput = {
@@ -304992,6 +309483,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     moves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutItemInput
+    lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutItemInput
   }
 
   export type FinBusinessItemCreateOrConnectWithoutOperationsInput = {
@@ -305108,6 +309600,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutOperationInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -305157,6 +309650,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutOperationInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -305258,6 +309752,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -305324,6 +309820,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -305459,6 +309957,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     business?: FinBusinessUpdateOneRequiredWithoutItemsNestedInput
     moves?: FinBusinessStockMoveUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessItemUncheckedUpdateWithoutOperationsInput = {
@@ -305472,6 +309971,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     moves?: FinBusinessStockMoveUncheckedUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessOperationCostUpsertWithWhereUniqueWithoutOperationInput = {
@@ -305865,6 +310365,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -305931,6 +310433,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -306147,6 +310651,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -306213,6 +310719,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -306752,6 +311260,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -306818,6 +311328,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -306932,6 +311444,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -306998,6 +311512,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -307306,6 +311822,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -307372,6 +311890,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -307535,6 +312055,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -307601,6 +312123,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -307741,6 +312265,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -307820,6 +312345,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -307985,6 +312511,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -308064,6 +312591,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -308210,6 +312738,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -308289,6 +312818,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -308463,6 +312993,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -308542,6 +313073,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -308699,6 +313231,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -308778,6 +313311,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -308947,6 +313481,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -309026,6 +313561,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -309114,6 +313650,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -309180,6 +313718,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -309304,6 +313844,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -309383,6 +313924,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -309623,6 +314165,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -309689,6 +314233,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -309802,6 +314348,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -309881,6 +314428,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -310201,6 +314749,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -310267,6 +314817,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -310452,6 +315004,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -310518,6 +315072,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -310799,6 +315355,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -310865,6 +315423,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -310945,6 +315505,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311011,6 +315573,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311075,6 +315639,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -311141,6 +315707,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -311221,6 +315789,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311287,6 +315857,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311351,6 +315923,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -311417,6 +315991,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -311471,6 +316047,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutRemindersInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -311520,6 +316097,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutRemindersInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -311600,6 +316178,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311666,6 +316246,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311726,6 +316308,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutRemindersInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -311775,6 +316358,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutRemindersInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311839,6 +316423,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -311905,6 +316491,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -311959,6 +316547,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutPaymentsInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -312008,6 +316597,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutPaymentsInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -312088,6 +316678,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -312154,6 +316746,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -312214,6 +316808,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutPaymentsInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -312263,6 +316858,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutPaymentsInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -312318,6 +316914,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -312397,6 +316994,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -312492,6 +317090,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -312571,6 +317170,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -312650,6 +317250,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -312729,6 +317330,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -312824,6 +317426,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -312903,6 +317506,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -313354,6 +317958,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -313433,6 +318038,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -313528,6 +318134,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -313607,6 +318214,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -313728,6 +318336,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -313807,6 +318416,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -313943,6 +318553,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -314022,6 +318633,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -314148,6 +318760,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -314227,6 +318840,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -314322,6 +318936,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -314401,6 +319016,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -314489,6 +319105,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -314555,6 +319173,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -314699,6 +319319,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -314765,6 +319387,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315045,6 +319669,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -315111,6 +319737,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -315191,6 +319819,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315257,6 +319887,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315321,6 +319953,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -315387,6 +320021,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -315467,6 +320103,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315533,6 +320171,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315597,6 +320237,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -315663,6 +320305,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -315773,6 +320417,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315839,6 +320485,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316080,6 +320728,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -316146,6 +320796,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -316226,6 +320878,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316292,6 +320946,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316356,6 +321012,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -316422,6 +321080,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -316502,6 +321162,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316568,6 +321230,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316872,6 +321536,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -316938,6 +321604,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -317075,6 +321743,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -317141,6 +321811,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -317268,6 +321940,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -317334,6 +322008,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -317442,6 +322118,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -317508,6 +322186,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -317665,6 +322345,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -317731,6 +322413,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -317811,6 +322495,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -317877,6 +322563,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -317941,6 +322629,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -318007,6 +322697,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -318087,6 +322779,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -318153,6 +322847,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -318217,6 +322913,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -318283,6 +322981,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -318388,6 +323088,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -318454,6 +323156,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -319131,6 +323835,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -319210,6 +323915,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -319352,6 +324058,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -319431,6 +324138,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -320331,6 +325039,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -320410,6 +325119,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -320561,6 +325271,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -320640,6 +325351,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -321255,6 +325967,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -321334,6 +326047,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -321472,6 +326186,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -321551,6 +326266,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -321981,6 +326697,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -322060,6 +326777,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -322184,6 +326902,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -322263,6 +326982,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -322377,6 +327097,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -322456,6 +327177,7 @@ export namespace Prisma {
     name: string
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: string
     role?: string
     status?: string
@@ -322626,6 +327348,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -322705,6 +327428,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
     accessLevel?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
@@ -322874,6 +327598,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -322940,6 +327666,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -323137,6 +327865,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -323203,6 +327933,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -323622,6 +328354,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -323688,6 +328422,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -323815,6 +328551,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -323881,6 +328619,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -323998,6 +328738,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -324064,6 +328806,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -324182,6 +328926,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -324248,6 +328994,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -324328,6 +329076,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -324394,6 +329144,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -324534,6 +329286,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -324600,6 +329354,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -324712,6 +329468,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateWithoutFinancingItemsInput = {
+    deposit?: boolean
     id?: string
     kind: string
     docType?: string
@@ -324761,6 +329518,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutFinancingItemsInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -324863,6 +329621,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutFinancingItemsInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -324912,6 +329671,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutFinancingItemsInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -324976,6 +329736,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -325042,6 +329804,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -325257,6 +330021,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -325323,6 +330089,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -326129,6 +330897,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -326195,6 +330965,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -326446,6 +331218,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -326512,6 +331286,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -326971,6 +331747,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -327037,6 +331815,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -327117,6 +331897,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -327183,6 +331965,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -328174,6 +332958,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -328380,6 +333165,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
     sourceRef?: string | null
@@ -329752,6 +334539,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -329787,6 +334575,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -329820,6 +334609,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -330392,6 +335182,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -330457,6 +335249,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -330522,6 +335316,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
     sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
@@ -331520,6 +336316,7 @@ export namespace Prisma {
     accountId?: string | null
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -331904,6 +336701,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -331939,6 +336737,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -331972,6 +336771,7 @@ export namespace Prisma {
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -332394,6 +337194,7 @@ export namespace Prisma {
     detected?: boolean
     creationMode?: string
     weekendRule?: string
+    fundsNextMonth?: boolean
     note?: string | null
     scope?: string
     source: string
@@ -332763,6 +337564,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -332798,6 +337600,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -332831,6 +337634,7 @@ export namespace Prisma {
     detected?: BoolFieldUpdateOperationsInput | boolean
     creationMode?: StringFieldUpdateOperationsInput | string
     weekendRule?: StringFieldUpdateOperationsInput | string
+    fundsNextMonth?: BoolFieldUpdateOperationsInput | boolean
     note?: NullableStringFieldUpdateOperationsInput | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -336573,6 +341377,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateManyBusinessInput = {
+    deposit?: boolean
     id?: string
     contactId?: string | null
     kind: string
@@ -337383,6 +342188,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutBusinessInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -337432,6 +342238,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutBusinessInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -337481,6 +342288,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutBusinessInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
     kind?: StringFieldUpdateOperationsInput | string
@@ -337639,6 +342447,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     moves?: FinBusinessStockMoveUpdateManyWithoutItemNestedInput
     operations?: FinBusinessOperationUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessItemUncheckedUpdateWithoutBusinessInput = {
@@ -337652,6 +342461,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     moves?: FinBusinessStockMoveUncheckedUpdateManyWithoutItemNestedInput
     operations?: FinBusinessOperationUncheckedUpdateManyWithoutItemNestedInput
+    lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutItemNestedInput
   }
 
   export type FinBusinessItemUncheckedUpdateManyWithoutBusinessInput = {
@@ -338711,6 +343521,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateManyContactInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     kind: string
@@ -338775,6 +343586,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutContactInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -338824,6 +343636,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutContactInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
@@ -338873,6 +343686,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutContactInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
@@ -338995,6 +343809,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateManyRelatedInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -339069,6 +343884,7 @@ export namespace Prisma {
     quantity: number
     unitPrice: number
     amount: number
+    itemId?: string | null
     createdAt?: Date | string
   }
 
@@ -339116,6 +343932,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutRelatedInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -339165,6 +343982,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutRelatedInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -339214,6 +344032,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutRelatedInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -339339,6 +344158,7 @@ export namespace Prisma {
     unitPrice?: FloatFieldUpdateOperationsInput | number
     amount?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    item?: FinBusinessItemUpdateOneWithoutLinesNestedInput
   }
 
   export type FinBusinessDocumentLineUncheckedUpdateWithoutDocumentInput = {
@@ -339348,6 +344168,7 @@ export namespace Prisma {
     quantity?: FloatFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     amount?: FloatFieldUpdateOperationsInput | number
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -339358,6 +344179,7 @@ export namespace Prisma {
     quantity?: FloatFieldUpdateOperationsInput | number
     unitPrice?: FloatFieldUpdateOperationsInput | number
     amount?: FloatFieldUpdateOperationsInput | number
+    itemId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -339472,6 +344294,17 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type FinBusinessDocumentLineCreateManyItemInput = {
+    id?: string
+    documentId: string
+    position: number
+    label: string
+    quantity: number
+    unitPrice: number
+    amount: number
+    createdAt?: Date | string
   }
 
   export type FinBusinessStockMoveUpdateWithoutItemInput = {
@@ -339592,6 +344425,39 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessDocumentLineUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    quantity?: FloatFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    document?: FinBusinessDocumentUpdateOneRequiredWithoutLinesNestedInput
+  }
+
+  export type FinBusinessDocumentLineUncheckedUpdateWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    quantity?: FloatFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessDocumentLineUncheckedUpdateManyWithoutItemInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    documentId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    label?: StringFieldUpdateOperationsInput | string
+    quantity?: FloatFieldUpdateOperationsInput | number
+    unitPrice?: FloatFieldUpdateOperationsInput | number
+    amount?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FinBusinessStockMoveCreateManyLotInput = {
@@ -339718,6 +344584,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentCreateManyOperationInput = {
+    deposit?: boolean
     id?: string
     businessId: string
     contactId?: string | null
@@ -339950,6 +344817,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUpdateWithoutOperationInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
     docType?: StringFieldUpdateOperationsInput | string
@@ -339999,6 +344867,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutOperationInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -340048,6 +344917,7 @@ export namespace Prisma {
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutOperationInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
     id?: StringFieldUpdateOperationsInput | string
     businessId?: StringFieldUpdateOperationsInput | string
     contactId?: NullableStringFieldUpdateOperationsInput | string | null

@@ -1,6 +1,8 @@
 import { prisma } from '../config/prisma.js';
+import { publicDashboards } from '../services/finBusinessDashboards.service.js';
 import { HttpError } from '../utils/httpError.js';
-import { spaceOfPublic } from '../constants/userSpaces.js';
+import { INTERNATIONAL_SOLUTIONS, spaceOfPublic } from '../constants/userSpaces.js';
+import { solutionsOf } from '../services/userSpaces.service.js';
 import { officialRate } from '../services/finExchange.service.js';
 import { backtest, investLabOverview, stockSheet } from '../services/investLab.service.js';
 import {
@@ -94,6 +96,7 @@ import {
   setBudget,
   createContact,
   createCreditNote,
+  createDeposit,
   createDocument,
   createPayment,
   createReminder,
@@ -152,7 +155,7 @@ const resolve = (req, action, options) => resolveOrganization(prisma, req, actio
 // The current organisation, with the person's role and what it allows.
 export async function getBusiness(req, res) {
   const ctx = await resolve(req, 'org.read', { optional: true });
-  res.json({ entreprise: ctx?.business ?? null, role: ctx?.role ?? null, permissions: ctx?.permissions ?? [] });
+  res.json({ entreprise: ctx?.business ?? null, role: ctx?.role ?? null, permissions: ctx?.permissions ?? [], modules: ctx?.modules ?? [] });
 }
 
 // A new organisation: every adult may create one, and is its owner.
@@ -165,6 +168,10 @@ export async function putBusiness(req, res) {
   // R22: an organisation stays in its space — its public changes only within it.
   if (req.body.publicKey !== undefined && spaceOfPublic(req.body.publicKey) !== spaceOfPublic(ctx.business.publicKey)) {
     throw new HttpError(422, 'This public belongs to another space', { reason: 'publicOtherSpace' });
+  }
+  // R27: nor to an international solution the account has not opened.
+  if (req.body.publicKey && INTERNATIONAL_SOLUTIONS.includes(req.body.publicKey) && !(await solutionsOf(prisma, req.user)).includes(req.body.publicKey)) {
+    throw new HttpError(403, 'This solution is not open for this account', { reason: 'solutionClosed', publicKey: req.body.publicKey });
   }
   res.json({ entreprise: await updateBusiness(prisma, ctx, req.body, req.get('if-match')) });
 }
@@ -206,6 +213,11 @@ export async function postDocumentStep(req, res) {
   res.status(req.params.step === 'facturer' ? 201 : 200).json({ document });
 }
 
+// R25-04: the invoice of a down payment on an accepted quote.
+export async function postDeposit(req, res) {
+  res.status(201).json({ document: await createDeposit(prisma, await resolve(req, 'documents.write'), req.params.id, req.body) });
+}
+
 export async function postCreditNote(req, res) {
   res.status(201).json({ avoir: await createCreditNote(prisma, await resolve(req, 'documents.write'), req.params.id, req.body) });
 }
@@ -231,6 +243,11 @@ export async function postPayment(req, res) {
 
 export async function getDashboard(req, res) {
   res.json(await businessDashboard(prisma, await resolve(req, 'finance.read'), req.query));
+}
+
+// R30: the dashboards of the organisation's public (référentiel, 10_TABLEAUX).
+export async function getPublicDashboards(req, res) {
+  res.json(await publicDashboards(prisma, await resolve(req, 'finance.read'), req.query));
 }
 
 // ---- members, invitations, mandates, journal (lot A) ------------------------

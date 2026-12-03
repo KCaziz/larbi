@@ -23,6 +23,7 @@ import '../../components/fincludia/Fincludia.css';
 import '../argent/MyMoney.css';
 import '../mouvements/Movements.css';
 import './Home.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The Accueil (P8-06, tab 03_Accueil_Synthese): ONE screen, the same for every
 // profile (ARC-01) — only the learning block depends on the profile. Block by
@@ -151,7 +152,7 @@ export default function HomePage() {
         <section className="home-balance" aria-labelledby="home-balance-title">
           <div className="home-balance-main">
             <h2 id="home-balance-title" className="home-balance-label">
-              <label htmlFor="home-account">{t('appHome.balance')}</label>
+              <label htmlFor="home-account">{fieldLabel(t('appHome.balance'))}</label>
             </h2>
             <select id="home-account" value={accountView} onChange={(event) => setAccountView(event.target.value)} className="home-account-select">
               <option value="total">{t('appHome.allAccounts')}</option>

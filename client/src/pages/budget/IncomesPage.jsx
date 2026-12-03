@@ -16,6 +16,7 @@ import BarList from '../../components/fincludia/charts/BarList.jsx';
 import '../../components/fincludia/Fincludia.css';
 import '../comptes/Accounts.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Revenus prévus » (P8-24): the incomes the person declared, the base of the
 // budget's « reste à allouer » (PB-F009). They were only created by « Premiers
@@ -74,7 +75,7 @@ export default function IncomesPage() {
           </Button>
           <label className="accounts-toggle">
             <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-            {t('accounts.showArchived')}
+            {fieldLabel(t('accounts.showArchived'))}
           </label>
         </div>
 
@@ -113,6 +114,7 @@ export default function IncomesPage() {
                       : t('incomes.notLinked')}
                     {/* R11-13: and what happens on each payment. */}
                     {income.versement && ` · ${t(income.versement.creationMode === 'auto_real' ? 'incomeForm.listAuto' : 'incomeForm.listConfirm')}`}
+                    {income.versement?.fundsNextMonth && ` · ${t('incomes.fundsNextTag')}`}
                   </span>
                 </span>
                 <span>

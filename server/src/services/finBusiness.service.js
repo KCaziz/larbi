@@ -1,11 +1,4 @@
-import {
-  BUSINESS_BLOCKED_STATEMENTS,
-  BUSINESS_CONTACT_KINDS,
-  BUSINESS_DOCUMENT_KINDS,
-  CASH_BASIS_NOTICE,
-  DEFAULT_COST_NATURE,
-  DOCUMENT_NUMBER_PREFIX,
-} from '../constants/finBusiness.js';
+import { BUSINESS_BLOCKED_STATEMENTS, BUSINESS_CONTACT_KINDS, BUSINESS_DOCUMENT_KINDS, CASH_BASIS_NOTICE, DEFAULT_COST_NATURE, DOCUMENT_NUMBER_PREFIX, QUOTE_LIKE } from '../constants/finBusiness.js';
 import { cashPlan, pilotFigures, stockLots } from './finBusinessPilot.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { buildBusinessDashboard, creditNotesOf, documentSettlement, documentTotal, foreignTotal, isIssuedInvoice } from './finBusinessView.service.js';
@@ -83,7 +76,7 @@ const documentInclude = {
 
 const startOfToday = (now = new Date()) => new Date(now.toISOString().slice(0, 10));
 const isExpired = (document, now = new Date()) =>
-  document.docType === 'quote' && ['draft', 'sent', 'accepted'].includes(document.state) && Boolean(document.validUntil) && new Date(document.validUntil) < startOfToday(now);
+  QUOTE_LIKE.includes(document.docType) && ['draft', 'sent', 'accepted'].includes(document.state) && Boolean(document.validUntil) && new Date(document.validUntil) < startOfToday(now);
 
 /** Ce que l'API rend d'un document : la pièce, et ce qui en est DÉDUIT. */
 function documentView(document, payments, documents) {
@@ -101,6 +94,11 @@ function documentView(document, payments, documents) {
       : [],
     expire: isExpired(document),
     relances: reminders,
+    // R25-04: the down payments of its quote, deducted from a final invoice.
+    acomptes:
+      document.docType === 'invoice' && !document.deposit && document.relatedId
+        ? documents.filter((d) => d.deposit && d.relatedId === document.relatedId && d.id !== document.id).map((d) => ({ id: d.id, number: d.number, amountExcl: d.amountExcl, total: documentTotal(d) }))
+        : [],
   };
 }
 
@@ -172,7 +170,89 @@ const linesData = (lines) =>
     unitPrice: line.unitPrice,
     // En centimes entiers, comme tout montant du moteur.
     amount: Math.round(line.quantity * line.unitPrice),
+    // Nested in the document's creation: the item is connected, not written as a column.
+    ...(line.itemId ? { item: { connect: { id: line.itemId } } } : {}),
   }));
+
+// ---- R25-04 (2026-12-02) : la facture fait bouger le stock ----------------------
+// « Facturation sans effet sur le stock » : une ligne peut nommer un article.
+// À l'émission, une vente le sort du stock, lot le plus ancien d'abord
+// (CNV-16), et le coût de ces lots devient le coût direct de la facture, donc
+// sa marge. Un achat fait entrer un lot au coût de la pièce. Un avoir total
+// fait le mouvement inverse. Le règlement, lui, alimente la trésorerie comme
+// avant : la facture n'est pas un encaissement.
+
+async function assertStockItems(prisma, business, rows) {
+  const ids = [...new Set((rows ?? []).map((row) => row.itemId).filter(Boolean))];
+  if (ids.length === 0) return;
+  const { actionOpenTo } = await import('../constants/finPublicModules.js');
+  if (!actionOpenTo('stock.write', business.publicKey ?? null)) throw new HttpError(403, 'This module is not part of this public', { reason: 'moduleNotForPublic', module: 'stock' });
+  const found = await prisma.finBusinessItem.count({ where: { id: { in: ids }, businessId: business.id, archivedAt: null } });
+  if (found !== ids.length) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
+}
+
+/** Draws each item line of a sale from the stock, oldest lot first; returns the cost drawn. */
+async function drawSaleFromStock(tx, business, document, lines) {
+  const wanted = lines.filter((line) => line.itemId);
+  if (wanted.length === 0) return null;
+  let cost = 0;
+  let costKnown = true;
+  for (const line of wanted) {
+    const moves = await tx.finBusinessStockMove.findMany({ where: { businessId: business.id, itemId: line.itemId }, orderBy: { movedAt: 'asc' } });
+    const lots = stockLots(moves).filter((lot) => lot.remaining > 0 && new Date(lot.movedAt) <= new Date(document.issuedAt));
+    let left = line.quantity;
+    for (const lot of lots) {
+      if (left <= 0) break;
+      const take = Math.min(left, lot.remaining);
+      await tx.finBusinessStockMove.create({
+        data: { businessId: business.id, itemId: line.itemId, kind: 'out', quantity: take, movedAt: document.issuedAt, lotId: lot.id, documentId: document.id, note: document.number ? `Facture ${document.number}` : null },
+      });
+      if (lot.unitCost === null) costKnown = false;
+      else cost += take * lot.unitCost;
+      left = Math.round((left - take) * 1000) / 1000;
+    }
+    if (left > 0) {
+      const item = await tx.finBusinessItem.findUnique({ where: { id: line.itemId }, select: { name: true } });
+      throw new HttpError(422, 'Not enough stock for this invoice', { reason: 'notEnoughStock', item: item?.name ?? null, missing: left });
+    }
+  }
+  return costKnown ? Math.round(cost) : null;
+}
+
+/** A purchase brings one lot into the stock, at the cost of the invoice (excluding tax). */
+async function receivePurchase(tx, business, document, entry) {
+  if (!entry) return;
+  await tx.finBusinessStockMove.create({
+    data: { businessId: business.id, itemId: entry.itemId, kind: 'in', quantity: entry.quantity, totalCost: document.amountExcl, movedAt: document.issuedAt, lotRef: entry.lotRef ?? document.number ?? null, documentId: document.id },
+  });
+}
+
+/** A full credit note puts the stock back as it was before its invoice. */
+async function reverseStock(tx, business, invoice, credit) {
+  const moves = await tx.finBusinessStockMove.findMany({ where: { businessId: business.id, documentId: invoice.id } });
+  if (moves.length === 0) return;
+  for (const move of moves) {
+    if (move.kind === 'out') {
+      // The goods come back: a lot of their own, at the cost they left with.
+      const lot = move.lotId ? await tx.finBusinessStockMove.findUnique({ where: { id: move.lotId } }) : null;
+      const drawn = lot ? await tx.finBusinessStockMove.findMany({ where: { lotId: lot.id } }) : [];
+      const [state] = lot ? stockLots([lot, ...drawn]) : [null];
+      const unitCost = state?.unitCost ?? null;
+      await tx.finBusinessStockMove.create({
+        data: { businessId: business.id, itemId: move.itemId, kind: 'in', quantity: move.quantity, totalCost: unitCost === null ? 0 : Math.round(unitCost * move.quantity), movedAt: credit.issuedAt, lotRef: lot?.lotRef ?? null, documentId: credit.id, note: `Retour — avoir ${credit.number ?? ''}`.trim() },
+      });
+    } else if (move.kind === 'in') {
+      // The goods go back to the supplier: what is left of the lot leaves it.
+      const drawn = await tx.finBusinessStockMove.findMany({ where: { lotId: move.id } });
+      const [state] = stockLots([move, ...drawn]);
+      if (state && state.remaining > 0) {
+        await tx.finBusinessStockMove.create({
+          data: { businessId: business.id, itemId: move.itemId, kind: 'out', quantity: state.remaining, movedAt: credit.issuedAt, lotId: move.id, documentId: credit.id, note: `Retour fournisseur — avoir ${credit.number ?? ''}`.trim() },
+        });
+      }
+    }
+  }
+}
 const linesTotal = (rows) => rows.reduce((sum, row) => sum + row.amount, 0);
 
 async function assertNumberFree(prisma, businessId, kind, docType, number) {
@@ -182,7 +262,7 @@ async function assertNumberFree(prisma, businessId, kind, docType, number) {
 
 export async function createDocument(prisma, ctx, body) {
   const { business } = ctx;
-  const { docType = 'invoice', draft = false, lines, reglement, exchange, ...fields } = body;
+  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, ...fields } = body;
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
     throw new HttpError(422, 'Unknown document kind', { reason: 'unknownKind' });
   }
@@ -207,14 +287,17 @@ export async function createDocument(prisma, ctx, body) {
     fields.currency = business.currency;
   }
   // FAC-001 : un devis s'adresse à un client et dit ce qu'il propose.
-  if (docType === 'quote' && !fields.contactId) throw new HttpError(422, 'A quote needs its client', { reason: 'clientRequired' });
-  if (docType === 'quote' && !lines) throw new HttpError(422, 'A quote needs its lines', { reason: 'linesRequired' });
+  if (QUOTE_LIKE.includes(docType) && !fields.contactId) throw new HttpError(422, 'A quote needs its client', { reason: 'clientRequired' });
+  if (QUOTE_LIKE.includes(docType) && !lines) throw new HttpError(422, 'A quote needs its lines', { reason: 'linesRequired' });
   // Un achat est une pièce REÇUE : elle a déjà son numéro, celui du
   // fournisseur, et n'a pas de brouillon.
   if (fields.kind === 'purchase' && !fields.number) throw new HttpError(422, 'A purchase keeps its supplier number', { reason: 'supplierNumberRequired' });
   if (fields.kind === 'purchase' && draft) throw new HttpError(422, 'A purchase is received, not drafted', { reason: 'purchaseIsReceived' });
   if (fields.contactId) await assertContactBelongs(prisma, business.id, fields.contactId, fields.kind);
   if (fields.number) await assertNumberFree(prisma, business.id, fields.kind, docType, fields.number);
+  // R25-04: the items a line sells, and what a purchase brings in, are the organisation's.
+  if (stockEntry && fields.kind !== 'purchase') throw new HttpError(422, 'Only a purchase brings goods in', { reason: 'stockEntryPurchaseOnly' });
+  await assertStockItems(prisma, business, [...(lines ?? []), ...(stockEntry ? [stockEntry] : [])]);
   if (fields.operationId) {
     const operation = await prisma.finBusinessOperation.findFirst({ where: { id: fields.operationId, businessId: business.id } });
     if (!operation) throw new HttpError(404, 'Operation not found', { reason: 'operationNotFound' });
@@ -234,7 +317,7 @@ export async function createDocument(prisma, ctx, body) {
     throw new HttpError(422, 'A payment cannot predate its document', { reason: 'paymentBeforeIssue' });
   }
 
-  const state = docType === 'quote' ? 'draft' : draft ? 'draft' : 'issued';
+  const state = QUOTE_LIKE.includes(docType) ? 'draft' : draft ? 'draft' : 'issued';
   // Une facture en brouillon attend son numéro jusqu'à l'émission ; un devis
   // en a un dès sa création (il s'envoie, il s'exporte).
   const numbered = !fields.number && !(docType === 'invoice' && state === 'draft');
@@ -261,7 +344,7 @@ export async function createDocument(prisma, ctx, body) {
     () =>
       prisma.$transaction(async (tx) => {
         const number = fields.number ?? (numbered ? await nextNumber(tx, business.id, docType, fields.issuedAt) : null);
-        const document = await tx.finBusinessDocument.create({
+        let document = await tx.finBusinessDocument.create({
           data: {
             businessId: business.id,
             ...fields,
@@ -274,7 +357,15 @@ export async function createDocument(prisma, ctx, body) {
             status: 'active',
           },
         });
-        const action = docType === 'quote' ? 'quote.created' : state === 'draft' ? 'invoice.drafted' : 'document.created';
+        // R25-04: an issued invoice moves the stock now; a draft or a quote waits.
+        if (docType === 'invoice' && state === 'issued') {
+          if (document.kind === 'sale' && rows) {
+            const drawnCost = await drawSaleFromStock(tx, business, document, lines ?? []);
+            if (drawnCost !== null && fields.costExcl === undefined) document = await tx.finBusinessDocument.update({ where: { id: document.id }, data: { costExcl: drawnCost } });
+          }
+          if (document.kind === 'purchase') await receivePurchase(tx, business, document, stockEntry);
+        }
+        const action = QUOTE_LIKE.includes(docType) ? 'quote.created' : state === 'draft' ? 'invoice.drafted' : 'document.created';
         await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action, objectType: 'document', objectId: document.id, details: { kind: document.kind, number: document.number } });
         if (reglement) {
           const total = documentTotal(document);
@@ -309,7 +400,7 @@ async function assertContactBelongs(prisma, businessId, contactId, documentKind)
 }
 
 const isEditable = (document) =>
-  (document.docType === 'invoice' && document.state === 'draft') || (document.docType === 'quote' && ['draft', 'sent'].includes(document.state));
+  (document.docType === 'invoice' && document.state === 'draft') || (QUOTE_LIKE.includes(document.docType) && ['draft', 'sent'].includes(document.state));
 
 /**
  * Corriger un brouillon (facture en brouillon, devis pas encore accepté). Une
@@ -331,7 +422,7 @@ export async function updateDocument(prisma, ctx, id, body, ifMatch) {
   }
   const { lines, ...rest } = body;
   const rows = lines ? linesData(lines) : null;
-  if (document.docType === 'quote' && body.contactId === null) throw new HttpError(422, 'A quote needs its client', { reason: 'clientRequired' });
+  if (QUOTE_LIKE.includes(document.docType) && body.contactId === null) throw new HttpError(422, 'A quote needs its client', { reason: 'clientRequired' });
 
   return prisma.$transaction(async (tx) => {
     if (rows) await tx.finBusinessDocumentLine.deleteMany({ where: { documentId: document.id } });
@@ -385,7 +476,8 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
   const rule = TRANSITIONS[step];
   const document = await findDocument(prisma, business.id, id);
   checkVersion(document, ifMatch);
-  if (document.docType !== rule.docType || !rule.from.includes(document.state)) {
+  const sameType = rule.docType === 'quote' ? QUOTE_LIKE.includes(document.docType) : document.docType === rule.docType;
+  if (!sameType || !rule.from.includes(document.state)) {
     throw new HttpError(409, 'This step does not apply to this document now', { reason: 'invalidTransition', state: document.state });
   }
   // FAC-002 : un devis expiré ne s'accepte plus.
@@ -406,6 +498,10 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
   if (step === 'facturer') {
     // Le devis accepté devient une facture EN BROUILLON, avec ses lignes : elle
     // se relit avant d'être émise et de créer la créance (FAC-002 → FAC-003).
+    // R25-04: the down payments already invoiced on this quote are deducted.
+    const deposits = await prisma.finBusinessDocument.findMany({ where: { businessId: business.id, relatedId: document.id, deposit: true, docType: 'invoice', state: 'issued', ...activeFilter } });
+    const depositExcl = deposits.reduce((sum, d) => sum + d.amountExcl, 0);
+    const depositTax = deposits.reduce((sum, d) => sum + d.taxAmount, 0);
     return prisma.$transaction(async (tx) => {
       await claim(tx);
       const invoice = await tx.finBusinessDocument.create({
@@ -420,12 +516,14 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
           label: document.label,
           issuedAt,
           dueAt,
-          amountExcl: document.amountExcl,
-          taxAmount: document.taxAmount,
+          amountExcl: Math.max(0, document.amountExcl - depositExcl),
+          taxAmount: Math.max(0, document.taxAmount - depositTax),
           costExcl: document.costExcl,
           currency: document.currency,
           note: document.note,
-          lines: { create: document.lines.map(({ position, label, quantity, unitPrice, amount }) => ({ position, label, quantity, unitPrice, amount })) },
+          // The lines of the quote; the down payments are deducted from the
+          // amounts and listed with the invoice (`acomptes`), never as a negative line.
+          lines: { create: document.lines.map(({ position, label, quantity, unitPrice, amount, itemId }) => ({ position, label, quantity, unitPrice, amount, ...(itemId ? { item: { connect: { id: itemId } } } : {}) })) },
           source: 'declared',
           status: 'active',
         },
@@ -444,7 +542,12 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
           // n'existe pas, même un instant.
           const number = document.number ?? (await nextNumber(tx, business.id, 'invoice', issuedAt));
           await claim(tx, { number, issuedAt, dueAt });
-          const issued = await tx.finBusinessDocument.findUnique({ where: { id: document.id } });
+          let issued = await tx.finBusinessDocument.findUnique({ where: { id: document.id } });
+          // R25-04: the sale leaves the stock the day it is issued, and its cost becomes the invoice's.
+          if (issued.kind === 'sale' && document.lines?.length) {
+            const drawnCost = await drawSaleFromStock(tx, business, issued, document.lines);
+            if (drawnCost !== null && issued.costExcl === null) issued = await tx.finBusinessDocument.update({ where: { id: document.id }, data: { costExcl: drawnCost } });
+          }
           await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: rule.action, objectType: 'document', objectId: document.id, details: { number } });
           return issued;
         }),
@@ -515,6 +618,8 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
           },
         });
         await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'creditNote.issued', objectType: 'document', objectId: credit.id, details: { number, invoice: invoice.number } });
+        // R25-04: a credit note for everything the invoice was still worth puts its goods back.
+        if (amount === remaining && previous.length === 0) await reverseStock(tx, business, invoice, credit);
         return credit;
       }),
     numbered,
@@ -855,3 +960,52 @@ export async function createStockMove(prisma, ctx, body) {
     return move;
   });
 }
+
+/**
+ * R25-04 (2026-12-02): une facture d'acompte sur un devis ou une pro forma
+ * accepté. C'est une vraie facture émise (créance, règlement, relances) ; la
+ * facture finale la déduit. Jamais plus que ce que le devis vaut encore.
+ */
+export async function createDeposit(prisma, ctx, quoteId, body) {
+  const { business } = ctx;
+  const quote = await findDocument(prisma, business.id, quoteId);
+  if (!QUOTE_LIKE.includes(quote.docType) || quote.state !== 'accepted') throw new HttpError(409, 'A down payment is invoiced on an accepted quote', { reason: 'quoteNotAccepted' });
+  const previous = await prisma.finBusinessDocument.findMany({ where: { businessId: business.id, relatedId: quote.id, deposit: true, ...activeFilter } });
+  const left = quote.amountExcl - previous.reduce((sum, d) => sum + d.amountExcl, 0);
+  if (body.amountExcl > left) throw new HttpError(422, 'More than what the quote is still worth', { reason: 'depositExceedsQuote', max: left });
+  // The tax of the down payment: the quote's own rate, unless it is said.
+  const taxAmount = body.taxAmount ?? (quote.amountExcl > 0 ? Math.round((body.amountExcl * quote.taxAmount) / quote.amountExcl) : 0);
+  const issuedAt = body.issuedAt ?? startOfToday();
+  return withFreshNumber(
+    () =>
+      prisma.$transaction(async (tx) => {
+        const number = await nextNumber(tx, business.id, 'invoice', issuedAt);
+        const label = `Acompte sur ${quote.docType === 'proforma' ? 'la pro forma' : 'le devis'} ${quote.number ?? ''}`.trim();
+        const invoice = await tx.finBusinessDocument.create({
+          data: {
+            businessId: business.id,
+            kind: 'sale',
+            docType: 'invoice',
+            state: 'issued',
+            deposit: true,
+            number,
+            relatedId: quote.id,
+            contactId: quote.contactId,
+            label,
+            issuedAt,
+            dueAt: body.dueAt ?? null,
+            amountExcl: body.amountExcl,
+            taxAmount,
+            currency: quote.currency,
+            lines: { create: [{ position: 1, label, quantity: 1, unitPrice: body.amountExcl, amount: body.amountExcl }] },
+            source: 'declared',
+            status: 'active',
+          },
+        });
+        await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'deposit.issued', objectType: 'document', objectId: invoice.id, details: { number, quote: quote.number } });
+        return invoice;
+      }),
+    true,
+  );
+}
+

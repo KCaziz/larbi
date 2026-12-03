@@ -735,10 +735,18 @@ main {
   vertical-align: 1px;
   cursor: help;
 }
+/* R29 (2026-12-03): « le survol est sur tout le champ alors qu'il doit être
+   uniquement sur le titre et l'icône : les infos nous cachent le champ ». The
+   label is only as wide as its words and its « ? », and the bubble opens ABOVE
+   the field, never over what is being typed. */
+:is(.fin-field, .form-field):has(> label:first-child):has(> :is(.fin-hint, .form-hint)) > label:first-child {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
 :is(.fin-field, .form-field):has(> label:first-child) > :is(.fin-hint, .form-hint) {
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: calc(100% + 6px);
+  inset-block-end: calc(100% + 4px);
   z-index: 30;
   inline-size: max-content;
   max-inline-size: min(340px, 90vw);
@@ -755,13 +763,21 @@ main {
   clip-path: inset(50%);
   pointer-events: none;
 }
-:is(.fin-field, .form-field):has(> label:first-child:hover) > :is(.fin-hint, .form-hint),
-:is(.fin-field, .form-field):has(> label:first-child):focus-within > :is(.fin-hint, .form-hint) {
+/* No :has() inside :has() (forbidden: the whole rule would be dropped, R29). */
+:is(.fin-field, .form-field) > label:first-child:not(:has(input, select, textarea)):hover ~ :is(.fin-hint, .form-hint),
+:is(.fin-field, .form-field):focus-within > label:first-child ~ :is(.fin-hint, .form-hint) {
   clip-path: none;
 }
 :is(.fin-field, .form-field):has(> label:first-child) > :is(.fin-hint, .form-hint) a {
   color: inherit;
   pointer-events: auto;
+}
+/* R25-08 (2026-12-02): on a phone the bubble keeps to its field — hidden, it
+   still widened the page (/pro/ventes). */
+@media (max-width: 560px) {
+  :is(.fin-field, .form-field):has(> label:first-child) > :is(.fin-hint, .form-hint) {
+    max-inline-size: 100%;
+  }
 }
 
 /* ==========================================================================
@@ -824,4 +840,70 @@ main {
 }
 .cms-content:has(.cms-savebar) :is(.cms-form, .cms-savebar) {
   max-width: none;
+}
+
+/* R30 (2026-12-03): no brackets in a form's labels (lib/fieldLabel.jsx). What
+   explained the field waits behind a « ? » (hover, keyboard focus, a tap); a
+   unit or « facultatif » stays visible as a discreet tag. */
+.label-tag {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--text-muted, inherit);
+  font-size: 0.76em;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+}
+.label-hint {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 15px;
+  block-size: 15px;
+  margin-inline-start: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: 1px;
+  cursor: help;
+}
+.label-hint::after {
+  content: attr(data-hint);
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: calc(100% + 8px);
+  z-index: 40;
+  inline-size: max-content;
+  max-inline-size: min(300px, 80vw);
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #102a43;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+  white-space: normal;
+  box-shadow: 0 10px 24px rgba(16, 42, 67, 0.25);
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+[dir='rtl'] .label-hint::after {
+  transform: translateX(50%);
+}
+.label-hint:hover::after,
+.label-hint:focus-visible::after,
+.label-hint:focus::after {
+  opacity: 1;
+  visibility: visible;
 }

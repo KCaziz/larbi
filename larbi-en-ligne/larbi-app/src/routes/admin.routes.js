@@ -129,6 +129,8 @@ import {
   postRegWithdraw,
   putRegRule,
 } from '../controllers/finRegWatch.controller.js';
+import { getDataRequests, patchDataRequest } from '../controllers/dataRequests.controller.js';
+import { dataRequestAnswerSchema, dataRequestsQuerySchema } from '../validation/dataRequests.schemas.js';
 import { regBulletinSchema, regCommentSchema, regReasonSchema, regRuleSchema, regRulesQuerySchema, regSourceSchema, regSourceUpdateSchema } from '../validation/finRegWatch.schemas.js';
 import { forumDecisionSchema, forumHeldSchema, partnerOfferSchema, partnerRequestStatusSchema, partnerSpaceMemberSchema, partnerSpaceSchema, partnerSpaceUpdateSchema, updatePartnerOfferSchema } from '../validation/finBusiness.schemas.js';
 import { deletePartnerSpaceMember, getModeration, getPartnerOffers, getPartnerRequestsAdmin, getPartnerSpaces, patchPartnerOffer, patchPartnerRequest, patchPartnerSpace, postHeldDecision, postPartnerOffer, postPartnerSpace, postPartnerSpaceMember, postReportDecision } from '../controllers/admin/lotG.controller.js';
@@ -321,6 +323,9 @@ router.put('/regulatory-params/:key', validateBody(confirmRegulatorySchema), asy
 
 // R25 (2026-12-01): la veille réglementaire — sources, rules reviewed by two
 // administrators who are not the author, publication, bulletin.
+// R25-06: les demandes sur ses données (loi 18-07).
+router.get('/donnees/demandes', validateQuery(dataRequestsQuerySchema), asyncRoute(getDataRequests));
+router.patch('/donnees/demandes/:id', validateBody(dataRequestAnswerSchema), asyncRoute(patchDataRequest));
 router.get('/veille/sources', asyncRoute(getRegSources));
 router.post('/veille/sources', validateBody(regSourceSchema), asyncRoute(postRegSource));
 router.patch('/veille/sources/:id', validateBody(regSourceUpdateSchema), asyncRoute(patchRegSource));

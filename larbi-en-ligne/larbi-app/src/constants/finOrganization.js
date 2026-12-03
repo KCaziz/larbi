@@ -75,6 +75,9 @@ export const PERMISSIONS = {
   // R24: the tax calendar and the annual return, the regime declared.
   'tax.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   'tax.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
+  // R26: the start-up's validation workshop — read by every member, written by those who carry the project.
+  'validation.read': ORGANIZATION_ROLES,
+  'validation.write': ['owner', 'finance_manager', 'project_manager', 'collaborator'],
 };
 
 // The scope of mandate each action reaches, for a mandated role.

@@ -17,6 +17,7 @@ import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import '../../components/fincludia/Fincludia.css';
 import './Wealth.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // PAT-02 « Détail actif réel », at its own address (P8-25):
 // `/app/patrimoine/:id`. One real asset: its value and the date it was
@@ -144,14 +145,14 @@ function Revalue({ asset, run }) {
       <h2>{t('wealth.revalueTitle')}</h2>
       <AmountField id="asset-new-value" label={t('wealth.fields.value')} value={amount} currency={asset.currency} onChange={setAmount} required />
       <div className="fin-field">
-        <label htmlFor="asset-new-date">{t('wealth.fields.valuedAt')}</label>
+        <label htmlFor="asset-new-date">{fieldLabel(t('wealth.fields.valuedAt'))}</label>
         <DateInput id="asset-new-date" value={valuedAt} max={new Date().toISOString().slice(0, 10)} required onChange={(event) => setValuedAt(event.target.value)} />
         <p className="fin-hint">
           <AlertTriangle size={13} aria-hidden="true" /> {t('wealth.valuedAtHelp')}
         </p>
       </div>
       <div className="fin-field">
-        <label htmlFor="asset-reason">{t('wealth.fields.reason')}</label>
+        <label htmlFor="asset-reason">{fieldLabel(t('wealth.fields.reason'))}</label>
         <input id="asset-reason" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} />
       </div>
       {error && <p className="form-error">{error}</p>}

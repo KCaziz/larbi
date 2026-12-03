@@ -12,6 +12,7 @@ import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import Notice from '../../../components/ui/Notice.jsx';
 import './Platform.css';
 import { RuledInput } from '../../../components/fincludia/BusinessFields.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // The settings the rest of the application actually reads (P3-16): a fixed
 // form, not a free-form key/value store — a setting nothing reads is not worth
@@ -68,7 +69,7 @@ function CoreSettings({ settings, onSaved }) {
             checked={form.maintenanceMode}
             onChange={(e) => setForm((f) => ({ ...f, maintenanceMode: e.target.checked }))}
           />
-          {t('admin.settings.maintenanceMode')}
+          {fieldLabel(t('admin.settings.maintenanceMode'))}
         </label>
       </div>
       <p className="cms-muted">{t('admin.settings.maintenanceModeHint')}</p>

@@ -18,6 +18,7 @@ import './Accounts.css';
 import CounterValue from '../../components/fincludia/CounterValue.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import MessageWithOffers from '../../components/payments/OffersLink.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Mes comptes » (P8-05, screens COM-01 to COM-04): every account with its
 // balance (PB-F001, computed by the server), the total available (PB-F002)
@@ -108,7 +109,7 @@ export default function AccountsPage() {
           </Button>
           <label className="accounts-toggle">
             <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-            {t('accounts.showArchived')}
+            {fieldLabel(t('accounts.showArchived'))}
           </label>
         </div>
 

@@ -34,8 +34,12 @@ export const footerColumns = [
     titleKey: 'footer.columns.info',
     links: [
       { labelKey: 'nav.faq', to: '/faq' },
+      // R25: la veille réglementaire publique.
+      { labelKey: 'nav.regWatch', to: '/veille-reglementaire' },
       { labelKey: 'nav.legalNotice', to: '/mentions-legales' },
       { labelKey: 'nav.privacy', to: '/confidentialite' },
+      // R25-06: exercer ses droits (loi 18-07).
+      { labelKey: 'nav.myData', to: '/mes-donnees' },
     ],
   },
 ];

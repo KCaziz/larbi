@@ -712,10 +712,18 @@ span.business-document-warning {
 }
 .pilot-inline {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   margin-block-end: 12px;
   font-size: 0.9rem;
+}
+/* R25-08 (2026-12-02): a list whose options are long sentences no longer
+   widens the page on a phone (/pro/outils was 561 px wide). */
+.pilot-inline select {
+  min-width: 0;
+  max-width: 100%;
 }
 .pilot-inline input,
 .pilot-inline select {
@@ -1449,4 +1457,100 @@ span.business-document-warning {
     flex: 1 1 100%;
     justify-content: center;
   }
+}
+
+/* R29 (2026-12-03): what a window not started yet is — its parts and its figures. */
+.public-preview {
+  margin-block-end: 1.25rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface));
+}
+.public-preview-head {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.public-preview-head h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+.public-preview-head p {
+  margin: 0;
+  color: var(--text-muted, var(--text));
+}
+.public-preview-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.public-preview-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem 1.5rem;
+  margin-block: 0 0.5rem;
+}
+.public-preview-columns h3 {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.public-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.public-preview-chips li {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+
+/* R30 (2026-12-03): each public's own dashboards, one tab each. */
+.public-dashboards h2 {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+.public-dashboards-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.6rem 1rem;
+}
+.public-dashboards-tab {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.public-dashboards-tab:hover {
+  border-color: var(--accent);
+}
+.public-dashboards-tab.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.fin-figure-pending {
+  opacity: 0.85;
+  border-style: dashed;
 }

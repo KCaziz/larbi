@@ -1,0 +1,2093 @@
+// R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
+// dashboard standard ». The dashboards of each public, as the référentiel
+// names them (« FINCLUDIA Référentiel Unique Professionnels Commerce
+// Diaspora », tab 10_TABLEAUX): their ids, their indicators in their order.
+// `source` names the figure of finBusinessDashboards.service.js that answers
+// it; `null` is an indicator the platform does not follow yet — shown
+// « non calculé » with what it needs, never as a zero (NULL ≠ 0).
+// Generated from the référentiel; edit the référentiel's mapping, not by hand.
+export const PUBLIC_DASHBOARDS = {
+  "PUB-01": [
+    {
+      "id": "TDB-001",
+      "indicateurs": [
+        {
+          "cle": "honoraires_emis",
+          "source": "caFacture"
+        },
+        {
+          "cle": "honoraires_encaisses",
+          "source": "encaissements"
+        },
+        {
+          "cle": "charges_reglees",
+          "source": "decaissements"
+        },
+        {
+          "cle": "creances_echues",
+          "source": "echu"
+        },
+        {
+          "cle": "tresorerie_libre",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "provision_indicative",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-002",
+      "indicateurs": [
+        {
+          "cle": "ca_par_prestation",
+          "source": "caFacture"
+        },
+        {
+          "cle": "volumes",
+          "source": null
+        },
+        {
+          "cle": "honoraires_moyens",
+          "source": null
+        },
+        {
+          "cle": "croissance_homogene",
+          "source": null
+        },
+        {
+          "cle": "part_premier_segment",
+          "source": "concentration"
+        },
+        {
+          "cle": "part_clients_recurrents",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-003",
+      "indicateurs": [
+        {
+          "cle": "creances_030_jours",
+          "source": "creances0_30"
+        },
+        {
+          "cle": "creances_3160_jours",
+          "source": "creances31_60"
+        },
+        {
+          "cle": "creances_61_jours",
+          "source": "creances61"
+        },
+        {
+          "cle": "delai_moyen",
+          "source": "delaiClients"
+        },
+        {
+          "cle": "paiements_partiels",
+          "source": null
+        },
+        {
+          "cle": "litiges",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-004",
+      "indicateurs": [
+        {
+          "cle": "couts_directs",
+          "source": null
+        },
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "marge_par_prestation",
+          "source": "contribution"
+        },
+        {
+          "cle": "part_couts_personnel",
+          "source": null
+        },
+        {
+          "cle": "marge_contributive",
+          "source": "contribution"
+        },
+        {
+          "cle": "ecart_aux_objectifs",
+          "source": "budget"
+        }
+      ]
+    },
+    {
+      "id": "TDB-005",
+      "indicateurs": [
+        {
+          "cle": "cash_initial",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "minimum_13_semaines",
+          "source": "besoin13"
+        },
+        {
+          "cle": "date_de_tension",
+          "source": null
+        },
+        {
+          "cle": "reserve_charges",
+          "source": null
+        },
+        {
+          "cle": "service_dette_previsionnel",
+          "source": null
+        },
+        {
+          "cle": "retour_equipement",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-021",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-022",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-023",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-024",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "budget"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-025",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-026",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-027",
+      "indicateurs": [
+        {
+          "cle": "impayes",
+          "source": "echu"
+        },
+        {
+          "cle": "top_clients",
+          "source": "concentration"
+        },
+        {
+          "cle": "delai",
+          "source": "delaiClients"
+        }
+      ]
+    },
+    {
+      "id": "TDB-028",
+      "indicateurs": [
+        {
+          "cle": "marge_client_mission_et_seuil",
+          "source": "seuil"
+        }
+      ]
+    }
+  ],
+  "PUB-02": [
+    {
+      "id": "TDB-006",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "depenses_payees",
+          "source": "decaissements"
+        },
+        {
+          "cle": "creances",
+          "source": "creances"
+        },
+        {
+          "cle": "provision_indicative",
+          "source": null
+        },
+        {
+          "cle": "progression_seuil",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-007",
+      "indicateurs": [
+        {
+          "cle": "nombre_factures",
+          "source": "nombreFactures"
+        },
+        {
+          "cle": "delai_encaisse",
+          "source": "delaiMoyen"
+        },
+        {
+          "cle": "part_non_payee",
+          "source": "partNonPayee"
+        },
+        {
+          "cle": "ca_recurrent",
+          "source": null
+        },
+        {
+          "cle": "retards",
+          "source": "echu"
+        },
+        {
+          "cle": "avoirs",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-008",
+      "indicateurs": [
+        {
+          "cle": "charges_par_famille",
+          "source": null
+        },
+        {
+          "cle": "marge_brute_estimee",
+          "source": "marge"
+        },
+        {
+          "cle": "cout_par_mission",
+          "source": null
+        },
+        {
+          "cle": "resultat_de_gestion",
+          "source": null
+        },
+        {
+          "cle": "poids_couts_fixes",
+          "source": null
+        },
+        {
+          "cle": "reserve_cash",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-009",
+      "indicateurs": [
+        {
+          "cle": "echeances_a_30_jours",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        },
+        {
+          "cle": "regles_a_valider",
+          "source": null
+        },
+        {
+          "cle": "marge_sous_seuil",
+          "source": null
+        },
+        {
+          "cle": "cotisations",
+          "source": null
+        },
+        {
+          "cle": "justificatifs",
+          "source": "projetsJustifie"
+        }
+      ]
+    },
+    {
+      "id": "TDB-010",
+      "indicateurs": [
+        {
+          "cle": "stabilite_encaissement",
+          "source": null
+        },
+        {
+          "cle": "concentration_clients",
+          "source": "concentration"
+        },
+        {
+          "cle": "tresorerie_13_semaines",
+          "source": "besoin13"
+        },
+        {
+          "cle": "completude_passeport",
+          "source": null
+        },
+        {
+          "cle": "besoin_declare",
+          "source": null
+        },
+        {
+          "cle": "scenarios_couts",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-029",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-030",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-031",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-032",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "budget"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-033",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-034",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-035",
+      "indicateurs": [
+        {
+          "cle": "impayes",
+          "source": "echu"
+        },
+        {
+          "cle": "top_clients",
+          "source": "concentration"
+        },
+        {
+          "cle": "delai",
+          "source": "delaiClients"
+        }
+      ]
+    },
+    {
+      "id": "TDB-036",
+      "indicateurs": [
+        {
+          "cle": "marge_client_mission_et_seuil",
+          "source": "seuil"
+        }
+      ]
+    }
+  ],
+  "PUB-06": [
+    {
+      "id": "TDB-011",
+      "indicateurs": [
+        {
+          "cle": "ca_et_croissance",
+          "source": "caFacture"
+        },
+        {
+          "cle": "marge_brute",
+          "source": "marge"
+        },
+        {
+          "cle": "tresorerie_disponible",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "bfr",
+          "source": "bfr"
+        },
+        {
+          "cle": "dso",
+          "source": "delaiClients"
+        },
+        {
+          "cle": "dpo",
+          "source": "delaiFournisseurs"
+        },
+        {
+          "cle": "dio",
+          "source": null
+        },
+        {
+          "cle": "dscr",
+          "source": null
+        },
+        {
+          "cle": "cash_13_semaines",
+          "source": "besoin13"
+        },
+        {
+          "cle": "budget_reel",
+          "source": "budget"
+        },
+        {
+          "cle": "3_actions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-012",
+      "indicateurs": [
+        {
+          "cle": "ca_net",
+          "source": "caFacture"
+        },
+        {
+          "cle": "cout_des_ventes",
+          "source": null
+        },
+        {
+          "cle": "marge_brute",
+          "source": "marge"
+        },
+        {
+          "cle": "resultat_operationnel",
+          "source": null
+        },
+        {
+          "cle": "resultat_net",
+          "source": null
+        },
+        {
+          "cle": "marge_client_produit",
+          "source": "marge"
+        }
+      ]
+    },
+    {
+      "id": "TDB-013",
+      "indicateurs": [
+        {
+          "cle": "bfr_par_poste",
+          "source": "bfr"
+        },
+        {
+          "cle": "dso",
+          "source": "delaiClients"
+        },
+        {
+          "cle": "dpo",
+          "source": "delaiFournisseurs"
+        },
+        {
+          "cle": "dio",
+          "source": null
+        },
+        {
+          "cle": "creances_echues",
+          "source": "echu"
+        },
+        {
+          "cle": "concentration_top_client",
+          "source": "concentration"
+        },
+        {
+          "cle": "ccc",
+          "source": null
+        },
+        {
+          "cle": "scenario_dso_10j",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-014",
+      "indicateurs": [
+        {
+          "cle": "budget_realise",
+          "source": "budget"
+        },
+        {
+          "cle": "ecart",
+          "source": "budget"
+        },
+        {
+          "cle": "evolution_prevision",
+          "source": null
+        },
+        {
+          "cle": "risque_liquidite",
+          "source": null
+        },
+        {
+          "cle": "risque_clients",
+          "source": null
+        },
+        {
+          "cle": "risque_change",
+          "source": null
+        },
+        {
+          "cle": "plans_suivis",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-015",
+      "indicateurs": [
+        {
+          "cle": "dette_totale",
+          "source": null
+        },
+        {
+          "cle": "echeances_12_mois",
+          "source": null
+        },
+        {
+          "cle": "dscr",
+          "source": null
+        },
+        {
+          "cle": "besoin_de_financement",
+          "source": "besoin13"
+        },
+        {
+          "cle": "factures_candidates",
+          "source": null
+        },
+        {
+          "cle": "completude_dossier",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-067",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-068",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-069",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-070",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "budget"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-071",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-072",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-073",
+      "indicateurs": [
+        {
+          "cle": "bfr",
+          "source": "bfr"
+        },
+        {
+          "cle": "frn",
+          "source": null
+        },
+        {
+          "cle": "dso",
+          "source": "delaiClients"
+        },
+        {
+          "cle": "dpo",
+          "source": "delaiFournisseurs"
+        },
+        {
+          "cle": "dio",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-074",
+      "indicateurs": [
+        {
+          "cle": "liquidite",
+          "source": null
+        },
+        {
+          "cle": "solvabilite",
+          "source": null
+        },
+        {
+          "cle": "rentabilite",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-075",
+      "indicateurs": [
+        {
+          "cle": "prevu_realise_atterrissage",
+          "source": "budget"
+        }
+      ]
+    },
+    {
+      "id": "TDB-076",
+      "indicateurs": [
+        {
+          "cle": "ebe",
+          "source": null
+        },
+        {
+          "cle": "marge_nette",
+          "source": "marge"
+        },
+        {
+          "cle": "financement",
+          "source": null
+        },
+        {
+          "cle": "risques",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-077",
+      "indicateurs": [
+        {
+          "cle": "cout_par_client_produit_projet",
+          "source": null
+        }
+      ]
+    }
+  ],
+  "PUB-07": [
+    {
+      "id": "TDB-016",
+      "indicateurs": [
+        {
+          "cle": "ca_et_marge",
+          "source": "caFacture"
+        },
+        {
+          "cle": "cout_de_revient",
+          "source": null
+        },
+        {
+          "cle": "cadence",
+          "source": null
+        },
+        {
+          "cle": "utilisation_capacite",
+          "source": null
+        },
+        {
+          "cle": "taux_rebut",
+          "source": null
+        },
+        {
+          "cle": "stocks",
+          "source": "stock"
+        },
+        {
+          "cle": "bfr",
+          "source": "bfr"
+        },
+        {
+          "cle": "cash",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "of_en_retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-017",
+      "indicateurs": [
+        {
+          "cle": "of_ouverts",
+          "source": null
+        },
+        {
+          "cle": "unites_prevues",
+          "source": null
+        },
+        {
+          "cle": "unites_conformes",
+          "source": null
+        },
+        {
+          "cle": "heures_ligne",
+          "source": null
+        },
+        {
+          "cle": "capacite_libre",
+          "source": null
+        },
+        {
+          "cle": "goulot_principal",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-018",
+      "indicateurs": [
+        {
+          "cle": "taux_rebut",
+          "source": null
+        },
+        {
+          "cle": "heures_retouche",
+          "source": null
+        },
+        {
+          "cle": "cout_pertes",
+          "source": null
+        },
+        {
+          "cle": "ecart_matiere",
+          "source": null
+        },
+        {
+          "cle": "ecart_cout_unitaire",
+          "source": null
+        },
+        {
+          "cle": "marge_produit",
+          "source": "marge"
+        }
+      ]
+    },
+    {
+      "id": "TDB-019",
+      "indicateurs": [
+        {
+          "cle": "stock_matieres",
+          "source": "stock"
+        },
+        {
+          "cle": "encours",
+          "source": null
+        },
+        {
+          "cle": "produits_finis",
+          "source": null
+        },
+        {
+          "cle": "dio",
+          "source": null
+        },
+        {
+          "cle": "ruptures_critiques",
+          "source": null
+        },
+        {
+          "cle": "fournisseur_dependant",
+          "source": null
+        },
+        {
+          "cle": "bfr",
+          "source": "bfr"
+        }
+      ]
+    },
+    {
+      "id": "TDB-020",
+      "indicateurs": [
+        {
+          "cle": "capex_planifie",
+          "source": null
+        },
+        {
+          "cle": "cash_13_semaines",
+          "source": "besoin13"
+        },
+        {
+          "cle": "retours_projets",
+          "source": null
+        },
+        {
+          "cle": "economies_energie",
+          "source": null
+        },
+        {
+          "cle": "couts_maintenance",
+          "source": null
+        },
+        {
+          "cle": "couverture_dette",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-078",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-079",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-080",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-081",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "budget"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-082",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-083",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-084",
+      "indicateurs": [
+        {
+          "cle": "bfr",
+          "source": "bfr"
+        },
+        {
+          "cle": "frn",
+          "source": null
+        },
+        {
+          "cle": "dso",
+          "source": "delaiClients"
+        },
+        {
+          "cle": "dpo",
+          "source": "delaiFournisseurs"
+        },
+        {
+          "cle": "dio",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-085",
+      "indicateurs": [
+        {
+          "cle": "liquidite",
+          "source": null
+        },
+        {
+          "cle": "solvabilite",
+          "source": null
+        },
+        {
+          "cle": "rentabilite",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-086",
+      "indicateurs": [
+        {
+          "cle": "prevu_realise_atterrissage",
+          "source": "budget"
+        }
+      ]
+    },
+    {
+      "id": "TDB-087",
+      "indicateurs": [
+        {
+          "cle": "ebe",
+          "source": null
+        },
+        {
+          "cle": "marge_nette",
+          "source": "marge"
+        },
+        {
+          "cle": "financement",
+          "source": null
+        },
+        {
+          "cle": "risques",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-088",
+      "indicateurs": [
+        {
+          "cle": "cout_par_client_produit_projet",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-089",
+      "indicateurs": [
+        {
+          "cle": "capacite",
+          "source": null
+        },
+        {
+          "cle": "utilisation",
+          "source": null
+        },
+        {
+          "cle": "rebut",
+          "source": null
+        },
+        {
+          "cle": "cout_unitaire",
+          "source": null
+        }
+      ]
+    }
+  ],
+  "PUB-03": [
+    {
+      "id": "TDB-037",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-038",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-039",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-040",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "projetsEcart"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-041",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-042",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-043",
+      "indicateurs": [
+        {
+          "cle": "consommation_nette_et_mois_restants",
+          "source": "autonomie"
+        }
+      ]
+    },
+    {
+      "id": "TDB-044",
+      "indicateurs": [
+        {
+          "cle": "livrables",
+          "source": null
+        },
+        {
+          "cle": "dates",
+          "source": null
+        },
+        {
+          "cle": "ecarts",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-045",
+      "indicateurs": [
+        {
+          "cle": "besoin",
+          "source": "besoin13"
+        },
+        {
+          "cle": "financement_acquis",
+          "source": null
+        },
+        {
+          "cle": "preparation",
+          "source": null
+        }
+      ]
+    }
+  ],
+  "PUB-04": [
+    {
+      "id": "TDB-046",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-047",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-048",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-049",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "projetsEcart"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-050",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-051",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-052",
+      "indicateurs": [
+        {
+          "cle": "consommation_nette_et_mois_restants",
+          "source": "autonomie"
+        }
+      ]
+    },
+    {
+      "id": "TDB-053",
+      "indicateurs": [
+        {
+          "cle": "livrables",
+          "source": null
+        },
+        {
+          "cle": "dates",
+          "source": null
+        },
+        {
+          "cle": "ecarts",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-054",
+      "indicateurs": [
+        {
+          "cle": "besoin",
+          "source": "besoin13"
+        },
+        {
+          "cle": "financement_acquis",
+          "source": null
+        },
+        {
+          "cle": "preparation",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-055",
+      "indicateurs": [
+        {
+          "cle": "mrr",
+          "source": null
+        },
+        {
+          "cle": "croissance",
+          "source": null
+        },
+        {
+          "cle": "attrition",
+          "source": null
+        },
+        {
+          "cle": "cac",
+          "source": null
+        }
+      ]
+    }
+  ],
+  "PUB-05": [
+    {
+      "id": "TDB-056",
+      "indicateurs": [
+        {
+          "cle": "ca_facture",
+          "source": "caFacture"
+        },
+        {
+          "cle": "ca_encaisse",
+          "source": "encaissements"
+        },
+        {
+          "cle": "evolution",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-057",
+      "indicateurs": [
+        {
+          "cle": "cash_actuel",
+          "source": "tresorerieDisponible"
+        },
+        {
+          "cle": "flux_net",
+          "source": "tresorerie"
+        },
+        {
+          "cle": "minimum_futur",
+          "source": "besoin13"
+        }
+      ]
+    },
+    {
+      "id": "TDB-058",
+      "indicateurs": [
+        {
+          "cle": "charges_fixes",
+          "source": "chargesFixes"
+        },
+        {
+          "cle": "variables",
+          "source": "chargesVariables"
+        },
+        {
+          "cle": "contribution",
+          "source": "contribution"
+        }
+      ]
+    },
+    {
+      "id": "TDB-059",
+      "indicateurs": [
+        {
+          "cle": "budget",
+          "source": "budget"
+        },
+        {
+          "cle": "avancement",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "depenses",
+          "source": "decaissements"
+        },
+        {
+          "cle": "retard",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-060",
+      "indicateurs": [
+        {
+          "cle": "echeances",
+          "source": null
+        },
+        {
+          "cle": "obligations",
+          "source": null
+        },
+        {
+          "cle": "pieces_manquantes",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-061",
+      "indicateurs": [
+        {
+          "cle": "indice_de_progression",
+          "source": null
+        },
+        {
+          "cle": "5_dimensions",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-062",
+      "indicateurs": [
+        {
+          "cle": "impayes",
+          "source": "echu"
+        },
+        {
+          "cle": "top_clients",
+          "source": "concentration"
+        },
+        {
+          "cle": "delai",
+          "source": "delaiClients"
+        }
+      ]
+    },
+    {
+      "id": "TDB-063",
+      "indicateurs": [
+        {
+          "cle": "marge_client_mission_et_seuil",
+          "source": "seuil"
+        }
+      ]
+    },
+    {
+      "id": "TDB-064",
+      "indicateurs": [
+        {
+          "cle": "bfr",
+          "source": "bfr"
+        },
+        {
+          "cle": "frn",
+          "source": null
+        },
+        {
+          "cle": "dso",
+          "source": "delaiClients"
+        },
+        {
+          "cle": "dpo",
+          "source": "delaiFournisseurs"
+        },
+        {
+          "cle": "dio",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-065",
+      "indicateurs": [
+        {
+          "cle": "liquidite",
+          "source": null
+        },
+        {
+          "cle": "solvabilite",
+          "source": null
+        },
+        {
+          "cle": "rentabilite",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-066",
+      "indicateurs": [
+        {
+          "cle": "prevu_realise_atterrissage",
+          "source": "budget"
+        }
+      ]
+    }
+  ],
+  "PUB-08": [
+    {
+      "id": "TDB-125",
+      "indicateurs": [
+        {
+          "cle": "ecart_a_limite_de_suivi",
+          "source": null
+        },
+        {
+          "cle": "taux_de_couverture_justificatifs",
+          "source": "opsPieces"
+        },
+        {
+          "cle": "valeur_du_stock_micro_import",
+          "source": "stock"
+        },
+        {
+          "cle": "besoin_de_tresorerie_avant_vente",
+          "source": "besoin13"
+        },
+        {
+          "cle": "chiffre_daffaires_micro_import",
+          "source": "caFacture"
+        }
+      ]
+    },
+    {
+      "id": "TDB-126",
+      "indicateurs": [
+        {
+          "cle": "marge_par_operation",
+          "source": "opsMarge"
+        },
+        {
+          "cle": "marge_micro_importation_par_unite",
+          "source": null
+        },
+        {
+          "cle": "cout_rendu_unitaire",
+          "source": null
+        },
+        {
+          "cle": "taux_de_marge_operation",
+          "source": "opsTauxMarge"
+        },
+        {
+          "cle": "chiffre_daffaires_micro_import",
+          "source": "caFacture"
+        }
+      ]
+    },
+    {
+      "id": "TDB-127",
+      "indicateurs": [
+        {
+          "cle": "besoin_de_tresorerie_avant_vente",
+          "source": "besoin13"
+        },
+        {
+          "cle": "achat_converti",
+          "source": "opsCoutRendu"
+        },
+        {
+          "cle": "cout_rendu_total",
+          "source": "opsCoutRendu"
+        },
+        {
+          "cle": "valeur_du_stock_micro_import",
+          "source": "stock"
+        },
+        {
+          "cle": "taux_davarie_du_lot",
+          "source": null
+        }
+      ]
+    },
+    {
+      "id": "TDB-128",
+      "indicateurs": [
+        {
+          "cle": "taux_de_couverture_justificatifs",
+          "source": "opsPieces"
+        },
+        {
+          "cle": "ecart_a_limite_de_suivi",
+          "source": null
+        },
+        {
+          "cle": "valeur_du_stock_micro_import",
+          "source": "stock"
+        },
+        {
+          "cle": "besoin_de_tresorerie_avant_vente",
+          "source": "besoin13"
+        },
+        {
+          "cle": "cout_rendu_total",
+          "source": "opsCoutRendu"
+        }
+      ]
+    }
+  ],
+  "PUB-09": [
+    {
+      "id": "TDB-129",
+      "indicateurs": [
+        {
+          "cle": "cout_complet_operation_import",
+          "source": "opsCoutRendu"
+        },
+        {
+          "cle": "marge_export_estimee",
+          "source": "opsMarge"
+        },
+        {
+          "cle": "montant_creance_export",
+          "source": "creances"
+        },
+        {
+          "cle": "delai_livraison",
+          "source": null
+        },
+        {
+          "cle": "taux_documents_operation",
+          "source": "opsPieces"
+        }
+      ]
+    },
+    {
+      "id": "TDB-130",
+      "indicateurs": [
+        {
+          "cle": "marge_import_par_lot",
+          "source": "opsMarge"
+        },
+        {
+          "cle": "marge_export_estimee",
+          "source": "opsMarge"
+        },
+        {
+          "cle": "cout_de_reglement_international",
+          "source": null
+        },
+        {
+          "cle": "cout_previsionnel_de_transport",
+          "source": null
+        },
+        {
+          "cle": "cout_complet_operation_import",
+          "source": "opsCoutRendu"
+        }
+      ]
+    },
+    {
+      "id": "TDB-131",
+      "indicateurs": [
+        {
+          "cle": "exposition_au_change",
+          "source": null
+        },
+        {
+          "cle": "impact_stress_de_change",
+          "source": null
+        },
+        {
+          "cle": "cout_de_reglement_international",
+          "source": null
+        },
+        {
+          "cle": "ecart_de_tresorerie_commerce_exterieur",
+          "source": null
+        },
+        {
+          "cle": "montant_creance_export",
+          "source": "creances"
+        }
+      ]
+    },
+    {
+      "id": "TDB-132",
+      "indicateurs": [
+        {
+          "cle": "taux_documents_operation",
+          "source": "opsPieces"
+        },
+        {
+          "cle": "montant_creance_export",
+          "source": "creances"
+        },
+        {
+          "cle": "cout_de_reglement_international",
+          "source": null
+        },
+        {
+          "cle": "taux_de_couverture_garantie",
+          "source": null
+        },
+        {
+          "cle": "delai_livraison",
+          "source": null
+        }
+      ]
+    }
+  ],
+  "PUB-10": [
+    {
+      "id": "TDB-133",
+      "indicateurs": [
+        {
+          "cle": "ecart_budgetaire_projet_diaspora",
+          "source": "projetsEcart"
+        },
+        {
+          "cle": "taux_avancement_des_jalons",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "projets_en_depassement",
+          "source": "projetsDepassement"
+        },
+        {
+          "cle": "tresorerie_projet_diaspora",
+          "source": "projetsDisponible"
+        },
+        {
+          "cle": "montant_a_financer_restant",
+          "source": "projetsAFinancer"
+        }
+      ]
+    },
+    {
+      "id": "TDB-134",
+      "indicateurs": [
+        {
+          "cle": "taux_justificatifs_projet",
+          "source": "projetsJustifie"
+        },
+        {
+          "cle": "depenses_non_justifiees",
+          "source": "projetsNonJustifie"
+        },
+        {
+          "cle": "ecart_budgetaire_projet_diaspora",
+          "source": "projetsEcart"
+        },
+        {
+          "cle": "taux_cloture_actions_projet",
+          "source": null
+        },
+        {
+          "cle": "tresorerie_projet_diaspora",
+          "source": "projetsDisponible"
+        }
+      ]
+    },
+    {
+      "id": "TDB-135",
+      "indicateurs": [
+        {
+          "cle": "patrimoine_brut_diaspora",
+          "source": null
+        },
+        {
+          "cle": "patrimoine_net_diaspora",
+          "source": "patrimoineNet"
+        },
+        {
+          "cle": "impact_change_projet_diaspora",
+          "source": null
+        },
+        {
+          "cle": "montant_a_financer_restant",
+          "source": "projetsAFinancer"
+        },
+        {
+          "cle": "tresorerie_projet_diaspora",
+          "source": "projetsDisponible"
+        }
+      ]
+    },
+    {
+      "id": "TDB-136",
+      "indicateurs": [
+        {
+          "cle": "taux_avancement_des_jalons",
+          "source": "projetsAvancement"
+        },
+        {
+          "cle": "taux_justificatifs_projet",
+          "source": "projetsJustifie"
+        },
+        {
+          "cle": "taux_cloture_actions_projet",
+          "source": null
+        },
+        {
+          "cle": "depenses_non_justifiees",
+          "source": "projetsNonJustifie"
+        },
+        {
+          "cle": "projets_en_depassement",
+          "source": "projetsDepassement"
+        }
+      ]
+    }
+  ]
+};
+
+export const dashboardsOf = (publicKey) => PUBLIC_DASHBOARDS[publicKey] ?? [];

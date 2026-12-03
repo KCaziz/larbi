@@ -34,6 +34,8 @@ export const createIncomeSchema = z
     received: z.union([z.boolean(), z.literal('included')]).optional(),
     // R11-13: the following payments — asked to confirm (default), or credited on their own.
     autoCredit: z.boolean().optional(),
+    // R28/R29: a monthly income paid at the end of the month funds the next one (its recurrence).
+    fundsNextMonth: z.boolean().optional(),
     scope: scopeSchema.optional(),
     consentUses: consentUsesSchema.optional(),
     // Only ever used to declare a teaching/fictional row. Everything else is
@@ -58,6 +60,8 @@ export const updateIncomeSchema = z
     accountId: z.string().uuid().nullable().optional(),
     nextDate: isoDate.optional(),
     autoCredit: z.boolean().optional(),
+    // R28/R29: a monthly income paid at the end of the month funds the next one (its recurrence).
+    fundsNextMonth: z.boolean().optional(),
     scope: scopeSchema.optional(),
     consentUses: consentUsesSchema.optional(),
     reason: reasonSchema.optional(),

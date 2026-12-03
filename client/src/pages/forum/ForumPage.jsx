@@ -13,6 +13,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import '../entreprise/Business.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot G (2026-11-24): the forum of mutual help between professionals
 // (ECR-0156 to 0158). Unverified content, said so; a message that seems to
@@ -73,7 +74,7 @@ export default function ForumPage() {
           <>
             <div className="inv-actions">
               <label className="pilot-inline">
-                {t('forum.category')}
+                {fieldLabel(t('forum.category'))}
                 <select value={category} onChange={(e) => setCategory(e.target.value)}>
                   <option value="">{t('forum.allCategories')}</option>
                   {CATEGORIES.map((c) => (
@@ -138,7 +139,7 @@ function NewThread({ run, onDone }) {
     >
       <div className="business-form-row">
         <label>
-          {t('forum.category')}
+          {fieldLabel(t('forum.category'))}
           <select value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -148,18 +149,18 @@ function NewThread({ run, onDone }) {
           </select>
         </label>
         <label>
-          {t('forum.subject')}
+          {fieldLabel(t('forum.subject'))}
           <input id="forum-title" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} maxLength={200} required />
         </label>
       </div>
       <label>
-        {t('forum.text')}
+        {fieldLabel(t('forum.text'))}
         <textarea id="forum-body" className="inv-preview" rows={6} value={form.body} onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))} minLength={10} maxLength={5000} required />
       </label>
       <p className="inv-muted">{t('forum.privacyHint')}</p>
       <label className="pilot-check">
         <input type="checkbox" checked={form.consent} onChange={(e) => setForm((p) => ({ ...p, consent: e.target.checked }))} required />
-        {t('forum.consent')}
+        {fieldLabel(t('forum.consent'))}
       </label>
       <Button type="submit" variant="secondary" disabled={!form.consent}>
         {t('forum.publish')}
@@ -242,7 +243,7 @@ function Thread({ id, onBack, run }) {
           }}
         >
           <label>
-            {t('forum.yourReply')}
+            {fieldLabel(t('forum.yourReply'))}
             <textarea className="inv-preview" rows={4} value={body} onChange={(e) => setBody(e.target.value)} minLength={2} maxLength={5000} required />
           </label>
           <p className="inv-muted">{t('forum.privacyHint')}</p>

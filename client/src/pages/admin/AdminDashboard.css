@@ -95,3 +95,21 @@ a.dash-stat:focus-visible {
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* R25: the reminders of the regulatory watch and of the data requests. */
+.dash-reminders {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--warn);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  list-style: none;
+}
+.dash-reminders a {
+  color: var(--text-h);
+  font-weight: 600;
+}
+

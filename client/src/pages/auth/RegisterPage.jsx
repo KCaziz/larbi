@@ -6,10 +6,11 @@ import { useAuth } from '../../auth/useAuth.js';
 import { ApiError, errorKey } from '../../lib/api.js';
 import { accountTypeLabel, useAccountTypes } from '../../lib/accountTypes.js';
 import AuthAside from '../../components/layout/AuthAside.jsx';
-import { SPACES, homeAfterSignIn } from '../../config/spaces.js';
+import { PUBLIC_OF_ACCOUNT_TYPE, SPACES, homeAfterSignIn } from '../../config/spaces.js';
 import Button from '../../components/ui/Button.jsx';
 import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const initialForm = { name: '', email: '', password: '', accountType: '' };
 
@@ -33,7 +34,10 @@ export default function RegisterPage() {
   // R22: the first one shown — the list is grouped by space, personal first.
   // R24: `?espace=professionnel` (a card of the home page) starts on that space's first type.
   const wanted = SPACES.find((space) => space.key === params.get('espace'));
+  // R25-01: `?type=diaspora` (a solution's own link) starts on that solution.
+  const asked = accountTypes.types.find((type) => type.value === params.get('type'));
   const firstShown =
+    asked ??
     (wanted && accountTypes.types.find((type) => (type.space ?? 'particulier') === wanted.key)) ??
     SPACES.map((space) => accountTypes.types.find((type) => (type.space ?? 'particulier') === space.key)).find(Boolean);
   const accountType = form.accountType || firstShown?.value || '';
@@ -95,7 +99,7 @@ export default function RegisterPage() {
 
           <form className="form-stack" onSubmit={handleSubmit} noValidate>
             <div className="form-field">
-              <label htmlFor="name">{t('auth.register.nameLabel')}</label>
+              <label htmlFor="name">{fieldLabel(t('auth.register.nameLabel'))}</label>
               <input
                 id="name"
                 name="name"
@@ -106,7 +110,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="form-field">
-              <label htmlFor="email">{t('auth.register.emailLabel')}</label>
+              <label htmlFor="email">{fieldLabel(t('auth.register.emailLabel'))}</label>
               <input
                 id="email"
                 name="email"
@@ -117,7 +121,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="form-field">
-              <label htmlFor="password">{t('auth.register.passwordLabel')}</label>
+              <label htmlFor="password">{fieldLabel(t('auth.register.passwordLabel'))}</label>
               <input
                 id="password"
                 name="password"
@@ -132,7 +136,7 @@ export default function RegisterPage() {
               </small>
             </div>
             <div className="form-field">
-              <label htmlFor="accountType">{t('auth.register.accountTypeLabel')}</label>
+              <label htmlFor="accountType">{fieldLabel(t('auth.register.accountTypeLabel'))}</label>
               <select
                 id="accountType"
                 name="accountType"
@@ -164,6 +168,17 @@ export default function RegisterPage() {
                 </small>
               )}
             </div>
+
+            {/* R25-01: each solution has its own space, said before the account exists. */}
+            {/* R27: the account type opens one space; the others are Premium. */}
+            <p className="form-hint register-space-note">{t('auth.register.spaceNote')}</p>
+            {PUBLIC_OF_ACCOUNT_TYPE[accountType] && (
+              <div className="register-solution" role="note">
+                <strong>{t('auth.register.solutionTitle', { name: t(`workspaces.publics.${PUBLIC_OF_ACCOUNT_TYPE[accountType]}.title`) })}</strong>
+                <span>{t(`workspaces.publics.${PUBLIC_OF_ACCOUNT_TYPE[accountType]}.intro`)}</span>
+                <small>{t('auth.register.solutionNote')}</small>
+              </div>
+            )}
 
             {error && (
               <p className="form-status form-status-error" role="alert">

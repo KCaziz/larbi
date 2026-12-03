@@ -8,6 +8,7 @@ import { useCatalogueBase } from '../../lib/useToolsBase.js';
 import FigureCard from '../fincludia/FigureCard.jsx';
 import Button from '../ui/Button.jsx';
 import './ModuleValidation.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-02 — the progression of a FINCLUDIA Academy path (sections 22 and 23 of the
 // pedagogical referential): the entry test, the status of each module, the level
@@ -99,7 +100,7 @@ export default function PathProgress({ slug }) {
               {q.choices.map((c) => (
                 <label key={c.id} className="academy-step">
                   <input type="radio" name={`pretest-${q.id}`} checked={answers[q.id] === c.id} onChange={() => setAnswers({ ...answers, [q.id]: c.id })} />
-                  <span>{c.text === 'true' ? t('quiz.true') : c.text === 'false' ? t('quiz.false') : c.text}</span>
+                  <span>{fieldLabel(c.text === 'true' ? t('quiz.true') : c.text === 'false' ? t('quiz.false') : c.text)}</span>
                 </label>
               ))}
             </fieldset>

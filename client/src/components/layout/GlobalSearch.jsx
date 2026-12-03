@@ -6,6 +6,7 @@ import { api } from '../../lib/api.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { SEARCH_SCREENS } from '../../config/searchScreens.js';
 import './GlobalSearch.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Global search (P6-20), screen C22, onglet « 12_Recherche ». One bar:
 // screens (local, instant), then this account's own data and goals (the
@@ -75,7 +76,7 @@ export default function GlobalSearch() {
       <div className="global-search-box">
         <Search size={16} aria-hidden="true" />
         <label className="sr-only" htmlFor="global-search-input">
-          {t('search.label')}
+          {fieldLabel(t('search.label'))}
         </label>
         <input
           id="global-search-input"

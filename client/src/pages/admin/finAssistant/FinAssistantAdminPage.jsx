@@ -16,6 +16,7 @@ import StatusBadge from '../../../components/cms/StatusBadge.jsx';
 import ChatbotAdminPage from '../chatbot/ChatbotAdminPage.jsx';
 import { APP_NAV, SETTINGS_LINKS } from '../../../config/appNavigation.js';
 import './FinAssistantAdmin.css';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 const TABS = ['questions', 'intents', 'flows', 'audit'];
 const TAB_ICONS = { questions: HelpCircle, intents: MessagesSquare, flows: ListTree, audit: ScrollText };
@@ -537,7 +538,7 @@ function FlowSteps({ flow, intents, onChanged }) {
           <textarea id={`fs-prompt-${flow.id}`} rows={2} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)} required />
         </Field>
         <fieldset className="fa-flow-option-fields">
-          <legend>{t('admin.finAssistant.stepOptions')}</legend>
+          <legend>{fieldLabel(t('admin.finAssistant.stepOptions'))}</legend>
           {options.map((option, index) => (
             <div key={index} className="fa-flow-option-row">
               <input

@@ -1383,3 +1383,23 @@
   overflow: hidden;
   padding-block-end: 128px;
 }
+
+/* R25-01: the solution an account type opens, on the registration form. */
+.register-solution {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--text);
+}
+.register-solution strong {
+  color: var(--text-h);
+}
+.register-solution small {
+  font-size: 0.82rem;
+}
+

@@ -11,6 +11,7 @@ import DataTable from '../../../components/cms/DataTable.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import { fieldLabel, labelHeader } from '../../../lib/comparator.js';
 import './ComparatorAdmin.css';
+import { fieldLabel as formLabel } from '../../../lib/fieldLabel.jsx';
 
 // Administration of the bank comparator (P4-08). The rubric keys, in the order of
 // the client's guide (server: src/constants/comparator.js). Their columns and
@@ -174,7 +175,7 @@ function BanksTab() {
       {adding && (
         <form className="comparator-admin-form" onSubmit={create}>
           <label>
-            {t('comparator.admin.bankName')}
+            {formLabel(t('comparator.admin.bankName'))}
             <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={LIMITS.bankName} autoFocus />
           </label>
           <div className="comparator-admin-form-actions">
@@ -307,7 +308,7 @@ function ConditionsTab({ themeKey, setThemeKey }) {
     <div className="comparator-admin-section">
       <div className="comparator-admin-bar">
         <label className="comparator-admin-theme">
-          {t('comparator.admin.selectTheme')}
+          {formLabel(t('comparator.admin.selectTheme'))}
           <select value={themeKey} onChange={(e) => changeTheme(e.target.value)}>
             {THEME_KEYS.map((key) => (
               <option key={key} value={key}>
@@ -337,7 +338,7 @@ function ConditionsTab({ themeKey, setThemeKey }) {
               <h2>{form.mode === 'add' ? t('comparator.admin.addCondition') : t('comparator.admin.editCondition')}</h2>
               <div className="comparator-admin-grid">
                 <label>
-                  {t('comparator.bank')}
+                  {formLabel(t('comparator.bank'))}
                   <select value={form.bankId} onChange={(e) => setField('bankId', e.target.value)} required>
                     {banks.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -352,12 +353,12 @@ function ConditionsTab({ themeKey, setThemeKey }) {
                 </label>
                 {theme.category && (
                   <label>
-                    {t('comparator.category')}
+                    {formLabel(t('comparator.category'))}
                     <input value={form.category} onChange={(e) => setField('category', e.target.value)} maxLength={LIMITS.category} />
                   </label>
                 )}
                 <label>
-                  {t('comparator.segment')}
+                  {formLabel(t('comparator.segment'))}
                   <select value={form.segment} onChange={(e) => setField('segment', e.target.value)}>
                     {SEGMENTS.map((s) => (
                       <option key={s} value={s}>
@@ -365,7 +366,7 @@ function ConditionsTab({ themeKey, setThemeKey }) {
                       </option>
                     ))}
                   </select>
-                  <small className="form-hint">{t('comparator.admin.segmentHint')}</small>
+                  <small className="form-hint">{formLabel(t('comparator.admin.segmentHint'))}</small>
                 </label>
                 {theme.fields.map((f) => (
                   <label key={f}>

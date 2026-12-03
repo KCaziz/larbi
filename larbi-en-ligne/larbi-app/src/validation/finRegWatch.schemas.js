@@ -62,3 +62,9 @@ export const regSubscriptionSchema = z
     consent: z.boolean().optional(),
   })
   .strict();
+
+// R25: a firm's decision — a comment to validate, a reason (3 characters at least) to reject.
+export const regDecisionSchema = z
+  .object({ comment: z.string().trim().max(500).optional().nullable(), reason: z.string().trim().min(3).max(500).optional() })
+  .strict();
+

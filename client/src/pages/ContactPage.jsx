@@ -10,6 +10,7 @@ import Section from '../components/ui/Section.jsx';
 import './Pages.css';
 import { useDocumentMeta } from '../lib/useDocumentMeta.js';
 import { track } from '../lib/analytics.js';
+import { fieldLabel } from '../lib/fieldLabel.jsx';
 
 const initialForm = { name: '', email: '', message: '' };
 
@@ -94,7 +95,7 @@ export default function ContactPage() {
             <h2>{t('contact.formTitle')}</h2>
             <form className="form-stack" onSubmit={handleSubmit} noValidate>
               <div className="form-field">
-                <label htmlFor="name">{t('contact.form.name')}</label>
+                <label htmlFor="name">{fieldLabel(t('contact.form.name'))}</label>
                 <input
                   id="name"
                   name="name"
@@ -104,7 +105,7 @@ export default function ContactPage() {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="email">{t('contact.form.email')}</label>
+                <label htmlFor="email">{fieldLabel(t('contact.form.email'))}</label>
                 <input
                   id="email"
                   name="email"
@@ -114,7 +115,7 @@ export default function ContactPage() {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="message">{t('contact.form.message')}</label>
+                <label htmlFor="message">{fieldLabel(t('contact.form.message'))}</label>
                 <textarea
                   id="message"
                   name="message"

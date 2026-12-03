@@ -14,6 +14,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import { RiskRegister } from './Risks.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
 // client's screens ECR-0350 to ECR-0371. FINCLUDIA prepares, computes and
@@ -127,7 +128,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.trade.kind')}
+          {fieldLabel(t('business.trade.kind'))}
           <select id="operation-kind" value={form.kind} onChange={set('kind')}>
             {KINDS.map((k) => (
               <option key={k} value={k}>
@@ -137,21 +138,21 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
           </select>
         </label>
         <label>
-          {t('business.label')}
+          {fieldLabel(t('business.label'))}
           <input id="operation-label" value={form.label} onChange={set('label')} maxLength={200} required />
         </label>
         <label>
-          {t('business.trade.country')}
+          {fieldLabel(t('business.trade.country'))}
           <input id="operation-country" value={form.country} onChange={set('country')} maxLength={2} minLength={2} pattern="[A-Za-z]{2}" placeholder="FR, CN, TR…" required />
         </label>
         <label>
-          {t('business.trade.currency')}
+          {fieldLabel(t('business.trade.currency'))}
           <CurrencySelect id="operation-currency" value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
         </label>
       </div>
       <div className="business-form-row">
         <label>
-          {t(form.kind === 'export' ? 'business.inv.client' : 'business.inv.supplier')}
+          {fieldLabel(t(form.kind === 'export' ? 'business.inv.client' : 'business.inv.supplier'))}
           <select value={form.counterpartyId} onChange={set('counterpartyId')}>
             <option value="">{t('business.inv.noContact')}</option>
             {contacts.map((c) => (
@@ -162,7 +163,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
           </select>
         </label>
         <label>
-          {t('business.trade.incoterm')}
+          {fieldLabel(t('business.trade.incoterm'))}
           <select id="operation-incoterm" value={form.incoterm} onChange={set('incoterm')}>
             <option value="">{t('business.trade.noIncoterm')}</option>
             {incoterms.map((row) => (
@@ -174,7 +175,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
         </label>
         {form.incoterm && (
           <label>
-            {t('business.trade.namedPlace')}
+            {fieldLabel(t('business.trade.namedPlace'))}
             <input id="operation-place" value={form.namedPlace} onChange={set('namedPlace')} maxLength={120} required />
           </label>
         )}
@@ -182,7 +183,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
       {form.kind !== 'export' && (
         <div className="business-form-row">
           <label>
-            {t('business.pilot.item')}
+            {fieldLabel(t('business.pilot.item'))}
             <select id="operation-item" value={form.itemId} onChange={set('itemId')}>
               <option value="">{t('business.inv.noContact')}</option>
               {items.map((i) => (
@@ -193,11 +194,11 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
             </select>
           </label>
           <label>
-            {t('business.trade.quantity')}
+            {fieldLabel(t('business.trade.quantity'))}
             <input type="number" min="0.001" step="0.001" value={form.quantityOrdered} onChange={set('quantityOrdered')} />
           </label>
           <label>
-            {t('business.trade.plannedAt')}
+            {fieldLabel(t('business.trade.plannedAt'))}
             <DateInput value={form.plannedAt} onChange={set('plannedAt')} />
           </label>
         </div>
@@ -255,7 +256,7 @@ function OperationCard({ op, business, write, items, incoterms, run }) {
         </Button>
         {write && (
           <label className="pilot-inline">
-            {t('business.trade.status')}
+            {fieldLabel(t('business.trade.status'))}
             <select
               value={op.status === 'received' ? 'received' : op.status}
               onChange={(e) => run(() => api.put(`/fin/entreprise/operations/${op.id}`, { status: e.target.value }, { ifMatch: op.version }), 'business.trade.updated')}
@@ -370,7 +371,7 @@ function NewCost({ op, business, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.trade.costKind')}
+          {fieldLabel(t('business.trade.costKind'))}
           <select id={`cost-kind-${op.id}`} value={form.kind} onChange={set('kind')}>
             {COST_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -380,12 +381,12 @@ function NewCost({ op, business, run }) {
           </select>
         </label>
         <label>
-          {t('business.trade.currency')}
+          {fieldLabel(t('business.trade.currency'))}
           <CurrencySelect id={`cost-currency-${op.id}`} value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
         </label>
         <AmountField id={`cost-amount-${op.id}`} label={t('business.trade.amount')} currency={form.currency.toUpperCase() || business.currency} value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} required />
         <label>
-          {t('business.trade.costLabel')}
+          {fieldLabel(t('business.trade.costLabel'))}
           <input value={form.label} onChange={set('label')} maxLength={200} />
         </label>
       </div>
@@ -393,14 +394,14 @@ function NewCost({ op, business, run }) {
       {foreign && (
         <div className="business-form-row">
           <label>
-            {t('business.trade.rateField', { from: form.currency.toUpperCase(), to: business.currency })}
+            {fieldLabel(t('business.trade.rateField', { from: form.currency.toUpperCase(), to: business.currency }))}
             <input id={`cost-rate-${op.id}`} type="number" min="0.000001" step="any" value={form.rate} onChange={set('rate')} required />
           </label>
         </div>
       )}
       <label className="pilot-check">
         <input type="checkbox" checked={form.paid} onChange={(e) => setForm((p) => ({ ...p, paid: e.target.checked }))} />
-        {t('business.trade.paidNow')}
+        {fieldLabel(t('business.trade.paidNow'))}
       </label>
       <Button type="submit" variant="secondary">
         <Plus size={16} aria-hidden="true" />
@@ -437,7 +438,7 @@ function Reception({ op, items, run }) {
       <p className="inv-muted">{t('business.trade.receptionIntro')}</p>
       <div className="business-form-row">
         <label>
-          {t('business.pilot.item')}
+          {fieldLabel(t('business.pilot.item'))}
           <select id={`reception-item-${op.id}`} value={form.itemId} onChange={set('itemId')} required>
             <option value="">{t('business.inv.noContact')}</option>
             {items.map((i) => (
@@ -448,15 +449,15 @@ function Reception({ op, items, run }) {
           </select>
         </label>
         <label>
-          {t('business.trade.received')}
+          {fieldLabel(t('business.trade.received'))}
           <input id={`reception-qty-${op.id}`} type="number" min="0.001" step="0.001" value={form.quantityReceived} onChange={set('quantityReceived')} required />
         </label>
         <label>
-          {t('business.trade.damaged')}
+          {fieldLabel(t('business.trade.damaged'))}
           <input type="number" min="0" step="0.001" value={form.quantityDamaged} onChange={set('quantityDamaged')} />
         </label>
         <label>
-          {t('business.pilot.date')}
+          {fieldLabel(t('business.pilot.date'))}
           <DateInput value={form.receivedAt} onChange={set('receivedAt')} required />
         </label>
       </div>
@@ -483,7 +484,7 @@ function Scenario({ op, business }) {
       <h3 className="pilot-subtitle">{t('business.trade.scenarioTitle')}</h3>
       <div className="business-form-row">
         <label className="pilot-inline">
-          {t('business.trade.variation')}
+          {fieldLabel(t('business.trade.variation'))}
           <select id={`fx-variation-${op.id}`} value={variation} onChange={(e) => setVariation(Number(e.target.value))}>
             {VARIATIONS.map((v) => (
               <option key={v} value={v}>

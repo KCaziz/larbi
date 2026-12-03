@@ -38,6 +38,47 @@ export function useOrganisation() {
   return [id, setOrganisation];
 }
 
+// R29 (2026-12-03): the PUBLIC window the person is in, per business space
+// (« PUB-06 »..., « aucun » for an organisation created before the publics):
+// sent as `X-Public`, so the server never answers for another window's
+// organisation (lib/api.js, finOrganization.service.js).
+const PUBLIC_BASE = 'fincludia.public';
+const PUBLIC_EVENT = 'fincludia:public';
+const publicKeyOf = () => (typeof window !== 'undefined' && /^\/international(\/|$)/.test(window.location.pathname) ? `${PUBLIC_BASE}.international` : PUBLIC_BASE);
+
+export function currentPublic() {
+  try {
+    return window.localStorage.getItem(publicKeyOf()) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function setPublicWindow(key) {
+  if ((key || null) === currentPublic()) return;
+  try {
+    if (key) window.localStorage.setItem(publicKeyOf(), key);
+    else window.localStorage.removeItem(publicKeyOf());
+  } catch {
+    // Private browsing: the choice lasts as long as the page.
+  }
+  window.dispatchEvent(new CustomEvent(PUBLIC_EVENT, { detail: key || null }));
+}
+
+export function usePublicWindow() {
+  const [key, setKey] = useState(currentPublic);
+  useEffect(() => {
+    const update = () => setKey(currentPublic());
+    window.addEventListener(PUBLIC_EVENT, update);
+    window.addEventListener('popstate', update);
+    return () => {
+      window.removeEventListener(PUBLIC_EVENT, update);
+      window.removeEventListener('popstate', update);
+    };
+  }, []);
+  return [key, setPublicWindow];
+}
+
 // A key for one creation (Idempotency-Key): the same form sent twice — a
 // double click, a network that retried — is created once.
 export const newIdempotencyKey = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);

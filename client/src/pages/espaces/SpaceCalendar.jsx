@@ -3,6 +3,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const TYPES = ['bills', 'tasks', 'settlements', 'goals'];
 
@@ -47,15 +48,15 @@ export default function SpaceCalendar({ t, language, spaceId, members }) {
       <h2>{t('spaces.calendar.title')}</h2>
       <p className="spaces-help">{t('spaces.calendar.intro')}</p>
       <label htmlFor="space-calendar-month">
-        {t('spaces.budgets.month')}
+        {fieldLabel(t('spaces.budgets.month'))}
         <input id="space-calendar-month" type="month" value={month} onChange={(event) => event.target.value && setMonth(event.target.value)} />
       </label>
       <fieldset>
-        <legend>{t('spaces.calendar.filter')}</legend>
+        <legend>{fieldLabel(t('spaces.calendar.filter'))}</legend>
         {TYPES.map((type) => (
           <label key={type} htmlFor={`calendar-type-${type}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginInlineEnd: '16px' }}>
             <input id={`calendar-type-${type}`} type="checkbox" checked={shown.includes(type)} onChange={() => toggle(type)} />
-            {t(`spaces.calendar.types.${type}`)}
+            {fieldLabel(t(`spaces.calendar.types.${type}`))}
           </label>
         ))}
       </fieldset>

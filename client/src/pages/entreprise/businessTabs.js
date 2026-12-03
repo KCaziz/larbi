@@ -1,6 +1,6 @@
-import { BadgeCent, Boxes, Briefcase, Building2, Calculator, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { BadgeCent, Boxes, Briefcase, Building2, Calculator, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
-import { useOrganisation } from '../../lib/organisation.js';
+import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 
 // The parts of an organisation, by theme (R20), each with its icon and, since
 // R22, its own address (/pro/ventes, /international/import-export...): they
@@ -8,7 +8,7 @@ import { useOrganisation } from '../../lib/organisation.js';
 export const TAB_GROUPS = [
   { key: 'steer', tabs: ['home', 'steer', 'tools', 'watch'] },
   { key: 'trade', tabs: ['sales', 'stock', 'trade'] },
-  { key: 'funding', tabs: ['projects', 'funding'] },
+  { key: 'funding', tabs: ['validation', 'projects', 'funding'] },
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
   { key: 'organisation', tabs: ['company', 'team'] },
 ];
@@ -18,6 +18,8 @@ export const TAB_ICONS = {
   tools: Wrench,
   // R25: la veille réglementaire.
   watch: ShieldAlert,
+  // R26: the start-up's validation workshop.
+  validation: Lightbulb,
   sales: ReceiptText,
   stock: Boxes,
   trade: Globe2,
@@ -35,6 +37,7 @@ export const TAB_SLUGS = {
   steer: 'pilotage',
   tools: 'outils',
   watch: 'veille',
+  validation: 'validation',
   sales: 'ventes',
   stock: 'stock',
   trade: 'import-export',
@@ -50,11 +53,29 @@ export const tabOfSlug = (slug) => Object.keys(TAB_SLUGS).find((key) => TAB_SLUG
 
 // R22: import-export and the diaspora projects belong to the international
 // space; the professional space has the rest.
-const ONLY_INTERNATIONAL = ['trade', 'projects'];
-export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => space === 'international' || !ONLY_INTERNATIONAL.includes(key));
+// R27: import-export too for the PME and the PMI (their public's modules decide).
+const ONLY_INTERNATIONAL = ['projects'];
+const ONLY_PROFESSIONAL = ['validation'];
+export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => (space === 'international' ? !ONLY_PROFESSIONAL.includes(key) : !ONLY_INTERNATIONAL.includes(key)));
+
+// R25-01 (2026-12-02): the parts that are modules of a public
+// (server: constants/finPublicModules.js). The others — home, budget and
+// cash, tools, regulatory watch, file, team — belong to every public.
+export const MODULE_TABS = ['validation', 'sales', 'stock', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
+// The parts a public names in its own words (business.pilot.tabsByPublic).
+const OWN_LABELS = {
+  'PUB-01': ['sales', 'accounting'],
+  'PUB-02': ['sales', 'accounting'],
+  'PUB-03': ['funding'],
+  'PUB-07': ['stock'],
+  'PUB-08': ['trade', 'sales'],
+  'PUB-09': ['trade'],
+  'PUB-10': ['projects', 'funding'],
+};
+export const tabLabelKey = (key, publicKey) => (OWN_LABELS[publicKey]?.includes(key) ? `business.pilot.tabsByPublic.${publicKey}.${key}` : `business.pilot.tabs.${key}`);
 
 /** The parts the person's role reaches (the server checks again on every request). */
-export function allowedTabs(space, permissions = [], hasBusiness = true) {
+export function allowedTabs(space, permissions = [], hasBusiness = true, modules = null) {
   const can = (action) => permissions.includes(action);
   const readsFinance = hasBusiness && can('finance.read');
   const tabs = [
@@ -74,21 +95,29 @@ export function allowedTabs(space, permissions = [], hasBusiness = true) {
     can('org.read') && 'tools',
     // R25: every member reads the rules that concern the organisation.
     can('org.read') && 'watch',
+    // R26: the validation workshop, for the publics that have it (PUB-03, PUB-04).
+    can('validation.read') && 'validation',
     readsFinance && 'steer',
     // R20: the company file (NIF, RC, NIS), read by every member, changed by the holder.
     can('org.read') && 'company',
     (can('members.manage') || can('journal.read')) && 'team',
   ].filter(Boolean);
   const ofSpace = tabsOfSpace(space);
-  return tabs.filter((key) => ofSpace.includes(key));
+  const ofPublic = (key) => !Array.isArray(modules) || modules.length === 0 || !MODULE_TABS.includes(key) || modules.includes(key);
+  return tabs.filter((key) => ofSpace.includes(key) && ofPublic(key));
 }
 
 /** The sidebar's view of the current organisation: the parts it may show. */
 export function useBusinessTabs(space) {
   const [organisationId] = useOrganisation();
+  const [publicWindow] = usePublicWindow();
   // The organisation in the address only to read again when it changes.
   // Outside a business space: nothing to read (the personal space has no organisation).
-  const business = useApi(space ? `/fin/entreprise?o=${encodeURIComponent(organisationId ?? '')}&s=${space}` : null);
+  const business = useApi(space ? `/fin/entreprise?o=${encodeURIComponent(organisationId ?? '')}&s=${space}&p=${publicWindow ?? ''}` : null);
   const hasBusiness = Boolean(business.data?.entreprise);
-  return { hasBusiness, tabs: hasBusiness ? allowedTabs(space, business.data?.permissions ?? []) : [] };
+  return {
+    hasBusiness,
+    publicKey: business.data?.entreprise?.publicKey ?? null,
+    tabs: hasBusiness ? allowedTabs(space, business.data?.permissions ?? [], true, business.data?.modules ?? null) : [],
+  };
 }

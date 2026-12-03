@@ -15,6 +15,7 @@ import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import PaymentStatus from '../../../components/payments/PaymentStatus.jsx';
 import './PaymentsAdmin.css';
 import { CurrencySelect } from '../../../components/fincludia/BusinessFields.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // Payment administration (P3-09): the offers people can buy (prices come from
 // the client and are typed in here) and the orders, READ-ONLY: an order's status
@@ -95,7 +96,7 @@ function OffersTab() {
       render: (o) => (
         <label className="payments-admin-toggle">
           <input type="checkbox" checked={o.isActive} disabled={busy} onChange={() => run(() => api.patch(`/admin/payments/offers/${o.id}`, { isActive: !o.isActive }), t('payments.admin.saved'))} />
-          {o.isActive ? t('payments.admin.active') : t('payments.admin.inactive')}
+          {fieldLabel(o.isActive ? t('payments.admin.active') : t('payments.admin.inactive'))}
         </label>
       ),
     },
@@ -178,7 +179,7 @@ function OffersTab() {
           )}
           <label className="payments-admin-toggle">
             <input type="checkbox" checked={form.isActive} onChange={(e) => set('isActive', e.target.checked)} />
-            {t('payments.admin.activeLabel')}
+            {fieldLabel(t('payments.admin.activeLabel'))}
           </label>
           {form.id && <p className="form-hint">{t('payments.admin.priceChangeHint')}</p>}
           <div className="payments-admin-actions">
@@ -239,7 +240,7 @@ function OrdersTab() {
     <div className="payments-admin-section">
       <div className="payments-admin-bar">
         <label className="payments-admin-filter">
-          {t('payments.columns.status')}
+          {fieldLabel(t('payments.columns.status'))}
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">{t('payments.admin.allStatuses')}</option>
             {STATUSES.map((s) => (

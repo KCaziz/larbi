@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { hasAccessLevel } from '../constants/roles.js';
-import { USER_SPACES } from '../constants/userSpaces.js';
+import { INTERNATIONAL_SOLUTIONS, USER_SPACES, spaceOfPublic } from '../constants/userSpaces.js';
+import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
 
 // R22 (2026-11-29): the spaces an account has opened (constants/userSpaces.js).
 
@@ -40,5 +41,48 @@ export async function openSpace(db, user, space, { free = false } = {}) {
   const next = USER_SPACES.filter((key) => key === space || current.includes(key));
   await db.user.update({ where: { id: user.id }, data: { spaces: next } });
   user.spaces = next;
+  return next;
+}
+
+// R27 (2026-12-02): the international solutions an account has opened. The
+// international space closed: none. Not set yet (an account older than R27
+// the migration did not see): every one, as it had before.
+export async function solutionsOf(db, user, spaces = null) {
+  const open = spaces ?? (await spacesOf(db, user));
+  if (!open.includes('international')) return [];
+  const list = Array.isArray(user?.solutions) ? INTERNATIONAL_SOLUTIONS.filter((key) => user.solutions.includes(key)) : null;
+  return list && list.length > 0 ? list : [...INTERNATIONAL_SOLUTIONS];
+}
+
+/** The solutions a new account opens: the one of its type, in the international space. */
+export const solutionsOfAccountType = (slug) => {
+  const own = PUBLIC_OF_ACCOUNT_TYPE[slug];
+  return INTERNATIONAL_SOLUTIONS.includes(own) ? [own] : undefined;
+};
+
+/** What an account reaches: the space of a public and, in the international one, its solution. */
+export const reachesPublic = (spaces, solutions, publicKey) => {
+  const space = spaceOfPublic(publicKey);
+  return spaces.includes(space) && (space !== 'international' || solutions.includes(publicKey));
+};
+
+/**
+ * Opens an international solution: premium only (like another space), except
+ * when `free` (an invitation into an organisation of that solution). Opens
+ * the international space with it when needed.
+ */
+export async function openSolution(db, user, publicKey, { free = false } = {}) {
+  if (!INTERNATIONAL_SOLUTIONS.includes(publicKey)) throw new HttpError(400, 'Unknown solution', { reason: 'unknownSolution' });
+  const spaces = await spacesOf(db, user);
+  const had = spaces.includes('international');
+  const current = had ? await solutionsOf(db, user, spaces) : [];
+  if (current.includes(publicKey)) return current;
+  if (!free && !hasAccessLevel(user.accessLevel, 'premium')) {
+    throw new HttpError(403, 'Opening another solution is reserved to premium accounts', { reason: 'premiumRequired' });
+  }
+  if (!had) await openSpace(db, user, 'international', { free: true });
+  const next = INTERNATIONAL_SOLUTIONS.filter((key) => key === publicKey || current.includes(key));
+  await db.user.update({ where: { id: user.id }, data: { solutions: next } });
+  user.solutions = next;
   return next;
 }

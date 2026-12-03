@@ -12,6 +12,7 @@ import InvoiceSheet from './InvoiceSheet.jsx';
 import './Invoice.css';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Invoice generator (P4-03). The person fills in the invoice; the SERVER checks
 // it and computes every amount (integers, no floating point). The PDF is the
@@ -143,27 +144,27 @@ export default function InvoicePage() {
           <Notice variant="info">{t('invoice.privacy')}</Notice>
 
           <fieldset className="invoice-block">
-            <legend>{t('invoice.document')}</legend>
+            <legend>{fieldLabel(t('invoice.document'))}</legend>
             <div className="invoice-grid">
               <label>
-                {t('invoice.number')}
+                {fieldLabel(t('invoice.number'))}
                 <input value={form.number} maxLength={40} onChange={(e) => set('number', e.target.value)} aria-invalid={Boolean(errors.number)} />
                 {err('number')}
               </label>
               <label>
-                {t('invoice.issueDate')}
+                {fieldLabel(t('invoice.issueDate'))}
                 <DateInput value={form.issueDate} onChange={(e) => set('issueDate', e.target.value)} aria-invalid={Boolean(errors.issueDate)} />
                 {err('issueDate')}
               </label>
               <label>
-                {t('invoice.dueDate')}
+                {fieldLabel(t('invoice.dueDate'))}
                 <DateInput value={form.dueDate} onChange={(e) => set('dueDate', e.target.value)} aria-invalid={Boolean(errors.dueDate)} />
                 {err('dueDate')}
               </label>
               <label>
-                {t('invoice.currency')}
+                {fieldLabel(t('invoice.currency'))}
                 <CurrencySelect value={form.currency} onChange={(v) => set('currency', v)} offline aria-invalid={Boolean(errors.currency)} />
-                <small className="form-hint">{t('invoice.currencyHint')}</small>
+                <small className="form-hint">{fieldLabel(t('invoice.currencyHint'))}</small>
                 {err('currency')}
               </label>
             </div>
@@ -172,44 +173,44 @@ export default function InvoicePage() {
           <div className="invoice-parties">
             {['seller', 'buyer'].map((who) => (
               <fieldset className="invoice-block" key={who}>
-                <legend>{t(`invoice.${who}`)}</legend>
+                <legend>{fieldLabel(t(`invoice.${who}`))}</legend>
                 <label>
-                  {t('invoice.partyName')}
+                  {fieldLabel(t('invoice.partyName'))}
                   <input value={form[who].name} maxLength={120} onChange={(e) => setParty(who, 'name', e.target.value)} aria-invalid={Boolean(errors[`${who}.name`])} />
                   {err(`${who}.name`)}
                 </label>
                 <label>
-                  {t('invoice.partyDetails')}
+                  {fieldLabel(t('invoice.partyDetails'))}
                   <textarea rows={4} maxLength={1000} value={form[who].details} onChange={(e) => setParty(who, 'details', e.target.value)} />
-                  <small className="form-hint">{t('invoice.partyDetailsHint')}</small>
+                  <small className="form-hint">{fieldLabel(t('invoice.partyDetailsHint'))}</small>
                 </label>
               </fieldset>
             ))}
           </div>
 
           <fieldset className="invoice-block">
-            <legend>{t('invoice.lines')}</legend>
+            <legend>{fieldLabel(t('invoice.lines'))}</legend>
             <p className="form-hint">{t('invoice.vatHint')}</p>
             <ol className="invoice-lines">
               {form.lines.map((line, i) => (
                 <li key={i} className="invoice-line">
                   <label className="invoice-line-description">
-                    {t('invoice.description')}
+                    {fieldLabel(t('invoice.description'))}
                     <input value={line.description} maxLength={300} onChange={(e) => setLine(i, 'description', e.target.value)} aria-invalid={Boolean(errors[`lines.${i}.description`])} />
                     {err(`lines.${i}.description`)}
                   </label>
                   <label>
-                    {t('invoice.quantity')}
+                    {fieldLabel(t('invoice.quantity'))}
                     <input inputMode="decimal" value={line.quantity} onChange={(e) => setLine(i, 'quantity', e.target.value)} aria-invalid={Boolean(errors[`lines.${i}.quantity`])} />
                     {err(`lines.${i}.quantity`)}
                   </label>
                   <label>
-                    {t('invoice.unitPrice')}
+                    {fieldLabel(t('invoice.unitPrice'))}
                     <input inputMode="decimal" value={line.unitPrice} onChange={(e) => setLine(i, 'unitPrice', e.target.value)} aria-invalid={Boolean(errors[`lines.${i}.unitPrice`])} />
                     {err(`lines.${i}.unitPrice`)}
                   </label>
                   <label>
-                    {t('invoice.vatRate')}
+                    {fieldLabel(t('invoice.vatRate'))}
                     <input inputMode="decimal" value={line.vatRate} onChange={(e) => setLine(i, 'vatRate', e.target.value)} aria-invalid={Boolean(errors[`lines.${i}.vatRate`])} />
                     {err(`lines.${i}.vatRate`)}
                   </label>
@@ -233,11 +234,11 @@ export default function InvoicePage() {
           </fieldset>
 
           <fieldset className="invoice-block">
-            <legend>{t('invoice.notes')}</legend>
+            <legend>{fieldLabel(t('invoice.notes'))}</legend>
             <label>
-              <span className="sr-only">{t('invoice.notes')}</span>
+              <span className="sr-only">{fieldLabel(t('invoice.notes'))}</span>
               <textarea rows={3} maxLength={2000} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
-              <small className="form-hint">{t('invoice.notesHint')}</small>
+              <small className="form-hint">{fieldLabel(t('invoice.notesHint'))}</small>
             </label>
           </fieldset>
 

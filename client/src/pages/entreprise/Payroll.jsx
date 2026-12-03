@@ -12,6 +12,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot G, second part (2026-11-24): payroll (ECR-0265 to 0271), on
 // default rules until the administration confirms them. Every result says so,
@@ -154,17 +155,17 @@ function Conditions({ employee, business, manage, run }) {
           }}
         >
           <label>
-            {t('business.pay.numberField')}
+            {fieldLabel(t('business.pay.numberField'))}
             <input value={form.employeeNumber} onChange={(e) => setForm((p) => ({ ...p, employeeNumber: e.target.value }))} maxLength={30} />
           </label>
           <label>
-            {t('business.pay.socialNumber')}
+            {fieldLabel(t('business.pay.socialNumber'))}
             <input value={form.socialNumber} onChange={(e) => setForm((p) => ({ ...p, socialNumber: e.target.value }))} maxLength={30} />
           </label>
           <AmountField id={`base-${employee.id}`} label={t('business.pay.baseSalary')} currency={business.currency} value={form.baseSalary} onChange={(v) => setForm((p) => ({ ...p, baseSalary: v }))} />
           <label className="pilot-check">
             <input type="checkbox" checked={form.partTime} onChange={(e) => setForm((p) => ({ ...p, partTime: e.target.checked }))} />
-            {t('business.pay.partTime')}
+            {fieldLabel(t('business.pay.partTime'))}
           </label>
           <Button type="submit" variant="secondary">
             {t('business.pay.save')}
@@ -299,7 +300,7 @@ function NewRun({ run }) {
       }}
     >
       <label>
-        {t('business.pay.month')}
+        {fieldLabel(t('business.pay.month'))}
         <input type="month" value={period} onChange={(e) => setPeriod(e.target.value)} required />
       </label>
       <Button type="submit" variant="secondary">
@@ -535,7 +536,7 @@ function AnnualStatement() {
   return (
     <div className="inv-actions">
       <label className="pilot-inline">
-        {t('business.pay.annualYear')}
+        {fieldLabel(t('business.pay.annualYear'))}
         <input type="number" min="2000" max="2100" value={year} onChange={(e) => setYear(e.target.value)} />
       </label>
       <Button

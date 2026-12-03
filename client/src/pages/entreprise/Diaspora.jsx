@@ -15,6 +15,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import { ProjectFx } from './ProjectFx.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot E (2026-11-24): the diaspora — projects in Algeria followed from
 // abroad (ECR-0374 to ECR-0381) and the patrimony across countries (ECR-0372,
@@ -39,7 +40,7 @@ function RateFields({ id, from, to, value, onChange }) {
     <div className="business-form-row">
       {proposed && <p className="inv-muted inv-note">{t('business.trade.officialProposed')}</p>}
       <label>
-        {t('business.trade.rateField', { from: from.toUpperCase(), to })}
+        {fieldLabel(t('business.trade.rateField', { from: from.toUpperCase(), to }))}
         <input id={`${id}-rate`} type="number" min="0.000001" step="any" value={value.rate} onChange={(e) => onChange({ ...value, rate: e.target.value })} required />
       </label>
     </div>
@@ -115,11 +116,11 @@ function NewProject({ business, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.dia.name')}
+          {fieldLabel(t('business.dia.name'))}
           <input id="project-name" value={form.name} onChange={set('name')} maxLength={160} required />
         </label>
         <label>
-          {t('business.dia.nature')}
+          {fieldLabel(t('business.dia.nature'))}
           <select value={form.nature} onChange={set('nature')}>
             {NATURES.map((n) => (
               <option key={n} value={n}>
@@ -129,23 +130,23 @@ function NewProject({ business, run }) {
           </select>
         </label>
         <label>
-          {t('business.dia.location')}
+          {fieldLabel(t('business.dia.location'))}
           <input value={form.location} onChange={set('location')} maxLength={160} placeholder={t('business.dia.locationHint')} />
         </label>
         <label>
-          {t('business.dia.manager')}
+          {fieldLabel(t('business.dia.manager'))}
           <input value={form.managerName} onChange={set('managerName')} maxLength={160} />
         </label>
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.trade.currency')}
+          {fieldLabel(t('business.trade.currency'))}
           <CurrencySelect id="project-currency" value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
         </label>
         <AmountField id="project-budget" label={t('business.dia.budget')} currency={currency} value={form.budget} onChange={(v) => setForm((p) => ({ ...p, budget: v }))} required />
         <AmountField id="project-funds" label={t('business.dia.funds')} currency={currency} value={form.fundsConfirmed} onChange={(v) => setForm((p) => ({ ...p, fundsConfirmed: v }))} hint={t('business.dia.fundsHint')} />
         <label>
-          {t('business.dia.target')}
+          {fieldLabel(t('business.dia.target'))}
           <DateInput value={form.targetAt} onChange={set('targetAt')} />
         </label>
       </div>
@@ -206,7 +207,7 @@ function ProjectCard({ project, business, members, run }) {
         </Button>
         {manage && (
           <label className="pilot-inline">
-            {t('business.trade.status')}
+            {fieldLabel(t('business.trade.status'))}
             <select value={project.status} onChange={(e) => run(() => api.put(base, { status: e.target.value }, { ifMatch: project.version }), 'business.dia.updated')}>
               {PROJECT_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -310,15 +311,15 @@ function NewMilestone({ base, run }) {
       }}
     >
       <label>
-        {t('business.dia.milestone')}
+        {fieldLabel(t('business.dia.milestone'))}
         <input value={form.label} onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} maxLength={200} required />
       </label>
       <label>
-        {t('business.dia.weightField')}
+        {fieldLabel(t('business.dia.weightField'))}
         <input type="number" min="1" max="100" step="1" value={form.weight} onChange={(e) => setForm((p) => ({ ...p, weight: e.target.value }))} required />
       </label>
       <label>
-        {t('business.dia.dueAt')}
+        {fieldLabel(t('business.dia.dueAt'))}
         <DateInput value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
       </label>
       <Button type="submit" variant="secondary">
@@ -407,26 +408,26 @@ function NewExpense({ project, base, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.label')}
+          {fieldLabel(t('business.label'))}
           <input id={`expense-label-${project.id}`} value={form.label} onChange={set('label')} maxLength={200} required />
         </label>
         <label>
-          {t('business.inv.supplier')}
+          {fieldLabel(t('business.inv.supplier'))}
           <input value={form.supplier} onChange={set('supplier')} maxLength={160} />
         </label>
         <label>
-          {t('business.trade.currency')}
+          {fieldLabel(t('business.trade.currency'))}
           <CurrencySelect value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
         </label>
         <AmountField id={`expense-amount-${project.id}`} label={t('business.trade.amount')} currency={currency} value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} required />
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.pilot.date')}
+          {fieldLabel(t('business.pilot.date'))}
           <DateInput value={form.spentAt} onChange={set('spentAt')} required />
         </label>
         <label>
-          {t('business.dia.proofRef')}
+          {fieldLabel(t('business.dia.proofRef'))}
           <input value={form.proofRef} onChange={set('proofRef')} maxLength={160} placeholder={t('business.dia.proofHint')} />
         </label>
       </div>
@@ -482,7 +483,7 @@ function Shares({ project, members, base, run }) {
           }}
         >
           <label>
-            {t('business.dia.member')}
+            {fieldLabel(t('business.dia.member'))}
             <select value={form.memberId} onChange={(e) => setForm((p) => ({ ...p, memberId: e.target.value }))} required>
               <option value="">{t('business.inv.noContact')}</option>
               {candidates.map((m) => (
@@ -493,18 +494,18 @@ function Shares({ project, members, base, run }) {
             </select>
           </label>
           <label>
-            {t('business.dia.accessField')}
+            {fieldLabel(t('business.dia.accessField'))}
             <select value={form.access} onChange={(e) => setForm((p) => ({ ...p, access: e.target.value }))}>
               <option value="contribute">{t('business.dia.access.contribute')}</option>
               <option value="read">{t('business.dia.access.read')}</option>
             </select>
           </label>
           <label>
-            {t('business.org.purpose')}
+            {fieldLabel(t('business.org.purpose'))}
             <input value={form.purpose} onChange={(e) => setForm((p) => ({ ...p, purpose: e.target.value }))} maxLength={200} required />
           </label>
           <label>
-            {t('business.org.endsAt')}
+            {fieldLabel(t('business.org.endsAt'))}
             <DateInput value={form.endsAt} min={today()} onChange={(e) => setForm((p) => ({ ...p, endsAt: e.target.value }))} />
           </label>
           <Button type="submit" variant="secondary">
@@ -738,11 +739,11 @@ function ValueForm({ holding, business, run, onDone }) {
       <div className="business-form-row">
         <AmountField id={`value-${holding.id}`} label={t('business.dia.value')} currency={holding.currency} value={form.value} onChange={(v) => setForm((p) => ({ ...p, value: v }))} required />
         <label>
-          {t('business.dia.valuedAt')}
+          {fieldLabel(t('business.dia.valuedAt'))}
           <DateInput value={form.valuedAt} onChange={(e) => setForm((p) => ({ ...p, valuedAt: e.target.value }))} required />
         </label>
         <label>
-          {t('business.dia.mode')}
+          {fieldLabel(t('business.dia.mode'))}
           <select value={form.mode} onChange={(e) => setForm((p) => ({ ...p, mode: e.target.value }))}>
             {MODES.map((m) => (
               <option key={m} value={m}>
@@ -752,7 +753,7 @@ function ValueForm({ holding, business, run, onDone }) {
           </select>
         </label>
         <label>
-          {t('business.dia.proofRef')}
+          {fieldLabel(t('business.dia.proofRef'))}
           <input value={form.proofRef} onChange={(e) => setForm((p) => ({ ...p, proofRef: e.target.value }))} maxLength={160} />
         </label>
       </div>
@@ -797,14 +798,14 @@ function NewHolding({ business, run }) {
     >
       <div className="business-form-row">
         <label>
-          {t('business.dia.kind')}
+          {fieldLabel(t('business.dia.kind'))}
           <select value={form.kind} onChange={set('kind')}>
             <option value="asset">{t('business.dia.kinds.asset')}</option>
             <option value="debt">{t('business.dia.kinds.debt')}</option>
           </select>
         </label>
         <label>
-          {t('business.dia.category')}
+          {fieldLabel(t('business.dia.category'))}
           <select value={form.category} onChange={set('category')}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -814,26 +815,26 @@ function NewHolding({ business, run }) {
           </select>
         </label>
         <label>
-          {t('business.label')}
+          {fieldLabel(t('business.label'))}
           <input id="holding-label" value={form.label} onChange={set('label')} maxLength={160} required />
         </label>
         <label>
-          {t('business.trade.country')}
+          {fieldLabel(t('business.trade.country'))}
           <input value={form.country} onChange={set('country')} maxLength={2} minLength={2} required />
         </label>
       </div>
       <div className="business-form-row">
         <label>
-          {t('business.trade.currency')}
+          {fieldLabel(t('business.trade.currency'))}
           <CurrencySelect value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
         </label>
         <AmountField id="holding-value" label={t('business.dia.value')} currency={currency} value={form.value} onChange={(v) => setForm((p) => ({ ...p, value: v }))} required />
         <label>
-          {t('business.dia.valuedAt')}
+          {fieldLabel(t('business.dia.valuedAt'))}
           <DateInput value={form.valuedAt} onChange={set('valuedAt')} required />
         </label>
         <label>
-          {t('business.dia.mode')}
+          {fieldLabel(t('business.dia.mode'))}
           <select value={form.mode} onChange={set('mode')}>
             {MODES.map((m) => (
               <option key={m} value={m}>
@@ -847,7 +848,7 @@ function NewHolding({ business, run }) {
       {currency !== business.currency && (
         <div className="business-form-row">
           <label>
-            {t('business.trade.rateField', { from: currency, to: business.currency })}
+            {fieldLabel(t('business.trade.rateField', { from: currency, to: business.currency }))}
             <input type="number" min="0.000001" step="any" value={rate.rate} onChange={(e) => setRate((r) => ({ ...r, rate: e.target.value }))} />
           </label>
         </div>

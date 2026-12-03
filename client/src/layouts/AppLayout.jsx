@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Award, BadgeCheck, GraduationCap, House, LifeBuoy, Menu, MessagesSquare, Settings, X } from 'lucide-react';
 import { useAuth } from '../auth/useAuth.js';
 import { BUSINESS_SPACES, rememberSpace, rememberedSpace, spaceByKey, spaceOfPath, userSpaces } from '../config/spaces.js';
-import { TAB_GROUPS, TAB_ICONS, TAB_SLUGS, useBusinessTabs } from '../pages/entreprise/businessTabs.js';
+import { TAB_GROUPS, TAB_ICONS, TAB_SLUGS, tabLabelKey, useBusinessTabs } from '../pages/entreprise/businessTabs.js';
 import { useApi } from '../lib/useApi.js';
 import { WRITE_DONE_EVENT } from '../lib/api.js';
 import { useRevealOnAction } from '../lib/useRevealOnAction.js';
@@ -171,7 +171,7 @@ function businessEntries(space, business) {
     ? TAB_GROUPS.flatMap((group) =>
         group.tabs
           .filter((key) => business.tabs.includes(key))
-          .map((key) => ({ key, id: `business-tab-${key}`, to: TAB_SLUGS[key] ? `${home}/${TAB_SLUGS[key]}` : home, end: !TAB_SLUGS[key], labelKey: `business.pilot.tabs.${key}`, icon: TAB_ICONS[key], section: group.key })),
+          .map((key) => ({ key, id: `business-tab-${key}`, to: TAB_SLUGS[key] ? `${home}/${TAB_SLUGS[key]}` : home, end: !TAB_SLUGS[key], labelKey: tabLabelKey(key, business.publicKey), icon: TAB_ICONS[key], section: group.key })),
       )
     : [{ key: 'home', to: home, end: true, labelKey: 'business.pilot.tabs.home', icon: House, section: 'steer' }];
   return [

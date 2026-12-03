@@ -26,6 +26,8 @@ export function clearFirmContext(context) {
 
 function organisationHeader(path) {
   if (!path.startsWith('/fin/entreprise')) return {};
+  // R28: the space switcher lists the organisations of EVERY space.
+  if (path.startsWith('/fin/entreprise/organisations?toutes')) return {};
   if (firmContext) return { 'X-Cabinet': firmContext.spaceId, 'X-Organisation': firmContext.businessId };
   const where = typeof window !== 'undefined' ? window.location.pathname : '';
   const space = /^\/international(\/|$)/.test(where) ? 'international' : /^\/pro(\/|$)/.test(where) ? 'professionnel' : null;
@@ -33,6 +35,9 @@ function organisationHeader(path) {
   try {
     const id = window.localStorage.getItem(`${ORGANISATION_KEY}${space === 'international' ? '.international' : ''}`);
     if (id) headers['X-Organisation'] = id;
+    // R29: the public window (lib/organisation.js).
+    const publicKey = space ? window.localStorage.getItem(`fincludia.public${space === 'international' ? '.international' : ''}`) : null;
+    if (publicKey) headers['X-Public'] = publicKey;
   } catch {
     /* private window: the server takes the person's own organisation */
   }
@@ -149,6 +154,13 @@ export function errorKey(err, overrides = {}) {
   // P10-06: two refusals that say what to do, wherever they happen.
   const reason = err instanceof ApiError ? err.details?.reason : null;
   if (reason === 'oneScreen') return 'errors.oneScreen';
+  // R25-01: a module that is not part of the organisation's public.
+  if (reason === 'moduleNotForPublic') return 'errors.moduleNotForPublic';
+  // R27: an account type of a space that is not open; a closed international solution.
+  if (reason === 'typeOtherSpace') return 'errors.typeOtherSpace';
+  if (reason === 'solutionClosed') return 'errors.solutionClosed';
+  // R29: two budgets over the same days never share a name.
+  if (reason === 'budgetNameTaken') return 'errors.budgetNameTaken';
   // P12-03: a second account of one's own needs a subscription too.
   if (reason === 'subscriptionRequired') return err.details?.feature === 'accounts' ? 'errors.subscriptionAccounts' : 'errors.subscriptionRequired';
   if (overrides[status]) return overrides[status];

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, WRITE_DONE_EVENT } from '../../lib/api.js';
 import LineChart from '../../components/fincludia/charts/LineChart.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // G-06, the balance of the accounts over the last twelve months, from each
 // account's own history (`/fin/comptes/:id/historique`): the server computes
@@ -70,7 +71,7 @@ export default function AccountsBalanceChart({ accounts, days = null }) {
       <h2 id="accounts-chart-title">{t(days ? 'accounts.chartTitleDays' : 'accounts.chartTitle', { count: days })}</h2>
       {usable.length > 1 && (
         <div className="fin-field">
-          <label htmlFor="accounts-chart-filter">{t('accounts.chartFilter')}</label>
+          <label htmlFor="accounts-chart-filter">{fieldLabel(t('accounts.chartFilter'))}</label>
           <select id="accounts-chart-filter" value={filter} onChange={(event) => setFilter(event.target.value)}>
             <option value="all">{t('accounts.chartAll')}</option>
             {usable.map((account) => (

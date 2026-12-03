@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Section from '../../components/ui/Section.jsx';
 import './Simulators.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Moteur de comparaison (P8-15, écran C19 de l'ancien cahier, surligné par le
 // client) : 2 à 3 options comparées sur des critères homogènes, avec le moteur
@@ -146,11 +147,11 @@ export default function ComparePage() {
 
         <form className="simulator-form" onSubmit={submit} noValidate>
           <fieldset className="simulator-list compare-criteria">
-            <legend>{t('compare.criteriaTitle')}</legend>
+            <legend>{fieldLabel(t('compare.criteriaTitle'))}</legend>
             {CRITERIA.map((criterion) => (
               <label key={criterion.key} className="comparison-toggle">
                 <input type="checkbox" checked={chosen.includes(criterion.key)} onChange={() => toggle(criterion.key)} />
-                {t(`comparison.criteria.${criterion.key}`)}
+                {fieldLabel(t(`comparison.criteria.${criterion.key}`))}
               </label>
             ))}
           </fieldset>
@@ -158,10 +159,10 @@ export default function ComparePage() {
           {options.map((option, index) => (
             // The index is the row's identity: an option has no id of its own.
             <fieldset className="simulator-list" key={index}>
-              <legend>{t('compare.optionNumber', { number: index + 1 })}</legend>
+              <legend>{fieldLabel(t('compare.optionNumber', { number: index + 1 }))}</legend>
               <div className="simulator-row">
                 <div className="form-field">
-                  <label htmlFor={`option-${index}-label`}>{t('compare.label')}</label>
+                  <label htmlFor={`option-${index}-label`}>{fieldLabel(t('compare.label'))}</label>
                   <input
                     id={`option-${index}-label`}
                     type="text"
@@ -174,7 +175,7 @@ export default function ComparePage() {
                 {criteria.map((criterion) => (
                   <div className="form-field" key={criterion.key}>
                     <label htmlFor={`option-${index}-${criterion.key}`}>
-                      {t(`comparison.criteria.${criterion.key}`)}
+                      {fieldLabel(t(`comparison.criteria.${criterion.key}`))}
                       <span className="simulator-unit"> ({unitHint(criterion.unit)})</span>
                     </label>
                     <input
@@ -207,14 +208,14 @@ export default function ComparePage() {
             <div className="comparison-weights">
               <label className="comparison-toggle" htmlFor="compare-scored">
                 <input id="compare-scored" type="checkbox" checked={scored} onChange={(e) => setScored(e.target.checked)} />
-                {t('compare.useScore')}
+                {fieldLabel(t('compare.useScore'))}
               </label>
               <p className="comparison-note">{t('compare.scoreNote')}</p>
               {scored && (
                 <div className="simulator-fields">
                   {numeric.map((criterion) => (
                     <div className="form-field" key={criterion.key}>
-                      <label htmlFor={`compare-weight-${criterion.key}`}>{t('compare.weightOf', { criterion: t(`comparison.criteria.${criterion.key}`) })}</label>
+                      <label htmlFor={`compare-weight-${criterion.key}`}>{fieldLabel(t('compare.weightOf', { criterion: t(`comparison.criteria.${criterion.key}`) }))}</label>
                       <input
                         id={`compare-weight-${criterion.key}`}
                         type="number"

@@ -16,6 +16,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LineChart from '../../components/fincludia/charts/LineChart.jsx';
 import '../outils/PostalReference.css';
 import './PaperPortfolio.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The pedagogical market (screen EP06, recette R8-12): one card per kind of
 // placement — its written hypotheses, its simulated history and what that
@@ -128,7 +129,7 @@ function SupportCard({ support, compared, onCompare }) {
       <Purchase support={support} name={name} />
 
       <label className="market-compare">
-        <input type="checkbox" checked={compared} onChange={onCompare} /> {t('market.compare')}
+        <input type="checkbox" checked={compared} onChange={onCompare} /> {fieldLabel(t('market.compare'))}
       </label>
     </li>
   );
@@ -175,7 +176,7 @@ function Projection({ support }) {
       <div className="market-inline">
         <AmountField id={`proj-amount-${support.key}`} label={t('market.projection.amount')} value={amount} currency="DZD" onChange={setAmount} required />
         <div className="fin-field">
-          <label htmlFor={`proj-years-${support.key}`}>{t('market.projection.years')}</label>
+          <label htmlFor={`proj-years-${support.key}`}>{fieldLabel(t('market.projection.years'))}</label>
           <input id={`proj-years-${support.key}`} type="number" min="1" max="30" value={years} onChange={(event) => setYears(event.target.value)} required />
         </div>
         <Button type="submit" variant="secondary">
@@ -233,7 +234,7 @@ function Purchase({ support, name }) {
   return (
     <form className="market-inline market-buy" onSubmit={buy}>
       <div className="fin-field">
-        <label htmlFor={`buy-${support.key}`}>{t('market.buy.units')}</label>
+        <label htmlFor={`buy-${support.key}`}>{fieldLabel(t('market.buy.units'))}</label>
         <input id={`buy-${support.key}`} type="number" min="1" max="1000000" step="1" value={units} onChange={(event) => setUnits(event.target.value)} required />
       </div>
       <Button type="submit" disabled={busy}>

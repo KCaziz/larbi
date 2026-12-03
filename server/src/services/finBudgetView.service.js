@@ -191,7 +191,7 @@ export function consumedByCategory(movements) {
  * `provisions` the active provisions: their monthly amount (F045) is the third
  *             allocation outside the budget (client's answer C2, 2026-10-28)
  */
-export function buildBudgetView({ budget, envelopes = [], movements = [], incomes = [], goals = [], provisions = [], carry = null, startBalance = null, expectedIncome, now = new Date() }) {
+export function buildBudgetView({ budget, envelopes = [], movements = [], incomes = [], goals = [], provisions = [], carry = null, startBalance = null, expectedIncome, shiftedIncome = null, otherBudgets = [], now = new Date() }) {
   const currency = budget.currency;
   const warnings = [];
 
@@ -284,13 +284,18 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
   const envelopeAccounts = new Set(envelopes.map((envelope) => envelope.accountId).filter(Boolean));
   const counted = inCurrency(movements).filter(
     // R16: an expense deducted from an envelope is the budget's spending too, whatever its account.
-    (row) => !row.planned && isReal(row) && !isSavingsMovement(row) && (fromAccount(row, budgetAccountId) || envelopeAccounts.has(row.accountId) || (row.kind === 'expense' && assigned.byMovement.has(row.id) && assigned.byMovement.get(row.id) !== 'outside')),
+    // R28: an income received for the next month is the next budget's.
+    (row) => !row.planned && isReal(row) && !isSavingsMovement(row) && !(shiftedIncome?.exclus ?? []).includes(row.id) && (fromAccount(row, budgetAccountId) || envelopeAccounts.has(row.accountId) || (row.kind === 'expense' && assigned.byMovement.has(row.id) && assigned.byMovement.get(row.id) !== 'outside')),
   );
   const realExpenseRows = counted.filter((row) => row.kind === 'expense');
   const realIncomeRows = counted.filter((row) => row.kind === 'income');
   const asEntries = (rows) => rows.map((row) => ({ amount: row.value, currency }));
   const totalReel = realExpenseRows.length === 0 ? null : totalExpenses(asEntries(realExpenseRows), { currency });
-  const realIncome = realIncomeRows.length === 0 ? null : totalIncome(asEntries(realIncomeRows), { currency });
+  // R28: an income for this month received before it began: in the starting
+  // balance when the budget counts it, otherwise received for this budget.
+  const receivedBefore = budget.countBalance === false ? (shiftedIncome?.avant ?? 0) : 0;
+  const realIncomeRaw = realIncomeRows.length === 0 ? null : totalIncome(asEntries(realIncomeRows), { currency });
+  const realIncome = realIncomeRaw === null && receivedBefore === 0 ? null : (realIncomeRaw ?? 0) + receivedBefore;
 
   // What the envelopes have really consumed: the « dépenses réelles
   // éligibles » of PB-F008. Spending in a category no envelope covers is not
@@ -372,7 +377,9 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
   const goalsOutside = contributions.reduce((sum, goal) => sum + goal.monthlyContribution, 0);
   const provisionsOutside = provisionMonthly.reduce((sum, amount) => sum + amount, 0);
   const plannedOutside = months === null ? null : (goalsOutside + provisionsOutside) * months;
-  const resteAAffecter = totalResources === null || plannedOutside === null ? null : totalResources - (totalPrevu ?? 0) - plannedOutside;
+  // R28: and what the other budgets of the same account already allocate.
+  const otherAllocated = otherBudgets.reduce((sum, row) => sum + row.montant, 0);
+  const resteAAffecter = totalResources === null || plannedOutside === null ? null : totalResources - (totalPrevu ?? 0) - plannedOutside - otherAllocated;
   // R17-01 — the client's rule, the same on every screen: « le flux, ce sont les
   // ressources moins les dépenses ». Resources = the balance at the start (when
   // counted) + the income of the period (received + still expected).
@@ -414,6 +421,9 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
     ressources: answer('F001', incomeOfPeriod),
     // R13-03: the balance the accounts held at the start, and all the resources (incomes + balance).
     soldeDebut: answer('PB-F002', startBalance),
+    // R28: the other budgets of the account, and the incomes counted for the next month.
+    autresBudgets: { total: otherAllocated, liste: otherBudgets },
+    revenusMoisSuivant: shiftedIncome?.liste ?? [],
     ressourcesTotales: answer('F001', totalResources, { inputs: { ...baseInputs, revenus_prevus: incomeOfPeriod, solde_debut: balanceResource } }),
     // PB-F009 — still free to allocate, the « Non affecté » of screens JA03 /
     // JA04, which must always remain possible. Planning, not a bank balance;
@@ -425,6 +435,7 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
         solde_debut_compte: balanceResource,
         budgets_alloues: totalPrevu,
         allocations_hors_budget: plannedOutside,
+        autres_budgets: otherAllocated,
         contributions_objectifs: months === null ? null : goalsOutside * months,
         provisions: months === null ? null : provisionsOutside * months,
         objectifs_contribuant: contributions.length,

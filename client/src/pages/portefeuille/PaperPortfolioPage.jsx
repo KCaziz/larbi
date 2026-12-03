@@ -18,6 +18,7 @@ import './PaperPortfolio.css';
 import CompoundInterest, { COMPOUND_CLASSES } from './CompoundInterest.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Paper portfolio and investment workshop (P6-12), screens C17 and EP03-EP07.
 //
@@ -251,12 +252,12 @@ function InstrumentForm({ t, currency, run, onDone }) {
     <form className="paper-form" onSubmit={submit}>
       <div className="paper-form-grid">
         <label htmlFor="paper-label">
-          {t('paper.fields.instrument')}
+          {fieldLabel(t('paper.fields.instrument'))}
           <input id="paper-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <AmountField id="paper-price" label={t('paper.fields.markPrice')} value={price} onChange={setPrice} currency={currency} required />
         <label htmlFor="paper-marked">
-          {t('paper.fields.markedAt')}
+          {fieldLabel(t('paper.fields.markedAt'))}
           <DateInput id="paper-marked" value={markedAt} onChange={(event) => setMarkedAt(event.target.value)} required />
         </label>
       </div>
@@ -308,19 +309,19 @@ function TradeForm({ t, instrumentId, currency, run, onDone }) {
     <form className="paper-form paper-form-inline" onSubmit={submit}>
       <div className="paper-form-grid">
         <label htmlFor={`trade-kind-${instrumentId}`}>
-          {t('paper.fields.kind')}
+          {fieldLabel(t('paper.fields.kind'))}
           <select id={`trade-kind-${instrumentId}`} value={kind} onChange={(event) => setKind(event.target.value)}>
             <option value="buy">{t('paper.kinds.buy')}</option>
             <option value="sell">{t('paper.kinds.sell')}</option>
           </select>
         </label>
         <label htmlFor={`trade-qty-${instrumentId}`}>
-          {t('paper.fields.quantity')}
+          {fieldLabel(t('paper.fields.quantity'))}
           <input id={`trade-qty-${instrumentId}`} type="text" inputMode="numeric" value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
         </label>
         <AmountField id={`trade-price-${instrumentId}`} label={t('paper.fields.unitPrice')} value={price} onChange={setPrice} currency={currency} required />
         <label htmlFor={`trade-note-${instrumentId}`}>
-          {t('paper.fields.why')}
+          {fieldLabel(t('paper.fields.why'))}
           <input id={`trade-note-${instrumentId}`} type="text" value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} />
         </label>
       </div>
@@ -429,7 +430,7 @@ function RiskSection({ t, references }) {
         <div className="paper-form-grid">
           {questions.map((question) => (
             <label key={question.key} htmlFor={`risk-${question.key}`}>
-              {t(`paper.risk.${question.key}`)}
+              {fieldLabel(t(`paper.risk.${question.key}`))}
               <select
                 id={`risk-${question.key}`}
                 value={answers[question.key] ?? ''}

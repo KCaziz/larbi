@@ -14,6 +14,7 @@ import IncomeExpenseChart from '../../components/fincludia/IncomeExpenseChart.js
 import LineChart from '../../components/fincludia/charts/LineChart.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Synthesis.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Synthèse » (P8-10, tab 14_Synthese_Rapports): the month in sections R-01 to
 // R-11, each block linking to the screen it comes from; « Aujourd'hui »; the
@@ -75,12 +76,12 @@ export default function SynthesisPage() {
         )}
         <div className="synthesis-toolbar">
           <label htmlFor="synthesis-month">
-            {t('synthesis.month')}
+            {fieldLabel(t('synthesis.month'))}
             <input id="synthesis-month" type="month" value={month} max={thisMonth()} onChange={(event) => event.target.value && setMonth(event.target.value)} />
           </label>
           {!asKept && openAccounts.length > 0 && (
             <label htmlFor="synthesis-account">
-              {t('synthesis.account')}
+              {fieldLabel(t('synthesis.account'))}
               <select id="synthesis-account" value={oneAccount ?? 'total'} onChange={(event) => setScope(event.target.value)}>
                 <option value="total">{t('appHome.allAccounts')}</option>
                 {openAccounts.map((account) => (
@@ -244,7 +245,7 @@ export default function SynthesisPage() {
           <Block id="r06" title={t('synthesis.sections.R06')} to="/app/objectifs">
             <p className="fin-hint">{t('synthesis.scenario.intro')}</p>
             <label htmlFor="synthesis-reduction" className="synthesis-reduction">
-              {t('synthesis.scenario.reduction')}
+              {fieldLabel(t('synthesis.scenario.reduction'))}
               <input id="synthesis-reduction" type="number" inputMode="numeric" min="0" max="100" value={reduction} onChange={(event) => setReduction(event.target.value)} />
             </label>
             <ul>

@@ -9,6 +9,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import './Watch.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // R25 (2026-12-01, the client insists): la veille réglementaire of the
 // organisation — ECR-0144 (the radar), ECR-0295 (the search), ECR-0296 (the
@@ -143,7 +144,7 @@ export function WatchSection({ onOpenCompany }) {
             </select>
             <label className="watch-check">
               <input type="checkbox" checked={onlyUnread} onChange={(e) => setOnlyUnread(e.target.checked)} />
-              {t('regWatch.onlyUnread')}
+              {fieldLabel(t('regWatch.onlyUnread'))}
             </label>
           </div>
 
@@ -271,26 +272,26 @@ function Subscription({ themes }) {
       </h3>
       <p>{t('regWatch.subscription.intro')}</p>
       <fieldset>
-        <legend>{t('regWatch.subscription.themes')}</legend>
+        <legend>{fieldLabel(t('regWatch.subscription.themes'))}</legend>
         <p className="watch-hint">{t('regWatch.subscription.themesHint')}</p>
         <div className="watch-theme-picks">
           {themes.map((key) => (
             <label key={key} className={`watch-pick theme-${key}${value.themes.includes(key) ? ' is-on' : ''}`}>
               <input type="checkbox" checked={value.themes.includes(key)} onChange={() => toggle(key)} />
-              {t(`regWatch.themes.${key}`)}
+              {fieldLabel(t(`regWatch.themes.${key}`))}
             </label>
           ))}
         </div>
       </fieldset>
       <label className="watch-check">
         <input type="checkbox" checked={value.email} disabled={!current.data.mail} onChange={(e) => setDraft({ ...value, email: e.target.checked })} />
-        {t('regWatch.subscription.email')}
+        {fieldLabel(t('regWatch.subscription.email'))}
       </label>
       {!current.data.mail && <p className="watch-hint">{t('regWatch.subscription.noMail')}</p>}
       {value.email && (
         <label className="watch-check watch-consent">
           <input type="checkbox" checked={value.consent} onChange={(e) => setDraft({ ...value, consent: e.target.checked })} />
-          {t('regWatch.subscription.consent')}
+          {fieldLabel(t('regWatch.subscription.consent'))}
         </label>
       )}
       {current.data.consentAt && <p className="watch-hint">{t('regWatch.subscription.consentGiven', { date: formatDate(i18n.language, current.data.consentAt) })}</p>}

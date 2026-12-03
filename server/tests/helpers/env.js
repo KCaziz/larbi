@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,12 +23,74 @@ function developmentDatabaseUrl() {
   throw new Error('Set TEST_DATABASE_URL, or DATABASE_URL in server/.env (the test database is derived from it).');
 }
 
-// Same server and credentials as development, but the database "larbi_test".
+// 2026-12-02: the test files run in parallel (`--test-concurrency`), each in
+// its own process with its OWN database: a test empties the tables it works
+// on, two files on one database would wipe each other's data. Slot 0 is
+// « larbi_test », slot k « larbi_wk_test ». tests/setup.js prepares them all.
+export const TEST_DB_SLOTS = Math.max(1, Number(process.env.TEST_DB_SLOTS) || 6);
+export const slotDatabaseName = (slot) => (slot === 0 ? TEST_DB_NAME : `larbi_w${slot}_test`);
+
+// A process takes a free slot with a lock file (created exclusively, holding
+// its pid) and gives it back when it exits. A lock whose process is gone is
+// stale and taken over.
+const SLOT_DIR = path.join(tmpdir(), 'fincludia-test-slots');
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM';
+  }
+};
+let mySlot = null;
+function acquireSlot() {
+  if (mySlot !== null) return mySlot;
+  if (process.env.TEST_DB_SLOT !== undefined) return (mySlot = Number(process.env.TEST_DB_SLOT));
+  mkdirSync(SLOT_DIR, { recursive: true });
+  const deadline = Date.now() + 10 * 60_000;
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  for (;;) {
+    for (let slot = 0; slot < TEST_DB_SLOTS; slot += 1) {
+      const file = path.join(SLOT_DIR, `${slot}.lock`);
+      try {
+        writeFileSync(file, String(process.pid), { flag: 'wx' });
+      } catch {
+        const owner = Number(readFileSync(file, 'utf8')) || 0;
+        if (owner && owner !== process.pid && alive(owner)) continue;
+        try {
+          unlinkSync(file);
+          writeFileSync(file, String(process.pid), { flag: 'wx' });
+        } catch {
+          continue;
+        }
+      }
+      mySlot = slot;
+      process.env.TEST_DB_SLOT = String(slot);
+      process.on('exit', () => {
+        try {
+          if (Number(readFileSync(file, 'utf8')) === process.pid) unlinkSync(file);
+        } catch {
+          /* already gone */
+        }
+      });
+      return slot;
+    }
+    if (Date.now() > deadline) throw new Error('No free test database slot (raise TEST_DB_SLOTS).');
+    Atomics.wait(pause, 0, 0, 200);
+  }
+}
+
+/** The URL of one slot's database: same server and credentials as development. */
+export function slotDatabaseUrl(slot) {
+  const url = new URL(developmentDatabaseUrl());
+  url.pathname = `/${slotDatabaseName(slot)}`;
+  return url.toString();
+}
+
+// This process's test database.
 export function testDatabaseUrl() {
   if (process.env.TEST_DATABASE_URL) return process.env.TEST_DATABASE_URL;
-  const url = new URL(developmentDatabaseUrl());
-  url.pathname = `/${TEST_DB_NAME}`;
-  return url.toString();
+  return slotDatabaseUrl(acquireSlot());
 }
 
 export function databaseName(url) {

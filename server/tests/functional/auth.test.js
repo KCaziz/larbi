@@ -27,7 +27,7 @@ describe('service', () => {
     const res = await t.request('GET', '/account-types');
     assert.equal(res.status, 200);
     // R22: the publics of the professionals' referential, each with its space.
-    assert.deepEqual(res.body.map((a) => a.value), ['auto-entrepreneur', 'pme', 'pmi', 'etudiant', 'lyceen', 'salarie', 'profession-liberale', 'startup', 'micro-entreprise', 'micro-importateur', 'import-export', 'diaspora']);
+    assert.deepEqual(res.body.map((a) => a.value), ['auto-entrepreneur', 'pme', 'pmi', 'etudiant', 'lyceen', 'salarie', 'profession-liberale', 'startup-creation', 'startup', 'micro-entreprise', 'micro-importateur', 'import-export', 'diaspora']);
     assert.deepEqual([...new Set(res.body.map((a) => a.space))].sort(), ['international', 'particulier', 'professionnel']);
   });
 
@@ -43,7 +43,7 @@ describe('registration', () => {
     const body = valid();
     const res = await register(body);
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'id', 'name', 'role', 'spaces']);
+    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'id', 'name', 'role', 'solutions', 'spaces']);
     assert.equal(res.body.user.role, 'user');
     assert.equal(res.body.user.accessLevel, 'standard');
     assert.ok(!res.text.includes('passwordHash'));
@@ -171,6 +171,12 @@ describe('profile', () => {
   test('the account type can be changed, and no privilege can', async () => {
     const res = await register(valid());
     const token = sessionOf(res);
+    // R29: the type of a window that does not exist yet (no PMI organisation) is refused…
+    assert.equal((await t.request('PATCH', '/auth/me', { token, json: { accountType: 'pmi' } })).status, 403);
+    assert.equal((await t.request('PUT', '/profile/fin', { token, json: { finAgeRange: '25-34', acceptConsents: true } })).status, 200);
+    const created = await t.request('POST', '/fin/entreprise', { token, headers: { 'X-Espace': 'professionnel' }, json: { name: 'Usine', currency: 'DZD', publicKey: 'PUB-07' } });
+    assert.equal(created.status, 201, JSON.stringify(created.body).slice(0, 200));
+    // …and allowed once it exists.
     const ok = await t.request('PATCH', '/auth/me', { token, json: { accountType: 'pmi' } });
     assert.equal(ok.status, 200);
     assert.equal(ok.body.user.accountType, 'pmi');

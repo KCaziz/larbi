@@ -21,6 +21,7 @@ import BankChoice, { useChosenBanks } from './BankChoice.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Comparator.css';
 import './CreditSimulator.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Simulateur de crédit (P4-02) et comparaison de financements (P4-15).
 //
@@ -87,7 +88,7 @@ export default function CreditSimulatorPage() {
         <form className="credit-form" onSubmit={submit}>
           <div className="credit-form-row">
             <label>
-              {t('creditSim.kind')}
+              {fieldLabel(t('creditSim.kind'))}
               <select value={form.kind} onChange={set('kind')}>
                 <option value="Consommation">{t('creditSim.kinds.consumer')}</option>
                 <option value="Automobile">{t('creditSim.kinds.auto')}</option>
@@ -103,7 +104,7 @@ export default function CreditSimulatorPage() {
               required
             />
             <label>
-              {t('rate.interestLabel')}
+              {fieldLabel(t('rate.interestLabel'))}
               <span className="rate-field">
                 <input type="number" step="0.001" min="0" max="100" value={form.annualRate} onChange={set('annualRate')} required />
                 <span className="rate-field-unit">%</span>
@@ -112,7 +113,7 @@ export default function CreditSimulatorPage() {
               <RateEquivalent value={form.annualRate} period={form.ratePeriod} />
             </label>
             <label>
-              {t('creditSim.months')}
+              {fieldLabel(t('creditSim.months'))}
               <input type="number" min="1" max="600" value={form.months} onChange={set('months')} required />
             </label>
           </div>

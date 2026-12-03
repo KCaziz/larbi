@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { spaceByKey } from '../../config/spaces.js';
+import { INTERNATIONAL_SOLUTIONS, spaceByKey, userSolutions } from '../../config/spaces.js';
 import { useTranslation } from 'react-i18next';
 import { Building2, FilePlus2, FileText, ReceiptText, TrendingUp } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
@@ -15,7 +15,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
-import { useOrganisation } from '../../lib/organisation.js';
+import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import { CreateOrganisation, IdentitySection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
@@ -30,7 +30,12 @@ import { LedgerSection } from './Ledger.jsx';
 import { TaxSection } from './Tax.jsx';
 import { FirmsSection } from './Firms.jsx';
 import { WatchSection } from './Watch.jsx';
-import { allowedTabs, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
+import { StartupValidationSection } from './StartupValidation.jsx';
+import { StartupCreationPath } from './StartupCreation.jsx';
+import PublicPreview from './PublicPreview.jsx';
+import PublicDashboards from './PublicDashboards.jsx';
+import { allowedTabs, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
+import { PUBLIC_ICONS, publicOfUser, spaceOfPublicKey } from '../../config/spaces.js';
 import '../../components/fincludia/Fincludia.css';
 import './Business.css';
 
@@ -54,22 +59,54 @@ export default function BusinessPage({ space = 'professionnel' }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [organisationId, setOrganisationId] = useOrganisation();
+  // R26: /diaspora, /micro-importation, /commerce-international arrive with
+  // the public of their solution: its organisation is opened, or created.
+  const [query] = useSearchParams();
+  // R28: « ?public=aucun » is the window of the organisations created before the publics.
+  // R29: the window is kept (lib/organisation.js) for the pages without « ?public= ».
+  const [storedPublic, setStoredPublic] = usePublicWindow();
+  const navigate = useNavigate();
+  const askedRaw = query.get('public');
   const [creating, setCreating] = useState(false);
   const mine = useApi('/fin/entreprise/organisations');
   const organisations = mine.data?.organisations ?? [];
   const invitations = mine.data?.invitations ?? [];
+  const windowOf = (org) => org.publicKey ?? 'aucun';
+  const inThisSpace = (key) => key && (key === 'aucun' ? space === 'professionnel' : spaceOfPublicKey(key) === space);
+  // The window: the one asked in the address, else the one kept, else the one
+  // of the organisation chosen, else the account's own public.
+  const kept = organisations.find((org) => org.id === organisationId);
+  const windowKey = [askedRaw, storedPublic, kept && windowOf(kept), publicOfUser(user, space)].find(inThisSpace) ?? null;
+  const askedPublic = windowKey === 'aucun' ? null : windowKey;
+  const asking = Boolean(windowKey);
+  if (mine.data && windowKey && windowKey !== storedPublic) setStoredPublic(windowKey);
   // A choice kept from another session that is no longer one of mine: the
   // server would answer « not found »; fall back to my own organisation.
   const known = organisations.some((org) => org.id === organisationId);
   if (mine.data && organisationId && !known) setOrganisationId(null);
-  const current = known ? organisationId : (organisations.find((org) => org.role === 'owner') ?? organisations[0])?.id ?? null;
+  // R28: the organisation already chosen when it is of the window, else the first one of it.
+  const ofWindow = organisations.filter((org) => !windowKey || windowOf(org) === windowKey);
+  const ofAsked = asking ? (ofWindow.find((org) => org.id === organisationId) ?? ofWindow[0] ?? null) : null;
+  // R27: /diaspora, /micro-importation... for a solution the account has not opened.
+  const askedClosed = space === 'international' && INTERNATIONAL_SOLUTIONS.includes(askedPublic) && !userSolutions(user).includes(askedPublic);
+  if (mine.data && ofAsked && organisationId !== ofAsked.id) setOrganisationId(ofAsked.id);
+  const current = asking ? (ofAsked?.id ?? null) : known ? organisationId : ((organisations.find((org) => org.role === 'owner') ?? organisations[0])?.id ?? null);
   const currentRole = organisations.find((org) => org.id === current)?.role ?? null;
-  useDocumentMeta(t(`workspaces.${space}.title`), t(`workspaces.${space}.intro`));
+  // R25-01: the space is named after the public of the window (or, before one
+  // exists, of the account): « Espace Diaspora », « Espace PME »...
+  const currentOrg = organisations.find((org) => org.id === current);
+  const ownPublic = asking ? askedPublic : (currentOrg?.publicKey ?? publicOfUser(user, space));
+  // R28 (2026-12-03): each public is a space of its own (« la PME seule, la PMI
+  // seule, la diaspora seule... »): the bar offers only the organisations of
+  // the window the person is in; the others are in the space switcher.
+  const samePublic = asking ? ofWindow : organisations;
+  const head = ownPublic ? { title: t(`workspaces.publics.${ownPublic}.title`), intro: t(`workspaces.publics.${ownPublic}.intro`) } : { title: t(`workspaces.${space}.title`), intro: t(`workspaces.${space}.intro`) };
+  useDocumentMeta(head.title, head.intro);
 
   if (isAdultRefusal(mine.error)) {
     return (
       <>
-        <PageHeader icon={Building2} title={t(`workspaces.${space}.title`)} subtitle={t(`workspaces.${space}.intro`)} maxWidth={1100} />
+        <PageHeader icon={(ownPublic && PUBLIC_ICONS[ownPublic]) || Building2} title={head.title} subtitle={head.intro} maxWidth={1100} />
         <div className="business-page">
           <AdultOnly reason={adultRefusalReason(mine.error)} />
         </div>
@@ -79,7 +116,15 @@ export default function BusinessPage({ space = 'professionnel' }) {
   if (mine.status === 'loading' && !mine.data) return <LoadingState />;
   if (mine.status === 'error') return <ErrorState message={t('state.loadError')} onRetry={mine.reload} />;
 
-  const chosen = (id) => {
+  // R29: an organisation created or joined in another window opens that window.
+  const chosen = (id, publicKey) => {
+    if (publicKey !== undefined) {
+      const key = publicKey ?? 'aucun';
+      if (inThisSpace(key)) {
+        setStoredPublic(key);
+        if (askedRaw && askedRaw !== key) navigate(`?public=${key}`, { replace: true });
+      }
+    }
     setOrganisationId(id);
     setCreating(false);
     mine.reload();
@@ -87,19 +132,31 @@ export default function BusinessPage({ space = 'professionnel' }) {
 
   return (
     <>
-      <PageHeader icon={Building2} title={t(`workspaces.${space}.title`)} subtitle={t(`workspaces.${space}.intro`)} maxWidth={1100} />
+      <PageHeader icon={(ownPublic && PUBLIC_ICONS[ownPublic]) || Building2} title={head.title} subtitle={head.intro} maxWidth={1100} />
       <div className="business-page">
         <OrganisationBar
-          organisations={organisations}
+          organisations={samePublic}
           invitations={invitations}
           current={current}
           role={currentRole}
           onSwitch={chosen}
           onNew={() => setCreating(true)}
-          onAnswered={(id) => (id ? chosen(id) : mine.reload())}
+          onAnswered={(id, publicKey) => (id ? chosen(id, publicKey) : mine.reload())}
         />
-        {creating || organisations.length === 0 ? (
-          <CreateOrganisation space={space} currency={user?.finCurrency ?? 'DZD'} onCreated={chosen} onCancel={organisations.length > 0 ? () => setCreating(false) : null} />
+        {askedClosed ? (
+          <section className="business-solution-closed" aria-labelledby="solution-closed-title">
+            <h2 id="solution-closed-title">{t('workspaces.solutionClosed.title', { name: t(`business.org.publics.${askedPublic}`) })}</h2>
+            <p>{t(user?.accessLevel === 'premium' ? 'workspaces.solutionClosed.premium' : 'workspaces.solutionClosed.standard')}</p>
+            <Button to="/mes-espaces" arrow>
+              {t('workspaces.solutionClosed.open')}
+            </Button>
+          </section>
+        ) : creating || organisations.length === 0 || (asking && mine.data && !ofAsked) ? (
+          <>
+            {/* R29: a window not started yet shows what it is. */}
+            {samePublic.length === 0 && <PublicPreview publicKey={ownPublic} />}
+            <CreateOrganisation key={ownPublic ?? 'none'} space={space} solutions={space === 'international' ? userSolutions(user) : null} ownPublic={ownPublic} currency={user?.finCurrency ?? 'DZD'} onCreated={chosen} onCancel={samePublic.length > 0 ? () => setCreating(false) : null} />
+          </>
         ) : (
           <BusinessSpace key={current} space={space} />
         )}
@@ -154,7 +211,7 @@ function BusinessSpace({ space }) {
     }
   }
 
-  const tabs = allowedTabs(space, business.data?.permissions ?? [], hasBusiness);
+  const tabs = allowedTabs(space, business.data?.permissions ?? [], hasBusiness, business.data?.modules ?? null);
   const current = tabs.includes(tab) ? tab : tabs[0];
 
   const notice = message && (
@@ -176,12 +233,17 @@ function BusinessSpace({ space }) {
                 const Icon = TAB_ICONS[current];
                 return <Icon size={22} aria-hidden="true" />;
               })()}
-              {t(`business.pilot.tabs.${current}`)}
+              {t(tabLabelKey(current, business.data?.entreprise?.publicKey))}
             </h2>
           )}
           {notice}
 
-          {current === 'home' && (
+          {/* R27: a startup being created starts with its creation steps; the
+              management dashboard comes once it is created. */}
+          {current === 'home' && entreprise.publicKey === 'PUB-03' && (
+            <StartupCreationPath can={can} run={run} tabs={tabs} onOpen={setTab} onCreated={() => window.location.assign(spaceByKey(space).home)} />
+          )}
+          {current === 'home' && entreprise.publicKey !== 'PUB-03' && (
             <>
               {/* La phrase qui cadre tout le reste, au-dessus des chiffres et
                   non en dessous. */}
@@ -191,6 +253,26 @@ function BusinessSpace({ space }) {
               ) : (
                 <>
                   {/* R25 (2026-12-01): invoicing one click away from the home. */}
+                  {/* R25-01: each public's first action, one click away. */}
+                  {(tabs.includes('trade') || tabs.includes('projects') || tabs.includes('validation')) && (
+                    <nav className="business-quick" aria-label={t('business.quick.title')}>
+                      {tabs.includes('validation') && (
+                        <Button to={`${spaceByKey(space).home}/${TAB_SLUGS.validation}`} className="btn-lg">
+                          <FilePlus2 size={18} aria-hidden="true" /> {t('business.quick.validation')}
+                        </Button>
+                      )}
+                      {tabs.includes('trade') && (
+                        <Button to={`${spaceByKey(space).home}/${TAB_SLUGS.trade}`} className="btn-lg">
+                          <FilePlus2 size={18} aria-hidden="true" /> {t('business.quick.operation')}
+                        </Button>
+                      )}
+                      {tabs.includes('projects') && (
+                        <Button to={`${spaceByKey(space).home}/${TAB_SLUGS.projects}`} className="btn-lg">
+                          <FilePlus2 size={18} aria-hidden="true" /> {t('business.quick.projects')}
+                        </Button>
+                      )}
+                    </nav>
+                  )}
                   {can('documents.write') && tabs.includes('sales') && (
                     <nav className="business-quick" aria-label={t('business.quick.title')}>
                       <Button to={`${spaceByKey(space).home}/ventes?nouveau=invoice`} className="btn-lg">
@@ -204,7 +286,8 @@ function BusinessSpace({ space }) {
                       </Button>
                     </nav>
                   )}
-                  <SpecialisedHome publicKey={entreprise.publicKey} dashboard={dashboard.data} />
+                  {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
+                  {entreprise.publicKey ? <PublicDashboards /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
 
                   <section aria-labelledby="business-cash">
                     <h2 id="business-cash">{t('business.cashTitle')}</h2>
@@ -212,7 +295,7 @@ function BusinessSpace({ space }) {
                       <FigureCard label={t('business.cashIn')} answer={dashboard.data?.encaissements} />
                       <FigureCard label={t('business.cashOut')} answer={dashboard.data?.decaissements} />
                       <FigureCard label={t('business.balance')} answer={dashboard.data?.tresorerie} />
-                      <FigureCard label={t('business.receivables')} answer={dashboard.data?.creances} />
+                      {tabs.includes('sales') && <FigureCard label={t('business.receivables')} answer={dashboard.data?.creances} />}
                       <FigureCard label={t('business.payables')} answer={dashboard.data?.dettes} />
                       <FigureCard label={t('business.overdue')} answer={dashboard.data?.echu} />
                     </div>
@@ -292,6 +375,7 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
+          {current === 'validation' && <StartupValidationSection can={can} run={run} />}
           {current === 'watch' && <WatchSection onOpenCompany={can('org.update') ? () => setTab('company') : null} />}
 
           {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} showValues={readsFinance} run={run} />}

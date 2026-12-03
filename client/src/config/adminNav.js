@@ -1,4 +1,4 @@
-import { Award, BookOpen, Coins, FileImage, GraduationCap, Handshake, Landmark, LayoutDashboard, Mail, MessageCircleQuestion, MessagesSquare, Newspaper, Receipt, Settings, ShieldAlert, Users, Target } from 'lucide-react';
+import { Award, BookOpen, Coins, FileImage, GraduationCap, Handshake, Landmark, LayoutDashboard, Mail, MessageCircleQuestion, MessagesSquare, Newspaper, Receipt, Fingerprint, Settings, ShieldAlert, Users, Target } from 'lucide-react';
 
 // Entries of the CMS side menu. The CMS base is shared: each module (articles,
 // newsletter, users, media, certificates, settings...) simply adds its own entry
@@ -26,5 +26,7 @@ export const adminNavItems = [
   // R25: la veille réglementaire.
   { to: '/admin/veille', icon: ShieldAlert, labelKey: 'admin.nav.regWatch', section: 'content' },
   { to: '/admin/users', icon: Users, labelKey: 'admin.nav.users', section: 'platform' },
+  // R25-06: les demandes sur ses données (loi 18-07).
+  { to: '/admin/donnees', icon: Fingerprint, labelKey: 'admin.nav.dataRequests', section: 'platform' },
   { to: '/admin/settings', icon: Settings, labelKey: 'admin.nav.settings', section: 'platform' },
 ];

@@ -79,7 +79,9 @@
       "learn": "Learn",
       "business": "My business"
     },
-    "businessSpace": "My business"
+    "businessSpace": "My business",
+    "myData": "My data",
+    "regWatch": "Regulatory watch"
   },
   "footer": {
     "copyright": "© {{year}} {{brand}}. All rights reserved.",
@@ -509,7 +511,8 @@
     "toComplete": "[to be completed]",
     "subtitle": "How the platform processes and protects your personal data.",
     "analyticsTitle": "Audience measurement",
-    "analyticsBody": "If you accept it, FINCLUDIA uses Google Analytics to count page views and a few actions (sign-up, contact message, newsletter subscription, use of a simulator). These measurements contain neither your name, nor your email address, nor your financial data. Without your consent, Google Analytics is not loaded. You can withdraw your consent at any time with the “Cookies and audience measurement” link in the footer: measurement stops and its cookies are deleted."
+    "analyticsBody": "If you accept it, FINCLUDIA uses Google Analytics to count page views and a few actions (sign-up, contact message, newsletter subscription, use of a simulator). These measurements contain neither your name, nor your email address, nor your financial data. Without your consent, Google Analytics is not loaded. You can withdraw your consent at any time with the “Cookies and audience measurement” link in the footer: measurement stops and its cookies are deleted.",
+    "rightsForm": "To exercise your rights (access, rectification, objection, erasure, withdrawal of consent), use the form:"
   },
   "auth": {
     "login": {
@@ -537,7 +540,10 @@
       "emailTaken": "An account already exists with this email.",
       "passwordHint": "At least 8 characters.",
       "errorPasswordShort": "The password must be at least 8 characters long.",
-      "accountTypesError": "Unable to load the account types."
+      "accountTypesError": "Unable to load the account types.",
+      "solutionTitle": "You are creating: {{name}}",
+      "solutionNote": "This space has its own sections, fitted to your activity. You can open another space later.",
+      "spaceNote": "Your account type opens your space. Opening other spaces or solutions is reserved to Premium accounts, from « My spaces »."
     },
     "forgot": {
       "title": "Forgot password",
@@ -627,14 +633,14 @@
       "intro": "Your category determines some of the content and features you can access (sole trader, SME or industrial SME).",
       "categoryLabel": "Category",
       "save": "Save",
-      "saved": "Account type updated."
+      "saved": "Account type updated.",
+      "otherSpaces": "Only the types of the spaces you already have are offered. For another kind of business (PMI, startup…), first create its organisation from the space switcher; for another space, go through « My spaces »."
     },
     "premium": {
       "title": "Premium content",
       "intro": "Some articles, courses or tools are reserved for premium accounts. Here is how they will appear for an account without access:",
       "lockedTitle": "Content reserved for premium accounts",
       "lockedBody": "Upgrade to a premium account to unlock this content.",
-      "footNote": "This is a preview: the real access check happens every time content is opened.",
       "activeTitle": "Premium account active.",
       "activeBody": "Your account has access to premium content. Reserved content appears in the blog and the courses."
     },
@@ -757,7 +763,12 @@
     "oneScreen": "One screen at a time with a free account: your account is already open on another screen. Sign out of the other screen and try again (a screen idle for 30 minutes is freed on its own), or subscribe to use several screens.",
     "subscriptionAccounts": "Without a subscription you can have one account of your own. Subscribe from “Offers” to add more, or archive the one you no longer use.",
     "subscriptionRequired": "Inviting someone into a shared space is for subscribers. Subscribe from “Offers” to invite other people.",
-    "seeOffers": "See the offers"
+    "seeOffers": "See the offers",
+    "moduleNotForPublic": "This section is not part of your activity’s space.",
+    "solutionClosed": "This solution is not open on your account.",
+    "solutionRequired": "Choose the solution to open.",
+    "typeOtherSpace": "This account type has no space on your account yet. First create its organisation (or open its space from « My spaces »), then change type.",
+    "budgetNameTaken": "You already have a budget with this name over this period. Choose another name."
   },
   "state": {
     "loading": "Loading…",
@@ -889,7 +900,8 @@
       "assistantShort": "Assistant",
       "partners": "Partners",
       "forum": "Forum",
-      "regWatch": "Regulatory watch"
+      "regWatch": "Regulatory watch",
+      "dataRequests": "Data requests"
     },
     "shell": {
       "title": "Administration",
@@ -1361,7 +1373,11 @@
       "recentArticles": "Recent articles",
       "nothing": "Nothing yet.",
       "toComplete": "To complete ({{count}})",
-      "loadError": "Unable to load the dashboard."
+      "loadError": "Unable to load the dashboard.",
+      "staleSources": "Regulatory watch: sources due for a check: {{count}}",
+      "rulesToValidate": "Regulatory watch: rules to validate: {{count}}",
+      "rulesToPublish": "Regulatory watch: validated rules to publish: {{count}}",
+      "dataRequestsOpen": "Data requests waiting for an answer: {{count}}"
     },
     "blocks": {
       "palette": "Add a block",
@@ -3120,7 +3136,7 @@
   "fincludia": {
     "notComputed": "not computed",
     "simulationBadge": "SIMULATION",
-    "optional": "(optional)",
+    "optional": "optional",
     "months_one": "{{count, number(maximumFractionDigits: 2)}} month",
     "months_other": "{{count, number(maximumFractionDigits: 2)}} months",
     "why": "Why?",
@@ -3682,7 +3698,10 @@
     "committed": "Committed: {{amount}} ({{toCome}} planned still to come), that is {{percent}} of the envelope",
     "resourcesDetail": "Received: {{received}} · still expected: {{expected}}",
     "netFlowDetail": "Total resources {{resources}} − expenses {{spent}}",
-    "alreadyCovered": "This budget already has an envelope for this category."
+    "alreadyCovered": "This budget already has an envelope for this category.",
+    "nextMonthIncome": "Counted for the next month (paid at the end of the month): {{labels}}. Last month’s payment is already in the starting balance.",
+    "otherBudgets": "Already allocated by your other budgets",
+    "remainingAfterOthers": "After what your other budgets on this account already allocate."
   },
   "goals": {
     "title": "Goals",
@@ -4025,11 +4044,11 @@
     "copyPlan": "Copy last month",
     "planDone": "Plan copied.",
     "planResult": "{{created}} plan(s) added, {{skipped}} already there.",
-    "recurrencesTitle": "Subscriptions and recurrences",
+    "recurrencesTitle": "Regular income and expenses (salaries, rents, subscriptions…)",
     "monthlyCost": "Monthly cost of subscriptions",
     "yearlyCost": "Yearly cost of subscriptions",
-    "noRecurrence": "No recurrence tracked yet.",
-    "addRecurrence": "Add a recurrence",
+    "noRecurrence": "No regular income or expense yet.",
+    "addRecurrence": "Add a regular income or expense",
     "recurrenceAdded": "Recurrence added.",
     "recurrenceDeleted": "Recurrence no longer tracked.",
     "detected": "detected",
@@ -4136,7 +4155,11 @@
     "realIn": "Real income of the period",
     "plannedHint": "“Planned”: what was expected over the period — regular charges and income (already confirmed or still to come) and planned payments. “Real”: the movements recorded. For an expense to count as planned, declare it as a regular charge or plan it.",
     "provisionHow_one": "Calculation: {{left}} is left to set aside before {{date}}; the due date is within a month, so it all goes aside now: {{monthly}}.",
-    "provisionHow_other": "Calculation: {{left}} is left to set aside before {{date}}, that is {{count}} months until the due date: {{left}} ÷ {{count}} = {{monthly}} a month."
+    "provisionHow_other": "Calculation: {{left}} is left to set aside before {{date}}, that is {{count}} months until the due date: {{left}} ÷ {{count}} = {{monthly}} a month.",
+    "fundsNextMonth": "This income funds the next month",
+    "fundsNextMonthHelp": "paid at the end of the month, like a salary on the 27th: it counts in the following month’s budget",
+    "fundsNextMonthSaved": "Saved: your budgets take it into account.",
+    "seeRecurrences": "See my regular income and expenses"
   },
   "today": {
     "title": "Today",
@@ -4226,7 +4249,9 @@
     "debtLeft": "({{amount}} left)",
     "debtRecord": "Record a repayment",
     "alreadyInBalance": "Already in the starting balance",
-    "alreadyInDone": "Noted: this payment was already in the starting balance. It counts in its month's income, and the starting balance is brought back to what it was before it: the account's balance does not move."
+    "alreadyInDone": "Noted: this payment was already in the starting balance. It counts in its month's income, and the starting balance is brought back to what it was before it: the account's balance does not move.",
+    "expectedThisMonth": "Still expected this month",
+    "receivedEarly": "Received today"
   },
   "wealth": {
     "title": "Patrimony",
@@ -5265,8 +5290,8 @@
       "publics": {
         "PUB-01": "Liberal profession",
         "PUB-02": "Self-employed",
-        "PUB-03": "Start-up founder (project in preparation)",
-        "PUB-04": "Start-up",
+        "PUB-03": "Startup being created",
+        "PUB-04": "Operating startup",
         "PUB-05": "Micro-enterprise",
         "PUB-06": "SME",
         "PUB-07": "SMI (industry)",
@@ -5399,7 +5424,8 @@
         "alreadyMember": "This person is already a member or invited.",
         "versionMismatch": "Someone changed this record in the meantime: reload the page.",
         "memberRevoked": "This person’s access was removed: invite them again.",
-        "organisationNotFound": "This organisation is no longer accessible."
+        "organisationNotFound": "This organisation is no longer accessible.",
+        "solutionClosed": "This solution is not open on your account. Open it from « My spaces »."
       },
       "identityLater": "The tax ID, trade register and statistical ID are filled in afterwards, in the « Company file » tab.",
       "identityTitle": "Company identity",
@@ -5428,7 +5454,9 @@
         "pmi": "Small industry",
         "entreprise": "Company",
         "autre": "Other"
-      }
+      },
+      "solutionsMore": "Other solutions of this space, opened separately: {{names}}.",
+      "solutionsMoreLink": "My spaces"
     },
     "title": "My business",
     "intro": "Your sales, your purchases, your payments — and what actually came in and went out.",
@@ -5505,7 +5533,9 @@
       "types": {
         "saleInvoice": "Sales invoice",
         "quote": "Quote",
-        "purchaseInvoice": "Purchase invoice"
+        "purchaseInvoice": "Purchase invoice",
+        "proforma": "Pro forma invoice",
+        "deposit": "Down-payment invoice"
       },
       "client": "Client",
       "supplier": "Supplier",
@@ -5621,7 +5651,7 @@
         "contactKindMismatch": "A sale goes to a client, a purchase comes from a supplier.",
         "paymentBeforeIssue": "A payment cannot be dated before its invoice.",
         "categoryForPurchases": "Only a purchase has an expense family.",
-        "notEnoughStock": "There are not that many units left in this lot.",
+        "notEnoughStock": "Not enough stock of {{item}}: {{missing}} missing.",
         "lotRequired": "Choose the lot concerned.",
         "lotCostRequired": "Enter the total cost of the lot.",
         "lotNotFound": "This lot no longer exists for this item.",
@@ -5717,7 +5747,14 @@
         "notPublished": "Publish the passport before sharing it.",
         "notEligible": "Some invoices can no longer be financed: reload the list.",
         "passportNotFound": "This passport cannot be found.",
-        "batchNotFound": "This batch cannot be found."
+        "batchNotFound": "This batch cannot be found.",
+        "stockEntryPurchaseOnly": "Only a purchase brings items into the stock.",
+        "quoteNotAccepted": "A down payment is invoiced on an accepted quote or pro forma.",
+        "depositExceedsQuote": "The down payment is more than the quote is still worth.",
+        "resultRequired": "Write what the test showed before concluding.",
+        "creationStepsLeft": "Some creation steps are still to do.",
+        "notInCreation": "This organisation is not a startup being created.",
+        "stepCounted": "This step ticks itself from what is entered."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -5751,7 +5788,19 @@
       "disputeMarked": "Invoice marked as disputed.",
       "disputeCleared": "Dispute cleared.",
       "disputed": "Disputed since {{date}}: this invoice is not offered for financing.",
-      "sendHint": "« Mark as sent » only records that you passed this quote on (by e-mail, by hand…): FINCLUDIA sends nothing itself. Print it or save it as a PDF to pass it on, then record the answer with « Accept » or « Refuse »."
+      "sendHint": "« Mark as sent » only records that you passed this quote on (by e-mail, by hand…): FINCLUDIA sends nothing itself. Print it or save it as a PDF to pass it on, then record the answer with « Accept » or « Refuse ».",
+      "stockItem": "Stock item",
+      "noStockItem": "None (service)",
+      "inStock": "{{count}} {{unit}} in stock",
+      "stockEntry": "Into stock",
+      "noStockEntry": "None",
+      "stockQuantity": "Quantity received",
+      "stockNote": "When issued, the items sold leave the stock (oldest lot first) and their cost gives the invoice’s margin.",
+      "toDeposit": "Invoice a down payment",
+      "depositPrompt": "Down payment, excluding tax (VAT follows the quote’s rate):",
+      "depositOk": "Down-payment invoice issued: it will be deducted from the final invoice.",
+      "fromProforma": "From pro forma {{number}}",
+      "depositsDeducted": "Down payments already invoiced and deducted: {{list}}."
     },
     "pilot": {
       "tabsLabel": "Parts of the business space",
@@ -5769,7 +5818,8 @@
         "payroll": "Payroll",
         "accounting": "Accounting",
         "company": "Company file",
-        "watch": "Regulatory watch"
+        "watch": "Regulatory watch",
+        "validation": "Project validation"
       },
       "homes": {
         "PUB-01": "Liberal profession: fees, receivables, cash",
@@ -5779,9 +5829,9 @@
         "PUB-05": "Micro-business: till, sales, stock, margins",
         "PUB-06": "SME: performance, working capital, cash",
         "PUB-07": "Manufacturer: stock, costs, margin, working capital",
-        "PUB-08": "Micro-import: operations, costs, cash",
-        "PUB-09": "Import-export: operations, receivables, cash",
-        "PUB-10": "Diaspora: projects, budgets, cash"
+        "PUB-08": "Micro-importing: lots, stock, cash",
+        "PUB-09": "International trade: receivables, flows, cash",
+        "PUB-10": "Diaspora: project budget, disbursements, cash"
       },
       "homeDefault": "The essentials of your business",
       "figures": {
@@ -5913,7 +5963,34 @@
       "stepPlan": "The plan, week by week",
       "startReadOnly": "The starting balance is entered by a person who manages the cash.",
       "lotRefExample": "E.g. DN-2026-041",
-      "lotRefHint": "Optional. The number that lets you recognise this lot: delivery note, supplier invoice, lot number printed on the box… It is shown when you choose which lot to take units from."
+      "lotRefHint": "Optional. The number that lets you recognise this lot: delivery note, supplier invoice, lot number printed on the box… It is shown when you choose which lot to take units from.",
+      "tabsByPublic": {
+        "PUB-01": {
+          "sales": "Fees and invoices",
+          "accounting": "Obligations and accounting"
+        },
+        "PUB-02": {
+          "sales": "Sales and invoices",
+          "accounting": "Tax and social obligations"
+        },
+        "PUB-03": {
+          "funding": "Project funding"
+        },
+        "PUB-07": {
+          "stock": "Stock and production"
+        },
+        "PUB-08": {
+          "trade": "Micro-importing operations",
+          "sales": "Sales"
+        },
+        "PUB-09": {
+          "trade": "Import-export operations"
+        },
+        "PUB-10": {
+          "projects": "Projects in Algeria and wealth",
+          "funding": "Project funding"
+        }
+      }
     },
     "trade": {
       "title": "International operations",
@@ -7467,7 +7544,318 @@
       "title": "Quick actions",
       "invoice": "New invoice",
       "quote": "New quote",
-      "purchase": "Record a purchase invoice"
+      "purchase": "Record a purchase invoice",
+      "operation": "New operation",
+      "projects": "My projects in Algeria",
+      "validation": "Validate my project"
+    },
+    "tdb": {
+      "heading": "Your dashboards",
+      "notFollowed": "Not followed in this space yet: this figure needs data the platform does not collect yet.",
+      "noData": "No data entered for this figure yet.",
+      "titles": {
+        "TDB-001": "Practice home",
+        "TDB-002": "Revenue and specialities",
+        "TDB-003": "Collection",
+        "TDB-004": "Costs and profitability",
+        "TDB-005": "Forecast and equipment",
+        "TDB-021": "Activity",
+        "TDB-022": "Cash",
+        "TDB-023": "Costs and margin",
+        "TDB-024": "Projects",
+        "TDB-025": "Compliance",
+        "TDB-026": "Progress",
+        "TDB-027": "Clients and fees",
+        "TDB-028": "Activity profitability",
+        "TDB-006": "Self-employed home",
+        "TDB-007": "Invoices and collections",
+        "TDB-008": "Costs and margins",
+        "TDB-009": "Compliance and status",
+        "TDB-010": "Financing and progress",
+        "TDB-029": "Activity",
+        "TDB-030": "Cash",
+        "TDB-031": "Costs and margin",
+        "TDB-032": "Projects",
+        "TDB-033": "Compliance",
+        "TDB-034": "Progress",
+        "TDB-035": "Clients and fees",
+        "TDB-036": "Activity profitability",
+        "TDB-011": "Management cockpit",
+        "TDB-012": "Income and costs",
+        "TDB-013": "Working capital and collection",
+        "TDB-014": "Budget and risks",
+        "TDB-015": "Debt and financing",
+        "TDB-067": "Activity",
+        "TDB-068": "Cash",
+        "TDB-069": "Costs and margin",
+        "TDB-070": "Projects",
+        "TDB-071": "Compliance",
+        "TDB-072": "Progress",
+        "TDB-073": "Working capital",
+        "TDB-074": "Ratios",
+        "TDB-075": "Budget",
+        "TDB-076": "Management steering",
+        "TDB-077": "Cost analysis",
+        "TDB-016": "Industrial management",
+        "TDB-017": "Production and capacity",
+        "TDB-018": "Quality and costs",
+        "TDB-019": "Stock and supply",
+        "TDB-020": "Investments and cash",
+        "TDB-078": "Activity",
+        "TDB-079": "Cash",
+        "TDB-080": "Costs and margin",
+        "TDB-081": "Projects",
+        "TDB-082": "Compliance",
+        "TDB-083": "Progress",
+        "TDB-084": "Working capital",
+        "TDB-085": "Ratios",
+        "TDB-086": "Budget",
+        "TDB-087": "Management steering",
+        "TDB-088": "Cost analysis",
+        "TDB-089": "Production",
+        "TDB-037": "Activity",
+        "TDB-038": "Cash",
+        "TDB-039": "Costs and margin",
+        "TDB-040": "Projects",
+        "TDB-041": "Compliance",
+        "TDB-042": "Progress",
+        "TDB-043": "Runway",
+        "TDB-044": "Product milestones",
+        "TDB-045": "Financing",
+        "TDB-046": "Activity",
+        "TDB-047": "Cash",
+        "TDB-048": "Costs and margin",
+        "TDB-049": "Projects",
+        "TDB-050": "Compliance",
+        "TDB-051": "Progress",
+        "TDB-052": "Runway",
+        "TDB-053": "Product milestones",
+        "TDB-054": "Financing",
+        "TDB-055": "Traction",
+        "TDB-056": "Activity",
+        "TDB-057": "Cash",
+        "TDB-058": "Costs and margin",
+        "TDB-059": "Projects",
+        "TDB-060": "Compliance",
+        "TDB-061": "Progress",
+        "TDB-062": "Clients and fees",
+        "TDB-063": "Activity profitability",
+        "TDB-064": "Working capital",
+        "TDB-065": "Ratios",
+        "TDB-066": "Budget",
+        "TDB-125": "Limits control",
+        "TDB-126": "Operations profitability",
+        "TDB-127": "Flows and goods",
+        "TDB-128": "Proofs and compliance",
+        "TDB-129": "Import-export portfolio",
+        "TDB-130": "Margin per operation",
+        "TDB-131": "Exchange risk",
+        "TDB-132": "Documents and payments",
+        "TDB-133": "Project portfolio",
+        "TDB-134": "Receipts and expenses",
+        "TDB-135": "Assets and exchange",
+        "TDB-136": "Remote governance"
+      },
+      "ind": {
+        "honoraires_emis": "Fees invoiced",
+        "honoraires_encaisses": "Fees collected",
+        "charges_reglees": "Costs paid",
+        "creances_echues": "Overdue receivables",
+        "tresorerie_libre": "Free cash",
+        "provision_indicative": "Indicative provision",
+        "ca_par_prestation": "Revenue per service",
+        "volumes": "Volumes",
+        "honoraires_moyens": "Average fees",
+        "croissance_homogene": "Like-for-like growth",
+        "part_premier_segment": "Top segment share",
+        "part_clients_recurrents": "Recurring clients share",
+        "creances_030_jours": "Receivables 0–30 days",
+        "creances_3160_jours": "Receivables 31–60 days",
+        "creances_61_jours": "Receivables 61+ days",
+        "delai_moyen": "Average delay",
+        "paiements_partiels": "Partial payments",
+        "litiges": "Disputes",
+        "couts_directs": "Direct costs",
+        "charges_fixes": "Fixed costs",
+        "marge_par_prestation": "Margin per service",
+        "part_couts_personnel": "Staff costs share",
+        "marge_contributive": "Contribution margin",
+        "ecart_aux_objectifs": "Gap to targets",
+        "cash_initial": "Opening cash",
+        "minimum_13_semaines": "13-week minimum",
+        "date_de_tension": "Tension date",
+        "reserve_charges": "Costs reserve",
+        "service_dette_previsionnel": "Forecast debt service",
+        "retour_equipement": "Equipment payback",
+        "ca_facture": "Revenue invoiced",
+        "ca_encaisse": "Revenue collected",
+        "evolution": "Trend",
+        "cash_actuel": "Current cash",
+        "flux_net": "Net flow",
+        "minimum_futur": "Future minimum",
+        "variables": "Variable costs",
+        "contribution": "Contribution",
+        "budget": "Budget",
+        "avancement": "Progress",
+        "depenses": "Expenses",
+        "retard": "Delay",
+        "echeances": "Due dates",
+        "obligations": "Obligations",
+        "pieces_manquantes": "Missing documents",
+        "indice_de_progression": "Progress index",
+        "5_dimensions": "5 dimensions",
+        "impayes": "Unpaid",
+        "top_clients": "Top clients",
+        "delai": "Delay",
+        "marge_client_mission_et_seuil": "Margin per client/assignment and break-even",
+        "depenses_payees": "Expenses paid",
+        "creances": "Receivables",
+        "progression_seuil": "Progress to threshold",
+        "nombre_factures": "Number of invoices",
+        "delai_encaisse": "Collection delay",
+        "part_non_payee": "Unpaid share",
+        "ca_recurrent": "Recurring revenue",
+        "retards": "Late payments",
+        "avoirs": "Credit notes",
+        "charges_par_famille": "Costs by family",
+        "marge_brute_estimee": "Estimated gross margin",
+        "cout_par_mission": "Cost per assignment",
+        "resultat_de_gestion": "Management result",
+        "poids_couts_fixes": "Fixed costs weight",
+        "reserve_cash": "Cash reserve",
+        "echeances_a_30_jours": "Due within 30 days",
+        "regles_a_valider": "Rules to validate",
+        "marge_sous_seuil": "Margin below threshold",
+        "cotisations": "Contributions",
+        "justificatifs": "Supporting documents",
+        "stabilite_encaissement": "Collection stability",
+        "concentration_clients": "Client concentration",
+        "tresorerie_13_semaines": "13-week cash",
+        "completude_passeport": "Passport completeness",
+        "besoin_declare": "Declared need",
+        "scenarios_couts": "Cost scenarios",
+        "ca_et_croissance": "Revenue and growth",
+        "marge_brute": "Gross margin",
+        "tresorerie_disponible": "Available cash",
+        "bfr": "Working capital need",
+        "dso": "Days sales outstanding",
+        "dpo": "Days payable outstanding",
+        "dio": "Days inventory outstanding",
+        "dscr": "Debt service coverage",
+        "cash_13_semaines": "13-week cash",
+        "budget_reel": "Budget vs actual",
+        "3_actions": "3 actions",
+        "ca_net": "Net revenue",
+        "cout_des_ventes": "Cost of sales",
+        "resultat_operationnel": "Operating result",
+        "resultat_net": "Net result",
+        "marge_client_produit": "Margin per client/product",
+        "bfr_par_poste": "Working capital by item",
+        "concentration_top_client": "Top client concentration",
+        "ccc": "Cash conversion cycle",
+        "scenario_dso_10j": "Scenario: collection −10 days",
+        "budget_realise": "Budget achieved",
+        "ecart": "Gap %",
+        "evolution_prevision": "Forecast trend",
+        "risque_liquidite": "Liquidity risk",
+        "risque_clients": "Client risk",
+        "risque_change": "Exchange risk",
+        "plans_suivis": "Plans followed",
+        "dette_totale": "Total debt",
+        "echeances_12_mois": "Instalments over 12 months",
+        "besoin_de_financement": "Financing need",
+        "factures_candidates": "Eligible invoices",
+        "completude_dossier": "File completeness",
+        "frn": "Net working capital",
+        "liquidite": "Liquidity",
+        "solvabilite": "Solvency",
+        "rentabilite": "Profitability",
+        "prevu_realise_atterrissage": "Planned / actual / landing",
+        "ebe": "EBITDA",
+        "marge_nette": "Net margin",
+        "financement": "Financing",
+        "risques": "Risks",
+        "cout_par_client_produit_projet": "Cost per client/product/project",
+        "ca_et_marge": "Revenue and margin",
+        "cout_de_revient": "Cost price",
+        "cadence": "Output rate",
+        "utilisation_capacite": "Capacity use",
+        "taux_rebut": "Scrap rate",
+        "stocks": "Stocks",
+        "cash": "Cash",
+        "of_en_retard": "Late work orders",
+        "of_ouverts": "Open work orders",
+        "unites_prevues": "Units planned",
+        "unites_conformes": "Compliant units",
+        "heures_ligne": "Line hours",
+        "capacite_libre": "Free capacity",
+        "goulot_principal": "Main bottleneck",
+        "heures_retouche": "Rework hours",
+        "cout_pertes": "Cost of losses",
+        "ecart_matiere": "Material variance",
+        "ecart_cout_unitaire": "Unit cost variance",
+        "marge_produit": "Product margin",
+        "stock_matieres": "Raw materials stock",
+        "encours": "Work in progress",
+        "produits_finis": "Finished goods",
+        "ruptures_critiques": "Critical stock-outs",
+        "fournisseur_dependant": "Supplier dependence",
+        "capex_planifie": "Planned capex",
+        "retours_projets": "Project returns",
+        "economies_energie": "Energy savings",
+        "couts_maintenance": "Maintenance costs",
+        "couverture_dette": "Debt coverage",
+        "capacite": "Capacity",
+        "utilisation": "Use",
+        "rebut": "Scrap",
+        "cout_unitaire": "Unit cost",
+        "consommation_nette_et_mois_restants": "Net burn and months left",
+        "livrables": "Deliverables",
+        "dates": "Dates",
+        "ecarts": "Gaps",
+        "besoin": "Need",
+        "financement_acquis": "Financing secured",
+        "preparation": "Preparation",
+        "mrr": "Monthly recurring revenue",
+        "croissance": "Growth",
+        "attrition": "Churn",
+        "cac": "Customer acquisition cost",
+        "ecart_a_limite_de_suivi": "Gap to tracking limit",
+        "taux_de_couverture_justificatifs": "Supporting documents coverage",
+        "valeur_du_stock_micro_import": "Micro-import stock value",
+        "besoin_de_tresorerie_avant_vente": "Cash need before sale",
+        "chiffre_daffaires_micro_import": "Micro-import revenue",
+        "marge_par_operation": "Margin per operation",
+        "marge_micro_importation_par_unite": "Micro-import margin per unit",
+        "cout_rendu_unitaire": "Landed unit cost",
+        "taux_de_marge_operation": "Operation margin rate",
+        "achat_converti": "Converted purchase",
+        "cout_rendu_total": "Total landed cost",
+        "taux_davarie_du_lot": "Lot damage rate",
+        "cout_complet_operation_import": "Full import operation cost",
+        "marge_export_estimee": "Estimated export margin",
+        "montant_creance_export": "Export receivable",
+        "delai_livraison": "Delivery time",
+        "taux_documents_operation": "Operation documents rate",
+        "marge_import_par_lot": "Import margin per lot",
+        "cout_de_reglement_international": "International payment cost",
+        "cout_previsionnel_de_transport": "Forecast transport cost",
+        "exposition_au_change": "Exchange exposure",
+        "impact_stress_de_change": "Exchange stress impact",
+        "ecart_de_tresorerie_commerce_exterieur": "Foreign trade cash gap",
+        "taux_de_couverture_garantie": "Guarantee coverage rate",
+        "ecart_budgetaire_projet_diaspora": "Diaspora project budget gap",
+        "taux_avancement_des_jalons": "Milestones progress",
+        "projets_en_depassement": "Projects over budget",
+        "tresorerie_projet_diaspora": "Diaspora project cash",
+        "montant_a_financer_restant": "Amount still to finance",
+        "taux_justificatifs_projet": "Project receipts rate",
+        "depenses_non_justifiees": "Unjustified expenses",
+        "taux_cloture_actions_projet": "Project actions closed",
+        "patrimoine_brut_diaspora": "Gross diaspora assets",
+        "patrimoine_net_diaspora": "Net diaspora assets",
+        "impact_change_projet_diaspora": "Exchange impact on project"
+      }
     }
   },
   "creditSim": {
@@ -8362,7 +8750,8 @@
     "linkHint": "On each due date, this income is offered in “Today” to confirm it arrived: it then counts in your income and on the account, once.",
     "deleted": "Income deleted.",
     "deleteConfirm": "Delete “{{label}}”? It will no longer be offered. Payments already received stay in your movements.",
-    "included": {}
+    "included": {},
+    "fundsNextTag": "funds the next month"
   },
   "shared": {
     "backToSpaces": "My spaces",
@@ -9192,7 +9581,11 @@
     },
     "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
     "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
-    "noneAdmin": "Create a space and add members"
+    "noneAdmin": "Create a space and add members",
+    "regWatchTitle": "Regulatory watch: rules to validate",
+    "regWatchIntro": "Your firm is a regulatory validator: read each rule in its official source, then validate it or reject it with a reason. FINCLUDIA then publishes it.",
+    "regWatchReadOnly": "The firm’s manager or controller validates the rules; you can read them.",
+    "regWatchNone": "No rule to validate for now."
   },
   "myCohorts": {
     "title": "Courses offered",
@@ -9555,7 +9948,12 @@
       "premiumOnly": "Opening an additional space is reserved to Premium accounts.",
       "premiumBadge": "Premium",
       "open": "Open this space",
-      "goPremium": "Discover Premium access"
+      "goPremium": "Discover Premium access",
+      "openSolution": "Open this solution",
+      "allTitle": "Every path",
+      "allIntro": "Each path is a space of its own, with its own data. A kind of business of your space starts freely; another space or another international solution opens with a Premium account.",
+      "allIntroPremium": "Each path is a space of its own, with its own data. Start or open the one you need.",
+      "start": "Start this space"
     },
     "mine": "My spaces",
     "budget": {
@@ -9563,6 +9961,69 @@
     },
     "shared": {
       "intro": "Expenses, budgets and tasks shared with your close ones."
+    },
+    "publics": {
+      "PUB-01": {
+        "name": "Liberal profession",
+        "title": "Liberal profession space",
+        "intro": "Your fees, receivables, cash and assignments, apart from your personal budget."
+      },
+      "PUB-02": {
+        "name": "Auto-entrepreneur",
+        "title": "Auto-entrepreneur space",
+        "intro": "Your turnover, your threshold, your receipts and your tax and social deadlines."
+      },
+      "PUB-03": {
+        "name": "Startup being created",
+        "title": "Startup in creation space",
+        "intro": "The creation steps of your startup, from the idea to registration, then your management dashboard."
+      },
+      "PUB-04": {
+        "name": "Operating startup",
+        "title": "Startup space",
+        "intro": "Your financial autonomy, your growth, your team and your fund raising."
+      },
+      "PUB-05": {
+        "name": "Micro-enterprise",
+        "title": "Micro-enterprise space",
+        "intro": "Your cash, sales, expenses, stock and margins."
+      },
+      "PUB-06": {
+        "name": "SME",
+        "title": "SME space",
+        "intro": "The performance, working capital, cash, budget and risks of your company."
+      },
+      "PUB-07": {
+        "name": "Manufacturer (SMI)",
+        "title": "SMI space",
+        "intro": "The production, unit costs, capacity and stock of your plant."
+      },
+      "PUB-08": {
+        "name": "Micro-importing",
+        "title": "Micro-importing space",
+        "intro": "Your micro-importing operations: landed cost, reception, sale, proofs and cash."
+      },
+      "PUB-09": {
+        "name": "International trade",
+        "title": "International trade space",
+        "intro": "Your import-export operations: partners, Incoterms, payments, customs, exchange and foreign-currency receivables."
+      },
+      "PUB-10": {
+        "name": "Diaspora",
+        "title": "Diaspora space",
+        "intro": "Your projects in Algeria from abroad: budgets, milestones, disbursements, proofs and wealth in several currencies."
+      }
+    },
+    "solutionClosed": {
+      "title": "The « {{name}} » solution is not open on your account",
+      "standard": "Each international solution (micro-importation, import-export, diaspora) is a separate access. Opening another one is reserved to Premium accounts.",
+      "premium": "Each international solution (micro-importation, import-export, diaspora) is a separate access. Open it from « My spaces »: it starts empty, with its own data.",
+      "open": "Go to « My spaces »"
+    },
+    "preview": {
+      "modules": "What this space contains",
+      "figures": "What its dashboard follows",
+      "start": "Create your organisation below to start this space: it will have its own data, apart from your other spaces."
     }
   },
   "firm": {
@@ -9912,7 +10373,7 @@
   },
   "regWatch": {
     "title": "Regulatory watch",
-    "intro": "The texts that concern your organisation, by its public and its wilaya. Each one was read in its official source, then checked by two people at FINCLUDIA before being published.",
+    "intro": "The texts that concern your organisation, by its public and its wilaya. Each one was read in its official source and checked by FINCLUDIA before being published.",
     "unread": "Unread: {{count}}",
     "profileIncomplete": "The organisation’s file does not state its public or its wilaya: some rules are marked “impact to confirm”.",
     "completeProfile": "Complete the file",
@@ -9987,11 +10448,16 @@
       "saved": "Subscription saved.",
       "consentRequired": "Tick the consent to receive emails.",
       "save": "Save"
-    }
+    },
+    "publicTitle": "Regulatory watch",
+    "publicIntro": "The tax, social, customs and banking texts in force or coming, read in their official source and checked by FINCLUDIA before publication.",
+    "publicEmpty": "No rule published yet.",
+    "publicCta": "In your business space, the watch shows the rules that concern your activity and your wilaya, and tells you of each new one.",
+    "publicCtaButton": "Create my space"
   },
   "adminRegWatch": {
     "title": "Regulatory watch",
-    "intro": "Each rule is written from an official source, approved by two administrators who are not its author, then published. Until then, no organisation sees it.",
+    "intro": "Each rule is written from an official source, validated by an administrator (the author may validate their own rule), then published. Until then, no organisation sees it.",
     "views": {
       "rules": "Rules",
       "sources": "Sources",
@@ -10001,8 +10467,8 @@
     "allStatuses": "All statuses",
     "status": {
       "draft": "Draft",
-      "submitted": "Under review",
-      "approved": "Approved",
+      "submitted": "To validate",
+      "approved": "Validated",
       "published": "Published",
       "rejected": "Rejected",
       "replaced": "Replaced",
@@ -10015,11 +10481,10 @@
       "theme": "Theme",
       "effect": "In force from",
       "status": "Status",
-      "review": "Review"
+      "review": "Validation"
     },
-    "approvals": "Approvals: {{count}}/2",
     "editRule": "Edit {{key}} (version {{version}})",
-    "formHint": "Write from the official text, without interpreting. Submitting the rule for review requires an official https address, a date of entry into force and a summary.",
+    "formHint": "Write from the official text, without interpreting. Submitting the rule requires an official https address, a date of entry into force and a summary.",
     "f": {
       "title": "Title",
       "reference": "Text",
@@ -10048,17 +10513,14 @@
     "reviewSteps": "Review steps",
     "steps": {
       "author": "Drafting",
-      "first": "1st approval",
-      "second": "2nd approval",
+      "validation": "Validation",
       "published": "Publication"
     },
     "cohort": "Concerns {{organisations}} organisation(s) and {{people}} person(s).",
     "cohortIndeterminate": "Including {{count}} with an incomplete file (impact to confirm).",
-    "cannotApproveOwn": "You are the author: two other administrators must approve.",
-    "needsAnother": "You have already approved: another administrator must give the second approval.",
     "edit": "Edit",
-    "submit": "Submit for review",
-    "approve": "Approve",
+    "submit": "Submit",
+    "approve": "Validate",
     "reject": "Reject",
     "publish": "Publish",
     "publishConfirm": "Publish this rule? {{organisations}} organisation(s) will be told.",
@@ -10073,17 +10535,16 @@
       "created": "Created",
       "edited": "Edited",
       "submitted": "Submitted",
-      "approved1": "1st approval",
-      "approved2": "2nd approval",
       "rejected": "Rejected",
       "published": "Published",
       "notified": "Organisations told: {{count}}",
       "withdrawn": "Withdrawn",
-      "versioned": "New version"
+      "versioned": "New version",
+      "approved": "Validated"
     },
     "done": {
-      "submitted": "Rule submitted for review.",
-      "approved": "Approval saved.",
+      "submitted": "Rule submitted: it remains to be validated.",
+      "approved": "Rule validated: it can be published.",
       "rejected": "Rule rejected.",
       "published": "Rule published: the organisations concerned are told.",
       "versioned": "New version created as a draft.",
@@ -10093,10 +10554,8 @@
       "sent": "Bulletin sent. Recipients: {{count}}."
     },
     "errors": {
-      "ownRule": "The author of a rule cannot approve it.",
-      "alreadyApproved": "You have already approved this rule: another person is needed.",
       "notSubmitted": "The rule is not under review.",
-      "notApproved": "Two approvals are needed before publishing.",
+      "notApproved": "The rule must be validated before being published.",
       "notEditable": "Only a draft or a rejected rule can be edited.",
       "incomplete": "The official source, the date of entry into force or the summary is missing.",
       "sourceNotOfficial": "The source must be an official https address.",
@@ -10134,6 +10593,199 @@
     "sendConfirm": "Send the bulletin to the subscribers ({{count}})?",
     "sentBulletins": "Bulletins sent",
     "bulletinStats": "rules: {{rules}} · recipients: {{count}}",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "validatedBy": "Validated by {{name}}"
+  },
+  "dataRequest": {
+    "title": "My personal data",
+    "intro": "Ask for access to your data, its correction or its erasure, object to a processing or withdraw your consent. Each request gets a reference and an answer.",
+    "rightsTitle": "Your rights",
+    "kinds": {
+      "acces": "Access",
+      "rectification": "Rectification",
+      "opposition": "Objection",
+      "effacement": "Erasure",
+      "retrait": "Withdrawal of consent",
+      "autre": "Other question"
+    },
+    "kindHelp": {
+      "acces": "Know which data we keep about you, and get a copy.",
+      "rectification": "Correct inaccurate or incomplete data.",
+      "opposition": "Object, on legitimate grounds, to a processing of your data.",
+      "effacement": "Ask for your data to be deleted.",
+      "retrait": "Withdraw a consent you gave (sharing, emails…)."
+    },
+    "law": "These rights are granted by Algerian law no. 18-07 of 10 June 2018 on the protection of natural persons in the processing of personal data.",
+    "formTitle": "Send a request",
+    "kindLabel": "Your request is about",
+    "name": "Full name",
+    "email": "Email address",
+    "message": "Your request",
+    "placeholders": {
+      "acces": "For example: I would like a copy of my account’s data.",
+      "rectification": "Say which data to correct and the right value.",
+      "opposition": "Say which processing and your reason.",
+      "effacement": "Say which data or account to delete.",
+      "retrait": "Say which consent you withdraw.",
+      "autre": "Your question about your data."
+    },
+    "hint": "We will answer at this address. For a request about an account, use that account’s address: it lets us check the request comes from you.",
+    "send": "Send the request",
+    "sentTitle": "Request recorded",
+    "sentBody": "Your request is recorded under reference {{reference}}, on {{date}}. An acknowledgement is sent to {{email}}, and the answer will reach you at the same address.",
+    "another": "Send another request",
+    "historyTitle": "My requests",
+    "statuses": {
+      "received": "Received",
+      "in_progress": "Being handled",
+      "answered": "Answered",
+      "rejected": "Refused"
+    },
+    "signedOut": "Sign in to follow your requests from this page.",
+    "tooMany": "Too many requests in a short time. Try again in an hour."
+  },
+  "adminDataRequests": {
+    "title": "Data requests",
+    "intro": "The requests received under law 18-07: access, rectification, objection, erasure, withdrawal of consent. The answer is emailed to the person.",
+    "filter": "Status",
+    "all": "All",
+    "none": "No request with this status.",
+    "hasAccount": "FINCLUDIA account",
+    "answer": "Answer",
+    "take": "Take charge",
+    "answerSend": "Answer",
+    "reject": "Refuse",
+    "saved": "Request updated.",
+    "answerRequired": "Write the answer before answering or refusing."
+  },
+  "startupValidation": {
+    "title": "Validate the project",
+    "intro": "Before launching: write what must be true for the project to work, test it with real customers, and note what you observed. A validated or invalidated hypothesis is worth more than one never tested.",
+    "kpis": {
+      "tested": "Hypotheses tested",
+      "rate": "Share tested",
+      "validated": "Hypotheses validated",
+      "milestones": "Milestones reached"
+    },
+    "hypothesesTitle": "Hypotheses",
+    "noHypothesis": "No hypothesis yet. Start with the problem you solve.",
+    "kinds": {
+      "probleme": "Problem",
+      "solution": "Solution",
+      "marche": "Market",
+      "prix": "Price",
+      "canal": "Channel",
+      "autre": "Other"
+    },
+    "statuses": {
+      "a_tester": "To test",
+      "en_test": "Testing",
+      "validee": "Validated",
+      "invalidee": "Invalidated"
+    },
+    "testLine": "Test: {{test}}",
+    "criterionLine": "It holds if: {{criterion}}",
+    "resultLine": "Observed: {{result}}",
+    "start": "Start the test",
+    "result": "What the test showed",
+    "resultPlaceholder": "What the test showed (required to conclude)",
+    "validate": "Validated",
+    "invalidate": "Invalidated",
+    "retest": "Test again",
+    "delete": "Delete",
+    "newHypothesis": "New hypothesis",
+    "kind": "Type",
+    "statement": "Hypothesis",
+    "statementPlaceholder": "For example: small shops lose time following their credit sales.",
+    "test": "How to test it",
+    "testPlaceholder": "For example: 15 interviews with shopkeepers",
+    "criterion": "It holds if…",
+    "criterionPlaceholder": "For example: at least 10 out of 15 confirm it",
+    "add": "Add the hypothesis",
+    "milestonesTitle": "Project milestones",
+    "noMilestone": "No milestone yet.",
+    "milestone": "Milestone",
+    "milestonePlaceholder": "For example: first prototype shown to 5 customers",
+    "dueDate": "By",
+    "addMilestone": "Add the milestone",
+    "saved": "Saved.",
+    "added": "Added.",
+    "deleted": "Deleted.",
+    "resultRequired": "Write what the test showed before concluding."
+  },
+  "startupCreation": {
+    "title": "Create your startup, step by step",
+    "intro": "First the project, then the creation of the company. Some steps tick themselves from what you enter; tick the others once done. The management dashboard opens once the startup is created.",
+    "progress": "{{done}} of {{total}} steps done",
+    "phases": {
+      "projet": "1. The project",
+      "formalites": "2. Creating the company"
+    },
+    "steps": {
+      "idee": {
+        "title": "Describe your idea",
+        "hint": "The problem you solve, for whom, and your solution. Write your activity in the project file."
+      },
+      "marche": {
+        "title": "Study your market",
+        "hint": "Who will buy, how many they are, who already serves them today and at what price."
+      },
+      "hypotheses": {
+        "title": "Write your hypotheses",
+        "hint": "At least 3 hypotheses in the validation workshop: problem, solution, price, channel…"
+      },
+      "tests": {
+        "title": "Test your hypotheses",
+        "hint": "At least 3 hypotheses tested, one of them validated, with what each test showed."
+      },
+      "plan": {
+        "title": "Draw up your plan",
+        "hint": "Your forecast budget: launch expenses, first expected sales, months of autonomy."
+      },
+      "financement": {
+        "title": "Gather the funding",
+        "hint": "Personal contribution, honour loan, startup funds, partners or crowdfunding."
+      },
+      "label": {
+        "title": "Apply for the « Startup » label",
+        "hint": "The national label opens benefits; check its conditions with the body that grants it."
+      },
+      "statuts": {
+        "title": "Choose the legal form and draft the articles",
+        "hint": "The form (EURL, SARL, SPA…) decides the next steps; get support if needed."
+      },
+      "registre": {
+        "title": "Register with the trade register",
+        "hint": "Ticked as soon as the trade register number is entered in the file."
+      },
+      "fiscal": {
+        "title": "Obtain the NIF and the NIS",
+        "hint": "Ticked as soon as the NIF and the NIS are entered in the file."
+      },
+      "banque": {
+        "title": "Open the company bank account",
+        "hint": "The account in the company’s name, separate from your personal accounts."
+      },
+      "affiliation": {
+        "title": "Register with social security",
+        "hint": "The manager’s registration and, when the time comes, the declaration of employees with the body concerned."
+      }
+    },
+    "optional": "optional",
+    "autoDone": "Done, from what you entered",
+    "autoTodo": "Ticks itself once entered",
+    "markDone": "Done",
+    "open": {
+      "company": "Open the file",
+      "validation": "Open the validation workshop",
+      "steer": "Open the budget",
+      "funding": "Open funding"
+    },
+    "readyText": "Every step is done: declare your startup created to reach the management dashboard.",
+    "notReadyText": "The management dashboard opens when every required step is done.",
+    "finish": "My startup is created",
+    "confirm": "Your startup becomes operating: its home becomes the management dashboard. Continue?",
+    "saved": "Saved.",
+    "created": "Well done, your startup is created!"
   }
 }

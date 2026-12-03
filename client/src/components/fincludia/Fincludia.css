@@ -196,6 +196,10 @@
 
 .fin-hint {
   margin: 0;
+  /* R25-08: a grid item may shrink below its longest word, never past the screen. */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-size: 0.8rem;
   color: var(--text);
   opacity: 0.8;

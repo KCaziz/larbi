@@ -2,16 +2,20 @@ import { useState } from 'react';
 import { BadgeCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/useAuth.js';
+import { useApi } from '../../lib/useApi.js';
 import { errorKey } from '../../lib/api.js';
-import { accountTypeLabel, useAccountTypes } from '../../lib/accountTypes.js';
+import { accountTypeLabel, typeReached, useAccountTypes } from '../../lib/accountTypes.js';
 import Button from '../../components/ui/Button.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import '../Pages.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 export default function AccountTypePage() {
   const { t } = useTranslation();
   const { user, updateAccountType } = useAuth();
   const accountTypes = useAccountTypes();
+  // R29: the windows the person already works in (their organisations' publics).
+  const windows = useApi('/fin/entreprise/organisations?toutes=1');
   const [selected, setSelected] = useState(user.accountType);
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -37,7 +41,7 @@ export default function AccountTypePage() {
       <div className="form-card form-card-sm">
         <form className="form-stack" onSubmit={handleSubmit}>
           <div className="form-field">
-            <label htmlFor="accountType">{t('account.type.categoryLabel')}</label>
+            <label htmlFor="accountType">{fieldLabel(t('account.type.categoryLabel'))}</label>
             <select
               id="accountType"
               value={selected}
@@ -47,12 +51,13 @@ export default function AccountTypePage() {
               {accountTypes.status !== 'ready' && (
                 <option value={user.accountType}>{accountTypeLabel(user.accountType)}</option>
               )}
-              {accountTypes.types.map((type) => (
+              {accountTypes.types.filter((type) => typeReached(user, type, windows.data?.organisations ?? [])).map((type) => (
                 <option key={type.value} value={type.value}>
                   {accountTypeLabel(type)}
                 </option>
               ))}
             </select>
+            <small className="form-hint">{t('account.type.otherSpaces')}</small>
             {accountTypes.status === 'error' && (
               <small className="form-hint form-hint-error" role="alert">
                 {t('auth.register.accountTypesError')}

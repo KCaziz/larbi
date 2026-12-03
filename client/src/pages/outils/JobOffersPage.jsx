@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import Section from '../../components/ui/Section.jsx';
 import './Simulators.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Job-offer comparator (P4-12), screen ET08. Two or three offers compared on
 // what they really leave: the salary, what can be priced around it, and what the
@@ -102,7 +103,7 @@ export default function JobOffersPage() {
           {offers.map((offer, index) => (
             // The index is the row's identity: an offer has no id of its own.
             <fieldset className="simulator-list" key={index}>
-              <legend>{t('jobOffers.offerNumber', { number: index + 1 })}</legend>
+              <legend>{fieldLabel(t('jobOffers.offerNumber', { number: index + 1 }))}</legend>
               <div className="simulator-row">
                 {['label', ...MONEY_FIELDS, 'commuteMinutes', 'nonMonetisableBenefits'].map((key) => {
                   const isMoney = MONEY_FIELDS.includes(key);
@@ -110,7 +111,7 @@ export default function JobOffersPage() {
                   return (
                     <div className="form-field" key={key}>
                       <label htmlFor={`offer-${index}-${key}`}>
-                        {t(`jobOffers.fields.${key}`)}
+                        {fieldLabel(t(`jobOffers.fields.${key}`))}
                         {isMoney && <span className="simulator-unit"> ({CURRENCY})</span>}
                         {!REQUIRED.includes(key) && <span className="simulator-unit"> — {t('simulators.optional')}</span>}
                       </label>
@@ -146,14 +147,14 @@ export default function JobOffersPage() {
           <div className="comparison-weights">
             <label className="comparison-toggle" htmlFor="scored">
               <input id="scored" type="checkbox" checked={scored} onChange={(e) => setScored(e.target.checked)} />
-              {t('jobOffers.useScore')}
+              {fieldLabel(t('jobOffers.useScore'))}
             </label>
             <p className="comparison-note">{t('jobOffers.scoreNote')}</p>
             {scored && (
               <div className="simulator-fields">
                 {CRITERIA.map((key) => (
                   <div className="form-field" key={key}>
-                    <label htmlFor={`weight-${key}`}>{t('jobOffers.weightOf', { criterion: t(`comparison.criteria.${key}`) })}</label>
+                    <label htmlFor={`weight-${key}`}>{fieldLabel(t('jobOffers.weightOf', { criterion: t(`comparison.criteria.${key}`) }))}</label>
                     <input
                       id={`weight-${key}`}
                       type="number"

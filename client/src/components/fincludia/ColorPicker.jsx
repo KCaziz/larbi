@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P10-02 — the person's own colour for a category, a budget or an account.
 // A short palette of contrasted colours, each with its NAME (a colour never
@@ -23,17 +24,17 @@ export default function ColorPicker({ name, value, onChange, legend }) {
   const current = value ? value.toUpperCase() : '';
   return (
     <fieldset className="fin-color-picker">
-      <legend>{legend ?? t('colorPicker.legend')}</legend>
+      <legend>{fieldLabel(legend ?? t('colorPicker.legend'))}</legend>
       <div className="fin-color-options">
         <label className={`fin-color-option fin-color-default${current === '' ? ' fin-color-chosen' : ''}`}>
           <input type="radio" name={name} value="" checked={current === ''} onChange={() => onChange(null)} />
-          <span>{t('colorPicker.default')}</span>
+          <span>{fieldLabel(t('colorPicker.default'))}</span>
         </label>
         {COLOR_PALETTE.map((color) => (
           <label key={color.key} className={`fin-color-option${current === color.value ? ' fin-color-chosen' : ''}`} title={t(`colorPicker.colors.${color.key}`)}>
             <input type="radio" name={name} value={color.value} checked={current === color.value} onChange={() => onChange(color.value)} />
             <span className="fin-color-swatch" style={{ background: color.value }} aria-hidden="true" />
-            <span className="sr-only">{t(`colorPicker.colors.${color.key}`)}</span>
+            <span className="sr-only">{fieldLabel(t(`colorPicker.colors.${color.key}`))}</span>
           </label>
         ))}
       </div>

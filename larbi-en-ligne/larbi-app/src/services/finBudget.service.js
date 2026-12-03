@@ -8,7 +8,7 @@
 // found".
 
 import { REFERENCE_CATEGORIES } from '../constants/finCategoryReference.js';
-import { assignToEnvelopes, buildBudgetView } from './finBudgetView.service.js';
+import { assignToEnvelopes, buildBudgetView, wholeCalendarMonths } from './finBudgetView.service.js';
 import { BUDGET_RECURRENCES, DEFAULT_ALERT_THRESHOLDS, ENVELOPE_KINDS } from '../constants/finBudget.js';
 import { HttpError } from '../utils/httpError.js';
 import { recordChange, recordCorrection } from './finChange.service.js';
@@ -209,7 +209,20 @@ async function spendAccount(prisma, userId, accountId, currency) {
   return (await usableAccount(prisma, userId, accountId, currency)).id;
 }
 
+// R29 (2026-12-03): « on peut créer deux budgets avec le même nom ». Two live
+// budgets of one person over the same days never share a name (case aside):
+// they could not be told apart in a list, an alert or a choice. The same name
+// month after month (« Courant » in January, then in February) stays possible.
+async function assertFreeLabel(prisma, userId, label, periodStart, periodEnd, exceptId = null) {
+  const taken = await prisma.finBudget.findFirst({
+    where: { userId, deletedAt: null, label: label.trim(), periodStart: { lte: periodEnd }, periodEnd: { gte: periodStart }, ...(exceptId ? { id: { not: exceptId } } : {}) },
+    select: { id: true },
+  });
+  if (taken) throw new HttpError(409, 'A budget already has this name', { reason: 'budgetNameTaken' });
+}
+
 export async function createBudget(prisma, userId, body) {
+  await assertFreeLabel(prisma, userId, body.label, body.periodStart, body.periodEnd);
   if (!BUDGET_RECURRENCES.includes(body.recurrence ?? 'monthly')) {
     throw new HttpError(422, 'Unknown recurrence', { reason: 'unknownRecurrence' });
   }
@@ -306,6 +319,7 @@ export async function updateBudget(prisma, userId, id, body) {
   const periodStart = fields.periodStart ?? before.periodStart;
   const periodEnd = fields.periodEnd ?? before.periodEnd;
   if (periodEnd <= periodStart) throw new HttpError(422, 'A period ends after it starts', { reason: 'period' });
+  if (fields.label !== undefined || fields.periodStart !== undefined || fields.periodEnd !== undefined) await assertFreeLabel(prisma, userId, fields.label ?? before.label, periodStart, periodEnd, id);
   fields.accountId = await spendAccount(prisma, userId, fields.accountId, fields.currency ?? before.currency);
 
   return prisma.$transaction(async (tx) => {
@@ -590,10 +604,18 @@ export async function loadBudgetData(prisma, userId, budget) {
   // budget's resources: a salary counts once, expected then received, never twice.
   const to = throughEndOfDay(budget.periodEnd);
   const periodData = await loadCalendarData(prisma, userId, { from: budget.periodStart, to });
-  const expectedIncome = collectEvents({ ...periodData, from: budget.periodStart, to, currency: budget.currency, occurrencesOf: occurrencesWithOutcome })
-    .filter((event) => event.kind === 'recurrence' && event.inflow && event.currency === budget.currency && (!budget.accountId || !event.accountId || event.accountId === budget.accountId))
-    .reduce((sum, event) => sum + event.value, 0);
-  return { envelopes, movements, startBalance, incomes, goals, provisions, expectedIncome, carry: carries ? await carryFromPrevious(prisma, userId, budget) : null };
+  const onAccount = (event) => event.kind === 'recurrence' && event.inflow && event.currency === budget.currency && (!budget.accountId || !event.accountId || event.accountId === budget.accountId);
+  // R28: an income that funds the next month (a salary on the 27th) belongs to
+  // the budget of the month AFTER it falls: the one falling in this period goes
+  // to the next budget, the one that fell in the month before is this one's.
+  const shifted = await shiftedIncome(prisma, userId, budget, periodData.recurrences);
+  const expectedIncome =
+    collectEvents({ ...periodData, from: budget.periodStart, to, currency: budget.currency, occurrencesOf: occurrencesWithOutcome })
+      .filter((event) => onAccount(event) && !shifted.ids.has(event.sourceId))
+      .reduce((sum, event) => sum + event.value, 0) + shifted.lateExpected(onAccount);
+  // R28: what the other budgets of the same account and period already allocate.
+  const otherBudgets = await otherBudgetsOfAccount(prisma, userId, budget);
+  return { envelopes, movements, startBalance, incomes, goals, provisions, expectedIncome, shiftedIncome: shifted.view, otherBudgets, carry: carries ? await carryFromPrevious(prisma, userId, budget) : null };
 }
 
 /**
@@ -723,4 +745,98 @@ export async function historyByCategory(prisma, userId, { from, to, currency }) 
       label: byId.get(group.categoryId).label,
       total: group._sum.value ?? 0,
     }));
+}
+
+// ---- R28 (2026-12-03, le client) ------------------------------------------------
+
+const DAY_MS = 86_400_000;
+const shiftMonths = (date, months) => {
+  const d = new Date(date);
+  const day = d.getUTCDate();
+  const moved = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()));
+  const last = new Date(Date.UTC(moved.getUTCFullYear(), moved.getUTCMonth() + 1, 0)).getUTCDate();
+  moved.setUTCDate(Math.min(day, last));
+  return moved;
+};
+
+/**
+ * « Les ressources en fin de période donnent un doublon » (client, 2026-12-03):
+ * a salary paid on the 27th is in the balance at the start of the next month,
+ * and was counted AGAIN as expected at the end of that month. An income that
+ * funds the next month (recurrence.fundsNextMonth) counts in the budget of the
+ * month after it falls:
+ *   - its occurrence due in this period is not this budget's: not expected
+ *     here, and, once received, not this budget's income either;
+ *   - its occurrence due in the month before is this budget's: already in the
+ *     starting balance when it was received before the period and the budget
+ *     counts the balance; added as received when it does not; still expected
+ *     when it has not come yet.
+ */
+async function shiftedIncome(prisma, userId, budget, recurrences) {
+  const rows = (recurrences ?? []).filter((r) => r.fundsNextMonth && r.kind === 'income' && r.currency === budget.currency && (!budget.accountId || !r.accountId || r.accountId === budget.accountId));
+  const empty = { ids: new Set(), lateExpected: () => 0, view: { exclus: [], avant: 0, liste: [] } };
+  // A period that is not a whole number of months is not funded month by month:
+  // nothing is shifted (no invented figure, as for the declared incomes).
+  if (rows.length === 0 || wholeCalendarMonths(budget.periodStart, budget.periodEnd) === null) return empty;
+  const ids = new Set(rows.map((r) => r.id));
+  const start = budget.periodStart;
+  const end = throughEndOfDay(budget.periodEnd);
+  const prevFrom = shiftMonths(start, -1);
+  const occurrences = await prisma.finOccurrence.findMany({
+    where: { userId, recurrenceId: { in: [...ids] }, outcome: 'confirmed', transactionId: { not: null }, dueDate: { gte: prevFrom, lte: end } },
+    select: { recurrenceId: true, dueDate: true, transactionId: true },
+  });
+  const txs = occurrences.length
+    ? await prisma.finTransaction.findMany({ where: { userId, deletedAt: null, id: { in: occurrences.map((o) => o.transactionId) } }, select: { id: true, value: true, occurredAt: true } })
+    : [];
+  const txById = new Map(txs.map((tx) => [tx.id, tx]));
+  const label = new Map(rows.map((r) => [r.id, r.label]));
+  // Received for the NEXT budget: due in this period.
+  const exclus = occurrences.filter((o) => o.dueDate >= start && o.dueDate <= end && txById.has(o.transactionId)).map((o) => o.transactionId);
+  // Received for THIS budget, before it began: due the month before, paid before the start.
+  const before = occurrences.filter((o) => o.dueDate >= prevFrom && o.dueDate < start && txById.has(o.transactionId) && txById.get(o.transactionId).occurredAt < start);
+  const avant = before.reduce((sum, o) => sum + txById.get(o.transactionId).value, 0);
+  const liste = rows.map((r) => ({ libelle: label.get(r.id), montant: r.value }));
+  // Due the month before and not received yet: still expected, for this budget
+  // (a confirmed one has moved the recurrence on: it is not projected again).
+  const prevOutcomes = await prisma.finOccurrence.findMany({ where: { userId, recurrenceId: { in: [...ids] }, dueDate: { gte: prevFrom, lt: start } } });
+  const lateExpected = (onAccount) =>
+    collectEvents({ recurrences: rows, outcomes: prevOutcomes, from: prevFrom, to: new Date(start.getTime() - 1), currency: budget.currency, occurrencesOf: occurrencesWithOutcome })
+      .filter(onAccount)
+      .reduce((sum, event) => sum + event.value, 0);
+  return { ids, lateExpected, view: { exclus, avant, liste } };
+}
+
+/**
+ * « J'ai créé un deuxième budget […] je retrouve que le compte est revenu à
+ * l'avant allocation du premier budget » (client, 2026-12-03): what the other
+ * budgets of the same account allocate over the same period is not free any
+ * more. Each one is taken at the share of its period this one covers.
+ */
+async function otherBudgetsOfAccount(prisma, userId, budget) {
+  const start = budget.periodStart;
+  const end = budget.periodEnd;
+  const rows = await prisma.finBudget.findMany({
+    where: {
+      userId,
+      id: { not: budget.id },
+      deletedAt: null,
+      archivedAt: null,
+      currency: budget.currency,
+      periodStart: { lte: end },
+      periodEnd: { gte: start },
+      ...(budget.accountId ? { OR: [{ accountId: budget.accountId }, { accountId: null }] } : {}),
+    },
+    select: { id: true, label: true, periodStart: true, periodEnd: true, envelopes: { select: { value: true } } },
+    orderBy: { createdAt: 'asc' },
+  });
+  const days = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / DAY_MS) + 1);
+  return rows
+    .map((row) => {
+      const total = row.envelopes.reduce((sum, e) => sum + e.value, 0);
+      const overlap = days(row.periodStart > start ? row.periodStart : start, row.periodEnd < end ? row.periodEnd : end);
+      const amount = Math.round((total * Math.min(overlap, days(row.periodStart, row.periodEnd))) / days(row.periodStart, row.periodEnd));
+      return { id: row.id, libelle: row.label, montant: amount };
+    })
+    .filter((row) => row.montant > 0);
 }

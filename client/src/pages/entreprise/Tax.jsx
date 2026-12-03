@@ -6,6 +6,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // R24 (2026-11-30, test.txt): the tax side of the books, for the organisation
 // and — through the same routes, under a « finance » mandate — for its
@@ -58,7 +59,7 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
 
       <div className="business-form tax-regime">
         <label>
-          {t('tax.regime')}
+          {fieldLabel(t('tax.regime'))}
           <select
             value={c.regimeDeclare ?? ''}
             disabled={!write}
@@ -80,7 +81,7 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
       </h3>
       <div className="business-form-row tax-toolbar">
         <label>
-          {t('tax.year')}
+          {fieldLabel(t('tax.year'))}
           <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
             {[thisYear - 1, thisYear, thisYear + 1].map((y) => (
               <option key={y} value={y}>
@@ -154,7 +155,7 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
       </h3>
       <div className="business-form-row tax-toolbar">
         <label>
-          {t('tax.year')}
+          {fieldLabel(t('tax.year'))}
           <select value={returnYear} onChange={(e) => setReturnYear(Number(e.target.value))}>
             {[thisYear - 2, thisYear - 1, thisYear].map((y) => (
               <option key={y} value={y}>

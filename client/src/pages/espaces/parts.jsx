@@ -21,6 +21,7 @@ import './Spaces.css';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import MessageWithOffers from '../../components/payments/OffersLink.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The building blocks of Gestion commune (P9-02): the components that used to
 // be the accordions of one page `/espaces`, now exported and placed on pages of
@@ -85,7 +86,7 @@ export function SpaceForm({ t, currency, references, run, onDone }) {
     <form className="spaces-form" onSubmit={submit}>
       <div className="spaces-form-grid">
         <label htmlFor="space-kind">
-          {t('spaces.fields.kind')}
+          {fieldLabel(t('spaces.fields.kind'))}
           <select id="space-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
             {(references?.kinds ?? ['flatshare']).map((option) => (
               <option key={option} value={option}>
@@ -95,11 +96,11 @@ export function SpaceForm({ t, currency, references, run, onDone }) {
           </select>
         </label>
         <label htmlFor="space-label">
-          {t('spaces.fields.label')}
+          {fieldLabel(t('spaces.fields.label'))}
           <input id="space-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <label htmlFor="space-display">
-          {t('spaces.fields.displayName')}
+          {fieldLabel(t('spaces.fields.displayName'))}
           <input id="space-display" type="text" value={displayName} placeholder={user?.name ?? ''} onChange={(event) => setDisplayName(event.target.value)} maxLength={60} />
         </label>
       </div>
@@ -128,7 +129,7 @@ export function JoinForm({ t, run, onDone }) {
   return (
     <form className="spaces-form" onSubmit={submit}>
       <label htmlFor="space-token">
-        {t('spaces.fields.token')}
+        {fieldLabel(t('spaces.fields.token'))}
         <input id="space-token" type="text" value={token} onChange={(event) => setToken(event.target.value)} required minLength={16} maxLength={200} />
       </label>
       <p className="spaces-help">{t('spaces.joinHelp')}</p>
@@ -499,7 +500,7 @@ export function FinancialAgreement({ t, spaceId, note, canEdit, run, reload }) {
       ) : (
         <form className="spaces-form" onSubmit={submit}>
           <label htmlFor="space-agreement-text" className="sr-only">
-            {t('spaces.agreement.title')}
+            {fieldLabel(t('spaces.agreement.title'))}
           </label>
           <textarea
             id="space-agreement-text"
@@ -535,7 +536,7 @@ function ExpenseReceipt({ t, spaceId, expense, run }) {
         </a>
       )}
       <label htmlFor={inputId} className="spaces-plain">
-        {expense.receipt ? t('spaces.shared.receiptReplace') : t('spaces.shared.receiptAdd')}
+        {fieldLabel(expense.receipt ? t('spaces.shared.receiptReplace') : t('spaces.shared.receiptAdd'))}
         <input
           id={inputId}
           type="file"
@@ -636,16 +637,16 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
       {error && <p className="form-error">{error}</p>}
       <div className="spaces-form-grid">
         <label htmlFor="shared-expense-label">
-          {t('spaces.shared.fields.label')}
+          {fieldLabel(t('spaces.shared.fields.label'))}
           <input id="shared-expense-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <AmountField id="shared-expense-value" label={t('spaces.shared.fields.amount')} value={value} currency={currency} onChange={setValue} required />
         <label htmlFor="shared-expense-date">
-          {t('spaces.shared.fields.date')}
+          {fieldLabel(t('spaces.shared.fields.date'))}
           <DateInput id="shared-expense-date" value={date} max={planned ? undefined : today} onChange={(event) => setDate(event.target.value)} required />
         </label>
         <label htmlFor="shared-expense-payer">
-          {t('spaces.shared.fields.payer')}
+          {fieldLabel(t('spaces.shared.fields.payer'))}
           <select id="shared-expense-payer" value={payerId} onChange={(event) => setPayerId(event.target.value)}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
@@ -655,7 +656,7 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
           </select>
         </label>
         <label htmlFor="shared-expense-mode">
-          {t('spaces.shared.fields.splitMode')}
+          {fieldLabel(t('spaces.shared.fields.splitMode'))}
           <select id="shared-expense-mode" value={splitMode} onChange={(event) => setSplitMode(event.target.value)}>
             {(references?.splitModes ?? ['equal']).map((mode) => (
               <option key={mode} value={mode}>
@@ -665,7 +666,7 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
           </select>
         </label>
         <label htmlFor="shared-expense-category">
-          {t('spaces.shared.fields.category')}
+          {fieldLabel(t('spaces.shared.fields.category'))}
           <select id="shared-expense-category" value={collectiveCategory} onChange={(event) => setCollectiveCategory(event.target.value)}>
             <option value="">{t('spaces.shared.fields.noCategory')}</option>
             {(budgetReferences.data?.categories ?? []).map((category) => (
@@ -676,7 +677,7 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
           </select>
         </label>
         <div className="fin-field">
-          <label htmlFor="shared-expense-reference">{t('spaces.shared.fields.referenceCategory')}</label>
+          <label htmlFor="shared-expense-reference">{fieldLabel(t('spaces.shared.fields.referenceCategory'))}</label>
           <CategoryPicker
             id="shared-expense-reference"
             value={categoryId}
@@ -691,14 +692,14 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
             chooses the category and its sub-category. */}
         {splitMode === 'usage' && (
           <label htmlFor="shared-expense-unit">
-            {t('spaces.shared.fields.usageUnit')}
+            {fieldLabel(t('spaces.shared.fields.usageUnit'))}
             <input id="shared-expense-unit" type="text" value={usageUnit} onChange={(event) => setUsageUnit(event.target.value)} required maxLength={30} />
           </label>
         )}
       </div>
       {!confirmRecurrence && isMyPayment && !planned && (myAccounts.data?.accounts ?? []).filter((account) => account.currency === currency && !account.archivedAt).length > 0 && (
         <label htmlFor="shared-expense-account">
-          {t('spaces.shared.fields.personalAccount')}
+          {fieldLabel(t('spaces.shared.fields.personalAccount'))}
           <select id="shared-expense-account" value={personalAccountId} onChange={(event) => setPersonalAccountId(event.target.value)}>
             <option value="">{t('spaces.shared.fields.noPersonalAccount')}</option>
             {myAccounts.data.accounts
@@ -709,13 +710,13 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
                 </option>
               ))}
           </select>
-          <span className="spaces-help">{t('spaces.shared.fields.personalAccountHelp')}</span>
+          <span className="spaces-help">{fieldLabel(t('spaces.shared.fields.personalAccountHelp'))}</span>
         </label>
       )}
       {!confirmRecurrence && (
         <label htmlFor="shared-expense-planned" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <input id="shared-expense-planned" type="checkbox" checked={planned} onChange={(event) => setPlanned(event.target.checked)} />
-          {t('spaces.shared.fields.planned')}
+          {fieldLabel(t('spaces.shared.fields.planned'))}
         </label>
       )}
 
@@ -788,7 +789,7 @@ export function SettlementForm({ t, spaceId, currency, members, run, onDone }) {
       {error && <p className="form-error">{error}</p>}
       <div className="spaces-form-grid">
         <label htmlFor="settlement-from">
-          {t('spaces.shared.fields.from')}
+          {fieldLabel(t('spaces.shared.fields.from'))}
           <select id="settlement-from" value={fromId} onChange={(event) => setFromId(event.target.value)}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
@@ -798,7 +799,7 @@ export function SettlementForm({ t, spaceId, currency, members, run, onDone }) {
           </select>
         </label>
         <label htmlFor="settlement-to">
-          {t('spaces.shared.fields.to')}
+          {fieldLabel(t('spaces.shared.fields.to'))}
           <select id="settlement-to" value={toId} onChange={(event) => setToId(event.target.value)}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
@@ -809,13 +810,13 @@ export function SettlementForm({ t, spaceId, currency, members, run, onDone }) {
         </label>
         <AmountField id="settlement-value" label={t('spaces.shared.fields.amount')} value={value} currency={currency} onChange={setValue} required />
         <label htmlFor="settlement-date">
-          {t('spaces.shared.fields.date')}
+          {fieldLabel(t('spaces.shared.fields.date'))}
           <DateInput id="settlement-date" value={date} max={today} onChange={(event) => setDate(event.target.value)} required />
         </label>
       </div>
       {iAmPaid && receivingAccounts.length > 0 && (
         <label htmlFor="settlement-account">
-          {t('spaces.shared.fields.receivedAccount')}
+          {fieldLabel(t('spaces.shared.fields.receivedAccount'))}
           <select id="settlement-account" value={accountId} onChange={(event) => setAccountId(event.target.value)}>
             <option value="">{t('spaces.shared.fields.noReceivedAccount')}</option>
             {receivingAccounts.map((account) => (
@@ -824,7 +825,7 @@ export function SettlementForm({ t, spaceId, currency, members, run, onDone }) {
               </option>
             ))}
           </select>
-          <span className="spaces-help">{t('spaces.shared.fields.receivedAccountHelp')}</span>
+          <span className="spaces-help">{fieldLabel(t('spaces.shared.fields.receivedAccountHelp'))}</span>
         </label>
       )}
       <p className="spaces-help">{t('spaces.shared.declarative')}</p>
@@ -990,7 +991,7 @@ function GoalCalendar({ t, language, spaceId, goal, run }) {
         <form className="spaces-form" onSubmit={save}>
           <div className="spaces-form-grid">
             <label htmlFor={`cal-every-${goal.id}`}>
-              {t('spaces.common.calendarEvery')}
+              {fieldLabel(t('spaces.common.calendarEvery'))}
               <select id={`cal-every-${goal.id}`} value={everyMonths} onChange={(event) => setEveryMonths(event.target.value)}>
                 {[1, 2, 3, 6, 12].map((months) => (
                   <option key={months} value={months}>
@@ -1000,7 +1001,7 @@ function GoalCalendar({ t, language, spaceId, goal, run }) {
               </select>
             </label>
             <label htmlFor={`cal-first-${goal.id}`}>
-              {t('spaces.common.calendarFirst')}
+              {fieldLabel(t('spaces.common.calendarFirst'))}
               <DateInput id={`cal-first-${goal.id}`} value={firstDue} onChange={(event) => setFirstDue(event.target.value)} required />
             </label>
             {(members.data?.membres ?? []).map((member) => (
@@ -1069,12 +1070,12 @@ function CommonGoalForm({ t, spaceId, currency, run, onDone }) {
       {error && <p className="form-error">{error}</p>}
       <div className="spaces-form-grid">
         <label htmlFor="common-goal-label">
-          {t('spaces.common.fields.label')}
+          {fieldLabel(t('spaces.common.fields.label'))}
           <input id="common-goal-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <AmountField id="common-goal-target" label={t('spaces.common.fields.target')} value={target} currency={currency} onChange={setTarget} required />
         <label htmlFor="common-goal-date">
-          {t('spaces.common.fields.targetDate')}
+          {fieldLabel(t('spaces.common.fields.targetDate'))}
           <DateInput id="common-goal-date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} />
         </label>
       </div>
@@ -1205,11 +1206,11 @@ function ChildForm({ t, spaceId, run, onDone }) {
       {error && <p className="form-error">{error}</p>}
       <div className="spaces-form-grid">
         <label htmlFor="child-first-name">
-          {t('spaces.household.fields.firstName')}
+          {fieldLabel(t('spaces.household.fields.firstName'))}
           <input id="child-first-name" type="text" value={firstName} onChange={(event) => setFirstName(event.target.value)} required maxLength={60} />
         </label>
         <label htmlFor="child-birth-year">
-          {t('spaces.household.fields.birthYear')}
+          {fieldLabel(t('spaces.household.fields.birthYear'))}
           <input id="child-birth-year" type="number" min="1900" max={new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} required />
         </label>
       </div>
@@ -1257,12 +1258,12 @@ function ProvisionForm({ t, spaceId, currency, run, onDone }) {
       {error && <p className="form-error">{error}</p>}
       <div className="spaces-form-grid">
         <label htmlFor="provision-label">
-          {t('spaces.household.fields.label')}
+          {fieldLabel(t('spaces.household.fields.label'))}
           <input id="provision-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <AmountField id="provision-planned" label={t('spaces.household.fields.plannedAmount')} value={plannedAmount} currency={currency} onChange={setPlannedAmount} required />
         <label htmlFor="provision-date">
-          {t('spaces.household.fields.targetDate')}
+          {fieldLabel(t('spaces.household.fields.targetDate'))}
           <DateInput id="provision-date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} required />
         </label>
         <AmountField id="provision-already" label={t('spaces.household.fields.alreadyProvisioned')} value={alreadyProvisioned} currency={currency} onChange={setAlreadyProvisioned} />

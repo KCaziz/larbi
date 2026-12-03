@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Scale } from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // R25-07 (2026-12-01, the client): the conditions of the banks are only seen
 // through a comparison. The person names their own establishment, then one or
@@ -72,7 +73,7 @@ export default function BankChoice({ banks, chosen, onCompare, scope = null }) {
 
       <div className="bank-choice-fields">
         <div className="form-field">
-          <label htmlFor="bank-mine">{t('comparator.choice.mine')}</label>
+          <label htmlFor="bank-mine">{fieldLabel(t('comparator.choice.mine'))}</label>
           <select id="bank-mine" value={mine} onChange={(e) => setMine(e.target.value)}>
             <option value="">{t('comparator.choice.pick')}</option>
             {banks.map((bank) => (
@@ -85,7 +86,7 @@ export default function BankChoice({ banks, chosen, onCompare, scope = null }) {
         </div>
         {[0, 1].map((index) => (
           <div className="form-field" key={index}>
-            <label htmlFor={`bank-other-${index}`}>{t(index === 0 ? 'comparator.choice.other' : 'comparator.choice.third')}</label>
+            <label htmlFor={`bank-other-${index}`}>{fieldLabel(t(index === 0 ? 'comparator.choice.other' : 'comparator.choice.third'))}</label>
             <select
               id={`bank-other-${index}`}
               value={others[index]}

@@ -17,6 +17,9 @@ const PUBLIC = new Set([
   'POST /api/auth/login',
   'POST /api/auth/logout',
   'POST /api/contact',
+  // R26-05: the law 18-07 form, signed in or not; R26-08: the public regulatory watch.
+  'POST /api/donnees/demandes',
+  'GET /api/veille',
   'GET /api/account-types',
   'GET /api/settings/public', // public by nature: maintenance banner and contact details (P3-16)
   'GET /api/certificates/:number',

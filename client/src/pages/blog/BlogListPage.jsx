@@ -14,6 +14,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import { withLang } from '../../lib/contentLanguage.js';
 import '../../components/blog/Blog.css';
 import '../Pages.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const toPage = (value) => Math.max(1, Math.floor(Number(value)) || 1);
 
@@ -67,7 +68,7 @@ export default function BlogListPage() {
         <div className="blog-controls">
           <form className="blog-search" role="search" onSubmit={submit}>
             <label htmlFor="blog-search" className="sr-only">
-              {t('blogList.searchLabel')}
+              {fieldLabel(t('blogList.searchLabel'))}
             </label>
             <input
               id="blog-search"

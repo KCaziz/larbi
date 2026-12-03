@@ -7,6 +7,7 @@ import Field from '../../../components/cms/Field.jsx';
 import MoveButtons from '../../../components/cms/MoveButtons.jsx';
 import BlockEditor from '../../../components/blocks/BlockEditor.jsx';
 import QuizAttach from '../../../components/quiz/QuizAttach.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 const toDraft = (c) => ({
   title: c.title,
@@ -165,8 +166,8 @@ export default function CourseCard({ formation, course, index, count, open, drag
           <label className="cms-check">
             <input type="checkbox" checked={draft.isRequired} onChange={(e) => setField('isRequired', e.target.checked)} />
             <span>
-              {t('admin.course.required')}
-              <small className="form-hint">{t('admin.course.requiredHint')}</small>
+              {fieldLabel(t('admin.course.required'))}
+              <small className="form-hint">{fieldLabel(t('admin.course.requiredHint'))}</small>
             </span>
           </label>
         </div>

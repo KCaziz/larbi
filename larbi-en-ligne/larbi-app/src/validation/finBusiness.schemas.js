@@ -109,16 +109,26 @@ const lineSchema = z
     label: shortText(200),
     quantity: z.number().positive().max(1_000_000).refine((q) => Math.round(q * 1000) === q * 1000, { message: 'At most three decimals' }),
     unitPrice: amount,
+    // R25-04: the stock item the line sells (optional).
+    itemId: z.string().uuid().optional().nullable(),
   })
   .strict();
 const lines = z.array(lineSchema).min(1).max(100);
+// R25-04: what a purchase brings into the stock — one lot, at the cost of the invoice.
+const stockEntry = z
+  .object({
+    itemId: z.string().uuid(),
+    quantity: z.number().positive().max(1_000_000).refine((q) => Math.round(q * 1000) === q * 1000, { message: 'At most three decimals' }),
+    lotRef: z.string().trim().max(60).optional().nullable(),
+  })
+  .strict();
 
 const datesInOrder = (doc) => (!doc.dueAt || !doc.issuedAt || doc.dueAt >= doc.issuedAt) && (!doc.validUntil || !doc.issuedAt || doc.validUntil >= doc.issuedAt);
 
 export const createDocumentSchema = z
   .object({
     // Lot B : un devis ou une facture ; un avoir passe par sa facture.
-    docType: z.enum(['quote', 'invoice']).optional(),
+    docType: z.enum(['quote', 'proforma', 'invoice']).optional(),
     kind: z.enum(BUSINESS_DOCUMENT_KINDS),
     // Facultatif pour ce que l'organisation émet : FINCLUDIA attribue alors le
     // numéro suivant (FAC-003). Obligatoire pour un achat : c'est celui du
@@ -136,6 +146,7 @@ export const createDocumentSchema = z
     // n'invente pas de règle fiscale. Avec des lignes, le hors taxe est leur
     // somme, et il n'est pas saisi en plus.
     lines: lines.optional(),
+    stockEntry: stockEntry.optional(),
     amountExcl: amount.optional(),
     taxAmount: amount.optional(),
     // Coûts directs hors taxe, pour la marge indicative (E012).
@@ -162,7 +173,7 @@ export const createDocumentSchema = z
     message: 'Either lines or an amount excluding tax',
     path: ['amountExcl'],
   })
-  .refine((doc) => doc.docType !== 'quote' || doc.kind === 'sale', { message: 'A quote is a sale', path: ['kind'] });
+  .refine((doc) => !['quote', 'proforma'].includes(doc.docType) || doc.kind === 'sale', { message: 'A quote is a sale', path: ['kind'] });
 
 // Un brouillon se corrige ; un document émis ne se réécrit plus (CNV-02).
 // Le coût direct, lui, n'est pas sur la pièce : il se complète à tout moment.
@@ -218,7 +229,7 @@ export const createReminderSchema = z
 export const documentQuerySchema = z
   .object({
     kind: z.enum(BUSINESS_DOCUMENT_KINDS).optional(),
-    docType: z.enum(['quote', 'invoice', 'credit_note']).optional(),
+    docType: z.enum(['quote', 'proforma', 'invoice', 'credit_note']).optional(),
     from: isoDate.optional(),
     to: isoDate.optional(),
   })
@@ -789,3 +800,14 @@ export const firmPieceDecisionSchema = z.object({ decision: z.enum(['validated',
 export const firmAssignSchema = z.object({ memberId: z.string().uuid() }).strict();
 export const firmCloseSchema = z.object({ note: z.string().trim().min(3).max(2000) }).strict();
 export const firmReviewSchema = z.object({ period: firmPeriod, note: z.string().trim().min(3).max(5000) }).strict();
+
+// R25-04: the invoice of a down payment on an accepted quote or pro forma.
+export const depositSchema = z
+  .object({
+    amountExcl: z.number().int().positive(),
+    taxAmount: z.number().int().min(0).optional(),
+    issuedAt: z.coerce.date().optional(),
+    dueAt: z.coerce.date().optional().nullable(),
+  })
+  .strict();
+

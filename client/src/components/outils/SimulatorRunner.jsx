@@ -11,6 +11,7 @@ import Button from '../ui/Button.jsx';
 import Notice from '../ui/Notice.jsx';
 import '../../pages/outils/Simulators.css';
 import { track } from '../../lib/analytics.js';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // One FINCLUDIA simulator: its form, its results and its "Pourquoi ?" (P4-10,
 // P4-11). Extracted from the simulator page when the workshop (P4-16) needed the
@@ -246,7 +247,7 @@ export default function SimulatorRunner({ simulator, onSaved = null }) {
           {simulator.fields.map((field) =>
             field.type === 'list' ? (
               <fieldset className="simulator-list" key={field.key}>
-                <legend>{t(`simulators.fields.${field.key}`)}</legend>
+                <legend>{fieldLabel(t(`simulators.fields.${field.key}`))}</legend>
                 {rowsOf(field).map((row, index) => (
                   // The index is the row's identity here: a row has no id of
                   // its own, and reordering is not offered.
@@ -255,7 +256,7 @@ export default function SimulatorRunner({ simulator, onSaved = null }) {
                     {field.item.map((sub) => (
                       <div className="form-field" key={sub.key}>
                         <label htmlFor={`field-${field.key}-${index}-${sub.key}`}>
-                          {t(`simulators.fields.${sub.key}`)}
+                          {fieldLabel(t(`simulators.fields.${sub.key}`))}
                           {sub.type === 'money' && <span className="simulator-unit"> ({CURRENCY})</span>}
                           {sub.type === 'rate' && <span className="simulator-unit"> (%)</span>}
                           {!sub.required && <span className="simulator-unit"> — {t('simulators.optional')}</span>}
@@ -296,7 +297,7 @@ export default function SimulatorRunner({ simulator, onSaved = null }) {
               </fieldset>
             ) : !isShown(field) ? null : field.type === 'choice' ? (
               <div className="form-field" key={field.key}>
-                <label htmlFor={`field-${field.key}`}>{t(`simulators.fields.${field.key}`)}</label>
+                <label htmlFor={`field-${field.key}`}>{fieldLabel(t(`simulators.fields.${field.key}`))}</label>
                 <select id={`field-${field.key}`} value={shownValue(field)} onChange={(e) => setValues((previous) => ({ ...previous, [field.key]: e.target.value }))}>
                   {field.options.map((option) => (
                     <option key={option} value={option}>
@@ -308,7 +309,7 @@ export default function SimulatorRunner({ simulator, onSaved = null }) {
             ) : (
               <div className="form-field" key={field.key}>
                 <label htmlFor={`field-${field.key}`}>
-                  {t(`simulators.fields.${field.key}`)}
+                  {fieldLabel(t(`simulators.fields.${field.key}`))}
                   {field.type === 'money' && <span className="simulator-unit"> ({CURRENCY})</span>}
                   {field.type === 'rate' && <span className="simulator-unit"> (%)</span>}
                   {!field.required && <span className="simulator-unit"> — {t('simulators.optional')}</span>}
@@ -487,7 +488,7 @@ export default function SimulatorRunner({ simulator, onSaved = null }) {
         (user ? (
           <form className="scenario-save" onSubmit={saveScenario}>
             <div className="form-field">
-              <label htmlFor="scenario-title">{t('simulators.scenarioTitle')}</label>
+              <label htmlFor="scenario-title">{fieldLabel(t('simulators.scenarioTitle'))}</label>
               <input id="scenario-title" type="text" maxLength={120} required value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
             <Button type="submit" disabled={title.trim() === ''}>

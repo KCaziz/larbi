@@ -9,6 +9,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The tasks of one space (P9-06): a module apart from the finances. Nothing here
 // creates a movement, and the two figures (COL-F11, COL-F12) are read from the
@@ -129,11 +130,11 @@ export default function SpaceTasks({ t, language, spaceId, members, run, feedbac
       <form className="spaces-form" onSubmit={submit}>
         <div className="spaces-form-grid">
           <label htmlFor="task-title">
-            {t('spaces.tasks.fields.title')}
+            {fieldLabel(t('spaces.tasks.fields.title'))}
             <input id="task-title" type="text" value={form.title} onChange={set('title')} required maxLength={120} />
           </label>
           <label htmlFor="task-category">
-            {t('spaces.tasks.fields.category')}
+            {fieldLabel(t('spaces.tasks.fields.category'))}
             <select id="task-category" value={form.category} onChange={set('category')}>
               {(references.data?.categories ?? ['household']).map((key) => (
                 <option key={key} value={key}>
@@ -143,7 +144,7 @@ export default function SpaceTasks({ t, language, spaceId, members, run, feedbac
             </select>
           </label>
           <label htmlFor="task-assignee">
-            {t('spaces.tasks.fields.assignee')}
+            {fieldLabel(t('spaces.tasks.fields.assignee'))}
             <select id="task-assignee" value={form.assigneeId} onChange={set('assigneeId')}>
               {members.map((member) => (
                 <option key={member.id} value={member.id}>
@@ -153,11 +154,11 @@ export default function SpaceTasks({ t, language, spaceId, members, run, feedbac
             </select>
           </label>
           <label htmlFor="task-due">
-            {t('spaces.tasks.fields.dueDate')}
+            {fieldLabel(t('spaces.tasks.fields.dueDate'))}
             <DateInput id="task-due" value={form.dueDate} onChange={set('dueDate')} />
           </label>
           <label htmlFor="task-priority">
-            {t('spaces.tasks.fields.priority')}
+            {fieldLabel(t('spaces.tasks.fields.priority'))}
             <select id="task-priority" value={form.priority} onChange={set('priority')}>
               {(references.data?.priorities ?? ['normal']).map((key) => (
                 <option key={key} value={key}>
@@ -167,7 +168,7 @@ export default function SpaceTasks({ t, language, spaceId, members, run, feedbac
             </select>
           </label>
           <label htmlFor="task-weight">
-            {t('spaces.tasks.fields.weight')}
+            {fieldLabel(t('spaces.tasks.fields.weight'))}
             <select id="task-weight" value={form.weight} onChange={set('weight')}>
               {[1, 2, 3].map((weight) => (
                 <option key={weight} value={weight}>
@@ -177,7 +178,7 @@ export default function SpaceTasks({ t, language, spaceId, members, run, feedbac
             </select>
           </label>
           <label htmlFor="task-recurrence">
-            {t('spaces.tasks.fields.recurrence')}
+            {fieldLabel(t('spaces.tasks.fields.recurrence'))}
             <select id="task-recurrence" value={form.recurrence} onChange={set('recurrence')}>
               {(references.data?.recurrences ?? ['none']).map((key) => (
                 <option key={key} value={key}>

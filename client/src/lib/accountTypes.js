@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { PUBLIC_OF_ACCOUNT_TYPE, INTERNATIONAL_SOLUTIONS, userSolutions, userSpaces } from '../config/spaces.js';
 
 // Account categories are admin-managed content (P3-15), like a formation category
 // or a blog tag: the label IS the text to show, in whichever single language the
@@ -25,4 +26,18 @@ export function useAccountTypes() {
   }, []);
 
   return state;
+}
+
+// R27 (2026-12-02): an account type the account may switch to: one of a space
+// it has opened (and, in the international space, of a solution it has
+// opened). The others open from « Mes espaces » (Premium); its own type stays.
+// R29 (2026-12-03): and, for a business type, only one whose window already
+// exists — an organisation of that public (`organisations`, from
+// /fin/entreprise/organisations): changing the type never creates a window.
+export function typeReached(user, type, organisations = []) {
+  if (type.value === user?.accountType) return true;
+  if (!userSpaces(user).includes(type.space ?? 'particulier')) return false;
+  const solution = PUBLIC_OF_ACCOUNT_TYPE[type.value];
+  if (INTERNATIONAL_SOLUTIONS.includes(solution)) return userSolutions(user).includes(solution);
+  return !solution || organisations.some((org) => org.publicKey === solution);
 }

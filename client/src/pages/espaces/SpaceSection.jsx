@@ -18,6 +18,7 @@ import SpaceOverview from './SpaceOverview.jsx';
 import { CommonGoals, CoupleReview, FinancialAgreement, HouseholdExtras, HouseholdReview, SharedExpenses, SharedFigures, useSpaceRun } from './parts.jsx';
 import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import MessageWithOffers from '../../components/payments/OffersLink.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // One page per compartment of a space (P9-02). The components are those of the
 // former single page, unchanged; what changes is that each lives at its own
@@ -112,7 +113,7 @@ function MyName({ t, spaceId, current, run }) {
   return (
     <form className="spaces-form" onSubmit={submit}>
       <div className="fin-field">
-        <label htmlFor="my-space-name">{t('spaces.myNameLabel')}</label>
+        <label htmlFor="my-space-name">{fieldLabel(t('spaces.myNameLabel'))}</label>
         <input id="my-space-name" value={name} maxLength={60} onChange={(event) => setName(event.target.value)} required />
         <span className="fin-hint">{t('spaces.myNameHelp')}</span>
       </div>
@@ -138,7 +139,7 @@ function MembersSection({ t, language, spaceId, data, canAdmin, run, feedback })
       <ul className="spaces-matrix">
         {kinds.map((kind) => (
           <li key={kind}>
-            <label htmlFor={`sharing-${spaceId}-${kind}`}>{t(`spaces.dataKinds.${kind}`)}</label>
+            <label htmlFor={`sharing-${spaceId}-${kind}`}>{fieldLabel(t(`spaces.dataKinds.${kind}`))}</label>
             <select
               id={`sharing-${spaceId}-${kind}`}
               value={data.monPartage[kind] ?? 'private'}

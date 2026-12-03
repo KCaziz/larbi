@@ -11,6 +11,7 @@ import LoadingState from '../../../components/ui/LoadingState.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import '../../entreprise/Business.css';
 import './PartnersAdmin.css';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // P13-05, lot G (2026-11-24): the partners' offers the organisations can
 // consult (ECR-0159, 0160), and the follow-up of the requests they send
@@ -204,11 +205,11 @@ function Offers({ offers, spaces, run }) {
       >
         <div className="business-form-row">
           <label>
-            {t('adminPartners.partner')}
+            {fieldLabel(t('adminPartners.partner'))}
             <input value={form.partnerName} onChange={set('partnerName')} maxLength={160} required />
           </label>
           <label>
-            {t('business.g.partnerType')}
+            {fieldLabel(t('business.g.partnerType'))}
             <select value={form.partnerType} onChange={set('partnerType')}>
               {TYPES.map((k) => (
                 <option key={k} value={k}>
@@ -218,56 +219,56 @@ function Offers({ offers, spaces, run }) {
             </select>
           </label>
           <label>
-            {t('adminPartners.offerTitle')}
+            {fieldLabel(t('adminPartners.offerTitle'))}
             <input value={form.title} onChange={set('title')} maxLength={200} required />
           </label>
         </div>
         <label>
-          {t('adminPartners.description')}
+          {fieldLabel(t('adminPartners.description'))}
           <textarea className="inv-preview" rows={3} value={form.description} onChange={set('description')} maxLength={5000} required />
         </label>
         <div className="business-form-row">
           <label>
-            {t('adminPartners.authorization')}
+            {fieldLabel(t('adminPartners.authorization'))}
             <input value={form.authorization} onChange={set('authorization')} maxLength={160} />
           </label>
           <label>
-            {t('adminPartners.verifiedAt')}
+            {fieldLabel(t('adminPartners.verifiedAt'))}
             <DateInput value={form.verifiedAt} onChange={set('verifiedAt')} />
           </label>
           <label>
-            {t('adminPartners.validUntil')}
+            {fieldLabel(t('adminPartners.validUntil'))}
             <DateInput value={form.validUntil} onChange={set('validUntil')} />
           </label>
           <label>
-            {t('adminPartners.wilayas')}
+            {fieldLabel(t('adminPartners.wilayas'))}
             <input value={form.wilayas} onChange={set('wilayas')} placeholder={t('adminPartners.wilayasHint')} />
           </label>
         </div>
         <div className="business-form-row">
           <label>
-            {t('adminPartners.conditions')}
+            {fieldLabel(t('adminPartners.conditions'))}
             <input value={form.conditions} onChange={set('conditions')} maxLength={5000} />
           </label>
           <label>
-            {t('adminPartners.fees')}
+            {fieldLabel(t('adminPartners.fees'))}
             <input value={form.fees} onChange={set('fees')} maxLength={300} />
           </label>
           <label>
-            {t('adminPartners.source')}
+            {fieldLabel(t('adminPartners.source'))}
             <input type="url" value={form.sourceUrl} onChange={set('sourceUrl')} maxLength={300} />
           </label>
           <label>
-            {t('adminPartners.contact')}
+            {fieldLabel(t('adminPartners.contact'))}
             <input type="email" value={form.contactEmail} onChange={set('contactEmail')} maxLength={254} />
           </label>
         </div>
         <fieldset className="business-fieldset partners-publics">
-          <legend>{t('adminPartners.publics')}</legend>
+          <legend>{fieldLabel(t('adminPartners.publics'))}</legend>
           {PUBLICS.map((p) => (
             <label key={p} className="pilot-check">
               <input type="checkbox" checked={form.publics.includes(p)} onChange={() => setForm((f) => ({ ...f, publics: f.publics.includes(p) ? f.publics.filter((x) => x !== p) : [...f.publics, p] }))} />
-              {t(`business.org.publics.${p}`)}
+              {fieldLabel(t(`business.org.publics.${p}`))}
             </label>
           ))}
         </fieldset>
@@ -368,11 +369,11 @@ function Spaces({ spaces, run }) {
       >
         <div className="business-form-row">
           <label>
-            {t('adminPartners.spaceName')}
+            {fieldLabel(t('adminPartners.spaceName'))}
             <input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} maxLength={160} placeholder={t('adminPartners.spaceNameHint')} required />
           </label>
           <label>
-            {t('adminPartners.spaceKind')}
+            {fieldLabel(t('adminPartners.spaceKind'))}
             <select value={form.kind} onChange={(e) => setForm((p) => ({ ...p, kind: e.target.value }))}>
               {KINDS.map((k) => (
                 <option key={k} value={k}>
@@ -384,11 +385,11 @@ function Spaces({ spaces, run }) {
           {form.kind === 'institution' && (
             <>
               <label>
-                {t('adminPartners.licences')}
+                {fieldLabel(t('adminPartners.licences'))}
                 <input type="number" min="0" value={form.licences} onChange={(e) => setForm((p) => ({ ...p, licences: e.target.value }))} />
               </label>
               <label>
-                {t('adminPartners.threshold')}
+                {fieldLabel(t('adminPartners.threshold'))}
                 <input type="number" min="1" max="100" value={form.anonymityThreshold} onChange={(e) => setForm((p) => ({ ...p, anonymityThreshold: e.target.value }))} />
               </label>
             </>
@@ -451,12 +452,12 @@ function SpaceCard({ space: sp, run, reload }) {
           }}
         >
           <label>
-            {t('adminPartners.memberEmail')}
+            {fieldLabel(t('adminPartners.memberEmail'))}
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} placeholder="nom@exemple.dz" required />
           </label>
           {firm && (
             <label>
-              {t('firm.roleLabel')}
+              {fieldLabel(t('firm.roleLabel'))}
               <select value={role} onChange={(e) => setRole(e.target.value)}>
                 {FIRM_ROLES.map((r) => (
                   <option key={r} value={r}>

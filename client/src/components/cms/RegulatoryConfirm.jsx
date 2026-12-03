@@ -5,6 +5,7 @@ import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import './RegulatoryConfirm.css';
 import DateInput from '../ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05 (2026-11-23): the regulatory values of the client's référentiel
 // (taxes, social contributions, micro-importing, customs) are never applied
@@ -122,7 +123,7 @@ export default function RegulatoryConfirm() {
               </p>
               <div className="regulatory-fields">
                 <label htmlFor={`${id}-value`}>
-                  {t(`admin.regulatory.value.${param.kind}`)}
+                  {fieldLabel(t(`admin.regulatory.value.${param.kind}`))}
                   {param.kind === 'text' ? (
                     <textarea id={`${id}-value`} rows={2} value={current.value} placeholder={t('admin.regulatory.textPlaceholder')} onChange={(event) => edit(param, { value: event.target.value })} />
                   ) : (
@@ -130,7 +131,7 @@ export default function RegulatoryConfirm() {
                   )}
                 </label>
                 <label htmlFor={`${id}-from`}>
-                  {t('admin.regulatory.from')}
+                  {fieldLabel(t('admin.regulatory.from'))}
                   <DateInput id={`${id}-from`} value={current.from} onChange={(event) => edit(param, { from: event.target.value })} />
                 </label>
                 <button type="button" className="regulatory-confirm" disabled={busy === param.key} onClick={() => confirm(param)}>

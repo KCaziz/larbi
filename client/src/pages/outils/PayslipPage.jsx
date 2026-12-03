@@ -19,6 +19,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './CreditSimulator.css';
 import './Payslip.css';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Décodeur de fiche de paie (P8-15, ancien écran C15, réponse du client D5).
 //
@@ -189,19 +190,19 @@ export default function PayslipPage() {
         <form className="credit-form payslip-form" onSubmit={submit}>
           <div className="credit-form-row">
             <label>
-              {t('payslip.period')}
+              {fieldLabel(t('payslip.period'))}
               <input type="month" value={period} onChange={(event) => setPeriod(event.target.value)} />
             </label>
             <AmountField id="payslip-declared-net" label={t('payslip.declaredNet')} currency={CURRENCY} value={declaredNet} onChange={setDeclaredNet} hint={t('payslip.declaredNetHint')} />
           </div>
 
           <fieldset className="payslip-lines">
-            <legend>{t('payslip.lines')}</legend>
+            <legend>{fieldLabel(t('payslip.lines'))}</legend>
             <p className="payslip-hint">{t('payslip.linesHint')}</p>
             {lines.map((line, index) => (
               <div className={`payslip-line payslip-line-${groupOf(line.kind)}`} key={line.id}>
                 <label>
-                  {t('payslip.kind')}
+                  {fieldLabel(t('payslip.kind'))}
                   <select value={line.kind} onChange={(event) => setLine(line.id, { kind: event.target.value })}>
                     {kinds.map((kind) => (
                       <option key={kind.key} value={kind.key}>
@@ -211,7 +212,7 @@ export default function PayslipPage() {
                   </select>
                 </label>
                 <label>
-                  {t('payslip.label')}
+                  {fieldLabel(t('payslip.label'))}
                   <input type="text" maxLength={80} value={line.label} onChange={(event) => setLine(line.id, { label: event.target.value })} />
                 </label>
                 <AmountField id={`payslip-line-${line.id}`} label={t('payslip.value')} currency={CURRENCY} value={line.value} onChange={(value) => setLine(line.id, { value })} required />
@@ -307,7 +308,7 @@ export default function PayslipPage() {
               <div className="payslip-keep">
                 <label className="payslip-consent">
                   <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-                  {t('payslip.consent')}
+                  {fieldLabel(t('payslip.consent'))}
                 </label>
                 <Button type="button" variant="ghost" onClick={keep} disabled={!consent}>
                   <Save size={16} aria-hidden="true" />

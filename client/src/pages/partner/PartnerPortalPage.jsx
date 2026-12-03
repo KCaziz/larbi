@@ -16,6 +16,8 @@ import AccountingFirm from './AccountingFirm.jsx';
 import { useAuth } from '../../auth/useAuth.js';
 import '../entreprise/Business.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import FirmRegWatch from './FirmRegWatch.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // P13-05, lot I (2026-11-25): the partners' and institutions' own space
 // (ECR-0287 to 0294, ECR-0307). Nothing is shown without a consent given
@@ -110,6 +112,8 @@ export default function PartnerPortalPage() {
             {current?.kind === 'cip' && <Platform key={current.id} spaceId={current.id} />}
             {/* R23: the accounting firm (ECR-0129 to 0133). */}
             {current?.kind === 'accounting' && <AccountingFirm key={current.id} spaceId={current.id} run={run} />}
+            {/* R25: the firm, regulatory validator (DRT-013). */}
+            {current?.kind === 'accounting' && <FirmRegWatch key={`watch-${current.id}`} spaceId={current.id} run={run} />}
           </>
         )}
       </div>
@@ -228,7 +232,7 @@ function File({ spaceId, id, run, onChange }) {
 
       <div className="inv-actions">
         <label className="pilot-inline">
-          {t('partnerPortal.status')}
+          {fieldLabel(t('partnerPortal.status'))}
           <select value={d.status} onChange={(e) => act(() => api.put(base, { status: e.target.value }), 'partnerPortal.saved')} disabled={d.status === 'closed'}>
             {[d.status, ...STATUSES.filter((s) => s !== d.status)].map((s) => (
               <option key={s} value={s}>
@@ -272,7 +276,7 @@ function File({ spaceId, id, run, onChange }) {
         >
           <div className="business-form-row">
             <label>
-              {t('partnerPortal.messageKind')}
+              {fieldLabel(t('partnerPortal.messageKind'))}
               <select value={form.kind} onChange={(e) => setForm((p) => ({ ...p, kind: e.target.value }))}>
                 <option value="piece">{t('partnerPortal.kindsOfMessage.piece')}</option>
                 <option value="comment">{t('partnerPortal.kindsOfMessage.comment')}</option>
@@ -280,13 +284,13 @@ function File({ spaceId, id, run, onChange }) {
             </label>
             {form.kind === 'piece' && (
               <label>
-                {t('partnerPortal.dueAt')}
+                {fieldLabel(t('partnerPortal.dueAt'))}
                 <DateInput value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
               </label>
             )}
           </div>
           <label>
-            {t('partnerPortal.messageBody')}
+            {fieldLabel(t('partnerPortal.messageBody'))}
             <textarea className="inv-preview" rows={3} value={form.body} onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))} maxLength={3000} required />
           </label>
           <Button type="submit" variant="secondary">
@@ -345,20 +349,20 @@ function Institution({ spaceId, run }) {
         <h3 className="pilot-subtitle">{t('partnerPortal.newProgram')}</h3>
         <div className="business-form-row">
           <label>
-            {t('partnerPortal.programName')}
+            {fieldLabel(t('partnerPortal.programName'))}
             <input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} maxLength={160} required />
           </label>
           <label>
-            {t('partnerPortal.audience')}
+            {fieldLabel(t('partnerPortal.audience'))}
             <input value={form.audience} onChange={(e) => setForm((p) => ({ ...p, audience: e.target.value }))} maxLength={160} />
           </label>
           <label>
-            {t('partnerPortal.startsAt')}
+            {fieldLabel(t('partnerPortal.startsAt'))}
             <DateInput value={form.startsAt} onChange={(e) => setForm((p) => ({ ...p, startsAt: e.target.value }))} required />
           </label>
         </div>
         <label>
-          {t('partnerPortal.milestones')}
+          {fieldLabel(t('partnerPortal.milestones'))}
           <textarea className="inv-preview" rows={3} value={form.milestones} onChange={(e) => setForm((p) => ({ ...p, milestones: e.target.value }))} />
         </label>
         <Button type="submit" variant="secondary">
@@ -405,7 +409,7 @@ function Institution({ spaceId, run }) {
                 }}
               >
                 <label>
-                  {t('partnerPortal.cohortName')}
+                  {fieldLabel(t('partnerPortal.cohortName'))}
                   <input name="name" maxLength={160} required />
                 </label>
                 <Button type="submit" variant="secondary">
@@ -453,7 +457,7 @@ function Cohort({ cohort, formations, base, act }) {
       </ul>
       <div className="inv-actions">
         <label className="pilot-inline">
-          {t('partnerPortal.assign')}
+          {fieldLabel(t('partnerPortal.assign'))}
           <select value={formationId} onChange={(e) => setFormationId(e.target.value)}>
             <option value="">{t('partnerPortal.chooseCourse')}</option>
             {formations.map((f) => (
@@ -479,7 +483,7 @@ function Cohort({ cohort, formations, base, act }) {
         }}
       >
         <label>
-          {t('partnerPortal.inviteEmails')}
+          {fieldLabel(t('partnerPortal.inviteEmails'))}
           <textarea className="inv-preview" rows={2} value={emails} onChange={(e) => setEmails(e.target.value)} />
         </label>
         <Button type="submit" variant="secondary">

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { PERIODS } from '../../lib/finControls.js';
 import './Fincludia.css';
 import DateInput from '../ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // The period selector of the connected space (P1-12): week, month, 90 days,
 // year. The client's four windows, in the client's order, and nothing else —
@@ -19,7 +20,7 @@ export default function PeriodSelector({ value, onChange, name = 'fin-period', l
 
   return (
     <fieldset className="fin-period">
-      <legend>{label ?? t('fincludia.period.legend')}</legend>
+      <legend>{fieldLabel(label ?? t('fincludia.period.legend'))}</legend>
       <div className="fin-period-options">
         {periods.map((period) => (
           <label key={period} className={value === period ? 'fin-period-option checked' : 'fin-period-option'}>
@@ -30,18 +31,18 @@ export default function PeriodSelector({ value, onChange, name = 'fin-period', l
               checked={value === period}
               onChange={() => onChange(period)}
             />
-            <span>{t(`fincludia.period.${period}`)}</span>
+            <span>{fieldLabel(t(`fincludia.period.${period}`))}</span>
           </label>
         ))}
       </div>
       {value === 'periode' && onCustomChange && (
         <div className="fin-period-custom">
           <label>
-            {t('myMoney.from')}
+            {fieldLabel(t('myMoney.from'))}
             <DateInput value={custom?.from ?? ''} onChange={(event) => onCustomChange({ ...custom, from: event.target.value })} />
           </label>
           <label>
-            {t('myMoney.to')}
+            {fieldLabel(t('myMoney.to'))}
             <DateInput value={custom?.to ?? ''} onChange={(event) => onCustomChange({ ...custom, to: event.target.value })} />
           </label>
         </div>

@@ -22,6 +22,7 @@ import BarList from '../../components/fincludia/charts/BarList.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Wealth.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // Real patrimony (P6-11), screens C16 and JA07.
 //
@@ -280,11 +281,11 @@ function AssetForm({ t, currency: defaultCurrency, references, run, onDone }) {
     <form className="wealth-form" onSubmit={submit}>
       <div className="wealth-form-grid">
         <label htmlFor="asset-label">
-          {t('wealth.fields.label')}
+          {fieldLabel(t('wealth.fields.label'))}
           <input id="asset-label" type="text" value={label} onChange={(event) => setLabel(event.target.value)} required maxLength={80} />
         </label>
         <label htmlFor="asset-kind">
-          {t('wealth.fields.kind')}
+          {fieldLabel(t('wealth.fields.kind'))}
           <select id="asset-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
             {(references?.kinds ?? ['account']).map((option) => (
               <option key={option} value={option}>
@@ -294,7 +295,7 @@ function AssetForm({ t, currency: defaultCurrency, references, run, onDone }) {
           </select>
         </label>
         <label htmlFor="asset-currency">
-          {t('accounts.fields.currency')}
+          {fieldLabel(t('accounts.fields.currency'))}
           <select id="asset-currency" value={currency} onChange={(event) => setCurrency(event.target.value)}>
             {(currencies.data?.devises ?? [defaultCurrency]).map((code) => (
               <option key={code} value={code}>
@@ -305,11 +306,11 @@ function AssetForm({ t, currency: defaultCurrency, references, run, onDone }) {
         </label>
         <AmountField id="asset-amount" label={t('wealth.fields.value')} value={amount} onChange={setAmount} currency={currency} required />
         <label htmlFor="asset-date">
-          {t('wealth.fields.valuedAt')}
+          {fieldLabel(t('wealth.fields.valuedAt'))}
           <DateInput id="asset-date" value={valuedAt} onChange={(event) => setValuedAt(event.target.value)} required />
         </label>
         <label htmlFor="asset-liquidity">
-          {t('wealth.fields.liquidity')}
+          {fieldLabel(t('wealth.fields.liquidity'))}
           <select id="asset-liquidity" value={liquidity} onChange={(event) => setLiquidity(event.target.value)}>
             <option value="">{t('wealth.defaultForKind')}</option>
             {(references?.liquidity ?? []).map((option) => (
@@ -320,7 +321,7 @@ function AssetForm({ t, currency: defaultCurrency, references, run, onDone }) {
           </select>
         </label>
         <label htmlFor="asset-holder">
-          {t('wealth.fields.holder')}
+          {fieldLabel(t('wealth.fields.holder'))}
           <input id="asset-holder" type="text" value={holder} onChange={(event) => setHolder(event.target.value)} maxLength={80} />
         </label>
       </div>

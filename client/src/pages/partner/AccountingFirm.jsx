@@ -9,6 +9,7 @@ import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // R23 (2026-11-30): the accounting firm's space — « Partenaire comptable » of
 // the professionals' referential (ECR-0129 to 0133). Everything goes through
@@ -81,7 +82,7 @@ function ClientPicker({ clients, client, setClient, scope, allowAll = false }) {
   const usable = scope ? clients.filter((c) => c.portee[scope]) : clients;
   return (
     <label className="firm-client-picker">
-      {t('firm.client')}
+      {fieldLabel(t('firm.client'))}
       <select value={client} onChange={(e) => setClient(e.target.value)}>
         <option value="">{allowAll ? t('firm.allClients') : t('firm.chooseClient')}</option>
         {usable.map((c) => (
@@ -163,7 +164,7 @@ function Portfolio({ base, p, clients, act }) {
           </p>
           <div className="firm-row">
             <label>
-              {t('firm.dossierLabel')}
+              {fieldLabel(t('firm.dossierLabel'))}
               <select value={c.etatDossier} onChange={(e) => act(() => api.put(`${base}/clients/${c.mandateId}`, { dossierStatus: e.target.value }), 'firm.saved')}>
                 {DOSSIER.map((s) => (
                   <option key={s} value={s}>
@@ -173,7 +174,7 @@ function Portfolio({ base, p, clients, act }) {
               </select>
             </label>
             <label>
-              {t('firm.collaborator')}
+              {fieldLabel(t('firm.collaborator'))}
               <select value={c.collaborateur ?? ''} disabled={!isManager} onChange={(e) => act(() => api.put(`${base}/clients/${c.mandateId}`, { assignedMemberId: e.target.value || null }), 'firm.saved')}>
                 <option value="">{t('firm.unassigned')}</option>
                 {p.membres.map((m) => (
@@ -216,11 +217,11 @@ function Pieces({ base, clients, client, setClient, act }) {
           <h3 className="pilot-subtitle">{t('firm.askPiece')}</h3>
           <div className="firm-row">
             <label>
-              {t('firm.period')}
+              {fieldLabel(t('firm.period'))}
               <input type="month" value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} required />
             </label>
             <label>
-              {t('firm.pieceKind')}
+              {fieldLabel(t('firm.pieceKind'))}
               <select value={form.kind} onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value }))}>
                 {PIECE_KINDS.map((k) => (
                   <option key={k} value={k}>
@@ -230,12 +231,12 @@ function Pieces({ base, clients, client, setClient, act }) {
               </select>
             </label>
             <label>
-              {t('firm.dueAt')}
+              {fieldLabel(t('firm.dueAt'))}
               <DateInput value={form.dueAt} onChange={(e) => setForm((f) => ({ ...f, dueAt: e.target.value }))} />
             </label>
           </div>
           <label>
-            {t('firm.pieceLabel')}
+            {fieldLabel(t('firm.pieceLabel'))}
             <input value={form.label} onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))} maxLength={200} required />
           </label>
           <Button type="submit" variant="primary">
@@ -263,7 +264,7 @@ function Pieces({ base, clients, client, setClient, act }) {
               {piece.status === 'provided' && (
                 <div className="firm-row">
                   <label>
-                    {t('firm.flagNote')}
+                    {fieldLabel(t('firm.flagNote'))}
                     <input value={notes[piece.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [piece.id]: e.target.value }))} maxLength={2000} />
                   </label>
                   <Button variant="primary" onClick={() => decide(piece.id, 'validated')}>
@@ -320,7 +321,7 @@ function Anomalies({ base, p, clients, client, setClient, act }) {
               ) : (
                 <div className="firm-row">
                   <label>
-                    {t('firm.assignTo')}
+                    {fieldLabel(t('firm.assignTo'))}
                     <select value={a.assignedMemberId ?? ''} disabled={p.moi.role !== 'manager'} onChange={async (e) => e.target.value && after(await act(() => api.put(`${base}/anomalies/${a.id}/affectation`, { memberId: e.target.value }), 'firm.saved'))}>
                       <option value="">{t('firm.unassigned')}</option>
                       {p.membres.map((m) => (
@@ -336,7 +337,7 @@ function Anomalies({ base, p, clients, client, setClient, act }) {
                     </Button>
                   )}
                   <label>
-                    {t('firm.closeNote')}
+                    {fieldLabel(t('firm.closeNote'))}
                     <input value={notes[a.id] ?? ''} onChange={(e) => setNotes((n) => ({ ...n, [a.id]: e.target.value }))} maxLength={2000} />
                   </label>
                   <Button variant="secondary" disabled={(notes[a.id] ?? '').trim().length < 3} onClick={async () => after(await act(() => api.put(`${base}/anomalies/${a.id}/cloture`, { note: notes[a.id].trim() }), 'firm.anomalyClosed'))}>
@@ -392,11 +393,11 @@ function Review({ base, clients, client, setClient, act, lead }) {
           >
             <h3 className="pilot-subtitle">{t('firm.newReview')}</h3>
             <label>
-              {t('firm.period')}
+              {fieldLabel(t('firm.period'))}
               <input type="month" value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} required />
             </label>
             <label>
-              {t('firm.reviewNote')}
+              {fieldLabel(t('firm.reviewNote'))}
               <textarea className="inv-preview" rows={4} value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} maxLength={5000} required minLength={3} />
             </label>
             <Button type="submit" variant="primary">
@@ -457,19 +458,19 @@ function Financing({ base, clients, client, setClient, act }) {
           >
             <div className="firm-row">
               <label>
-                {t('firm.from')}
+                {fieldLabel(t('firm.from'))}
                 <DateInput value={form.from} onChange={(e) => setForm((f) => ({ ...f, from: e.target.value }))} required />
               </label>
               <label>
-                {t('firm.to')}
+                {fieldLabel(t('firm.to'))}
                 <DateInput value={form.to} onChange={(e) => setForm((f) => ({ ...f, to: e.target.value }))} required />
               </label>
             </div>
             <fieldset className="firm-items">
-              <legend>{t('firm.passportItems')}</legend>
+              <legend>{fieldLabel(t('firm.passportItems'))}</legend>
               {PASSPORT_ITEMS.map((item) => (
                 <label key={item} className="checkbox-row">
-                  <input type="checkbox" checked={form.items.includes(item)} onChange={() => toggle(item)} /> {t(`firm.passportItem.${item}`)}
+                  <input type="checkbox" checked={form.items.includes(item)} onChange={() => toggle(item)} /> {fieldLabel(t(`firm.passportItem.${item}`))}
                 </label>
               ))}
             </fieldset>

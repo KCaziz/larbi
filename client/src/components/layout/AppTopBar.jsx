@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, LayoutDashboard, LifeBuoy, Lock, LogOut, Menu, Plus, Users, Wallet } from 'lucide-react';
-import { SPACES, rememberedSpace, rememberSpace, userSpaces } from '../../config/spaces.js';
+import { BUSINESS_SPACES, INTERNATIONAL_SOLUTIONS, SPACES, userSolutions, publicsOfSpace, spaceOfPublicKey, rememberSpace, rememberedSpace, spaceName, userSpaces } from '../../config/spaces.js';
+import { currentPublic, useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import '../../pages/espaces/SpaceChoice.css';
 import { useAuth } from '../../auth/useAuth.js';
 import { useApi } from '../../lib/useApi.js';
@@ -155,8 +156,8 @@ function SpaceSwitch({ space, app }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
+  const { pathname, search } = useLocation();
+  useEffect(() => setOpen(false), [pathname, search]);
   useEffect(() => {
     if (!open) return undefined;
     const close = (event) => event.key === 'Escape' && setOpen(false);
@@ -165,8 +166,25 @@ function SpaceSwitch({ space, app }) {
   }, [open]);
   const opened = userSpaces(user);
   const current = SPACES.find((entry) => entry.key === space) ?? SPACES[0];
-  // The window the person is in: a half of the personal space, or a space.
-  const here = app === 'shared' ? 'shared' : app === 'budget' ? 'budget' : space;
+  // R28 (2026-12-03): each public is a window of its own, as gestion
+  // budgétaire and gestion commune are: « la PME seule, la PMI seule, la
+  // diaspora seule, la micro-importation seule... ». The organisations of every
+  // space say which publics the person works in.
+  const business = opened.some((key) => BUSINESS_SPACES.includes(key));
+  const orgs = useApi(business ? '/fin/entreprise/organisations?toutes=1' : null);
+  const organisations = orgs.data?.organisations ?? [];
+  const [organisationId] = useOrganisation();
+  // R29: the public window kept for this space (read again at each page: the key depends on the space).
+  usePublicWindow();
+  const kept = currentPublic();
+  const currentOrg = organisations.find((org) => org.id === organisationId);
+  const inSpace = (key) => Boolean(key) && (key === 'aucun' ? space === 'professionnel' : spaceOfPublicKey(key) === space);
+  const asked = new URLSearchParams(search).get('public');
+  const windowKey = [asked, kept, currentOrg && (currentOrg.publicKey ?? 'aucun')].find(inSpace);
+  const herePublic = BUSINESS_SPACES.includes(space) ? (windowKey ? (windowKey === 'aucun' ? null : windowKey) : (publicsOfSpace(user, space, organisations)[0] ?? null)) : undefined;
+  // The window the person is in: a half of the personal space, a public, or a space.
+  const here = app === 'shared' ? 'shared' : app === 'budget' ? 'budget' : herePublic !== undefined ? `${space}:${herePublic}` : space;
+  const publicLabel = (spaceKey, publicKey) => (publicKey ? t(`workspaces.publics.${publicKey}.name`) : t(`workspaces.${spaceKey}.name`));
   const halves = [
     { key: 'budget', to: '/app', icon: Wallet, labelKey: 'appNav.budgetApp', introKey: 'workspaces.budget.intro' },
     { key: 'shared', to: '/partage', icon: Users, labelKey: 'appNav.sharedApp', introKey: 'workspaces.shared.intro' },
@@ -181,7 +199,16 @@ function SpaceSwitch({ space, app }) {
       {here === key && <Check size={16} className="app-space-check" aria-hidden="true" />}
     </Link>
   );
-  const notOpened = SPACES.filter((entry) => !opened.includes(entry.key));
+  // R28: the windows still to open, one by one too — gestion budgétaire and
+  // gestion commune, and each international solution on its own.
+  const solutions = userSolutions(user);
+  const notOpened = SPACES.flatMap((entry) => {
+    if (entry.key === 'particulier')
+      return opened.includes('particulier') ? [] : halves.map((half) => ({ key: half.key, icon: half.icon, label: t(half.labelKey) }));
+    if (entry.key === 'international')
+      return INTERNATIONAL_SOLUTIONS.filter((key) => !opened.includes('international') || !solutions.includes(key)).map((key) => ({ key, icon: entry.icon, label: t(`workspaces.publics.${key}.name`) }));
+    return opened.includes(entry.key) ? [] : [{ key: entry.key, icon: entry.icon, label: t(`workspaces.${entry.key}.name`) }];
+  });
   return (
     <div
       className="app-space-switch"
@@ -189,9 +216,12 @@ function SpaceSwitch({ space, app }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <button type="button" className="app-space-button" aria-expanded={open} aria-controls="app-space-menu" title={t('workspaces.switch')} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="app-space-button" aria-expanded={open} aria-controls="app-space-menu" title={t('workspaces.switch')} onClick={() => {
+          if (!open && business) orgs.reload();
+          setOpen((value) => !value);
+        }}>
         {here === 'shared' ? <Users size={16} aria-hidden="true" /> : current.key === 'particulier' ? <Wallet size={16} aria-hidden="true" /> : <current.icon size={16} aria-hidden="true" />}
-        <span className="app-space-label">{here === 'shared' ? t('appNav.sharedApp') : current.key === 'particulier' ? t('appNav.budgetApp') : t(`workspaces.${current.key}.name`)}</span>
+        <span className="app-space-label">{here === 'shared' ? t('appNav.sharedApp') : current.key === 'particulier' ? t('appNav.budgetApp') : herePublic !== undefined && (herePublic || organisations.length) ? publicLabel(current.key, herePublic) : spaceName(t, current.key, user)}</span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {open && (
@@ -203,7 +233,22 @@ function SpaceSwitch({ space, app }) {
             {SPACES.filter((entry) => opened.includes(entry.key)).flatMap((entry) =>
               entry.key === 'particulier'
                 ? halves.map((half) => <li key={half.key}>{item(half.key, half.to, half.icon, t(half.labelKey), t(half.introKey), () => rememberSpace(entry.key))}</li>)
-                : [<li key={entry.key}>{item(entry.key, entry.home, entry.icon, t(`workspaces.${entry.key}.name`), t(`workspaces.${entry.key}.short`), () => rememberSpace(entry.key))}</li>],
+                : (() => {
+                    const publics = publicsOfSpace(user, entry.key, organisations);
+                    if (publics.length === 0) return [<li key={entry.key}>{item(entry.key, entry.home, entry.icon, spaceName(t, entry.key, user), t(`workspaces.${entry.key}.short`), () => rememberSpace(entry.key))}</li>];
+                    return publics.map((publicKey) => (
+                      <li key={`${entry.key}:${publicKey}`}>
+                        {item(
+                          `${entry.key}:${publicKey}`,
+                          publicKey ? `${entry.home}?public=${publicKey}` : `${entry.home}?public=aucun`,
+                          entry.icon,
+                          publicLabel(entry.key, publicKey),
+                          t(`workspaces.${entry.key}.short`),
+                          () => rememberSpace(entry.key),
+                        )}
+                      </li>
+                    ));
+                  })(),
             )}
           </ul>
           {notOpened.length > 0 && (
@@ -215,7 +260,7 @@ function SpaceSwitch({ space, app }) {
                     <Link to="/mes-espaces" className="app-space-item app-space-locked">
                       <entry.icon size={18} aria-hidden="true" />
                       <span className="app-space-text">
-                        <strong>{t(`workspaces.${entry.key}.name`)}</strong>
+                        <strong>{entry.label}</strong>
                         <small>{t('workspaces.choice.premiumBadge')}</small>
                       </span>
                       <Lock size={14} className="app-space-check" aria-hidden="true" />

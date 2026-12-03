@@ -6,6 +6,7 @@ import { accountTypeLabel, useAccountTypes } from '../../../lib/accountTypes.js'
 import Button from '../../../components/ui/Button.jsx';
 import Field from '../../../components/cms/Field.jsx';
 import TagInput from '../../../components/cms/TagInput.jsx';
+import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // Step 3: where the article is filed (category, keywords) and how search engines
 // present it (optional: without them the title and summary are used).
@@ -77,7 +78,7 @@ export default function OrganizeStep({ draft, setField, categories, suggestions,
       </Field>
 
       <fieldset className="cms-fieldset">
-        <legend>{t('admin.articles.organize.accessTitle')}</legend>
+        <legend>{fieldLabel(t('admin.articles.organize.accessTitle'))}</legend>
         <p className="cms-muted">{t('admin.articles.organize.accessIntro')}</p>
         <Field label={t('admin.articles.organize.level')} htmlFor="a-level" hint={t('admin.articles.organize.levelHint')}>
           <select id="a-level" value={draft.requiredAccessLevel} onChange={(e) => setField('requiredAccessLevel', e.target.value)} aria-describedby="a-level-hint">
@@ -86,7 +87,7 @@ export default function OrganizeStep({ draft, setField, categories, suggestions,
           </select>
         </Field>
         <fieldset className="cms-checks">
-          <legend>{t('admin.articles.organize.audience')}</legend>
+          <legend>{fieldLabel(t('admin.articles.organize.audience'))}</legend>
           <small className="form-hint">{t('admin.articles.organize.audienceHint')}</small>
           {accountTypes.types.map((type) => (
             <label key={type.value} className="cms-check">
@@ -107,7 +108,7 @@ export default function OrganizeStep({ draft, setField, categories, suggestions,
       </fieldset>
 
       <fieldset className="cms-fieldset">
-        <legend>{t('admin.articles.organize.seoTitle')}</legend>
+        <legend>{fieldLabel(t('admin.articles.organize.seoTitle'))}</legend>
         <p className="cms-muted">{t('admin.articles.organize.seoIntro')}</p>
         <Field label={t('admin.articles.organize.metaTitle')} htmlFor="a-meta-title" hint={t('admin.articles.organize.metaTitleHint')}>
           <input

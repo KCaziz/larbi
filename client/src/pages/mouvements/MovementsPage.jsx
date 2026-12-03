@@ -22,6 +22,7 @@ import { flowClass, flowOf } from '../../lib/flows.js';
 import '../argent/MyMoney.css';
 import './Movements.css';
 import DateInput from '../../components/ui/DateInput.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 // « Mouvements » (P8-07, screens TRX-01 to TRX-04): revenues, expenses and
 // transfers by tab, the complete entry, correcting, duplicating and deleting a
@@ -376,7 +377,7 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
       >
         <div className="money-entry-grid">
           <div className="fin-field">
-            <label htmlFor="entry-kind">{t('myMoney.kind')}</label>
+            <label htmlFor="entry-kind">{fieldLabel(t('myMoney.kind'))}</label>
             <select {...field('kind')} disabled={editing} onChange={(event) => setForm({ ...form, kind: event.target.value, planned: false, categoryId: '' })}>
               <option value="expense">{t('myMoney.kinds.expense')}</option>
               <option value="income">{t('myMoney.kinds.income')}</option>
@@ -386,17 +387,17 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
           <AmountField id="entry-amount" label={t('myMoney.amount')} value={form.amount} currency={entryCurrency} onChange={(amount) => setForm({ ...form, amount })} required />
 
           <div className="fin-field">
-            <label htmlFor="entry-occurredAt">{t('myMoney.date')}</label>
+            <label htmlFor="entry-occurredAt">{fieldLabel(t('myMoney.date'))}</label>
             <DateInput required {...field('occurredAt')} />
           </div>
 
           <div className="fin-field">
-            <label htmlFor="entry-note">{t('movements.description')}</label>
+            <label htmlFor="entry-note">{fieldLabel(t('movements.description'))}</label>
             <input maxLength={300} {...field('note')} />
           </div>
 
           <div className="fin-field">
-            <label htmlFor="entry-categoryId">{t('myMoney.category')}</label>
+            <label htmlFor="entry-categoryId">{fieldLabel(t('myMoney.category'))}</label>
             <CategoryPicker id="entry-categoryId" value={form.categoryId} groups={groupsForKind(lookups.categoryGroups, form.kind)} emptyLabel={t('myMoney.noCategory')} onChange={(categoryId) => setForm({ ...form, categoryId })} />
             {/* P8-27: the chosen category with its colour, icon and group. */}
             {form.categoryId && <CategoryChip category={lookups.categories.find((row) => row.id === form.categoryId)} />}
@@ -406,7 +407,7 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
               before is kept as it is on edit. */}
 
           <div className="fin-field">
-            <label htmlFor="entry-accountId">{t('movements.account')}</label>
+            <label htmlFor="entry-accountId">{fieldLabel(t('movements.account'))}</label>
             {/* The account can change on a correction (recette R9-05): moving an
                 income from « Espèces » to the bank account is a correction. */}
             {/* R14 (2026-11-15): a movement is on an account OR in cash, chosen
@@ -428,7 +429,7 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
           </div>
 
           <div className="fin-field">
-            <label htmlFor="entry-paymentMethod">{t('myMoney.paymentMethod')}</label>
+            <label htmlFor="entry-paymentMethod">{fieldLabel(t('myMoney.paymentMethod'))}</label>
             <select {...field('paymentMethod')}>
               <option value="">{t('myMoney.notStated')}</option>
               {lookups.paymentMethods.map((method) => (
@@ -440,7 +441,7 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
           </div>
 
           <div className="fin-field">
-            <label htmlFor="entry-tagId">{t('movements.tag')}</label>
+            <label htmlFor="entry-tagId">{fieldLabel(t('movements.tag'))}</label>
             <select {...field('tagId')}>
               <option value="">{t('movements.noTag')}</option>
               {lookups.tags
@@ -454,18 +455,18 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
           </div>
 
           <div className="fin-field">
-            <label htmlFor="entry-payer">{t('movements.payer')}</label>
+            <label htmlFor="entry-payer">{fieldLabel(t('movements.payer'))}</label>
             <input maxLength={80} {...field('payer')} />
           </div>
 
           <div className="fin-field">
-            <label htmlFor="entry-place">{t('movements.place')}</label>
+            <label htmlFor="entry-place">{fieldLabel(t('movements.place'))}</label>
             <input maxLength={120} {...field('place')} />
           </div>
 
           {editing && (
             <div className="fin-field">
-              <label htmlFor="entry-reason">{t('movements.reason')}</label>
+              <label htmlFor="entry-reason">{fieldLabel(t('movements.reason'))}</label>
               <input maxLength={200} {...field('reason')} />
             </div>
           )}
@@ -474,7 +475,7 @@ export function Entry({ currency, lookups, draft, onDone, run }) {
         {!editing && form.kind === 'expense' && (
           <label className="money-check" htmlFor="entry-planned">
             <input id="entry-planned" type="checkbox" checked={form.planned} onChange={(event) => setForm({ ...form, planned: event.target.checked })} />
-            {t('myMoney.planned')}
+            {fieldLabel(t('myMoney.planned'))}
           </label>
         )}
 
@@ -557,7 +558,7 @@ function AccountBar({ accounts, totals, value, onChange }) {
       </div>
       {/* The same choice as a list, for the tests and the keyboard. */}
       <label className="sr-only" htmlFor="filter-account">
-        {t('movements.account')}
+        {fieldLabel(t('movements.account'))}
       </label>
       <select id="filter-account" className="sr-only" tabIndex={-1} value={current?.id ?? ''} onChange={(event) => onChange(event.target.value)}>
         <option value="">{t('movements.allAccounts')}</option>
@@ -586,12 +587,12 @@ function Filters({ tab, filters, setFilters, lookups, references, query, onApply
       <div className="money-search">
         <Search size={17} aria-hidden="true" />
         <label className="sr-only" htmlFor="filter-text">
-          {t('myMoney.searchLabel')}
+          {fieldLabel(t('myMoney.searchLabel'))}
         </label>
         <input id="filter-text" type="search" value={filters.text} onChange={set('text')} />
       </div>
       <label className="sr-only" htmlFor="filter-category">
-        {t('myMoney.category')}
+        {fieldLabel(t('myMoney.category'))}
       </label>
       <CategoryPicker id="filter-category" className="movements-filter-category" value={filters.categoryId} groups={tab === 'income' || tab === 'expense' ? groupsForKind(lookups.categoryGroups, tab) : lookups.categoryGroups} emptyLabel={t('myMoney.allCategories')} label={t('myMoney.category')} onChange={(categoryId) => setFilters({ ...filters, categoryId, categoryGroup: '', uncategorised: false })} />
       {filters.categoryGroup && !filters.categoryId && (
@@ -603,7 +604,7 @@ function Filters({ tab, filters, setFilters, lookups, references, query, onApply
         </p>
       )}
       <label className="sr-only" htmlFor="filter-tag">
-        {t('movements.tag')}
+        {fieldLabel(t('movements.tag'))}
       </label>
       <select id="filter-tag" value={filters.tagId} onChange={set('tagId')}>
         <option value="">{t('movements.allTags')}</option>
@@ -614,7 +615,7 @@ function Filters({ tab, filters, setFilters, lookups, references, query, onApply
         ))}
       </select>
       <label className="sr-only" htmlFor="filter-clearing">
-        {t('movements.clearing')}
+        {fieldLabel(t('movements.clearing'))}
       </label>
       <select id="filter-clearing" value={filters.clearing} onChange={set('clearing')}>
         <option value="">{t('movements.allClearing')}</option>
@@ -625,24 +626,24 @@ function Filters({ tab, filters, setFilters, lookups, references, query, onApply
         ))}
       </select>
       <label className="sr-only" htmlFor="filter-from">
-        {t('myMoney.from')}
+        {fieldLabel(t('myMoney.from'))}
       </label>
       <DateInput id="filter-from" value={filters.from} onChange={set('from')} />
       <label className="sr-only" htmlFor="filter-to">
-        {t('myMoney.to')}
+        {fieldLabel(t('myMoney.to'))}
       </label>
       <DateInput id="filter-to" value={filters.to} onChange={set('to')} />
       <label className="sr-only" htmlFor="filter-min">
-        {t('movements.minAmount')}
+        {fieldLabel(t('movements.minAmount'))}
       </label>
       <input id="filter-min" inputMode="decimal" placeholder={t('movements.minAmount')} value={filters.minAmount} onChange={set('minAmount')} />
       <label className="sr-only" htmlFor="filter-max">
-        {t('movements.maxAmount')}
+        {fieldLabel(t('movements.maxAmount'))}
       </label>
       <input id="filter-max" inputMode="decimal" placeholder={t('movements.maxAmount')} value={filters.maxAmount} onChange={set('maxAmount')} />
       <label className="money-check" htmlFor="filter-uncategorised">
         <input id="filter-uncategorised" type="checkbox" checked={filters.uncategorised} onChange={(event) => setFilters({ ...filters, uncategorised: event.target.checked, categoryId: '' })} />
-        {t('myMoney.onlyUncategorised')}
+        {fieldLabel(t('myMoney.onlyUncategorised'))}
       </label>
       <Button type="submit">{t('myMoney.filter')}</Button>
       <button type="button" className="money-plain" onClick={onClear}>
@@ -736,7 +737,7 @@ export function Row({ transaction, lookups, run, detail = true }) {
           // alert leads here, and the row offers the choice itself.
           <>
             <label className="sr-only" htmlFor={`category-${transaction.id}`}>
-              {t('myMoney.category')}
+              {fieldLabel(t('myMoney.category'))}
             </label>
             <CategoryPicker
               id={`category-${transaction.id}`}
@@ -770,7 +771,7 @@ export function Row({ transaction, lookups, run, detail = true }) {
       </span>
       <span className="movements-row-actions">
         <label className="sr-only" htmlFor={`clearing-${transaction.id}`}>
-          {t('movements.clearing')}
+          {fieldLabel(t('movements.clearing'))}
         </label>
         <select
           id={`clearing-${transaction.id}`}
@@ -921,15 +922,15 @@ function TagManager({ lookups, reload }) {
       )}
       <form className="movements-tag-form" onSubmit={submit}>
         <div className="fin-field">
-          <label htmlFor="tag-name">{t('movements.tagName')}</label>
+          <label htmlFor="tag-name">{fieldLabel(t('movements.tagName'))}</label>
           <input id="tag-name" value={state.name} maxLength={40} required onChange={(event) => setState({ ...state, name: event.target.value })} />
         </div>
         <div className="fin-field">
-          <label htmlFor="tag-color">{t('movements.tagColor')}</label>
+          <label htmlFor="tag-color">{fieldLabel(t('movements.tagColor'))}</label>
           <input id="tag-color" type="color" value={state.color} onChange={(event) => setState({ ...state, color: event.target.value })} />
         </div>
         <div className="fin-field">
-          <label htmlFor="tag-auto">{t('movements.tagAuto')}</label>
+          <label htmlFor="tag-auto">{fieldLabel(t('movements.tagAuto'))}</label>
           <CategoryPicker id="tag-auto" value={state.autoCategoryId} groups={lookups.categoryGroups} emptyLabel={t('movements.tagAutoNone')} onChange={(autoCategoryId) => setState({ ...state, autoCategoryId })} />
         </div>
         {error && <p className="form-error">{error}</p>}
