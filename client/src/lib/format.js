@@ -42,3 +42,7 @@ export function formatDate(language, iso) {
     return new Date(iso).toLocaleDateString();
   }
 }
+
+// A score « 69 / 100 », kept in that order in a right-to-left page (Arabic
+// showed « 100 / 69 »): the figure is isolated left-to-right (audit 2026-12-03).
+export const outOf100 = (value) => `⁦${value} / 100⁩`;

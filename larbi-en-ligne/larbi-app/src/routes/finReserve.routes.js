@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getReserve, getReserveReferences, putReserveEstimate, putReserveTarget } from '../controllers/finReserve.controller.js';
+import { getReserve, getSafetyReserve, getReserveReferences, putReserveEstimate, putReserveTarget } from '../controllers/finReserve.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { asyncRoute } from '../utils/asyncRoute.js';
@@ -11,6 +11,7 @@ router.use(requireAuth);
 
 router.get('/reserve/references', getReserveReferences);
 router.get('/reserve', asyncRoute(getReserve));
+router.get('/reserve/securite', asyncRoute(getSafetyReserve));
 router.put('/reserve/cible', validateBody(reserveTargetSchema), asyncRoute(putReserveTarget));
 router.put('/reserve/estimation', validateBody(reserveEstimateSchema), asyncRoute(putReserveEstimate));
 

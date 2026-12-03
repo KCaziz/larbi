@@ -36,21 +36,34 @@ export async function buildNextSteps(prisma, userId) {
     take: MAX_LIST,
     select: {
       id: true,
-      formation: { select: { title: true, slug: true, courses: { where: { isRequired: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, title: true } } } },
+      formation: {
+        select: {
+          title: true,
+          slug: true,
+          courses: { where: { isRequired: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }], select: { id: true, title: true } },
+          // Audit 2026-12-03: a required quiz is a step too — lessons done, quiz
+          // not passed, the passport said « nothing left » of an unfinished formation.
+          quizzes: { where: { isRequired: true, isComplete: true }, select: { id: true, title: true, courseId: true } },
+        },
+      },
       courseProgress: { where: { status: PROGRESS_STATUS.COMPLETED }, select: { courseId: true } },
+      quizAttempts: { where: { passed: true }, select: { quizId: true } },
     },
   });
   return rows
     .map((row) => {
       const done = new Set(row.courseProgress.map((p) => p.courseId));
+      const passed = new Set(row.quizAttempts.map((a) => a.quizId));
       const left = row.formation.courses.filter((c) => !done.has(c.id));
+      const quizzesLeft = row.formation.quizzes.filter((q) => !passed.has(q.id));
+      const needed = row.formation.courses.length + row.formation.quizzes.length;
       // R21 (2026-11-29): each step with its lesson, so the screen links to it.
       return {
         formation: { title: row.formation.title, slug: row.formation.slug },
-        remaining: left.map((c) => c.title),
-        steps: left.map((c) => ({ courseId: c.id, title: c.title })),
-        done: row.formation.courses.length - left.length,
-        total: row.formation.courses.length,
+        remaining: [...left.map((c) => c.title), ...quizzesLeft.map((q) => q.title)],
+        steps: [...left.map((c) => ({ courseId: c.id, title: c.title })), ...quizzesLeft.map((q) => ({ courseId: q.courseId ?? null, quizId: q.id, title: q.title, kind: 'quiz' }))],
+        done: needed - left.length - quizzesLeft.length,
+        total: needed,
       };
     })
     .filter((entry) => entry.remaining.length > 0);

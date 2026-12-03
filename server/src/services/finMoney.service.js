@@ -346,7 +346,7 @@ export function historyWhere(userId, query = {}) {
   if (query.kind) where.kind = query.kind;
   if (query.accountId) where.accountId = query.accountId;
   // Recette R9-06: the global view lists only the accounts counted in the total.
-  else if (query.inTotal) where.AND = [...(where.AND ?? []), { OR: [{ accountId: null }, { account: { includeInTotal: true } }] }];
+  else if (query.inTotal) where.AND = [...(where.AND ?? []), { OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }] }];
   if (query.tagId) where.tagId = query.tagId;
   if (query.clearing) where.clearing = query.clearing;
   // The three tabs of TRX-01: a transfer has two sides, both listed.
@@ -402,7 +402,8 @@ export async function listTransactions(prisma, userId, query = {}) {
   const [rows, total, groups, savingsGroups] = await Promise.all([
     prisma.finTransaction.findMany({
       where,
-      select: TRANSACTION_SELECT,
+      // Audit 2026-12-03: the movement's category, so a list never says « Sans catégorie » for a categorised one.
+      select: { ...TRANSACTION_SELECT, category: { select: { label: true, icon: true, color: true } } },
       orderBy: ORDER[query.sort ?? 'date_desc'],
       skip: (page - 1) * size,
       take: size,

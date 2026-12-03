@@ -71,6 +71,8 @@ const appRoutes = {
             { path: 'calendrier/regulier', lazy: lazyPage(() => import('../pages/calendrier/RecurringPage.jsx')) },
             { path: 'objectifs', lazy: lazyPage(() => import('../pages/goals/GoalsPage.jsx')) },
             { path: 'objectifs/fonds-urgence', lazy: lazyPage(() => import('../pages/reserve/ReservePage.jsx')) },
+            // R31: the safety reserve (C12, all the liquid savings) apart from the emergency fund (a goal).
+            { path: 'reserve', lazy: lazyPage(() => import('../pages/reserve/SafetyReservePage.jsx')) },
             // P8-25: OBJ-02 and OBJ-03, each at its own address.
             { path: 'objectifs/nouveau', lazy: lazyPage(() => import('../pages/goals/GoalFormPage.jsx')) },
             { path: 'objectifs/:id', lazy: lazyPage(() => import('../pages/goals/GoalDetailPage.jsx')) },

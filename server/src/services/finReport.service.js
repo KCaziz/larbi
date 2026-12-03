@@ -162,10 +162,29 @@ export async function buildMonthlyReport(prisma, user, { month, now = new Date()
   const oneEnd = accountId ? accountsEnd.accounts.find((account) => account.id === accountId) : null;
   const startTotal = accountId ? (oneStart?.solde ?? null) : (accountsStart.totals.find((total) => total.currency === currency)?.soldeTotal ?? null);
   const openedInMonth = data.openings.filter((row) => row.currency === currency).reduce((sum, row) => sum + row.value, 0);
-  const soldeDebut = startTotal && startTotal.resultat !== null && openedInMonth !== 0 ? { ...startTotal, resultat: startTotal.resultat - openedInMonth } : startTotal;
+  // R31: an income received at the end of the month before for THIS month (a
+  // salary of the 27th) is in this month's flux, so it is taken out of the start
+  // balance as well; one received this month for the next is in the end
+  // balance but not in the flux: said apart, so the sum can still be checked.
+  const sumOf = (rows) => rows.filter((row) => row.currency === currency).reduce((sum, row) => sum + row.montant, 0);
+  const advanceIn = sumOf(data.advances?.into ?? []);
+  const advanceOut = sumOf(data.advances?.outOf ?? []);
+  const startShift = openedInMonth + advanceIn;
+  const soldeDebut = startTotal && startTotal.resultat !== null && startShift !== 0 ? { ...startTotal, resultat: startTotal.resultat - startShift } : startTotal;
+  // Audit de cohérence (2026-12-03): what moves the balance without being
+  // income or spending, said line by line so that « début + flux + ces lignes =
+  // fin » can always be checked — the savings entered as a « goal » expense (set
+  // aside, not spent) and the transfers with accounts outside the total (or,
+  // for one account, with any other account).
+  const ecartExplique = await balanceMovesOutsideFlux(prisma, userId, { period, accountId, currency });
   const r01 = {
+    ecartExplique,
     revenus: synthesis.revenus,
     revenuInitial: synthesis.revenuInitial,
+    // R31: incomes counted in this month though received before it, and the ones
+    // received in it for the next month (in the end balance, not in the flux).
+    revenusAvance: synthesis.revenusAvance,
+    recuPourMoisSuivant: advanceOut,
     depenses: synthesis.depenses,
     fluxNet: synthesis.fluxNet,
     // R13-03: the balance of the accounts counted in the total, at the start and at the end of
@@ -294,4 +313,24 @@ export function reportRows(report) {
   add('R-11', 'Taux de pointage', s.R11.tauxPointage);
   add('R-11', 'Mouvements à pointer', s.R11.nonPointees);
   return rows;
+}
+
+// The movements of the period that change the balance in scope without being
+// income or spending (PB-F004 / PB-F005 leave them out): money set aside or
+// taken back through a « goal » category, and the transfers crossing the
+// scope's edge (a transfer between two counted accounts cancels out).
+async function balanceMovesOutsideFlux(prisma, userId, { period, accountId, currency }) {
+  const scope = accountId ? { accountId } : { OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }] };
+  const rows = await prisma.finTransaction.findMany({
+    where: { userId, deletedAt: null, status: 'real', planned: false, currency, ...scope, occurredAt: { gte: period.start, lte: period.end } },
+    select: { kind: true, value: true, category: { select: { family: true } } },
+  });
+  let epargne = 0;
+  let virements = 0;
+  for (const row of rows) {
+    if (row.kind === 'transfer_in') virements += row.value;
+    else if (row.kind === 'transfer_out') virements -= row.value;
+    else if (row.category?.family === 'goal') epargne += row.kind === 'income' ? row.value : -row.value;
+  }
+  return { epargne, virements, total: epargne + virements };
 }

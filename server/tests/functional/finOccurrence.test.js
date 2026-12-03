@@ -42,7 +42,8 @@ describe('P8-11 — a salary is credited once, after confirmation (QA-P05)', () 
     while ([5, 6].includes(due.getUTCDay())) due = new Date(due.getTime() - DAY);
     const res = await t.request('POST', '/fin/recurrences', {
       user,
-      json: { label: 'Salaire', kind: 'income', value: 6000000, currency: 'DZD', frequency: 'mensuel', nextDate: due.toISOString() },
+      // Counted in the month it falls (R28/R31: a salary from the 20th would fund the next month).
+      json: { label: 'Salaire', kind: 'income', value: 6000000, currency: 'DZD', frequency: 'mensuel', nextDate: due.toISOString(), fundsNextMonth: false },
     });
     assert.equal(res.status, 201, JSON.stringify(res.body).slice(0, 200));
     return { recurrence: res.body.recurrence, due };

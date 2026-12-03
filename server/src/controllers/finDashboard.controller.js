@@ -25,10 +25,10 @@ import { clearingView } from '../services/finMovement.service.js';
 import { occurrencesWithOutcome } from '../services/finOccurrence.service.js';
 
 import { buildDebtSynthesis, listDebts } from '../services/finDebt.service.js';
-import { buildGoalView, listGoals } from '../services/finGoal.service.js';
+import { buildGoalView, goalsWithCapital, listGoals } from '../services/finGoal.service.js';
 import { completeness } from '../services/finOnboarding.service.js';
 import { firstStepsState } from '../services/finFirstSteps.service.js';
-import { buildReserveView } from '../services/finReserve.service.js';
+import { buildSafetyReserveView } from '../services/finReserve.service.js';
 import { markedSavingsInPeriod } from '../services/finSavings.service.js';
 import { buildSynthesis, currentMonth, debtRatioIncome, loadSynthesisData } from '../services/finSynthesis.service.js';
 import { autonomy, buildDashboard, dataQuality } from '../services/finDashboard.service.js';
@@ -85,8 +85,8 @@ export async function getToday(req, res) {
   await generateAlerts(prisma, req.user, { now });
 
   // ---- the money of the month (P6-04) -------------------------------------
-  const { incomes, movements, previous, openings } = await loadSynthesisData(prisma, req.user.id, period);
-  const synthesis = buildSynthesis({ incomes, movements, previous, openings, fallbackCurrency: currency, period, now });
+  const { incomes, movements, previous, openings, advances } = await loadSynthesisData(prisma, req.user.id, period);
+  const synthesis = buildSynthesis({ incomes, movements, previous, openings, advances, fallbackCurrency: currency, period, now });
 
   // ---- the budget of the period (P6-05) -----------------------------------
   const budget = await currentBudget(prisma, req.user.id, now);
@@ -109,8 +109,11 @@ export async function getToday(req, res) {
   const subscriptions = recurringCost(calendarData.recurrences, { currency, now });
 
   // ---- reserve (P6-09), goals (P6-08), debts (P6-10) ----------------------
-  const reserve = await buildReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now });
-  const goalRows = await listGoals(prisma, req.user.id);
+  // R31: the reserve the dashboard and the health index read is the SAFETY
+  // reserve (C12: all the liquid savings), not the emergency-fund goal alone.
+  const reserve = await buildSafetyReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now });
+  // Audit 2026-12-03: a goal tied to an account holds what the account holds (as on the goals page).
+  const goalRows = await goalsWithCapital(prisma, req.user.id, await listGoals(prisma, req.user.id));
   const goals = goalRows.map((goal) => ({ id: goal.id, label: goal.label, priority: goal.priority, view: buildGoalView(goal, { now }) }));
   const debtRows = await listDebts(prisma, req.user.id);
   const debts = debtRows.length === 0 ? null : buildDebtSynthesis(debtRows, { netMonthlyIncome: debtRatioIncome(synthesis), currency, now });
@@ -164,7 +167,7 @@ export async function getToday(req, res) {
     onboarding: { remaining: firstStepsLeft },
     uncategorised: synthesis.nonCategorisees,
     quality,
-    healthMeasures: { goalLines: await goalLinesOf(prisma, req.user.id, { now }), dataQuality: await dataQualityMeasures(prisma, req.user.id, { onboarding, now }) },
+    healthMeasures: { goalLines: await goalLinesOf(prisma, req.user.id, { now }), dataQuality: await dataQualityMeasures(prisma, req.user.id, { onboarding, now }), noDebt: debtRows.length === 0 },
     currency,
     now,
   });
@@ -199,6 +202,11 @@ export async function getToday(req, res) {
         (event) => event.kind === 'recurrence' && event.inflow && event.confirmable && !event.informational,
       )
     : [];
+  // Audit 2026-12-03 (R31): a salary of the 27th that funds the next month is
+  // still to confirm on arrival, but is said to count for the next month — as
+  // the Accueil, which does not count it as « encore attendu » this month.
+  const fundsNext = new Set((restOfMonth?.recurrences ?? []).filter((row) => row.fundsNextMonth).map((row) => row.id));
+  for (const event of expectedLater) event.pourMoisSuivant = fundsNext.has(event.sourceId);
   const [clearing, courses] = await Promise.all([
     clearingView(prisma, req.user.id, { now }),
     prisma.enrollment.findMany({

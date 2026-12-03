@@ -10,6 +10,7 @@ import { ONBOARDING_QUESTIONS } from '../constants/finOnboarding.js';
 import { HttpError } from '../utils/httpError.js';
 import { essentialCategoryIds } from './finCategory.service.js';
 import { openingIncomes } from './finSynthesis.service.js';
+import { accountsWithBalances } from './finAccount.service.js';
 import { computed } from './finance/contract.js';
 import { livingAllowance, monthlyAmount, safetyFundGap, safetyFundMonths, safetyFundTarget } from './finance/formulas.js';
 
@@ -34,6 +35,7 @@ export const NOT_EMERGENCY_GOAL_WHERE = {
   OR: [{ templateKey: { not: EMERGENCY_GOAL_TEMPLATE } }, { templateKey: null, NOT: EMERGENCY_NAMES.map((name) => ({ label: { contains: name } })) }],
 };
 
+const normalise = (text) => String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const startOfDay = (date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 const monthsBefore = (date, months) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - months, date.getUTCDate()));
 
@@ -269,6 +271,15 @@ export async function buildReserveView(prisma, userId, { currency, targetMonths,
     select: { id: true, label: true, accountId: true },
   });
   const essential = await essentialMonthlyExpenses(prisma, userId, currency, now, accountId);
+  // R31: the fund's goal is on no account while an account is NAMED after it
+  // (« Fonds d'urgence », 8 000 DZD on it, the fund said 0): offered to be tied,
+  // never tied in the person's place.
+  const toTie =
+    fundGoals.length > 0 && fundGoals.every((goal) => !goal.accountId)
+      ? (await accountsWithBalances(prisma, userId, { now })).accounts
+          .filter((account) => !account.archivedAt && !account.liability && account.currency === currency && EMERGENCY_NAMES.some((name) => normalise(account.label).includes(normalise(name))))
+          .map((account) => ({ id: account.id, label: account.label, solde: account.solde.resultat ?? 0 }))
+      : [];
 
   if (capital === null) warnings.push('Aucun objectif « Fonds d’urgence » n’existe encore : créez-le dans vos objectifs pour mesurer votre réserve.');
   if (essential.source === 'declared') {
@@ -318,10 +329,77 @@ export async function buildReserveView(prisma, userId, { currency, targetMonths,
     cibleMois: targetMonths ?? null,
     cibleParDefaut: defaultTarget,
     fonds: fundGoals,
+    comptesARattacher: toTie,
     epargneMensuelle: monthly > 0 ? monthly : null,
     dateEstimee: estimatedDate,
     // R11-15: beside the target (dépenses essentielles), the reste à vivre (F006).
     resteAVivre: await livingAllowanceOf(prisma, userId, currency, now),
+    avertissements: warnings,
+  };
+}
+
+// ---- Réserve de sécurité (screen C12), apart from the emergency fund --------
+
+// The account types whose money is « épargne liquide » (C12: « actifs
+// illiquides exclus par défaut ; ne pas compter portefeuille fictif »): the
+// savings accounts. A default of ours, to be confirmed by the client; every
+// account retained is listed with its balance (« Voir composition »).
+export const LIQUID_SAVINGS_TYPES = ['AC-04'];
+
+/**
+ * R31 (client, 2026-12-03): « la réserve de sécurité et le fonds d'urgence ne
+ * sont pas pareils ». The emergency FUND is a goal (GO-01, PB-F017 to
+ * PB-F019, measured on its capital). The safety RESERVE is the client's screen
+ * C12: « Mois réserve = épargne liquide / dépenses essentielles mensuelles ;
+ * manque = cible × essentielles − épargne liquide » — ALL the liquid savings,
+ * whatever goal they are meant for. It is also what the health index's
+ * « Réserve / résilience » measures (référentiel 12_Reserve:
+ * emergency_months = liquid_savings / essential_monthly_expenses).
+ */
+export async function buildSafetyReserveView(prisma, userId, { currency, targetMonths, now = new Date(), accountId = null } = {}) {
+  const warnings = [];
+  let defaultTarget = false;
+  if (targetMonths === null || targetMonths === undefined) {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { finPublic: true, finIncomeRegularity: true } });
+    const months = defaultEmergencyMonths({ finPublic: user?.finPublic ?? null, incomeRegularity: user?.finIncomeRegularity ?? 'stable' });
+    if (months !== null) [targetMonths, defaultTarget] = [months, true];
+  }
+  const { accounts } = await accountsWithBalances(prisma, userId, { now });
+  const retained = accounts.filter(
+    (account) =>
+      !account.archivedAt && account.status !== 'fictional' && account.currency === currency && LIQUID_SAVINGS_TYPES.includes(account.type) && (!accountId || account.id === accountId),
+  );
+  const composition = retained.map((account) => ({ id: account.id, label: account.label, type: account.type, solde: account.solde.resultat ?? 0 }));
+  const liquid = composition.length === 0 ? null : composition.reduce((sum, row) => sum + Math.max(0, row.solde), 0);
+  const essential = await essentialMonthlyExpenses(prisma, userId, currency, now, null);
+
+  if (liquid === null) warnings.push('Aucun compte d’épargne n’est encore suivi : la réserve de sécurité se mesure sur l’argent de vos comptes d’épargne.');
+  if (essential.source === 'declared') warnings.push('Votre historique couvre moins d’un mois : les dépenses essentielles sont celles déclarées à l’inscription.');
+  if (essential.source === 'budget') warnings.push('Votre historique couvre moins d’un mois : les dépenses essentielles sont celles prévues dans votre budget.');
+  if (essential.source === 'recorded') warnings.push('Votre historique couvre moins d’un mois : les dépenses essentielles sont celles déjà enregistrées, un minimum.');
+  if (essential.amount === null) warnings.push('Les dépenses essentielles ne sont pas encore connues : ni l’historique, ni l’inscription ne les renseignent.');
+
+  const inputs = {
+    epargne_liquide: liquid,
+    comptes_retenus: composition.length,
+    depenses_essentielles_mensuelles: essential.amount,
+    source_depenses_essentielles: essential.source,
+    cible_mois: targetMonths ?? null,
+  };
+  const answer = (id, result) => computed(id, result, { inputs, currency, warnings, now });
+  const target = targetMonths === null || targetMonths === undefined ? null : safetyFundTarget(targetMonths, essential.amount);
+  const gap = target === null || liquid === null ? null : safetyFundGap(target, liquid);
+  return {
+    currency,
+    epargneLiquide: liquid,
+    composition,
+    depensesEssentielles: essential.amount,
+    sourceDepensesEssentielles: essential.source,
+    moisReserve: answer('F014', liquid === null ? null : safetyFundMonths(liquid, essential.amount)),
+    cibleMontant: answer('F015', target),
+    manque: answer('F016', gap),
+    cibleMois: targetMonths ?? null,
+    cibleParDefaut: defaultTarget,
     avertissements: warnings,
   };
 }

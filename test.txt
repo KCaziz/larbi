@@ -1,0 +1,7 @@
+1- lui c'est le budget du mois de décembre le revenu ne s'affiche pas. Le reste à affecté n'est pas juste. Je ne sais pas c'est quoi exactement ce problème car depuis presque un mois le même problème revient les captures sont dans le dossier @budget
+2- Pour cette section les comptes ne sont pas à jour pour ce qui est des dépenses revenus et transfert ou tous rien n'est mentionné. Il doit être actualisé les captures sont dans le dossier @mouvement
+3- Pour la synthèle flux net passe de 100850 à 0 sans aucune justification alors que ce montant on ne sait pas d'où il a été ramené et le 0 aussi. capture @synthese 
+4- La réserve de sécurité et le fond d'urgence ne sont pas pareil. On en a discuté la dernière fois et je pensais que tu avais pris en charge ce problème. capture @fond durgence
+5- Pour indice de santé financière  les ratios et les calculs de l'indice ne sont pas compatibles à ce que je t'ai envoyé. capture @sante financiere
+6- Le problème est le même le solde à augmenté tandis que rien n'a été porté ni sur le revenu ni sur le flux ce qui engendre d'autres problèmes dans les autres sections capture @acceuil 
+

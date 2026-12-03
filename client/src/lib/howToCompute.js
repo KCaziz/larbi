@@ -114,6 +114,9 @@ export function howToCompute(answer) {
     if (inputs.revenus_nets_mensuels === null || inputs.revenus_nets_mensuels === undefined) return { key: 'income', to: '/app/budgets/revenus' };
     return { key: 'essentialExpenses', to: '/app/objectifs/fonds-urgence' };
   }
+  // Audit 2026-12-03: the cost of the subscriptions needs a subscription, not an
+  // income (« Coût annuel des abonnements… ajoutez vos revenus » made no sense).
+  if (answer?.entrees_snapshot && 'abonnements' in answer.entrees_snapshot) return { key: 'subscriptions', to: '/app/calendrier/regulier' };
   // P13-05, lot B: a business figure is computed from the business's own
   // documents, never from personal movements.
   const business = BUSINESS[answer?.formule_id];

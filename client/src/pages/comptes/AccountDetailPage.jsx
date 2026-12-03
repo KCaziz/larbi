@@ -43,6 +43,15 @@ function FlowExplained({ flow, t, language }) {
     <div className="accounts-explain">
       {/* R16: the opening balance is the « revenu initial » of the account's first month. */}
       {flow.entrees.soldeInitial !== 0 && <p className="accounts-initial">{t('accounts.initialIncome', { amount: money(flow.entrees.soldeInitial) })}</p>}
+      {/* Audit de cohérence: savings are not spending, as on the Accueil. */}
+      {flow.sorties.epargne > 0 && <p className="accounts-initial">{t('accounts.savingsOut', { amount: money(flow.sorties.epargne) })}</p>}
+      {flow.entrees.repriseEpargne > 0 && <p className="accounts-initial">{t('accounts.savingsBack', { amount: money(flow.entrees.repriseEpargne) })}</p>}
+      {/* R31: a salary of the end of last month, counted in the month it funds. */}
+      {flow.revenusAvance?.recusAvant?.map((row) => (
+        <p key={row.id} className="accounts-initial">
+          {t('appHome.advanceIncomeHint', { label: row.libelle ?? '', amount: money(row.montant), date: formatDate(language, row.recuLe) })}
+        </p>
+      ))}
       <p>
         {t('accounts.flowHow', {
           inTotal: money(flow.entrees.total),
@@ -157,7 +166,7 @@ export default function AccountDetailPage() {
   if (data.status === 'loading' && !data.data) return <LoadingState />;
   if (data.status === 'error') return <ErrorState message={t('state.loadError')} onRetry={data.reload} />;
   if (!account) return <ErrorState message={t('accounts.notFound')} />;
-  const typeLabel = data.data.types.find((type) => type.id === account.type)?.label ?? account.type;
+  const typeLabel = t(`accounts.typeNames.${account.type}`, { defaultValue: data.data.types.find((type) => type.id === account.type)?.label ?? account.type });
 
   async function toggleArchive() {
     setMessage(null);

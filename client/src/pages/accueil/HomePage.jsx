@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, CalendarDays, GraduationCap, HeartPulse, Home, PiggyBank, PieChart, Plus, Scale, ShieldCheck, Target, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
-import { formatAmount, formatDate } from '../../lib/format.js';
+import { formatAmount, formatDate, outOf100 } from '../../lib/format.js';
 import { periodRange } from '../../lib/finControls.js';
 import { useAccountScope } from '../../lib/accountScope.js';
 import Waves from '../../components/ui/Waves.jsx';
@@ -92,6 +92,12 @@ export default function HomePage() {
     if (range) {
       params.set('from', new Date(`${range.from}T00:00:00.000Z`).toISOString());
       params.set('to', new Date(`${range.to}T23:59:59.999Z`).toISOString());
+    } else {
+      // Audit 2026-12-03 (ACC-05: the period applies to everything on the page):
+      // « Mois » is the current month, for the movements too.
+      const today = new Date();
+      params.set('from', new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)).toISOString());
+      params.set('to', new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1) - 1).toISOString());
     }
     if (ringTab === 'expenses') params.set('kind', 'expense');
     if (ringTab === 'income') params.set('kind', 'income');
@@ -123,7 +129,8 @@ export default function HomePage() {
 
   // The category of a movement, from the breakdowns the server already named.
   const named = new Map([...synthese.depensesParCategorie, ...synthese.revenusParCategorie].filter((row) => row.categoryId).map((row) => [row.categoryId, row]));
-  const categoryOf = (row) => (row.categoryId ? (named.get(row.categoryId) ?? null) : null);
+  // Audit 2026-12-03: else the movement's own category (a movement may fall outside the breakdowns).
+  const categoryOf = (row) => (row.categoryId ? (named.get(row.categoryId) ?? (row.category ? { ...row.category, categoryId: row.categoryId } : null)) : null);
 
   const ringRows = {
     accounts: openAccounts
@@ -211,6 +218,14 @@ export default function HomePage() {
           <FigureCard label={t('movements.tabs.income')} answer={synthese.revenus}>
             {/* R16: the part of the income that is the starting balance of an account opened in the period. */}
             {!!synthese.revenuInitial?.montant && <p className="fin-hint">{t('appHome.initialIncomeHint', { amount: formatAmount(i18n.language, synthese.revenuInitial.montant, currency) })}</p>}
+            {/* Audit 2026-12-03: movements in another currency are counted apart, never converted. */}
+            {synthese.autresDevises?.length > 0 && <p className="fin-hint">{t('appHome.otherCurrencies', { currencies: synthese.autresDevises.join(', '), currency })}</p>}
+            {/* R31: the salary of the end of last month, counted in the month it funds. */}
+            {synthese.revenusAvance?.recusAvant?.map((row, index) => (
+              <p key={`adv-${index}`} className="fin-hint">
+                {t('appHome.advanceIncomeHint', { label: row.libelle ?? '', amount: formatAmount(i18n.language, row.montant, currency), date: formatDate(i18n.language, row.recuLe) })}
+              </p>
+            ))}
             {/* Recette R10-05: what is still expected this period, to confirm on arrival. */}
             {synthese.revenusAttendus?.count > 0 && (
               <p className="fin-hint home-expected">
@@ -441,11 +456,11 @@ export default function HomePage() {
               <h2 id="home-reserve">
                 <ShieldCheck size={16} aria-hidden="true" /> {t('appHome.reserve.title')}
               </h2>
-              <Link to="/app/objectifs/fonds-urgence">{t('appHome.reserve.open')}</Link>
+              <Link to="/app/reserve">{t('appHome.reserve.open')}</Link>
             </div>
-            {!reserve.hasFund ? (
+            {!reserve.hasSavings ? (
               <p className="fin-hint">
-                {t(oneAccount ? 'appHome.reserve.noneForAccount' : 'appHome.reserve.none')} <Link to="/app/objectifs/fonds-urgence">{t('appHome.reserve.create')}</Link>
+                {t(oneAccount ? 'appHome.reserve.noneForAccount' : 'appHome.reserve.none')} <Link to="/app/comptes">{t('appHome.reserve.create')}</Link>
               </p>
             ) : (
               <>
@@ -498,7 +513,7 @@ export default function HomePage() {
             {view?.santeFinanciere?.answer ? (
               <>
                 <p className="home-health-score">
-                  {view.santeFinanciere.answer.resultat === null ? t('fincludia.notComputed') : `${view.santeFinanciere.answer.resultat} / 100`}
+                  {view.santeFinanciere.answer.resultat === null ? t('fincludia.notComputed') : outOf100(view.santeFinanciere.answer.resultat)}
                 </p>
                 {view.santeFinanciere.answer.resultat === null && <HowToCompute hint={{ key: 'health', to: '/app/sante' }} />}
               </>

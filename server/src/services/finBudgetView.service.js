@@ -291,9 +291,14 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
   const realIncomeRows = counted.filter((row) => row.kind === 'income');
   const asEntries = (rows) => rows.map((row) => ({ amount: row.value, currency }));
   const totalReel = realExpenseRows.length === 0 ? null : totalExpenses(asEntries(realExpenseRows), { currency });
-  // R28: an income for this month received before it began: in the starting
-  // balance when the budget counts it, otherwise received for this budget.
-  const receivedBefore = budget.countBalance === false ? (shiftedIncome?.avant ?? 0) : 0;
+  // R28: an income for this month received before it began (a salary of the
+  // 27th of the month before). R31 (client, 2026-12-03: « le revenu ne s'affiche
+  // pas ») — it is ALWAYS shown as received for this budget; when the budget
+  // counts the starting balance, it is taken out of that balance, so the total
+  // of the resources does not change and nothing is counted twice.
+  const receivedBefore = shiftedIncome?.avant ?? 0;
+  const advanceInBalance = budget.countBalance === false || startBalance === null ? 0 : receivedBefore;
+  const startBalanceShown = startBalance === null ? null : startBalance - advanceInBalance;
   const realIncomeRaw = realIncomeRows.length === 0 ? null : totalIncome(asEntries(realIncomeRows), { currency });
   const realIncome = realIncomeRaw === null && receivedBefore === 0 ? null : (realIncomeRaw ?? 0) + receivedBefore;
 
@@ -344,7 +349,7 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
   // unless the person switched that off. It is a fact (the accounts' balance), so it is
   // added only to a period whose declared incomes could be added — a period that is
   // not a whole number of months compares nothing, as before.
-  const balanceResource = budget.countBalance !== false && startBalance !== null ? startBalance : null;
+  const balanceResource = budget.countBalance !== false && startBalanceShown !== null ? startBalanceShown : null;
   // R17-01 — the income of the period is what has been RECEIVED plus what is
   // still EXPECTED (declared, not received yet), as on the Accueil. Before, it
   // was the declared incomes only: an income received without being declared
@@ -420,7 +425,9 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
     // PB-F009, shown as « prévu », never as received.
     ressources: answer('F001', incomeOfPeriod),
     // R13-03: the balance the accounts held at the start, and all the resources (incomes + balance).
-    soldeDebut: answer('PB-F002', startBalance),
+    soldeDebut: answer('PB-F002', startBalanceShown, advanceInBalance > 0 ? { inputs: { ...baseInputs, solde_comptes: startBalance, revenu_recu_avant_periode: advanceInBalance } } : {}),
+    // R31: the incomes for this period received before it began, by name and date.
+    revenusRecusAvant: receivedBefore > 0 ? { total: receivedBefore, liste: shiftedIncome?.avantListe ?? [] } : null,
     // R28: the other budgets of the account, and the incomes counted for the next month.
     autresBudgets: { total: otherAllocated, liste: otherBudgets },
     revenusMoisSuivant: shiftedIncome?.liste ?? [],

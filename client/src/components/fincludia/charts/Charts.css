@@ -166,6 +166,9 @@
 .chart-details {
   margin-block-start: 8px;
   font-size: 0.86rem;
+  /* Audit 2026-12-03: a table with many columns scrolls inside its card on a phone. */
+  max-inline-size: 100%;
+  overflow-x: auto;
 }
 .chart-details summary {
   color: var(--accent);

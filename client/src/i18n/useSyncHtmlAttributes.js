@@ -16,7 +16,14 @@ export function useSyncHtmlAttributes() {
     };
 
     applyToDocument(i18n.resolvedLanguage ?? i18n.language);
-    i18n.on('languageChanged', applyToDocument);
-    return () => i18n.off('languageChanged', applyToDocument);
+    // 2026-12-03: the server names the official categories in the reading
+    // language — on a change, the figures on screen are read again.
+    const onChange = (lng) => {
+      const before = document.documentElement.lang;
+      applyToDocument(lng);
+      if (before !== document.documentElement.lang) window.dispatchEvent(new Event('fin:data-changed'));
+    };
+    i18n.on('languageChanged', onChange);
+    return () => i18n.off('languageChanged', onChange);
   }, [i18n]);
 }

@@ -70,7 +70,10 @@ export default function TodayPage() {
           {events.map((event) => (
             <li key={`${event.kind}-${event.sourceId}-${event.dueDate ?? event.date}`} className="today-upcoming-row">
               <span className="today-upcoming-date">{formatDate(language, event.date)}</span>
-              <span className="today-upcoming-label">{event.label ?? t('calendar.noLabel')}</span>
+              <span className="today-upcoming-label">
+                {event.label ?? t('calendar.noLabel')}
+                {event.pourMoisSuivant && <span className="fin-hint"> — {t('today.fundsNextMonth')}</span>}
+              </span>
               <span className="today-upcoming-amount">{formatAmount(language, event.value, view.currency)}</span>
               <button type="button" className="today-confirm" onClick={() => (early ? receivedEarly(event) : confirm(event))}>
                 <CheckCircle2 size={16} aria-hidden="true" /> {t(early ? 'today.receivedEarly' : event.inflow ? 'today.confirmIncome' : 'today.confirmPayment')}

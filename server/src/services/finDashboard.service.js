@@ -239,7 +239,9 @@ export function buildDashboard({
     {
       balance: income && income !== 0 && netFlowValue !== null ? netFlowValue / income : null,
       reserveMonths: reserve?.moisReserve?.resultat ?? null,
-      debtRatio: debts?.tauxEffort?.resultat ?? null,
+      // R31: no debt recorded is a taux d'effort of 0 % (« Maîtrisé » in the
+      // client's grid), not an unknown — a choice of ours, shown to the client.
+      debtRatio: debts?.tauxEffort?.resultat ?? (healthMeasures.noDebt ? 0 : null),
       savingsRate: available.get('savingsRate')?.resultat ?? null,
       goalLines: healthMeasures.goalLines ?? null,
       // P8-16, answer C5: each budget of the period, scored then weighted.

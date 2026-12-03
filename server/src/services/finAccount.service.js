@@ -12,6 +12,7 @@ import { computed } from './finance/contract.js';
 import { recordChange, recordCorrection } from './finChange.service.js';
 import { OFFICIAL_CURRENCY } from '../constants/finCurrencies.js';
 import { counterValue, latestRates } from './finExchange.service.js';
+import { incomeShifts } from './finSynthesis.service.js';
 
 export const ACCOUNT_ENTITY = 'account';
 export const TRANSFER_ENTITY = 'transfer';
@@ -418,29 +419,40 @@ export async function accountFlow(prisma, userId, id, { from = null, to = null, 
   const end = to ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1) - 1);
   const rows = await prisma.finTransaction.findMany({
     where: { userId, accountId: id, deletedAt: null, occurredAt: { gte: start, lte: end } },
-    select: { id: true, kind: true, value: true, occurredAt: true, note: true, categoryId: true, planned: true, status: true },
+    select: { id: true, kind: true, value: true, occurredAt: true, note: true, categoryId: true, planned: true, status: true, category: { select: { family: true } } },
     orderBy: { occurredAt: 'desc' },
   });
-  const real = rows.filter((row) => !row.planned && row.status === 'real' && row.occurredAt <= now);
-  const sum = (kind) => real.filter((row) => row.kind === kind).reduce((total, row) => total + row.value, 0);
-  const revenus = sum('income');
-  const virementsRecus = sum('transfer_in');
+  // R31: an income that funds the next month counts in the month it funds (as on the Accueil).
+  const shifts = await incomeShifts(prisma, userId, { from: start, to: end, accountId: id });
+  const leaving = new Set(shifts.outOf.map((row) => row.id));
+  const real = rows.filter((row) => !row.planned && row.status === 'real' && row.occurredAt <= now && !leaving.has(row.id));
+  // Audit de cohérence: money set aside or taken back through a « goal »
+  // category is savings, not spending nor income — as on the Accueil.
+  const saving = (row) => row.category?.family === 'goal';
+  const sum = (kind, keep = (row) => !saving(row)) => real.filter((row) => row.kind === kind && keep(row)).reduce((total, row) => total + row.value, 0);
+  const recusAvant = shifts.into.reduce((total, row) => total + row.montant, 0);
+  const revenus = sum('income') + recusAvant;
+  const repriseEpargne = sum('income', saving);
+  const virementsRecus = sum('transfer_in', () => true);
   const depenses = sum('expense');
-  const virementsEnvoyes = sum('transfer_out');
+  const epargne = sum('expense', saving);
+  const virementsEnvoyes = sum('transfer_out', () => true);
   // R16: opened in this period, the account's opening balance is its « revenu
   // initial » — what it brought in, so its first month is never « 0 entrée ».
   const soldeInitial =
     !isLiability(account.type) && account.openingBalance !== 0 && account.openingDate >= start && account.openingDate <= end && account.openingDate <= now ? account.openingBalance : 0;
-  const entrees = soldeInitial + revenus + virementsRecus;
-  const sorties = depenses + virementsEnvoyes;
+  const entrees = soldeInitial + revenus + repriseEpargne + virementsRecus;
+  const sorties = depenses + epargne + virementsEnvoyes;
   // A liability (card, loan) reads the other way round, like its balance.
   const fluxNet = isLiability(account.type) ? sorties - entrees : entrees - sorties;
   const plannedOut = rows.filter((row) => row.planned && row.kind !== 'income' && row.kind !== 'transfer_in').reduce((total, row) => total + row.value, 0);
   return {
     account: { id: account.id, label: account.label, currency: account.currency },
     periode: { debut: start, fin: end },
-    entrees: { soldeInitial, revenus, virementsRecus, total: entrees },
-    sorties: { depenses, virementsEnvoyes, total: sorties },
+    entrees: { soldeInitial, revenus, virementsRecus, total: entrees, ...(repriseEpargne ? { repriseEpargne } : {}) },
+    // R31: the incomes counted in this period though received before it, and the reverse.
+    revenusAvance: { recusAvant: shifts.into, pourLaSuite: shifts.outOf },
+    sorties: { depenses, virementsEnvoyes, total: sorties, ...(epargne ? { epargne } : {}) },
     fluxNet,
     mouvementsReels: real.length,
     sortiesPrevues: plannedOut,

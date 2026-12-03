@@ -5,7 +5,12 @@ import { createCertificate } from './certificate.service.js';
 
 // Progress tracking (P2-04).
 //
-// percent           = completed courses / all courses (bonus lessons included), rounded
+// percent           = what FINISHING needs, done: required courses + required quizzes passed,
+//                     over required courses + required quizzes (audit 2026-12-03: a formation
+//                     « terminée, certifiée » showed 67 % because its bonus lesson counted, and
+//                     the passport counted the required ones only). 100 % ⇔ finished. A
+//                     formation made of bonus lessons only: completed / all courses.
+// bonusDone / bonusTotal = the optional lessons, said apart
 // requiredRemaining = required courses not completed yet
 // An enrolment becomes "completed" when every REQUIRED course is completed
 // (bonus lessons never block the certificate) AND every REQUIRED quiz is passed (P3-13).
@@ -22,10 +27,19 @@ export function summarizeProgress(courses, progressRows, quizzes = { required: [
   const completedCourseIds = courses.filter((c) => completedIds.has(c.id)).map((c) => c.id);
   const total = courses.length;
   const completed = completedCourseIds.length;
+  const required = courses.filter((c) => c.isRequired);
+  const requiredDone = required.filter((c) => completedIds.has(c.id)).length;
+  const quizzesPassed = quizzes.required.filter((id) => quizzes.passedIds.has(id)).length;
+  const needed = required.length + quizzes.required.length;
+  const percent = required.length > 0 ? Math.round(((requiredDone + quizzesPassed) / needed) * 100) : total === 0 ? 0 : Math.round((completed / total) * 100);
   return {
     completed,
     total,
-    percent: total === 0 ? 0 : Math.round((completed / total) * 100),
+    percent,
+    requiredTotal: required.length,
+    requiredDone,
+    bonusTotal: total - required.length,
+    bonusDone: completed - requiredDone,
     requiredRemaining: courses.filter((c) => c.isRequired && !completedIds.has(c.id)).length,
     completedCourseIds,
     requiredQuizzes: quizzes.required.length,

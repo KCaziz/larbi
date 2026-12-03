@@ -162,7 +162,8 @@ export function InvoicingSection({ business, documents, can, run }) {
   const contacts = useApi('/fin/entreprise/tiers');
   const list = contacts.data?.tiers ?? [];
   // Lot D: a sale or a purchase may belong to an international operation.
-  const operations = useApi('/fin/entreprise/operations');
+  // Audit 2026-12-03: only where the public has international trade (the list is closed elsewhere).
+  const operations = useApi(can('trade.read') ? '/fin/entreprise/operations' : null);
   const openOperations = (operations.data?.operations ?? []).filter((op) => op.status !== 'cancelled');
   // R25-04: a line can sell a stock item, a purchase can bring one in.
   const stock = useApi(can('stock.read') ? '/fin/entreprise/stock' : null);

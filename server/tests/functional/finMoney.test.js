@@ -375,12 +375,14 @@ describe('the synthesis of screen C05', () => {
     assert.equal(s.simulation.depenses, 9000000);
   });
 
-  test('two currencies compute no total and say why', async () => {
+  // Audit 2026-12-03 (RM-19): the figures are those of the person's currency;
+  // another currency is counted apart, never converted nor added.
+  test('two currencies: the person’s currency is totalled, the other is apart and said', async () => {
     await addMovement({ value: 250000, currency: 'DZD' });
     await addMovement({ value: 1000, currency: 'EUR' });
     const s = (await t.request('GET', '/fin/argent/synthese', { user })).body.synthese;
-    assert.equal(s.mixedCurrencies, true);
-    assert.equal(s.depenses.resultat, null);
+    assert.equal(s.depenses.resultat, 250000, 'the euros are not added to the dinars');
+    assert.deepEqual(s.autresDevises, ['EUR']);
   });
 
   test('a period can be asked for, and both ends are needed', async () => {

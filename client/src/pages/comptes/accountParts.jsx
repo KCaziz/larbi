@@ -27,7 +27,8 @@ export function BalanceHistory({ account }) {
     <ul className="accounts-curve" aria-label={t('accounts.balanceCurve')}>
       {points.map((point) => (
         <li key={point.month}>
-          <span className="accounts-curve-month">{point.depart ? t('accounts.startPoint') : point.month}</span>
+          {/* Audit 2026-12-03: the month by its name, never « 2026-07 ». */}
+          <span className="accounts-curve-month">{point.depart ? t('accounts.startPoint') : new Date(`${point.month}-01T00:00:00Z`).toLocaleDateString(i18n.language, { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span>
           <span className="accounts-curve-bar" aria-hidden="true">
             <span style={{ inlineSize: `${(Math.abs(point.solde ?? 0) / max) * 100}%` }} className={point.solde < 0 ? 'negative' : ''} />
           </span>
@@ -84,7 +85,7 @@ export function AccountForm({ types, currency, initial, onSubmit }) {
         <select id="account-type" value={state.type} onChange={(event) => setState({ ...state, type: event.target.value, includeInTotal: null, includeInNetWorth: null })}>
           {types.map((type) => (
             <option key={type.id} value={type.id}>
-              {type.label}
+              {t(`accounts.typeNames.${type.id}`, { defaultValue: type.label })}
             </option>
           ))}
         </select>

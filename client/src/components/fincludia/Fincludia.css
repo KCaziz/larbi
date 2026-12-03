@@ -586,6 +586,24 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
+/* R31: the score never breaks over two lines. */
+.fin-health-dimensions li > strong {
+  white-space: nowrap;
+}
+/* R31: the ratio of each dimension, and the client's grid it is read on. */
+.fin-health-measure,
+.fin-health-grid {
+  display: block;
+  margin-block-start: var(--space-xs);
+  font-size: 0.875rem;
+}
+.fin-health-measure {
+  font-weight: 600;
+  color: var(--text-h);
+}
+.fin-health-grid {
+  color: var(--text);
+}
 
 /* « Période » (P8-06, ACC-05): the two dates of a free range. */
 .fin-period-custom {

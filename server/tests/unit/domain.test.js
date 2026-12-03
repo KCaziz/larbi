@@ -51,11 +51,18 @@ describe('progress rules', () => {
   ];
   const done = (...ids) => ids.map((courseId) => ({ courseId, status: 'completed' }));
 
-  test('percentage counts all courses (optional included), rounded', () => {
+  // Audit 2026-12-03: the percentage is what FINISHING needs — 100 % ⇔ finished; the
+  // bonus lessons are counted apart (a certified formation used to show 67 %).
+  test('percentage counts the required courses and quizzes; bonus lessons apart', () => {
     assert.equal(summarizeProgress(courses, []).percent, 0);
-    assert.equal(summarizeProgress(courses, done('a')).percent, 33);
-    assert.equal(summarizeProgress(courses, done('a', 'b')).percent, 67);
-    assert.equal(summarizeProgress(courses, done('a', 'b', 'c')).percent, 100);
+    assert.equal(summarizeProgress(courses, done('a')).percent, 50);
+    assert.equal(summarizeProgress(courses, done('a', 'b')).percent, 100);
+    assert.equal(summarizeProgress(courses, done('c')).percent, 0, 'a bonus lesson does not move the progress');
+    const all = summarizeProgress(courses, done('a', 'b', 'c'));
+    assert.deepEqual([all.percent, all.bonusDone, all.bonusTotal], [100, 1, 1]);
+    const withQuiz = summarizeProgress(courses, done('a', 'b'), { required: ['q'], passedIds: new Set() });
+    assert.equal(withQuiz.percent, 67, 'the required quiz is still to pass');
+    assert.equal(summarizeProgress([{ id: 'x', isRequired: false }, { id: 'y', isRequired: false }], done('x')).percent, 50, 'bonus lessons only: completed / all');
   });
 
   test('lists what is completed and how many required courses remain', () => {

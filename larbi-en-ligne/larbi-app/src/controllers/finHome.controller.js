@@ -4,9 +4,9 @@ import { buildBudgetView } from '../services/finBudgetView.service.js';
 import { currentBudgets, loadBudgetData } from '../services/finBudget.service.js';
 import { loadCalendarData } from '../services/finCalendar.service.js';
 import { collectEvents } from '../services/finCalendarView.service.js';
-import { buildGoalView, listGoals } from '../services/finGoal.service.js';
+import { buildGoalView, goalsWithCapital, listGoals } from '../services/finGoal.service.js';
 import { occurrencesWithOutcome } from '../services/finOccurrence.service.js';
-import { buildReserveView } from '../services/finReserve.service.js';
+import { buildSafetyReserveView } from '../services/finReserve.service.js';
 import { breakdown, buildSynthesis, currentMonth, isSavingsMovement, loadSynthesisData } from '../services/finSynthesis.service.js';
 import { isReal } from '../services/finance/dataModel.js';
 import { chosenColors } from '../services/finCategory.service.js';
@@ -28,8 +28,9 @@ export async function getHome(req, res) {
     accountsWithBalances(prisma, req.user.id, { now }),
     loadSynthesisData(prisma, req.user.id, period, { accountId: oneAccount }),
     currentBudgets(prisma, req.user.id, now),
-    listGoals(prisma, req.user.id),
-    buildReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now, accountId: oneAccount }),
+    // Audit 2026-12-03: a goal tied to an account holds what the account holds (as on the goals page).
+    listGoals(prisma, req.user.id).then((rows) => goalsWithCapital(prisma, req.user.id, rows)),
+    buildSafetyReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now, accountId: oneAccount }),
   ]);
   // A budget is tied to one account or to the total balance (accountId null).
   // On one account: that account's budget. On the total: the one tied to the
@@ -114,8 +115,11 @@ export async function getHome(req, res) {
   // Recette R10-05: the regular income of the period not confirmed yet — what
   // is still expected (never added to « revenus », which is what arrived).
   const periodData = await loadCalendarData(prisma, req.user.id, { from: period.start, to: period.end });
+  // R31: an income that funds the next month (a salary of the 27th) is not
+  // « encore attendu » for this one — it will count in the month it funds.
+  const fundsNext = new Set((periodData.recurrences ?? []).filter((row) => row.fundsNextMonth).map((row) => row.id));
   const expected = collectEvents({ ...periodData, from: period.start, to: period.end, currency, occurrencesOf: occurrencesWithOutcome })
-    .filter((event) => event.kind === 'recurrence' && event.inflow && (!req.query.accountId || event.accountId === req.query.accountId));
+    .filter((event) => event.kind === 'recurrence' && event.inflow && !fundsNext.has(event.sourceId) && (!req.query.accountId || event.accountId === req.query.accountId));
   const revenusAttendus = { total: expected.reduce((sum, event) => sum + event.value, 0), count: expected.length };
 
   res.json({
@@ -125,6 +129,10 @@ export async function getHome(req, res) {
       currency: synthesis.currency,
       revenus: synthesis.revenus,
       revenuInitial: synthesis.revenuInitial,
+      // R31: a salary received at the end of the month before, counted in this one.
+      revenusAvance: synthesis.revenusAvance,
+      // Audit 2026-12-03: the currencies counted apart (an account in euros).
+      autresDevises: synthesis.autresDevises ?? [],
       depenses: synthesis.depenses,
       fluxNet: synthesis.fluxNet,
       revenusPrevus: synthesis.revenusPrevus,
@@ -138,7 +146,8 @@ export async function getHome(req, res) {
     budget: budgetCard,
     objectifs: goals,
     // The safety reserve, as a card of its own (R14): the months covered, the
-    // target and what is still missing.
+    // target and what is still missing. R31: measured on ALL the liquid savings
+    // (screen C12), not on the emergency-fund goal.
     reserve: {
       moisReserve: reserve.moisReserve,
       cibleMois: reserve.cibleMois,
@@ -146,7 +155,8 @@ export async function getHome(req, res) {
       manque: reserve.manque,
       epargneLiquide: reserve.epargneLiquide,
       depensesEssentielles: reserve.depensesEssentielles,
-      hasFund: reserve.fonds.length > 0,
+      hasSavings: reserve.composition.length > 0,
+      composition: reserve.composition,
       currency: reserve.currency,
     },
     echeances: upcoming,

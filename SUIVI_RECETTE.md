@@ -2146,3 +2146,83 @@ Constat commun : les espaces professionnels montrent le même menu à tous les p
 - Chaque public de l'espace professionnel (profession libérale, auto-entrepreneur… jusqu'à la PMI) et de l'international (micro-importation, import-export, diaspora) a ses propres tableaux, nommés et remplis comme dans le référentiel : PME « Cockpit de direction », « BFR et recouvrement »… ; PMI « Direction industrielle », « Production et capacité », « Qualité et coûts »… ; Diaspora « Portefeuille de projets », « Patrimoine et change »…
 - 101 tableaux, 389 indicateurs : 204 calculés à partir des données de l'organisation ; les autres affichent « non calculé » avec la raison (donnée pas encore suivie), jamais 0.
 - Tests : finDashboardsR30 + ciblés (94/94).
+
+## R31 — Retours du client du 2026-12-03 (captures `budget/`, `mouvement/`, synthèse, fonds d'urgence, santé financière, accueil)
+
+Méthode : les captures ont été rejouées sur les chiffres du client (compte courant ouvert le 11/11 avec 60 000 DZD, salaire de 60 000 DZD le 27 « finance le mois suivant », 19 150 DZD de dépenses en novembre, 12 500 DZD épargnés, 8 000 DZD virés vers « Fonds d'urgence », budgets « Courses » 46 350 et « Épargne » 12 000 en décembre). Le scénario reproduit ses chiffres (novembre : revenus 120 000, dépenses 19 150, flux 100 850 ; budget : solde de début 88 350). Test `finRecette31` (8) et parcours navigateur `fin-recette31-journey` (6 captures `recette31-*`).
+
+### R31-01 — Budget de décembre : le revenu ne s'affiche pas, le reste à affecter est faux
+- Statut : `✅ fait le 2026-12-03`
+- Cause : le salaire du 27/11, qui finance décembre (R28), était caché dans le « solde au début » ; « Revenus de la période » restait « non calculé ». Les −22 950 / −42 950 de la capture venaient d'une version intermédiaire déployée (avant R28-02).
+- Correction : le salaire reçu avant la période pour la financer est affiché en revenus de la période (« Salaire reçu le 27 nov. : 60 000 DZD. Il finance cette période »), et retiré du solde au début (28 350) ; le total des ressources ne change pas (88 350). La carte « Reste à affecter » détaille sa soustraction (ressources − ce budget − autres budgets − objectifs − provisions). Deux périodes qui se touchent sans jour commun ne se retirent plus rien.
+
+### R31-02 — Mouvements : rien n'apparaît
+- Statut : `✅ fait le 2026-12-03`
+- Cause : l'adresse de la capture (`/app/mouvements?sansCategorie=1`, depuis « 1 mouvement sans catégorie ») laissait cochée « Seulement les non catégorisées » sans le dire : chaque onglet paraissait vide. Et un virement était compté « sans catégorie », alors qu'un virement n'en a pas.
+- Correction : bandeau « Filtre actif : seuls les mouvements sans catégorie sont affichés » avec « Tout afficher » ; les virements ne sont plus « à catégoriser ». La note des « Soldes de départ » disait encore « pas dans vos revenus » : réécrite selon la règle R16 (revenu initial).
+
+### R31-03 — Synthèse : flux net de 100 850 à 0 sans justification
+- Statut : `✅ fait le 2026-12-03`
+- Une seule règle désormais sur tous les écrans (Accueil, Synthèse, rapport, page du compte, santé) : un revenu « finance le mois suivant » compte dans le mois qu'il finance. Novembre = 60 000 de revenu initial − 19 150 = 40 850 ; décembre = 60 000 (salaire du 27/11).
+- Sous la courbe, « D'où vient le flux net de chaque mois » : revenus − dépenses = flux, dont revenu initial, dont salaire reçu d'avance ; « aucun revenu ni dépense enregistré » pour un mois vide. Le rapport mensuel reste juste : solde début + flux (+ reçu pour le mois suivant) = solde fin.
+
+### R31-04 — Réserve de sécurité ≠ fonds d'urgence
+- Statut : `✅ fait le 2026-12-03`
+- Nouvelle page `/app/reserve` (menu « Réserve de sécurité ») = écran C12 du cahier : épargne disponible (tous les comptes d'épargne, listés) ÷ dépenses essentielles, cible, manque. Le fonds d'urgence reste l'objectif GO-01 (`/app/objectifs/fonds-urgence`), chaque page renvoie à l'autre.
+- Le fonds affichait 0 alors qu'un compte « Fonds d'urgence » contenait 8 000 DZD : il propose désormais « Rattacher ce compte au fonds ».
+- **Validé le 2026-12-03** : seuls les comptes de type « Compte d'épargne » sont retenus dans l'épargne disponible (espèces, comptes courants, placements, portefeuille fictif exclus) — « garde le calcul du site ».
+
+### R31-05 — Indice de santé : ratios incompatibles
+- Statut : `✅ fait le 2026-12-03`
+- Chaque dimension affiche le ratio mesuré et la grille du référentiel (10_Sante_Baremes) qui le note. La « Réserve / résilience » se mesure sur la réserve de sécurité (12_Reserve : emergency_months = liquid_savings / essential). Le revenu de fin de mois compté dans le mois qu'il finance rend l'équilibre et l'épargne calculables dès le 1er du mois.
+- **Validé le 2026-12-03** : aucune dette enregistrée = taux d'effort 0 % (« Maîtrisé », 100) — « si elle vaut 0 c'est qu'il n'y a pas de pression ».
+
+### R31-06 — Accueil : le solde augmente, rien sur les revenus ni le flux
+- Statut : `✅ fait le 2026-12-03`
+- Même cause que R31-01/03 : le salaire du 27 était compté en novembre. L'Accueil de décembre affiche maintenant revenus 60 000 et flux 60 000 (« Dont Salaire : 60 000 DZD, reçu le 27 nov. pour financer cette période ») ; le salaire du 27 décembre n'est plus « encore attendu ce mois » (il finance janvier).
+
+## Audit de cohérence du 2026-12-03 (après R31)
+
+Trois outils, pour ne plus attendre les captures du client :
+- `server/tests/functional/finCoherence.test.js` : 8 profils types, tous les écrans lus et comparés (invariants I1 à I8, voir `REGLES_METIER.md` §13) ;
+- `REGLES_METIER.md` : les règles de calcul, chacune avec sa source (cahiers, réponses du client, recette), ses écrans et son test ;
+- `server/tests/e2e/fin-month-journey.test.js` : « un mois de vie », 18 écrans sur ordinateur et sur téléphone, photographiés en entier (`screenshots/mois/`) et contrôlés (clé brute, « undefined », « NaN », écran d'erreur, débordement sur téléphone).
+
+Contradictions trouvées et corrigées :
+- Rapport mensuel : épargne saisie comme dépense « objectif » et virements avec des comptes hors du solde changeaient le solde sans être expliqués → lignes « mis de côté » et « virés vers / reçus de comptes hors de ce solde » ; début + flux + ces lignes = fin.
+- Page d'un compte : l'épargne comptait comme une dépense (l'Accueil ne la compte pas) → séparée (« Dont … mis de côté »).
+- Accueil et Aujourd'hui : un objectif rattaché à un compte affichait 0 % (la page Objectifs affichait le solde du compte) → même capital partout.
+- Accueil : la liste des mouvements ne suivait pas la période « Mois » et disait « Sans catégorie » pour un mouvement catégorisé d'un autre mois → suit la période, affiche la catégorie du mouvement.
+- Aujourd'hui : le salaire du 27 « encore attendu ce mois-ci » alors que l'Accueil ne le compte pas → mention « compté pour le mois suivant ».
+- Calendrier : « Revenus réels de la période : non calculé » alors que l'Accueil affiche le salaire qui finance le mois, et le revenu initial absent ; l'épargne comptée en dépense → mêmes règles que l'Accueil.
+- Compteurs de pointage : « 2 à pointer » (Synthèse) contre « 8 non pointés » (Aujourd'hui) → chacun dit sa période (« ce mois-ci » / « tous mois confondus »).
+- Page d'un compte : mois affichés « 2026-07 » → noms des mois.
+- Coût des abonnements « non calculé — ajoutez vos revenus » → « ajoutez vos abonnements ».
+- Téléphone : la page d'un budget débordait de l'écran (ligne Modifier / Méthodes / Archiver / Supprimer) ; les tableaux « Voir les chiffres » larges débordaient → retour à la ligne, défilement dans leur cadre.
+- Validé par le client : sans dette, pression 0 % (100) ; réserve de sécurité = comptes d'épargne.
+
+### Deuxième série de l'audit (2026-12-03) : les parcours qui modifient
+
+`finCoherenceWorkflows.test.js` — 12 parcours (W1 à W12), l'audit complet relancé après chaque action ; `fin-month-journey` en arabe (téléphone) et en anglais (ordinateur). Contrôle ajouté à l'audit : les périodes Semaine, 90 jours et Année (I1b).
+
+Trouvé et corrigé :
+- **Compte archivé** : son solde sortait du total mais ses revenus, dépenses et revenu initial y restaient → le rapport ne tombait plus juste. Il sort entièrement du total (RM-18) ; à confirmer par le client pour l'historique des mois passés.
+- **Un compte en euros** rendait « non calculé » tous les chiffres en dinars de l'Accueil, de la Synthèse et du rapport. Les chiffres sont maintenant ceux de la devise de la personne, les autres devises comptées à part et signalées (RM-19). La courbe d'un compte en devise était vide : elle est tracée dans la devise du compte.
+
+Vérifié sans défaut : corriger le montant, la catégorie, le compte, la date ou le type d'un mouvement ; supprimer un mouvement ou un virement ; changer le solde de départ, sa date, l'inclusion au total ; salaire confirmé à un autre montant, reporté, « pas reçu », « déjà dans le solde », case « finance le mois suivant » décochée, salaire archivé ; budget dupliqué, enveloppe modifiée, budget archivé et supprimé ; prêt, emprunt et remboursement ; contribution à un objectif, dépense prévue payée ; carte de crédit et son règlement ; mouvements à minuit au bord du mois ; mouvement sans compte ; salaire reçu en avance.
+
+Point ouvert : les noms des 125 catégories officielles ne sont qu'en français (visibles tels quels en anglais et en arabe).
+
+### Troisième série de l'audit (2026-12-03) : gestion commune, espace professionnel, langues
+
+- **Comptes archivés** (validé par le client) : aucun effet sur les calculs ; désarchivés, chaque chiffre redevient exactement celui d'avant (vérifié écran par écran, test W4).
+- **Gestion commune** (`finCoherenceShared.test.js`, 5 parcours : partages égaux, en pourcentages, en montants, pondérés, 0,02 DA à trois ; annulation, suppression, dépense prévue ; remboursements partiels, plan, suppression d'un règlement ; départ et retrait d'un membre ; avance payée sur son compte et remboursée) : aucun défaut trouvé.
+- **Espace professionnel** (`finCoherenceBusiness.test.js`, 5 parcours : vente réglée en deux fois, trop-perçu refusé, achat réglé ; avoirs, trop-perçu à rembourser ; facture émise ni modifiable ni supprimable ; acompte puis facture ; stock avec deux prix d'achat, perte, vente au-delà du stock refusée) : aucun défaut trouvé.
+- **Traductions** (autorisées par le client) : les 227 catégories officielles, groupes et familles en anglais et en arabe (`server/src/constants/finCategoryNames.js`), traduits à la volée selon la langue de lecture, sans jamais toucher un nom saisi par la personne ; les types de compte et les 7 dimensions de la santé financière traduits.
+- **Arabe** : la note de santé s'affichait « 100 / 69 » (lue de droite à gauche) → « 69 / 100 ». Le parcours navigateur relève désormais tout mot resté en lettres latines sur les 18 écrans : aucun, hors noms saisis.
+
+### Quatrième série de l'audit (2026-12-03) : formations, espaces, droits d'accès
+
+- **Intrusion** (`tests/security/crossTenant.test.js`) : une personne B appelle TOUTES les routes de l'API avec les identifiants d'une personne A (19 sortes de données : comptes, mouvements, budgets, objectifs, dettes, espace partagé, objectif commun, organisation, factures, stock, tentative de quiz…). Trouvé et corrigé : **l'historique d'un objectif commun était lisible par n'importe qui** connaissant son identifiant (aucun contrôle d'appartenance à l'espace). Plus aucune fuite, aucune modification, aucun succès.
+- **Rôles et fenêtres** (`tests/security/rolesAndWindows.test.js`) : les 8 rôles d'une organisation sur chaque route ; aucun rôle sans lecture financière ne voit une pièce ou un montant ; le lecteur ne modifie rien ; la fenêtre PMI ne prend jamais l'organisation PME ; espace partagé : un lecteur ne modifie rien, un membre retiré ne voit plus rien. Trouvé et corrigé : **les listes des opérations d'import-export et des projets s'ouvraient à une organisation dont le public n'a pas ces modules** (profession libérale) — lecture désormais fermée comme l'écriture.
+- **Formations** (`finCoherenceLearning.test.js`) : trouvé et corrigé — une formation « terminée, certifiée » affichait **67 %** (la leçon bonus comptait) quand le passeport comptait autrement ; le pourcentage mesure maintenant ce qu'il faut pour terminer (leçons et quiz obligatoires), les leçons bonus à part ; **le passeport ne montrait plus d'étape** quand seul le quiz obligatoire restait — il apparaît comme étape. Vérifié : réponses des quiz jamais livrées avant réussite, certificat refusé trop tôt, délivré une seule fois, vérifiable publiquement sans adresse e-mail.

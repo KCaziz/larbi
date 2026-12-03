@@ -9,6 +9,7 @@ import compression from 'compression';
 import { env } from './config/env.js';
 import routes from './routes/index.js';
 import { notFound } from './middleware/notFound.js';
+import { categoryLanguage } from './middleware/categoryLanguage.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { maintenanceGate } from './middleware/maintenance.js';
 import { MAX_NOTIFICATION_BYTES } from './constants/payments.js';
@@ -79,6 +80,8 @@ export function createApp() {
     res.set('X-Robots-Tag', 'noindex');
     next();
   });
+  // The official categories in the reading language (X-Lang), 2026-12-03.
+  app.use('/api/fin', categoryLanguage);
   app.use('/api', routes);
 
   // Search engines (P12-06): the list of pages and the rules for crawlers.

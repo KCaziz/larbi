@@ -54,6 +54,11 @@ export const PERMISSIONS = {
   'cash.write': ['owner', 'finance_manager', 'accountant_internal'],
   // Lot D: international operations, their costs, file and reception.
   'trade.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
+  // Audit 2026-12-03: READING the international operations and the projects is
+  // closed too when the organisation's public has no such module (the lists
+  // answered a liberal profession, empty but open). Same readers as before.
+  'trade.read': FINANCE_READERS,
+  'project.read': ORGANIZATION_ROLES,
   // Lot E (CNV-14): those who manage EVERY project; the others reach a project only through its share.
   'project.manage': ['owner', 'finance_manager', 'accountant_internal'],
   // The patrimony is never shared with a project's members (ECR-0374).
@@ -86,6 +91,9 @@ export const MANDATE_SCOPE_OF = {
   'journal.read': ['finance'],
   'org.read': ['finance', 'documents'],
   'stock.read': ['finance', 'documents'],
+  // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
+  'trade.read': ['finance', 'documents'],
+  'project.read': ['finance', 'documents'],
   'ledger.read': ['finance'],
   'ledger.write': ['finance'],
   'tax.read': ['finance'],

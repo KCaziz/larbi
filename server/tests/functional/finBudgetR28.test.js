@@ -52,7 +52,10 @@ describe('R28 — a salary on the 27th counts once, for the month it funds', () 
   test('this month: the starting balance (which holds last month’s salary), not the salary again', async () => {
     const { account } = await setUp();
     const v = await view(await budgetOf(account, 'Décembre'));
-    assert.equal(v.soldeDebut.resultat, 8_835_000);
+    // R31: last month's salary is shown as THIS month's income, out of the starting balance.
+    assert.equal(v.soldeDebut.resultat, 2_835_000);
+    assert.equal(v.revenusRecus.resultat, 6_000_000);
+    assert.equal(v.revenusRecusAvant.total, 6_000_000);
     assert.equal(v.revenusAttendus.resultat ?? 0, 0, 'the salary of the 27th of this month funds next month');
     assert.equal(v.ressourcesTotales.resultat, 8_835_000, '88 350 DZD, not 148 350 DZD');
   });

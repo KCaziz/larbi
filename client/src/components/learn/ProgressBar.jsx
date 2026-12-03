@@ -17,7 +17,13 @@ export default function ProgressBar({ progress }) {
         <span style={{ width: `${progress.percent}%` }} />
       </div>
       <p className="learn-progress-text">
-        <strong>{progress.percent}%</strong> · {t('learn.progress.text', { completed: progress.completed, total: progress.total })}
+        <strong>{progress.percent}%</strong> ·{' '}
+        {/* Audit 2026-12-03: the percentage is what finishing needs — said as such, the bonus lessons apart. */}
+        {progress.requiredTotal > 0
+          ? t('learn.progress.required', { completed: progress.requiredDone, total: progress.requiredTotal })
+          : t('learn.progress.text', { completed: progress.completed, total: progress.total })}
+        {progress.requiredQuizzes > 0 && <> · {t('learn.progress.quizzes', { passed: progress.requiredQuizzes - progress.requiredQuizzesRemaining, total: progress.requiredQuizzes })}</>}
+        {progress.requiredTotal > 0 && progress.bonusTotal > 0 && <> · {t('learn.progress.bonus', { completed: progress.bonusDone, total: progress.bonusTotal })}</>}
       </p>
     </div>
   );

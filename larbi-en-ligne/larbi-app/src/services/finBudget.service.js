@@ -552,7 +552,7 @@ export async function loadBudgetData(prisma, userId, budget) {
       where: {
         userId,
         deletedAt: null,
-        OR: [{ accountId: null }, { account: { includeInTotal: true } }, ...(spendAccountIds.length > 0 ? [{ accountId: { in: spendAccountIds } }] : [])],
+        OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }, ...(spendAccountIds.length > 0 ? [{ accountId: { in: spendAccountIds } }] : [])],
         occurredAt: { gte: budget.periodStart, lte: throughEndOfDay(budget.periodEnd) },
       },
       select: {
@@ -796,6 +796,7 @@ async function shiftedIncome(prisma, userId, budget, recurrences) {
   // Received for THIS budget, before it began: due the month before, paid before the start.
   const before = occurrences.filter((o) => o.dueDate >= prevFrom && o.dueDate < start && txById.has(o.transactionId) && txById.get(o.transactionId).occurredAt < start);
   const avant = before.reduce((sum, o) => sum + txById.get(o.transactionId).value, 0);
+  const avantListe = before.map((o) => ({ libelle: label.get(o.recurrenceId) ?? null, montant: txById.get(o.transactionId).value, recuLe: txById.get(o.transactionId).occurredAt }));
   const liste = rows.map((r) => ({ libelle: label.get(r.id), montant: r.value }));
   // Due the month before and not received yet: still expected, for this budget
   // (a confirmed one has moved the recurrence on: it is not projected again).
@@ -804,7 +805,7 @@ async function shiftedIncome(prisma, userId, budget, recurrences) {
     collectEvents({ recurrences: rows, outcomes: prevOutcomes, from: prevFrom, to: new Date(start.getTime() - 1), currency: budget.currency, occurrencesOf: occurrencesWithOutcome })
       .filter(onAccount)
       .reduce((sum, event) => sum + event.value, 0);
-  return { ids, lateExpected, view: { exclus, avant, liste } };
+  return { ids, lateExpected, view: { exclus, avant, avantListe, liste } };
 }
 
 /**
@@ -834,7 +835,10 @@ async function otherBudgetsOfAccount(prisma, userId, budget) {
   return rows
     .map((row) => {
       const total = row.envelopes.reduce((sum, e) => sum + e.value, 0);
-      const overlap = days(row.periodStart > start ? row.periodStart : start, row.periodEnd < end ? row.periodEnd : end);
+      const from = row.periodStart > start ? row.periodStart : start;
+      const to = row.periodEnd < end ? row.periodEnd : end;
+      // R31: periods that only touch (one ends the instant the other begins) share no day.
+      const overlap = to < from ? 0 : days(from, to);
       const amount = Math.round((total * Math.min(overlap, days(row.periodStart, row.periodEnd))) / days(row.periodStart, row.periodEnd));
       return { id: row.id, libelle: row.label, montant: amount };
     })

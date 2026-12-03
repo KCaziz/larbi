@@ -330,7 +330,7 @@ export async function getTradeReferences(req, res) {
 }
 
 export async function getOperations(req, res) {
-  res.json({ operations: await listOperations(prisma, await resolve(req, 'finance.read')) });
+  res.json({ operations: await listOperations(prisma, await resolve(req, 'trade.read')) });
 }
 
 export async function postOperation(req, res) {
@@ -354,7 +354,7 @@ export async function postOperationReception(req, res) {
 }
 
 export async function getOperationScenario(req, res) {
-  res.json(await operationScenario(prisma, await resolve(req, 'finance.read'), req.params.id, req.query));
+  res.json(await operationScenario(prisma, await resolve(req, 'trade.read'), req.params.id, req.query));
 }
 
 // ---- lot E : diaspora --------------------------------------------------------------
@@ -362,7 +362,7 @@ export async function getOperationScenario(req, res) {
 // project: its managers, or a share in force (CNV-14).
 
 export async function getProjects(req, res) {
-  res.json({ projets: await listProjects(prisma, await resolve(req, 'org.read')) });
+  res.json({ projets: await listProjects(prisma, await resolve(req, 'project.read')) });
 }
 
 export async function postProject(req, res) {
@@ -370,31 +370,31 @@ export async function postProject(req, res) {
 }
 
 export async function putProject(req, res) {
-  res.json({ projet: await updateProject(prisma, await resolve(req, 'org.read'), req.params.id, req.body, req.get('if-match')) });
+  res.json({ projet: await updateProject(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
 }
 
 export async function postMilestone(req, res) {
-  res.status(201).json({ jalon: await addMilestone(prisma, await resolve(req, 'org.read'), req.params.id, req.body) });
+  res.status(201).json({ jalon: await addMilestone(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
 }
 
 export async function postMilestoneStep(req, res) {
-  res.json({ jalon: await moveMilestone(prisma, await resolve(req, 'org.read'), req.params.id, req.params.sub, req.params.step, req.body) });
+  res.json({ jalon: await moveMilestone(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.params.step, req.body) });
 }
 
 export async function postExpense(req, res) {
-  res.status(201).json({ depense: await addExpense(prisma, await resolve(req, 'org.read'), req.params.id, req.body) });
+  res.status(201).json({ depense: await addExpense(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
 }
 
 export async function postExpenseStep(req, res) {
-  res.json({ depense: await moveExpense(prisma, await resolve(req, 'org.read'), req.params.id, req.params.sub, req.params.step, req.body) });
+  res.json({ depense: await moveExpense(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.params.step, req.body) });
 }
 
 export async function postProjectShare(req, res) {
-  res.status(201).json({ partage: await shareProject(prisma, await resolve(req, 'org.read'), req.params.id, req.body) });
+  res.status(201).json({ partage: await shareProject(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
 }
 
 export async function deleteProjectShare(req, res) {
-  await revokeShare(prisma, await resolve(req, 'org.read'), req.params.id, req.params.sub);
+  await revokeShare(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub);
   res.status(204).end();
 }
 

@@ -24,6 +24,13 @@ export function clearFirmContext(context) {
   if (firmContext === context) firmContext = null;
 }
 
+// The reading language, so the server names the official categories in it (2026-12-03).
+function languageHeader() {
+  if (typeof document === 'undefined') return {};
+  const lang = (document.documentElement.lang || 'fr').slice(0, 2);
+  return lang === 'fr' ? {} : { 'X-Lang': lang };
+}
+
 function organisationHeader(path) {
   if (!path.startsWith('/fin/entreprise')) return {};
   // R28: the space switcher lists the organisations of EVERY space.
@@ -73,6 +80,7 @@ async function request(path, { method = 'GET', body, signal, idempotencyKey, ifM
       headers: {
         ...(body === undefined || isForm ? {} : { 'Content-Type': 'application/json' }),
         ...(typeof window === 'undefined' ? {} : organisationHeader(path)),
+        ...languageHeader(),
         ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
         ...(ifMatch !== undefined && ifMatch !== null ? { 'If-Match': String(ifMatch) } : {}),
       },
@@ -138,7 +146,7 @@ export const api = {
   async getFile(path) {
     let response;
     try {
-      response = await fetch(`${BASE_URL}${path}`, { credentials: 'include', cache: 'no-store', headers: typeof window === 'undefined' ? {} : organisationHeader(path) });
+      response = await fetch(`${BASE_URL}${path}`, { credentials: 'include', cache: 'no-store', headers: typeof window === 'undefined' ? {} : { ...organisationHeader(path), ...languageHeader() } });
     } catch {
       throw new ApiError(0, 'Network error');
     }

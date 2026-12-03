@@ -186,6 +186,8 @@
 
 .budget-section-actions {
   display: flex;
+  /* Audit 2026-12-03: on a phone the four actions go to the line, never past the screen. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }

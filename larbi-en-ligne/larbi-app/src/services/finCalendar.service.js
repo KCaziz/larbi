@@ -610,8 +610,8 @@ export async function loadCalendarData(prisma, userId, { from, to }) {
     }),
     prisma.finTransaction.findMany({
       // Recette R9-06: an account kept apart from the total is not part of it.
-      where: { userId, deletedAt: null, planned: false, OR: [{ accountId: null }, { account: { includeInTotal: true } }], occurredAt: { gte: from, lte: to } },
-      select: { id: true, kind: true, value: true, currency: true, planned: true, status: true },
+      where: { userId, deletedAt: null, planned: false, OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }], occurredAt: { gte: from, lte: to } },
+      select: { id: true, kind: true, value: true, currency: true, planned: true, status: true, category: { select: { family: true } } },
     }),
   ]);
   // P8-11: what was said about each occurrence (a month either side, for the

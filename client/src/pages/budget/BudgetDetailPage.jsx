@@ -154,6 +154,12 @@ export default function BudgetDetailPage() {
                 })}
               </p>
             )}
+            {/* R31: the income for this period received before it began (a salary of the 27th). */}
+            {vue.revenusRecusAvant?.liste?.map((row, index) => (
+              <p key={index} className="fin-hint">
+                {t('budget.receivedBefore', { label: row.libelle ?? t('budget.anIncome'), amount: formatAmount(i18n.language, row.montant, currency), date: formatDate(i18n.language, row.recuLe) })}
+              </p>
+            ))}
             {/* R28: a salary paid at the end of the month funds the next one. */}
             {vue.revenusMoisSuivant?.length > 0 && (
               <p className="fin-hint">{t('budget.nextMonthIncome', { labels: vue.revenusMoisSuivant.map((row) => row.libelle).join(', ') })}</p>
@@ -161,7 +167,9 @@ export default function BudgetDetailPage() {
           </FigureCard>
           {budget.countBalance !== false && vue.soldeDebut?.resultat !== null && vue.soldeDebut?.resultat !== undefined && (
             <>
-              <FigureCard label={t('budget.startBalance')} answer={vue.soldeDebut} />
+              <FigureCard label={t('budget.startBalance')} answer={vue.soldeDebut}>
+                {vue.revenusRecusAvant?.total > 0 && <p className="fin-hint">{t('budget.startBalanceWithoutAdvance', { amount: formatAmount(i18n.language, vue.revenusRecusAvant.total, currency) })}</p>}
+              </FigureCard>
               <FigureCard label={t('budget.totalResources')} answer={vue.ressourcesTotales} />
             </>
           )}
@@ -187,7 +195,18 @@ export default function BudgetDetailPage() {
             </FigureCard>
           )}
           <FigureCard label={t('budget.remainingToAllocate')} answer={vue.resteAAffecter} formula={formulas.get('F009')}>
-            {vue.autresBudgets?.total > 0 && <p className="fin-hint">{t('budget.remainingAfterOthers')}</p>}
+            {/* R31: the subtraction itself, so the figure can be checked. */}
+            {vue.resteAAffecter?.resultat != null && vue.ressourcesTotales?.resultat != null && (
+              <p className="fin-hint">
+                {t('budget.remainingDetail', {
+                  resources: formatAmount(i18n.language, vue.ressourcesTotales.resultat, currency),
+                  planned: formatAmount(i18n.language, vue.totalPrevu?.resultat ?? 0, currency),
+                  others: formatAmount(i18n.language, vue.autresBudgets?.total ?? 0, currency),
+                  goals: formatAmount(i18n.language, vue.resteAAffecter.entrees_snapshot?.contributions_objectifs ?? 0, currency),
+                  provisions: formatAmount(i18n.language, vue.resteAAffecter.entrees_snapshot?.provisions ?? 0, currency),
+                })}
+              </p>
+            )}
           </FigureCard>
           <FigureCard label={t('budget.dailyBudget')} answer={vue.budgetJournalier} formula={formulas.get('F012')} />
           {/* PB-F011 / PB-F012 / PB-F022 (tab 10B): the pace of the period. */}

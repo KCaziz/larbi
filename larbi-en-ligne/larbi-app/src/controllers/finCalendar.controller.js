@@ -31,6 +31,7 @@ import {
   updateRecurrence,
 } from '../services/finCalendar.service.js';
 import { buildCalendar, buildProvisionView, collectEvents, recurringCost } from '../services/finCalendarView.service.js';
+import { incomeShifts, openingIncomes } from '../services/finSynthesis.service.js';
 import { describeFormula } from '../services/finance/describe.js';
 import { HttpError } from '../utils/httpError.js';
 import { ensureIncomeOf, linkedRecurrences } from '../services/finIncomeLink.service.js';
@@ -97,7 +98,10 @@ export async function getCalendar(req, res) {
     currency,
     openingBalance,
     tensionFloor: req.query.seuilTension ?? DEFAULT_TENSION_FLOOR,
-    realised: data.realised,
+    // Audit 2026-12-03: the real income and spending of the period read as on the
+    // Accueil — savings are not spending (RM-31), a salary of the 27th counts in
+    // the month it funds (RM-22).
+    realised: await realisedAsOnTheAccueil(data.realised, range, req.user.id),
     recurrences: data.recurrences,
     outcomes: data.outcomes,
   });
@@ -247,4 +251,13 @@ export async function postCopyPlan(req, res) {
     currency: req.body.currency ?? req.user.finCurrency,
   });
   res.status(201).json(result);
+}
+
+async function realisedAsOnTheAccueil(rows, { from, to }, userId) {
+  const shifts = await incomeShifts(prisma, userId, { from, to });
+  const leaving = new Set(shifts.outOf.map((row) => row.id));
+  const arriving = shifts.into.map((row) => ({ id: row.id, kind: 'income', value: row.montant, currency: row.currency, planned: false, status: 'real' }));
+  // R16: the opening balance of an account opened in the period is its « revenu initial ».
+  const openings = (await openingIncomes(prisma, userId, { from, to })).map((row) => ({ id: `opening-${row.accountId}`, kind: 'income', value: row.value, currency: row.currency, planned: false, status: 'real' }));
+  return [...rows.filter((row) => !leaving.has(row.id) && row.category?.family !== 'goal'), ...arriving, ...openings];
 }

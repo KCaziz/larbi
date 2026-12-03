@@ -52,6 +52,8 @@ export const ACTION_MODULE = {
   'stock.read': 'stock',
   'stock.write': 'stock',
   'trade.write': 'trade',
+  'trade.read': 'trade',
+  'project.read': 'projects',
   'project.manage': 'projects',
   'patrimony.read': 'projects',
   'patrimony.write': 'projects',

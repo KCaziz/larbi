@@ -151,6 +151,19 @@ export default function MovementsPage() {
               setFilters(kept);
               setApplied(kept);
             }} />
+            {/* R31: arrived from « 1 mouvement sans catégorie », the filter stayed
+                checked unseen and every tab looked empty. Said, and undone in one click. */}
+            {applied.uncategorised && (
+              <Notice variant="action-needed">
+                {t('movements.uncategorisedActive')}{' '}
+                <Button type="button" variant="ghost" onClick={() => {
+                  setFilters({ ...filters, uncategorised: false });
+                  setApplied({ ...applied, uncategorised: false });
+                }}>
+                  {t('movements.showAll')}
+                </Button>
+              </Notice>
+            )}
             {history.status === 'error' && <ErrorState message={t('state.loadError')} onRetry={history.reload} />}
             {!history.data && history.status === 'loading' && <LoadingState />}
             {history.data && (

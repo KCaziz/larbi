@@ -98,6 +98,23 @@ export default function ReservePage() {
       <PageHeader icon={ShieldCheck} title={t('reserve.title')} subtitle={t('reserve.intro')} />
       <div className="reserve-page">
         <Notice variant="info">{t('reserve.what')}</Notice>
+        {/* R31: « la réserve de sécurité et le fonds d'urgence ne sont pas pareils ». */}
+        <p className="fin-hint">
+          {t('reserve.notTheReserve')} <Link to="/app/reserve">{t('reserve.openReserve')}</Link>
+        </p>
+        {/* R31: an account named after the fund holds money while the goal says 0 — tie them. */}
+        {(r.comptesARattacher ?? []).length > 0 && r.fonds?.[0] && (
+          <Notice variant="action-needed">
+            {r.comptesARattacher.map((account) => (
+              <span key={account.id} className="reserve-tie">
+                {t('reserve.tieAccount', { account: account.label, amount: money(account.solde) })}{' '}
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => act(() => api.patch(`/fin/goals/${r.fonds[0].id}`, { accountId: account.id }), 'reserve.tied')}>
+                  {t('reserve.tieButton')}
+                </Button>
+              </span>
+            ))}
+          </Notice>
+        )}
 
         {/* Recette R10-07: the logic in one paragraph, with the person's own figures. */}
         {ready && (

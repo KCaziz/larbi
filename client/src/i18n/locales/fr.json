@@ -1984,7 +1984,10 @@
     },
     "progress": {
       "text": "{{completed}} sur {{total}} cours terminés",
-      "aria": "Progression : {{percent}} %"
+      "aria": "Progression : {{percent}} %",
+      "required": "{{completed}} sur {{total}} leçons obligatoires terminées",
+      "quizzes": "{{passed}} sur {{total}} quiz obligatoires réussis",
+      "bonus": "leçons bonus : {{completed}} sur {{total}}"
     },
     "detail": {
       "back": "Retour au catalogue",
@@ -3367,7 +3370,8 @@
       "businessFx": "indiquez le montant, le cours de référence et sa date",
       "businessPassport": "complétez l’identité fiscale, les règlements et les comptes de votre organisation",
       "businessFinancing": "émettez des factures avec un client identifié (NIF) et une échéance",
-      "partnerTraining": "notez la présence et affectez la formation à la cohorte"
+      "partnerTraining": "notez la présence et affectez la formation à la cohorte",
+      "subscriptions": "ajoutez vos abonnements (téléphone, internet…) comme dépenses régulières"
     },
     "days_one": "{{count, number}} jour",
     "days_other": "{{count, number}} jours"
@@ -3700,9 +3704,13 @@
     "resourcesDetail": "Reçus : {{received}} · encore attendus : {{expected}}",
     "netFlowDetail": "Ressources totales {{resources}} − dépenses {{spent}}",
     "alreadyCovered": "Ce budget a déjà une enveloppe pour cette catégorie.",
-    "nextMonthIncome": "Compté pour le mois suivant (versé en fin de mois) : {{labels}}. Le versement du mois précédent est déjà dans le solde de début.",
+    "nextMonthIncome": "Versé en fin de mois, {{labels}} de cette période sera compté pour le mois suivant.",
     "otherBudgets": "Déjà alloué par vos autres budgets",
-    "remainingAfterOthers": "Après ce que vos autres budgets de ce compte ont déjà alloué."
+    "remainingAfterOthers": "Après ce que vos autres budgets de ce compte ont déjà alloué.",
+    "receivedBefore": "{{label}} reçu le {{date}} : {{amount}}. Il finance cette période : il est compté dans ses revenus.",
+    "anIncome": "Un revenu",
+    "startBalanceWithoutAdvance": "Hors les {{amount}} déjà reçus pour cette période (comptés dans les revenus).",
+    "remainingDetail": "{{resources}} de ressources − {{planned}} prévus dans ce budget − {{others}} des autres budgets − {{goals}} pour vos objectifs − {{provisions}} de provisions."
   },
   "goals": {
     "title": "Objectifs",
@@ -4007,7 +4015,12 @@
     "living": {
       "label": "Reste à vivre par mois",
       "why": "Le montant visé se calcule sur vos dépenses essentielles : ce qu'il faudrait continuer à payer chaque mois si vos revenus s'arrêtaient. Le reste à vivre est ce qui vous reste chaque mois une fois les charges fixes et les mensualités payées : c'est avec lui que vous alimentez votre réserve."
-    }
+    },
+    "notTheReserve": "Le fonds d’urgence ne compte que l’argent de cet objectif. Toute votre épargne disponible est dans la réserve de sécurité.",
+    "openReserve": "Voir la réserve de sécurité",
+    "tieAccount": "Votre compte « {{account}} » contient {{amount}}, mais il n’est pas rattaché à ce fonds.",
+    "tieButton": "Rattacher ce compte au fonds",
+    "tied": "Le compte est rattaché : le fonds suit maintenant son solde."
   },
   "calendar": {
     "title": "Calendrier financier",
@@ -4174,8 +4187,8 @@
     "confirmIncome": "Reçu",
     "confirmPayment": "Payé",
     "toClearTitle": "Mouvements à pointer",
-    "toClear_one": "{{count}} mouvement n’est pas encore pointé.",
-    "toClear_other": "{{count}} mouvements ne sont pas encore pointés.",
+    "toClear_one": "{{count}} mouvement n’est pas encore pointé (tous mois confondus).",
+    "toClear_other": "{{count}} mouvements ne sont pas encore pointés (tous mois confondus).",
     "goClear": "Pointer",
     "questionsTitle": "Questions à compléter",
     "firstSteps_one": "{{count}} question des premiers pas attend votre réponse",
@@ -4252,7 +4265,8 @@
     "alreadyInBalance": "Déjà dans le solde de départ",
     "alreadyInDone": "C'est noté : ce versement était déjà dans le solde de départ. Il compte dans les revenus de son mois, et le solde de départ est ramené à ce qu'il était avant lui : le solde du compte ne bouge pas.",
     "expectedThisMonth": "Encore attendus ce mois-ci",
-    "receivedEarly": "Reçu aujourd’hui"
+    "receivedEarly": "Reçu aujourd’hui",
+    "fundsNextMonth": "compté pour le mois suivant"
   },
   "wealth": {
     "title": "Patrimoine",
@@ -8087,7 +8101,9 @@
       "balanceNow": "Solde aujourd'hui",
       "fixed": "Le type et la devise ne se changent pas : ils décident de la lecture de tous les mouvements déjà saisis.",
       "openingHint": "Ce que le compte contenait à cette date, avant les mouvements saisis dans l'application. Le corriger recalcule le solde ; l'ancienne valeur reste dans l'historique du compte."
-    }
+    },
+    "savingsOut": "Dont {{amount}} mis de côté (épargne) : ce n'est pas une dépense.",
+    "savingsBack": "Dont {{amount}} repris de votre épargne : ce n'est pas un revenu."
   },
   "health": {
     "title": "Santé financière",
@@ -8099,7 +8115,7 @@
     "complete": "Compléter",
     "why": {
       "balance": "ce qui reste du mois une fois les dépenses payées",
-      "reserve": "combien de mois votre fonds d’urgence couvre",
+      "reserve": "combien de mois votre épargne disponible (réserve de sécurité) couvre",
       "debt": "la part de vos revenus prise par les mensualités",
       "savings": "la part de vos revenus mise de côté",
       "goals": "si vos objectifs avancent comme prévu",
@@ -8108,7 +8124,28 @@
     },
     "historyTitle": "L’indice mois par mois",
     "historyHint": "Chaque point est l’indice tel qu’il a été lu ce mois-là ; il n’est jamais recalculé après coup.",
-    "dimensionsChart": "Les sept dimensions de l’indice"
+    "dimensionsChart": "Les sept dimensions de l’indice",
+    "measure": {
+      "balance": "Flux net ÷ revenus : {{value}}",
+      "reserve": "Réserve : {{value}} mois de dépenses essentielles",
+      "debt": "Mensualités ÷ revenus : {{value}}",
+      "savings": "Épargne ÷ revenus : {{value}}"
+    },
+    "grid": {
+      "balance": "Grille : 10 % ou plus → 100 ; de 5 à 10 % → 85 ; de 0 à 5 % → 65 ; de −5 à 0 % → 30 ; moins de −5 % → 0.",
+      "reserve": "Grille : 6 mois ou plus → 100 ; de 3 à 6 → 85 ; de 1 à 3 → 55 ; de 0,5 à 1 → 30 ; moins de 0,5 → 10 ; aucune → 0.",
+      "debt": "Grille : jusqu’à 20 % → 100 ; jusqu’à 30 % → 80 ; jusqu’à 40 % → 50 ; jusqu’à 50 % → 25 ; au-delà → 0. Sans dette enregistrée : 0 %.",
+      "savings": "Grille : 20 % ou plus → 100 ; de 10 à 20 % → 80 ; de 5 à 10 % → 60 ; de 0 à 5 % → 30 ; négatif → 0."
+    },
+    "dimensions": {
+      "balance": "Solde et équilibre mensuel",
+      "reserve": "Réserve / résilience",
+      "debt": "Pression de dette",
+      "savings": "Épargne",
+      "goals": "Objectifs",
+      "budgets": "Respect des budgets",
+      "dataQuality": "Qualité des données"
+    }
   },
   "movements": {
     "title": "Mouvements",
@@ -8195,7 +8232,7 @@
     "groupFilterClear": "Retirer",
     "openingsTitle": "Soldes de départ",
     "openingLine": "Solde de départ du compte « {{label}} »",
-    "openingsHint": "L’argent déjà présent sur un compte à son ouverture. Il compte dans le solde du compte, pas dans vos revenus du mois : ce n’est pas une rentrée d’argent. Pour le corriger, modifiez le compte.",
+    "openingsHint": "L’argent déjà présent sur un compte à son ouverture. C’est votre revenu initial : il compte dans le solde du compte et dans les revenus du mois de son ouverture. Pour le corriger, modifiez le compte.",
     "recurrenceQuestion": "Cette opération ressemble à votre paiement régulier « {{label}} » du {{date}}. Est-ce ce paiement ? Il ne sera alors enregistré qu'une seule fois.",
     "recurrenceYes": "Oui, c'est ce paiement",
     "recurrenceNo": "Non, c'est une autre opération",
@@ -8205,7 +8242,9 @@
     "accountViewAll": "Vous voyez les mouvements de tous vos comptes. Choisissez un compte pour ne voir que les siens.",
     "accountCount_one": "{{count}} compte dans le total",
     "accountCount_other": "{{count}} comptes dans le total",
-    "accountApart": "Hors du solde total"
+    "accountApart": "Hors du solde total",
+    "uncategorisedActive": "Filtre actif : seuls les mouvements sans catégorie sont affichés.",
+    "showAll": "Tout afficher"
   },
   "appHome": {
     "title": "Accueil",
@@ -8245,9 +8284,9 @@
     "reserve": {
       "title": "Réserve de sécurité",
       "open": "Voir",
-      "none": "Vous n’avez pas encore de réserve de sécurité.",
-      "noneForAccount": "Ce compte ne porte pas de réserve de sécurité.",
-      "create": "La mettre en place",
+      "none": "Aucun compte d’épargne n’est encore suivi : la réserve de sécurité se mesure sur votre épargne disponible.",
+      "noneForAccount": "Ce compte n’est pas un compte d’épargne : il ne compte pas dans la réserve de sécurité.",
+      "create": "Ajouter un compte d’épargne",
       "missing": "Il manque {{amount}} pour atteindre votre cible."
     },
     "upcoming": "Prochaines échéances",
@@ -8276,7 +8315,9 @@
       "compare": "Comparer une offre"
     },
     "plannedFlow": "Flux prévu (avec les revenus attendus)",
-    "plannedFlowDetail": "Reçu {{received}} + encore attendu {{expected}} − dépenses {{expenses}}."
+    "plannedFlowDetail": "Reçu {{received}} + encore attendu {{expected}} − dépenses {{expenses}}.",
+    "advanceIncomeHint": "Dont {{label}} : {{amount}}, reçu le {{date}} pour financer cette période.",
+    "otherCurrencies": "Les mouvements en {{currencies}} ne sont pas additionnés à ceux en {{currency}} : choisissez leur compte pour les voir."
   },
   "finProfile": {
     "incomeRegularity": "Régularité de mon revenu",
@@ -8295,8 +8336,8 @@
     "version": "Rapport version {{version}}, généré le {{date}}.",
     "today": "Aujourd’hui : ce qui reste à faire",
     "vsPrevious": "Dépenses par rapport au mois précédent : {{expenses}}",
-    "toClear_one": "{{count}} mouvement à pointer",
-    "toClear_other": "{{count}} mouvements à pointer",
+    "toClear_one": "{{count}} mouvement à pointer ce mois-ci",
+    "toClear_other": "{{count}} mouvements à pointer ce mois-ci",
     "sections": {
       "R01": "Résumé du mois",
       "R02": "Comptes",
@@ -8369,7 +8410,18 @@
     "startBalance": "Solde au début du mois",
     "endBalance": "Solde à la fin du mois",
     "balanceNote": "Le flux net est ce qui est entré moins ce qui est sorti pendant le mois ; les soldes disent avec quel argent vous partiez et vous arrivez.",
-    "account": "Compte"
+    "account": "Compte",
+    "advanceIn": "{{label}} reçu le {{date}} ({{amount}}) finance ce mois : il est compté dans ses revenus et retiré du solde au début.",
+    "advanceOut": "{{amount}} reçus ce mois pour le mois suivant sont dans le solde à la fin, pas dans le flux de ce mois.",
+    "fluxExplainTitle": "D’où vient le flux net de chaque mois",
+    "fluxNothingYet": "aucun revenu ni dépense enregistré pour l’instant.",
+    "fluxExplain": "{{income}} de revenus − {{expenses}} de dépenses = {{flux}} de flux net.",
+    "fluxPartInitial": "Dont {{amount}} de revenu initial (solde de départ d’un compte ouvert ce mois-là).",
+    "fluxPartAdvance": "Dont {{label}} : {{amount}}, reçu le {{date}} pour financer ce mois.",
+    "gapSavingsOut": "{{amount}} mis de côté ce mois (épargne) : ils ont quitté le solde sans être une dépense.",
+    "gapSavingsIn": "{{amount}} repris de votre épargne ce mois : ils sont revenus au solde sans être un revenu.",
+    "gapTransfersOut": "{{amount}} virés vers des comptes hors de ce solde : ils l'ont quitté sans être une dépense.",
+    "gapTransfersIn": "{{amount}} reçus de comptes hors de ce solde : ils y sont entrés sans être un revenu."
   },
   "education": {
     "yourParcours": "Votre parcours : {{name}}",
@@ -10788,5 +10840,28 @@
     "confirm": "Votre startup passe en activité : son accueil devient le tableau de bord de gestion. Continuer ?",
     "saved": "Enregistré.",
     "created": "Bravo, votre startup est créée !"
+  },
+  "safetyReserve": {
+    "title": "Réserve de sécurité",
+    "intro": "Combien de mois vos économies disponibles couvriraient vos dépenses essentielles.",
+    "notTheFund": "La réserve de sécurité compte toute votre épargne disponible. Le fonds d’urgence est un objectif à part, avec son propre montant.",
+    "openFund": "Voir le fonds d’urgence",
+    "summary": "Votre épargne disponible est de {{savings}}. Vos dépenses essentielles sont de {{essential}} par mois : votre réserve couvre {{months}} mois, pour une cible de {{target}} mois. Il manque {{gap}}.",
+    "months": "Mois de réserve",
+    "savings": "Épargne disponible",
+    "essential": "Dépenses essentielles par mois",
+    "gaugeCaption": "Mois couverts par votre épargne disponible, face à votre cible",
+    "compositionTitle": "Ce qui compose votre réserve",
+    "noSavingsAccount": "Aucun compte d’épargne n’est encore suivi.",
+    "addAccount": "Ajouter un compte d’épargne",
+    "total": "Total : {{amount}}",
+    "compositionRule": "Sont retenus vos comptes d’épargne. Les comptes courants, les espèces, les placements et le portefeuille fictif n’en font pas partie.",
+    "essentialHowTo": "Préciser vos dépenses essentielles",
+    "method": {
+      "savings": "Épargne disponible : le solde de vos comptes d’épargne.",
+      "months": "Mois de réserve : épargne disponible ÷ dépenses essentielles d’un mois.",
+      "gap": "Il manque : cible en mois × dépenses essentielles − épargne disponible.",
+      "difference": "Le fonds d’urgence, lui, ne compte que l’argent mis dans cet objectif."
+    }
   }
 }

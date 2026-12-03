@@ -154,7 +154,8 @@ describe('progress', () => {
     const first = await complete(f, f.courses[0], u);
     assert.deepEqual(
       { completed: first.body.enrollment.progress.completed, total: first.body.enrollment.progress.total, percent: first.body.enrollment.progress.percent, remaining: first.body.enrollment.progress.requiredRemaining },
-      { completed: 1, total: 3, percent: 33, remaining: 1 },
+      // Audit 2026-12-03: the percentage is what finishing needs (1 of the 2 required lessons).
+      { completed: 1, total: 3, percent: 50, remaining: 1 },
     );
     assert.equal((await complete(f, f.courses[0], u)).body.enrollment.progress.completed, 1);
   });

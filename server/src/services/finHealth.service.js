@@ -160,11 +160,17 @@ export function financialHealth(measures = {}, { now = new Date() } = {}) {
     dataQuality: dataQualityScore(measures.dataQuality ?? {}),
   };
 
+  // R31 (« les ratios et les calculs de l'indice ne sont pas compatibles ») :
+  // each dimension shows the RATIO its score was read from, so the grid can be
+  // checked line by line (flux / revenu, mois de réserve, taux d'effort, taux
+  // d'épargne — the four the client's grid normalises).
+  const raw = { balance: measures.balance, reserve: measures.reserveMonths, debt: measures.debtRatio, savings: measures.savingsRate };
   const components = HEALTH_DIMENSIONS.map((dimension) => ({
     key: dimension.key,
     label: dimension.label,
     weight: dimension.weight,
     score: scores[dimension.key],
+    mesure: Number.isFinite(raw[dimension.key]) ? raw[dimension.key] : null,
   }));
 
   const present = components.filter((row) => row.score !== null);

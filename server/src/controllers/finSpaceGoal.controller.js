@@ -13,6 +13,7 @@ import {
   updateSpaceGoal,
 } from '../services/finSpaceGoal.service.js';
 import { listChanges } from '../services/finChange.service.js';
+import { ownMembership } from '../services/finSpace.service.js';
 
 // Common goals and envelopes (P6-15), screens P05, CO02-CO06, CP02-CP04.
 
@@ -60,6 +61,14 @@ export async function removeSpaceGoal(req, res) {
 }
 
 export async function getSpaceGoalHistory(req, res) {
+  // Audit 2026-12-03: membership first, and the goal must be this space's — the
+  // trail of any shared goal was readable by anybody signed in who had its id.
+  await ownMembership(prisma, req.user.id, req.params.id);
+  const goal = await prisma.finSpaceGoal.findFirst({ where: { id: req.params.goalId, spaceId: req.params.id }, select: { id: true } });
+  if (!goal) {
+    res.status(404).json({ error: { message: 'Shared goal not found' } });
+    return;
+  }
   const changes = await listChanges(prisma, { entity: SPACE_GOAL_ENTITY, entityId: req.params.goalId });
   res.json({ changes });
 }

@@ -171,7 +171,7 @@ function AccountList({ accounts, types, run }) {
 
 function AccountCard({ account, types, run }) {
   const { t, i18n } = useTranslation();
-  const typeLabel = types.find((type) => type.id === account.type)?.label ?? account.type;
+  const typeLabel = t(`accounts.typeNames.${account.type}`, { defaultValue: types.find((type) => type.id === account.type)?.label ?? account.type });
   const path = `/fin/comptes/${account.id}`;
 
   return (

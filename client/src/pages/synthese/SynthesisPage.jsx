@@ -131,6 +131,16 @@ export default function SynthesisPage() {
             )}
           </div>
           <p className="fin-hint">{t('synthesis.balanceNote')}</p>
+          {/* R31: a salary of the end of the month funds the next one — said where the sums are. */}
+          {s.R01.revenusAvance?.recusAvant?.map((row, index) => (
+            <p key={`in-${index}`} className="fin-hint">
+              {t('synthesis.advanceIn', { label: row.libelle ?? '', amount: formatAmount(i18n.language, row.montant, row.currency), date: formatDate(i18n.language, row.recuLe) })}
+            </p>
+          ))}
+          {/* Audit de cohérence: what moved the balance without being income or spending. */}
+          {s.R01.ecartExplique?.epargne ? <p className="fin-hint">{t(s.R01.ecartExplique.epargne < 0 ? 'synthesis.gapSavingsOut' : 'synthesis.gapSavingsIn', { amount: formatAmount(i18n.language, Math.abs(s.R01.ecartExplique.epargne), s.R01.revenus?.unite ?? 'DZD') })}</p> : null}
+          {s.R01.ecartExplique?.virements ? <p className="fin-hint">{t(s.R01.ecartExplique.virements < 0 ? 'synthesis.gapTransfersOut' : 'synthesis.gapTransfersIn', { amount: formatAmount(i18n.language, Math.abs(s.R01.ecartExplique.virements), s.R01.revenus?.unite ?? 'DZD') })}</p> : null}
+          {s.R01.recuPourMoisSuivant > 0 && <p className="fin-hint">{t('synthesis.advanceOut', { amount: formatAmount(i18n.language, s.R01.recuPourMoisSuivant, s.R01.revenus?.unite ?? 'DZD') })}</p>}
           <p className="fin-hint">
             {t('synthesis.vsPrevious', {
               expenses: s.R01.tendance.depenses.resultat === null ? t('fincludia.notComputed') : formatRatio(i18n.language, s.R01.tendance.depenses.resultat),
@@ -152,6 +162,8 @@ export default function SynthesisPage() {
               caption={t('synthesis.netFlowChart')}
             />
           )}
+          {/* R31: « le flux net passe de 100 850 à 0 sans aucune justification » — each figure, explained. */}
+          {history.data?.points && <FluxExplanation points={history.data.points} currency={history.data.currency} />}
           {/* The savings rate of each month (F008, the one the home shows); a month without income has none, and is a gap. */}
           {history.data?.points && history.data.points.some((point) => typeof point.tauxEpargne === 'number') && (
             <LineChart
@@ -345,5 +357,34 @@ function Block({ id, title, to, children }) {
       </div>
       {children}
     </section>
+  );
+}
+
+// R31: what each point of the net-flow curve is made of, in words — the last
+// months that have figures, the most recent first.
+function FluxExplanation({ points, currency }) {
+  const { t, i18n } = useTranslation();
+  const money = (value) => formatAmount(i18n.language, value ?? 0, currency);
+  const name = (month) => (month.length > 7 ? formatDate(i18n.language, month) : new Date(`${month}-01T00:00:00Z`).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  const shown = points.filter((point) => point.revenus !== null || point.depenses !== null).slice(-3).reverse();
+  if (shown.length === 0) return null;
+  return (
+    <div className="synthesis-flux-explain">
+      <h3>{t('synthesis.fluxExplainTitle')}</h3>
+      <ul>
+        {shown.map((point) => (
+          <li key={point.month}>
+            <strong>{name(point.month)}</strong> :{' '}
+            {point.detail && point.detail.mouvements === 0 && !point.detail.revenuInitial && !point.detail.recusAvant?.length
+              ? t('synthesis.fluxNothingYet')
+              : t('synthesis.fluxExplain', { income: money(point.revenus), expenses: money(point.depenses), flux: money(point.fluxNet) })}
+            {point.detail?.revenuInitial > 0 && <> {t('synthesis.fluxPartInitial', { amount: money(point.detail.revenuInitial) })}</>}
+            {point.detail?.recusAvant?.map((row, index) => (
+              <span key={index}> {t('synthesis.fluxPartAdvance', { label: row.libelle ?? '', amount: money(row.montant), date: formatDate(i18n.language, row.recuLe) })}</span>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

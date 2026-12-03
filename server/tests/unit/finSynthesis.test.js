@@ -161,13 +161,14 @@ describe('real and fictional are never added together', () => {
 });
 
 describe('currencies are never converted', () => {
-  test('two currencies in one period compute no total, and say why', () => {
+  // Audit 2026-12-03 (RM-19): never converted, never added — the other currency is set apart.
+  test('two currencies in one period: the fallback currency is counted, the other set apart and said', () => {
     const synthesis = build({ incomes: [income()], movements: [movement({ currency: 'EUR' })] });
-    assert.equal(synthesis.mixedCurrencies, true);
-    assert.equal(synthesis.revenus.resultat, null);
-    assert.equal(synthesis.depenses.resultat, null);
-    assert.deepEqual(synthesis.repartition, []);
-    assert.ok(synthesis.revenus.avertissements.some((warning) => warning.includes('taux daté')));
+    assert.equal(synthesis.mixedCurrencies, false);
+    assert.equal(synthesis.currency, 'DZD');
+    assert.equal(synthesis.depenses.resultat, null, 'the expense in euros is not a dinar expense');
+    assert.deepEqual(synthesis.autresDevises, ['EUR']);
+    assert.ok(synthesis.revenus.avertissements.some((warning) => warning.includes('EUR')));
   });
 
   test('one currency is used as the unit of every figure', () => {
