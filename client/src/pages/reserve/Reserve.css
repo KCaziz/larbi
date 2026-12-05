@@ -125,3 +125,34 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 2026-12-05: the two methods of the safety reserve, chosen by the person. */
+.reserve-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.reserve-methods legend {
+  font-weight: 600;
+  margin-block-end: 0.5rem;
+}
+.reserve-method-choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border, #d0d7de);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.reserve-method-choice > span {
+  display: grid;
+  gap: 0.2rem;
+}
+.reserve-method-choice.is-chosen {
+  border-color: var(--primary, #1d4ed8);
+  box-shadow: 0 0 0 1px var(--primary, #1d4ed8);
+}

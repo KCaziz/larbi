@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { BellRing, Check, Download, FileText, Plus, Printer, Receipt, Send, Trash2, Undo2, UserPlus, X } from 'lucide-react';
+import { BellRing, Check, Download, FileText, Paperclip, Plus, Printer, Receipt, Send, Trash2, Undo2, UserPlus, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -357,6 +357,8 @@ function NewDocument({ business, contacts, operations = [], items = [], run }) {
   const rateValue = Number(String(form.rate).replace(',', '.'));
   const [lines, setLines] = useState([emptyLine()]);
   const [key, setKey] = useState(newIdempotencyKey);
+  // R32-08 (2026-12-05): recording an invoice that already exists — its own number, and its scan.
+  const fileInput = useRef(null);
   const set = (field) => (event) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
   const purchase = type === 'purchase';
   // R25-04: a pro forma follows the path of a quote.
@@ -380,7 +382,7 @@ function NewDocument({ business, contacts, operations = [], items = [], run }) {
       label: form.label.trim(),
       issuedAt: iso(form.issuedAt),
       ...(form.contactId ? { contactId: form.contactId } : {}),
-      ...(purchase ? { number: form.number.trim() } : {}),
+      ...(purchase || (type === 'invoice' && form.number.trim()) ? { number: form.number.trim() } : {}),
       ...(!quote && form.dueAt ? { dueAt: iso(form.dueAt) } : {}),
       ...(quote && form.validUntil ? { validUntil: iso(form.validUntil) } : {}),
       ...(purchase
@@ -405,8 +407,15 @@ function NewDocument({ business, contacts, operations = [], items = [], run }) {
       currency,
     };
     const okKey = quote ? 'business.inv.quoteCreated' : draft ? 'business.inv.draftCreated' : 'business.documentCreated';
-    if (await run(() => api.post('/fin/entreprise/documents', body, { idempotencyKey: key }), okKey)) {
+    const file = !quote ? fileInput.current?.files?.[0] : null;
+    const create = async () => {
+      const answer = await api.post('/fin/entreprise/documents', body, { idempotencyKey: key });
+      if (file && answer?.document?.id) await api.upload(`/fin/entreprise/documents/${answer.document.id}/justificatif`, file);
+      return answer;
+    };
+    if (await run(create, okKey)) {
       setKey(newIdempotencyKey());
+      if (fileInput.current) fileInput.current.value = '';
       setForm((previous) => ({ ...previous, number: '', label: '', dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', paidNow: false, rate: '', rateSource: '', officialRate: undefined }));
       setLines([emptyLine()]);
     }
@@ -445,6 +454,12 @@ function NewDocument({ business, contacts, operations = [], items = [], run }) {
           <label>
             {fieldLabel(t('business.inv.supplierNumber'))}
             <input value={form.number} onChange={set('number')} maxLength={40} required />
+          </label>
+        )}
+        {type === 'invoice' && (
+          <label>
+            {fieldLabel(t('business.inv.ownNumber'))}
+            <input value={form.number} onChange={set('number')} maxLength={40} placeholder={t('business.inv.ownNumberPlaceholder')} />
           </label>
         )}
         <label>
@@ -646,6 +661,15 @@ function NewDocument({ business, contacts, operations = [], items = [], run }) {
         )}
       </p>
 
+      {!quote && (
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(t('business.inv.attachFile'))}
+            <input ref={fileInput} type="file" accept="image/*,application/pdf" />
+          </label>
+        </div>
+      )}
+
       <div className="inv-actions">
         <Button type="submit" variant="secondary">
           <Plus size={16} aria-hidden="true" />
@@ -798,6 +822,41 @@ function DocumentCard({ doc, business, can, run }) {
           <Printer size={16} aria-hidden="true" />
           {t('business.inv.print.action')}
         </Button>
+        {/* R32-08: the scan of the paper invoice, kept with it. */}
+        {doc.attachment && (
+          <Button type="button" variant="ghost" onClick={() => api.openFile(`/fin/entreprise/documents/${doc.id}/justificatif`).catch(() => window.alert(t('business.inv.fileFailed')))}>
+            <Paperclip size={16} aria-hidden="true" />
+            {t('business.inv.openFile', { name: doc.attachment.originalName })}
+          </Button>
+        )}
+        {write && (
+          <label className="btn btn-ghost inv-file-pick">
+            <Paperclip size={16} aria-hidden="true" />
+            {t(doc.attachment ? 'business.inv.replaceFile' : 'business.inv.addFile')}
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) run(() => api.upload(`/fin/entreprise/documents/${doc.id}/justificatif`, file), 'business.inv.fileAdded');
+              }}
+            />
+          </label>
+        )}
+        {write && doc.attachment && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={async () => {
+              if (await askConfirm(t('business.inv.removeFileConfirm'))) run(() => api.delete(`/fin/entreprise/documents/${doc.id}/justificatif`), 'business.inv.fileRemoved');
+            }}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            {t('business.inv.removeFile')}
+          </Button>
+        )}
       </div>
       {printing && <PrintSheet doc={doc} business={business} onDone={() => setPrinting(false)} />}
 

@@ -176,7 +176,8 @@ export async function buildMonthlyReport(prisma, user, { month, now = new Date()
   // fin » can always be checked — the savings entered as a « goal » expense (set
   // aside, not spent) and the transfers with accounts outside the total (or,
   // for one account, with any other account).
-  const ecartExplique = await balanceMovesOutsideFlux(prisma, userId, { period, accountId, currency });
+  // R32 (2026-12-05): the transfers and the savings are now IN the net flow — nothing left to explain apart.
+  const ecartExplique = { epargne: 0, virements: 0, total: 0 };
   const r01 = {
     ecartExplique,
     revenus: synthesis.revenus,
@@ -187,6 +188,7 @@ export async function buildMonthlyReport(prisma, user, { month, now = new Date()
     recuPourMoisSuivant: advanceOut,
     depenses: synthesis.depenses,
     fluxNet: synthesis.fluxNet,
+    fluxDetail: synthesis.fluxDetail,
     // R13-03: the balance of the accounts counted in the total, at the start and at the end of
     // the month: the flux is read WITH the money that was already there.
     soldeDebut,
@@ -218,7 +220,7 @@ export async function buildMonthlyReport(prisma, user, { month, now = new Date()
   const labels = new Map((await prisma.finCategory.findMany({ where: { id: { in: ids } }, select: { id: true, label: true } })).map((row) => [row.id, row.label]));
   const daysElapsed = Math.max(1, Math.round((until.getTime() - period.start.getTime()) / DAY) + (until === now ? 1 : 0));
   const r03 = {
-    topCategories: synthesis.repartition.slice(0, 5).map((row) => ({ ...row, label: row.categoryId ? (labels.get(row.categoryId) ?? null) : null })),
+    topCategories: synthesis.repartition.slice(0, 5).map((row) => ({ ...row, label: row.transfer ? 'Transferts' : row.categoryId ? (labels.get(row.categoryId) ?? null) : null })),
     moyenneJournaliere: computed('PB-F011', synthesis.depenses.resultat === null ? null : Math.round(synthesis.depenses.resultat / daysElapsed), {
       inputs: { depenses: synthesis.depenses.resultat, jours_ecoules: daysElapsed },
       currency,
@@ -319,18 +321,3 @@ export function reportRows(report) {
 // income or spending (PB-F004 / PB-F005 leave them out): money set aside or
 // taken back through a « goal » category, and the transfers crossing the
 // scope's edge (a transfer between two counted accounts cancels out).
-async function balanceMovesOutsideFlux(prisma, userId, { period, accountId, currency }) {
-  const scope = accountId ? { accountId } : { OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }] };
-  const rows = await prisma.finTransaction.findMany({
-    where: { userId, deletedAt: null, status: 'real', planned: false, currency, ...scope, occurredAt: { gte: period.start, lte: period.end } },
-    select: { kind: true, value: true, category: { select: { family: true } } },
-  });
-  let epargne = 0;
-  let virements = 0;
-  for (const row of rows) {
-    if (row.kind === 'transfer_in') virements += row.value;
-    else if (row.kind === 'transfer_out') virements -= row.value;
-    else if (row.category?.family === 'goal') epargne += row.kind === 'income' ? row.value : -row.value;
-  }
-  return { epargne, virements, total: epargne + virements };
-}

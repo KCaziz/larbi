@@ -15716,6 +15716,7 @@ export namespace Prisma {
    */
 
   export type FinAccountCountOutputType = {
+    linkedBusinesses: number
     transactions: number
     budgets: number
     envelopes: number
@@ -15725,6 +15726,7 @@ export namespace Prisma {
   }
 
   export type FinAccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    linkedBusinesses?: boolean | FinAccountCountOutputTypeCountLinkedBusinessesArgs
     transactions?: boolean | FinAccountCountOutputTypeCountTransactionsArgs
     budgets?: boolean | FinAccountCountOutputTypeCountBudgetsArgs
     envelopes?: boolean | FinAccountCountOutputTypeCountEnvelopesArgs
@@ -15742,6 +15744,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the FinAccountCountOutputType
      */
     select?: FinAccountCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * FinAccountCountOutputType without action
+   */
+  export type FinAccountCountOutputTypeCountLinkedBusinessesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessWhereInput
   }
 
   /**
@@ -18596,6 +18605,7 @@ export namespace Prisma {
     finHorizon: string | null
     finOnboardedAt: Date | null
     finReserveTargetMonths: number | null
+    finReserveMethod: string | null
     finIncomeRegularity: string | null
   }
 
@@ -18619,6 +18629,7 @@ export namespace Prisma {
     finHorizon: string | null
     finOnboardedAt: Date | null
     finReserveTargetMonths: number | null
+    finReserveMethod: string | null
     finIncomeRegularity: string | null
   }
 
@@ -18645,6 +18656,7 @@ export namespace Prisma {
     finHorizon: number
     finOnboardedAt: number
     finReserveTargetMonths: number
+    finReserveMethod: number
     finIncomeRegularity: number
     finFirstSteps: number
     finNotificationSettings: number
@@ -18680,6 +18692,7 @@ export namespace Prisma {
     finHorizon?: true
     finOnboardedAt?: true
     finReserveTargetMonths?: true
+    finReserveMethod?: true
     finIncomeRegularity?: true
   }
 
@@ -18703,6 +18716,7 @@ export namespace Prisma {
     finHorizon?: true
     finOnboardedAt?: true
     finReserveTargetMonths?: true
+    finReserveMethod?: true
     finIncomeRegularity?: true
   }
 
@@ -18729,6 +18743,7 @@ export namespace Prisma {
     finHorizon?: true
     finOnboardedAt?: true
     finReserveTargetMonths?: true
+    finReserveMethod?: true
     finIncomeRegularity?: true
     finFirstSteps?: true
     finNotificationSettings?: true
@@ -18844,6 +18859,7 @@ export namespace Prisma {
     finHorizon: string | null
     finOnboardedAt: Date | null
     finReserveTargetMonths: number | null
+    finReserveMethod: string | null
     finIncomeRegularity: string
     finFirstSteps: JsonValue
     finNotificationSettings: JsonValue
@@ -18891,6 +18907,7 @@ export namespace Prisma {
     finHorizon?: boolean
     finOnboardedAt?: boolean
     finReserveTargetMonths?: boolean
+    finReserveMethod?: boolean
     finIncomeRegularity?: boolean
     finFirstSteps?: boolean
     finNotificationSettings?: boolean
@@ -18975,12 +18992,13 @@ export namespace Prisma {
     finHorizon?: boolean
     finOnboardedAt?: boolean
     finReserveTargetMonths?: boolean
+    finReserveMethod?: boolean
     finIncomeRegularity?: boolean
     finFirstSteps?: boolean
     finNotificationSettings?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finReserveMethod" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     caseRecords?: boolean | User$caseRecordsArgs<ExtArgs>
     pretests?: boolean | User$pretestsArgs<ExtArgs>
@@ -19118,6 +19136,7 @@ export namespace Prisma {
       finHorizon: string | null
       finOnboardedAt: Date | null
       finReserveTargetMonths: number | null
+      finReserveMethod: string | null
       finIncomeRegularity: string
       finFirstSteps: Prisma.JsonValue
       finNotificationSettings: Prisma.JsonValue
@@ -19565,6 +19584,7 @@ export namespace Prisma {
     readonly finHorizon: FieldRef<"User", 'String'>
     readonly finOnboardedAt: FieldRef<"User", 'DateTime'>
     readonly finReserveTargetMonths: FieldRef<"User", 'Int'>
+    readonly finReserveMethod: FieldRef<"User", 'String'>
     readonly finIncomeRegularity: FieldRef<"User", 'String'>
     readonly finFirstSteps: FieldRef<"User", 'Json'>
     readonly finNotificationSettings: FieldRef<"User", 'Json'>
@@ -32975,6 +32995,7 @@ export namespace Prisma {
     deletedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    linkedBusinesses?: boolean | FinAccount$linkedBusinessesArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     transactions?: boolean | FinAccount$transactionsArgs<ExtArgs>
     budgets?: boolean | FinAccount$budgetsArgs<ExtArgs>
@@ -33019,6 +33040,7 @@ export namespace Prisma {
 
   export type FinAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "label" | "type" | "currency" | "openingBalance" | "openingDate" | "includeInTotal" | "includeInNetWorth" | "color" | "icon" | "minBalanceAlert" | "maxBalanceInfo" | "overdraftAllowed" | "note" | "scope" | "source" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finAccount"]>
   export type FinAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    linkedBusinesses?: boolean | FinAccount$linkedBusinessesArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     transactions?: boolean | FinAccount$transactionsArgs<ExtArgs>
     budgets?: boolean | FinAccount$budgetsArgs<ExtArgs>
@@ -33032,6 +33054,7 @@ export namespace Prisma {
   export type $FinAccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "FinAccount"
     objects: {
+      linkedBusinesses: Prisma.$FinBusinessPayload<ExtArgs>[]
       user: Prisma.$UserPayload<ExtArgs>
       transactions: Prisma.$FinTransactionPayload<ExtArgs>[]
       budgets: Prisma.$FinBudgetPayload<ExtArgs>[]
@@ -33408,6 +33431,7 @@ export namespace Prisma {
    */
   export interface Prisma__FinAccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    linkedBusinesses<T extends FinAccount$linkedBusinessesArgs<ExtArgs> = {}>(args?: Subset<T, FinAccount$linkedBusinessesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     transactions<T extends FinAccount$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, FinAccount$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     budgets<T extends FinAccount$budgetsArgs<ExtArgs> = {}>(args?: Subset<T, FinAccount$budgetsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBudgetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -33816,6 +33840,30 @@ export namespace Prisma {
      * Limit how many FinAccounts to delete.
      */
     limit?: number
+  }
+
+  /**
+   * FinAccount.linkedBusinesses
+   */
+  export type FinAccount$linkedBusinessesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusiness
+     */
+    select?: FinBusinessSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusiness
+     */
+    omit?: FinBusinessOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessInclude<ExtArgs> | null
+    where?: FinBusinessWhereInput
+    orderBy?: FinBusinessOrderByWithRelationInput | FinBusinessOrderByWithRelationInput[]
+    cursor?: FinBusinessWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FinBusinessScalarFieldEnum | FinBusinessScalarFieldEnum[]
   }
 
   /**
@@ -79181,6 +79229,7 @@ export namespace Prisma {
     articleId: string | null
     finTransactionId: string | null
     sharedExpenseId: string | null
+    businessDocumentId: string | null
   }
 
   export type MediaMaxAggregateOutputType = {
@@ -79196,6 +79245,7 @@ export namespace Prisma {
     articleId: string | null
     finTransactionId: string | null
     sharedExpenseId: string | null
+    businessDocumentId: string | null
   }
 
   export type MediaCountAggregateOutputType = {
@@ -79211,6 +79261,7 @@ export namespace Prisma {
     articleId: number
     finTransactionId: number
     sharedExpenseId: number
+    businessDocumentId: number
     _all: number
   }
 
@@ -79236,6 +79287,7 @@ export namespace Prisma {
     articleId?: true
     finTransactionId?: true
     sharedExpenseId?: true
+    businessDocumentId?: true
   }
 
   export type MediaMaxAggregateInputType = {
@@ -79251,6 +79303,7 @@ export namespace Prisma {
     articleId?: true
     finTransactionId?: true
     sharedExpenseId?: true
+    businessDocumentId?: true
   }
 
   export type MediaCountAggregateInputType = {
@@ -79266,6 +79319,7 @@ export namespace Prisma {
     articleId?: true
     finTransactionId?: true
     sharedExpenseId?: true
+    businessDocumentId?: true
     _all?: true
   }
 
@@ -79368,6 +79422,7 @@ export namespace Prisma {
     articleId: string | null
     finTransactionId: string | null
     sharedExpenseId: string | null
+    businessDocumentId: string | null
     _count: MediaCountAggregateOutputType | null
     _avg: MediaAvgAggregateOutputType | null
     _sum: MediaSumAggregateOutputType | null
@@ -79402,6 +79457,7 @@ export namespace Prisma {
     articleId?: boolean
     finTransactionId?: boolean
     sharedExpenseId?: boolean
+    businessDocumentId?: boolean
     course?: boolean | Media$courseArgs<ExtArgs>
     uploadedBy?: boolean | Media$uploadedByArgs<ExtArgs>
     coverOf?: boolean | Media$coverOfArgs<ExtArgs>
@@ -79410,6 +79466,7 @@ export namespace Prisma {
     blocks?: boolean | Media$blocksArgs<ExtArgs>
     finTransaction?: boolean | Media$finTransactionArgs<ExtArgs>
     sharedExpense?: boolean | Media$sharedExpenseArgs<ExtArgs>
+    businessDocument?: boolean | Media$businessDocumentArgs<ExtArgs>
     _count?: boolean | MediaCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["media"]>
 
@@ -79428,9 +79485,10 @@ export namespace Prisma {
     articleId?: boolean
     finTransactionId?: boolean
     sharedExpenseId?: boolean
+    businessDocumentId?: boolean
   }
 
-  export type MediaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "storageKey" | "originalName" | "mimeType" | "sizeBytes" | "courseId" | "uploadedById" | "createdAt" | "articleId" | "finTransactionId" | "sharedExpenseId", ExtArgs["result"]["media"]>
+  export type MediaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "storageKey" | "originalName" | "mimeType" | "sizeBytes" | "courseId" | "uploadedById" | "createdAt" | "articleId" | "finTransactionId" | "sharedExpenseId" | "businessDocumentId", ExtArgs["result"]["media"]>
   export type MediaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     course?: boolean | Media$courseArgs<ExtArgs>
     uploadedBy?: boolean | Media$uploadedByArgs<ExtArgs>
@@ -79440,6 +79498,7 @@ export namespace Prisma {
     blocks?: boolean | Media$blocksArgs<ExtArgs>
     finTransaction?: boolean | Media$finTransactionArgs<ExtArgs>
     sharedExpense?: boolean | Media$sharedExpenseArgs<ExtArgs>
+    businessDocument?: boolean | Media$businessDocumentArgs<ExtArgs>
     _count?: boolean | MediaCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -79454,6 +79513,7 @@ export namespace Prisma {
       blocks: Prisma.$LessonBlockPayload<ExtArgs>[]
       finTransaction: Prisma.$FinTransactionPayload<ExtArgs> | null
       sharedExpense: Prisma.$FinSharedExpensePayload<ExtArgs> | null
+      businessDocument: Prisma.$FinBusinessDocumentPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -79468,6 +79528,7 @@ export namespace Prisma {
       articleId: string | null
       finTransactionId: string | null
       sharedExpenseId: string | null
+      businessDocumentId: string | null
     }, ExtArgs["result"]["media"]>
     composites: {}
   }
@@ -79816,6 +79877,7 @@ export namespace Prisma {
     blocks<T extends Media$blocksArgs<ExtArgs> = {}>(args?: Subset<T, Media$blocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LessonBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     finTransaction<T extends Media$finTransactionArgs<ExtArgs> = {}>(args?: Subset<T, Media$finTransactionArgs<ExtArgs>>): Prisma__FinTransactionClient<$Result.GetResult<Prisma.$FinTransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     sharedExpense<T extends Media$sharedExpenseArgs<ExtArgs> = {}>(args?: Subset<T, Media$sharedExpenseArgs<ExtArgs>>): Prisma__FinSharedExpenseClient<$Result.GetResult<Prisma.$FinSharedExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    businessDocument<T extends Media$businessDocumentArgs<ExtArgs> = {}>(args?: Subset<T, Media$businessDocumentArgs<ExtArgs>>): Prisma__FinBusinessDocumentClient<$Result.GetResult<Prisma.$FinBusinessDocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -79857,6 +79919,7 @@ export namespace Prisma {
     readonly articleId: FieldRef<"Media", 'String'>
     readonly finTransactionId: FieldRef<"Media", 'String'>
     readonly sharedExpenseId: FieldRef<"Media", 'String'>
+    readonly businessDocumentId: FieldRef<"Media", 'String'>
   }
     
 
@@ -80359,6 +80422,25 @@ export namespace Prisma {
      */
     include?: FinSharedExpenseInclude<ExtArgs> | null
     where?: FinSharedExpenseWhereInput
+  }
+
+  /**
+   * Media.businessDocument
+   */
+  export type Media$businessDocumentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessDocument
+     */
+    select?: FinBusinessDocumentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessDocument
+     */
+    omit?: FinBusinessDocumentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessDocumentInclude<ExtArgs> | null
+    where?: FinBusinessDocumentWhereInput
   }
 
   /**
@@ -100635,6 +100717,7 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     name: string | null
+    linkedAccountId: string | null
     tradeName: string | null
     publicKey: string | null
     sector: string | null
@@ -100666,6 +100749,7 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     name: string | null
+    linkedAccountId: string | null
     tradeName: string | null
     publicKey: string | null
     sector: string | null
@@ -100697,6 +100781,7 @@ export namespace Prisma {
     id: number
     userId: number
     name: number
+    linkedAccountId: number
     tradeName: number
     publicKey: number
     sector: number
@@ -100742,6 +100827,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     name?: true
+    linkedAccountId?: true
     tradeName?: true
     publicKey?: true
     sector?: true
@@ -100773,6 +100859,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     name?: true
+    linkedAccountId?: true
     tradeName?: true
     publicKey?: true
     sector?: true
@@ -100804,6 +100891,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     name?: true
+    linkedAccountId?: true
     tradeName?: true
     publicKey?: true
     sector?: true
@@ -100924,6 +101012,7 @@ export namespace Prisma {
     id: string
     userId: string
     name: string
+    linkedAccountId: string | null
     tradeName: string | null
     publicKey: string | null
     sector: string | null
@@ -100976,6 +101065,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     name?: boolean
+    linkedAccountId?: boolean
     tradeName?: boolean
     publicKey?: boolean
     sector?: boolean
@@ -101010,6 +101100,7 @@ export namespace Prisma {
     risks?: boolean | FinBusiness$risksArgs<ExtArgs>
     fxScenarios?: boolean | FinBusiness$fxScenariosArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
+    linkedAccount?: boolean | FinBusiness$linkedAccountArgs<ExtArgs>
     taxFilings?: boolean | FinBusiness$taxFilingsArgs<ExtArgs>
     contacts?: boolean | FinBusiness$contactsArgs<ExtArgs>
     documents?: boolean | FinBusiness$documentsArgs<ExtArgs>
@@ -101048,6 +101139,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     name?: boolean
+    linkedAccountId?: boolean
     tradeName?: boolean
     publicKey?: boolean
     sector?: boolean
@@ -101077,7 +101169,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
+  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
   export type FinBusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmMandates?: boolean | FinBusiness$firmMandatesArgs<ExtArgs>
     passports?: boolean | FinBusiness$passportsArgs<ExtArgs>
@@ -101086,6 +101178,7 @@ export namespace Prisma {
     risks?: boolean | FinBusiness$risksArgs<ExtArgs>
     fxScenarios?: boolean | FinBusiness$fxScenariosArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
+    linkedAccount?: boolean | FinBusiness$linkedAccountArgs<ExtArgs>
     taxFilings?: boolean | FinBusiness$taxFilingsArgs<ExtArgs>
     contacts?: boolean | FinBusiness$contactsArgs<ExtArgs>
     documents?: boolean | FinBusiness$documentsArgs<ExtArgs>
@@ -101128,6 +101221,7 @@ export namespace Prisma {
       risks: Prisma.$FinBusinessRiskPayload<ExtArgs>[]
       fxScenarios: Prisma.$FinBusinessFxScenarioPayload<ExtArgs>[]
       user: Prisma.$UserPayload<ExtArgs>
+      linkedAccount: Prisma.$FinAccountPayload<ExtArgs> | null
       taxFilings: Prisma.$FinTaxFilingPayload<ExtArgs>[]
       contacts: Prisma.$FinBusinessContactPayload<ExtArgs>[]
       documents: Prisma.$FinBusinessDocumentPayload<ExtArgs>[]
@@ -101162,6 +101256,7 @@ export namespace Prisma {
       id: string
       userId: string
       name: string
+      linkedAccountId: string | null
       tradeName: string | null
       publicKey: string | null
       sector: string | null
@@ -101536,6 +101631,7 @@ export namespace Prisma {
     risks<T extends FinBusiness$risksArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$risksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessRiskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     fxScenarios<T extends FinBusiness$fxScenariosArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$fxScenariosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessFxScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    linkedAccount<T extends FinBusiness$linkedAccountArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$linkedAccountArgs<ExtArgs>>): Prisma__FinAccountClient<$Result.GetResult<Prisma.$FinAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     taxFilings<T extends FinBusiness$taxFilingsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$taxFilingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinTaxFilingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     contacts<T extends FinBusiness$contactsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     documents<T extends FinBusiness$documentsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -101597,6 +101693,7 @@ export namespace Prisma {
     readonly id: FieldRef<"FinBusiness", 'String'>
     readonly userId: FieldRef<"FinBusiness", 'String'>
     readonly name: FieldRef<"FinBusiness", 'String'>
+    readonly linkedAccountId: FieldRef<"FinBusiness", 'String'>
     readonly tradeName: FieldRef<"FinBusiness", 'String'>
     readonly publicKey: FieldRef<"FinBusiness", 'String'>
     readonly sector: FieldRef<"FinBusiness", 'String'>
@@ -102113,6 +102210,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinBusinessFxScenarioScalarFieldEnum | FinBusinessFxScenarioScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusiness.linkedAccount
+   */
+  export type FinBusiness$linkedAccountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinAccount
+     */
+    select?: FinAccountSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinAccount
+     */
+    omit?: FinAccountOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinAccountInclude<ExtArgs> | null
+    where?: FinAccountWhereInput
   }
 
   /**
@@ -108726,6 +108842,7 @@ export namespace Prisma {
     lines?: boolean | FinBusinessDocument$linesArgs<ExtArgs>
     reminders?: boolean | FinBusinessDocument$remindersArgs<ExtArgs>
     stockMoves?: boolean | FinBusinessDocument$stockMovesArgs<ExtArgs>
+    attachment?: boolean | FinBusinessDocument$attachmentArgs<ExtArgs>
     _count?: boolean | FinBusinessDocumentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["finBusinessDocument"]>
 
@@ -108788,6 +108905,7 @@ export namespace Prisma {
     lines?: boolean | FinBusinessDocument$linesArgs<ExtArgs>
     reminders?: boolean | FinBusinessDocument$remindersArgs<ExtArgs>
     stockMoves?: boolean | FinBusinessDocument$stockMovesArgs<ExtArgs>
+    attachment?: boolean | FinBusinessDocument$attachmentArgs<ExtArgs>
     _count?: boolean | FinBusinessDocumentCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -108804,6 +108922,7 @@ export namespace Prisma {
       lines: Prisma.$FinBusinessDocumentLinePayload<ExtArgs>[]
       reminders: Prisma.$FinBusinessReminderPayload<ExtArgs>[]
       stockMoves: Prisma.$FinBusinessStockMovePayload<ExtArgs>[]
+      attachment: Prisma.$MediaPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       deposit: boolean
@@ -109198,6 +109317,7 @@ export namespace Prisma {
     lines<T extends FinBusinessDocument$linesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDocument$linesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessDocumentLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reminders<T extends FinBusinessDocument$remindersArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDocument$remindersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stockMoves<T extends FinBusinessDocument$stockMovesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDocument$stockMovesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessStockMovePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    attachment<T extends FinBusinessDocument$attachmentArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDocument$attachmentArgs<ExtArgs>>): Prisma__MediaClient<$Result.GetResult<Prisma.$MediaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -109815,6 +109935,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinBusinessStockMoveScalarFieldEnum | FinBusinessStockMoveScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessDocument.attachment
+   */
+  export type FinBusinessDocument$attachmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Media
+     */
+    select?: MediaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Media
+     */
+    omit?: MediaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: MediaInclude<ExtArgs> | null
+    where?: MediaWhereInput
   }
 
   /**
@@ -203573,6 +203712,7 @@ export namespace Prisma {
     finHorizon: 'finHorizon',
     finOnboardedAt: 'finOnboardedAt',
     finReserveTargetMonths: 'finReserveTargetMonths',
+    finReserveMethod: 'finReserveMethod',
     finIncomeRegularity: 'finIncomeRegularity',
     finFirstSteps: 'finFirstSteps',
     finNotificationSettings: 'finNotificationSettings'
@@ -204636,7 +204776,8 @@ export namespace Prisma {
     createdAt: 'createdAt',
     articleId: 'articleId',
     finTransactionId: 'finTransactionId',
-    sharedExpenseId: 'sharedExpenseId'
+    sharedExpenseId: 'sharedExpenseId',
+    businessDocumentId: 'businessDocumentId'
   };
 
   export type MediaScalarFieldEnum = (typeof MediaScalarFieldEnum)[keyof typeof MediaScalarFieldEnum]
@@ -204927,6 +205068,7 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     name: 'name',
+    linkedAccountId: 'linkedAccountId',
     tradeName: 'tradeName',
     publicKey: 'publicKey',
     sector: 'sector',
@@ -206684,6 +206826,7 @@ export namespace Prisma {
     finSituation: 'finSituation',
     finMainIntention: 'finMainIntention',
     finHorizon: 'finHorizon',
+    finReserveMethod: 'finReserveMethod',
     finIncomeRegularity: 'finIncomeRegularity'
   };
 
@@ -207432,7 +207575,8 @@ export namespace Prisma {
     uploadedById: 'uploadedById',
     articleId: 'articleId',
     finTransactionId: 'finTransactionId',
-    sharedExpenseId: 'sharedExpenseId'
+    sharedExpenseId: 'sharedExpenseId',
+    businessDocumentId: 'businessDocumentId'
   };
 
   export type MediaOrderByRelevanceFieldEnum = (typeof MediaOrderByRelevanceFieldEnum)[keyof typeof MediaOrderByRelevanceFieldEnum]
@@ -207653,6 +207797,7 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     name: 'name',
+    linkedAccountId: 'linkedAccountId',
     tradeName: 'tradeName',
     publicKey: 'publicKey',
     sector: 'sector',
@@ -208958,6 +209103,7 @@ export namespace Prisma {
     finHorizon?: StringNullableFilter<"User"> | string | null
     finOnboardedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     finReserveTargetMonths?: IntNullableFilter<"User"> | number | null
+    finReserveMethod?: StringNullableFilter<"User"> | string | null
     finIncomeRegularity?: StringFilter<"User"> | string
     finFirstSteps?: JsonFilter<"User">
     finNotificationSettings?: JsonFilter<"User">
@@ -209039,6 +209185,7 @@ export namespace Prisma {
     finHorizon?: SortOrderInput | SortOrder
     finOnboardedAt?: SortOrderInput | SortOrder
     finReserveTargetMonths?: SortOrderInput | SortOrder
+    finReserveMethod?: SortOrderInput | SortOrder
     finIncomeRegularity?: SortOrder
     finFirstSteps?: SortOrder
     finNotificationSettings?: SortOrder
@@ -209124,6 +209271,7 @@ export namespace Prisma {
     finHorizon?: StringNullableFilter<"User"> | string | null
     finOnboardedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     finReserveTargetMonths?: IntNullableFilter<"User"> | number | null
+    finReserveMethod?: StringNullableFilter<"User"> | string | null
     finIncomeRegularity?: StringFilter<"User"> | string
     finFirstSteps?: JsonFilter<"User">
     finNotificationSettings?: JsonFilter<"User">
@@ -209205,6 +209353,7 @@ export namespace Prisma {
     finHorizon?: SortOrderInput | SortOrder
     finOnboardedAt?: SortOrderInput | SortOrder
     finReserveTargetMonths?: SortOrderInput | SortOrder
+    finReserveMethod?: SortOrderInput | SortOrder
     finIncomeRegularity?: SortOrder
     finFirstSteps?: SortOrder
     finNotificationSettings?: SortOrder
@@ -209241,6 +209390,7 @@ export namespace Prisma {
     finHorizon?: StringNullableWithAggregatesFilter<"User"> | string | null
     finOnboardedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     finReserveTargetMonths?: IntNullableWithAggregatesFilter<"User"> | number | null
+    finReserveMethod?: StringNullableWithAggregatesFilter<"User"> | string | null
     finIncomeRegularity?: StringWithAggregatesFilter<"User"> | string
     finFirstSteps?: JsonWithAggregatesFilter<"User">
     finNotificationSettings?: JsonWithAggregatesFilter<"User">
@@ -210238,6 +210388,7 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"FinAccount"> | Date | string | null
     createdAt?: DateTimeFilter<"FinAccount"> | Date | string
     updatedAt?: DateTimeFilter<"FinAccount"> | Date | string
+    linkedBusinesses?: FinBusinessListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     transactions?: FinTransactionListRelationFilter
     budgets?: FinBudgetListRelationFilter
@@ -210275,6 +210426,7 @@ export namespace Prisma {
     deletedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    linkedBusinesses?: FinBusinessOrderByRelationAggregateInput
     user?: UserOrderByWithRelationInput
     transactions?: FinTransactionOrderByRelationAggregateInput
     budgets?: FinBudgetOrderByRelationAggregateInput
@@ -210316,6 +210468,7 @@ export namespace Prisma {
     deletedAt?: DateTimeNullableFilter<"FinAccount"> | Date | string | null
     createdAt?: DateTimeFilter<"FinAccount"> | Date | string
     updatedAt?: DateTimeFilter<"FinAccount"> | Date | string
+    linkedBusinesses?: FinBusinessListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     transactions?: FinTransactionListRelationFilter
     budgets?: FinBudgetListRelationFilter
@@ -214887,6 +215040,7 @@ export namespace Prisma {
     articleId?: StringNullableFilter<"Media"> | string | null
     finTransactionId?: StringNullableFilter<"Media"> | string | null
     sharedExpenseId?: StringNullableFilter<"Media"> | string | null
+    businessDocumentId?: StringNullableFilter<"Media"> | string | null
     course?: XOR<CourseNullableScalarRelationFilter, CourseWhereInput> | null
     uploadedBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     coverOf?: XOR<FormationNullableScalarRelationFilter, FormationWhereInput> | null
@@ -214895,6 +215049,7 @@ export namespace Prisma {
     blocks?: LessonBlockListRelationFilter
     finTransaction?: XOR<FinTransactionNullableScalarRelationFilter, FinTransactionWhereInput> | null
     sharedExpense?: XOR<FinSharedExpenseNullableScalarRelationFilter, FinSharedExpenseWhereInput> | null
+    businessDocument?: XOR<FinBusinessDocumentNullableScalarRelationFilter, FinBusinessDocumentWhereInput> | null
   }
 
   export type MediaOrderByWithRelationInput = {
@@ -214910,6 +215065,7 @@ export namespace Prisma {
     articleId?: SortOrderInput | SortOrder
     finTransactionId?: SortOrderInput | SortOrder
     sharedExpenseId?: SortOrderInput | SortOrder
+    businessDocumentId?: SortOrderInput | SortOrder
     course?: CourseOrderByWithRelationInput
     uploadedBy?: UserOrderByWithRelationInput
     coverOf?: FormationOrderByWithRelationInput
@@ -214918,6 +215074,7 @@ export namespace Prisma {
     blocks?: LessonBlockOrderByRelationAggregateInput
     finTransaction?: FinTransactionOrderByWithRelationInput
     sharedExpense?: FinSharedExpenseOrderByWithRelationInput
+    businessDocument?: FinBusinessDocumentOrderByWithRelationInput
     _relevance?: MediaOrderByRelevanceInput
   }
 
@@ -214926,6 +215083,7 @@ export namespace Prisma {
     storageKey?: string
     finTransactionId?: string
     sharedExpenseId?: string
+    businessDocumentId?: string
     id_courseId?: MediaIdCourseIdCompoundUniqueInput
     AND?: MediaWhereInput | MediaWhereInput[]
     OR?: MediaWhereInput[]
@@ -214946,7 +215104,8 @@ export namespace Prisma {
     blocks?: LessonBlockListRelationFilter
     finTransaction?: XOR<FinTransactionNullableScalarRelationFilter, FinTransactionWhereInput> | null
     sharedExpense?: XOR<FinSharedExpenseNullableScalarRelationFilter, FinSharedExpenseWhereInput> | null
-  }, "id" | "storageKey" | "finTransactionId" | "sharedExpenseId" | "id_courseId">
+    businessDocument?: XOR<FinBusinessDocumentNullableScalarRelationFilter, FinBusinessDocumentWhereInput> | null
+  }, "id" | "storageKey" | "finTransactionId" | "sharedExpenseId" | "businessDocumentId" | "id_courseId">
 
   export type MediaOrderByWithAggregationInput = {
     id?: SortOrder
@@ -214961,6 +215120,7 @@ export namespace Prisma {
     articleId?: SortOrderInput | SortOrder
     finTransactionId?: SortOrderInput | SortOrder
     sharedExpenseId?: SortOrderInput | SortOrder
+    businessDocumentId?: SortOrderInput | SortOrder
     _count?: MediaCountOrderByAggregateInput
     _avg?: MediaAvgOrderByAggregateInput
     _max?: MediaMaxOrderByAggregateInput
@@ -214984,6 +215144,7 @@ export namespace Prisma {
     articleId?: StringNullableWithAggregatesFilter<"Media"> | string | null
     finTransactionId?: StringNullableWithAggregatesFilter<"Media"> | string | null
     sharedExpenseId?: StringNullableWithAggregatesFilter<"Media"> | string | null
+    businessDocumentId?: StringNullableWithAggregatesFilter<"Media"> | string | null
   }
 
   export type EnrollmentWhereInput = {
@@ -216511,6 +216672,7 @@ export namespace Prisma {
     id?: StringFilter<"FinBusiness"> | string
     userId?: StringFilter<"FinBusiness"> | string
     name?: StringFilter<"FinBusiness"> | string
+    linkedAccountId?: StringNullableFilter<"FinBusiness"> | string | null
     tradeName?: StringNullableFilter<"FinBusiness"> | string | null
     publicKey?: StringNullableFilter<"FinBusiness"> | string | null
     sector?: StringNullableFilter<"FinBusiness"> | string | null
@@ -216545,6 +216707,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskListRelationFilter
     fxScenarios?: FinBusinessFxScenarioListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    linkedAccount?: XOR<FinAccountNullableScalarRelationFilter, FinAccountWhereInput> | null
     taxFilings?: FinTaxFilingListRelationFilter
     contacts?: FinBusinessContactListRelationFilter
     documents?: FinBusinessDocumentListRelationFilter
@@ -216580,6 +216743,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    linkedAccountId?: SortOrderInput | SortOrder
     tradeName?: SortOrderInput | SortOrder
     publicKey?: SortOrderInput | SortOrder
     sector?: SortOrderInput | SortOrder
@@ -216614,6 +216778,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskOrderByRelationAggregateInput
     fxScenarios?: FinBusinessFxScenarioOrderByRelationAggregateInput
     user?: UserOrderByWithRelationInput
+    linkedAccount?: FinAccountOrderByWithRelationInput
     taxFilings?: FinTaxFilingOrderByRelationAggregateInput
     contacts?: FinBusinessContactOrderByRelationAggregateInput
     documents?: FinBusinessDocumentOrderByRelationAggregateInput
@@ -216653,6 +216818,7 @@ export namespace Prisma {
     NOT?: FinBusinessWhereInput | FinBusinessWhereInput[]
     userId?: StringFilter<"FinBusiness"> | string
     name?: StringFilter<"FinBusiness"> | string
+    linkedAccountId?: StringNullableFilter<"FinBusiness"> | string | null
     tradeName?: StringNullableFilter<"FinBusiness"> | string | null
     publicKey?: StringNullableFilter<"FinBusiness"> | string | null
     sector?: StringNullableFilter<"FinBusiness"> | string | null
@@ -216687,6 +216853,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskListRelationFilter
     fxScenarios?: FinBusinessFxScenarioListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    linkedAccount?: XOR<FinAccountNullableScalarRelationFilter, FinAccountWhereInput> | null
     taxFilings?: FinTaxFilingListRelationFilter
     contacts?: FinBusinessContactListRelationFilter
     documents?: FinBusinessDocumentListRelationFilter
@@ -216722,6 +216889,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    linkedAccountId?: SortOrderInput | SortOrder
     tradeName?: SortOrderInput | SortOrder
     publicKey?: SortOrderInput | SortOrder
     sector?: SortOrderInput | SortOrder
@@ -216763,6 +216931,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"FinBusiness"> | string
     userId?: StringWithAggregatesFilter<"FinBusiness"> | string
     name?: StringWithAggregatesFilter<"FinBusiness"> | string
+    linkedAccountId?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
     tradeName?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
     publicKey?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
     sector?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
@@ -217343,6 +217512,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineListRelationFilter
     reminders?: FinBusinessReminderListRelationFilter
     stockMoves?: FinBusinessStockMoveListRelationFilter
+    attachment?: XOR<MediaNullableScalarRelationFilter, MediaWhereInput> | null
   }
 
   export type FinBusinessDocumentOrderByWithRelationInput = {
@@ -217398,6 +217568,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineOrderByRelationAggregateInput
     reminders?: FinBusinessReminderOrderByRelationAggregateInput
     stockMoves?: FinBusinessStockMoveOrderByRelationAggregateInput
+    attachment?: MediaOrderByWithRelationInput
     _relevance?: FinBusinessDocumentOrderByRelevanceInput
   }
 
@@ -217458,6 +217629,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineListRelationFilter
     reminders?: FinBusinessReminderListRelationFilter
     stockMoves?: FinBusinessStockMoveListRelationFilter
+    attachment?: XOR<MediaNullableScalarRelationFilter, MediaWhereInput> | null
   }, "id" | "businessId_kind_docType_number">
 
   export type FinBusinessDocumentOrderByWithAggregationInput = {
@@ -225682,6 +225854,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -225763,6 +225936,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -225844,6 +226018,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -225925,6 +226100,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226006,6 +226182,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226034,6 +226211,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226062,6 +226240,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -227158,6 +227337,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
@@ -227195,6 +227375,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
@@ -227230,6 +227411,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
@@ -227267,6 +227449,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
@@ -232461,6 +232644,7 @@ export namespace Prisma {
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateInput = {
@@ -232476,6 +232660,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
@@ -232497,6 +232682,7 @@ export namespace Prisma {
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateInput = {
@@ -232512,6 +232698,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
@@ -232530,6 +232717,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
   }
 
   export type MediaUpdateManyMutationInput = {
@@ -232555,6 +232743,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type EnrollmentCreateInput = {
@@ -234174,6 +234363,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -234209,6 +234399,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -234310,6 +234501,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -234345,6 +234537,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -234413,6 +234606,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -234478,6 +234672,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -235094,6 +235289,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateInput = {
@@ -235145,6 +235341,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUpdateInput = {
@@ -235196,6 +235393,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateInput = {
@@ -235247,6 +235445,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentCreateManyInput = {
@@ -244907,6 +245106,7 @@ export namespace Prisma {
     finHorizon?: SortOrder
     finOnboardedAt?: SortOrder
     finReserveTargetMonths?: SortOrder
+    finReserveMethod?: SortOrder
     finIncomeRegularity?: SortOrder
     finFirstSteps?: SortOrder
     finNotificationSettings?: SortOrder
@@ -244936,6 +245136,7 @@ export namespace Prisma {
     finHorizon?: SortOrder
     finOnboardedAt?: SortOrder
     finReserveTargetMonths?: SortOrder
+    finReserveMethod?: SortOrder
     finIncomeRegularity?: SortOrder
   }
 
@@ -244959,6 +245160,7 @@ export namespace Prisma {
     finHorizon?: SortOrder
     finOnboardedAt?: SortOrder
     finReserveTargetMonths?: SortOrder
+    finReserveMethod?: SortOrder
     finIncomeRegularity?: SortOrder
   }
 
@@ -248908,6 +249110,11 @@ export namespace Prisma {
     isNot?: ArticleWhereInput | null
   }
 
+  export type FinBusinessDocumentNullableScalarRelationFilter = {
+    is?: FinBusinessDocumentWhereInput | null
+    isNot?: FinBusinessDocumentWhereInput | null
+  }
+
   export type MediaOrderByRelevanceInput = {
     fields: MediaOrderByRelevanceFieldEnum | MediaOrderByRelevanceFieldEnum[]
     sort: SortOrder
@@ -248932,6 +249139,7 @@ export namespace Prisma {
     articleId?: SortOrder
     finTransactionId?: SortOrder
     sharedExpenseId?: SortOrder
+    businessDocumentId?: SortOrder
   }
 
   export type MediaAvgOrderByAggregateInput = {
@@ -248951,6 +249159,7 @@ export namespace Prisma {
     articleId?: SortOrder
     finTransactionId?: SortOrder
     sharedExpenseId?: SortOrder
+    businessDocumentId?: SortOrder
   }
 
   export type MediaMinOrderByAggregateInput = {
@@ -248966,6 +249175,7 @@ export namespace Prisma {
     articleId?: SortOrder
     finTransactionId?: SortOrder
     sharedExpenseId?: SortOrder
+    businessDocumentId?: SortOrder
   }
 
   export type MediaSumOrderByAggregateInput = {
@@ -250305,6 +250515,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    linkedAccountId?: SortOrder
     tradeName?: SortOrder
     publicKey?: SortOrder
     sector?: SortOrder
@@ -250343,6 +250554,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    linkedAccountId?: SortOrder
     tradeName?: SortOrder
     publicKey?: SortOrder
     sector?: SortOrder
@@ -250374,6 +250586,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    linkedAccountId?: SortOrder
     tradeName?: SortOrder
     publicKey?: SortOrder
     sector?: SortOrder
@@ -250723,11 +250936,6 @@ export namespace Prisma {
   export type FinBusinessContactNullableScalarRelationFilter = {
     is?: FinBusinessContactWhereInput | null
     isNot?: FinBusinessContactWhereInput | null
-  }
-
-  export type FinBusinessDocumentNullableScalarRelationFilter = {
-    is?: FinBusinessDocumentWhereInput | null
-    isNot?: FinBusinessDocumentWhereInput | null
   }
 
   export type FinBusinessOperationNullableScalarRelationFilter = {
@@ -259131,6 +259339,13 @@ export namespace Prisma {
     update?: XOR<XOR<FinCategoryUpdateToOneWithWhereWithoutFinIncomesInput, FinCategoryUpdateWithoutFinIncomesInput>, FinCategoryUncheckedUpdateWithoutFinIncomesInput>
   }
 
+  export type FinBusinessCreateNestedManyWithoutLinkedAccountInput = {
+    create?: XOR<FinBusinessCreateWithoutLinkedAccountInput, FinBusinessUncheckedCreateWithoutLinkedAccountInput> | FinBusinessCreateWithoutLinkedAccountInput[] | FinBusinessUncheckedCreateWithoutLinkedAccountInput[]
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutLinkedAccountInput | FinBusinessCreateOrConnectWithoutLinkedAccountInput[]
+    createMany?: FinBusinessCreateManyLinkedAccountInputEnvelope
+    connect?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+  }
+
   export type UserCreateNestedOneWithoutFinAccountsInput = {
     create?: XOR<UserCreateWithoutFinAccountsInput, UserUncheckedCreateWithoutFinAccountsInput>
     connectOrCreate?: UserCreateOrConnectWithoutFinAccountsInput
@@ -259177,6 +259392,13 @@ export namespace Prisma {
     connectOrCreate?: FinDebtCreateOrConnectWithoutAccountInput | FinDebtCreateOrConnectWithoutAccountInput[]
     createMany?: FinDebtCreateManyAccountInputEnvelope
     connect?: FinDebtWhereUniqueInput | FinDebtWhereUniqueInput[]
+  }
+
+  export type FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput = {
+    create?: XOR<FinBusinessCreateWithoutLinkedAccountInput, FinBusinessUncheckedCreateWithoutLinkedAccountInput> | FinBusinessCreateWithoutLinkedAccountInput[] | FinBusinessUncheckedCreateWithoutLinkedAccountInput[]
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutLinkedAccountInput | FinBusinessCreateOrConnectWithoutLinkedAccountInput[]
+    createMany?: FinBusinessCreateManyLinkedAccountInputEnvelope
+    connect?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
   }
 
   export type FinTransactionUncheckedCreateNestedManyWithoutAccountInput = {
@@ -259227,6 +259449,20 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type FinBusinessUpdateManyWithoutLinkedAccountNestedInput = {
+    create?: XOR<FinBusinessCreateWithoutLinkedAccountInput, FinBusinessUncheckedCreateWithoutLinkedAccountInput> | FinBusinessCreateWithoutLinkedAccountInput[] | FinBusinessUncheckedCreateWithoutLinkedAccountInput[]
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutLinkedAccountInput | FinBusinessCreateOrConnectWithoutLinkedAccountInput[]
+    upsert?: FinBusinessUpsertWithWhereUniqueWithoutLinkedAccountInput | FinBusinessUpsertWithWhereUniqueWithoutLinkedAccountInput[]
+    createMany?: FinBusinessCreateManyLinkedAccountInputEnvelope
+    set?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    disconnect?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    delete?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    connect?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    update?: FinBusinessUpdateWithWhereUniqueWithoutLinkedAccountInput | FinBusinessUpdateWithWhereUniqueWithoutLinkedAccountInput[]
+    updateMany?: FinBusinessUpdateManyWithWhereWithoutLinkedAccountInput | FinBusinessUpdateManyWithWhereWithoutLinkedAccountInput[]
+    deleteMany?: FinBusinessScalarWhereInput | FinBusinessScalarWhereInput[]
   }
 
   export type UserUpdateOneRequiredWithoutFinAccountsNestedInput = {
@@ -259319,6 +259555,20 @@ export namespace Prisma {
     update?: FinDebtUpdateWithWhereUniqueWithoutAccountInput | FinDebtUpdateWithWhereUniqueWithoutAccountInput[]
     updateMany?: FinDebtUpdateManyWithWhereWithoutAccountInput | FinDebtUpdateManyWithWhereWithoutAccountInput[]
     deleteMany?: FinDebtScalarWhereInput | FinDebtScalarWhereInput[]
+  }
+
+  export type FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput = {
+    create?: XOR<FinBusinessCreateWithoutLinkedAccountInput, FinBusinessUncheckedCreateWithoutLinkedAccountInput> | FinBusinessCreateWithoutLinkedAccountInput[] | FinBusinessUncheckedCreateWithoutLinkedAccountInput[]
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutLinkedAccountInput | FinBusinessCreateOrConnectWithoutLinkedAccountInput[]
+    upsert?: FinBusinessUpsertWithWhereUniqueWithoutLinkedAccountInput | FinBusinessUpsertWithWhereUniqueWithoutLinkedAccountInput[]
+    createMany?: FinBusinessCreateManyLinkedAccountInputEnvelope
+    set?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    disconnect?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    delete?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    connect?: FinBusinessWhereUniqueInput | FinBusinessWhereUniqueInput[]
+    update?: FinBusinessUpdateWithWhereUniqueWithoutLinkedAccountInput | FinBusinessUpdateWithWhereUniqueWithoutLinkedAccountInput[]
+    updateMany?: FinBusinessUpdateManyWithWhereWithoutLinkedAccountInput | FinBusinessUpdateManyWithWhereWithoutLinkedAccountInput[]
+    deleteMany?: FinBusinessScalarWhereInput | FinBusinessScalarWhereInput[]
   }
 
   export type FinTransactionUncheckedUpdateManyWithoutAccountNestedInput = {
@@ -262480,6 +262730,12 @@ export namespace Prisma {
     connect?: FinSharedExpenseWhereUniqueInput
   }
 
+  export type FinBusinessDocumentCreateNestedOneWithoutAttachmentInput = {
+    create?: XOR<FinBusinessDocumentCreateWithoutAttachmentInput, FinBusinessDocumentUncheckedCreateWithoutAttachmentInput>
+    connectOrCreate?: FinBusinessDocumentCreateOrConnectWithoutAttachmentInput
+    connect?: FinBusinessDocumentWhereUniqueInput
+  }
+
   export type FormationUncheckedCreateNestedOneWithoutCoverImageInput = {
     create?: XOR<FormationCreateWithoutCoverImageInput, FormationUncheckedCreateWithoutCoverImageInput>
     connectOrCreate?: FormationCreateOrConnectWithoutCoverImageInput
@@ -262581,6 +262837,16 @@ export namespace Prisma {
     delete?: FinSharedExpenseWhereInput | boolean
     connect?: FinSharedExpenseWhereUniqueInput
     update?: XOR<XOR<FinSharedExpenseUpdateToOneWithWhereWithoutReceiptInput, FinSharedExpenseUpdateWithoutReceiptInput>, FinSharedExpenseUncheckedUpdateWithoutReceiptInput>
+  }
+
+  export type FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput = {
+    create?: XOR<FinBusinessDocumentCreateWithoutAttachmentInput, FinBusinessDocumentUncheckedCreateWithoutAttachmentInput>
+    connectOrCreate?: FinBusinessDocumentCreateOrConnectWithoutAttachmentInput
+    upsert?: FinBusinessDocumentUpsertWithoutAttachmentInput
+    disconnect?: FinBusinessDocumentWhereInput | boolean
+    delete?: FinBusinessDocumentWhereInput | boolean
+    connect?: FinBusinessDocumentWhereUniqueInput
+    update?: XOR<XOR<FinBusinessDocumentUpdateToOneWithWhereWithoutAttachmentInput, FinBusinessDocumentUpdateWithoutAttachmentInput>, FinBusinessDocumentUncheckedUpdateWithoutAttachmentInput>
   }
 
   export type FormationUncheckedUpdateOneWithoutCoverImageNestedInput = {
@@ -263697,6 +263963,12 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type FinAccountCreateNestedOneWithoutLinkedBusinessesInput = {
+    create?: XOR<FinAccountCreateWithoutLinkedBusinessesInput, FinAccountUncheckedCreateWithoutLinkedBusinessesInput>
+    connectOrCreate?: FinAccountCreateOrConnectWithoutLinkedBusinessesInput
+    connect?: FinAccountWhereUniqueInput
+  }
+
   export type FinTaxFilingCreateNestedManyWithoutBusinessInput = {
     create?: XOR<FinTaxFilingCreateWithoutBusinessInput, FinTaxFilingUncheckedCreateWithoutBusinessInput> | FinTaxFilingCreateWithoutBusinessInput[] | FinTaxFilingUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: FinTaxFilingCreateOrConnectWithoutBusinessInput | FinTaxFilingCreateOrConnectWithoutBusinessInput[]
@@ -264235,6 +264507,16 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutFinBusinessesInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutFinBusinessesInput, UserUpdateWithoutFinBusinessesInput>, UserUncheckedUpdateWithoutFinBusinessesInput>
+  }
+
+  export type FinAccountUpdateOneWithoutLinkedBusinessesNestedInput = {
+    create?: XOR<FinAccountCreateWithoutLinkedBusinessesInput, FinAccountUncheckedCreateWithoutLinkedBusinessesInput>
+    connectOrCreate?: FinAccountCreateOrConnectWithoutLinkedBusinessesInput
+    upsert?: FinAccountUpsertWithoutLinkedBusinessesInput
+    disconnect?: FinAccountWhereInput | boolean
+    delete?: FinAccountWhereInput | boolean
+    connect?: FinAccountWhereUniqueInput
+    update?: XOR<XOR<FinAccountUpdateToOneWithWhereWithoutLinkedBusinessesInput, FinAccountUpdateWithoutLinkedBusinessesInput>, FinAccountUncheckedUpdateWithoutLinkedBusinessesInput>
   }
 
   export type FinTaxFilingUpdateManyWithoutBusinessNestedInput = {
@@ -265515,6 +265797,12 @@ export namespace Prisma {
     connect?: FinBusinessStockMoveWhereUniqueInput | FinBusinessStockMoveWhereUniqueInput[]
   }
 
+  export type MediaCreateNestedOneWithoutBusinessDocumentInput = {
+    create?: XOR<MediaCreateWithoutBusinessDocumentInput, MediaUncheckedCreateWithoutBusinessDocumentInput>
+    connectOrCreate?: MediaCreateOrConnectWithoutBusinessDocumentInput
+    connect?: MediaWhereUniqueInput
+  }
+
   export type FinBusinessFinancingItemUncheckedCreateNestedManyWithoutDocumentInput = {
     create?: XOR<FinBusinessFinancingItemCreateWithoutDocumentInput, FinBusinessFinancingItemUncheckedCreateWithoutDocumentInput> | FinBusinessFinancingItemCreateWithoutDocumentInput[] | FinBusinessFinancingItemUncheckedCreateWithoutDocumentInput[]
     connectOrCreate?: FinBusinessFinancingItemCreateOrConnectWithoutDocumentInput | FinBusinessFinancingItemCreateOrConnectWithoutDocumentInput[]
@@ -265555,6 +265843,12 @@ export namespace Prisma {
     connectOrCreate?: FinBusinessStockMoveCreateOrConnectWithoutDocumentInput | FinBusinessStockMoveCreateOrConnectWithoutDocumentInput[]
     createMany?: FinBusinessStockMoveCreateManyDocumentInputEnvelope
     connect?: FinBusinessStockMoveWhereUniqueInput | FinBusinessStockMoveWhereUniqueInput[]
+  }
+
+  export type MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput = {
+    create?: XOR<MediaCreateWithoutBusinessDocumentInput, MediaUncheckedCreateWithoutBusinessDocumentInput>
+    connectOrCreate?: MediaCreateOrConnectWithoutBusinessDocumentInput
+    connect?: MediaWhereUniqueInput
   }
 
   export type FinBusinessFinancingItemUpdateManyWithoutDocumentNestedInput = {
@@ -265679,6 +265973,16 @@ export namespace Prisma {
     deleteMany?: FinBusinessStockMoveScalarWhereInput | FinBusinessStockMoveScalarWhereInput[]
   }
 
+  export type MediaUpdateOneWithoutBusinessDocumentNestedInput = {
+    create?: XOR<MediaCreateWithoutBusinessDocumentInput, MediaUncheckedCreateWithoutBusinessDocumentInput>
+    connectOrCreate?: MediaCreateOrConnectWithoutBusinessDocumentInput
+    upsert?: MediaUpsertWithoutBusinessDocumentInput
+    disconnect?: MediaWhereInput | boolean
+    delete?: MediaWhereInput | boolean
+    connect?: MediaWhereUniqueInput
+    update?: XOR<XOR<MediaUpdateToOneWithWhereWithoutBusinessDocumentInput, MediaUpdateWithoutBusinessDocumentInput>, MediaUncheckedUpdateWithoutBusinessDocumentInput>
+  }
+
   export type FinBusinessFinancingItemUncheckedUpdateManyWithoutDocumentNestedInput = {
     create?: XOR<FinBusinessFinancingItemCreateWithoutDocumentInput, FinBusinessFinancingItemUncheckedCreateWithoutDocumentInput> | FinBusinessFinancingItemCreateWithoutDocumentInput[] | FinBusinessFinancingItemUncheckedCreateWithoutDocumentInput[]
     connectOrCreate?: FinBusinessFinancingItemCreateOrConnectWithoutDocumentInput | FinBusinessFinancingItemCreateOrConnectWithoutDocumentInput[]
@@ -265761,6 +266065,16 @@ export namespace Prisma {
     update?: FinBusinessStockMoveUpdateWithWhereUniqueWithoutDocumentInput | FinBusinessStockMoveUpdateWithWhereUniqueWithoutDocumentInput[]
     updateMany?: FinBusinessStockMoveUpdateManyWithWhereWithoutDocumentInput | FinBusinessStockMoveUpdateManyWithWhereWithoutDocumentInput[]
     deleteMany?: FinBusinessStockMoveScalarWhereInput | FinBusinessStockMoveScalarWhereInput[]
+  }
+
+  export type MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput = {
+    create?: XOR<MediaCreateWithoutBusinessDocumentInput, MediaUncheckedCreateWithoutBusinessDocumentInput>
+    connectOrCreate?: MediaCreateOrConnectWithoutBusinessDocumentInput
+    upsert?: MediaUpsertWithoutBusinessDocumentInput
+    disconnect?: MediaWhereInput | boolean
+    delete?: MediaWhereInput | boolean
+    connect?: MediaWhereUniqueInput
+    update?: XOR<XOR<MediaUpdateToOneWithWhereWithoutBusinessDocumentInput, MediaUpdateWithoutBusinessDocumentInput>, MediaUncheckedUpdateWithoutBusinessDocumentInput>
   }
 
   export type FinBusinessDocumentCreateNestedOneWithoutLinesInput = {
@@ -270870,6 +271184,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeCreateNestedManyWithoutAccountInput
@@ -270905,6 +271220,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
@@ -271911,6 +272227,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -271945,6 +272262,7 @@ export namespace Prisma {
   export type FinBusinessUncheckedCreateWithoutUserInput = {
     id?: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -272466,6 +272784,7 @@ export namespace Prisma {
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutUploadedByInput = {
@@ -272480,6 +272799,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
@@ -274051,6 +274371,7 @@ export namespace Prisma {
     id?: StringFilter<"FinBusiness"> | string
     userId?: StringFilter<"FinBusiness"> | string
     name?: StringFilter<"FinBusiness"> | string
+    linkedAccountId?: StringNullableFilter<"FinBusiness"> | string | null
     tradeName?: StringNullableFilter<"FinBusiness"> | string | null
     publicKey?: StringNullableFilter<"FinBusiness"> | string | null
     sector?: StringNullableFilter<"FinBusiness"> | string | null
@@ -274437,6 +274758,7 @@ export namespace Prisma {
     articleId?: StringNullableFilter<"Media"> | string | null
     finTransactionId?: StringNullableFilter<"Media"> | string | null
     sharedExpenseId?: StringNullableFilter<"Media"> | string | null
+    businessDocumentId?: StringNullableFilter<"Media"> | string | null
   }
 
   export type EnrollmentUpsertWithWhereUniqueWithoutUserInput = {
@@ -274684,6 +275006,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -274764,6 +275087,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -274860,6 +275184,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -274940,6 +275265,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275078,6 +275404,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275158,6 +275485,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275313,6 +275641,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275393,6 +275722,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275619,6 +275949,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275699,6 +276030,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275795,6 +276127,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275875,6 +276208,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275955,6 +276289,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276035,6 +276370,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276131,6 +276467,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276211,6 +276548,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276291,6 +276629,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276371,6 +276710,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276467,6 +276807,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276547,6 +276888,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276627,6 +276969,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276707,6 +277050,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276803,6 +277147,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276883,6 +277228,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276963,6 +277309,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277043,6 +277390,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277661,6 +278009,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277741,6 +278090,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277981,6 +278331,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278061,6 +278412,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278157,6 +278509,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278237,6 +278590,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278317,6 +278671,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278397,6 +278752,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278566,6 +278922,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278646,6 +279003,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278782,6 +279140,152 @@ export namespace Prisma {
     finTagsAuto?: FinTagUncheckedUpdateManyWithoutAutoCategoryNestedInput
   }
 
+  export type FinBusinessCreateWithoutLinkedAccountInput = {
+    id?: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
+    user: UserCreateNestedOneWithoutFinBusinessesInput
+    taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessUncheckedCreateWithoutLinkedAccountInput = {
+    id?: string
+    userId: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateUncheckedCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportUncheckedCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemUncheckedCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetUncheckedCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionUncheckedCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingUncheckedCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberUncheckedCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateUncheckedCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalUncheckedCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessCreateOrConnectWithoutLinkedAccountInput = {
+    where: FinBusinessWhereUniqueInput
+    create: XOR<FinBusinessCreateWithoutLinkedAccountInput, FinBusinessUncheckedCreateWithoutLinkedAccountInput>
+  }
+
+  export type FinBusinessCreateManyLinkedAccountInputEnvelope = {
+    data: FinBusinessCreateManyLinkedAccountInput | FinBusinessCreateManyLinkedAccountInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserCreateWithoutFinAccountsInput = {
     id?: string
     email: string
@@ -278805,6 +279309,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278885,6 +279390,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279389,6 +279895,22 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FinBusinessUpsertWithWhereUniqueWithoutLinkedAccountInput = {
+    where: FinBusinessWhereUniqueInput
+    update: XOR<FinBusinessUpdateWithoutLinkedAccountInput, FinBusinessUncheckedUpdateWithoutLinkedAccountInput>
+    create: XOR<FinBusinessCreateWithoutLinkedAccountInput, FinBusinessUncheckedCreateWithoutLinkedAccountInput>
+  }
+
+  export type FinBusinessUpdateWithWhereUniqueWithoutLinkedAccountInput = {
+    where: FinBusinessWhereUniqueInput
+    data: XOR<FinBusinessUpdateWithoutLinkedAccountInput, FinBusinessUncheckedUpdateWithoutLinkedAccountInput>
+  }
+
+  export type FinBusinessUpdateManyWithWhereWithoutLinkedAccountInput = {
+    where: FinBusinessScalarWhereInput
+    data: XOR<FinBusinessUpdateManyMutationInput, FinBusinessUncheckedUpdateManyWithoutLinkedAccountInput>
+  }
+
   export type UserUpsertWithoutFinAccountsInput = {
     update: XOR<UserUpdateWithoutFinAccountsInput, UserUncheckedUpdateWithoutFinAccountsInput>
     create: XOR<UserCreateWithoutFinAccountsInput, UserUncheckedCreateWithoutFinAccountsInput>
@@ -279423,6 +279945,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279503,6 +280026,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279679,6 +280203,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279759,6 +280284,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279928,6 +280454,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280008,6 +280535,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280167,6 +280695,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280247,6 +280776,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280496,6 +281026,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280576,6 +281107,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280816,6 +281348,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280896,6 +281429,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280985,6 +281519,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeCreateNestedManyWithoutAccountInput
@@ -281021,6 +281556,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
     recurrences?: FinRecurrenceUncheckedCreateNestedManyWithoutAccountInput
@@ -281166,6 +281702,7 @@ export namespace Prisma {
     articleCoverOf?: ArticleCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutFinTransactionInput = {
@@ -281180,6 +281717,7 @@ export namespace Prisma {
     createdAt?: Date | string
     articleId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
@@ -281295,6 +281833,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281375,6 +281914,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281470,6 +282010,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUpdateManyWithoutAccountNestedInput
@@ -281506,6 +282047,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
     recurrences?: FinRecurrenceUncheckedUpdateManyWithoutAccountNestedInput
@@ -281669,6 +282211,7 @@ export namespace Prisma {
     articleCoverOf?: ArticleUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutFinTransactionInput = {
@@ -281683,6 +282226,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
@@ -281711,6 +282255,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281791,6 +282336,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281887,6 +282433,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281967,6 +282514,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282047,6 +282595,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282127,6 +282676,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282216,6 +282766,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeCreateNestedManyWithoutAccountInput
@@ -282252,6 +282803,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
     recurrences?: FinRecurrenceUncheckedCreateNestedManyWithoutAccountInput
@@ -282362,6 +282914,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282442,6 +282995,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282537,6 +283091,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUpdateManyWithoutAccountNestedInput
@@ -282573,6 +283128,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
     recurrences?: FinRecurrenceUncheckedUpdateManyWithoutAccountNestedInput
@@ -282619,6 +283175,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282699,6 +283256,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282928,6 +283486,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
@@ -282964,6 +283523,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     recurrences?: FinRecurrenceUncheckedCreateNestedManyWithoutAccountInput
@@ -283010,6 +283570,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283090,6 +283651,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283337,6 +283899,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
@@ -283373,6 +283936,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     recurrences?: FinRecurrenceUncheckedUpdateManyWithoutAccountNestedInput
@@ -283403,6 +283967,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283483,6 +284048,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283572,6 +284138,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
@@ -283608,6 +284175,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
@@ -283654,6 +284222,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283734,6 +284303,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283829,6 +284399,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
@@ -283865,6 +284436,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
@@ -283895,6 +284467,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283975,6 +284548,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284064,6 +284638,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
@@ -284100,6 +284675,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
@@ -284178,6 +284754,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284258,6 +284835,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284353,6 +284931,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
@@ -284389,6 +284968,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
@@ -284435,6 +285015,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284515,6 +285096,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284682,6 +285264,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284762,6 +285345,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284919,6 +285503,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284999,6 +285584,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285161,6 +285747,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessCreateNestedManyWithoutLinkedAccountInput
     user: UserCreateNestedOneWithoutFinAccountsInput
     transactions?: FinTransactionCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetCreateNestedManyWithoutAccountInput
@@ -285197,6 +285784,7 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    linkedBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutLinkedAccountInput
     transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
     budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
     envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
@@ -285291,6 +285879,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285371,6 +285960,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285545,6 +286135,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
@@ -285581,6 +286172,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
@@ -285627,6 +286219,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285707,6 +286300,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285876,6 +286470,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285956,6 +286551,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286115,6 +286711,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286195,6 +286792,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286364,6 +286962,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286444,6 +287043,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -287402,6 +288002,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -287482,6 +288083,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -287989,6 +288591,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288069,6 +288672,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288373,6 +288977,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288453,6 +289058,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288538,6 +289144,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288618,6 +289225,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288779,6 +289387,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288859,6 +289468,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288950,6 +289560,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289030,6 +289641,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289110,6 +289722,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289190,6 +289803,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289356,6 +289970,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289436,6 +290051,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -290023,6 +290639,7 @@ export namespace Prisma {
     articleCoverOf?: ArticleCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutSharedExpenseInput = {
@@ -290037,6 +290654,7 @@ export namespace Prisma {
     createdAt?: Date | string
     articleId?: string | null
     finTransactionId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
@@ -290414,6 +291032,7 @@ export namespace Prisma {
     articleCoverOf?: ArticleUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutSharedExpenseInput = {
@@ -290428,6 +291047,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
@@ -292074,6 +292694,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292154,6 +292775,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292250,6 +292872,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292330,6 +292953,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292653,6 +293277,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292733,6 +293358,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292829,6 +293455,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292909,6 +293536,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293284,6 +293912,7 @@ export namespace Prisma {
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutCoverOfInput = {
@@ -293299,6 +293928,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
   }
@@ -293331,6 +293961,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293411,6 +294042,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293935,6 +294567,7 @@ export namespace Prisma {
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutCoverOfInput = {
@@ -293950,6 +294583,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
   }
@@ -293988,6 +294622,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -294068,6 +294703,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -294513,6 +295149,7 @@ export namespace Prisma {
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutCourseInput = {
@@ -294527,6 +295164,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
@@ -295053,6 +295691,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -295133,6 +295772,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -295549,6 +296189,113 @@ export namespace Prisma {
     create: XOR<FinSharedExpenseCreateWithoutReceiptInput, FinSharedExpenseUncheckedCreateWithoutReceiptInput>
   }
 
+  export type FinBusinessDocumentCreateWithoutAttachmentInput = {
+    deposit?: boolean
+    id?: string
+    kind: string
+    docType?: string
+    state?: string
+    validUntil?: Date | string | null
+    costExcl?: number | null
+    category?: string | null
+    costNature?: string | null
+    number?: string | null
+    label: string
+    issuedAt: Date | string
+    dueAt?: Date | string | null
+    amountExcl: number
+    taxAmount?: number
+    currency: string
+    foreignCurrency?: string | null
+    foreignAmountExcl?: number | null
+    foreignTaxAmount?: number | null
+    bookingRate?: number | null
+    rateDate?: Date | string | null
+    rateSource?: string | null
+    disputedAt?: Date | string | null
+    disputeNote?: string | null
+    note?: string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    confidence?: string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    financingItems?: FinBusinessFinancingItemCreateNestedManyWithoutDocumentInput
+    business: FinBusinessCreateNestedOneWithoutDocumentsInput
+    contact?: FinBusinessContactCreateNestedOneWithoutDocumentsInput
+    related?: FinBusinessDocumentCreateNestedOneWithoutDerivedInput
+    derived?: FinBusinessDocumentCreateNestedManyWithoutRelatedInput
+    operation?: FinBusinessOperationCreateNestedOneWithoutDocumentsInput
+    payments?: FinBusinessPaymentCreateNestedManyWithoutDocumentInput
+    lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
+    reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
+    stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+  }
+
+  export type FinBusinessDocumentUncheckedCreateWithoutAttachmentInput = {
+    deposit?: boolean
+    id?: string
+    businessId: string
+    contactId?: string | null
+    kind: string
+    docType?: string
+    state?: string
+    relatedId?: string | null
+    validUntil?: Date | string | null
+    costExcl?: number | null
+    category?: string | null
+    costNature?: string | null
+    operationId?: string | null
+    number?: string | null
+    label: string
+    issuedAt: Date | string
+    dueAt?: Date | string | null
+    amountExcl: number
+    taxAmount?: number
+    currency: string
+    foreignCurrency?: string | null
+    foreignAmountExcl?: number | null
+    foreignTaxAmount?: number | null
+    bookingRate?: number | null
+    rateDate?: Date | string | null
+    rateSource?: string | null
+    disputedAt?: Date | string | null
+    disputeNote?: string | null
+    note?: string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    confidence?: string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    financingItems?: FinBusinessFinancingItemUncheckedCreateNestedManyWithoutDocumentInput
+    derived?: FinBusinessDocumentUncheckedCreateNestedManyWithoutRelatedInput
+    payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutDocumentInput
+    lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
+    reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
+    stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+  }
+
+  export type FinBusinessDocumentCreateOrConnectWithoutAttachmentInput = {
+    where: FinBusinessDocumentWhereUniqueInput
+    create: XOR<FinBusinessDocumentCreateWithoutAttachmentInput, FinBusinessDocumentUncheckedCreateWithoutAttachmentInput>
+  }
+
   export type CourseUpsertWithoutMediaInput = {
     update: XOR<CourseUpdateWithoutMediaInput, CourseUncheckedUpdateWithoutMediaInput>
     create: XOR<CourseCreateWithoutMediaInput, CourseUncheckedCreateWithoutMediaInput>
@@ -295634,6 +296381,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -295714,6 +296462,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -296142,6 +296891,119 @@ export namespace Prisma {
     shares?: FinSharedShareUncheckedUpdateManyWithoutExpenseNestedInput
   }
 
+  export type FinBusinessDocumentUpsertWithoutAttachmentInput = {
+    update: XOR<FinBusinessDocumentUpdateWithoutAttachmentInput, FinBusinessDocumentUncheckedUpdateWithoutAttachmentInput>
+    create: XOR<FinBusinessDocumentCreateWithoutAttachmentInput, FinBusinessDocumentUncheckedCreateWithoutAttachmentInput>
+    where?: FinBusinessDocumentWhereInput
+  }
+
+  export type FinBusinessDocumentUpdateToOneWithWhereWithoutAttachmentInput = {
+    where?: FinBusinessDocumentWhereInput
+    data: XOR<FinBusinessDocumentUpdateWithoutAttachmentInput, FinBusinessDocumentUncheckedUpdateWithoutAttachmentInput>
+  }
+
+  export type FinBusinessDocumentUpdateWithoutAttachmentInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    docType?: StringFieldUpdateOperationsInput | string
+    state?: StringFieldUpdateOperationsInput | string
+    validUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountExcl?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    foreignCurrency?: NullableStringFieldUpdateOperationsInput | string | null
+    foreignAmountExcl?: NullableFloatFieldUpdateOperationsInput | number | null
+    foreignTaxAmount?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookingRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    rateDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rateSource?: NullableStringFieldUpdateOperationsInput | string | null
+    disputedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disputeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    confidence?: NullableStringFieldUpdateOperationsInput | string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    financingItems?: FinBusinessFinancingItemUpdateManyWithoutDocumentNestedInput
+    business?: FinBusinessUpdateOneRequiredWithoutDocumentsNestedInput
+    contact?: FinBusinessContactUpdateOneWithoutDocumentsNestedInput
+    related?: FinBusinessDocumentUpdateOneWithoutDerivedNestedInput
+    derived?: FinBusinessDocumentUpdateManyWithoutRelatedNestedInput
+    operation?: FinBusinessOperationUpdateOneWithoutDocumentsNestedInput
+    payments?: FinBusinessPaymentUpdateManyWithoutDocumentNestedInput
+    lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
+    reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
+    stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+  }
+
+  export type FinBusinessDocumentUncheckedUpdateWithoutAttachmentInput = {
+    deposit?: BoolFieldUpdateOperationsInput | boolean
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    contactId?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: StringFieldUpdateOperationsInput | string
+    docType?: StringFieldUpdateOperationsInput | string
+    state?: StringFieldUpdateOperationsInput | string
+    relatedId?: NullableStringFieldUpdateOperationsInput | string | null
+    validUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    operationId?: NullableStringFieldUpdateOperationsInput | string | null
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    label?: StringFieldUpdateOperationsInput | string
+    issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dueAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    amountExcl?: FloatFieldUpdateOperationsInput | number
+    taxAmount?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    foreignCurrency?: NullableStringFieldUpdateOperationsInput | string | null
+    foreignAmountExcl?: NullableFloatFieldUpdateOperationsInput | number | null
+    foreignTaxAmount?: NullableFloatFieldUpdateOperationsInput | number | null
+    bookingRate?: NullableFloatFieldUpdateOperationsInput | number | null
+    rateDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rateSource?: NullableStringFieldUpdateOperationsInput | string | null
+    disputedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    disputeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    confidence?: NullableStringFieldUpdateOperationsInput | string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    financingItems?: FinBusinessFinancingItemUncheckedUpdateManyWithoutDocumentNestedInput
+    derived?: FinBusinessDocumentUncheckedUpdateManyWithoutRelatedNestedInput
+    payments?: FinBusinessPaymentUncheckedUpdateManyWithoutDocumentNestedInput
+    lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
+    reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
+    stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+  }
+
   export type UserCreateWithoutEnrollmentsInput = {
     id?: string
     email: string
@@ -296165,6 +297027,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -296245,6 +297108,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -296511,6 +297375,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -296591,6 +297456,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297181,6 +298047,7 @@ export namespace Prisma {
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutArticleCoverOfInput = {
@@ -297196,6 +298063,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
   }
@@ -297228,6 +298096,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297308,6 +298177,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297403,6 +298273,7 @@ export namespace Prisma {
     blocks?: LessonBlockCreateNestedManyWithoutMediaInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutArticleInput = {
@@ -297417,6 +298288,7 @@ export namespace Prisma {
     createdAt?: Date | string
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
     blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
@@ -297521,6 +298393,7 @@ export namespace Prisma {
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutArticleCoverOfInput = {
@@ -297536,6 +298409,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
   }
@@ -297574,6 +298448,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297654,6 +298529,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298403,6 +299279,7 @@ export namespace Prisma {
     articleCoverOf?: ArticleCreateNestedOneWithoutCoverImageInput
     finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
     sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+    businessDocument?: FinBusinessDocumentCreateNestedOneWithoutAttachmentInput
   }
 
   export type MediaUncheckedCreateWithoutBlocksInput = {
@@ -298418,6 +299295,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
     coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
     articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
   }
@@ -298504,6 +299382,7 @@ export namespace Prisma {
     articleCoverOf?: ArticleUpdateOneWithoutCoverImageNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutBlocksInput = {
@@ -298519,6 +299398,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
   }
@@ -298591,6 +299471,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298671,6 +299552,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298818,6 +299700,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298898,6 +299781,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -300557,6 +301441,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -300637,6 +301522,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -300697,6 +301583,83 @@ export namespace Prisma {
   export type UserCreateOrConnectWithoutFinBusinessesInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutFinBusinessesInput, UserUncheckedCreateWithoutFinBusinessesInput>
+  }
+
+  export type FinAccountCreateWithoutLinkedBusinessesInput = {
+    id?: string
+    label: string
+    type: string
+    currency: string
+    openingBalance?: number
+    openingDate?: Date | string
+    includeInTotal: boolean
+    includeInNetWorth: boolean
+    color?: string | null
+    icon?: string | null
+    minBalanceAlert?: number | null
+    maxBalanceInfo?: number | null
+    overdraftAllowed?: number | null
+    note?: string | null
+    scope?: string
+    source: string
+    status: string
+    confidence?: string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutFinAccountsInput
+    transactions?: FinTransactionCreateNestedManyWithoutAccountInput
+    budgets?: FinBudgetCreateNestedManyWithoutAccountInput
+    envelopes?: FinEnvelopeCreateNestedManyWithoutAccountInput
+    recurrences?: FinRecurrenceCreateNestedManyWithoutAccountInput
+    goals?: FinGoalCreateNestedManyWithoutAccountInput
+    debts?: FinDebtCreateNestedManyWithoutAccountInput
+  }
+
+  export type FinAccountUncheckedCreateWithoutLinkedBusinessesInput = {
+    id?: string
+    userId: string
+    label: string
+    type: string
+    currency: string
+    openingBalance?: number
+    openingDate?: Date | string
+    includeInTotal: boolean
+    includeInNetWorth: boolean
+    color?: string | null
+    icon?: string | null
+    minBalanceAlert?: number | null
+    maxBalanceInfo?: number | null
+    overdraftAllowed?: number | null
+    note?: string | null
+    scope?: string
+    source: string
+    status: string
+    confidence?: string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    transactions?: FinTransactionUncheckedCreateNestedManyWithoutAccountInput
+    budgets?: FinBudgetUncheckedCreateNestedManyWithoutAccountInput
+    envelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutAccountInput
+    recurrences?: FinRecurrenceUncheckedCreateNestedManyWithoutAccountInput
+    goals?: FinGoalUncheckedCreateNestedManyWithoutAccountInput
+    debts?: FinDebtUncheckedCreateNestedManyWithoutAccountInput
+  }
+
+  export type FinAccountCreateOrConnectWithoutLinkedBusinessesInput = {
+    where: FinAccountWhereUniqueInput
+    create: XOR<FinAccountCreateWithoutLinkedBusinessesInput, FinAccountUncheckedCreateWithoutLinkedBusinessesInput>
   }
 
   export type FinTaxFilingCreateWithoutBusinessInput = {
@@ -300843,6 +301806,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutBusinessInput = {
@@ -300893,6 +301857,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutBusinessInput = {
@@ -302167,6 +303132,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -302247,6 +303213,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -302302,6 +303269,89 @@ export namespace Prisma {
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutUserNestedInput
     partnerSpaces?: FinPartnerSpaceMemberUncheckedUpdateManyWithoutUserNestedInput
     cohortMemberships?: FinPartnerCohortMemberUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type FinAccountUpsertWithoutLinkedBusinessesInput = {
+    update: XOR<FinAccountUpdateWithoutLinkedBusinessesInput, FinAccountUncheckedUpdateWithoutLinkedBusinessesInput>
+    create: XOR<FinAccountCreateWithoutLinkedBusinessesInput, FinAccountUncheckedCreateWithoutLinkedBusinessesInput>
+    where?: FinAccountWhereInput
+  }
+
+  export type FinAccountUpdateToOneWithWhereWithoutLinkedBusinessesInput = {
+    where?: FinAccountWhereInput
+    data: XOR<FinAccountUpdateWithoutLinkedBusinessesInput, FinAccountUncheckedUpdateWithoutLinkedBusinessesInput>
+  }
+
+  export type FinAccountUpdateWithoutLinkedBusinessesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    openingBalance?: FloatFieldUpdateOperationsInput | number
+    openingDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    includeInTotal?: BoolFieldUpdateOperationsInput | boolean
+    includeInNetWorth?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    minBalanceAlert?: NullableFloatFieldUpdateOperationsInput | number | null
+    maxBalanceInfo?: NullableFloatFieldUpdateOperationsInput | number | null
+    overdraftAllowed?: NullableFloatFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    confidence?: NullableStringFieldUpdateOperationsInput | string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutFinAccountsNestedInput
+    transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
+    budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
+    envelopes?: FinEnvelopeUpdateManyWithoutAccountNestedInput
+    recurrences?: FinRecurrenceUpdateManyWithoutAccountNestedInput
+    goals?: FinGoalUpdateManyWithoutAccountNestedInput
+    debts?: FinDebtUpdateManyWithoutAccountNestedInput
+  }
+
+  export type FinAccountUncheckedUpdateWithoutLinkedBusinessesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    openingBalance?: FloatFieldUpdateOperationsInput | number
+    openingDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    includeInTotal?: BoolFieldUpdateOperationsInput | boolean
+    includeInNetWorth?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    minBalanceAlert?: NullableFloatFieldUpdateOperationsInput | number | null
+    maxBalanceInfo?: NullableFloatFieldUpdateOperationsInput | number | null
+    overdraftAllowed?: NullableFloatFieldUpdateOperationsInput | number | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    confidence?: NullableStringFieldUpdateOperationsInput | string | null
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
+    budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
+    envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
+    recurrences?: FinRecurrenceUncheckedUpdateManyWithoutAccountNestedInput
+    goals?: FinGoalUncheckedUpdateManyWithoutAccountNestedInput
+    debts?: FinDebtUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type FinTaxFilingUpsertWithWhereUniqueWithoutBusinessInput = {
@@ -303276,6 +304326,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -303310,6 +304361,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -303401,6 +304453,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -303481,6 +304534,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -303566,6 +304620,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -303646,6 +304701,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -303820,6 +304876,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -303854,6 +304911,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303951,6 +305009,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304031,6 +305090,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304122,6 +305182,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304202,6 +305263,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304342,6 +305404,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -304376,6 +305439,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -304506,6 +305570,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304586,6 +305651,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304696,6 +305762,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -304730,6 +305797,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -304872,6 +305940,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304952,6 +306021,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305046,6 +306116,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -305080,6 +306151,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -305171,6 +306243,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305251,6 +306324,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305361,6 +306435,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -305395,6 +306470,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -305492,6 +306568,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305572,6 +306649,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305652,6 +306730,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305732,6 +306811,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305828,6 +306908,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305908,6 +306989,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306002,6 +307084,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -306036,6 +307119,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -306152,6 +307236,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutContactInput = {
@@ -306202,6 +307287,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutContactInput = {
@@ -306324,6 +307410,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -306358,6 +307445,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -306512,6 +307600,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -306546,6 +307635,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -306721,6 +307811,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutDerivedInput = {
@@ -306771,6 +307862,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutDerivedInput = {
@@ -306826,6 +307918,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutRelatedInput = {
@@ -306876,6 +307969,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutRelatedInput = {
@@ -307109,6 +308203,47 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type MediaCreateWithoutBusinessDocumentInput = {
+    id?: string
+    kind: string
+    storageKey: string
+    originalName: string
+    mimeType: string
+    sizeBytes: number
+    createdAt?: Date | string
+    course?: CourseCreateNestedOneWithoutMediaInput
+    uploadedBy?: UserCreateNestedOneWithoutMediaUploadedInput
+    coverOf?: FormationCreateNestedOneWithoutCoverImageInput
+    article?: ArticleCreateNestedOneWithoutMediaInput
+    articleCoverOf?: ArticleCreateNestedOneWithoutCoverImageInput
+    blocks?: LessonBlockCreateNestedManyWithoutMediaInput
+    finTransaction?: FinTransactionCreateNestedOneWithoutReceiptInput
+    sharedExpense?: FinSharedExpenseCreateNestedOneWithoutReceiptInput
+  }
+
+  export type MediaUncheckedCreateWithoutBusinessDocumentInput = {
+    id?: string
+    kind: string
+    storageKey: string
+    originalName: string
+    mimeType: string
+    sizeBytes: number
+    courseId?: string | null
+    uploadedById?: string | null
+    createdAt?: Date | string
+    articleId?: string | null
+    finTransactionId?: string | null
+    sharedExpenseId?: string | null
+    coverOf?: FormationUncheckedCreateNestedOneWithoutCoverImageInput
+    articleCoverOf?: ArticleUncheckedCreateNestedOneWithoutCoverImageInput
+    blocks?: LessonBlockUncheckedCreateNestedManyWithoutMediaInput
+  }
+
+  export type MediaCreateOrConnectWithoutBusinessDocumentInput = {
+    where: MediaWhereUniqueInput
+    create: XOR<MediaCreateWithoutBusinessDocumentInput, MediaUncheckedCreateWithoutBusinessDocumentInput>
+  }
+
   export type FinBusinessFinancingItemUpsertWithWhereUniqueWithoutDocumentInput = {
     where: FinBusinessFinancingItemWhereUniqueInput
     update: XOR<FinBusinessFinancingItemUpdateWithoutDocumentInput, FinBusinessFinancingItemUncheckedUpdateWithoutDocumentInput>
@@ -307183,6 +308318,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -307217,6 +308353,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -307404,6 +308541,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutDerivedInput = {
@@ -307454,6 +308592,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUpsertWithWhereUniqueWithoutRelatedInput = {
@@ -307614,6 +308753,53 @@ export namespace Prisma {
     data: XOR<FinBusinessStockMoveUpdateManyMutationInput, FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentInput>
   }
 
+  export type MediaUpsertWithoutBusinessDocumentInput = {
+    update: XOR<MediaUpdateWithoutBusinessDocumentInput, MediaUncheckedUpdateWithoutBusinessDocumentInput>
+    create: XOR<MediaCreateWithoutBusinessDocumentInput, MediaUncheckedCreateWithoutBusinessDocumentInput>
+    where?: MediaWhereInput
+  }
+
+  export type MediaUpdateToOneWithWhereWithoutBusinessDocumentInput = {
+    where?: MediaWhereInput
+    data: XOR<MediaUpdateWithoutBusinessDocumentInput, MediaUncheckedUpdateWithoutBusinessDocumentInput>
+  }
+
+  export type MediaUpdateWithoutBusinessDocumentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    course?: CourseUpdateOneWithoutMediaNestedInput
+    uploadedBy?: UserUpdateOneWithoutMediaUploadedNestedInput
+    coverOf?: FormationUpdateOneWithoutCoverImageNestedInput
+    article?: ArticleUpdateOneWithoutMediaNestedInput
+    articleCoverOf?: ArticleUpdateOneWithoutCoverImageNestedInput
+    blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
+    finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
+    sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+  }
+
+  export type MediaUncheckedUpdateWithoutBusinessDocumentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    storageKey?: StringFieldUpdateOperationsInput | string
+    originalName?: StringFieldUpdateOperationsInput | string
+    mimeType?: StringFieldUpdateOperationsInput | string
+    sizeBytes?: IntFieldUpdateOperationsInput | number
+    courseId?: NullableStringFieldUpdateOperationsInput | string | null
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    articleId?: NullableStringFieldUpdateOperationsInput | string | null
+    finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
+    sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
+    articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
+    blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
+  }
+
   export type FinBusinessDocumentCreateWithoutLinesInput = {
     deposit?: boolean
     id?: string
@@ -307662,6 +308848,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutLinesInput = {
@@ -307712,6 +308899,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutLinesInput = {
@@ -307811,6 +308999,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutLinesInput = {
@@ -307861,6 +309050,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessItemUpsertWithoutLinesInput = {
@@ -307939,6 +309129,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -307973,6 +309164,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -308225,6 +309417,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -308259,6 +309452,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -308407,6 +309601,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -308441,6 +309636,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -308669,6 +309865,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentCreateNestedManyWithoutDocumentInput
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutStockMovesInput = {
@@ -308719,6 +309916,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutDocumentInput
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutStockMovesInput = {
@@ -308831,6 +310029,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -308865,6 +310064,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -309085,6 +310285,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUpdateManyWithoutDocumentNestedInput
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutStockMovesInput = {
@@ -309135,6 +310336,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutDocumentNestedInput
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessOperationUpsertWithoutStockMovesInput = {
@@ -309297,6 +310499,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -309331,6 +310534,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -309647,6 +310851,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutOperationInput = {
@@ -309697,6 +310902,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutOperationInput = {
@@ -309773,6 +310979,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -309807,6 +311014,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -310386,6 +311594,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -310420,6 +311629,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -310672,6 +311882,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -310706,6 +311917,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311281,6 +312493,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -311315,6 +312528,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -311465,6 +312679,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -311499,6 +312714,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311843,6 +313059,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -311877,6 +313094,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -312076,6 +313294,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -312110,6 +313329,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -312281,6 +313501,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -312361,6 +313582,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -312527,6 +313749,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -312607,6 +313830,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -312754,6 +313978,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -312834,6 +314059,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313009,6 +314235,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313089,6 +314316,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313247,6 +314475,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313327,6 +314556,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313497,6 +314727,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313577,6 +314808,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313671,6 +314903,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -313705,6 +314938,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -313860,6 +315094,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313940,6 +315175,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314186,6 +315422,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -314220,6 +315457,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -314364,6 +315602,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314444,6 +315683,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314770,6 +316010,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -314804,6 +316045,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -315025,6 +316267,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -315059,6 +316302,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315376,6 +316620,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -315410,6 +316655,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -315526,6 +316772,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -315560,6 +316807,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315660,6 +316908,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -315694,6 +316943,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -315810,6 +317060,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -315844,6 +317095,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -315944,6 +317196,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -315978,6 +317231,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -316094,6 +317348,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentCreateNestedManyWithoutDocumentInput
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutRemindersInput = {
@@ -316144,6 +317399,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutDocumentInput
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutRemindersInput = {
@@ -316199,6 +317455,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -316233,6 +317490,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316355,6 +317613,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUpdateManyWithoutDocumentNestedInput
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutRemindersInput = {
@@ -316405,6 +317664,7 @@ export namespace Prisma {
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutDocumentNestedInput
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessCreateWithoutPaymentsInput = {
@@ -316444,6 +317704,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -316478,6 +317739,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -316594,6 +317856,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutPaymentsInput = {
@@ -316644,6 +317907,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutPaymentsInput = {
@@ -316699,6 +317963,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -316733,6 +317998,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -316855,6 +318121,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutPaymentsInput = {
@@ -316905,6 +318172,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type UserCreateWithoutFinPayslipsInput = {
@@ -316930,6 +318198,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317010,6 +318279,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317106,6 +318376,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317186,6 +318457,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317266,6 +318538,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317346,6 +318619,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317442,6 +318716,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317522,6 +318797,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -317974,6 +319250,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318054,6 +319331,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318150,6 +319428,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318230,6 +319509,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318352,6 +319632,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318432,6 +319713,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318569,6 +319851,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318649,6 +319932,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318776,6 +320060,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318856,6 +320141,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318952,6 +320238,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319032,6 +320319,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319126,6 +320414,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -319160,6 +320449,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -319340,6 +320630,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -319374,6 +320665,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -319690,6 +320982,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -319724,6 +321017,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -319840,6 +321134,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -319874,6 +321169,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -319974,6 +321270,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -320008,6 +321305,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -320124,6 +321422,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -320158,6 +321457,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -320258,6 +321558,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -320292,6 +321593,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -320438,6 +321740,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -320472,6 +321775,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -320749,6 +322053,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -320783,6 +322088,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -320899,6 +322205,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -320933,6 +322240,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -321033,6 +322341,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -321067,6 +322376,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -321183,6 +322493,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -321217,6 +322528,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -321557,6 +322869,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -321591,6 +322904,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -321764,6 +323078,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -321798,6 +323113,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -321961,6 +323277,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -321995,6 +323312,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -322139,6 +323457,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -322173,6 +323492,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -322366,6 +323686,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -322400,6 +323721,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -322516,6 +323838,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -322550,6 +323873,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -322650,6 +323974,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -322684,6 +324009,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -322800,6 +324126,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -322834,6 +324161,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -322934,6 +324262,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -322968,6 +324297,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -323109,6 +324439,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -323143,6 +324474,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -323851,6 +325183,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -323931,6 +325264,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -324074,6 +325408,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -324154,6 +325489,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325055,6 +326391,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325135,6 +326472,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325287,6 +326625,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325367,6 +326706,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325983,6 +327323,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326063,6 +327404,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326202,6 +327544,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326282,6 +327625,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326713,6 +328057,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326793,6 +328138,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326918,6 +328264,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326998,6 +328345,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327113,6 +328461,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327193,6 +328542,7 @@ export namespace Prisma {
     finHorizon?: string | null
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327364,6 +328714,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327444,6 +328795,7 @@ export namespace Prisma {
     finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327618,6 +328970,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -327653,6 +329006,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -327885,6 +329239,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -327920,6 +329275,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -328374,6 +329730,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -328409,6 +329766,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -328571,6 +329929,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -328606,6 +329965,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -328758,6 +330118,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -328793,6 +330154,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -328946,6 +330308,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -328981,6 +330344,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -329096,6 +330460,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -329131,6 +330496,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -329306,6 +330672,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -329341,6 +330708,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -329515,6 +330883,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutDocumentInput
+    attachment?: MediaCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentUncheckedCreateWithoutFinancingItemsInput = {
@@ -329565,6 +330934,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedCreateNestedManyWithoutDocumentInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutDocumentInput
     stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutDocumentInput
+    attachment?: MediaUncheckedCreateNestedOneWithoutBusinessDocumentInput
   }
 
   export type FinBusinessDocumentCreateOrConnectWithoutFinancingItemsInput = {
@@ -329668,6 +331038,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutFinancingItemsInput = {
@@ -329718,6 +331089,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessCreateWithoutSharesInput = {
@@ -329756,6 +331128,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -329791,6 +331164,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -330041,6 +331415,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -330076,6 +331451,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -330917,6 +332293,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
@@ -330952,6 +332329,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -331238,6 +332616,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -331273,6 +332652,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -331768,6 +333148,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -331802,6 +333183,7 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -331918,6 +333300,7 @@ export namespace Prisma {
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -331952,6 +333335,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -333152,6 +334536,7 @@ export namespace Prisma {
   export type FinBusinessCreateManyUserInput = {
     id?: string
     name: string
+    linkedAccountId?: string | null
     tradeName?: string | null
     publicKey?: string | null
     sector?: string | null
@@ -333337,6 +334722,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
   }
 
   export type EnrollmentCreateManyUserInput = {
@@ -334059,6 +335445,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUpdateManyWithoutAccountNestedInput
@@ -334094,6 +335481,7 @@ export namespace Prisma {
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    linkedBusinesses?: FinBusinessUncheckedUpdateManyWithoutLinkedAccountNestedInput
     transactions?: FinTransactionUncheckedUpdateManyWithoutAccountNestedInput
     budgets?: FinBudgetUncheckedUpdateManyWithoutAccountNestedInput
     envelopes?: FinEnvelopeUncheckedUpdateManyWithoutAccountNestedInput
@@ -335202,6 +336590,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
@@ -335236,6 +336625,7 @@ export namespace Prisma {
   export type FinBusinessUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -335303,6 +336693,7 @@ export namespace Prisma {
   export type FinBusinessUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
     tradeName?: NullableStringFieldUpdateOperationsInput | string | null
     publicKey?: NullableStringFieldUpdateOperationsInput | string | null
     sector?: NullableStringFieldUpdateOperationsInput | string | null
@@ -335823,6 +337214,7 @@ export namespace Prisma {
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutUploadedByInput = {
@@ -335837,6 +337229,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
@@ -335854,6 +337247,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type EnrollmentUpdateWithoutUserInput = {
@@ -337088,6 +338482,39 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FinBusinessCreateManyLinkedAccountInput = {
+    id?: string
+    userId: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type FinTransactionCreateManyAccountInput = {
     id?: string
     userId: string
@@ -337272,6 +338699,175 @@ export namespace Prisma {
     deletedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type FinBusinessUpdateWithoutLinkedAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
+    user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessUncheckedUpdateWithoutLinkedAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUncheckedUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUncheckedUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUncheckedUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUncheckedUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUncheckedUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUncheckedUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUncheckedUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUncheckedUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessUncheckedUpdateManyWithoutLinkedAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FinTransactionUpdateWithoutAccountInput = {
@@ -340274,6 +341870,7 @@ export namespace Prisma {
     articleId?: string | null
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
   }
 
   export type CourseProgressCreateManyCourseInput = {
@@ -340336,6 +341933,7 @@ export namespace Prisma {
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutCourseInput = {
@@ -340350,6 +341948,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
@@ -340367,6 +341966,7 @@ export namespace Prisma {
     articleId?: NullableStringFieldUpdateOperationsInput | string | null
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type CourseProgressUpdateWithoutCourseInput = {
@@ -340768,6 +342368,7 @@ export namespace Prisma {
     createdAt?: Date | string
     finTransactionId?: string | null
     sharedExpenseId?: string | null
+    businessDocumentId?: string | null
   }
 
   export type ArticleTranslationCreateManyArticleInput = {
@@ -340811,6 +342412,7 @@ export namespace Prisma {
     blocks?: LessonBlockUpdateManyWithoutMediaNestedInput
     finTransaction?: FinTransactionUpdateOneWithoutReceiptNestedInput
     sharedExpense?: FinSharedExpenseUpdateOneWithoutReceiptNestedInput
+    businessDocument?: FinBusinessDocumentUpdateOneWithoutAttachmentNestedInput
   }
 
   export type MediaUncheckedUpdateWithoutArticleInput = {
@@ -340825,6 +342427,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
     coverOf?: FormationUncheckedUpdateOneWithoutCoverImageNestedInput
     articleCoverOf?: ArticleUncheckedUpdateOneWithoutCoverImageNestedInput
     blocks?: LessonBlockUncheckedUpdateManyWithoutMediaNestedInput
@@ -340842,6 +342445,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     finTransactionId?: NullableStringFieldUpdateOperationsInput | string | null
     sharedExpenseId?: NullableStringFieldUpdateOperationsInput | string | null
+    businessDocumentId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArticleTranslationUpdateWithoutArticleInput = {
@@ -342235,6 +343839,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutBusinessInput = {
@@ -342285,6 +343890,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutBusinessInput = {
@@ -343633,6 +345239,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutContactInput = {
@@ -343683,6 +345290,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutContactInput = {
@@ -343979,6 +345587,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutRelatedInput = {
@@ -344029,6 +345638,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutRelatedInput = {
@@ -344864,6 +346474,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateWithoutOperationInput = {
@@ -344914,6 +346525,7 @@ export namespace Prisma {
     lines?: FinBusinessDocumentLineUncheckedUpdateManyWithoutDocumentNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutDocumentNestedInput
     stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutDocumentNestedInput
+    attachment?: MediaUncheckedUpdateOneWithoutBusinessDocumentNestedInput
   }
 
   export type FinBusinessDocumentUncheckedUpdateManyWithoutOperationInput = {

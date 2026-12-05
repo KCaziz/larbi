@@ -21,7 +21,7 @@ import '../../components/fincludia/Fincludia.css';
 // screen (decision P8-01 point 7). Never a credit score.
 const COMPLETE = {
   balance: '/app/mouvements',
-  reserve: '/app/reserve',
+  reserve: '/app/objectifs/fonds-urgence',
   debt: '/app/dettes',
   savings: '/app/objectifs',
   goals: '/app/objectifs',

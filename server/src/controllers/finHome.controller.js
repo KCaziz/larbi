@@ -10,6 +10,7 @@ import { buildSafetyReserveView } from '../services/finReserve.service.js';
 import { breakdown, buildSynthesis, currentMonth, isSavingsMovement, loadSynthesisData } from '../services/finSynthesis.service.js';
 import { isReal } from '../services/finance/dataModel.js';
 import { chosenColors } from '../services/finCategory.service.js';
+import { carryOver } from '../services/finCarry.service.js';
 
 // The Accueil of the application (P8-06, tab 03_Accueil_Synthese): ONE screen,
 // the same for every profile (ARC-01), in one request. Every figure comes from
@@ -24,13 +25,19 @@ export async function getHome(req, res) {
 
   // Recette R14: ONE account chosen → every card of the page is that account's.
   const oneAccount = req.query.accountId || null;
+  // 2026-12-05 (« il est des fois très long »): the calendar readings start with
+  // the others instead of waiting for them (online, every round trip costs).
+  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const to = new Date(from.getTime() + 30 * 24 * 3600 * 1000);
+  const calendarAhead = loadCalendarData(prisma, req.user.id, { from, to });
+  const periodAhead = loadCalendarData(prisma, req.user.id, { from: period.start, to: period.end });
   const [accounts, synthesisData, currentBudgetRows, goalRows, reserve] = await Promise.all([
     accountsWithBalances(prisma, req.user.id, { now }),
     loadSynthesisData(prisma, req.user.id, period, { accountId: oneAccount }),
     currentBudgets(prisma, req.user.id, now),
     // Audit 2026-12-03: a goal tied to an account holds what the account holds (as on the goals page).
     listGoals(prisma, req.user.id).then((rows) => goalsWithCapital(prisma, req.user.id, rows)),
-    buildSafetyReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now, accountId: oneAccount }),
+    buildSafetyReserveView(prisma, req.user.id, { currency, now, accountId: oneAccount }),
   ]);
   // A budget is tied to one account or to the total balance (accountId null).
   // On one account: that account's budget. On the total: the one tied to the
@@ -40,12 +47,22 @@ export async function getHome(req, res) {
     : currentBudgetRows.find((row) => !row.accountId) ?? currentBudgetRows[0] ?? null;
 
   const synthesis = buildSynthesis({ ...synthesisData, fallbackCurrency: currency, period, now });
+  // R33: the balance left from the period before, apart from its income (another colour), and what the
+  // person chose for a negative one — the same number as the report's « solde de début ».
+  const soldeRestant = synthesis.mixedCurrencies ? null : await carryOver(prisma, req.user, { period, accountId: oneAccount, currency: synthesis.currency, openings: synthesisData.openings, advances: synthesisData.advances });
+  // R33: « le principe est de consommer le revenu mensuel ; un dépassement doit être signalé » — spending
+  // beyond the income of the period (less a negative balance settled with it).
+  const incomeAvailable = (synthesis.revenus.resultat ?? 0) - (soldeRestant?.deduit ?? 0);
+  const spent = synthesis.depenses.resultat ?? 0;
+  const depassement = synthesis.revenus.resultat === null && synthesis.depenses.resultat === null ? null : { montant: Math.max(0, spent - incomeAvailable), reste: Math.max(0, incomeAvailable - spent), entameSoldeRestant: spent > incomeAvailable && (soldeRestant?.montant ?? 0) > 0 };
   // The income side of the ring (ACC-04): realised income per category, the
   // same rule as PB-F004 (money taken back from savings is not income).
   const incomeRows = synthesisData.movements.filter((row) => row.kind === 'income' && !row.planned && isReal(row) && !isSavingsMovement(row) && row.currency === synthesis.currency);
   const incomeBreakdown = synthesis.mixedCurrencies ? [] : breakdown(incomeRows);
   // R16: the « revenu initial » (opening balance of the accounts opened in the period) is a slice of its own.
   if (synthesis.revenuInitial?.montant > 0) incomeBreakdown.unshift({ categoryId: null, total: synthesis.revenuInitial.montant, initial: true });
+  // R33: the transfers received from outside the scope, « sur le revenu, mais comme un transfert ».
+  if (synthesis.transferts?.recus > 0) incomeBreakdown.push({ categoryId: null, total: synthesis.transferts.recus, transfer: true });
 
   // Category labels, icons and colours, joined once for both breakdowns.
   const declared = synthesisData.incomes.filter((row) => !row.archivedAt && row.currency === synthesis.currency);
@@ -105,16 +122,14 @@ export async function getHome(req, res) {
     .map((goal) => ({ id: goal.id, label: goal.label, view: buildGoalView(goal, { now }) }));
 
   // The next due dates, over the coming 30 days, from the calendar itself.
-  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const to = new Date(from.getTime() + 30 * 24 * 3600 * 1000);
-  const calendarData = await loadCalendarData(prisma, req.user.id, { from, to });
+  const calendarData = await calendarAhead;
   const upcoming = collectEvents({ ...calendarData, from, to, currency, occurrencesOf: occurrencesWithOutcome })
     .filter((event) => !oneAccount || event.accountId === oneAccount)
     .slice(0, 5);
 
   // Recette R10-05: the regular income of the period not confirmed yet — what
   // is still expected (never added to « revenus », which is what arrived).
-  const periodData = await loadCalendarData(prisma, req.user.id, { from: period.start, to: period.end });
+  const periodData = await periodAhead;
   // R31: an income that funds the next month (a salary of the 27th) is not
   // « encore attendu » for this one — it will count in the month it funds.
   const fundsNext = new Set((periodData.recurrences ?? []).filter((row) => row.fundsNextMonth).map((row) => row.id));
@@ -135,6 +150,13 @@ export async function getHome(req, res) {
       autresDevises: synthesis.autresDevises ?? [],
       depenses: synthesis.depenses,
       fluxNet: synthesis.fluxNet,
+      fluxDetail: synthesis.fluxDetail,
+      transferts: synthesis.transferts,
+      // R32/R33: the activity alone (no transfer, no savings) — what the health index reads.
+      revenusActivite: synthesis.revenusActivite,
+      fluxActivite: synthesis.fluxActivite,
+      soldeRestant,
+      depassement,
       revenusPrevus: synthesis.revenusPrevus,
       revenusDeclares,
       revenusAttendus,
@@ -149,14 +171,17 @@ export async function getHome(req, res) {
     // target and what is still missing. R31: measured on ALL the liquid savings
     // (screen C12), not on the emergency-fund goal.
     reserve: {
+      // 2026-12-05: the safety reserve in months of SALARY (a goal of its own).
       moisReserve: reserve.moisReserve,
       cibleMois: reserve.cibleMois,
       cibleMontant: reserve.cibleMontant,
       manque: reserve.manque,
-      epargneLiquide: reserve.epargneLiquide,
-      depensesEssentielles: reserve.depensesEssentielles,
-      hasSavings: reserve.composition.length > 0,
-      composition: reserve.composition,
+      capital: reserve.capital,
+      salaireMensuel: reserve.salaireMensuel,
+      hasReserve: reserve.hasReserve,
+      // 2026-12-05: the method the person chose (months of salary, or the savings ratio).
+      methode: reserve.methode,
+      objectifs: reserve.objectifs,
       currency: reserve.currency,
     },
     echeances: upcoming,

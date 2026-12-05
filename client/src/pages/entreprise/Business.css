@@ -1554,3 +1554,16 @@ span.business-document-warning {
   opacity: 0.85;
   border-style: dashed;
 }
+
+/* 2026-12-05: the Annexe A, put forward (client). */
+.investlab-highlight {
+  padding: var(--space-md, 16px);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+}
+
+/* R32-08: the file picker of an invoice, shown as a button. */
+.inv-file-pick {
+  cursor: pointer;
+}

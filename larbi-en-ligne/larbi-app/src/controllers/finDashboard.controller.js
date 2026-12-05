@@ -28,7 +28,7 @@ import { buildDebtSynthesis, listDebts } from '../services/finDebt.service.js';
 import { buildGoalView, goalsWithCapital, listGoals } from '../services/finGoal.service.js';
 import { completeness } from '../services/finOnboarding.service.js';
 import { firstStepsState } from '../services/finFirstSteps.service.js';
-import { buildSafetyReserveView } from '../services/finReserve.service.js';
+import { buildReserveView } from '../services/finReserve.service.js';
 import { markedSavingsInPeriod } from '../services/finSavings.service.js';
 import { buildSynthesis, currentMonth, debtRatioIncome, loadSynthesisData } from '../services/finSynthesis.service.js';
 import { autonomy, buildDashboard, dataQuality } from '../services/finDashboard.service.js';
@@ -84,38 +84,62 @@ export async function getToday(req, res) {
   // screen people open most.
   await generateAlerts(prisma, req.user, { now });
 
+  // 2026-12-05 (client: « il est des fois très long ») — the readings that do
+  // not depend on one another are all started at once: online, every database
+  // round trip costs, and this screen used to wait for them one after another.
+  // The figures are computed exactly as before, from the same readings.
+  const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const horizon = new Date(startOfToday.getTime() + UPCOMING_DAYS * 24 * 3600 * 1000);
+  const lookBack = new Date(startOfToday.getTime() - CONFIRM_LOOKBACK_DAYS * 24 * 3600 * 1000);
+  const endOfToday = new Date(startOfToday.getTime() + 24 * 3600 * 1000 - 1);
+  const early = {
+    synthesis: loadSynthesisData(prisma, req.user.id, period),
+    budget: currentBudget(prisma, req.user.id, now).then(async (row) => (row ? { row, data: await loadBudgetData(prisma, req.user.id, row) } : null)),
+    calendar: loadCalendarData(prisma, req.user.id, { from: startOfToday, to: horizon }),
+    reserve: buildReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now }),
+    goals: listGoals(prisma, req.user.id).then((rows) => goalsWithCapital(prisma, req.user.id, rows)),
+    debts: listDebts(prisma, req.user.id),
+    savings: markedSavingsInPeriod(prisma, req.user.id, currency, { from: period.start, to: period.end }),
+    onboarding: prisma.finOnboarding.findUnique({ where: { userId: req.user.id }, select: { answers: true, completedAt: true } }),
+    firstSteps: firstStepsState(prisma, req.user.id),
+    latest: prisma.finTransaction.findFirst({ where: { userId: req.user.id, deletedAt: null }, select: { collectedAt: true }, orderBy: { collectedAt: 'desc' } }),
+    goalLines: goalLinesOf(prisma, req.user.id, { now }),
+    past: loadCalendarData(prisma, req.user.id, { from: lookBack, to: endOfToday }),
+    rest: endOfToday < period.end ? loadCalendarData(prisma, req.user.id, { from: new Date(endOfToday.getTime() + 1), to: period.end }) : Promise.resolve(null),
+    clearing: clearingView(prisma, req.user.id, { now }),
+    courses: prisma.enrollment.findMany({ where: { userId: req.user.id, completedAt: null, status: 'active' }, select: { id: true, formation: { select: { title: true, slug: true } } }, orderBy: { enrolledAt: 'desc' }, take: 5 }),
+    paid: prisma.finDebtPayment.findMany({ where: { userId: req.user.id, deletedAt: null, paidAt: { gte: period.start } }, select: { debtId: true } }),
+  };
+  const ready = Object.fromEntries(await Promise.all(Object.entries(early).map(async ([key, promise]) => [key, await promise])));
+
   // ---- the money of the month (P6-04) -------------------------------------
-  const { incomes, movements, previous, openings, advances } = await loadSynthesisData(prisma, req.user.id, period);
+  const { incomes, movements, previous, openings, advances } = ready.synthesis;
   const synthesis = buildSynthesis({ incomes, movements, previous, openings, advances, fallbackCurrency: currency, period, now });
 
   // ---- the budget of the period (P6-05) -----------------------------------
-  const budget = await currentBudget(prisma, req.user.id, now);
+  const budget = ready.budget?.row ?? null;
   let budgetView = null;
-  if (budget) {
-    const data = await loadBudgetData(prisma, req.user.id, budget);
-    budgetView = buildBudgetView({ budget, ...data, now });
-  }
+  if (budget) budgetView = buildBudgetView({ budget, ...ready.budget.data, now });
 
   // ---- the calendar of the coming days (P6-07) ----------------------------
   // From the START of today, not from this instant: a payment planned for this
   // morning and not yet confirmed is exactly the thing this screen should be
   // reminding somebody about.
-  const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const horizon = new Date(startOfToday.getTime() + UPCOMING_DAYS * 24 * 3600 * 1000);
-  const calendarData = await loadCalendarData(prisma, req.user.id, { from: startOfToday, to: horizon });
+  const calendarData = ready.calendar;
   // With what was said about each occurrence (P8-11): a salary already
   // confirmed is not « coming up » any more.
   const upcoming = collectEvents({ ...calendarData, from: startOfToday, to: horizon, currency, occurrencesOf: occurrencesWithOutcome }).slice(0, 5);
   const subscriptions = recurringCost(calendarData.recurrences, { currency, now });
 
   // ---- reserve (P6-09), goals (P6-08), debts (P6-10) ----------------------
-  // R31: the reserve the dashboard and the health index read is the SAFETY
-  // reserve (C12: all the liquid savings), not the emergency-fund goal alone.
-  const reserve = await buildSafetyReserveView(prisma, req.user.id, { currency, targetMonths: req.user.finReserveTargetMonths ?? null, now });
+  // The health index's « Réserve / résilience » is « mois de dépenses essentielles
+  // couverts » (tab 21): the EMERGENCY FUND (PB-F018). Since 2026-12-05 the
+  // safety reserve is counted in months of salary, a different measure.
+  const reserve = ready.reserve;
   // Audit 2026-12-03: a goal tied to an account holds what the account holds (as on the goals page).
-  const goalRows = await goalsWithCapital(prisma, req.user.id, await listGoals(prisma, req.user.id));
+  const goalRows = ready.goals;
   const goals = goalRows.map((goal) => ({ id: goal.id, label: goal.label, priority: goal.priority, view: buildGoalView(goal, { now }) }));
-  const debtRows = await listDebts(prisma, req.user.id);
+  const debtRows = ready.debts;
   const debts = debtRows.length === 0 ? null : buildDebtSynthesis(debtRows, { netMonthlyIncome: debtRatioIncome(synthesis), currency, now });
 
   // ---- F047, for the student dashboard ------------------------------------
@@ -127,10 +151,10 @@ export async function getToday(req, res) {
   const autonomyAnswer = autonomy({ incomes: normalised, totalExpenses: synthesis.depenses.resultat, currency, now });
 
   // ---- F008, over the same period as the income it is divided by ----------
-  const periodSavings = await markedSavingsInPeriod(prisma, req.user.id, currency, { from: period.start, to: period.end });
+  const periodSavings = ready.savings;
 
   // ---- where the onboarding stands (P6-03) --------------------------------
-  const onboardingRow = await prisma.finOnboarding.findUnique({ where: { userId: req.user.id }, select: { answers: true, completedAt: true } });
+  const onboardingRow = ready.onboarding;
   const questions = questionsForPublic(req.user.finPublic, { minor: isAdultAgeRange(req.user.finAgeRange) === false });
   const onboarding = onboardingRow ? completeness(questions, onboardingRow.answers ?? {}) : { applicable: questions.length, answered: 0, skipped: 0, remaining: questions.length, ratio: 0 };
   // What « Premiers pas » still offers (recette R1-08): the steps neither done
@@ -138,17 +162,13 @@ export async function getToday(req, res) {
   // the profile is, but it is no longer what the person is asked to finish —
   // reminding them of it said « 7 questions left » to someone who had done
   // every step.
-  const firstSteps = await firstStepsState(prisma, req.user.id);
+  const firstSteps = ready.firstSteps;
   const firstStepsLeft = firstSteps.steps.filter((step) => !step.done && !step.skipped).length;
 
   // ---- the quality banner (F055) ------------------------------------------
   // The most recent thing the person actually recorded, across the tables that
   // feed this screen. Nothing at all means the empty state, not stale data.
-  const latest = await prisma.finTransaction.findFirst({
-    where: { userId: req.user.id, deletedAt: null },
-    select: { collectedAt: true },
-    orderBy: { collectedAt: 'desc' },
-  });
+  const latest = ready.latest;
   const quality = dataQuality(latest?.collectedAt ?? null, { now });
 
   const dashboard = buildDashboard({
@@ -167,7 +187,7 @@ export async function getToday(req, res) {
     onboarding: { remaining: firstStepsLeft },
     uncategorised: synthesis.nonCategorisees,
     quality,
-    healthMeasures: { goalLines: await goalLinesOf(prisma, req.user.id, { now }), dataQuality: await dataQualityMeasures(prisma, req.user.id, { onboarding, now }), noDebt: debtRows.length === 0 },
+    healthMeasures: { goalLines: ready.goalLines, dataQuality: await dataQualityMeasures(prisma, req.user.id, { onboarding, now }), noDebt: debtRows.length === 0 },
     currency,
     now,
   });
@@ -186,9 +206,7 @@ export async function getToday(req, res) {
   // The client's own list: actions to finish, income to confirm, movements to
   // clear, due dates, missing answers, alerts and courses to go on with. The
   // Accueil shows the figures; this is the to-do list, with its count.
-  const lookBack = new Date(startOfToday.getTime() - CONFIRM_LOOKBACK_DAYS * 24 * 3600 * 1000);
-  const endOfToday = new Date(startOfToday.getTime() + 24 * 3600 * 1000 - 1);
-  const pastData = await loadCalendarData(prisma, req.user.id, { from: lookBack, to: endOfToday });
+  const pastData = ready.past;
   const toConfirm = collectEvents({ ...pastData, from: lookBack, to: endOfToday, currency, occurrencesOf: occurrencesWithOutcome }).filter(
     (event) => event.confirmable && !event.informational,
   );
@@ -196,7 +214,7 @@ export async function getToday(req, res) {
   // a page with nothing to confirm when the date (the 27th) had not come. The
   // regular incomes still expected this month are listed too: a salary paid
   // early is confirmed the day it arrives.
-  const restOfMonth = endOfToday < period.end ? await loadCalendarData(prisma, req.user.id, { from: new Date(endOfToday.getTime() + 1), to: period.end }) : null;
+  const restOfMonth = ready.rest;
   const expectedLater = restOfMonth
     ? collectEvents({ ...restOfMonth, from: new Date(endOfToday.getTime() + 1), to: period.end, currency, occurrencesOf: occurrencesWithOutcome }).filter(
         (event) => event.kind === 'recurrence' && event.inflow && event.confirmable && !event.informational,
@@ -207,20 +225,12 @@ export async function getToday(req, res) {
   // the Accueil, which does not count it as « encore attendu » this month.
   const fundsNext = new Set((restOfMonth?.recurrences ?? []).filter((row) => row.fundsNextMonth).map((row) => row.id));
   for (const event of expectedLater) event.pourMoisSuivant = fundsNext.has(event.sourceId);
-  const [clearing, courses] = await Promise.all([
-    clearingView(prisma, req.user.id, { now }),
-    prisma.enrollment.findMany({
-      where: { userId: req.user.id, completedAt: null, status: 'active' },
-      select: { id: true, formation: { select: { title: true, slug: true } } },
-      orderBy: { enrolledAt: 'desc' },
-      take: 5,
-    }),
-  ]);
+  const { clearing, courses } = ready;
   // Recette R9-11: loans and borrowings in the list. A monthly instalment not
   // yet paid this month, or a due date in the next 30 days, is something to do:
   // repay (what I owe) or get repaid (what I lent).
   const paidThisMonth = new Set(
-    (await prisma.finDebtPayment.findMany({ where: { userId: req.user.id, deletedAt: null, paidAt: { gte: period.start } }, select: { debtId: true } })).map((row) => row.debtId),
+    ready.paid.map((row) => row.debtId),
   );
   const dueSoon = new Date(startOfToday.getTime() + 30 * 24 * 3600 * 1000);
   const remboursements = debtRows

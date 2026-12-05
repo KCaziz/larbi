@@ -3709,7 +3709,22 @@
     "receivedBefore": "{{label}} received on {{date}}: {{amount}}. It funds this period: it is counted in its income.",
     "anIncome": "An income",
     "startBalanceWithoutAdvance": "Without the {{amount}} already received for this period (counted in the income).",
-    "remainingDetail": "{{resources}} of resources − {{planned}} planned in this budget − {{others}} from the other budgets − {{goals}} for your goals − {{provisions}} of provisions."
+    "remainingDetail": "{{resources}} of resources − {{planned}} planned in this budget − {{others}} from the other budgets − {{goals}} for your goals − {{provisions}} of provisions.",
+    "allocation": {
+      "title": "Distribute my budget with this method",
+      "base": "Income of the period to distribute: {{amount}}.",
+      "current": "planned today: {{amount}}",
+      "createSavings": "A “Savings / investment” envelope of {{amount}} will be created.",
+      "noEnvelope": "No envelope in this pocket: add one to the budget to distribute it.",
+      "apply": "Apply this distribution",
+      "applied": "Distribution applied to your envelopes.",
+      "never": "Nothing changes until you apply. You can still change each envelope afterwards.",
+      "unavailable": {
+        "noIncome": "No income in the budget’s period: declare or confirm your income to distribute it.",
+        "methodWithoutShares": "This method sets no shares to distribute."
+      }
+    },
+    "carryLeft": "Balance left (previous period)"
   },
   "goals": {
     "title": "Goals",
@@ -3832,7 +3847,11 @@
     "plannedContribution": "Plan it for a later date",
     "plannedContributionHint": "The payment will show in the calendar and in “Today” on its date; the money only moves once you confirm it is done.",
     "planContribution": "Plan the payment",
-    "contributionPlanned": "Payment planned: it will be offered to you on its date."
+    "contributionPlanned": "Payment planned: it will be offered to you on its date.",
+    "contributionDelete": "Delete",
+    "contributionDeleteConfirm": "Delete this contribution of {{amount}}? The transfer is undone on both accounts.",
+    "contributionDeleteReason": "Contribution deleted from the goal",
+    "contributionDeleted": "Contribution deleted: the transfer is undone."
   },
   "debts": {
     "title": "Debts",
@@ -4172,7 +4191,8 @@
     "fundsNextMonth": "This income funds the next month",
     "fundsNextMonthHelp": "paid at the end of the month, like a salary on the 27th: it counts in the following month’s budget",
     "fundsNextMonthSaved": "Saved: your budgets take it into account.",
-    "seeRecurrences": "See my regular income and expenses"
+    "seeRecurrences": "See my regular income and expenses",
+    "apartHint": "{{labels}}: kept apart from the total balance, shown here only when chosen under “Account”."
   },
   "today": {
     "title": "Today",
@@ -5439,7 +5459,9 @@
         "versionMismatch": "Someone changed this record in the meantime: reload the page.",
         "memberRevoked": "This person’s access was removed: invite them again.",
         "organisationNotFound": "This organisation is no longer accessible.",
-        "solutionClosed": "This solution is not open on your account. Open it from « My spaces »."
+        "solutionClosed": "This solution is not open on your account. Open it from « My spaces ».",
+        "ownerOnly": "Only the holder can link an account.",
+        "linkedAccountCurrency": "The linked account must be in the organisation’s currency."
       },
       "identityLater": "The tax ID, trade register and statistical ID are filled in afterwards, in the « Company file » tab.",
       "identityTitle": "Company identity",
@@ -5470,7 +5492,20 @@
         "autre": "Other"
       },
       "solutionsMore": "Other solutions of this space, opened separately: {{names}}.",
-      "solutionsMoreLink": "My spaces"
+      "solutionsMoreLink": "My spaces",
+      "linked": {
+        "title": "Business account",
+        "intro": "Link one of your personal accounts to the organisation: every invoice payment becomes a movement there — a sale received as income, a purchase paid as an expense.",
+        "account": "Linked account",
+        "none": "No linked account",
+        "hint": "Only your open accounts in {{currency}} are offered. The movements created are filed under « Other income » or « Other variable expense »: you can recategorise them. To keep them out of your personal totals, remove the account from the total.",
+        "manageAccounts": "My accounts",
+        "save": "Save the linked account",
+        "saved": "Account linked: the next payments will be recorded there.",
+        "removed": "The account is no longer linked.",
+        "ownerOnly": "Only the holder can link an account.",
+        "isLinked": "A personal account of the holder is linked: payments are recorded there."
+      }
     },
     "title": "My business",
     "intro": "Your sales, your purchases, your payments — and what actually came in and went out.",
@@ -5556,6 +5591,17 @@
       "noContact": "— Choose —",
       "addClientFirst": "A quote is addressed to a client: add them first under “Clients and suppliers”.",
       "supplierNumber": "Supplier’s number",
+      "ownNumber": "Invoice number (optional: if it was already issued)",
+      "ownNumberPlaceholder": "Empty: numbered automatically",
+      "attachFile": "Attach the invoice (photo or PDF, optional)",
+      "openFile": "View the file: {{name}}",
+      "addFile": "Attach the scanned invoice",
+      "replaceFile": "Replace the attachment",
+      "removeFile": "Remove the attachment",
+      "removeFileConfirm": "Remove the attachment from this document?",
+      "fileAdded": "Attachment saved.",
+      "fileRemoved": "Attachment removed.",
+      "fileFailed": "The attachment could not be opened.",
       "validUntil": "Valid until",
       "lines": "Lines",
       "lineLabel": "Description",
@@ -8126,7 +8172,7 @@
     "complete": "Complete",
     "why": {
       "balance": "what is left of the month once spending is paid",
-      "reserve": "how many months your available savings (safety reserve) cover",
+      "reserve": "how many months of essential spending your emergency fund covers",
       "debt": "the share of your income taken by instalments",
       "savings": "the share of your income set aside",
       "goals": "whether your goals progress as planned",
@@ -8137,7 +8183,7 @@
     "historyHint": "Each point is the index as it was read that month; it is never recomputed afterwards.",
     "dimensionsChart": "The seven dimensions of the index",
     "measure": {
-      "balance": "Net flow ÷ income: {{value}}",
+      "balance": "(Income − spending) ÷ income: {{value}}",
       "reserve": "Reserve: {{value}} months of essential expenses",
       "debt": "Instalments ÷ income: {{value}}",
       "savings": "Savings ÷ income: {{value}}"
@@ -8295,10 +8341,11 @@
     "reserve": {
       "title": "Safety reserve",
       "open": "View",
-      "none": "No savings account is tracked yet: the safety reserve is measured on your available savings.",
-      "noneForAccount": "This account is not a savings account: it does not count in the safety reserve.",
-      "create": "Add a savings account",
-      "missing": "{{amount}} still missing to reach your target."
+      "none": "No safety reserve yet (2 to 6 months of salary).",
+      "noneForAccount": "No safety reserve on this account.",
+      "create": "Set it up",
+      "missing": "{{amount}} still missing to reach your target.",
+      "noneRatio": "No savings account tracked: the reserve is measured on your available savings."
     },
     "upcoming": "Coming up",
     "calendar": "Calendar",
@@ -8328,7 +8375,27 @@
     "plannedFlow": "Expected flow (with the income still expected)",
     "plannedFlowDetail": "Received {{received}} + still expected {{expected}} − spending {{expenses}}.",
     "advanceIncomeHint": "Including {{label}}: {{amount}}, received on {{date}} to fund this period.",
-    "otherCurrencies": "Movements in {{currencies}} are not added to those in {{currency}}: choose their account to see them."
+    "otherCurrencies": "Movements in {{currencies}} are not added to those in {{currency}}: choose their account to see them.",
+    "transfers": "Transfers",
+    "carry": {
+      "left": "Balance left (previous period)",
+      "negative": "Overdraft from the previous period",
+      "leftHint": "Balance left from the previous period: {{amount}}, apart from this period’s income.",
+      "negativeHint": "Overdraft from the previous period: {{amount}}.",
+      "question": "The previous period ended with an overdraft of {{amount}}. What do you want to do with it?",
+      "settle": "Settle it with my income",
+      "visible": "Leave it visible",
+      "hide": "Remove it from the display",
+      "choice": {
+        "settle": "It is deducted from this period’s income.",
+        "visible": "It stays visible, not deducted from your income.",
+        "hide": "It is no longer shown (the account’s real balance does not change)."
+      }
+    },
+    "overspend": {
+      "beyond": "You spent {{amount}} more than your income for the period.",
+      "eatsCarry": "You spent {{amount}} more than your income for the period: you are eating into your balance left."
+    }
   },
   "finProfile": {
     "incomeRegularity": "How regular my income is",
@@ -8420,7 +8487,7 @@
     },
     "startBalance": "Balance at the start of the month",
     "endBalance": "Balance at the end of the month",
-    "balanceNote": "The net flow is what came in minus what went out during the month; the balances say what money you started with and ended with.",
+    "balanceNote": "The net flow is everything that came in minus everything that went out during the period — income, spending, transfers and savings; the balances say what money you started and ended with.",
     "account": "Account",
     "advanceIn": "{{label}} received on {{date}} ({{amount}}) funds this month: it is counted in its income and taken out of the start balance.",
     "advanceOut": "{{amount}} received this month for the next one are in the end balance, not in this month’s flow.",
@@ -8432,7 +8499,9 @@
     "gapSavingsOut": "{{amount}} set aside this month (savings): it left the balance without being an expense.",
     "gapSavingsIn": "{{amount}} taken back from your savings this month: it came back to the balance without being income.",
     "gapTransfersOut": "{{amount}} transferred to accounts outside this balance: it left it without being an expense.",
-    "gapTransfersIn": "{{amount}} received from accounts outside this balance: it came in without being income."
+    "gapTransfersIn": "{{amount}} received from accounts outside this balance: it came in without being income.",
+    "fluxExplainMovesIn": "{{income}} of income − {{expenses}} of spending + {{moves}} of transfers and savings in = {{flux}} of net flow.",
+    "fluxExplainMovesOut": "{{income}} of income − {{expenses}} of spending − {{moves}} of transfers and savings out = {{flux}} of net flow."
   },
   "education": {
     "yourParcours": "Your path: {{name}}",
@@ -9118,7 +9187,9 @@
     "clientReplaces": "Figures of the reference document ({{source}}): they replace our fictional assumptions for this support. The price scale is kept for positions already bought.",
     "clientAdded": "Real instrument, yearly prices from the reference document ({{source}}).",
     "interpolated": "Between two published yearly prices, the months are interpolated; after the last price, the price stays flat.",
-    "mixedNote": "Some supports carry the real data of the reference document (listed shares, DZAIRINDEX, metals, gold, savings, government bond): they are marked as such."
+    "mixedNote": "Some supports carry the real data of the reference document (listed shares, DZAIRINDEX, metals, gold, savings, government bond): they are marked as such.",
+    "quarterlyInterest": "The savings book’s interest is paid every quarter (end of March, June, September, December).",
+    "latestPoint": "Latest point: {{source}}"
   },
   "colorPicker": {
     "legend": "Colour",
@@ -9683,7 +9754,8 @@
       "islamic": "Islamic finance",
       "metals": "Inflation and metals",
       "backtest": "Backtest",
-      "quality": "Data quality"
+      "quality": "Data quality",
+      "annexA": "Share yields (Annex A)"
     },
     "stockTitle": "Share sheet",
     "share": "Share",
@@ -9721,7 +9793,8 @@
       "silver": "Silver",
       "platinum": "Platinum"
     },
-    "backtestRules": "Rules: fractional units for learning; gross of fees and taxes; dividends cashed, not reinvested; free shares applied to quantities; metals in dinars = metal performance × exchange-rate effect. Bonds, deposits and foreign-currency accounts: see the reference values below."
+    "backtestRules": "Rules: fractional units for learning; gross of fees and taxes; dividends cashed, not reinvested; free shares applied to quantities; metals in dinars = metal performance × exchange-rate effect. Bonds, deposits and foreign-currency accounts: see the reference values below.",
+    "annexAIntro": "How to read the yields of the Algiers stock exchange shares, 2025 financial year and current price: two different measures, not to be mixed."
   },
   "academy": {
     "title": "Validate module {{code}}",
@@ -10854,14 +10927,14 @@
   },
   "safetyReserve": {
     "title": "Safety reserve",
-    "intro": "How many months your available savings would cover your essential expenses.",
-    "notTheFund": "The safety reserve counts all your available savings. The emergency fund is a separate goal, with its own amount.",
+    "intro": "How many months of salary your safety reserve covers.",
+    "notTheFund": "The safety reserve is counted in months of salary (2 to 6). The emergency fund is counted in months of essential spending.",
     "openFund": "See the emergency fund",
-    "summary": "Your available savings are {{savings}}. Your essential expenses are {{essential}} a month: your reserve covers {{months}} months, for a target of {{target}} months. {{gap}} is missing.",
+    "summary": "Your reserve holds {{capital}}. Your monthly salary is {{salary}}: it covers {{months}} months of salary, for a goal of {{target}} months. {{gap}} is missing.",
     "months": "Months of reserve",
     "savings": "Available savings",
     "essential": "Essential expenses per month",
-    "gaugeCaption": "Months covered by your available savings, against your target",
+    "gaugeCaption": "Months of salary covered by your reserve, against your goal",
     "compositionTitle": "What your reserve is made of",
     "noSavingsAccount": "No savings account is tracked yet.",
     "addAccount": "Add a savings account",
@@ -10870,9 +10943,60 @@
     "essentialHowTo": "Set your essential expenses",
     "method": {
       "savings": "Available savings: the balance of your savings accounts.",
-      "months": "Months of reserve: available savings ÷ one month of essential expenses.",
+      "months": "Months covered: what is in the reserve ÷ monthly salary.",
       "gap": "Missing: target in months × essential expenses − available savings.",
-      "difference": "The emergency fund only counts the money put in that goal."
+      "difference": "The emergency fund is computed on your essential spending.",
+      "salary": "Monthly salary: your declared salaries (otherwise your declared income), per month.",
+      "target": "Target: monthly salary × the number of months chosen, 2 to 6.",
+      "capital": "In the reserve: the money put in this goal (or its account’s balance, if it has one). Your other savings are not counted."
+    },
+    "goalName": "Safety reserve",
+    "created": "Your safety reserve is created. Open it to put money in.",
+    "retargeted": "The target now follows your salary.",
+    "monthsChoice": "Number of months of salary",
+    "noSalary": "No salary declared: the reserve is computed on your monthly salary.",
+    "declareSalary": "Declare my salary",
+    "salaryFrom": "Monthly salary used: {{amount}} ({{labels}}).",
+    "incomesFrom": "No income is declared as a salary: the computation uses your declared income, {{amount}} a month.",
+    "monthsCovered": "Months of salary covered",
+    "capital": "In the reserve",
+    "monthlySalary": "Monthly salary",
+    "monthsUnit": "months of salary",
+    "goalsTitle": "Your reserve",
+    "contribute": "put money in",
+    "retarget": "Aim at {{amount}}",
+    "createTitle": "Set up your reserve",
+    "create": "Create my reserve of {{amount}}",
+    "noneYet": "No safety reserve yet: 2 to 6 months of your salary, set aside.",
+    "open": "See my safety reserve",
+    "setUp": "Set it up",
+    "formHint": "{{months}} × {{amount}} of monthly salary. The amount can still be changed.",
+    "monthsOption_one": "{{count}} months of salary",
+    "monthsOption_other": "{{count}} months of salary",
+    "chooseMethod": "How do you want to measure your safety reserve?",
+    "methods": {
+      "salaire": {
+        "label": "In months of salary",
+        "rule": "A goal of its own: 2 to 6 months of salary set aside."
+      },
+      "epargne": {
+        "label": "Savings / essential spending ratio",
+        "rule": "All your available savings ÷ your essential spending of a month."
+      },
+      "result": "Today: {{months}} months"
+    },
+    "ratio": {
+      "intro": "How many months your available savings would cover your essential spending.",
+      "notTheFund": "With this ratio, the reserve counts all your available savings. The emergency fund is a separate goal, with its own amount.",
+      "summary": "Your available savings are {{savings}}. Your essential spending is {{essential}} a month: your reserve covers {{months}} months, for a target of {{target}} months. {{gap}} is missing.",
+      "gaugeCaption": "Months covered by your available savings, against your target",
+      "monthsRule": "Months of reserve: available savings ÷ essential spending of a month."
     }
+  },
+  "flowDetail": {
+    "transfersIn": "Transfers received",
+    "transfersOut": "Transfers sent",
+    "savingsBack": "Savings taken back",
+    "savingsSet": "Savings set aside"
   }
 }

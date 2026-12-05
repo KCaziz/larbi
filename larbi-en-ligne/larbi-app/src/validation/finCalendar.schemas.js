@@ -155,6 +155,8 @@ export const calendarQuerySchema = z
     currency: currencySchema.optional(),
     solde: queryAmount.optional(),
     seuilTension: queryAmount.optional(),
+    // 2026-12-05: the account chosen on the other screens (R17-05).
+    accountId: z.string().uuid().optional(),
   })
   .strict()
   .refine((query) => Boolean(query.from) === Boolean(query.to), { message: 'A period needs both ends' })

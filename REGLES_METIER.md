@@ -104,6 +104,7 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 | RM-57 | **Budget journalier** = max(0, restant) / jours restants ; le dépassement est affiché à part. Moyenne par jour = dépenses / jours écoulés (≥ 1) ; projection = moyenne × jours de la période. | PB-F011 à PB-F013 | BUD | finBudget |
 | RM-58 | Un budget créé après des dépenses les agrège aussitôt ; le modifier ou le supprimer ne touche aucune transaction. | 10B | BUD | finBudget |
 | RM-59 | Deux budgets du même nom sont refusés sur la même période ; d'un mois à l'autre, le même nom est accepté (budget reconduit). | R29-06 | BUD | finBudgetR28 |
+| RM-61 | **Répartir selon 50/30/20 (ou 80/20)** : sur les revenus de la période du budget, besoins 50 %, envies 30 %, épargne 20 % ; chaque enveloppe garde son poids dans sa poche, une enveloppe « Épargne / investissement » est proposée s'il n'y en a pas ; rien n'est modifié avant « Appliquer » (ARC-08). | R32 (client : « je ne trouve pas comment le répartir ») |
 | RM-60 | Une période qui n'est pas un nombre entier de mois ne rapporte pas les revenus mensuels : aucun reste à affecter n'est inventé. | PB-F009 | BUD | finBudget |
 
 ## 7. Objectifs
@@ -120,8 +121,8 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 | ID | Règle | Source | Écrans | Test |
 |---|---|---|---|---|
 | RM-80 | Le **fonds d'urgence** est un objectif (GO-01). Mois couverts = **capital de l'objectif** / dépenses essentielles d'un mois ; cible = dépenses essentielles × cible en mois ; manque = max(0, cible − capital). | PB-F017 à PB-F019, GO-01 | FU, SYN R-08 | finReserve |
-| RM-81 | La **réserve de sécurité** mesure **toute l'épargne disponible** : mois de réserve = épargne liquide / dépenses essentielles ; manque = cible × essentielles − épargne liquide. Le portefeuille fictif et les actifs illiquides sont exclus. | C12, F014 à F016, R31-04 | RS, ACC (carte), SF | finRecette31, I5 |
-| RM-82 | **Épargne liquide = solde des comptes de type « Compte d'épargne ».** Les comptes courants, espèces, placements et le portefeuille fictif sont exclus. Chaque compte retenu est listé (« Ce qui compose votre réserve »). | validé par le client le 2026-12-03 (« garde le calcul du site ») | RS | finRecette31 |
+| RM-81 | La **réserve de sécurité** est un **objectif** (modèle GO-18, proposé à la création d'un objectif et affiché dans « Objectifs & sécurité ») : montant visé = **salaire mensuel × 2, 3, 4, 5 ou 6 mois** (au choix, modifiable) ; mois couverts = capital de l'objectif ÷ salaire mensuel ; manque = max(0, visé − capital). Formules RS-01 à RS-03. | client, 2026-12-05 (remplace la lecture R31 « toute l'épargne des comptes d'épargne ») | RS, ACC (carte), objectifs | finRecette32 |
+| RM-82 | **Salaire mensuel** = les revenus déclarés comme salaire, ramenés au mois ; à défaut, l'ensemble des revenus déclarés (dit à l'écran). Le capital de la réserve est celui de son objectif (ses contributions, ou son compte s'il en a un) : les autres comptes d'épargne n'y sont pas ajoutés. | client, 2026-12-05 | RS | finRecette32 |
 | RM-83 | Un compte nommé comme le fonds (« Fonds d'urgence ») alors que l'objectif n'est rattaché à aucun compte : le rattachement est **proposé**, jamais fait à la place de la personne. | R31-04 | FU | finRecette31 |
 | RM-84 | Cible en mois par défaut selon le profil : lycéen 1, étudiant 2, jeune actif ou salarié stable 3, revenu irrégulier ou saisonnier 6. Toujours modifiable ; la régularité du revenu est déclarée (« Stable / Irrégulier / Saisonnier »). | GO-01, C3 | FU, RS | finReserve |
 | RM-85 | Dépenses essentielles avant un mois d'historique : l'estimation de la personne, sinon les enveloppes essentielles du budget, sinon les dépenses essentielles déjà enregistrées (un minimum, dit comme tel). | R9-08, R12-01 | FU, RS | finReserve |
@@ -142,7 +143,7 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 | RM-100 | Indice = Σ (sous-score × poids) / Σ poids des dimensions **disponibles**. Une dimension non mesurable sort du calcul et l'indice est dit « partiel ». Jamais un score de crédit ; jamais montré à un mineur. | F053, 21_Sante_Financiere |
 | RM-101 | Poids : équilibre 25, réserve 20, dette 20, épargne 15, objectifs 10, budgets 5, qualité des données 5. | réponse du 2026-10-28 |
 | RM-102 | **Équilibre** = flux net / revenus du mois (les mêmes que l'Accueil). Grille : ≥ 10 % → 100 ; 5–10 % → 85 ; 0–5 % → 65 ; −5–0 % → 30 ; < −5 % → 0. | 10_Sante_Baremes « normalisation détaillée (B) » |
-| RM-103 | **Réserve** = mois de la **réserve de sécurité** (RM-81). Grille : ≥ 6 → 100 ; 3–6 → 85 ; 1–3 → 55 ; 0,5–1 → 30 ; > 0–0,5 → 10 ; 0 → 0. | 10_Sante_Baremes, 12_Reserve |
+| RM-103 | **Réserve / résilience** = mois de dépenses essentielles couverts par le **fonds d'urgence** (RM-80) — depuis le 2026-12-05 la réserve de sécurité se compte en mois de salaire, une autre mesure. Grille : ≥ 6 → 100 ; 3–6 → 85 ; 1–3 → 55 ; 0,5–1 → 30 ; > 0–0,5 → 10 ; 0 → 0. | 10_Sante_Baremes, 12_Reserve |
 | RM-104 | **Dette** = taux d'effort (RM-90, RM-91). Grille : ≤ 20 % → 100 ; ≤ 30 % → 80 ; ≤ 40 % → 50 ; ≤ 50 % → 25 ; au-delà → 0. | 10_Sante_Baremes (barème 8.1) |
 | RM-105 | **Épargne** = taux d'épargne du mois (RM-32). Grille : ≥ 20 % → 100 ; 10–20 % → 80 ; 5–10 % → 60 ; 0–5 % → 30 ; < 0 → 0. | 10_Sante_Baremes |
 | RM-106 | **Budgets** : pour chaque budget, r = réel / alloué ; 100 si r ≤ 1, 100 × (2 − r) entre 1 et 2, 0 au-delà ; moyenne pondérée par l'alloué ; sans budget, non calculé. | C5 |
@@ -155,7 +156,13 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 |---|---|---|
 | RM-110 | Solde total (ou du compte choisi) en grand, accès direct à la Synthèse, revenus, dépenses et flux de la période choisie (Jour, Semaine, Mois, 90 jours, Année, Période). La période choisie s'applique à tous les chiffres et graphiques de la page. | ACC-01 à ACC-06 |
 | RM-111 | Les chiffres de l'Accueil sont ceux de la Synthèse pour la même période et le même compte (invariant I1). | ACC-02 |
-| RM-112 | Carte « Réserve de sécurité » : mois couverts, cible, manque (RM-81). | ACC-12, R31-04 |
+| RM-112 | Carte « Réserve de sécurité » : mois de salaire couverts, cible, manque (RM-81). | ACC-12, R32 |
+| RM-115 | **Le calendrier suit le compte choisi** comme les autres écrans : un compte tenu hors du total n'y apparaît, prévu comme réel, que lorsqu'on le choisit ; sur le total, ni son prévu ni son réel. | R32 (client : « revenu réel non calculé ») |
+| RM-116 | **Une action n'est faite qu'une fois** : une même écriture déjà en cours n'est jamais renvoyée (double clic), et une contribution porte une clé anti-répétition réservée dès son arrivée au serveur ; une contribution se supprime depuis son objectif (le virement est annulé sur les deux comptes). | R32 |
+| RM-119 | **Flux net (PB-F006 v2, client 2026-12-05)** : toutes les opérations qui entrent et sortent du périmètre — revenus − dépenses + virements reçus − virements émis + épargne reprise − épargne mise. Deux comptes du total se compensent. Revenus et dépenses restent sans virements (PB-F004, PB-F005) ; l'indice de santé lit (revenus − dépenses) ÷ revenus — validé par le client. | R32 |
+| RM-120 | **Réserve de sécurité, méthode au choix** : « mois de salaire » (objectif GO-18, RS-01 à RS-03) ou « ratio » (épargne liquide ÷ dépenses essentielles, F014 à F016, écran C12). Le choix est retenu par personne ; par défaut, mois de salaire. L'Accueil suit la méthode choisie. | R32 |
+| RM-117 | **Compte professionnel** : le titulaire d'une organisation peut relier un de ses comptes personnels (ouvert, même devise). Chaque règlement de facture fait ensuite y crée un mouvement réel — vente encaissée = revenu « Autre revenu », achat payé = dépense « Autre dépense variable » — dans la même transaction que le règlement. Rien pour un règlement futur, un compte archivé ou d'une autre devise. Catégories validées par le client le 2026-12-05. | R32 |
+| RM-118 | Une facture existante s'enregistre avec son numéro et sa pièce (photo ou PDF), privée à l'organisation et supprimée avec le document. | R32 |
 | RM-113 | La liste des mouvements de l'Accueil suit la période choisie (« Mois » = le mois en cours) ; chaque mouvement affiche sa propre catégorie. | ACC-05, audit 2026-12-03 |
 | RM-114 | Un compteur dit sa période : « à pointer ce mois-ci » (Synthèse) ou « tous mois confondus » (Aujourd'hui). | audit 2026-12-03 |
 

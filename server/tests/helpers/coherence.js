@@ -92,9 +92,11 @@ export async function audit({ months = [-2, -1, 0], budgets = [] } = {}) {
       const flow = await req('GET', `/comptes/${row.id}/flux?from=${monthStart(offset).toISOString()}&to=${monthEnd(offset).toISOString()}`);
       check(same(value(scoped.revenus), value(scopedReport.revenus)), `I2 ${month} « ${row.label} » revenus : Accueil ${value(scoped.revenus)} ≠ rapport ${value(scopedReport.revenus)}`);
       check(same(value(scoped.depenses), value(scopedReport.depenses)), `I2 ${month} « ${row.label} » dépenses : Accueil ${value(scoped.depenses)} ≠ rapport ${value(scopedReport.depenses)}`);
-      const pageIncome = flow.entrees.revenus + flow.entrees.soldeInitial;
+      // R33: on one account, a transfer is an income or a spending « Transfert » (its own line on the page).
+      const pageIncome = flow.entrees.revenus + flow.entrees.soldeInitial + flow.entrees.virementsRecus;
+      const pageSpent = flow.sorties.depenses + flow.sorties.virementsEnvoyes;
       check((value(scoped.revenus) ?? 0) === pageIncome, `I2 ${month} « ${row.label} » revenus : Accueil ${value(scoped.revenus)} ≠ page du compte ${pageIncome} (revenus ${flow.entrees.revenus} + revenu initial ${flow.entrees.soldeInitial})`);
-      check((value(scoped.depenses) ?? 0) === flow.sorties.depenses, `I2 ${month} « ${row.label} » dépenses : Accueil ${value(scoped.depenses)} ≠ page du compte ${flow.sorties.depenses}`);
+      check((value(scoped.depenses) ?? 0) === pageSpent, `I2 ${month} « ${row.label} » dépenses : Accueil ${value(scoped.depenses)} ≠ page du compte ${pageSpent}`);
       const scopedPoint = (await req('GET', `/argent/synthese/historique?months=6&accountId=${row.id}`)).points.find((p) => p.month === month);
       check(!scopedPoint || (scopedPoint.fluxNet ?? 0) === (value(scoped.fluxNet) ?? 0), `I2 ${month} « ${row.label} » flux : Accueil ${value(scoped.fluxNet)} ≠ courbe du compte ${scopedPoint?.fluxNet}`);
     }
@@ -122,9 +124,11 @@ export async function audit({ months = [-2, -1, 0], budgets = [] } = {}) {
     for (const row of accounts.filter((a) => !a.archivedAt && !a.liability)) {
       const scoped = (await req('GET', `/accueil?${range}&accountId=${row.id}`)).synthese;
       const flow = await req('GET', `/comptes/${row.id}/flux?${range}`);
-      const pageIncome = flow.entrees.revenus + flow.entrees.soldeInitial;
+      // R33: on one account, a transfer is an income or a spending « Transfert » (its own line on the page).
+      const pageIncome = flow.entrees.revenus + flow.entrees.soldeInitial + flow.entrees.virementsRecus;
+      const pageSpent = flow.sorties.depenses + flow.sorties.virementsEnvoyes;
       check((value(scoped.revenus) ?? 0) === pageIncome, `I1b ${label} « ${row.label} » revenus : Accueil ${value(scoped.revenus)} ≠ page du compte ${pageIncome}`);
-      check((value(scoped.depenses) ?? 0) === flow.sorties.depenses, `I1b ${label} « ${row.label} » dépenses : Accueil ${value(scoped.depenses)} ≠ page du compte ${flow.sorties.depenses}`);
+      check((value(scoped.depenses) ?? 0) === pageSpent, `I1b ${label} « ${row.label} » dépenses : Accueil ${value(scoped.depenses)} ≠ page du compte ${pageSpent}`);
     }
   }
 
@@ -141,17 +145,23 @@ export async function audit({ months = [-2, -1, 0], budgets = [] } = {}) {
   const health = today.aujourdhui.santeFinanciere;
   const home = (await req('GET', '/accueil')).synthese;
   const by = Object.fromEntries((health?.dimensions ?? []).map((row) => [row.key, row]));
-  if (value(home.revenus)) {
-    const ratio = value(home.fluxNet) / value(home.revenus);
-    check(by.balance && Math.abs(by.balance.mesure - ratio) < 1e-9, `I5 équilibre : santé ${by.balance?.mesure} ≠ flux/revenus de l'Accueil ${ratio}`);
+  // R32 (validated by the client): the health index reads the activity — (revenus − dépenses) ÷ revenus,
+  // without transfers nor savings.
+  const activityIncome = value(home.revenusActivite ?? home.revenus);
+  if (activityIncome) {
+    const ratio = value(home.fluxActivite ?? home.fluxNet) / activityIncome;
+    check(by.balance && Math.abs(by.balance.mesure - ratio) < 1e-9, `I5 équilibre : santé ${by.balance?.mesure} ≠ (revenus − dépenses)/revenus de l'Accueil ${ratio}`);
   } else {
     check(by.balance?.score === null, `I5 équilibre noté ${by.balance?.score} sans revenus à l'Accueil`);
   }
   // I1 — « Aujourd'hui » shows the same flux as the Accueil.
   const kpi = (today.aujourdhui.kpis ?? []).find((row) => row.key === 'netFlow');
   check(!kpi || same(value(kpi.answer), value(home.fluxNet)), `I1 Aujourd'hui flux ${value(kpi?.answer)} ≠ Accueil ${value(home.fluxNet)}`);
+  // The health index's reserve is the emergency fund (months of essential spending, R32);
+  // the Accueil's card is the safety reserve (months of salary).
+  const fund = await req('GET', '/reserve');
+  check(same(by.reserve?.mesure ?? null, value(fund.moisReserve)), `I5 réserve : santé ${by.reserve?.mesure} ≠ fonds d'urgence ${value(fund.moisReserve)}`);
   const reserve = await req('GET', '/reserve/securite');
-  check(by.reserve?.mesure === value(reserve.moisReserve), `I5 réserve : santé ${by.reserve?.mesure} ≠ page Réserve ${value(reserve.moisReserve)}`);
   const homeFull = await req('GET', '/accueil');
   check(same(value(homeFull.reserve.moisReserve), value(reserve.moisReserve)), `I5 réserve : carte de l'Accueil ${value(homeFull.reserve.moisReserve)} ≠ page Réserve ${value(reserve.moisReserve)}`);
 

@@ -89,6 +89,9 @@ model User {
   // recommendation, which the client's own wording ("cible choisie par
   // l'utilisateur") rules out — F015/F016 read null as "non calculé", not 0.
   finReserveTargetMonths  Int?
+  // R32 (2026-12-05): how the person measures the safety reserve — "salaire" (2 to 6 months of salary,
+  // a goal of its own) or "epargne" (the ratio of screen C12: liquid savings ÷ essential expenses).
+  finReserveMethod        String?                  @db.VarChar(10)
   // « Régularité du revenu = Stable | Irrégulier | Saisonnier » (the client's
   // answer C3, 2026-10-28): declared by the person, never changed by the
   // system. Irregular or seasonal raises the emergency fund's default target
@@ -515,6 +518,8 @@ model FinIncome {
 // opening balance and the realised movements, so it can never drift from them.
 model FinAccount {
   id                String           @id @default(uuid())
+  // R32-09: the organisations whose payments land on this account (set by their owner).
+  linkedBusinesses  FinBusiness[]    @relation("BusinessLinkedAccount")
   userId            String
   user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   label             String           @db.VarChar(80)
@@ -2080,6 +2085,11 @@ model Media {
   sharedExpenseId String?           @unique
   sharedExpense   FinSharedExpense? @relation("SharedExpenseReceipt", fields: [sharedExpenseId], references: [id], onDelete: Cascade)
 
+  // R32-08 (2026-12-05): the scan of an invoice or purchase recorded in the business space — its
+  // own number kept, the paper attached. Private, readable by the organisation's members only.
+  businessDocumentId String?              @unique
+  businessDocument   FinBusinessDocument? @relation("BusinessDocumentFile", fields: [businessDocumentId], references: [id], onDelete: Cascade)
+
   // Target of the composite foreign key from lesson_blocks: a block can only show a file
   // that belongs to ITS OWN lesson.
   @@unique([id, courseId])
@@ -2612,6 +2622,10 @@ model FinBusiness {
   userId               String
   user                 User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
   name                 String                      @db.VarChar(160)
+  // R32-09 (2026-12-05, « compte spécial professionnel »): a personal account of the OWNER where every
+  // payment of an invoice becomes a movement — received → income, paid → expense. Set by the owner only.
+  linkedAccountId      String?
+  linkedAccount        FinAccount?                 @relation("BusinessLinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
   tradeName            String?                     @db.VarChar(160)
   // PUB-01 to PUB-10 (tab 01_PUBLICS): which home, path and indicators fit.
   publicKey            String?                     @db.VarChar(10)
@@ -2874,6 +2888,7 @@ model FinBusinessDocument {
   lines             FinBusinessDocumentLine[]
   reminders         FinBusinessReminder[]
   stockMoves        FinBusinessStockMove[]
+  attachment        Media?                     @relation("BusinessDocumentFile")
 
   // Un numéro de document est unique dans l'entreprise qui l'émet : deux
   // factures portant le même numéro sont une erreur de saisie, pas deux

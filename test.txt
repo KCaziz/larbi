@@ -1,7 +1,9 @@
-1- lui c'est le budget du mois de décembre le revenu ne s'affiche pas. Le reste à affecté n'est pas juste. Je ne sais pas c'est quoi exactement ce problème car depuis presque un mois le même problème revient les captures sont dans le dossier @budget
-2- Pour cette section les comptes ne sont pas à jour pour ce qui est des dépenses revenus et transfert ou tous rien n'est mentionné. Il doit être actualisé les captures sont dans le dossier @mouvement
-3- Pour la synthèle flux net passe de 100850 à 0 sans aucune justification alors que ce montant on ne sait pas d'où il a été ramené et le 0 aussi. capture @synthese 
-4- La réserve de sécurité et le fond d'urgence ne sont pas pareil. On en a discuté la dernière fois et je pensais que tu avais pris en charge ce problème. capture @fond durgence
-5- Pour indice de santé financière  les ratios et les calculs de l'indice ne sont pas compatibles à ce que je t'ai envoyé. capture @sante financiere
-6- Le problème est le même le solde à augmenté tandis que rien n'a été porté ni sur le revenu ni sur le flux ce qui engendre d'autres problèmes dans les autres sections capture @acceuil 
+- je veut que chaque boutton soit relier a la section qu'il declanche je m'explique si je clique sur le boutton enveloppe par exemple je veut que ca m'emene directmeent au forms pour la creation d'une enveloppe qui s'est afficher et ceux pour touts les bouttons qui declanche une creation de formulaires ou de scenarion ou n'importe qu'elle nouvelles elements a la page 
+ pour les transferts ils doivent être comptabilisés cad le compte qui va être débité donc transféré c'est un moins donc ça doit figurer dans les flux et dans les dépenses. Pour le compte ou l'on a transféré c'est un plus donc il doit être crédité et ça doit s'afficher dans les flux comme crédit et dans le compte, ça devrait aussi s'afficher sur le revenu mais comme un transfert. Maintenant pour un compte qui reçoit un salaire. 
+ Et le mois d'après le solde est encore créditeur il doit figurer dans le revenu mais comme solde restant et quand le salaire est versé il est porté sur le revenu mais doit revêtir une autre couleur pour se distinguer du solde restant. 
+ Le principe est de consommer le le revenu mensuel et dans le cas d'un dépassement ça doit être signalé à l'utilisateur. Dans le deuxième cas le solde restant est nul donc le total du revenu est consommé donc ça va entamer avec le nouveau revenu. 
+ Dans le cas où le solde est négatif pour le mois précédent, la proportion doit être signalée et visible sur le camenbert et la solution doit demander à l'utilisateur s'il compte bien la solder avec le revenu prochain ou la laisser visible ou bien la supprimer carrément.
 
+ Il faut qu'il est une synchronisation
+
+pour ce qui du scrolle tu a juste fait le cas des enveloppe alors que je veut que ca soit pour touts les bouttons qui cree du contenu

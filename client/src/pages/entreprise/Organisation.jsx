@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Building2, FileBadge, History, Plus, Save, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { Building2, FileBadge, History, Landmark, Plus, Save, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { api, ApiError, errorKey, WRITE_DONE_EVENT } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatDate } from '../../lib/format.js';
@@ -25,7 +25,7 @@ const INTERNATIONAL_PUBLICS = ['PUB-08', 'PUB-09', 'PUB-10'];
 export const spaceOfPublic = (key) => (INTERNATIONAL_PUBLICS.includes(key) ? 'international' : 'professionnel');
 export const publicsOfSpace = (space) => PUBLICS.filter((key) => spaceOfPublic(key) === space);
 export const ROLES = ['owner', 'finance_manager', 'accountant_internal', 'accountant_external', 'collaborator', 'project_manager', 'storekeeper', 'hr_manager', 'reader'];
-const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound', 'solutionClosed'];
+const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound', 'solutionClosed', 'ownerOnly', 'linkedAccountCurrency'];
 
 // The words of a refusal: the reason the server gave when we know it.
 export function organisationError(t, err) {
@@ -551,6 +551,74 @@ export function JournalSection() {
             </li>
           ))}
         </ol>
+      )}
+    </section>
+  );
+}
+
+/**
+ * R32-09 (2026-12-05, « compte spécial professionnel »): the owner chooses one of their personal accounts;
+ * every payment of an invoice then lands there as a movement — received → income, paid → expense.
+ */
+export function LinkedAccountSection({ business, isOwner, onSaved }) {
+  const { t } = useTranslation();
+  const accounts = useApi(isOwner ? '/fin/comptes' : null);
+  const [chosen, setChosen] = useState(business.linkedAccountId ?? '');
+  const [message, setMessage] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const usable = (accounts.data?.accounts ?? []).filter((account) => !account.archivedAt && !account.liability && account.currency === business.currency);
+
+  const save = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api.put('/fin/entreprise', { linkedAccountId: chosen || null }, { ifMatch: business.version });
+      setMessage({ kind: 'ok', text: t(chosen ? 'business.org.linked.saved' : 'business.org.linked.removed') });
+      onSaved?.();
+    } catch (err) {
+      setMessage({ kind: 'error', text: organisationError(t, err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="org-linked-account">
+      <h2 id="org-linked-account">
+        <Landmark size={18} aria-hidden="true" /> {t('business.org.linked.title')}
+      </h2>
+      <p className="business-blocked-intro">{t('business.org.linked.intro')}</p>
+      {!isOwner ? (
+        <p className="fin-hint">{t(business.linkedAccountId ? 'business.org.linked.isLinked' : 'business.org.linked.ownerOnly')}</p>
+      ) : (
+        <form className="business-form" onSubmit={save}>
+          <div className="business-form-row">
+            <label>
+              {fieldLabel(t('business.org.linked.account'))}
+              <select value={chosen} onChange={(event) => setChosen(event.target.value)} disabled={busy}>
+                <option value="">{t('business.org.linked.none')}</option>
+                {usable.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="fin-hint">
+            {t('business.org.linked.hint', { currency: business.currency })} <Link to="/app/comptes">{t('business.org.linked.manageAccounts')}</Link>
+          </p>
+          {message && (
+            <p className={message.kind === 'ok' ? 'form-status' : 'form-error'} role="status">
+              {message.text}
+            </p>
+          )}
+          <Button type="submit" variant="secondary" disabled={busy || chosen === (business.linkedAccountId ?? '')}>
+            <Save size={16} aria-hidden="true" />
+            {t('business.org.linked.save')}
+          </Button>
+        </form>
       )}
     </section>
   );

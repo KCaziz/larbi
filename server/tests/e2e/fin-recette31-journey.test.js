@@ -87,9 +87,9 @@ describe('R31, the client’s captures replayed', { skip: findChrome() ? false :
   });
 
   test('4 — the safety reserve and the emergency fund are two pages', async () => {
+    // R32: the safety reserve is a goal counted in months of salary — the page offers to set it up.
     await b.goto(`${site.url}/app/reserve`);
-    assert.ok(await b.waitText('Ce qui compose votre réserve', 20_000));
-    assert.ok(await b.waitText('Épargne long terme'));
+    assert.ok(await b.waitText('Mettre en place votre réserve', 20_000));
     await b.shot('recette31-reserve');
     await b.goto(`${site.url}/app/objectifs/fonds-urgence`);
     assert.ok(await b.waitText('Rattacher ce compte au fonds', 20_000));
@@ -98,7 +98,7 @@ describe('R31, the client’s captures replayed', { skip: findChrome() ? false :
 
   test('5 — the health index shows each ratio and the grid it is read on', async () => {
     await b.goto(`${site.url}/app/sante`);
-    assert.ok(await b.waitText('Flux net ÷ revenus', 20_000));
+    assert.ok(await b.waitText('(Revenus − dépenses) ÷ revenus', 20_000));
     assert.ok(await b.waitText('Mensualités ÷ revenus'));
     await b.ev("document.querySelector('.fin-health-dimensions').scrollIntoView({ block: 'start' })");
     await b.shot('recette31-health');

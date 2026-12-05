@@ -234,7 +234,8 @@ export function buildDashboard({
   // Les mettre à zéro ferait baisser la note de quelqu'un pour une donnée que
   // personne ne lui a demandée.
   const income = synthesis?.revenus?.resultat ?? null;
-  const netFlowValue = synthesis?.fluxNet?.resultat ?? null;
+  // R32: the health index reads the flow of the activity (income − spending): a transfer to savings is not a loss.
+  const netFlowValue = synthesis?.fluxActivite?.resultat ?? synthesis?.fluxNet?.resultat ?? null;
   const health = financialHealth(
     {
       balance: income && income !== 0 && netFlowValue !== null ? netFlowValue / income : null,

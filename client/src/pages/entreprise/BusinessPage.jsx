@@ -16,7 +16,7 @@ import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
-import { CreateOrganisation, IdentitySection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
+import { CreateOrganisation, IdentitySection, LinkedAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
 import { TradeSection } from './Trade.jsx';
@@ -406,6 +406,7 @@ function BusinessSpace({ space }) {
           )}
 
           {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
+          {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}
 
           {/* P13-05, lot A: who works here, with which rights, and what was done. */}
           {current === 'team' && (

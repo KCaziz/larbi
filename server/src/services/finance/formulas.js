@@ -98,6 +98,17 @@ export const safetyFundTarget = (targetMonths, essentialMonthlyExpenses) =>
 export const safetyFundGap = (target, liquidSavings) =>
   isAmount(target) && isAmount(liquidSavings) ? Math.max(0, target - liquidSavings) : null;
 
+// RS-01 — réserve de sécurité en mois de salaire = capital / salaire mensuel (client, 2026-12-05).
+export const safetyReserveMonths = (capital, monthlySalary) =>
+  isAmount(capital) && isAmount(monthlySalary) && monthlySalary > 0 ? ratio(capital, monthlySalary) : null;
+
+// RS-02 — montant cible = salaire mensuel × mois choisis (2 à 6).
+export const safetyReserveTarget = (months, monthlySalary) =>
+  Number.isFinite(months) && months > 0 && isAmount(monthlySalary) ? roundAmount(months * monthlySalary) : null;
+
+// RS-03 — manque = max(0, montant cible − capital).
+export const safetyReserveGap = (target, capital) => (isAmount(target) && isAmount(capital) ? Math.max(0, target - capital) : null);
+
 // --- Debt (F017-F019) ------------------------------------------------------
 
 // F017 — service mensuel = Σ mensualités obligatoires (active debts only)

@@ -191,7 +191,7 @@ export function consumedByCategory(movements) {
  * `provisions` the active provisions: their monthly amount (F045) is the third
  *             allocation outside the budget (client's answer C2, 2026-10-28)
  */
-export function buildBudgetView({ budget, envelopes = [], movements = [], incomes = [], goals = [], provisions = [], carry = null, startBalance = null, expectedIncome, shiftedIncome = null, otherBudgets = [], now = new Date() }) {
+export function buildBudgetView({ budget, envelopes = [], movements = [], incomes = [], goals = [], provisions = [], carry = null, startBalance = null, carryChoice = null, expectedIncome, shiftedIncome = null, otherBudgets = [], now = new Date() }) {
   const currency = budget.currency;
   const warnings = [];
 
@@ -349,7 +349,11 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
   // unless the person switched that off. It is a fact (the accounts' balance), so it is
   // added only to a period whose declared incomes could be added — a period that is
   // not a whole number of months compares nothing, as before.
-  const balanceResource = budget.countBalance !== false && startBalanceShown !== null ? startBalanceShown : null;
+  // R33: the balance left is shown APART from the income of the month (« le budget se fait sur la base du
+  // revenu mensuel en premier, distinct du solde restant »). Negative, it is deducted only when the person
+  // chose to settle it with this income (the default), not when they chose to leave it visible or hide it.
+  const negativeKept = startBalanceShown !== null && startBalanceShown < 0 && (carryChoice === 'visible' || carryChoice === 'hide');
+  const balanceResource = budget.countBalance !== false && startBalanceShown !== null && !negativeKept ? startBalanceShown : null;
   // R17-01 — the income of the period is what has been RECEIVED plus what is
   // still EXPECTED (declared, not received yet), as on the Accueil. Before, it
   // was the declared incomes only: an income received without being declared
@@ -425,6 +429,7 @@ export function buildBudgetView({ budget, envelopes = [], movements = [], income
     // PB-F009, shown as « prévu », never as received.
     ressources: answer('F001', incomeOfPeriod),
     // R13-03: the balance the accounts held at the start, and all the resources (incomes + balance).
+    soldeDebutChoix: startBalanceShown !== null && startBalanceShown < 0 ? (carryChoice ?? 'settle') : null,
     soldeDebut: answer('PB-F002', startBalanceShown, advanceInBalance > 0 ? { inputs: { ...baseInputs, solde_comptes: startBalance, revenu_recu_avant_periode: advanceInBalance } } : {}),
     // R31: the incomes for this period received before it began, by name and date.
     revenusRecusAvant: receivedBefore > 0 ? { total: receivedBefore, liste: shiftedIncome?.avantListe ?? [] } : null,

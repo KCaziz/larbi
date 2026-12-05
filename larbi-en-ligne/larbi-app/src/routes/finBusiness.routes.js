@@ -1,3 +1,4 @@
+import { receiveFile } from '../middleware/upload.js';
 import {
   deleteOrgFirmMandate,
   getAnomalies,
@@ -34,6 +35,9 @@ import {
 import { Router } from 'express';
 import {
   deleteMandate,
+  getDocumentFile,
+  postDocumentFile,
+  removeDocumentFile,
   deleteMember,
   getBusiness,
   getContacts,
@@ -364,6 +368,9 @@ router.post('/entreprise/documents/:id/reglements', validateBody(createPaymentSc
 router.get('/entreprise/documents/export', validateQuery(dashboardQuerySchema), asyncRoute(getExport));
 router.put('/entreprise/documents/:id', validateBody(updateDocumentSchema), asyncRoute(putDocument));
 router.delete('/entreprise/documents/:id', asyncRoute(deleteDocument));
+router.post('/entreprise/documents/:id/justificatif', receiveFile, asyncRoute(postDocumentFile));
+router.get('/entreprise/documents/:id/justificatif', asyncRoute(getDocumentFile));
+router.delete('/entreprise/documents/:id/justificatif', asyncRoute(removeDocumentFile));
 router.post('/entreprise/documents/:id/avoirs', validateBody(createCreditNoteSchema), once, asyncRoute(postCreditNote));
 // R25-04: une facture d'acompte sur un devis ou une pro forma accepté.
 router.post('/entreprise/documents/:id/acompte', validateBody(depositSchema), once, asyncRoute(postDeposit));

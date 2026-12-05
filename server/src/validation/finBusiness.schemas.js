@@ -55,7 +55,8 @@ export const createBusinessSchema = z
   })
   .strict();
 
-export const updateBusinessSchema = createBusinessSchema.partial().strict();
+// R32-09: the owner's personal account where the payments land (null: unlinked).
+export const updateBusinessSchema = createBusinessSchema.extend({ linkedAccountId: z.string().uuid().nullable() }).partial().strict();
 
 // P13-05, lot A: members, mandates.
 const futureDate = isoDate.refine((date) => date > new Date(), { message: 'Must be in the future' });

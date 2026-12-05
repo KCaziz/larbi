@@ -58,12 +58,12 @@ describe('P8-12 — a contribution is a transfer to the goal’s account', () =>
     const res = await t.request('PATCH', `/fin/goals/${goal.id}`, { user, json: { progressStatus: 'paused' } });
     assert.equal(res.body.goal.progressStatus, 'paused');
     const refs = (await t.request('GET', '/fin/goals/references', { user })).body;
-    assert.equal(refs.catalogue.length, 17);
-    // The client's own codes, GO-01 to GO-17 (answer D1).
-    assert.deepEqual(
-      refs.catalogue.map((model) => model.code),
-      Array.from({ length: 17 }, (_, i) => `GO-${String(i + 1).padStart(2, '0')}`),
-    );
+    // The client's own codes, GO-01 to GO-17 (answer D1), and GO-18 « Réserve de
+    // sécurité » (his rule of 2026-12-05), placed right after the emergency fund.
+    assert.equal(refs.catalogue.length, 18);
+    const codes = refs.catalogue.map((model) => model.code);
+    assert.deepEqual([...codes].sort(), Array.from({ length: 18 }, (_, i) => `GO-${String(i + 1).padStart(2, '0')}`));
+    assert.deepEqual(codes.slice(0, 2), ['GO-01', 'GO-18']);
     assert.ok(refs.catalogue.every((model) => model.icon && model.color), 'each model has its icon and colour');
   });
 

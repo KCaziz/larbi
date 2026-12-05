@@ -108,12 +108,27 @@ async function request(path, { method = 'GET', body, signal, idempotencyKey, ifM
   return data;
 }
 
+// 2026-12-05 (client: « en cliquant plusieurs fois ça m'a généré plusieurs
+// flux »): the SAME write (method, address, body) while it is still on its way
+// is never sent a second time — the second click gets the first answer. A
+// different write, or the same one once answered, goes through as usual.
+const inFlight = new Map();
+function once(method, path, body, options) {
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (isForm) return request(path, { ...options, method, body });
+  const key = `${method} ${path} ${body === undefined ? '' : JSON.stringify(body)}`;
+  if (inFlight.has(key)) return inFlight.get(key);
+  const pending = request(path, { ...options, method, body }).finally(() => inFlight.delete(key));
+  inFlight.set(key, pending);
+  return pending;
+}
+
 export const api = {
   get: (path, options) => request(path, options),
-  post: (path, body, options) => request(path, { ...options, method: 'POST', body }),
-  put: (path, body, options) => request(path, { ...options, method: 'PUT', body }),
-  patch: (path, body, options) => request(path, { ...options, method: 'PATCH', body }),
-  delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
+  post: (path, body, options) => once('POST', path, body, options),
+  put: (path, body, options) => once('PUT', path, body, options),
+  patch: (path, body, options) => once('PATCH', path, body, options),
+  delete: (path, options) => once('DELETE', path, options?.body, options),
   // Sends one file in the multipart field "file".
   upload: (path, file, options) => {
     const form = new FormData();
@@ -121,6 +136,15 @@ export const api = {
     Object.entries(options?.fields ?? {}).forEach(([key, value]) => form.append(key, value));
     form.append('file', file);
     return request(path, { ...options, method: 'POST', body: form });
+  },
+  // GETs a stored file (a receipt, the scan of an invoice) with the headers of the page — the
+  // organisation above all, which a bare link would not send — and opens it in a new tab.
+  async openFile(path) {
+    const response = await fetch(`${BASE_URL}${path}`, { credentials: 'include', cache: 'no-store', headers: { ...organisationHeader(path), ...languageHeader() } });
+    if (!response.ok) throw new ApiError(response.status, response.statusText);
+    const url = URL.createObjectURL(await response.blob());
+    window.open(url, '_blank', 'noopener');
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   },
   // POSTs JSON and returns the answer as a file (Blob), e.g. a generated Excel
   // workbook. Errors throw ApiError, like every other call.

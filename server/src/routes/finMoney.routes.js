@@ -21,6 +21,7 @@ import {
   patchTransaction,
   postIncome,
   postReceipt,
+  putCarryChoice,
   postTransaction,
   putIncomeArchived,
   removeIncome,
@@ -46,6 +47,7 @@ import {
   deleteSchema,
   historyQuerySchema,
   moneyHistoryQuerySchema,
+  carryChoiceSchema,
   synthesisQuerySchema,
   updateIncomeSchema,
   updateTransactionSchema,
@@ -91,6 +93,7 @@ router.delete('/transactions/:id', validateBody(deleteSchema), asyncRoute(remove
 router.get('/transactions/:id/historique', asyncRoute(getTransactionHistory));
 
 // Receipts: private storage, served only to the owner, never a public URL.
+router.put('/solde-restant', validateBody(carryChoiceSchema), asyncRoute(putCarryChoice));
 router.post('/transactions/:id/justificatif', receiveFile, asyncRoute(postReceipt));
 router.get('/transactions/:id/justificatif', asyncRoute(getReceipt));
 router.delete('/transactions/:id/justificatif', asyncRoute(removeReceipt));

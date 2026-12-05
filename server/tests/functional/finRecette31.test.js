@@ -118,13 +118,14 @@ describe('R31-02/03/06 — one rule for the salary of the end of the month, on e
 });
 
 describe('R31-04 — the safety reserve is not the emergency fund', () => {
-  test('the reserve counts the savings accounts; the fund its goal, and offers to tie the account named after it', async () => {
+  // R32 (2026-12-05): the safety reserve is a goal counted in months of salary;
+  // the savings accounts are not added to it any more (tested in finRecette32).
+  test('the fund is its goal, and offers to tie the account named after it; the savings accounts are not the safety reserve', async () => {
     const data = await clientData();
     await req('POST', '/goals', { templateKey: 'emergency', label: "Fonds d'urgence", target: 26_700_000, currency: 'DZD' });
     const reserve = await req('GET', '/reserve/securite');
-    assert.equal(reserve.epargneLiquide, 800_000 + 1_250_000, 'every savings account');
-    assert.deepEqual(reserve.composition.map((row) => row.label).sort(), ["Fonds d'urgence", 'Épargne long terme'].sort());
-    assert.ok(reserve.moisReserve.resultat > 0);
+    assert.equal(reserve.hasReserve, false, 'no safety reserve goal yet');
+    assert.equal(reserve.capital, null);
     const fund = await req('GET', '/reserve');
     assert.equal(fund.epargneLiquide, 0, 'the goal holds nothing yet');
     assert.equal(fund.comptesARattacher[0].id, data.fonds.id);
@@ -142,10 +143,9 @@ describe('R31-05 — the health index reads every ratio of the client’s grid',
     assert.equal(by.balance.score, 100);
     assert.equal(by.debt.mesure, 0);
     assert.equal(by.debt.score, 100);
-    // The reserve dimension is the safety reserve's months (all the savings accounts).
-    const reserve = await req('GET', '/reserve/securite');
-    assert.equal(by.reserve.mesure, reserve.moisReserve.resultat);
-    assert.ok(by.reserve.mesure > 0);
+    // The reserve dimension (« mois de dépenses essentielles couverts ») is the emergency fund's (R32).
+    const fund = await req('GET', '/reserve');
+    assert.equal(by.reserve.mesure ?? null, fund.moisReserve.resultat ?? null);
     assert.ok(Math.abs(by.savings.mesure - 800_000 / 6_000_000) < 1e-9);
     assert.equal(by.savings.score, 80);
   });

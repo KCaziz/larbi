@@ -1,7 +1,8 @@
 import { prisma } from '../config/prisma.js';
+import { HttpError } from '../utils/httpError.js';
 import { REFERENCE_CATEGORIES } from '../constants/finCategoryReference.js';
 import { BUDGET_METHODS, METHOD_MAPPING, POCKET_RULES } from '../constants/finBudgetMethods.js';
-import { methodAnalysis } from '../services/finBudgetMethods.service.js';
+import { methodAllocation, methodAnalysis } from '../services/finBudgetMethods.service.js';
 import {
   ALERT_LEVELS,
   BUDGET_RECURRENCES,
@@ -105,6 +106,34 @@ export async function getBudgetMethod(req, res) {
   const data = await loadBudgetData(prisma, req.user.id, budget);
   const view = buildBudgetView({ budget, ...data });
   res.json(await methodAnalysis(prisma, req.user.id, { method: req.query.methode, budget, view, movements: data.movements }));
+}
+
+// 2026-12-05: the distribution of the period's income by the method (50/30/20,
+// 80/20) — proposed (GET), applied to the envelopes when the person asks (POST).
+async function allocationOf(req, method) {
+  const budget = await ownBudget(prisma, req.user.id, req.params.id);
+  const data = await loadBudgetData(prisma, req.user.id, budget);
+  const view = buildBudgetView({ budget, ...data });
+  const ids = data.envelopes.map((envelope) => envelope.categoryId).filter(Boolean);
+  const categories = new Map((await prisma.finCategory.findMany({ where: { id: { in: ids } }, select: { id: true, label: true, family: true, group: true, essential: true } })).map((row) => [row.id, row]));
+  const savings = await prisma.finCategory.findFirst({ where: { key: 'goal.epargne_investissement', userId: null }, select: { id: true } });
+  return { budget, allocation: methodAllocation({ method, budget, view, envelopes: data.envelopes, categories, savingsCategoryId: savings?.id ?? null }) };
+}
+
+export async function getBudgetAllocation(req, res) {
+  res.json((await allocationOf(req, req.query.methode)).allocation);
+}
+
+export async function postBudgetAllocation(req, res) {
+  const { budget, allocation } = await allocationOf(req, req.body.methode);
+  if (!allocation.disponible) throw new HttpError(422, 'Nothing to distribute', { reason: allocation.raison });
+  for (const pocket of allocation.poches) {
+    for (const envelope of pocket.enveloppes) {
+      if (envelope.propose !== envelope.actuel) await updateEnvelope(prisma, req.user.id, budget.id, envelope.id, { value: envelope.propose, reason: `Répartition ${req.body.methode === 'M-01' ? '50/30/20' : '80/20'}` });
+    }
+  }
+  for (const row of allocation.aCreer) await createEnvelope(prisma, req.user.id, budget.id, { categoryId: row.categoryId, kind: 'variable', value: row.montant });
+  res.json((await allocationOf(req, req.body.methode)).allocation);
 }
 
 export async function getBudget(req, res) {

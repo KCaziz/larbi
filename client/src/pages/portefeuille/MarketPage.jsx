@@ -91,6 +91,10 @@ function SupportCard({ support, compared, onCompare }) {
         <p className="market-class">
           {t(support.clientNote ? 'market.clientReplaces' : 'market.clientAdded', { source: support.sourceLabel })}
           {support.interpolated ? ` ${t('market.interpolated')}` : ''}
+          {/* 2026-12-05: the savings book's interest is credited every three months. */}
+          {support.clientNote === 'savingsQuarterly' ? ` ${t('market.quarterlyInterest')}` : ''}
+          {/* 2026-12-05: a point published after the client's document, with its source. */}
+          {support.latestNote ? ` ${t('market.latestPoint', { source: support.latestNote })}` : ''}
         </p>
       )}
 

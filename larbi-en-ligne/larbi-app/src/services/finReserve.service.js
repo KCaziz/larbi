@@ -4,7 +4,7 @@
 // reserve owns outright is the target it chooses (users.finReserveTargetMonths,
 // P3-18's extension). The page itself merges into « Objectifs & sécurité » in
 // P8-12; the measure is corrected now (P8-04, diagnostic n°2, C3 and C4).
-import { defaultEmergencyMonths } from '../constants/finGoal.js';
+import { SAFETY_RESERVE_DEFAULT_MONTHS, SAFETY_RESERVE_MONTHS, SAFETY_RESERVE_TEMPLATE, defaultEmergencyMonths } from '../constants/finGoal.js';
 import { goalsWithCapital } from './finGoal.service.js';
 import { ONBOARDING_QUESTIONS } from '../constants/finOnboarding.js';
 import { HttpError } from '../utils/httpError.js';
@@ -12,7 +12,7 @@ import { essentialCategoryIds } from './finCategory.service.js';
 import { openingIncomes } from './finSynthesis.service.js';
 import { accountsWithBalances } from './finAccount.service.js';
 import { computed } from './finance/contract.js';
-import { livingAllowance, monthlyAmount, safetyFundGap, safetyFundMonths, safetyFundTarget } from './finance/formulas.js';
+import { livingAllowance, monthlyAmount, safetyFundGap, safetyFundMonths, safetyFundTarget, safetyReserveGap, safetyReserveMonths } from './finance/formulas.js';
 
 // The essential expenses are averaged over at most this many whole months.
 const ESSENTIAL_WINDOW_MONTHS = 3;
@@ -338,25 +338,91 @@ export async function buildReserveView(prisma, userId, { currency, targetMonths,
   };
 }
 
-// ---- Réserve de sécurité (screen C12), apart from the emergency fund --------
+// ---- Réserve de sécurité, apart from the emergency fund -----------------------
 
-// The account types whose money is « épargne liquide » (C12: « actifs
-// illiquides exclus par défaut ; ne pas compter portefeuille fictif »): the
-// savings accounts. A default of ours, to be confirmed by the client; every
-// account retained is listed with its balance (« Voir composition »).
+/**
+ * The client's rule of 2026-12-05: « la réserve de sécurité est calculée à
+ * partir des totaux de 2, 3, 4, 5 ou 6 mois de salaire mensuel, contrairement
+ * au fonds d'urgence qui se calcule sur les dépenses mensuelles ». The reading
+ * of R31 (all the savings accounts) « miroite une addition de chiffres destinés
+ * à d'autres besoins »: the reserve is now a GOAL of its own (model GO-18), its
+ * capital is the goal's own (its contributions, or its account), and it is
+ * measured in months of salary.
+ */
+/** The monthly salary: the declared salaries, else every declared income, normalised to the month (F001). */
+export async function monthlySalary(prisma, userId, currency) {
+  const incomes = await prisma.finIncome.findMany({
+    where: { userId, deletedAt: null, archivedAt: null, currency, status: { not: 'fictional' } },
+    select: { label: true, value: true, frequency: true, category: { select: { key: true, group: true } } },
+  });
+  const isSalary = (row) => row.category?.group === 'Salaire & emploi' || /salaire/i.test(row.category?.key ?? '') || /salaire/i.test(row.label ?? '');
+  const salaries = incomes.filter(isSalary);
+  const rows = salaries.length > 0 ? salaries : incomes;
+  const amounts = rows.map((row) => monthlyAmount(row.value, row.frequency)).filter((amount) => amount !== null);
+  if (amounts.length === 0) return { amount: null, source: null, labels: [] };
+  return { amount: amounts.reduce((sum, amount) => sum + amount, 0), source: salaries.length > 0 ? 'salary' : 'incomes', labels: rows.map((row) => row.label).filter(Boolean) };
+}
+
+async function salaryReserveView(prisma, userId, { currency, now = new Date(), accountId = null } = {}) {
+  const warnings = [];
+  const salary = await monthlySalary(prisma, userId, currency);
+  const rows = await prisma.finGoal.findMany({
+    where: { userId, deletedAt: null, archivedAt: null, currency, status: { not: 'fictional' }, templateKey: SAFETY_RESERVE_TEMPLATE, ...(accountId ? { accountId } : {}) },
+    select: { id: true, label: true, target: true, allocated: true, accountId: true, monthlyContribution: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  const goals = await goalsWithCapital(prisma, userId, rows);
+  const hasReserve = goals.length > 0;
+  const capital = hasReserve ? goals.reduce((sum, goal) => sum + goal.allocated, 0) : null;
+  const target = hasReserve ? goals.reduce((sum, goal) => sum + goal.target, 0) : null;
+  const monthsAimed = target !== null && salary.amount ? Math.round((target / salary.amount) * 10) / 10 : null;
+
+  if (!hasReserve) warnings.push('Aucune réserve de sécurité n’est encore créée : choisissez 2 à 6 mois de salaire pour la mettre en place.');
+  if (salary.amount === null) warnings.push('Aucun salaire déclaré : la réserve se mesure en mois de salaire mensuel.');
+  if (salary.source === 'incomes') warnings.push('Aucun salaire n’est déclaré comme tel : le calcul part de l’ensemble de vos revenus déclarés.');
+
+  const inputs = { capital_reserve: capital, salaire_mensuel: salary.amount, source_salaire: salary.source, montant_cible: target, mois_vises: monthsAimed };
+  const answer = (id, result) => computed(id, result, { inputs, currency, warnings, now });
+  const monthly = goals.reduce((sum, goal) => sum + (goal.monthlyContribution ?? 0), 0);
+  const gap = target === null || capital === null ? null : safetyReserveGap(target, capital);
+  let estimatedDate = null;
+  if (gap === 0) estimatedDate = now.toISOString();
+  else if (gap > 0 && monthly > 0) estimatedDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + Math.ceil(gap / monthly), 1)).toISOString();
+  return {
+    currency,
+    salaireMensuel: salary.amount,
+    sourceSalaire: salary.source,
+    salaires: salary.labels,
+    moisPossibles: SAFETY_RESERVE_MONTHS,
+    moisParDefaut: SAFETY_RESERVE_DEFAULT_MONTHS,
+    // The goal(s) that ARE the reserve, to open them, contribute or delete.
+    objectifs: goals.map((goal) => ({ id: goal.id, label: goal.label, capital: goal.allocated, cible: goal.target, accountId: goal.accountId })),
+    hasReserve,
+    capital,
+    cibleMois: monthsAimed,
+    moisReserve: answer('RS-01', capital === null ? null : safetyReserveMonths(capital, salary.amount)),
+    cibleMontant: answer('RS-02', target),
+    manque: answer('RS-03', gap),
+    epargneMensuelle: monthly > 0 ? monthly : null,
+    dateEstimee: estimatedDate,
+    avertissements: warnings,
+  };
+}
+
+// ---- the safety reserve as a RATIO (R31, screen C12), kept beside the salary method -------------
+
+// The account types whose money is « épargne liquide » (C12: « actifs illiquides exclus par défaut ; ne
+// pas compter portefeuille fictif »): the savings accounts. A default of ours; every account retained is
+// listed with its balance (« Voir composition »).
 export const LIQUID_SAVINGS_TYPES = ['AC-04'];
 
 /**
- * R31 (client, 2026-12-03): « la réserve de sécurité et le fonds d'urgence ne
- * sont pas pareils ». The emergency FUND is a goal (GO-01, PB-F017 to
- * PB-F019, measured on its capital). The safety RESERVE is the client's screen
- * C12: « Mois réserve = épargne liquide / dépenses essentielles mensuelles ;
- * manque = cible × essentielles − épargne liquide » — ALL the liquid savings,
- * whatever goal they are meant for. It is also what the health index's
- * « Réserve / résilience » measures (référentiel 12_Reserve:
- * emergency_months = liquid_savings / essential_monthly_expenses).
+ * R31 (client, 2026-12-03), screen C12: « Mois réserve = épargne liquide / dépenses essentielles
+ * mensuelles ; manque = cible × essentielles − épargne liquide » — ALL the liquid savings, whatever goal
+ * they are meant for. Kept on 2026-12-05 (« conserve la version précédente comme un ratio ») as the
+ * second method the person may choose.
  */
-export async function buildSafetyReserveView(prisma, userId, { currency, targetMonths, now = new Date(), accountId = null } = {}) {
+async function savingsRatioReserveView(prisma, userId, { currency, targetMonths, now = new Date(), accountId = null } = {}) {
   const warnings = [];
   let defaultTarget = false;
   if (targetMonths === null || targetMonths === undefined) {
@@ -366,31 +432,26 @@ export async function buildSafetyReserveView(prisma, userId, { currency, targetM
   }
   const { accounts } = await accountsWithBalances(prisma, userId, { now });
   const retained = accounts.filter(
-    (account) =>
-      !account.archivedAt && account.status !== 'fictional' && account.currency === currency && LIQUID_SAVINGS_TYPES.includes(account.type) && (!accountId || account.id === accountId),
+    (account) => !account.archivedAt && account.status !== 'fictional' && account.currency === currency && LIQUID_SAVINGS_TYPES.includes(account.type) && (!accountId || account.id === accountId),
   );
   const composition = retained.map((account) => ({ id: account.id, label: account.label, type: account.type, solde: account.solde.resultat ?? 0 }));
   const liquid = composition.length === 0 ? null : composition.reduce((sum, row) => sum + Math.max(0, row.solde), 0);
   const essential = await essentialMonthlyExpenses(prisma, userId, currency, now, null);
 
-  if (liquid === null) warnings.push('Aucun compte d’épargne n’est encore suivi : la réserve de sécurité se mesure sur l’argent de vos comptes d’épargne.');
+  if (liquid === null) warnings.push('Aucun compte d’épargne n’est encore suivi : ce ratio se mesure sur l’argent de vos comptes d’épargne.');
   if (essential.source === 'declared') warnings.push('Votre historique couvre moins d’un mois : les dépenses essentielles sont celles déclarées à l’inscription.');
   if (essential.source === 'budget') warnings.push('Votre historique couvre moins d’un mois : les dépenses essentielles sont celles prévues dans votre budget.');
   if (essential.source === 'recorded') warnings.push('Votre historique couvre moins d’un mois : les dépenses essentielles sont celles déjà enregistrées, un minimum.');
   if (essential.amount === null) warnings.push('Les dépenses essentielles ne sont pas encore connues : ni l’historique, ni l’inscription ne les renseignent.');
 
-  const inputs = {
-    epargne_liquide: liquid,
-    comptes_retenus: composition.length,
-    depenses_essentielles_mensuelles: essential.amount,
-    source_depenses_essentielles: essential.source,
-    cible_mois: targetMonths ?? null,
-  };
+  const inputs = { epargne_liquide: liquid, comptes_retenus: composition.length, depenses_essentielles_mensuelles: essential.amount, source_depenses_essentielles: essential.source, cible_mois: targetMonths ?? null };
   const answer = (id, result) => computed(id, result, { inputs, currency, warnings, now });
   const target = targetMonths === null || targetMonths === undefined ? null : safetyFundTarget(targetMonths, essential.amount);
   const gap = target === null || liquid === null ? null : safetyFundGap(target, liquid);
   return {
     currency,
+    hasReserve: liquid !== null,
+    capital: liquid,
     epargneLiquide: liquid,
     composition,
     depensesEssentielles: essential.amount,
@@ -402,4 +463,45 @@ export async function buildSafetyReserveView(prisma, userId, { currency, targetM
     cibleParDefaut: defaultTarget,
     avertissements: warnings,
   };
+}
+
+export const SAFETY_RESERVE_METHODS = ['salaire', 'epargne'];
+// No choice made yet: the client's latest rule (2 to 6 months of salary). A default, modifiable.
+export const DEFAULT_SAFETY_RESERVE_METHOD = 'salaire';
+
+/**
+ * The safety reserve, by the method the person chose (2026-12-05: « laisser libre cours à l'utilisateur de
+ * choisir la méthode »). Both are computed and returned (`parMethode`); the top-level figures are those
+ * of the method chosen, so the Accueil and the page read the same numbers.
+ */
+export async function buildSafetyReserveView(prisma, userId, { currency, now = new Date(), accountId = null, method = null, targetMonths } = {}) {
+  let chosen = method;
+  let ratioTarget = targetMonths;
+  if (!chosen || ratioTarget === undefined) {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { finReserveMethod: true, finReserveTargetMonths: true } });
+    chosen = chosen ?? user?.finReserveMethod ?? null;
+    if (ratioTarget === undefined) ratioTarget = user?.finReserveTargetMonths ?? null;
+  }
+  if (!SAFETY_RESERVE_METHODS.includes(chosen)) chosen = DEFAULT_SAFETY_RESERVE_METHOD;
+  const [salaire, epargne] = await Promise.all([
+    salaryReserveView(prisma, userId, { currency, now, accountId }),
+    savingsRatioReserveView(prisma, userId, { currency, targetMonths: ratioTarget, now, accountId }),
+  ]);
+  const view = chosen === 'epargne' ? epargne : salaire;
+  return {
+    ...view,
+    // Kept whatever the method: the salary is said on both.
+    salaireMensuel: salaire.salaireMensuel,
+    sourceSalaire: salaire.sourceSalaire,
+    salaires: salaire.salaires,
+    objectifs: salaire.objectifs,
+    methode: chosen,
+    methodes: SAFETY_RESERVE_METHODS,
+    parMethode: { salaire, epargne },
+  };
+}
+
+export async function saveSafetyReserveMethod(prisma, userId, method) {
+  if (!SAFETY_RESERVE_METHODS.includes(method)) throw new HttpError(422, 'Unknown method', { reason: 'method' });
+  await prisma.user.update({ where: { id: userId }, data: { finReserveMethod: method } });
 }

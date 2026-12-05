@@ -229,7 +229,7 @@ export function getMarket(req, res) {
         key: support.key,
         source: support.source,
         ...(support.name ? { name: support.name, description: support.description } : {}),
-        ...(support.source === 'client' ? { sourceLabel: support.sourceLabel, interpolated: support.interpolated, clientNote: support.clientNote ?? null } : {}),
+        ...(support.source === 'client' ? { sourceLabel: support.sourceLabel, interpolated: support.interpolated, clientNote: support.clientNote ?? null, latestNote: support.latestNote ?? null } : {}),
         assetClass: support.assetClass,
         yearlyReturn: support.yearlyReturn,
         realReturn: realReturn(support.yearlyReturn, MARKET_INFLATION),

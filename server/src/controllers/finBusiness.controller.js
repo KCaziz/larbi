@@ -1,6 +1,8 @@
 import { prisma } from '../config/prisma.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
 import { HttpError } from '../utils/httpError.js';
+import { sendStoredMedia } from '../services/mediaResponse.js';
+import { discardTemp, ingestUpload, removeStored } from '../services/storage.service.js';
 import { INTERNATIONAL_SOLUTIONS, spaceOfPublic } from '../constants/userSpaces.js';
 import { solutionsOf } from '../services/userSpaces.service.js';
 import { officialRate } from '../services/finExchange.service.js';
@@ -173,6 +175,15 @@ export async function putBusiness(req, res) {
   if (req.body.publicKey && INTERNATIONAL_SOLUTIONS.includes(req.body.publicKey) && !(await solutionsOf(prisma, req.user)).includes(req.body.publicKey)) {
     throw new HttpError(403, 'This solution is not open for this account', { reason: 'solutionClosed', publicKey: req.body.publicKey });
   }
+  // R32-09: only the owner links an account, and only one of their own, open, in the organisation's currency.
+  if (req.body.linkedAccountId !== undefined) {
+    if (ctx.role !== 'owner') throw new HttpError(403, 'Only the owner links a personal account', { reason: 'ownerOnly' });
+    if (req.body.linkedAccountId !== null) {
+      const account = await prisma.finAccount.findFirst({ where: { id: req.body.linkedAccountId, userId: req.user.id, archivedAt: null, deletedAt: null }, select: { currency: true } });
+      if (!account) throw new HttpError(404, 'Account not found');
+      if (account.currency !== ctx.business.currency) throw new HttpError(422, 'The account must be in the organisation currency', { reason: 'linkedAccountCurrency', expected: ctx.business.currency });
+    }
+  }
   res.json({ entreprise: await updateBusiness(prisma, ctx, req.body, req.get('if-match')) });
 }
 
@@ -205,6 +216,46 @@ export async function putDocument(req, res) {
 export async function deleteDocument(req, res) {
   await discardDocument(prisma, await resolve(req, 'documents.write'), req.params.id);
   res.status(204).end();
+}
+
+// R32-08 (2026-12-05): the scan of a recorded invoice or purchase — a photo or a PDF, private to the
+// organisation, gone with the document. A replacement removes the previous file only once the new one is in place.
+const ownDocument = (ctx, id) =>
+  prisma.finBusinessDocument.findFirst({ where: { id, businessId: ctx.business.id, deletedAt: null }, select: { id: true } });
+
+export async function postDocumentFile(req, res) {
+  let document;
+  try {
+    document = await ownDocument(await resolve(req, 'documents.write'), req.params.id);
+    if (!document) throw new HttpError(404, 'Document not found');
+  } catch (err) {
+    await discardTemp(req.file);
+    throw err;
+  }
+  const stored = await ingestUpload(req.file, ['image', 'document']);
+  const previous = await prisma.media.findUnique({ where: { businessDocumentId: document.id }, select: { id: true, storageKey: true } });
+  const media = await prisma.$transaction(async (tx) => {
+    if (previous) await tx.media.delete({ where: { id: previous.id } });
+    return tx.media.create({ data: { ...stored, uploadedById: req.user.id, businessDocumentId: document.id } });
+  });
+  if (previous) await removeStored([previous.storageKey]);
+  res.status(201).json({ attachment: { id: media.id, originalName: media.originalName, kind: media.kind, sizeBytes: media.sizeBytes } });
+}
+
+export async function getDocumentFile(req, res) {
+  const document = await ownDocument(await resolve(req, 'finance.read'), req.params.id);
+  const media = document && (await prisma.media.findUnique({ where: { businessDocumentId: document.id }, select: { storageKey: true, mimeType: true, originalName: true, kind: true } }));
+  if (!media) throw new HttpError(404, 'No attachment');
+  sendStoredMedia(res, media);
+}
+
+export async function removeDocumentFile(req, res) {
+  const document = await ownDocument(await resolve(req, 'documents.write'), req.params.id);
+  const media = document && (await prisma.media.findUnique({ where: { businessDocumentId: document.id }, select: { id: true, storageKey: true } }));
+  if (!media) throw new HttpError(404, 'No attachment');
+  await prisma.media.delete({ where: { id: media.id } });
+  await removeStored([media.storageKey]);
+  res.json({ id: req.params.id });
 }
 
 // envoyer | accepter | refuser | facturer | emettre

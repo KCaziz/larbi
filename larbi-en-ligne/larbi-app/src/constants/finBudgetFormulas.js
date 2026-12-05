@@ -52,10 +52,10 @@ export const BUDGET_FORMULAS = [
   {
     "id": "PB-F006",
     "unit": "money",
-    "version": 1,
+    "version": 2,
     "label": "Flux net",
-    "rule": "PB-F004 - PB-F005",
-    "condition": "Par période/filtre."
+    "rule": "PB-F004 - PB-F005 + virements reçus - virements émis + épargne reprise - épargne mise",
+    "condition": "Par période/filtre. Version 2 (client, 2026-12-05) : le flux traduit toutes les opérations qui entrent et sortent du compte ; deux comptes du total se compensent."
   },
   {
     "id": "PB-F007",

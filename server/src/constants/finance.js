@@ -113,6 +113,11 @@ export const FORMULAS = [
   { id: 'F055', fn: 'dataAgeDays', unit: 'days', version: 1, label: 'Âge donnée', rule: 'date_courante - date_effet ou date_collecte', condition: 'Seuil par type' },
   { id: 'F056', fn: 'newPaymentImpact', unit: 'composite', version: 1, label: 'Impact nouvelle mensualité', rule: 'nouveau_RAV = RAV_actuel - mensualité ; nouvel_effort=(service_actuel+mensualité)/revenus', condition: 'Ne préjuge pas accord crédit' },
   { id: 'F057', fn: 'riskProfileScore', unit: 'composite', version: 1, label: 'Profil pédagogique risque', rule: 'Σ points réponses × poids puis catégorie par seuils versionnés', condition: 'Seuils non figés' },
+  // 2026-12-05 (the client): the safety reserve is counted in months of SALARY
+  // (2 to 6), apart from the emergency fund (F014–F016, months of essential spending).
+  { id: 'RS-01', fn: 'safetyReserveMonths', unit: 'months', version: 1, label: 'Réserve de sécurité en mois de salaire', rule: 'capital de la réserve / salaire mensuel', condition: 'Salaire mensuel déclaré' },
+  { id: 'RS-02', fn: 'safetyReserveTarget', unit: 'money', version: 1, label: 'Montant cible de la réserve de sécurité', rule: 'salaire mensuel × mois choisis (2 à 6)', condition: 'Salaire mensuel déclaré' },
+  { id: 'RS-03', fn: 'safetyReserveGap', unit: 'money', version: 1, label: 'Manque de la réserve de sécurité', rule: 'max(0, montant cible − capital de la réserve)', condition: '—' },
 ];
 
 export const FORMULA_IDS = FORMULAS.map((f) => f.id);

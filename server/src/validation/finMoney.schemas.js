@@ -217,3 +217,6 @@ export const moneyHistoryQuerySchema = z
     fin: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
   })
   .strict();
+
+// R33: the choice for a negative balance left (« 2026-12|total » or « 2026-12|<account id> »).
+export const carryChoiceSchema = z.object({ cle: z.string().regex(/^\d{4}-\d{2}\|(total|[0-9a-f-]{36})$/), choix: z.enum(['settle', 'visible', 'hide']) }).strict();

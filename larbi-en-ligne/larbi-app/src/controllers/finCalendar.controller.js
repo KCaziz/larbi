@@ -85,12 +85,21 @@ export async function getCalendar(req, res) {
   // « Créer automatiquement comme réalisé »: the due occurrences become real
   // before the calendar is read, so it shows them as done (P8-11).
   await settleAutomatic(prisma, req.user.id);
-  const data = await loadCalendarData(prisma, req.user.id, range);
+  // 2026-12-05 (client: « revenu réel de la période non calculé »): the calendar
+  // follows the account chosen on the other screens (R17-05). On the total, what
+  // is PLANNED on an account kept apart from it is left out too — the « prévu »
+  // counted the salary of an account whose « réel » it did not read.
+  const { accounts, totals } = await accountsWithBalances(prisma, req.user.id);
+  const chosen = req.query.accountId ? accounts.find((account) => account.id === req.query.accountId) ?? null : null;
+  if (req.query.accountId && !chosen) throw new HttpError(404, 'Account not found');
+  const apart = new Set(accounts.filter((account) => account.archivedAt || !account.includeInTotal).map((account) => account.id));
+  const inScope = (row) => (chosen ? row.accountId === chosen.id : !row.accountId || !apart.has(row.accountId));
+  const loaded = await loadCalendarData(prisma, req.user.id, { ...range, accountId: chosen?.id ?? null });
+  const data = { ...loaded, recurrences: loaded.recurrences.filter(inScope), planned: loaded.planned.filter(inScope) };
   const events = collectEvents({ ...data, from: range.from, to: range.to, currency, occurrencesOf: occurrencesWithOutcome });
   // C23 (in red) and diagnostic n°2, C7: the projected cash starts from the
   // balance of the accounts (PB-F002), never from a figure typed by hand.
-  const { totals } = await accountsWithBalances(prisma, req.user.id);
-  const openingBalance = totals.find((total) => total.currency === currency)?.soldeTotal.resultat ?? null;
+  const openingBalance = chosen ? (chosen.solde.resultat ?? null) : (totals.find((total) => total.currency === currency)?.soldeTotal.resultat ?? null);
   const calendar = buildCalendar({
     events,
     from: range.from,
@@ -101,7 +110,7 @@ export async function getCalendar(req, res) {
     // Audit 2026-12-03: the real income and spending of the period read as on the
     // Accueil — savings are not spending (RM-31), a salary of the 27th counts in
     // the month it funds (RM-22).
-    realised: await realisedAsOnTheAccueil(data.realised, range, req.user.id),
+    realised: await realisedAsOnTheAccueil(data.realised, range, req.user.id, chosen?.id ?? null),
     recurrences: data.recurrences,
     outcomes: data.outcomes,
   });
@@ -253,11 +262,11 @@ export async function postCopyPlan(req, res) {
   res.status(201).json(result);
 }
 
-async function realisedAsOnTheAccueil(rows, { from, to }, userId) {
-  const shifts = await incomeShifts(prisma, userId, { from, to });
+async function realisedAsOnTheAccueil(rows, { from, to }, userId, accountId = null) {
+  const shifts = await incomeShifts(prisma, userId, { from, to, accountId });
   const leaving = new Set(shifts.outOf.map((row) => row.id));
   const arriving = shifts.into.map((row) => ({ id: row.id, kind: 'income', value: row.montant, currency: row.currency, planned: false, status: 'real' }));
   // R16: the opening balance of an account opened in the period is its « revenu initial ».
-  const openings = (await openingIncomes(prisma, userId, { from, to })).map((row) => ({ id: `opening-${row.accountId}`, kind: 'income', value: row.value, currency: row.currency, planned: false, status: 'real' }));
+  const openings = (await openingIncomes(prisma, userId, { from, to, accountId })).map((row) => ({ id: `opening-${row.accountId}`, kind: 'income', value: row.value, currency: row.currency, planned: false, status: 'real' }));
   return [...rows.filter((row) => !leaving.has(row.id) && row.category?.family !== 'goal'), ...arriving, ...openings];
 }

@@ -174,8 +174,8 @@ export function buildDashboard({
   if (periodSavings !== null && synthesis) {
     available.set(
       'savingsRate',
-      computed('F008', savingsRateOf(periodSavings.net, synthesis.revenus?.resultat ?? null), {
-        inputs: { epargne_nette_periode: periodSavings.net, revenus_periode: synthesis.revenus?.resultat ?? null, depots: periodSavings.deposits, retraits: periodSavings.withdrawals },
+      computed('F008', savingsRateOf(periodSavings.net, (synthesis.revenusActivite ?? synthesis.revenus)?.resultat ?? null), {
+        inputs: { epargne_nette_periode: periodSavings.net, revenus_periode: (synthesis.revenusActivite ?? synthesis.revenus)?.resultat ?? null, depots: periodSavings.deposits, retraits: periodSavings.withdrawals },
         currency,
         now,
       }),
@@ -233,8 +233,10 @@ export function buildDashboard({
   // de donnée à mesurer) restent ABSENTES, donc hors du calcul, et le score l'annonce.
   // Les mettre à zéro ferait baisser la note de quelqu'un pour une donnée que
   // personne ne lui a demandée.
-  const income = synthesis?.revenus?.resultat ?? null;
-  const netFlowValue = synthesis?.fluxNet?.resultat ?? null;
+  // R33: the health index reads the activity (transfers between one's own accounts are neither earned nor spent).
+  const income = (synthesis?.revenusActivite ?? synthesis?.revenus)?.resultat ?? null;
+  // R32: the health index reads the flow of the activity (income − spending): a transfer to savings is not a loss.
+  const netFlowValue = (synthesis?.fluxActivite ?? synthesis?.fluxNet)?.resultat ?? null;
   const health = financialHealth(
     {
       balance: income && income !== 0 && netFlowValue !== null ? netFlowValue / income : null,

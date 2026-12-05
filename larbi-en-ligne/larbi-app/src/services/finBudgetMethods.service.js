@@ -92,3 +92,60 @@ export async function methodAnalysis(prisma, userId, { method, budget, view, mov
 function mappingTable(mapping) {
   return METHOD_MAPPING.map((row) => ({ groupe: row.group, texteClient: row.pocketText, parDefaut: row.pocket, choisi: mapping[row.group] ?? null }));
 }
+
+// ---- 50/30/20 (and 80/20): the distribution of the period's income ----------
+
+/**
+ * 2026-12-05 (client: « pour la répartition du budget en 50/30/20 je ne trouve
+ * pas comment le répartir »): the analysis above COMPARES; this PROPOSES how to
+ * split the income of the period between the method's pockets — each envelope
+ * scaled within its pocket, a savings envelope proposed when there is none —
+ * and is applied only when the person asks (ARC-08: never imposed).
+ *
+ * `view` is buildBudgetView's, `envelopes` loadBudgetData's (with their category).
+ */
+export function methodAllocation({ method, budget, view, envelopes, categories, savingsCategoryId = null }) {
+  const targets = TARGETS[method];
+  if (!targets) return { methode: method, disponible: false, raison: 'methodWithoutShares' };
+  const base = view.ressources?.resultat ?? null;
+  if (!base || base <= 0) return { methode: method, disponible: false, raison: 'noIncome' };
+  const mapping = budget.methodMapping ?? {};
+  const pocketOfEnvelope = (envelope) => {
+    const category = envelope.categoryId ? categories.get(envelope.categoryId) : null;
+    if (category) return pocketOf({ category }, mapping);
+    // An envelope on a whole group: the group's pocket; « byEssential » cannot be told, so wants.
+    const rule = (envelope.categoryGroup && (mapping[envelope.categoryGroup] ?? DEFAULTS.get(envelope.categoryGroup))) ?? 'wants';
+    return rule === 'byEssential' ? 'wants' : rule;
+  };
+  // For 80/20, needs and wants are one pocket: the spending.
+  const keyOf = (pocket) => (method === 'M-02' && (pocket === 'needs' || pocket === 'wants') ? 'spending' : pocket);
+  const pockets = Object.keys(targets).map((key) => ({ cle: key, part: targets[key], cible: Math.round(base * targets[key]), actuel: 0, enveloppes: [] }));
+  const unclassified = [];
+  for (const envelope of envelopes) {
+    const pocket = pockets.find((row) => row.cle === keyOf(pocketOfEnvelope(envelope)));
+    if (!pocket) {
+      unclassified.push(envelope.id);
+      continue;
+    }
+    pocket.actuel += envelope.value;
+    pocket.enveloppes.push({ id: envelope.id, label: (envelope.categoryId ? categories.get(envelope.categoryId)?.label : null) ?? envelope.categoryGroup ?? null, categoryId: envelope.categoryId ?? null, categoryGroup: envelope.categoryGroup ?? null, actuel: envelope.value, propose: envelope.value });
+  }
+  const toCreate = [];
+  const missing = [];
+  for (const pocket of pockets) {
+    if (pocket.enveloppes.length === 0) {
+      if (pocket.cle === 'savings' && savingsCategoryId) toCreate.push({ cle: 'savings', categoryId: savingsCategoryId, montant: pocket.cible });
+      else missing.push(pocket.cle);
+      continue;
+    }
+    // Each envelope keeps its weight in its pocket; the rounding rest goes to the largest.
+    let given = 0;
+    for (const envelope of pocket.enveloppes) {
+      envelope.propose = pocket.actuel > 0 ? Math.round((envelope.actuel * pocket.cible) / pocket.actuel) : Math.round(pocket.cible / pocket.enveloppes.length);
+      given += envelope.propose;
+    }
+    const largest = pocket.enveloppes.reduce((a, b) => (b.actuel > a.actuel ? b : a));
+    largest.propose += pocket.cible - given;
+  }
+  return { methode: method, disponible: true, base, poches: pockets, aCreer: toCreate, pochesSansEnveloppe: missing, enveloppesNonClassees: unclassified };
+}

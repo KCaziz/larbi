@@ -1,3 +1,4 @@
+import { carryKey } from './finCarry.service.js';
 // Budgets and envelopes (P6-05): the writes, the period rules and the reads the
 // screen needs. The computation itself is in finBudgetView.service.js, and the
 // proposed distribution in finBudgetProposal.service.js — storing a row and
@@ -615,7 +616,10 @@ export async function loadBudgetData(prisma, userId, budget) {
       .reduce((sum, event) => sum + event.value, 0) + shifted.lateExpected(onAccount);
   // R28: what the other budgets of the same account and period already allocate.
   const otherBudgets = await otherBudgetsOfAccount(prisma, userId, budget);
-  return { envelopes, movements, startBalance, incomes, goals, provisions, expectedIncome, shiftedIncome: shifted.view, otherBudgets, carry: carries ? await carryFromPrevious(prisma, userId, budget) : null };
+  // R33: what the person chose for a NEGATIVE balance left from the period before (same key as the Accueil).
+  const choices = (await prisma.user.findUnique({ where: { id: userId }, select: { finCarryChoices: true } }))?.finCarryChoices ?? {};
+  const carryChoice = choices[carryKey(budget.periodStart, budget.accountId ?? null)] ?? null;
+  return { envelopes, movements, startBalance, carryChoice, incomes, goals, provisions, expectedIncome, shiftedIncome: shifted.view, otherBudgets, carry: carries ? await carryFromPrevious(prisma, userId, budget) : null };
 }
 
 /**

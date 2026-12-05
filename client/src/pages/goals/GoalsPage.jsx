@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
-import { Archive, ArchiveRestore, ChevronRight, Flag, LifeBuoy, Plus, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronRight, Flag, LifeBuoy, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { useAuth } from '../../auth/useAuth.js';
@@ -18,7 +18,7 @@ import BarList from '../../components/fincludia/charts/BarList.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import RateField from '../../components/fincludia/RateField.jsx';
 import { yearlyFraction } from '../../lib/ratePeriods.js';
-import { toMinorUnits } from '../../lib/money.js';
+import { fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import CategoryIcon from '../../components/fincludia/CategoryIcon.jsx';
 import GoalYears, { yearByYear } from './GoalYears.jsx';
 import GoalPlanner from './GoalPlanner.jsx';
@@ -52,6 +52,8 @@ export default function GoalsPage() {
   const templates = references.data?.catalogue ?? references.data?.templates ?? [];
   // « Objectifs & sécurité »: the emergency fund heads the page (P8-12).
   const reserve = useApi(`/fin/reserve?currency=${user?.finCurrency ?? 'DZD'}`);
+  // 2026-12-05: the safety reserve (months of salary) beside the emergency fund (months of spending).
+  const safety = useApi(`/fin/reserve/securite?currency=${user?.finCurrency ?? 'DZD'}`);
 
   async function run(action, okKey) {
     setMessage(null);
@@ -93,6 +95,24 @@ export default function GoalsPage() {
             </div>
             {reserve.data.cibleParDefaut && <p className="fin-hint">{t('goals.defaultTarget', { count: reserve.data.cibleMois })}</p>}
             <Link to="/app/objectifs/fonds-urgence">{t('goals.emergencyDetail')}</Link>
+          </section>
+        )}
+
+        {safety.data && (
+          <section className="goals-emergency" aria-labelledby="goals-safety-title">
+            <h2 id="goals-safety-title">
+              <ShieldCheck size={18} aria-hidden="true" /> {t('safetyReserve.title')}
+            </h2>
+            {safety.data.hasReserve ? (
+              <div className="fin-figure-grid">
+                <FigureCard label={t('safetyReserve.monthsCovered')} answer={safety.data.moisReserve} />
+                <FigureCard label={t('reserve.targetAmount')} answer={safety.data.cibleMontant} />
+                <FigureCard label={t('reserve.gap')} answer={safety.data.manque} />
+              </div>
+            ) : (
+              <p className="fin-hint">{t('safetyReserve.noneYet')}</p>
+            )}
+            <Link to="/app/reserve">{t(safety.data.hasReserve ? 'safetyReserve.open' : 'safetyReserve.setUp')}</Link>
           </section>
         )}
 
@@ -248,6 +268,21 @@ export function GoalDetail({ goal, formulas, statuses, accounts, contributions, 
                 <span>{formatDate(i18n.language, row.occurredAt)}</span>
                 <span>{row.fromAccount ? t('goals.fromAccount', { account: row.fromAccount.label }) : ''}</span>
                 <strong>{formatAmount(i18n.language, row.value, row.currency)}</strong>
+                {/* 2026-12-05: a contribution made by mistake (a double click) is removed here, on the spot —
+                    the transfer is undone on both accounts. */}
+                {row.transferId && (
+                  <button
+                    type="button"
+                    className="accounts-link-button accounts-danger"
+                    onClick={async () => {
+                      if (await askConfirm(t('goals.contributionDeleteConfirm', { amount: formatAmount(i18n.language, row.value, row.currency) }))) {
+                        run(() => api.delete(`/fin/transferts/${row.transferId}`, { body: { reason: t('goals.contributionDeleteReason') } }), 'goals.contributionDeleted');
+                      }
+                    }}
+                  >
+                    <Trash2 size={14} aria-hidden="true" /> {t('goals.contributionDelete')}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -310,22 +345,32 @@ function ContributionForm({ goal, accounts, run }) {
   const sources = accounts.filter((account) => !account.archivedAt && !account.liability && account.currency === goal.currency && account.id !== goal.accountId);
   // P11-04: `planned` — a contribution for a later day (like a planned payment).
   const [state, setState] = useState({ from: sources[0]?.id ?? '', amount: '', date: new Date().toISOString().slice(0, 10), planned: false });
+  // 2026-12-05: one key per contribution typed, kept while it is being sent; the button waits.
+  const [busy, setBusy] = useState(false);
+  const [key, setKey] = useState(() => crypto.randomUUID());
   const today = new Date().toISOString().slice(0, 10);
   if (sources.length === 0) return <p className="fin-hint">{t('goals.noSourceAccount')}</p>;
   const submit = (event) => {
     event.preventDefault();
+    if (busy) return;
     const value = toMinorUnits(state.amount, goal.currency);
     if (value === null) return;
     // Today at noon UTC is still ahead in the morning, and a past-dated movement
     // dated ahead is refused (same cause as recette R9-11): never after now.
     const noon = new Date(`${state.date}T12:00:00.000Z`);
     const occurredAt = state.planned || noon <= new Date() ? noon : new Date();
+    setBusy(true);
     run(
-      () => api.post(`/fin/goals/${goal.id}/contributions`, { fromAccountId: state.from, value, occurredAt: occurredAt.toISOString(), ...(state.planned ? { planned: true } : {}) }),
+      () => api.post(`/fin/goals/${goal.id}/contributions`, { fromAccountId: state.from, value, occurredAt: occurredAt.toISOString(), ...(state.planned ? { planned: true } : {}) }, { idempotencyKey: key }),
       state.planned ? 'goals.contributionPlanned' : 'goals.contributed',
-    ).then(
-      (res) => res?.ok && setState({ ...state, amount: '' }),
-    );
+    )
+      .then((res) => {
+        if (res?.ok) {
+          setState({ ...state, amount: '' });
+          setKey(crypto.randomUUID());
+        }
+      })
+      .finally(() => setBusy(false));
   };
   return (
     <form className="goals-edit-form" onSubmit={submit}>
@@ -359,7 +404,7 @@ function ContributionForm({ goal, accounts, run }) {
         {fieldLabel(t('goals.plannedContribution'))}
       </label>
       {state.planned && <p className="fin-hint">{t('goals.plannedContributionHint')}</p>}
-      <Button type="submit" variant="secondary">
+      <Button type="submit" variant="secondary" disabled={busy}>
         {t(state.planned ? 'goals.planContribution' : 'goals.contribute')}
       </Button>
     </form>
@@ -480,14 +525,20 @@ function EditGoalForm({ goal, run }) {
 }
 
 export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ label: '', templateKey: '', icon: '', color: '#0F766E', target: '', targetDate: '', rate: '', ratePeriod: 'annuel' });
   const [error, setError] = useState(null);
+  // 2026-12-05: « Réserve de sécurité » = 2 to 6 months of the declared monthly salary.
+  const isReserve = form.templateKey === 'safety_reserve';
+  const reserve = useApi(isReserve ? '/fin/reserve/securite' : null);
+  const salary = reserve.data?.salaireMensuel ?? null;
+  const [reserveMonths, setReserveMonths] = useState(3);
+  const fromSalary = (n) => (salary ? fromMinorUnits(Math.round(salary * n), defaultCurrency) : '');
 
   const submit = async (event) => {
     event.preventDefault();
     setError(null);
-    const target = toMinorUnits(form.target, defaultCurrency);
+    const target = toMinorUnits(isReserve && !form.target && salary ? fromSalary(reserveMonths) : form.target, defaultCurrency);
     if (target === null) return;
     try {
       const created = await api.post('/fin/goals', {
@@ -520,7 +571,7 @@ export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel })
             value={form.templateKey}
             onChange={(event) => {
               const chosen = templates.find((tpl) => tpl.key === event.target.value);
-              setForm({ ...form, templateKey: event.target.value, label: form.label || chosen?.label || '' });
+              setForm({ ...form, templateKey: event.target.value, label: form.label || chosen?.label || '', ...(event.target.value === 'safety_reserve' && salary ? { target: fromSalary(reserveMonths) } : {}) });
             }}
           >
             <option value="">{t('goals.customTemplate')}</option>
@@ -553,7 +604,32 @@ export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel })
           <label htmlFor="new-goal-label">{fieldLabel(t('goals.label'))}</label>
           <input id="new-goal-label" value={form.label} maxLength={80} required onChange={(event) => setForm({ ...form, label: event.target.value })} />
         </div>
-        <AmountField id="new-goal-target" label={t('goals.target')} value={form.target} currency={defaultCurrency} onChange={(target) => setForm({ ...form, target })} required />
+        {isReserve && (
+          <div className="fin-field">
+            <label htmlFor="new-goal-reserve-months">{fieldLabel(t('safetyReserve.monthsChoice'))}</label>
+            <select
+              id="new-goal-reserve-months"
+              value={reserveMonths}
+              onChange={(event) => {
+                const n = Number(event.target.value);
+                setReserveMonths(n);
+                if (salary) setForm({ ...form, target: fromSalary(n) });
+              }}
+            >
+              {[2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {t('safetyReserve.monthsOption', { count: n })}
+                </option>
+              ))}
+            </select>
+            <p className="fin-hint">
+              {salary
+                ? t('safetyReserve.formHint', { amount: formatAmount(i18n.language, salary, defaultCurrency), months: reserveMonths })
+                : t('safetyReserve.noSalary')}
+            </p>
+          </div>
+        )}
+        <AmountField id="new-goal-target" label={t('goals.target')} value={isReserve && !form.target && salary ? fromSalary(reserveMonths) : form.target} currency={defaultCurrency} onChange={(target) => setForm({ ...form, target })} required />
         <div className="fin-field">
           <label htmlFor="new-goal-date">{fieldLabel(t('goals.targetDate'))}</label>
           {/* Optional, as its label says (recette R1-07): without a date the

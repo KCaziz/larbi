@@ -167,7 +167,9 @@ export default function BudgetDetailPage() {
           </FigureCard>
           {budget.countBalance !== false && vue.soldeDebut?.resultat !== null && vue.soldeDebut?.resultat !== undefined && (
             <>
-              <FigureCard label={t('budget.startBalance')} answer={vue.soldeDebut}>
+              {/* R33: the balance left from the period before, distinct from the income of the month. */}
+              <FigureCard label={t('budget.carryLeft')} answer={vue.soldeDebut}>
+                {vue.soldeDebutChoix && <p className="fin-hint">{t(`appHome.carry.choice.${vue.soldeDebutChoix}`)}</p>}
                 {vue.revenusRecusAvant?.total > 0 && <p className="fin-hint">{t('budget.startBalanceWithoutAdvance', { amount: formatAmount(i18n.language, vue.revenusRecusAvant.total, currency) })}</p>}
               </FigureCard>
               <FigureCard label={t('budget.totalResources')} answer={vue.ressourcesTotales} />
@@ -334,9 +336,9 @@ export default function BudgetDetailPage() {
 
 // The optional methods (P8-09, tab 12): compare, never judge (ARC-08). The
 // category → pocket mapping is shown and can be changed here (tab 12B).
-export function MethodPanel({ budgetId, budget, references, run }) {
+export function MethodPanel({ budgetId, budget, references, run, initialMethod = '' }) {
   const { t } = useTranslation();
-  const [method, setMethod] = useState('');
+  const [method, setMethod] = useState(initialMethod);
   const analysis = useApi(method ? `/fin/budgets/${budgetId}/methode?methode=${method}` : null);
   const methods = (references?.methods ?? []).filter((row) => row.id !== 'M-05');
 
@@ -363,6 +365,8 @@ export function MethodPanel({ budgetId, budget, references, run }) {
         </select>
       </div>
 
+      {/* 2026-12-05: « je ne trouve pas comment le répartir » — the distribution itself, proposed then applied. */}
+      {(method === 'M-01' || method === 'M-02') && <AllocationPanel budgetId={budgetId} method={method} currency={budget.currency} run={run} onApplied={() => analysis.reload?.()} />}
       {method && analysis.data && (
         <>
           <p className="fin-hint">{analysis.data.methode.rule}</p>
@@ -616,5 +620,58 @@ function Proposal({ budgetId, currency, usedCategoryIds, categories, run }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+// The method's distribution of the period's income, envelope by envelope:
+// what it is, what it would become; nothing changes until « Appliquer ».
+function AllocationPanel({ budgetId, method, currency, run, onApplied }) {
+  const { t, i18n } = useTranslation();
+  const proposal = useApi(`/fin/budgets/${budgetId}/methode/repartition?methode=${method}`);
+  const [busy, setBusy] = useState(false);
+  const money = (value) => formatAmount(i18n.language, value ?? 0, currency);
+  if (!proposal.data) return null;
+  const p = proposal.data;
+  if (!p.disponible) return <p className="fin-hint">{t(`budget.allocation.unavailable.${p.raison}`, { defaultValue: t('budget.allocation.unavailable.noIncome') })}</p>;
+  const changes = p.poches.some((pocket) => pocket.enveloppes.some((envelope) => envelope.propose !== envelope.actuel)) || p.aCreer.length > 0;
+  const apply = async () => {
+    setBusy(true);
+    const res = await run(() => api.post(`/fin/budgets/${budgetId}/methode/repartition`, { methode: method }), 'budget.allocation.applied');
+    setBusy(false);
+    if (res?.ok) {
+      proposal.reload();
+      onApplied?.();
+    }
+  };
+  return (
+    <section className="budget-allocation" aria-labelledby="budget-allocation-title">
+      <h3 id="budget-allocation-title">{t('budget.allocation.title')}</h3>
+      <p className="fin-hint">{t('budget.allocation.base', { amount: money(p.base) })}</p>
+      <ul className="budget-allocation-pockets">
+        {p.poches.map((pocket) => (
+          <li key={pocket.cle}>
+            <strong>
+              {t(`budget.methods.pocketNames.${pocket.cle}`)} · {Math.round(pocket.part * 100)} % = {money(pocket.cible)}
+            </strong>
+            <span className="fin-hint"> {t('budget.allocation.current', { amount: money(pocket.actuel) })}</span>
+            {pocket.enveloppes.length > 0 && (
+              <ul>
+                {pocket.enveloppes.map((envelope) => (
+                  <li key={envelope.id}>
+                    {envelope.label ?? t('budget.noCategory')} : {money(envelope.actuel)} → <strong>{money(envelope.propose)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {p.aCreer.some((row) => row.cle === pocket.cle) && <p className="fin-hint">{t('budget.allocation.createSavings', { amount: money(pocket.cible) })}</p>}
+            {p.pochesSansEnveloppe.includes(pocket.cle) && <p className="fin-hint">{t('budget.allocation.noEnvelope')}</p>}
+          </li>
+        ))}
+      </ul>
+      <Button type="button" disabled={busy || !changes} onClick={apply}>
+        {t(changes ? 'budget.allocation.apply' : 'budget.allocation.applied')}
+      </Button>
+      <p className="fin-hint">{t('budget.allocation.never')}</p>
+    </section>
   );
 }

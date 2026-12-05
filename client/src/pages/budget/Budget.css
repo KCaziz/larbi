@@ -495,3 +495,27 @@
     transition: none;
   }
 }
+
+/* 2026-12-05: the 50/30/20 distribution, proposed then applied. */
+.budget-allocation {
+  display: grid;
+  gap: var(--space-sm, 8px);
+  margin-block: var(--space-md, 16px);
+  padding: var(--space-md, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+}
+.budget-allocation h3 {
+  margin: 0;
+}
+.budget-allocation-pockets {
+  display: grid;
+  gap: var(--space-sm, 8px);
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+.budget-allocation-pockets ul {
+  margin: 4px 0 0;
+  padding-inline-start: 1.1rem;
+}

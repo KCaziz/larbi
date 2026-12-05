@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle, CalendarDays, Check, PiggyBank, Plus, Repeat, Trash2, Wand2 } from 'lucide-react';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
+import { useAccountScope } from '../../lib/accountScope.js';
 import { useAuth } from '../../auth/useAuth.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
@@ -48,7 +49,13 @@ export default function CalendarPage() {
   const [message, setMessage] = useState(location.state?.message ? { kind: 'ok', text: t(location.state.message) } : null);
   useDocumentMeta(t('calendar.title'), t('calendar.intro'));
 
-  const query = new URLSearchParams({ vue: view });
+  // 2026-12-05: the account chosen on the other screens (R17-05) — its planned
+  // and its real movements, even when it is kept apart from the total.
+  const [scope, setScope] = useAccountScope();
+  const accountsApi = useApi('/fin/comptes');
+  const openAccounts = (accountsApi.data?.accounts ?? []).filter((account) => !account.archivedAt && !account.liability);
+  const oneAccount = scope !== 'total' && openAccounts.some((account) => account.id === scope) ? scope : null;
+  const query = new URLSearchParams({ vue: view, ...(oneAccount ? { accountId: oneAccount } : {}) });
 
   const calendar = useApi(`/fin/calendrier?${query}`);
   const recurrences = useApi('/fin/recurrences');
@@ -102,6 +109,24 @@ export default function CalendarPage() {
           </h2>
 
           <div className="calendar-controls">
+            {openAccounts.length > 0 && (
+              <label htmlFor="calendar-account" className="calendar-account">
+                {fieldLabel(t('synthesis.account'))}
+                <select id="calendar-account" value={oneAccount ?? 'total'} onChange={(event) => setScope(event.target.value)}>
+                  <option value="total">{t('appHome.allAccounts')}</option>
+                  {openAccounts.map((account) => (
+                    <option key={account.id} value={account.id}>
+                      {account.label}
+                      {account.includeInTotal === false ? ` · ${t('movements.accountApart')}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {/* An account kept apart from the total is read only when chosen: said, with its name. */}
+            {!oneAccount && openAccounts.some((account) => account.includeInTotal === false) && (
+              <p className="fin-hint">{t('calendar.apartHint', { labels: openAccounts.filter((account) => account.includeInTotal === false).map((account) => account.label).join(', ') })}</p>
+            )}
             <div className="calendar-views" role="group" aria-label={t('calendar.viewLabel')}>
               {(references.data?.views ?? ['month', 'week']).map((option) => (
                 <button

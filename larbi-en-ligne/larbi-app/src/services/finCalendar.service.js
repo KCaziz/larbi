@@ -575,11 +575,11 @@ export async function copyPlanFromPreviousMonth(prisma, userId, { month, currenc
 /** R28: a monthly income that falls from the 20th on funds the next month. */
 export const defaultFundsNextMonth = (body) => body.kind === 'income' && body.frequency === 'mensuel' && new Date(body.nextDate).getUTCDate() >= 20;
 
-export async function loadCalendarData(prisma, userId, { from, to }) {
+export async function loadCalendarData(prisma, userId, { from, to, accountId = null }) {
   const [planned, recurrences, provisions, realised] = await Promise.all([
     prisma.finTransaction.findMany({
       where: { userId, deletedAt: null, planned: true, occurredAt: { gte: from, lte: to } },
-      select: { id: true, kind: true, value: true, currency: true, occurredAt: true, categoryId: true, note: true, status: true },
+      select: { id: true, kind: true, value: true, currency: true, occurredAt: true, categoryId: true, note: true, status: true, accountId: true },
     }),
     prisma.finRecurrence.findMany({
       where: { userId, deletedAt: null, archivedAt: null, OR: [{ endDate: null }, { endDate: { gte: from } }] },
@@ -610,7 +610,8 @@ export async function loadCalendarData(prisma, userId, { from, to }) {
     }),
     prisma.finTransaction.findMany({
       // Recette R9-06: an account kept apart from the total is not part of it.
-      where: { userId, deletedAt: null, planned: false, OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }], occurredAt: { gte: from, lte: to } },
+      // 2026-12-05: one account chosen — its own movements, even when kept apart from the total.
+      where: { userId, deletedAt: null, planned: false, ...(accountId ? { accountId } : { OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }] }), occurredAt: { gte: from, lte: to } },
       select: { id: true, kind: true, value: true, currency: true, planned: true, status: true, category: { select: { family: true } } },
     }),
   ]);

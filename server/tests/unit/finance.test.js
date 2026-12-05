@@ -22,8 +22,9 @@ import { isAmount, ratio, splitAmount, splitByWeights, sumAmounts, weightedIndex
 const DA = (units) => units * 100;
 
 describe('the catalogue and the implementations match', () => {
-  test("every one of the client's 57 formulas has an implementation, and nothing else is exported", () => {
-    assert.equal(FORMULAS.length, 57);
+  // 57 formulas of the client's catalogue, and RS-01 to RS-03 (his rule of 2026-12-05 for the safety reserve).
+  test("every one of the client's formulas has an implementation, and nothing else is exported", () => {
+    assert.equal(FORMULAS.length, 60);
     const exported = Object.keys(formulas).sort();
     const catalogued = FORMULAS.map((f) => f.fn).sort();
     assert.deepEqual(exported, catalogued);
@@ -46,7 +47,8 @@ describe('the catalogue and the implementations match', () => {
     assert.equal(new Set(ids).size, ids.length);
     assert.deepEqual(ids, [...ids].sort());
     assert.equal(ids[0], 'F001');
-    assert.equal(ids.at(-1), 'F057');
+    // F057 closes the client's file; RS-01 to RS-03 (2026-12-05) follow it.
+    assert.equal(ids.at(-1), 'RS-03');
     for (const formula of FORMULAS) {
       assert.ok(FINANCE_UNITS.includes(formula.unit), `${formula.id}: ${formula.unit}`);
       assert.ok(Number.isInteger(formula.version) && formula.version >= 1, formula.id);

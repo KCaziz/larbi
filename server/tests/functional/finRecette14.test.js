@@ -50,15 +50,17 @@ describe('R14 — the Accueil on one account', () => {
       await s.post('/goals', { label: 'Fonds d’urgence', templateKey: 'emergency', currency: 'DZD', target: 6000000, accountId: s.epargne.id })
     );
     assert.equal(fund.status, 201, JSON.stringify(fund.body));
-    // R31: the Accueil's reserve is the safety reserve (the savings accounts), not the fund goal.
+    // R32: the Accueil's reserve is the safety reserve — a goal of its own, here on the savings account.
+    const reserve = await s.post('/goals', { label: 'Réserve de sécurité', templateKey: 'safety_reserve', currency: 'DZD', target: 9000000, accountId: s.epargne.id });
+    assert.equal(reserve.status, 201, JSON.stringify(reserve.body));
     const on = (await s.get(`/accueil?accountId=${s.epargne.id}`)).body;
-    assert.equal(on.reserve.hasSavings, true);
-    assert.equal(on.objectifs.length, 1);
+    assert.equal(on.reserve.hasReserve, true);
+    assert.equal(on.objectifs.length, 2);
     const off = (await s.get(`/accueil?accountId=${s.courant.id}`)).body;
-    assert.equal(off.reserve.hasSavings, false, 'the current account carries no reserve');
+    assert.equal(off.reserve.hasReserve, false, 'the current account carries no reserve');
     assert.equal(off.objectifs.length, 0);
     const all = (await s.get('/accueil')).body;
-    assert.equal(all.reserve.hasSavings, true);
+    assert.equal(all.reserve.hasReserve, true);
   });
 });
 

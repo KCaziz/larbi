@@ -72,6 +72,8 @@ const documentInclude = {
   lines: { orderBy: { position: 'asc' }, select: { id: true, position: true, label: true, quantity: true, unitPrice: true, amount: true } },
   related: { select: { id: true, number: true, docType: true } },
   reminders: { orderBy: { sentAt: 'desc' }, select: { id: true, channel: true, sentAt: true, note: true, nextActionAt: true } },
+  // R32-08: the scan of the paper invoice, when one is attached (never its storage key).
+  attachment: { select: { id: true, originalName: true, kind: true, sizeBytes: true } },
 };
 
 const startOfToday = (now = new Date()) => new Date(now.toISOString().slice(0, 10));
@@ -374,6 +376,7 @@ export async function createDocument(prisma, ctx, body) {
               data: { businessId: business.id, documentId: document.id, value: total, currency: document.currency, receivedAt: reglement.receivedAt, method: reglement.method ?? null, source: 'declared', status: 'active' },
             });
             await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: document.number } });
+            await linkedMovement(tx, business, document, payment);
           }
         }
         return document;
@@ -628,6 +631,39 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
 
 // ---- règlements -----------------------------------------------------------
 
+// R32-09 (2026-12-05, the client's « compte spécial professionnel », answered « lien avec un compte perso »):
+// when the owner linked one of their personal accounts to the organisation, every payment of an invoice is
+// written there too — a sale received is an income, a purchase paid an expense — in the same database
+// transaction as the payment. Choices flagged in REGLES_METIER RM-117: the categories « Autre revenu » and
+// « Autre dépense variable » (the person can recategorise); nothing is written when the account is
+// archived, in another currency than the payment, or when the payment is dated in the future.
+const LINKED_CATEGORY = { sale: 'income.autre_revenu', purchase: 'variable.autre_depense_variable' };
+async function linkedMovement(tx, business, document, payment) {
+  const own = await tx.finBusiness.findUnique({ where: { id: business.id }, select: { linkedAccountId: true, name: true, tradeName: true } });
+  if (!own?.linkedAccountId) return null;
+  const account = await tx.finAccount.findFirst({ where: { id: own.linkedAccountId, archivedAt: null, deletedAt: null }, select: { id: true, userId: true, currency: true } });
+  if (!account || account.currency !== payment.currency || new Date(payment.receivedAt) > new Date()) return null;
+  const category = await tx.finCategory.findFirst({ where: { key: LINKED_CATEGORY[document.kind], userId: null }, select: { id: true } });
+  const sale = document.kind === 'sale';
+  const row = await tx.finTransaction.create({
+    data: {
+      userId: account.userId,
+      kind: sale ? 'income' : 'expense',
+      accountId: account.id,
+      value: payment.value,
+      currency: payment.currency,
+      occurredAt: payment.receivedAt,
+      categoryId: category?.id ?? null,
+      note: `${sale ? 'Encaissement' : 'Paiement'} ${document.number ?? ''} — ${own.tradeName || own.name}`.replace(/\s+/g, ' ').slice(0, 300),
+      source: 'document',
+      sourceRef: `business-payment:${payment.id}`,
+      status: 'real',
+    },
+    select: { id: true },
+  });
+  return row.id;
+}
+
 async function settlementOf(prisma, businessId, document) {
   const payments = await prisma.finBusinessPayment.findMany({ where: { businessId, documentId: document.id, ...activeFilter } });
   const credits = await prisma.finBusinessDocument.findMany({ where: { businessId, docType: 'credit_note', relatedId: document.id, ...activeFilter } });
@@ -686,7 +722,7 @@ export async function createPayment(prisma, ctx, documentId, body) {
         },
       });
       await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: document.number, currency: document.foreignCurrency } });
-      return payment;
+      return { ...payment, linkedTransactionId: await linkedMovement(tx, business, document, payment) };
     });
   }
   // Le trop-perçu est refusé plutôt que toléré : il vient presque toujours
@@ -705,7 +741,7 @@ export async function createPayment(prisma, ctx, documentId, body) {
       data: { businessId: business.id, documentId, ...body, source: 'declared', status: 'active' },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: document.number } });
-    return payment;
+    return { ...payment, linkedTransactionId: await linkedMovement(tx, business, document, payment) };
   });
 }
 

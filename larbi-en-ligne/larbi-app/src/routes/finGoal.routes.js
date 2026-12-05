@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { idempotent } from '../middleware/idempotency.js';
 import {
   getGoal,
   getGoalHistory,
@@ -27,7 +28,8 @@ router.get('/goals', asyncRoute(getGoals));
 router.post('/goals', validateBody(createGoalSchema), asyncRoute(postGoal));
 router.get('/goals/:id', asyncRoute(getGoal));
 // P8-12: a real contribution (a transfer), and a scenario (read-only).
-router.post('/goals/:id/contributions', validateBody(goalContributionSchema), asyncRoute(postGoalContribution));
+// 2026-12-05: a double click made two transfers — the same request is made once.
+router.post('/goals/:id/contributions', validateBody(goalContributionSchema), asyncRoute(idempotent()), asyncRoute(postGoalContribution));
 router.post('/goals/:id/scenario', validateBody(goalScenarioSchema), asyncRoute(postGoalScenario));
 router.patch('/goals/:id', validateBody(updateGoalSchema), asyncRoute(patchGoal));
 router.put('/goals/:id/archive', validateBody(archiveSchema), asyncRoute(putGoalArchived));

@@ -6,3 +6,6 @@ export const reserveTargetSchema = z.object({ targetMonths: z.number().int().min
 
 // Recette R12-01: the monthly estimate of essential expenses, in minor units.
 export const reserveEstimateSchema = z.object({ amount: z.number().int().min(0).safe(), currency: currencySchema }).strict();
+
+// 2026-12-05: the method of the safety reserve.
+export const safetyReserveMethodSchema = z.object({ methode: z.enum(['salaire', 'epargne']) }).strict();

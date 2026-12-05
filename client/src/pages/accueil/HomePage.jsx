@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator, CalendarDays, GraduationCap, HeartPulse, Home, PiggyBank, PieChart, Plus, Scale, ShieldCheck, Target, Wallet, Wrench } from 'lucide-react';
+import { api } from '../../lib/api.js';
+import Button from '../../components/ui/Button.jsx';
+import Notice from '../../components/ui/Notice.jsx';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate, outOf100 } from '../../lib/format.js';
 import { periodRange } from '../../lib/finControls.js';
@@ -11,6 +14,7 @@ import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import FlowDetail, { FLOW_PARTS } from '../../components/fincludia/FlowDetail.jsx';
 import FigureCard, { HowToCompute } from '../../components/fincludia/FigureCard.jsx';
 import NextActionCard from '../../components/fincludia/NextActionCard.jsx';
 import CategoryChip from '../../components/fincludia/CategoryChip.jsx';
@@ -132,19 +136,43 @@ export default function HomePage() {
   // Audit 2026-12-03: else the movement's own category (a movement may fall outside the breakdowns).
   const categoryOf = (row) => (row.categoryId ? (named.get(row.categoryId) ?? (row.category ? { ...row.category, categoryId: row.categoryId } : null)) : null);
 
+  const carry = synthese.soldeRestant ?? null;
+  const chooseCarry = async (choix) => {
+    try {
+      await api.put('/fin/solde-restant', { cle: carry.cle, choix });
+      home.reload();
+    } catch {
+      // The question stays: nothing was saved.
+    }
+  };
   const ringRows = {
     accounts: openAccounts
       .filter((account) => !account.liability && account.solde.resultat > 0 && (oneAccount ? account.id === oneAccount : account.includeInTotal))
       .map((account) => ({ key: account.id, label: account.label, icon: account.icon, color: account.color, total: account.solde.resultat })),
-    expenses: synthese.depensesParCategorie.map((row) => ({ key: row.categoryId ?? 'none', label: row.label ?? t('myMoney.noCategory'), icon: row.icon, color: row.color, total: row.total })),
-    income: synthese.revenusParCategorie.map((row) =>
-      row.initial
-        ? { key: 'initial', label: t('appHome.initialIncome'), icon: null, color: null, total: row.total }
+    // R33: a transfer is its own slice, « Transferts ».
+    expenses: synthese.depensesParCategorie.map((row) =>
+      row.transfer
+        ? { key: 'transfer', label: t('appHome.transfers'), icon: null, color: 'var(--chart-5)', total: row.total }
         : { key: row.categoryId ?? 'none', label: row.label ?? t('myMoney.noCategory'), icon: row.icon, color: row.color, total: row.total },
     ),
+    income: [
+      ...synthese.revenusParCategorie.map((row) =>
+        row.initial
+          ? { key: 'initial', label: t('appHome.initialIncome'), icon: null, color: null, total: row.total }
+          : row.transfer
+            ? { key: 'transfer', label: t('appHome.transfers'), icon: null, color: 'var(--chart-5)', total: row.total }
+            : { key: row.categoryId ?? 'none', label: row.label ?? t('myMoney.noCategory'), icon: row.icon, color: row.color, total: row.total },
+      ),
+      // R33: the balance left from the period before, apart and in its own colour; negative, in red.
+      ...(carry && carry.affiche && carry.montant > 0 ? [{ key: 'carry', label: t('appHome.carry.left'), icon: null, color: 'var(--chart-6)', total: carry.montant }] : []),
+      ...(carry && carry.affiche && carry.montant < 0 ? [{ key: 'carry-negative', label: t('appHome.carry.negative'), icon: null, color: 'var(--danger, #C62828)', total: -carry.montant }] : []),
+    ],
     flow: [
-      { key: 'in', label: t('appHome.receivedIncome'), color: 'var(--chart-4)', total: synthese.revenus.resultat ?? 0 },
-      { key: 'out', label: t('appHome.paidExpenses'), color: 'var(--chart-2)', total: synthese.depenses.resultat ?? 0 },
+      // R33: income and spending carry the transfers now — the ring shows them apart, never twice.
+      { key: 'in', label: t('appHome.receivedIncome'), color: 'var(--chart-4)', total: (synthese.revenus.resultat ?? 0) - (synthese.transferts?.recus ?? 0) },
+      { key: 'out', label: t('appHome.paidExpenses'), color: 'var(--chart-2)', total: (synthese.depenses.resultat ?? 0) - (synthese.transferts?.emis ?? 0) },
+      // R32: the transfers and the savings, in and out, beside income and spending.
+      ...FLOW_PARTS.filter(([key]) => (synthese.fluxDetail?.[key] ?? 0) > 0).map(([key, label], index) => ({ key, label: t(`flowDetail.${label}`), color: `var(--chart-${[1, 3, 5, 6][index]})`, total: synthese.fluxDetail[key] })),
     ],
   }[ringTab];
 
@@ -214,6 +242,30 @@ export default function HomePage() {
         {/* ACC-05: the period drives every figure of the page. */}
         <PeriodSelector value={period} onChange={setPeriod} name="home-period" periods={['jour', 'semaine', 'mois', '90jours', 'annee', 'periode']} custom={custom} onCustomChange={setCustom} />
 
+        {/* R33: a negative balance left — the person says what to do with it. */}
+        {carry && carry.montant < 0 && !carry.choixFait && (
+          <div className="home-carry-question" role="group" aria-label={t('appHome.carry.question', { amount: formatAmount(i18n.language, -carry.montant, currency) })}>
+            <p>{t('appHome.carry.question', { amount: formatAmount(i18n.language, -carry.montant, currency) })}</p>
+            <div className="inv-actions">
+              <Button type="button" onClick={() => chooseCarry('settle')}>
+                {t('appHome.carry.settle')}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => chooseCarry('visible')}>
+                {t('appHome.carry.visible')}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => chooseCarry('hide')}>
+                {t('appHome.carry.hide')}
+              </Button>
+            </div>
+          </div>
+        )}
+        {/* R33: « consommer le revenu mensuel ; un dépassement doit être signalé ». */}
+        {synthese.depassement?.montant > 0 && (
+          <Notice variant="action-needed">
+            {t(synthese.depassement.entameSoldeRestant ? 'appHome.overspend.eatsCarry' : 'appHome.overspend.beyond', { amount: formatAmount(i18n.language, synthese.depassement.montant, currency) })}
+          </Notice>
+        )}
+
         <div className="fin-figure-grid">
           <FigureCard label={t('movements.tabs.income')} answer={synthese.revenus}>
             {/* R16: the part of the income that is the starting balance of an account opened in the period. */}
@@ -226,6 +278,13 @@ export default function HomePage() {
                 {t('appHome.advanceIncomeHint', { label: row.libelle ?? '', amount: formatAmount(i18n.language, row.montant, currency), date: formatDate(i18n.language, row.recuLe) })}
               </p>
             ))}
+            {/* R33: the balance left from the period before — apart from the income of the period. */}
+            {carry && carry.affiche && carry.montant !== 0 && (
+              <p className={`fin-hint home-carry${carry.montant < 0 ? ' is-negative' : ''}`}>
+                {t(carry.montant > 0 ? 'appHome.carry.leftHint' : 'appHome.carry.negativeHint', { amount: formatAmount(i18n.language, Math.abs(carry.montant), currency) })}
+                {carry.montant < 0 && ` ${t(`appHome.carry.choice.${carry.choix}`)}`}
+              </p>
+            )}
             {/* Recette R10-05: what is still expected this period, to confirm on arrival. */}
             {synthese.revenusAttendus?.count > 0 && (
               <p className="fin-hint home-expected">
@@ -246,7 +305,10 @@ export default function HomePage() {
               </p>
             )}
           </FigureCard>
-          <FigureCard label={t('appHome.netFlow')} answer={synthese.fluxNet} />
+          <FigureCard label={t('appHome.netFlow')} answer={synthese.fluxNet}>
+            {/* R32: every movement in and out — transfers and savings included. */}
+            <FlowDetail detail={synthese.fluxDetail} currency={currency} />
+          </FigureCard>
           {/* Recette R18 (2026-11-18): « j'ai déclaré un revenu prévu mais il ne
               s'affiche pas à l'accueil dans les calculs ». What arrived stays
               apart (the flux above equals the balance); what is still expected
@@ -458,9 +520,9 @@ export default function HomePage() {
               </h2>
               <Link to="/app/reserve">{t('appHome.reserve.open')}</Link>
             </div>
-            {!reserve.hasSavings ? (
+            {!reserve.hasReserve ? (
               <p className="fin-hint">
-                {t(oneAccount ? 'appHome.reserve.noneForAccount' : 'appHome.reserve.none')} <Link to="/app/comptes">{t('appHome.reserve.create')}</Link>
+                {t(oneAccount ? 'appHome.reserve.noneForAccount' : reserve.methode === 'epargne' ? 'appHome.reserve.noneRatio' : 'appHome.reserve.none')} <Link to="/app/reserve">{t('appHome.reserve.create')}</Link>
               </p>
             ) : (
               <>

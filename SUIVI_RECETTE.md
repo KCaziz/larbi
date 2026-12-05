@@ -2226,3 +2226,109 @@ Point ouvert : les noms des 125 catégories officielles ne sont qu'en français 
 - **Intrusion** (`tests/security/crossTenant.test.js`) : une personne B appelle TOUTES les routes de l'API avec les identifiants d'une personne A (19 sortes de données : comptes, mouvements, budgets, objectifs, dettes, espace partagé, objectif commun, organisation, factures, stock, tentative de quiz…). Trouvé et corrigé : **l'historique d'un objectif commun était lisible par n'importe qui** connaissant son identifiant (aucun contrôle d'appartenance à l'espace). Plus aucune fuite, aucune modification, aucun succès.
 - **Rôles et fenêtres** (`tests/security/rolesAndWindows.test.js`) : les 8 rôles d'une organisation sur chaque route ; aucun rôle sans lecture financière ne voit une pièce ou un montant ; le lecteur ne modifie rien ; la fenêtre PMI ne prend jamais l'organisation PME ; espace partagé : un lecteur ne modifie rien, un membre retiré ne voit plus rien. Trouvé et corrigé : **les listes des opérations d'import-export et des projets s'ouvraient à une organisation dont le public n'a pas ces modules** (profession libérale) — lecture désormais fermée comme l'écriture.
 - **Formations** (`finCoherenceLearning.test.js`) : trouvé et corrigé — une formation « terminée, certifiée » affichait **67 %** (la leçon bonus comptait) quand le passeport comptait autrement ; le pourcentage mesure maintenant ce qu'il faut pour terminer (leçons et quiz obligatoires), les leçons bonus à part ; **le passeport ne montrait plus d'étape** quand seul le quiz obligatoire restait — il apparaît comme étape. Vérifié : réponses des quiz jamais livrées avant réussite, certificat refusé trop tôt, délivré une seule fois, vérifiable publiquement sans adresse e-mail.
+
+## R32 — Retours du client du 2026-12-05 (`test.txt`, captures `capture 05-12/`)
+
+### R32-01 — Réserve de sécurité : en mois de salaire, un objectif à part
+- Statut : `✅ fait le 2026-12-05`
+- Constat : « La réserve de sécurité est calculée à partir des totaux de 2, 3, 4, 5, 6 mois de salaire mensuel, contrairement au fonds d'urgence qui se calcule sur les dépenses mensuelles » ; la version R31 (somme des comptes d'épargne) « miroite une addition de chiffres destinés à d'autres besoins ».
+- Correction : nouveau modèle d'objectif **« Réserve de sécurité » (GO-18)**, proposé à la création d'un objectif juste après le fonds d'urgence (choix de 2 à 6 mois de salaire, montant calculé et modifiable). La page Réserve de sécurité, la carte de l'Accueil et un nouveau bloc dans « Objectifs & sécurité » la mesurent en **mois de salaire couverts** : capital de l'objectif ÷ salaire mensuel (formules RS-01 à RS-03). Les autres comptes d'épargne n'y sont plus ajoutés. Le fonds d'urgence ne change pas ; l'indice de santé (« mois de dépenses essentielles couverts ») le lit de nouveau.
+
+### R32-02 — Calendrier : « revenu réel de la période non calculé »
+- Statut : `✅ fait le 2026-12-05`
+- Cause : le compte courant du client est tenu hors du solde total ; le calendrier comptait son salaire dans le **prévu** mais lisait le **réel** du seul total, et n'avait pas de choix de compte.
+- Correction : le calendrier suit le compte choisi sur les autres écrans (nouveau choix « Compte ») ; sur le total, le prévu des comptes tenus à part est retiré lui aussi, et l'écran nomme ces comptes. **À dire au client** : s'il veut voir son compte courant dans « Tous les comptes », il peut le remettre dans le total (Mes comptes → Modifier).
+
+### R32-03 — Contribution créée plusieurs fois, impossible à supprimer
+- Statut : `✅ fait le 2026-12-05`
+- Corrections : bouton « Contribuer » bloqué pendant l'envoi ; clé anti-répétition sur la contribution, désormais réservée **dès l'arrivée** de la requête (deux clics à quelques millisecondes passaient tous les deux, y compris sur la facturation) ; dans toute l'application, une écriture identique déjà en cours n'est jamais renvoyée ; chaque contribution a un bouton « Supprimer » sur la page de l'objectif (le virement est annulé sur les deux comptes).
+
+### R32-04 — Budget : « je ne trouve pas comment le répartir en 50/30/20 »
+- Statut : `✅ fait le 2026-12-05`
+- La page « Méthodes de budget » s'ouvre sur 50/30/20 et propose la répartition : revenus de la période, besoins 50 %, envies 30 %, épargne 20 %, chaque enveloppe ajustée dans sa poche, une enveloppe d'épargne créée s'il n'y en a pas — appliquée seulement sur « Appliquer cette répartition ».
+
+### R32-05 — Livret d'épargne : intérêts trimestriels
+- Statut : `✅ fait le 2026-12-05`
+- La courbe reste plate pendant le trimestre et l'intérêt (2,5 % ÷ 4) est versé fin mars, juin, septembre et décembre ; l'écran le dit.
+
+### R32-06 — Annexe A mise en valeur
+- Statut : `✅ fait le 2026-12-05`
+- InvestLab : un onglet « Rendements des actions (Annexe A) » en deuxième position, encadré, avec une phrase d'introduction (au lieu du bas de l'onglet « Qualité »).
+
+### R32-07 — Lenteur
+- Statut : `✅ amélioré le 2026-12-05`
+- Mesure : à chaque affichage, l'Accueil lit environ 175 requêtes (Accueil 61 + Aujourd'hui 112), autrefois attendues l'une après l'autre — en ligne, chaque aller-retour à la base coûte. « Aujourd'hui » et l'Accueil lancent désormais en parallèle leurs lectures indépendantes (mêmes calculs) ; le double envoi d'une action est supprimé (R32-03).
+
+### Trouvé en vérifiant
+- Un salaire déclaré « déjà reçu » un **vendredi ou samedi** sur un compte ouvert le jour même n'était **pas crédité** : la règle du jour ouvré le datait d'avant l'ouverture du compte, pris pour « déjà dans le solde de départ ». Corrigé : la date propre de l'échéance décide ; un mouvement n'est jamais daté d'avant l'ouverture de son compte.
+
+### R32-08 — Or : la baisse de décembre
+- Statut : `✅ ajouté le 2026-12-05`
+- Point de décembre 2026 ajouté à la série : cours spot du 4 décembre 2026, 3 654,30 USD l'once (−2,1 % sur la journée, dépêche reprise par The Free Press Journal), converti au taux USD/DZD du document FINCLUDIA (136,7). La source est affichée sous la courbe. **À confirmer par le client** (d'autres relevés du même jour donnent 3 670 à 3 785 USD).
+
+### R32-09 — Facturation : enregistrer une facture existante (« les deux »)
+- Statut : `✅ corrigé le 2026-12-05`
+- Une facture de vente déjà émise ailleurs s'enregistre avec **son propre numéro** (champ facultatif ; vide = numérotation automatique). Une facture d'achat garde le numéro du fournisseur.
+- **Pièce jointe** (photo ou PDF) : au moment de l'enregistrement, ou ensuite sur chaque document (joindre, voir, remplacer, retirer). Fichier privé, servi aux seuls membres de l'organisation.
+- Le **PDF** existait déjà : bouton « Enregistrer en PDF ou imprimer » sur chaque facture.
+
+### R32-10 — « Compte spécial professionnel » (lien avec un compte perso)
+- Statut : `✅ ajouté le 2026-12-05`
+- Entreprise → Fiche de l'entreprise → **Compte professionnel** : le titulaire relie un de ses comptes personnels (même devise que l'organisation). Chaque règlement de facture y devient un mouvement : encaissement d'une vente → revenu, paiement d'un achat → dépense, à la date du règlement.
+- Choix signalés (modifiables) : catégories « Autre revenu » / « Autre dépense variable » ; rien n'est écrit pour un règlement daté dans le futur, un compte archivé ou une autre devise ; seuls les règlements faits **après** le lien sont reportés. Conseil : retirer ce compte du total pour qu'il ne se mêle pas au budget personnel.
+
+### R32-11 — Le flux net ne comptait pas les virements (capture du 2026-12-05, 11 h 56)
+- Statut : `✅ corrigé le 2026-12-05`
+- Cause : le flux net suivait la règle du cahier PB-F006 (revenus − dépenses, virements exclus). Le client demande que le flux « traduise toutes les opérations qui entrent et sortent du compte ».
+- Correction : PB-F006 **version 2** = revenus − dépenses + virements reçus − virements émis + épargne reprise − épargne mise. Sur un compte choisi, chaque virement compte ; sur le total, un virement entre deux comptes du total se compense, un virement vers un compte hors total en sort. Les cartes Revenus et Dépenses ne changent pas.
+- À l'écran : le détail sous le flux net (Accueil, Synthèse), l'onglet Flux de l'Accueil montre les virements et l'épargne, l'explication mois par mois les inclut. Le rapport vérifie toujours solde début + flux = solde fin.
+- **Validé par le client (2026-12-05, option 1)** : l'indice de santé lit « (revenus − dépenses) ÷ revenus » — mettre de côté ne baisse pas la note ; libellé mis à jour à l'écran. Catégories du compte professionnel et cours de l'or de décembre également validés.
+
+### R32-12 — Réserve de sécurité : deux méthodes, au choix de l'utilisateur
+- Statut : `✅ ajouté le 2026-12-05` (demande : « conserve la version précédente comme un ratio … laisser libre cours à l'utilisateur de choisir la méthode »)
+- Page Réserve de sécurité : un choix en tête de page, retenu pour la personne :
+  - **En mois de salaire** (R32-01) : objectif à part, 2 à 6 mois de salaire (RS-01 à RS-03) ;
+  - **Ratio épargne / dépenses essentielles** (version R31, écran C12) : toute l'épargne disponible (comptes d'épargne) ÷ dépenses essentielles d'un mois (F014 à F016), avec la composition et la cible en mois.
+- Les deux résultats sont affichés côte à côte dans le choix ; l'Accueil suit la méthode choisie. Le fonds d'urgence et l'indice de santé ne changent pas.
+- Choix signalé : sans choix, la méthode « mois de salaire » (dernière règle du client) ; la cible en mois du ratio est celle de l'écran Réserve, partagée avec le fonds d'urgence comme en R31.
+
+### En attente du client
+- **Formations** : le client les révise lui-même selon sa méthode.
+- **Calendrier** (R32-02) : son compte courant est hors du total — il peut l'y inclure (Mes comptes → Modifier) ou le choisir dans le calendrier.
+
+Tests : `finRecette32` (9), facturation, sécurité entreprise, cohérence des données, audits de cohérence et parcours navigateur relancés.
+
+## R33 — Retours du client du 2026-12-05 (`test.txt`) — EN COURS
+
+Décisions de l'utilisateur (2026-12-05) :
+- Transferts : sur un compte choisi, virement émis = dépense « Transfert », virement reçu = revenu « Transfert » (alimentation). Sur le total, un virement entre deux comptes du total se compense (pas de doublon) ; seul compte un virement vers/depuis un compte hors total.
+- Solde restant (début de période, positif) : affiché À PART, distinct du revenu du mois (autre couleur) — pas ajouté au total « Revenus ». Le budget se fait d'abord sur le revenu mensuel, solde restant distinct.
+- Solde négatif du mois précédent : part rouge sur le camembert + question à l'utilisateur : « solder avec le revenu » (déduit, défaut) / « laisser visible » (non déduit) / « supprimer » (ni affiché ni déduit ; le solde réel ne change pas). Choix retenu par mois et par périmètre.
+- Synchronisation = mêmes chiffres sur tous les écrans (Accueil, Synthèse, Budget, Comptes, Calendrier).
+
+### Fait (serveur, non encore relu en entier)
+- `services/finSynthesis.service.js` : `crossingTransfers(rows)` (exporté) ; revenus/dépenses incluent les transferts qui traversent le périmètre ; `revenusActivite`, `depensesActivite`, `fluxActivite` (sans transferts) ; `transferts: {recus, emis}` ; part « transfer » dans `repartition` ; `transferId`/`accountId` ajoutés aux selects.
+- `services/finDashboard.service.js` : santé, taux d'épargne lisent l'activité (`revenusActivite`, `fluxActivite`).
+- `services/finCarry.service.js` (nouveau) : `carryOver()` (solde début − revenu initial − revenus reçus d'avance), `saveCarryChoice()`, clé `AAAA-MM|total|<compte>`.
+- Migration `20261218150000_user_carry_choices` (users.finCarryChoices JSON) — appliquée en local et sur les bases de test ; **à ajouter au script `larbi-en-ligne/mise-a-jour-2026-12-05.sql`**.
+- `controllers/finHome.controller.js` : `synthese.soldeRestant`, `depassement {montant, reste, entameSoldeRestant}`, `transferts`, `revenusActivite`, `fluxActivite`, part « transfer » dans les revenus.
+- `PUT /fin/solde-restant {cle, choix}` (`finMoney.controller.js`, `finMoney.routes.js`, `carryChoiceSchema`).
+- Budget : `loadBudgetData` lit le choix ; `buildBudgetView` ne déduit pas un solde négatif « visible »/« supprimer » ; renvoie `soldeDebutChoix`.
+- Calendrier : `realisedAsOnTheAccueil` compte les transferts qui traversent le périmètre (select `transferId` ajouté dans `finCalendar.service.js`).
+- `finMoney.controller.js` / `finReport.service.js` : libellé « Transferts » pour la part transfert.
+- Tests : `tests/functional/finRecette33.test.js` (3/3) ; `tests/helpers/coherence.js` (I2/I1b : page du compte = revenus + virements reçus, dépenses + virements envoyés ; I5 sur l'activité) ; `finRecette32` R32-11 mis à jour (total : virements sortants 800 000, entrants 0).
+
+### Reste à faire
+1. **Relancer** toute la suite `tests/unit` + `tests/functional` (dernier passage : 4 échecs, corrigés ensuite mais non revérifiés : coherence P4/S5/W4, R32-11).
+2. ✅ **Fait le 2026-12-05** — **Client — Accueil, Synthèse, Budget** (points 2 à 4 ci-dessous) : parts « Transferts », part « Solde restant » (autre couleur) et part rouge du découvert, ligne sous Revenus, question à 3 boutons, bandeau de dépassement ; libellé transfert dans la Synthèse ; « Solde restant (période précédente) » distinct dans le Budget avec le choix retenu. i18n fr/en/ar. Build OK, parcours navigateur R31 6/6.
+   Détail d'origine — **Client — Accueil** (`pages/accueil/HomePage.jsx`) :
+   - libellé des parts `transfer` (dépenses et revenus) : « Transferts » (clé i18n à créer, fr/en/ar) ;
+   - anneau Revenus : part « Solde restant » (autre couleur) si `soldeRestant.montant > 0` ; part rouge « Découvert du mois précédent » si négatif et `affiche` ;
+   - carte Revenus : ligne « Solde restant : X » distincte ;
+   - bandeau dépassement (`depassement.montant > 0`, texte différent si `entameSoldeRestant`) ;
+   - si `soldeRestant.montant < 0` et `!choixFait` : question avec 3 boutons → `PUT /fin/solde-restant` puis rechargement.
+3. **Client — Synthèse** (`pages/synthese/SynthesisPage.jsx`) : libellé des parts transfert, solde restant distinct.
+4. **Client — Budget** (`pages/budget/BudgetDetailPage.jsx`) : ressources = revenu du mois d'abord, puis « Solde restant » distinct (libellé), et le choix pour un solde négatif.
+5. ✅ **Fait le 2026-12-05** — `client/src/lib/useRevealOnAction.js` réécrit (déjà installé dans AppLayout et SharedLayout) : le chargement (`role="status"` du spinner) n'arrête plus la recherche ; tout nouveau bloc (formulaire, panneau, scénario, résultat) est visé, formulaire en priorité ; attente que le contenu se stabilise ; onglets, bascules et menus ne font pas défiler. Test navigateur `fin-reveal-journey` 3/3 (nouveau cas : « Proposer une répartition »).
+   Détail d'origine — **Point 1 du client** : chaque bouton qui ouvre un formulaire / scénario / nouvel élément doit amener dessus. Idée retenue : un composant global (installé dans `main.jsx`) qui, après un clic sur un `<button type="button">`, observe les éléments ajoutés (MutationObserver ~800 ms) et fait `scrollIntoView` + focus du premier champ si l'élément ajouté (form, section, fieldset, dialog) est hors écran ; exclure toasts (`role=status/alert`), menus, listes.
+6. **Docs** : REGLES_METIER (PB-F004/F005 v2 avec transferts traversants ; solde restant ; choix du solde négatif), SUIVI R33 statuts ; i18n fr/en/ar ; build client ; script SQL en ligne + paquet `larbi-en-ligne/`.

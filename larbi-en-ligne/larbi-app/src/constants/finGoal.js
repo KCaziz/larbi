@@ -35,8 +35,29 @@ const KEPT_MODELS = {
 // goals already created under it are recognised (GO-01 is still
 // `emergency`, which the reserve reads).
 const GO_TO_KEY = { 'GO-01': 'emergency', 'GO-02': 'studies', 'GO-04': 'license', 'GO-05': 'travel', 'GO-06': 'car', 'GO-07': 'housing', 'GO-08': 'wedding', 'GO-10': 'retirement', 'GO-11': 'project' };
+// 2026-12-05 (client): « la réserve de sécurité est calculée à partir des
+// totaux de 2, 3, 4, 5 ou 6 mois de salaire mensuel, contrairement au fonds
+// d'urgence qui se calcule sur les dépenses mensuelles » — a goal of its own,
+// placed right after the emergency fund.
+export const SAFETY_RESERVE_TEMPLATE = 'safety_reserve';
+export const SAFETY_RESERVE_MONTHS = [2, 3, 4, 5, 6];
+export const SAFETY_RESERVE_DEFAULT_MONTHS = 3;
+const SAFETY_RESERVE = {
+  code: 'GO-18',
+  key: SAFETY_RESERVE_TEMPLATE,
+  label: 'Réserve de sécurité',
+  icon: '🛡️',
+  color: '#1D4ED8',
+  calculation: 'Salaire mensuel × 2 à 6 mois',
+  target: '2, 3, 4, 5 ou 6 mois de salaire, au choix ; toujours modifiable.',
+  rule: 'Calculée sur le salaire mensuel (le fonds d’urgence, lui, sur les dépenses essentielles) ; le capital est celui de l’objectif.',
+};
+const GO_ENTRIES = GOAL_CATALOG_GO.map((goal) => ({ ...goal, key: GO_TO_KEY[goal.code] ?? goal.code }));
+const EMERGENCY_AT = GO_ENTRIES.findIndex((goal) => goal.key === 'emergency');
 export const GOAL_CATALOG = [
-  ...GOAL_CATALOG_GO.map((goal) => ({ ...goal, key: GO_TO_KEY[goal.code] ?? goal.code })),
+  ...GO_ENTRIES.slice(0, EMERGENCY_AT + 1),
+  SAFETY_RESERVE,
+  ...GO_ENTRIES.slice(EMERGENCY_AT + 1),
   ...GOAL_MODELS.filter((model) => KEPT_MODELS[model.code]).map((model) => ({
     ...KEPT_MODELS[model.code],
     key: KEPT_MODELS[model.code].code,

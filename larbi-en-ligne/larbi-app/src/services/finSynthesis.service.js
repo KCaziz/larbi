@@ -175,6 +175,20 @@ export function buildSynthesis({ incomes = [], movements = [], previous = [], op
   const allWarnings = [...warnings, ...resources.warnings];
   const answer = (id, result, extra = {}) => computed(id, result, { inputs, currency, warnings: allWarnings, now, ...extra });
 
+  // R32 (client, 2026-12-05): « le flux doit traduire toutes les opérations qui entrent et sortent du
+  // compte » — the net flow now counts, beside income and spending, the transfers (in and out of the
+  // scope: two accounts of the total cancel out, an account kept apart does not) and the money set
+  // aside for a goal or taken back. Income and spending themselves stay without them (PB-F004, PB-F005).
+  const sumOf = (rows) => rows.reduce((sum, row) => sum + row.value, 0);
+  const virementsEntrants = sumOf(realised.filter((row) => row.kind === 'transfer_in'));
+  const virementsSortants = sumOf(realised.filter((row) => row.kind === 'transfer_out'));
+  const epargneReprise = sumOf(realised.filter((row) => row.kind === 'income' && isSavingsMovement(row)));
+  const epargneMise = sumOf(realised.filter((row) => row.kind === 'expense' && isSavingsMovement(row)));
+  const otherMoves = realised.some((row) => row.kind === 'transfer_in' || row.kind === 'transfer_out' || isSavingsMovement(row));
+  const mouvementsHorsActivite = virementsEntrants - virementsSortants + epargneReprise - epargneMise;
+  const activityFlow = income === null && expenses === null ? null : netFlow(income ?? 0, expenses ?? 0);
+  const flow = resolved.mixed ? null : activityFlow === null && !otherMoves ? null : netFlow((income ?? 0) + virementsEntrants + epargneReprise, (expenses ?? 0) + virementsSortants + epargneMise);
+
   const previousRows = previous.filter((row) => isReal(row) && !row.planned && row.kind === 'expense' && !isSavingsMovement(row));
   const previousExpenses = resolved.mixed ? null : totalOrNull(previousRows, totalExpenses, { currency });
 
@@ -190,7 +204,12 @@ export function buildSynthesis({ incomes = [], movements = [], previous = [], op
     depenses: answer('PB-F005', expenses),
     // Recette R10-12: encaissements − décaissements. With only one side known, the
     // other is zero (spending and no income yet is a negative flow, not unknown).
-    fluxNet: answer('PB-F006', income === null && expenses === null ? null : netFlow(income ?? 0, expenses ?? 0)),
+    // R32: everything that came in and went out of the scope (see above).
+    fluxNet: answer('PB-F006', flow, { inputs: { ...inputs, virements_entrants: virementsEntrants, virements_sortants: virementsSortants, epargne_mise: epargneMise, epargne_reprise: epargneReprise } }),
+    // What makes it, to say on screen; and the flow of the activity alone (income − spending), which the
+    // health index reads — setting money aside must not lower a health score.
+    fluxDetail: resolved.mixed ? null : { revenus: income ?? 0, depenses: expenses ?? 0, virementsEntrants, virementsSortants, epargneMise, epargneReprise, horsActivite: mouvementsHorsActivite },
+    fluxActivite: answer('PB-F006', activityFlow),
     // What the declared recurring resources add up to over a month (F001).
     // EXPECTED, not received: shown as « prévu », never added to `revenus`.
     revenusPrevus: answer('F001', resources.total),
@@ -421,6 +440,8 @@ async function historyOf(prisma, userId, periods, currency, name, accountId = nu
               revenuInitial: synthesis.revenuInitial?.montant ?? 0,
               recusAvant: (advances?.into ?? []).map((row) => ({ libelle: row.libelle, montant: row.montant, recuLe: row.recuLe })),
               mouvements: movements.filter((row) => isReal(row) && !row.planned && (row.kind === 'income' || row.kind === 'expense')).length,
+              // R32: the transfers and savings counted in the flux (in − out).
+              horsActivite: synthesis.fluxDetail?.horsActivite ?? 0,
             }
           : null,
       };

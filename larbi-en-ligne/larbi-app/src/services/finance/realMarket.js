@@ -73,11 +73,24 @@ const metalDzd = (metal) => Object.fromEntries(Object.entries(INVESTLAB.metals).
 
 const SOURCE = 'Document FINCLUDIA Portefeuille (2020–2026), InvestLab';
 
+// Points published after the client's document (month 0-based). The USD/DZD rate
+// is the document's 2026 one: no later official rate was at hand.
+export const GOLD_UPDATES = [
+  { year: 2026, month: 11, usdPerOunce: 3654.3, usdDzd: 136.7, source: 'Cours spot du 4 décembre 2026 (3 654,30 USD l’once, −2,1 % sur la journée), dépêche reprise par The Free Press Journal ; taux USD/DZD du document FINCLUDIA 2026.' },
+];
+
 /** The client's figures for the archetypes it also describes. */
 function clientArchetype(support, now) {
   if (support.key === 'or') {
     const pts = points(metalDzd('gold'));
-    return { pts, series: seriesFrom(pts, { now, scaleTo: support.startPrice }), note: 'gold' };
+    // 2026-12-05 (client: « sur les prix de l'or il y a eu une baisse pour le
+    // mois de décembre »): the December 2026 point, after the document's last one
+    // (17 November). Its source and its rate are said with it (GOLD_UPDATES).
+    for (const update of GOLD_UPDATES) {
+      const index = update.year * 12 + update.month;
+      if (index > (pts.at(-1)?.index ?? -1)) pts.push({ index, value: update.usdPerOunce * update.usdDzd });
+    }
+    return { pts, series: seriesFrom(pts, { now, scaleTo: support.startPrice }), note: 'gold', latestNote: GOLD_UPDATES.at(-1)?.source ?? null };
   }
   const reference = (name) => INVESTLAB.reference.find((r) => r.asset === name);
   const compound = (rate) => {
@@ -88,7 +101,17 @@ function clientArchetype(support, now) {
   if (support.key === 'livret') {
     const ref = reference('Épargne DZD 2,5% (scénario)');
     if (!ref) return null;
-    return { rate: 0.025, series: compound(0.025), note: 'savings' };
+    // 2026-12-05 (client): « pour le livret d'épargne les intérêts sont versés
+    // chaque trois mois, pas chaque mois » — the balance stays flat within a
+    // quarter and the quarter's interest (rate / 4) is credited at its end
+    // (end of March, June, September, December).
+    const months = marketMonths(MARKET_START, now);
+    let quarters = 0;
+    const series = months.map((month, i) => {
+      if (i > 0 && Number(month.slice(5, 7)) % 3 === 0) quarters += 1;
+      return { month, price: Math.round(support.startPrice * (1 + 0.025 / 4) ** quarters) };
+    });
+    return { rate: 0.025, series, note: 'savingsQuarterly' };
   }
   if (support.key === 'obligation-etat') {
     const ref = reference('OAT O100230');
@@ -106,7 +129,7 @@ export function marketSupports(now = new Date()) {
     const client = clientArchetype(support, now);
     if (!client) return { ...support, source: 'fictional', series: simulatedSeries(support, { version: MARKET_VERSION, start: MARKET_START, now }) };
     const stats = client.pts ? statsOf(client.pts) : { yearlyReturn: client.rate, volatility: 0 };
-    return { ...support, ...stats, source: 'client', sourceLabel: SOURCE, clientNote: client.note, interpolated: Boolean(client.pts), series: client.series };
+    return { ...support, ...stats, source: 'client', sourceLabel: SOURCE, clientNote: client.note, latestNote: client.latestNote ?? null, interpolated: Boolean(client.pts), series: client.series };
   });
 
   const added = [];

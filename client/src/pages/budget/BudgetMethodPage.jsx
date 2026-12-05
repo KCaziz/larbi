@@ -48,7 +48,7 @@ export default function BudgetMethodPage() {
             {message.text}
           </p>
         )}
-        <MethodPanel budgetId={id} budget={view.data.budget} references={references.data} run={run} />
+        <MethodPanel budgetId={id} budget={view.data.budget} references={references.data} run={run} initialMethod="M-01" />
       </div>
     </>
   );

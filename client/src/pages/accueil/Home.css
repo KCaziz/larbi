@@ -511,3 +511,17 @@
   font-weight: 600;
   opacity: 1;
 }
+
+/* R33: the balance left from the period before, and the question for a negative one. */
+.home-carry.is-negative {
+  color: var(--danger, #c62828);
+}
+.home-carry-question {
+  border: 1px solid var(--danger, #c62828);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-block: 0.75rem;
+}
+.home-carry-question p {
+  margin: 0 0 0.5rem;
+}

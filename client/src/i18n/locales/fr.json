@@ -3710,7 +3710,22 @@
     "receivedBefore": "{{label}} reçu le {{date}} : {{amount}}. Il finance cette période : il est compté dans ses revenus.",
     "anIncome": "Un revenu",
     "startBalanceWithoutAdvance": "Hors les {{amount}} déjà reçus pour cette période (comptés dans les revenus).",
-    "remainingDetail": "{{resources}} de ressources − {{planned}} prévus dans ce budget − {{others}} des autres budgets − {{goals}} pour vos objectifs − {{provisions}} de provisions."
+    "remainingDetail": "{{resources}} de ressources − {{planned}} prévus dans ce budget − {{others}} des autres budgets − {{goals}} pour vos objectifs − {{provisions}} de provisions.",
+    "allocation": {
+      "title": "Répartir mon budget selon cette méthode",
+      "base": "Revenus de la période à répartir : {{amount}}.",
+      "current": "aujourd’hui prévu : {{amount}}",
+      "createSavings": "Une enveloppe « Épargne / investissement » de {{amount}} sera créée.",
+      "noEnvelope": "Aucune enveloppe dans cette poche : ajoutez-en une au budget pour la répartir.",
+      "apply": "Appliquer cette répartition",
+      "applied": "Répartition appliquée à vos enveloppes.",
+      "never": "Rien ne change tant que vous n’appliquez pas. Vous pourrez toujours modifier chaque enveloppe ensuite.",
+      "unavailable": {
+        "noIncome": "Aucun revenu sur la période du budget : déclarez ou confirmez vos revenus pour répartir.",
+        "methodWithoutShares": "Cette méthode ne fixe pas de parts à répartir."
+      }
+    },
+    "carryLeft": "Solde restant (période précédente)"
   },
   "goals": {
     "title": "Objectifs",
@@ -3833,7 +3848,11 @@
     "plannedContribution": "Planifier pour une date à venir",
     "plannedContributionHint": "Le versement apparaîtra dans le calendrier et dans « Aujourd’hui » à sa date ; l’argent ne bouge qu’une fois que vous confirmez qu’il est fait.",
     "planContribution": "Planifier le versement",
-    "contributionPlanned": "Versement planifié : il vous sera proposé à sa date."
+    "contributionPlanned": "Versement planifié : il vous sera proposé à sa date.",
+    "contributionDelete": "Supprimer",
+    "contributionDeleteConfirm": "Supprimer cette contribution de {{amount}} ? Le virement est annulé sur les deux comptes.",
+    "contributionDeleteReason": "Contribution supprimée depuis l’objectif",
+    "contributionDeleted": "Contribution supprimée : le virement est annulé."
   },
   "debts": {
     "title": "Dettes",
@@ -4173,7 +4192,8 @@
     "fundsNextMonth": "Ce revenu finance le mois suivant",
     "fundsNextMonthHelp": "versé en fin de mois, comme un salaire du 27 : il compte dans le budget du mois d’après",
     "fundsNextMonthSaved": "Enregistré : vos budgets en tiennent compte.",
-    "seeRecurrences": "Voir mes revenus et dépenses réguliers"
+    "seeRecurrences": "Voir mes revenus et dépenses réguliers",
+    "apartHint": "{{labels}} : tenu hors du solde total, n’apparaît ici que si vous le choisissez dans « Compte »."
   },
   "today": {
     "title": "Aujourd'hui",
@@ -5440,7 +5460,9 @@
         "versionMismatch": "Quelqu’un a modifié cette fiche entre-temps : rechargez la page.",
         "memberRevoked": "L’accès de cette personne a été retiré : invitez-la de nouveau.",
         "organisationNotFound": "Cette organisation n’est plus accessible.",
-        "solutionClosed": "Cette solution n’est pas ouverte sur votre compte. Ouvrez-la depuis « Mes espaces »."
+        "solutionClosed": "Cette solution n’est pas ouverte sur votre compte. Ouvrez-la depuis « Mes espaces ».",
+        "ownerOnly": "Seul le titulaire peut relier un compte.",
+        "linkedAccountCurrency": "Le compte relié doit être dans la devise de l’organisation."
       },
       "identityLater": "Le NIF, le registre du commerce et le NIS se remplissent ensuite dans « Fiche de l’entreprise », en haut de votre espace.",
       "identityTitle": "Identité de l’entreprise",
@@ -5471,7 +5493,20 @@
         "autre": "Autre"
       },
       "solutionsMore": "Autres solutions de cet espace, à ouvrir à part : {{names}}.",
-      "solutionsMoreLink": "Mes espaces"
+      "solutionsMoreLink": "Mes espaces",
+      "linked": {
+        "title": "Compte professionnel",
+        "intro": "Reliez un de vos comptes personnels à l’organisation : chaque règlement de facture y devient un mouvement — encaissement d’une vente en revenu, paiement d’un achat en dépense.",
+        "account": "Compte relié",
+        "none": "Aucun compte relié",
+        "hint": "Seuls vos comptes ouverts en {{currency}} sont proposés. Les mouvements créés sont classés « Autre revenu » ou « Autre dépense variable » : vous pouvez les recatégoriser. Pour qu’ils n’entrent pas dans vos totaux personnels, retirez le compte du total.",
+        "manageAccounts": "Mes comptes",
+        "save": "Enregistrer le compte relié",
+        "saved": "Compte relié : les prochains règlements y seront enregistrés.",
+        "removed": "Le compte n’est plus relié.",
+        "ownerOnly": "Seul le titulaire peut relier un compte.",
+        "isLinked": "Un compte personnel du titulaire est relié : les règlements y sont enregistrés."
+      }
     },
     "title": "Mon entreprise",
     "intro": "Vos ventes, vos achats, vos règlements — et ce qui est réellement entré et sorti.",
@@ -5557,6 +5592,17 @@
       "noContact": "— Choisir —",
       "addClientFirst": "Un devis s’adresse à un client : ajoutez-le d’abord dans « Clients et fournisseurs ».",
       "supplierNumber": "Numéro du fournisseur",
+      "ownNumber": "Numéro de la facture (facultatif : si elle a déjà été émise)",
+      "ownNumberPlaceholder": "Vide : numéro attribué automatiquement",
+      "attachFile": "Joindre la facture (photo ou PDF, facultatif)",
+      "openFile": "Voir la pièce : {{name}}",
+      "addFile": "Joindre la facture scannée",
+      "replaceFile": "Remplacer la pièce jointe",
+      "removeFile": "Retirer la pièce jointe",
+      "removeFileConfirm": "Retirer la pièce jointe de ce document ?",
+      "fileAdded": "Pièce jointe enregistrée.",
+      "fileRemoved": "Pièce jointe retirée.",
+      "fileFailed": "Impossible d’ouvrir la pièce jointe.",
       "validUntil": "Valable jusqu’au",
       "lines": "Lignes",
       "lineLabel": "Désignation",
@@ -8115,7 +8161,7 @@
     "complete": "Compléter",
     "why": {
       "balance": "ce qui reste du mois une fois les dépenses payées",
-      "reserve": "combien de mois votre épargne disponible (réserve de sécurité) couvre",
+      "reserve": "combien de mois de dépenses essentielles votre fonds d’urgence couvre",
       "debt": "la part de vos revenus prise par les mensualités",
       "savings": "la part de vos revenus mise de côté",
       "goals": "si vos objectifs avancent comme prévu",
@@ -8126,7 +8172,7 @@
     "historyHint": "Chaque point est l’indice tel qu’il a été lu ce mois-là ; il n’est jamais recalculé après coup.",
     "dimensionsChart": "Les sept dimensions de l’indice",
     "measure": {
-      "balance": "Flux net ÷ revenus : {{value}}",
+      "balance": "(Revenus − dépenses) ÷ revenus : {{value}}",
       "reserve": "Réserve : {{value}} mois de dépenses essentielles",
       "debt": "Mensualités ÷ revenus : {{value}}",
       "savings": "Épargne ÷ revenus : {{value}}"
@@ -8284,10 +8330,11 @@
     "reserve": {
       "title": "Réserve de sécurité",
       "open": "Voir",
-      "none": "Aucun compte d’épargne n’est encore suivi : la réserve de sécurité se mesure sur votre épargne disponible.",
-      "noneForAccount": "Ce compte n’est pas un compte d’épargne : il ne compte pas dans la réserve de sécurité.",
-      "create": "Ajouter un compte d’épargne",
-      "missing": "Il manque {{amount}} pour atteindre votre cible."
+      "none": "Pas encore de réserve de sécurité (2 à 6 mois de salaire).",
+      "noneForAccount": "Aucune réserve de sécurité sur ce compte.",
+      "create": "La mettre en place",
+      "missing": "Il manque {{amount}} pour atteindre votre cible.",
+      "noneRatio": "Aucun compte d’épargne suivi : la réserve se mesure sur votre épargne disponible."
     },
     "upcoming": "Prochaines échéances",
     "calendar": "Calendrier",
@@ -8317,7 +8364,27 @@
     "plannedFlow": "Flux prévu (avec les revenus attendus)",
     "plannedFlowDetail": "Reçu {{received}} + encore attendu {{expected}} − dépenses {{expenses}}.",
     "advanceIncomeHint": "Dont {{label}} : {{amount}}, reçu le {{date}} pour financer cette période.",
-    "otherCurrencies": "Les mouvements en {{currencies}} ne sont pas additionnés à ceux en {{currency}} : choisissez leur compte pour les voir."
+    "otherCurrencies": "Les mouvements en {{currencies}} ne sont pas additionnés à ceux en {{currency}} : choisissez leur compte pour les voir.",
+    "transfers": "Transferts",
+    "carry": {
+      "left": "Solde restant (période précédente)",
+      "negative": "Découvert de la période précédente",
+      "leftHint": "Solde restant de la période précédente : {{amount}}, à part de vos revenus du mois.",
+      "negativeHint": "Découvert de la période précédente : {{amount}}.",
+      "question": "La période précédente s’est terminée avec un découvert de {{amount}}. Que voulez-vous en faire ?",
+      "settle": "Le solder avec mes revenus",
+      "visible": "Le laisser visible",
+      "hide": "Le supprimer de l’affichage",
+      "choice": {
+        "settle": "Il est déduit de vos revenus de cette période.",
+        "visible": "Il reste affiché, sans être déduit de vos revenus.",
+        "hide": "Il n’est plus affiché (le solde réel du compte ne change pas)."
+      }
+    },
+    "overspend": {
+      "beyond": "Vous avez dépensé {{amount}} de plus que vos revenus de la période.",
+      "eatsCarry": "Vous avez dépensé {{amount}} de plus que vos revenus de la période : vous entamez votre solde restant."
+    }
   },
   "finProfile": {
     "incomeRegularity": "Régularité de mon revenu",
@@ -8409,7 +8476,7 @@
     },
     "startBalance": "Solde au début du mois",
     "endBalance": "Solde à la fin du mois",
-    "balanceNote": "Le flux net est ce qui est entré moins ce qui est sorti pendant le mois ; les soldes disent avec quel argent vous partiez et vous arrivez.",
+    "balanceNote": "Le flux net est tout ce qui est entré moins tout ce qui est sorti pendant la période — revenus, dépenses, virements et épargne ; les soldes disent avec quel argent vous partiez et vous arrivez.",
     "account": "Compte",
     "advanceIn": "{{label}} reçu le {{date}} ({{amount}}) finance ce mois : il est compté dans ses revenus et retiré du solde au début.",
     "advanceOut": "{{amount}} reçus ce mois pour le mois suivant sont dans le solde à la fin, pas dans le flux de ce mois.",
@@ -8421,7 +8488,9 @@
     "gapSavingsOut": "{{amount}} mis de côté ce mois (épargne) : ils ont quitté le solde sans être une dépense.",
     "gapSavingsIn": "{{amount}} repris de votre épargne ce mois : ils sont revenus au solde sans être un revenu.",
     "gapTransfersOut": "{{amount}} virés vers des comptes hors de ce solde : ils l'ont quitté sans être une dépense.",
-    "gapTransfersIn": "{{amount}} reçus de comptes hors de ce solde : ils y sont entrés sans être un revenu."
+    "gapTransfersIn": "{{amount}} reçus de comptes hors de ce solde : ils y sont entrés sans être un revenu.",
+    "fluxExplainMovesIn": "{{income}} de revenus − {{expenses}} de dépenses + {{moves}} de virements et d’épargne reçus = {{flux}} de flux net.",
+    "fluxExplainMovesOut": "{{income}} de revenus − {{expenses}} de dépenses − {{moves}} de virements et d’épargne sortis = {{flux}} de flux net."
   },
   "education": {
     "yourParcours": "Votre parcours : {{name}}",
@@ -9107,7 +9176,9 @@
     "clientReplaces": "Chiffres du document de référence ({{source}}) : ils remplacent nos hypothèses fictives pour ce support. L’échelle de prix est conservée pour les positions déjà achetées.",
     "clientAdded": "Instrument réel, cours annuels du document de référence ({{source}}).",
     "interpolated": "Entre deux cours annuels publiés, les mois sont interpolés ; après le dernier cours, le prix reste fixe.",
-    "mixedNote": "Certains supports portent les données réelles du document de référence (actions cotées, DZAIRINDEX, métaux, or, épargne, obligation d’État) : ils sont signalés comme tels."
+    "mixedNote": "Certains supports portent les données réelles du document de référence (actions cotées, DZAIRINDEX, métaux, or, épargne, obligation d’État) : ils sont signalés comme tels.",
+    "quarterlyInterest": "Les intérêts du livret sont versés chaque trimestre (fin mars, juin, septembre, décembre).",
+    "latestPoint": "Dernier point : {{source}}"
   },
   "colorPicker": {
     "legend": "Couleur",
@@ -9672,7 +9743,8 @@
       "islamic": "Finance islamique",
       "metals": "Inflation et métaux",
       "backtest": "Backtest",
-      "quality": "Qualité des données"
+      "quality": "Qualité des données",
+      "annexA": "Rendements des actions (Annexe A)"
     },
     "stockTitle": "Fiche action",
     "share": "Action",
@@ -9710,7 +9782,8 @@
       "silver": "Argent",
       "platinum": "Platine"
     },
-    "backtestRules": "Règles : unités fractionnées à des fins pédagogiques ; brut de frais et d’impôts ; dividendes encaissés, non réinvestis ; attributions gratuites appliquées aux quantités ; métaux en dinars = performance du métal × effet de change. Obligations, dépôts et comptes devises : voir les valeurs de référence ci-dessous."
+    "backtestRules": "Règles : unités fractionnées à des fins pédagogiques ; brut de frais et d’impôts ; dividendes encaissés, non réinvestis ; attributions gratuites appliquées aux quantités ; métaux en dinars = performance du métal × effet de change. Obligations, dépôts et comptes devises : voir les valeurs de référence ci-dessous.",
+    "annexAIntro": "La lecture des rendements des actions de la Bourse d’Alger, exercice 2025 et cours actuel : deux mesures différentes, à ne pas mélanger."
   },
   "academy": {
     "title": "Valider le module {{code}}",
@@ -10843,14 +10916,14 @@
   },
   "safetyReserve": {
     "title": "Réserve de sécurité",
-    "intro": "Combien de mois vos économies disponibles couvriraient vos dépenses essentielles.",
-    "notTheFund": "La réserve de sécurité compte toute votre épargne disponible. Le fonds d’urgence est un objectif à part, avec son propre montant.",
+    "intro": "Combien de mois de salaire votre réserve de sécurité couvre.",
+    "notTheFund": "La réserve de sécurité se compte en mois de salaire (2 à 6). Le fonds d’urgence, lui, se compte en mois de dépenses essentielles.",
     "openFund": "Voir le fonds d’urgence",
-    "summary": "Votre épargne disponible est de {{savings}}. Vos dépenses essentielles sont de {{essential}} par mois : votre réserve couvre {{months}} mois, pour une cible de {{target}} mois. Il manque {{gap}}.",
+    "summary": "Votre réserve contient {{capital}}. Votre salaire mensuel est de {{salary}} : elle couvre {{months}} mois de salaire, pour un objectif de {{target}} mois. Il manque {{gap}}.",
     "months": "Mois de réserve",
     "savings": "Épargne disponible",
     "essential": "Dépenses essentielles par mois",
-    "gaugeCaption": "Mois couverts par votre épargne disponible, face à votre cible",
+    "gaugeCaption": "Mois de salaire couverts par votre réserve, face à votre objectif",
     "compositionTitle": "Ce qui compose votre réserve",
     "noSavingsAccount": "Aucun compte d’épargne n’est encore suivi.",
     "addAccount": "Ajouter un compte d’épargne",
@@ -10859,9 +10932,60 @@
     "essentialHowTo": "Préciser vos dépenses essentielles",
     "method": {
       "savings": "Épargne disponible : le solde de vos comptes d’épargne.",
-      "months": "Mois de réserve : épargne disponible ÷ dépenses essentielles d’un mois.",
+      "months": "Mois couverts : ce qui est dans la réserve ÷ salaire mensuel.",
       "gap": "Il manque : cible en mois × dépenses essentielles − épargne disponible.",
-      "difference": "Le fonds d’urgence, lui, ne compte que l’argent mis dans cet objectif."
+      "difference": "Le fonds d’urgence, lui, se calcule sur vos dépenses essentielles.",
+      "salary": "Salaire mensuel : vos salaires déclarés (à défaut, vos revenus déclarés), ramenés au mois.",
+      "target": "Montant visé : salaire mensuel × le nombre de mois choisi, de 2 à 6.",
+      "capital": "Dans la réserve : l’argent mis dans cet objectif (ou le solde de son compte, s’il en a un). Vos autres épargnes ne sont pas comptées."
+    },
+    "goalName": "Réserve de sécurité",
+    "created": "Votre réserve de sécurité est créée. Ouvrez-la pour y mettre de l’argent.",
+    "retargeted": "Le montant visé suit maintenant votre salaire.",
+    "monthsChoice": "Nombre de mois de salaire",
+    "noSalary": "Aucun salaire n’est déclaré : la réserve se calcule sur votre salaire mensuel.",
+    "declareSalary": "Déclarer mon salaire",
+    "salaryFrom": "Salaire mensuel pris en compte : {{amount}} ({{labels}}).",
+    "incomesFrom": "Aucun revenu n’est déclaré comme salaire : le calcul part de vos revenus déclarés, {{amount}} par mois.",
+    "monthsCovered": "Mois de salaire couverts",
+    "capital": "Dans la réserve",
+    "monthlySalary": "Salaire mensuel",
+    "monthsUnit": "mois de salaire",
+    "goalsTitle": "Votre réserve",
+    "contribute": "y mettre de l’argent",
+    "retarget": "Viser {{amount}}",
+    "createTitle": "Mettre en place votre réserve",
+    "create": "Créer ma réserve de {{amount}}",
+    "noneYet": "Pas encore de réserve de sécurité : 2 à 6 mois de votre salaire, mis de côté.",
+    "open": "Voir ma réserve de sécurité",
+    "setUp": "La mettre en place",
+    "formHint": "{{months}} × {{amount}} de salaire mensuel. Le montant reste modifiable.",
+    "monthsOption_one": "{{count}} mois de salaire",
+    "monthsOption_other": "{{count}} mois de salaire",
+    "chooseMethod": "Comment mesurer votre réserve de sécurité ?",
+    "methods": {
+      "salaire": {
+        "label": "En mois de salaire",
+        "rule": "Un objectif à part : 2 à 6 mois de salaire mis de côté."
+      },
+      "epargne": {
+        "label": "Ratio épargne / dépenses essentielles",
+        "rule": "Toute votre épargne disponible ÷ vos dépenses essentielles d’un mois."
+      },
+      "result": "Aujourd’hui : {{months}} mois"
+    },
+    "ratio": {
+      "intro": "Combien de mois vos économies disponibles couvriraient vos dépenses essentielles.",
+      "notTheFund": "Avec ce ratio, la réserve compte toute votre épargne disponible. Le fonds d’urgence est un objectif à part, avec son propre montant.",
+      "summary": "Votre épargne disponible est de {{savings}}. Vos dépenses essentielles sont de {{essential}} par mois : votre réserve couvre {{months}} mois, pour une cible de {{target}} mois. Il manque {{gap}}.",
+      "gaugeCaption": "Mois couverts par votre épargne disponible, face à votre cible",
+      "monthsRule": "Mois de réserve : épargne disponible ÷ dépenses essentielles d’un mois."
     }
+  },
+  "flowDetail": {
+    "transfersIn": "Virements reçus",
+    "transfersOut": "Virements émis",
+    "savingsBack": "Épargne reprise",
+    "savingsSet": "Épargne mise de côté"
   }
 }

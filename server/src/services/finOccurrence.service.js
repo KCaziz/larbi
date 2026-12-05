@@ -163,7 +163,7 @@ export async function recordOccurrence(prisma, userId, body) {
     if (existing) await tx.finOccurrence.delete({ where: { id: existing.id } });
     let transactionId = null;
     if (body.action === 'confirm' || body.action === 'modify') {
-      const occurredAt = body.action === 'modify' && body.occurredAt ? body.occurredAt : shiftForWeekend(dueDate, recurrence.weekendRule);
+      let occurredAt = body.action === 'modify' && body.occurredAt ? body.occurredAt : shiftForWeekend(dueDate, recurrence.weekendRule);
       if (occurredAt.getTime() > Date.now()) throw new HttpError(422, 'Not yet happened', { reason: 'futureDate' });
       const value = body.action === 'modify' && body.value ? body.value : recurrence.value;
       // R26 (2026-12-02, the client: « il y a un doublon »): a payment dated
@@ -174,7 +174,15 @@ export async function recordOccurrence(prisma, userId, body) {
       // its own month, the starting balance brought back before it, the
       // balance unchanged — the same result whichever button was pressed.
       const opened = recurrence.accountId ? (await tx.finAccount.findFirst({ where: { id: recurrence.accountId, userId }, select: { openingDate: true } }))?.openingDate : null;
-      const beforeOpening = Boolean(opened) && occurredAt.getTime() < new Date(`${dayKey(opened)}T00:00:00.000Z`).getTime();
+      // 2026-12-05: the payment's OWN date decides, not the one the weekend rule
+      // moved it to — a salary of Saturday 5 declared received on an account
+      // opened that day was moved to Thursday 3, taken for « already in the
+      // starting balance », and credited nothing. And a movement is never dated
+      // before its account was opened.
+      const openingDay = opened ? new Date(`${dayKey(opened)}T00:00:00.000Z`) : null;
+      const nominal = body.action === 'modify' && body.occurredAt ? occurredAt : dueDate;
+      const beforeOpening = Boolean(openingDay) && nominal.getTime() < openingDay.getTime();
+      if (openingDay && !beforeOpening && occurredAt.getTime() < openingDay.getTime()) occurredAt = openingDay;
       let accountId;
       ({ transactionId, accountId } = await realise(tx, userId, recurrence, { dueDate, value, occurredAt, source: 'manual', ...(beforeOpening ? { outcome: 'included' } : {}) }));
       if (beforeOpening) await takeOutOfOpeningBalance(tx, userId, accountId, SIGNS[recurrence.kind] * value);

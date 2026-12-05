@@ -143,6 +143,7 @@ exports.Prisma.UserScalarFieldEnum = {
   finHorizon: 'finHorizon',
   finOnboardedAt: 'finOnboardedAt',
   finReserveTargetMonths: 'finReserveTargetMonths',
+  finReserveMethod: 'finReserveMethod',
   finIncomeRegularity: 'finIncomeRegularity',
   finFirstSteps: 'finFirstSteps',
   finNotificationSettings: 'finNotificationSettings'
@@ -1044,7 +1045,8 @@ exports.Prisma.MediaScalarFieldEnum = {
   createdAt: 'createdAt',
   articleId: 'articleId',
   finTransactionId: 'finTransactionId',
-  sharedExpenseId: 'sharedExpenseId'
+  sharedExpenseId: 'sharedExpenseId',
+  businessDocumentId: 'businessDocumentId'
 };
 
 exports.Prisma.EnrollmentScalarFieldEnum = {
@@ -1272,6 +1274,7 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  linkedAccountId: 'linkedAccountId',
   tradeName: 'tradeName',
   publicKey: 'publicKey',
   sector: 'sector',
@@ -2720,6 +2723,7 @@ exports.Prisma.UserOrderByRelevanceFieldEnum = {
   finSituation: 'finSituation',
   finMainIntention: 'finMainIntention',
   finHorizon: 'finHorizon',
+  finReserveMethod: 'finReserveMethod',
   finIncomeRegularity: 'finIncomeRegularity'
 };
 
@@ -3306,7 +3310,8 @@ exports.Prisma.MediaOrderByRelevanceFieldEnum = {
   uploadedById: 'uploadedById',
   articleId: 'articleId',
   finTransactionId: 'finTransactionId',
-  sharedExpenseId: 'sharedExpenseId'
+  sharedExpenseId: 'sharedExpenseId',
+  businessDocumentId: 'businessDocumentId'
 };
 
 exports.Prisma.EnrollmentOrderByRelevanceFieldEnum = {
@@ -3467,6 +3472,7 @@ exports.Prisma.FinBusinessOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  linkedAccountId: 'linkedAccountId',
   tradeName: 'tradeName',
   publicKey: 'publicKey',
   sector: 'sector',

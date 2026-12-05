@@ -55,6 +55,16 @@ describe('after a click, the page goes to the result', { skip: findChrome() ? fa
     await b.waitFor("(() => { const f = document.querySelector('main form'); const r = f.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; })()", 'the form on screen', 5_000);
     await b.shot('reveal-envelope-form');
   });
+
+  test('R33 — a panel that is not a form and loads first (« Proposer une répartition ») is reached too', async () => {
+    await b.goto(`${site.url}/app/budgets/${budgetId}`);
+    await b.waitFor("[...document.querySelectorAll('button')].some((e) => e.textContent.includes('Proposer une répartition'))", 'the button', 15_000);
+    await b.ev('window.scrollTo(0, 0)');
+    assert.ok(await b.clickContaining('Proposer une répartition'));
+    await b.waitFor("!!document.querySelector('.budget-proposal')", 'the panel', 10_000);
+    await b.waitFor("(() => { const p = document.querySelector('.budget-proposal'); const r = p.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0 && r.top >= 0; })()", 'the panel on screen', 6_000);
+    await b.shot('reveal-proposal');
+  });
   test('R4-05 — the help panel offers the tips of the page open, in place, not the FAQ', async () => {
     await b.goto(`${site.url}/app/mouvements`);
     await b.waitFor("document.querySelectorAll('button[title=\"Aide\"]').length > 0", 'the help button', 15_000);

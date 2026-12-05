@@ -23,6 +23,9 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const VIEWS = [
   ['market', ['3. ', '3.', '4. ']],
+  // 2026-12-05 (client): « l'annexe A devrait être mise en valeur et intégrée au parcours
+  // tout en haut avec les autres parcours » — a view of its own, second.
+  ['annexA', ['Annexe A']],
   ['stock', []],
   ['debt', ['5.', '6. ']],
   ['savings', ['7.']],
@@ -30,7 +33,7 @@ const VIEWS = [
   ['islamic', ['9.']],
   ['metals', ['10. ', '11. ']],
   ['backtest', ['12.', 'Annexe B']],
-  ['quality', ['1. ', '2.', '13.', '14. ', 'Annexe A']],
+  ['quality', ['1. ', '2.', '13.', '14. ']],
 ];
 
 // A section belongs to a view by the number its title starts with (« 3.1 » is in « 3. »).
@@ -100,7 +103,12 @@ export default function InvestLabPage() {
           <>
             {view === 'stock' && <StockSheet actions={data.actions} />}
             {view === 'backtest' && <Backtest />}
-            {view !== 'stock' && <Sections sections={data.sections} prefixes={prefixes} exclude={view === 'quality' ? ['12.'] : view === 'market' ? ['13.', '14.'] : []} />}
+            {view === 'annexA' && <Notice variant="info">{t('investLab.annexAIntro')}</Notice>}
+            {view !== 'stock' && (
+              <div className={view === 'annexA' ? 'investlab-highlight' : undefined}>
+                <Sections sections={data.sections} prefixes={prefixes} exclude={view === 'quality' ? ['12.'] : view === 'market' ? ['13.', '14.'] : []} />
+              </div>
+            )}
           </>
         )}
       </div>

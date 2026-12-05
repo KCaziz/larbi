@@ -9,6 +9,7 @@ import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
+import FlowDetail from '../../components/fincludia/FlowDetail.jsx';
 import FigureCard, { HowToCompute } from '../../components/fincludia/FigureCard.jsx';
 import IncomeExpenseChart from '../../components/fincludia/IncomeExpenseChart.jsx';
 import LineChart from '../../components/fincludia/charts/LineChart.jsx';
@@ -122,7 +123,9 @@ export default function SynthesisPage() {
           <div className="fin-figure-grid synthesis-figures">
             <FigureCard label={t('movements.tabs.income')} answer={s.R01.revenus} />
             <FigureCard label={t('movements.tabs.expense')} answer={s.R01.depenses} />
-            <FigureCard label={t('appHome.netFlow')} answer={s.R01.fluxNet} />
+            <FigureCard label={t('appHome.netFlow')} answer={s.R01.fluxNet}>
+              <FlowDetail detail={s.R01.fluxDetail} currency={s.R01.revenus?.unite ?? 'DZD'} />
+            </FigureCard>
             {s.R01.soldeDebut?.resultat !== null && s.R01.soldeDebut?.resultat !== undefined && (
               <>
                 <FigureCard label={t('synthesis.startBalance')} answer={s.R01.soldeDebut} />
@@ -215,7 +218,7 @@ export default function SynthesisPage() {
             <ul>
               {s.R03.topCategories.map((row) => (
                 <li key={row.categoryId ?? 'none'}>
-                  <span>{row.label ?? t('myMoney.noCategory')}</span>
+                  <span>{row.transfer ? t('appHome.transfers') : (row.label ?? t('myMoney.noCategory'))}</span>
                   <strong>{money(row.total)}</strong>
                 </li>
               ))}
@@ -377,7 +380,9 @@ function FluxExplanation({ points, currency }) {
             <strong>{name(point.month)}</strong> :{' '}
             {point.detail && point.detail.mouvements === 0 && !point.detail.revenuInitial && !point.detail.recusAvant?.length
               ? t('synthesis.fluxNothingYet')
-              : t('synthesis.fluxExplain', { income: money(point.revenus), expenses: money(point.depenses), flux: money(point.fluxNet) })}
+              : point.detail?.horsActivite
+                ? t(point.detail.horsActivite > 0 ? 'synthesis.fluxExplainMovesIn' : 'synthesis.fluxExplainMovesOut', { income: money(point.revenus), expenses: money(point.depenses), moves: money(Math.abs(point.detail.horsActivite)), flux: money(point.fluxNet) })
+                : t('synthesis.fluxExplain', { income: money(point.revenus), expenses: money(point.depenses), flux: money(point.fluxNet) })}
             {point.detail?.revenuInitial > 0 && <> {t('synthesis.fluxPartInitial', { amount: money(point.detail.revenuInitial) })}</>}
             {point.detail?.recusAvant?.map((row, index) => (
               <span key={index}> {t('synthesis.fluxPartAdvance', { label: row.libelle ?? '', amount: money(row.montant), date: formatDate(i18n.language, row.recuLe) })}</span>
