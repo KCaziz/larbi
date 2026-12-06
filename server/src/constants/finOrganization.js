@@ -83,6 +83,26 @@ export const PERMISSIONS = {
   // R26: the start-up's validation workshop — read by every member, written by those who carry the project.
   'validation.read': ORGANIZATION_ROLES,
   'validation.write': ['owner', 'finance_manager', 'project_manager', 'collaborator'],
+  // Lot P (2026-12-06): the PMI's production. The référentiel names no production role: those who read
+  // the stock read it, those who move it record it, with the collaborator (default, modifiable). Costs and
+  // values only for those who read the figures (finance.read), as for the stock (DRT-007).
+  'production.read': [...FINANCE_READERS, 'storekeeper'],
+  'production.write': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper', 'collaborator'],
+  // Lot Q (2026-12-06): purchasing. The référentiel names no purchasing role. DEFAULT, modifiable: those who
+  // write documents order; the owner and the finance manager approve (« approuver »); the storekeeper
+  // receives (DRT-007: quantities, never the prices — those need finance.read).
+  'purchase.read': [...FINANCE_READERS, 'storekeeper'],
+  'purchase.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
+  'purchase.approve': ['owner', 'finance_manager'],
+  'purchase.receive': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper', 'collaborator'],
+  // Lot Q, 2nd part (DEFAULT, modifiable): the depots and counts by those who move the stock; customer
+  // orders by those who write documents, delivered by them and the storekeeper; cost centres and their keys
+  // by the finance people, read by those who read the figures.
+  'depot.write': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper'],
+  'salesorder.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
+  'salesorder.deliver': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper', 'collaborator'],
+  'analytics.read': FINANCE_READERS,
+  'analytics.write': ['owner', 'finance_manager', 'accountant_internal'],
 };
 
 // The scope of mandate each action reaches, for a mandated role.
@@ -91,6 +111,9 @@ export const MANDATE_SCOPE_OF = {
   'journal.read': ['finance'],
   'org.read': ['finance', 'documents'],
   'stock.read': ['finance', 'documents'],
+  'production.read': ['finance', 'documents'],
+  'purchase.read': ['finance', 'documents'],
+  'analytics.read': ['finance'],
   // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
   'trade.read': ['finance', 'documents'],
   'project.read': ['finance', 'documents'],

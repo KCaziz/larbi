@@ -5060,6 +5060,24 @@ Règle ajoutée le 2026-09-18 (voir P1-10) : toute nouvelle page ou tout nouveau
 
 Remarques client dans `test.txt` : transferts dans revenus/dépenses, solde restant à part, solde négatif (choix), synchronisation des écrans, boutons qui amènent au formulaire ouvert. Serveur fait en grande partie ; client, docs, script SQL et tests complets restants — détail fichier par fichier dans `SUIVI_RECETTE.md`, section « R33 ».
 
+## Lot P — Production PMI (2026-12-06, `public_cible/`) — 1re et 2e parties faites
+
+Suite de l'audit `AUDIT_COUVERTURE_PUBLICS.md` (34 écrans du référentiel sans équivalent dans l'application, dont 22 pour la PMI). Fait le 2026-12-06 : onglet « Production » de l'espace PMI (module `production`, PUB-07 seulement) — sites > ateliers > lignes (ECR-0110), nomenclatures versionnées avec coût standard et comparaison (ECR-0111, ECR-0235), ordres de fabrication planifier / lancer / clore avec preuve / annuler (ECR-0112, ECR-0234), consommations et retours par lot (ECR-0113), contrôles qualité et taux de rebut (ECR-0115, ECR-0239). Migration `20261219120000_production_pmi` (à ajouter au script SQL de mise en ligne). Détail et choix par défaut à faire valider : `SUIVI_RECETTE.md`, section « Lot P ».
+
+2e partie faite le 2026-12-06 : vue « Pilotage du mois » dans l'onglet Production — capacité et charge, goulot, TRS (ECR-0114, ECR-0236), arrêts et maintenance (ECR-0240), coûts de non-qualité (ECR-0116), écarts matière quantité / prix (ECR-0118), marge industrielle au coût réel des lots ou au standard (ECR-0119), énergie (ECR-0126), investissements (ECR-0240), synthèse consolidée (ECR-0241), avec simulations (équipes, réduction des rebuts, prix, économie d'énergie) et export CSV de la capacité. Migration `20261219130000_production_steering` (à ajouter au script SQL de mise en ligne, avec la première).
+
+Reste du lot P : rien. Suite : lot Q ci-dessous.
+
+## Lot Q — Chaîne achats ERP (2026-12-06, `public_cible/`) — fait
+
+Fait le 2026-12-06 : onglet « Achats » de la Micro-entreprise, de la PME et de la PMI (module `purchasing`, PUB-05, PUB-06, PUB-07) — commandes d'achat brouillon / approuvée / reçue en partie / reçue / annulée, engagé et budget restant (ECR-0259), réceptions avec quantité acceptée, refus motivé, lot et bon de livraison, entrée en stock au prix de la commande, solde du reste (ECR-0260), facture fournisseur rattachée à la commande sans double entrée en stock et écart facture / reçu, évaluation des fournisseurs : livraisons conformes, ponctualité, retard et délai moyens, score expliqué, exposition, risque signalé (ECR-0258). Migration `20261220120000_purchasing_erp` (à ajouter au script SQL de mise en ligne). Détail et choix par défaut : `SUIVI_RECETTE.md`, section « Lot Q ».
+
+2e partie faite le 2026-12-06 : l'onglet devient « Achats et commandes », en trois vues — Achats, Commandes clients, Dépôts et inventaire. Dépôts, stock et réservé par dépôt, transferts à la valeur des lots, inventaire avec écarts passés en stock, stock minimum, couverture, taux de rupture (ECR-0261) ; commandes clients brouillon / confirmée (stock réservé) / livrée en partie / livrée / annulée, bons de livraison sortant le stock du dépôt choisi, facture du livré sans seconde sortie de stock, CA commandes, marge attendue, temps de cycle (ECR-0262) ; nouvel onglet « Analytique » (module `analytics`, PUB-04, PUB-06, PUB-07) : centres, projets, produits, clients, factures rattachées, clé mensuelle des charges communes à 100 %, coûts directs, alloués, complets, marges brute et nette, écart au budget, résultat de gestion (ECR-0263, ECR-0230). Migration `20261220130000_erp_depots_sales_analytics`.
+
+Mise en ligne : ajouter au script SQL les migrations `20261219120000_production_pmi`, `20261219130000_production_steering`, `20261220120000_purchasing_erp`, `20261220130000_erp_depots_sales_analytics`.
+
+Reste, dans cet ordre : les startups (ECR-0057, ECR-0058, ECR-0209, ECR-0069), la facturation récurrente (ECR-0253) et la caisse (ECR-0073).
+
 ## Ce qui bloque encore réellement, et qui doit trancher
 
 - **Phases 8 et 9** — plus rien n'attend le client depuis le 2026-10-27 : l'utilisateur a tranché toutes les questions de cadrage (`P8-01`, `P9-01`) avec une règle de priorité — le nouveau cahier prime, l'existant reste s'il ne le contredit pas, ce qui n'est pas mentionné est gardé, et le reste suit la logique d'ergonomie. Deux éléments seront présentés au client à la recette : les 17 modèles d'objectifs et les poids par défaut de la santé financière. Les formules PB-F ont été reçues du client le 2026-10-27.

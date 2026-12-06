@@ -2404,3 +2404,86 @@ Décisions de l'utilisateur (2026-12-05) :
 
 ### R37-02 — « La suite de tests est beaucoup trop longue »
 - 12 processus au lieu de 6 ; les deux fichiers les plus longs découpés (parcours de cohérence en 4, contrôle « personne n'atteint les données d'un autre » en 4). Suite complète : 2 541/2 541, 13 min 30 (au lieu de 14 à 20 min). La base de données partagée reste le frein.
+
+## Lot P — Production PMI (2026-12-06, `public_cible/`)
+
+Origine : les 9 classeurs envoyés par le client (`public_cible/`) et l'audit `AUDIT_COUVERTURE_PUBLICS.md`. Premier module manquant traité : la production de la PMI.
+
+### P-01 — Onglet « Production » de l'espace PMI
+- Statut : `✅ fait le 2026-12-06` — nouveau module `production`, ouvert au seul public PUB-07 (refusé 403 `moduleNotForPublic` aux autres), droits `production.read` / `production.write`. L'onglet « Stocks et production » de la PMI s'appelle désormais « Stocks et matières », la production ayant son propre onglet.
+- Écrans couverts : ECR-0110 (sites, ateliers, lignes), ECR-0111 et ECR-0235 (nomenclatures, coût standard, comparaison de versions), ECR-0112 et ECR-0234 (ordres de fabrication, matières prévues, disponibilité, clôture avec preuve et entrée en stock), ECR-0113 (sorties et retours par lot, écarts), ECR-0115 et ECR-0239 (contrôles, rebuts, retouches, causes, taux).
+- Règles : RM-126 à RM-131 (`REGLES_METIER.md`).
+- Serveur : migration `20261219120000_production_pmi` (5 tables, colonne `workOrderId` sur les mouvements de stock, mouvement `return`) ; `services/finProduction.service.js`, `controllers/finProduction.controller.js`, `validation/finProduction.schemas.js`, `constants/finProduction.js` ; routes `/fin/entreprise/production/...`.
+- Client : `pages/entreprise/Production.jsx`, fr/en/ar.
+- Tests : `tests/functional/finProduction.test.js` (5/5), `tests/e2e/fin-production-journey.test.js` (2/2) ; audits de routes, cloisonnement (4/4) et droits par public verts.
+
+### P-02 — Choix par défaut à faire valider par le client
+- Statut : `⏳ à valider` — le référentiel ne donne pas ces listes ou règles ; une valeur logique est en place, modifiable :
+  - calendriers d'atelier : 1×8, 2×8, 3×8, continu ;
+  - causes de rebut : matière, machine, méthode, main-d'œuvre, milieu, autre ;
+  - matière manquante : l'ordre est créé et le manque signalé (pas de blocage) ;
+  - qui écrit en production : titulaire, gestionnaire, comptable interne, magasinier, collaborateur ;
+  - coût d'un lot produit = coût des matières consommées (sans main-d'œuvre ni frais).
+
+### P-03 — Mise en ligne
+- Statut : `⏳ à faire` — ajouter les migrations `20261219120000_production_pmi` et `20261219130000_production_steering` au script SQL de mise à jour de la base en ligne et régénérer `larbi-en-ligne/`.
+
+### P-04 — Pilotage du mois (2e partie)
+- Statut : `✅ fait le 2026-12-06` — l'onglet Production a deux vues, « Exécution » (1re partie) et « Pilotage du mois ».
+- Écrans couverts : ECR-0114 et ECR-0236 (heures disponibles, arrêts planifiés / non planifiés, taux d'utilisation, disponibilité, TRS, charge, goulot, test d'une autre organisation des équipes, export CSV), ECR-0240 (arrêts, coût de maintenance, projets d'investissement reliés à une ligne), ECR-0116 (rebuts valorisés, retouches, réclamations, budget qualité, test de réduction), ECR-0118 (effets quantité et prix par produit et par atelier), ECR-0119 (marge par produit au coût réel ou standard, provisoire, déficitaire, concentration, simulation de prix), ECR-0126 (relevés d'énergie, coût par unité, comparaison au mois précédent, simulation d'économie et retour), ECR-0241 (synthèse : marge, capacité, TRS, rebut, écarts, rotation et jours de stock, délais, BFR, cycle de conversion).
+- Règles : RM-132 à RM-139 (`REGLES_METIER.md`).
+- Serveur : migration `20261219130000_production_steering` (arrêts, heures disponibles, coûts de non-qualité, relevés d'énergie, projets) ; `services/finProductionSteer.service.js` ; routes `/fin/entreprise/production/pilotage`, `/simulations/:type`, `/capacite.csv`, `/arrets`, `/capacite`, `/non-qualite`, `/energie`, `/projets`.
+- Client : `pages/entreprise/ProductionSteer.jsx`, fr/en/ar.
+- Tests : `tests/functional/finProductionSteer.test.js` (3/3, un mois d'usine calculé à la main), `tests/e2e/fin-production-journey.test.js` (3/3) ; audits de routes et de rôles (56/56) verts.
+- Choix par défaut : voir P-05.
+
+### P-05 — Choix par défaut du pilotage à faire valider
+- Statut : `⏳ à valider` :
+  - natures d'arrêt : panne, maintenance préventive, maintenance corrective, réglage, autre ; préventive et réglage sont des arrêts planifiés (modifiable à la saisie) ;
+  - proposition d'heures disponibles : heures du calendrier × 22 jours ouvrés, à confirmer ;
+  - projets : natures machine, énergie, capacité, qualité, autre ; statuts à l'étude, engagé, réalisé, abandonné ;
+  - marge : coût réel des lots vendus par défaut, coût standard au choix ;
+  - trésorerie nette du pilotage consolidé : non calculée (le fonds de roulement demande le bilan) ;
+  - les montants (maintenance, non-qualité, énergie, investissements, marge) sont réservés à ceux qui lisent les chiffres ; le magasinier voit heures et quantités.
+
+## Lot Q — Chaîne achats ERP (2026-12-06, `public_cible/`)
+
+Suite de l'audit `AUDIT_COUVERTURE_PUBLICS.md` : la chaîne achats de la Micro-entreprise, de la PME et de la PMI.
+
+### Q-01 — Onglet « Achats »
+- Statut : `✅ fait le 2026-12-06` — nouveau module `purchasing`, ouvert aux publics PUB-05, PUB-06, PUB-07 (refusé 403 `moduleNotForPublic` aux autres) ; droits `purchase.read`, `purchase.write`, `purchase.approve`, `purchase.receive`.
+- Écrans couverts : ECR-0259 (commandes : créer, approuver, recevoir, annuler, engagé, livraison attendue et retard, budget restant), ECR-0260 (réceptions : reçu, accepté, refus et défaut, lot, bon de livraison, écart, solde du reste ; facture fournisseur rattachée), ECR-0258 (fournisseurs : conditions, délai habituel, livraisons conformes, ponctualité, retard et délai moyens, score expliqué, exposition, risque signalé, comparaison).
+- Règles : RM-140 à RM-144 (`REGLES_METIER.md`).
+- Serveur : migration `20261220120000_purchasing_erp` (commandes, lignes, réceptions, lignes de réception ; conditions, délai et risque sur le tiers ; commande sur la pièce d'achat) ; `services/finPurchasing.service.js`, `controllers/finPurchasing.controller.js`, `validation/finPurchasing.schemas.js`, `constants/finPurchasing.js` ; routes `/fin/entreprise/achats/...`.
+- Client : `pages/entreprise/Purchasing.jsx`, fr/en/ar.
+- Tests : `tests/functional/finPurchasing.test.js` (4/4), `tests/e2e/fin-purchasing-journey.test.js` (2/2) ; audits de routes, rôles et cloisonnement (78/78) verts. Au passage, 6 pluriels arabes manquants du lot P complétés (test de cohérence des traductions).
+
+### Q-02 — Choix par défaut à faire valider par le client
+- Statut : `⏳ à valider` — le référentiel ne les donne pas :
+  - conditions de paiement : comptant, à la commande, 30, 45, 60, 90 jours ;
+  - qui commande : titulaire, gestionnaire, comptable interne, collaborateur ; qui approuve : titulaire et gestionnaire ; qui réceptionne : les mêmes et le magasinier (sans les prix) ;
+  - une réception au-delà de la commande est refusée (le surplus est une autre commande) ;
+  - score fournisseur : moyenne à poids égaux de la conformité et de la ponctualité ; aucun jour de tolérance de retard ;
+  - une commande reçue en partie ne s'annule pas : son reste se solde avec un motif ;
+  - le délai réel se compte depuis la date de commande ; une commande est dans la devise de l'organisation.
+
+### Q-03 — Mise en ligne
+- Statut : `⏳ à faire` — ajouter au script SQL de mise à jour de la base en ligne les migrations `20261219120000_production_pmi`, `20261219130000_production_steering`, `20261220120000_purchasing_erp`, `20261220130000_erp_depots_sales_analytics`.
+
+### Q-04 — Suite du lot
+- Statut : `✅ fait le 2026-12-06` — l'onglet devient « Achats et commandes » (vues Achats, Commandes clients, Dépôts et inventaire) ; nouvel onglet « Analytique » (module `analytics`, PUB-04, PUB-06, PUB-07).
+- Écrans couverts : ECR-0261 (dépôts, stock, réservé et disponible par dépôt, transferts, inventaire, stock minimum, couverture, taux de rupture), ECR-0262 (commandes clients, réservation, livraisons, facture du livré, CA commandes, marge attendue, cycle), ECR-0263 et ECR-0230 (centres, rattachement des factures, clé mensuelle, coûts directs, alloués et complets, marges, écart au budget, résultat de gestion).
+- Règles : RM-145 à RM-150 (`REGLES_METIER.md`).
+- Serveur : migration `20261220130000_erp_depots_sales_analytics` ; `services/finErp.service.js`, `controllers/finErp.controller.js` ; routes `/fin/entreprise/depots`, `/fin/entreprise/commandes-clients`, `/fin/entreprise/analytique`.
+- Client : `pages/entreprise/Erp.jsx`, fr/en/ar.
+- Tests : `tests/functional/finErp.test.js` (3/3, chiffres calculés à la main), `tests/e2e/fin-erp-journey.test.js` (3/3), parcours achats (2/2) et cohérence des traductions verts.
+
+### Q-05 — Choix par défaut de la 2e partie à faire valider
+- Statut : `⏳ à valider` :
+  - un dépôt principal implicite porte le stock existant ;
+  - inventaire : un manquant est une perte, un surplus entre au coût moyen pondéré ;
+  - couverture sur les sorties des 90 derniers jours ;
+  - dépôts et inventaires : titulaire, gestionnaire, comptable interne, magasinier ; commandes clients : titulaire, gestionnaire, comptable interne, collaborateur ; livraison : les mêmes et le magasinier ;
+  - natures de centres : centre, projet, produit, client ; analytique tenue par le titulaire, le gestionnaire et le comptable interne ;
+  - le résultat de gestion ne couvre que les factures du mois (ni paie ni amortissements) ;
+  - une commande client livrée en partie ne s'annule plus.

@@ -20,6 +20,8 @@ import { CreateOrganisation, IdentitySection, LinkedAccountSection, JournalSecti
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
 import { TradeSection } from './Trade.jsx';
+import { ProductionSection } from './Production.jsx';
+import { AnalyticsSection, ErpTab } from './Erp.jsx';
 import { PatrimonySection, ProjectsSection } from './Diaspora.jsx';
 import { ToolsSection } from './Tools.jsx';
 import { CampaignsSection, HrSection, PartnersSection } from './LotG.jsx';
@@ -379,6 +381,12 @@ function BusinessSpace({ space }) {
           {current === 'watch' && <WatchSection onOpenCompany={can('org.update') ? () => setTab('company') : null} />}
 
           {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} showValues={readsFinance} run={run} />}
+          {/* Lot Q (2026-12-06, public_cible 05/06/07): the purchasing chain. */}
+          {current === 'purchasing' && <ErpTab currency={entreprise.currency} can={can} showValues={readsFinance} run={run} />}
+          {/* Lot Q, 2nd part (2026-12-06, public_cible 04/06/07): cost centres. */}
+          {current === 'analytics' && <AnalyticsSection currency={entreprise.currency} can={can} run={run} />}
+          {/* Lot P (2026-12-06, public_cible 07_PMI): the PMI's production. */}
+          {current === 'production' && <ProductionSection currency={entreprise.currency} canWrite={can('production.write')} showValues={readsFinance} run={run} />}
 
           {current === 'steer' && (
             <>

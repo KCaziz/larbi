@@ -1,4 +1,4 @@
-import { BadgeCent, Boxes, Briefcase, Building2, Calculator, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { BadgeCent, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 
@@ -6,8 +6,8 @@ import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 // R22, its own address (/pro/ventes, /international/import-export...): they
 // are the menu of the business spaces' sidebar.
 export const TAB_GROUPS = [
-  { key: 'steer', tabs: ['home', 'steer', 'tools', 'watch'] },
-  { key: 'trade', tabs: ['sales', 'stock', 'trade'] },
+  { key: 'steer', tabs: ['home', 'steer', 'analytics', 'tools', 'watch'] },
+  { key: 'trade', tabs: ['sales', 'purchasing', 'stock', 'production', 'trade'] },
   { key: 'funding', tabs: ['validation', 'projects', 'funding'] },
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
   { key: 'organisation', tabs: ['company', 'team'] },
@@ -22,6 +22,11 @@ export const TAB_ICONS = {
   validation: Lightbulb,
   sales: ReceiptText,
   stock: Boxes,
+  // Lot Q (2026-12-06): the purchasing chain; cost centres.
+  purchasing: ShoppingCart,
+  analytics: PieChart,
+  // Lot P (2026-12-06): the PMI's production.
+  production: Factory,
   trade: Globe2,
   projects: FolderKanban,
   funding: Handshake,
@@ -39,7 +44,10 @@ export const TAB_SLUGS = {
   watch: 'veille',
   validation: 'validation',
   sales: 'ventes',
+  purchasing: 'achats',
+  analytics: 'analytique',
   stock: 'stock',
+  production: 'production',
   trade: 'import-export',
   projects: 'projets',
   funding: 'financement',
@@ -61,7 +69,7 @@ export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => (sp
 // R25-01 (2026-12-02): the parts that are modules of a public
 // (server: constants/finPublicModules.js). The others — home, budget and
 // cash, tools, regulatory watch, file, team — belong to every public.
-export const MODULE_TABS = ['validation', 'sales', 'stock', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
+export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
 // The parts a public names in its own words (business.pilot.tabsByPublic).
 const OWN_LABELS = {
   'PUB-01': ['sales', 'accounting'],
@@ -81,7 +89,13 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
   const tabs = [
     readsFinance && 'home',
     readsFinance && 'sales',
+    // Lot Q: suppliers, purchase orders, receptions (PUB-05, PUB-06, PUB-07).
+    can('purchase.read') && 'purchasing',
+    // Lot Q, 2nd part: cost centres and keys (PUB-04, PUB-06, PUB-07).
+    can('analytics.read') && 'analytics',
     can('stock.read') && 'stock',
+    // Lot P: sites, BOMs, manufacturing orders, consumptions, quality (PUB-07).
+    can('production.read') && 'production',
     readsFinance && 'trade',
     // Lot E: every member reaches the projects shared with them (CNV-14).
     can('org.read') && 'projects',

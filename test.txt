@@ -1,2 +1,91 @@
-La newsletter n'est pas encore disponible. Revenez bientôt.
-aussi le mot de passe oublier ne marche pas encore alors que j'ai une boite mail normalement tout les services qui en necessitent vont marcher 
+RESTE À FAIRE — FINCLUDIA / Larbi (état au 2026-12-06)
+Sources : AUDIT_COUVERTURE_PUBLICS.md, SUIVI_RECETTE.md, TASKS.md
+
+====================================================================
+1. ÉCRANS MANQUANTS (public_cible) — à développer, dans cet ordre
+====================================================================
+Startups — modèle et capital
+  - ECR-0057 — Proposition de valeur (Startups)
+  - ECR-0058 — Modèle économique (Startups)
+  - ECR-0209 — Modèle économique et prix (Startups)
+  - ECR-0069 — Registre des associés (Startups, Diaspora)
+Facturation
+  - ECR-0253 — Facturation récurrente et abonnements (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, PME, Commerce international)
+Micro-entreprises
+  - ECR-0073 — Tenir la caisse (Micro-entreprises)
+
+====================================================================
+2. ÉCRANS PARTIELS — à compléter
+====================================================================
+Stock et approvisionnement
+  - ECR-0257 — Catalogue articles : manquent les variantes (Micro, PME, PMI)
+  - ECR-0121 — Approvisionnement industriel : pas de plan d'approvisionnement (PMI)
+  - ECR-0086 — Plan de réapprovisionnement (Micro-entreprises)
+BFR et trésorerie
+  - ECR-0122 — BFR et cycle industriel : seulement en simulateur (PMI)
+  - ECR-0084 — BFR simplifié : seulement en simulateur (Micro-entreprises)
+  - ECR-0124 — Prévision cash industrielle (PMI)
+  - ECR-0095 — Prévision glissante 13 semaines (PME, Commerce international)
+Startups — capital et investisseurs
+  - ECR-0068 / ECR-0218 — Valorisation et dilution : écran dédié (Startups, Diaspora)
+  - ECR-0070 — Dossier investisseurs (Startups, Diaspora)
+  - ECR-0220 — Salle documentaire investisseur (Startups)
+Documents et imports
+  - ECR-0006 — Coffre des documents central (tous les publics)
+  - ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 — Imports CSV / Excel / comptables / synchronisations (Micro-importation, Commerce international)
+Rapports
+  - ECR-0149 — Choisir un rapport de gestion (tous les publics)
+  - ECR-0150 — Sélectionner indicateurs et présentation (tous les publics)
+  - ECR-0151 — Suivre les rapports produits et partagés (tous les publics)
+
+====================================================================
+3. TÂCHES DE RECETTE OUVERTES (SUIVI_RECETTE.md)
+====================================================================
+  - R20-13 — Accueil public : regrouper les parcours (outils, budget, professionnels, diaspora, commerce international ; puis formation, newsletter, veille) — en attente
+  - R22-03 — Parcours des professionnels d'après leur cahier des charges — en attente
+  - R25-05 / R26-07 — Lenteur du site en ligne — en partie ; reste côté hébergeur : cron toutes les 5 min sur /api/health
+
+====================================================================
+4. MISE EN LIGNE (larbi-en-ligne/)
+====================================================================
+  - Ajouter au script SQL de la base en ligne les migrations :
+      20261219120000_production_pmi
+      20261219130000_production_steering
+      20261220120000_purchasing_erp
+      20261220130000_erp_depots_sales_analytics
+  - Boîte mail : renseigner dans le .env en ligne MAIL_DRIVER=smtp, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
+    (débloque newsletter et « mot de passe oublié ») — R35-01 / R36-02
+
+====================================================================
+5. À FAIRE VALIDER PAR LE CLIENT (valeurs par défaut en place, modifiables)
+====================================================================
+Production PMI (P-02, P-05)
+  - calendriers d'atelier 1×8, 2×8, 3×8, continu ; causes de rebut (5M + autre)
+  - matière manquante : ordre créé, manque signalé, pas de blocage
+  - coût d'un lot produit = matières consommées seulement
+  - natures d'arrêt ; heures disponibles = calendrier × 22 jours ouvrés
+  - natures et statuts des projets d'investissement ; marge au coût réel par défaut
+  - trésorerie nette du pilotage consolidé non calculée (demande le bilan)
+Achats (Q-02)
+  - conditions de paiement : comptant, à la commande, 30, 45, 60, 90 jours
+  - rôles : qui commande, qui approuve, qui réceptionne (magasinier sans les prix)
+  - réception au-delà de la commande refusée ; commande reçue en partie : se solde, ne s'annule pas
+  - score fournisseur : 50 % conformité / 50 % ponctualité, aucune tolérance de retard
+Dépôts, commandes clients, analytique (Q-05)
+  - dépôt principal implicite ; manquant d'inventaire = perte, surplus au coût moyen
+  - couverture calculée sur les 90 derniers jours
+  - rôles : dépôts et inventaires, commandes clients, livraisons
+  - natures de centres : centre, projet, produit, client
+  - résultat de gestion = factures du mois seulement (ni paie ni amortissements)
+  - commande client livrée en partie : ne s'annule plus
+
+====================================================================
+6. DÉCISIONS CLIENT QUI BLOQUENT ENCORE (TASKS.md)
+====================================================================
+  - P6-01 point 2 : périmètre de la 1re livraison (tous les publics ou quelques-uns d'abord)
+  - P6-01 point 12 / P7-01 : périmètre ERP de l'annexe 1 + avenant au contrat
+  - P6-01 point 13 : date de livraison cible (absente du contrat)
+  - P6-01 point 14 : annexe 1 du contrat, laissée vide
+  - P7-04 : validation datée des valeurs fiscales et sociales (IFU, TVA, CASNOS, CNAS, seuils)
+  - P3-08 : choix des fournisseurs paiement / email / newsletter (bloque P3-10)
+  - 12_INDICATEURS : nombreuses formules « à spécifier avant activation » (anciennes formules appliquées en attendant)

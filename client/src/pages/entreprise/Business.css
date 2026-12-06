@@ -1567,3 +1567,231 @@ span.business-document-warning {
 .inv-file-pick {
   cursor: pointer;
 }
+
+/* Lot P (2026-12-06): the PMI's production. */
+.prod-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.prod-kpis li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-alt);
+}
+.prod-kpis span {
+  font-size: 0.85rem;
+}
+.prod-kpis strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.prod-kpis li.is-alert {
+  border-color: var(--danger);
+}
+.prod-kpis li.is-alert strong {
+  color: var(--danger);
+}
+.prod-tree {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.prod-tree-row {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.prod-tree-row.depth-1 {
+  margin-inline-start: 20px;
+}
+.prod-tree-row.depth-2 {
+  margin-inline-start: 40px;
+}
+.prod-tree-row.is-archived {
+  opacity: 0.7;
+}
+.prod-tree-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.prod-tree-head .btn {
+  margin-inline-start: auto;
+}
+.prod-inline-form {
+  margin-block-start: 10px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+.prod-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+.prod-bom {
+  margin-block-start: 10px;
+  padding-block-start: 8px;
+  border-block-start: 1px dashed var(--border);
+}
+.prod-bom-archived {
+  opacity: 0.75;
+}
+.prod-bom-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.prod-compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-block-start: 6px;
+  font-size: 0.9rem;
+}
+.prod-compare strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.prod-lines {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.prod-lines .business-form-row {
+  align-items: end;
+}
+.prod-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prod-badge-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--danger);
+}
+.prod-order-cancelled {
+  opacity: 0.75;
+}
+.prod-closed p {
+  margin: 6px 0 0;
+}
+@media (max-width: 640px) {
+  .prod-tree-row.depth-1 {
+    margin-inline-start: 10px;
+  }
+  .prod-tree-row.depth-2 {
+    margin-inline-start: 20px;
+  }
+}
+
+/* Lot P, 2nd part (2026-12-06): the month's steering of the plant. */
+.prod-views {
+  margin-bottom: 4px;
+}
+.steer-month {
+  display: inline-grid;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+.steer-kpis strong {
+  font-size: 1.15rem;
+}
+.steer-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.steer-tag.is-alert {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.pilot-table tr.is-alert th,
+.steer-unfavourable {
+  color: var(--danger);
+}
+.steer-compare {
+  margin-top: 10px;
+  max-width: 420px;
+}
+.steer-project {
+  display: grid;
+  gap: 4px;
+}
+.steer-project p {
+  margin: 0;
+}
+.steer-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Lot Q (2026-12-06): the purchasing chain. */
+.pur-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pur-order .pilot-table-wrap {
+  margin: 8px 0;
+}
+.pur-status-draft {
+  border-style: dashed;
+}
+.pur-status-cancelled {
+  opacity: 0.7;
+}
+.pur-reception-line {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.pur-reception-line legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.pur-supplier-row {
+  flex-wrap: wrap;
+}
+.pur-supplier-edit {
+  flex-basis: 100%;
+}
+
+/* Lot Q, 2nd part (2026-12-06): depots, customer orders, cost centres. */
+.erp-min-input {
+  width: 7em;
+  max-width: 100%;
+}
+.pilot-table td .steer-inline {
+  margin: 0;
+}
