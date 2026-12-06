@@ -102,6 +102,19 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <p>{t('footer.copyright', { year, brand: t('common.brand') })}</p>
+        {/* R35: the four legal documents, on one line at the very bottom (as on the client's reference). */}
+        <nav className="footer-legal" aria-label={t('nav.legalNotice')}>
+          {[
+            ['nav.legalNotice', '/mentions-legales'],
+            ['nav.privacy', '/confidentialite'],
+            ['nav.terms', '/conditions-utilisation'],
+            ['nav.cookies', '/cookies'],
+          ].map(([key, to]) => (
+            <Link key={to} to={localePath(to)}>
+              {t(key)}
+            </Link>
+          ))}
+        </nav>
         <AnalyticsSettingsLink className="footer-cookies" />
       </div>
     </footer>

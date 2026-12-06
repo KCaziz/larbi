@@ -111,6 +111,16 @@ const totalOrNull = (rows, total, { currency }) => (rows.length === 0 ? null : t
  * rule, and the reason the fictional block is a separate object carrying its
  * own badge rather than a line in the same total.
  */
+// R33: the transfer legs that cross the scope of `rows` — one side only in it. Both sides in it (two
+// accounts of the total) move nothing out of the scope: left out, never counted twice. Shared by every
+// screen that counts income and spending (« il faut une synchronisation »).
+export function crossingTransfers(rows) {
+  const legs = rows.filter((row) => row.kind === 'transfer_in' || row.kind === 'transfer_out');
+  const count = new Map();
+  for (const row of legs) if (row.transferId) count.set(row.transferId, (count.get(row.transferId) ?? 0) + 1);
+  return legs.filter((row) => !row.transferId || count.get(row.transferId) < 2);
+}
+
 export function buildSynthesis({ incomes = [], movements = [], previous = [], openings = [], advances = null, fallbackCurrency = 'DZD', period, now = new Date() }) {
   // Audit 2026-12-03: one account in euros made EVERY figure of the total
   // « non calculé ». Now, as the total balance does (one total per currency):
@@ -147,12 +157,22 @@ export function buildSynthesis({ incomes = [], movements = [], previous = [], op
   const counted = realised.filter((row) => !isSavingsMovement(row));
   const realExpenses = counted.filter((row) => row.kind === 'expense');
   const realIncome = counted.filter((row) => row.kind === 'income');
+  // R33 (client, 2026-12-05): « le compte débité, c'est un moins : ça doit figurer dans les flux et dans
+  // les dépenses ; le compte crédité, c'est un plus : ça doit s'afficher sur le revenu, mais comme un
+  // transfert » — and « éviter les doublons ». A transfer whose two sides are both in the scope (two
+  // accounts of the total) moves nothing out of it: it is neither. One side only in the scope (one
+  // account chosen, or an account kept apart from the total) is a spending or an income « Transfert ».
+  const external = crossingTransfers(realised);
+  const transfersIn = external.filter((row) => row.kind === 'transfer_in');
+  const transfersOut = external.filter((row) => row.kind === 'transfer_out');
   // Declared resources are split like movements: a lycéen's fictional pocket
   // money is never part of the real « prévu », which also feeds the debt ratio.
   const resourcesOf = (rows) => (resolved.mixed || rows.length === 0 ? { total: null, warnings: [] } : monthlyResources(rows, { currency }));
   const fictionalIncomes = incomes.filter(isFictional);
   const resources = resourcesOf(incomes.filter(isReal));
-  const expenses = resolved.mixed ? null : totalOrNull(realExpenses, totalExpenses, { currency });
+  // The activity alone (no transfer): what the health index, the savings rate and the debt ratio read.
+  const activityExpenses = resolved.mixed ? null : totalOrNull(realExpenses, totalExpenses, { currency });
+  const expenses = resolved.mixed ? null : totalOrNull([...realExpenses, ...transfersOut], totalExpenses, { currency });
 
   // Diagnostic n°2, C1: this used to ADD the declared resources to the income
   // actually received. A salary declared once and recorded on arrival counted
@@ -161,7 +181,8 @@ export function buildSynthesis({ incomes = [], movements = [], previous = [], op
   // declared resource is what is EXPECTED, shown beside as `revenusPrevus`,
   // never added to the real.
   // R16: the « revenu initial » of the accounts opened in the period is income too.
-  const income = resolved.mixed ? null : totalOrNull([...realIncome, ...openings], totalIncome, { currency });
+  const activityIncome = resolved.mixed ? null : totalOrNull([...realIncome, ...openings], totalIncome, { currency });
+  const income = resolved.mixed ? null : totalOrNull([...realIncome, ...openings, ...transfersIn], totalIncome, { currency });
   const initial = resolved.mixed || openings.length === 0 ? null : totalIncome(asEntries(openings), { currency });
 
   const inputs = {
@@ -180,14 +201,16 @@ export function buildSynthesis({ incomes = [], movements = [], previous = [], op
   // scope: two accounts of the total cancel out, an account kept apart does not) and the money set
   // aside for a goal or taken back. Income and spending themselves stay without them (PB-F004, PB-F005).
   const sumOf = (rows) => rows.reduce((sum, row) => sum + row.value, 0);
-  const virementsEntrants = sumOf(realised.filter((row) => row.kind === 'transfer_in'));
-  const virementsSortants = sumOf(realised.filter((row) => row.kind === 'transfer_out'));
+  // R33: only the transfers that cross the scope — two accounts of the total cancel out, never shown twice.
+  const virementsEntrants = sumOf(transfersIn);
+  const virementsSortants = sumOf(transfersOut);
   const epargneReprise = sumOf(realised.filter((row) => row.kind === 'income' && isSavingsMovement(row)));
   const epargneMise = sumOf(realised.filter((row) => row.kind === 'expense' && isSavingsMovement(row)));
-  const otherMoves = realised.some((row) => row.kind === 'transfer_in' || row.kind === 'transfer_out' || isSavingsMovement(row));
+  const otherMoves = external.length > 0 || realised.some((row) => isSavingsMovement(row));
   const mouvementsHorsActivite = virementsEntrants - virementsSortants + epargneReprise - epargneMise;
-  const activityFlow = income === null && expenses === null ? null : netFlow(income ?? 0, expenses ?? 0);
-  const flow = resolved.mixed ? null : activityFlow === null && !otherMoves ? null : netFlow((income ?? 0) + virementsEntrants + epargneReprise, (expenses ?? 0) + virementsSortants + epargneMise);
+  const activityFlow = activityIncome === null && activityExpenses === null ? null : netFlow(activityIncome ?? 0, activityExpenses ?? 0);
+  // Income and spending now carry the transfers that cross the scope: the flux adds the savings only.
+  const flow = resolved.mixed ? null : income === null && expenses === null && !otherMoves ? null : netFlow((income ?? 0) + epargneReprise, (expenses ?? 0) + epargneMise);
 
   const previousRows = previous.filter((row) => isReal(row) && !row.planned && row.kind === 'expense' && !isSavingsMovement(row));
   const previousExpenses = resolved.mixed ? null : totalOrNull(previousRows, totalExpenses, { currency });
@@ -210,13 +233,20 @@ export function buildSynthesis({ incomes = [], movements = [], previous = [], op
     // health index reads — setting money aside must not lower a health score.
     fluxDetail: resolved.mixed ? null : { revenus: income ?? 0, depenses: expenses ?? 0, virementsEntrants, virementsSortants, epargneMise, epargneReprise, horsActivite: mouvementsHorsActivite },
     fluxActivite: answer('PB-F006', activityFlow),
+    // R33: income and spending WITHOUT the transfers — the base of the health index, the savings rate,
+    // the debt ratio (a transfer between one's own accounts is neither earned nor spent).
+    revenusActivite: answer('PB-F004', activityIncome),
+    depensesActivite: answer('PB-F005', activityExpenses),
+    // R33: the transfers counted in income and spending, said apart (« comme un transfert »).
+    transferts: { recus: virementsEntrants, emis: virementsSortants },
     // What the declared recurring resources add up to over a month (F001).
     // EXPECTED, not received: shown as « prévu », never added to `revenus`.
     revenusPrevus: answer('F001', resources.total),
     // The breakdown and the trend are descriptive, not formulas of the client's
     // catalogue: they are shown as plain data, without pretending to be a
     // computed indicator with a version.
-    repartition: resolved.mixed ? [] : breakdown(realExpenses),
+    // R33: the transfers sent out of the scope, one slice of their own (« comme un transfert »).
+    repartition: resolved.mixed ? [] : [...breakdown(realExpenses), ...(virementsSortants > 0 ? [{ categoryId: null, total: virementsSortants, transfer: true }] : [])],
     tendance: {
       moisPrecedent: previousExpenses,
       // The difference, not a percentage: a percentage of a month with no
@@ -334,17 +364,17 @@ export async function loadSynthesisData(prisma, userId, period, { accountId = nu
     }),
     prisma.finTransaction.findMany({
       where: { userId, deletedAt: null, ...scope, occurredAt: { gte: period.start, lte: period.end } },
-      select: { id: true, kind: true, value: true, currency: true, categoryId: true, planned: true, status: true, category: { select: { family: true, group: true, essential: true } } },
+      select: { id: true, kind: true, value: true, currency: true, categoryId: true, planned: true, status: true, transferId: true, accountId: true, category: { select: { family: true, group: true, essential: true } } },
     }),
     shifts.into.length === 0
       ? []
       : prisma.finTransaction.findMany({
           where: { userId, deletedAt: null, id: { in: shifts.into.map((row) => row.id) } },
-          select: { id: true, kind: true, value: true, currency: true, categoryId: true, planned: true, status: true, category: { select: { family: true, group: true, essential: true } } },
+          select: { id: true, kind: true, value: true, currency: true, categoryId: true, planned: true, status: true, transferId: true, accountId: true, category: { select: { family: true, group: true, essential: true } } },
         }),
     prisma.finTransaction.findMany({
       where: { userId, deletedAt: null, ...scope, occurredAt: { gte: before.start, lte: before.end } },
-      select: { kind: true, value: true, currency: true, planned: true, status: true, category: { select: { family: true, group: true, essential: true } } },
+      select: { kind: true, value: true, currency: true, planned: true, status: true, transferId: true, category: { select: { family: true, group: true, essential: true } } },
     }),
     openingIncomes(prisma, userId, { from: period.start, to: period.end, accountId }),
   ]);
@@ -431,7 +461,7 @@ async function historyOf(prisma, userId, periods, currency, name, accountId = nu
         depenses: inCurrency ? synthesis.depenses.resultat : null,
         // G-03: the net flow of the month, as the engine computed it.
         fluxNet: inCurrency ? synthesis.fluxNet?.resultat ?? null : null,
-        tauxEpargne: saved === null ? null : savingsRate(saved.net, synthesis.revenus.resultat),
+        tauxEpargne: saved === null ? null : savingsRate(saved.net, (synthesis.revenusActivite ?? synthesis.revenus).resultat),
         // R31 (« flux net passe de 100 850 à 0 sans aucune justification »): what
         // each point is made of — the revenu initial and the incomes received
         // before the month for it, the number of movements recorded.
@@ -467,4 +497,4 @@ async function historyOf(prisma, userId, periods, currency, name, accountId = nu
 // receipts, before the salary has arrived, would make the same debt look
 // unbearable on the 5th and harmless on the 30th. Without any declared
 // resource, the income actually received is the only base there is.
-export const debtRatioIncome = (synthesis) => synthesis.revenusPrevus?.resultat ?? synthesis.revenus?.resultat ?? null;
+export const debtRatioIncome = (synthesis) => synthesis.revenusPrevus?.resultat ?? (synthesis.revenusActivite ?? synthesis.revenus)?.resultat ?? null;

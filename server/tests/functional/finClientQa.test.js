@@ -114,7 +114,9 @@ describe('the client’s controls on money (QA-P01 to QA-P10)', () => {
     assert.equal(s.depenses.resultat, null);
   });
 
-  test('QA-P04 — a transfer from an included to an excluded account lowers the total by 5 000, the net flow does not move', async () => {
+  // R32-11 / RM-119 (client, 2026-12-05): the net flow counts every operation that crosses the total —
+  // a transfer to an account kept out of the total now lowers it by the same 5 000.
+  test('QA-P04 — a transfer from an included to an excluded account lowers the total and the net flow by 5 000', async () => {
     const a = await account({ label: 'A', type: 'AC-02', openingBalance: 1000000 });
     const excluded = await account({ label: 'Hors total', type: 'AC-04', includeInTotal: false });
     await spend({ value: 100000, accountId: a.id });
@@ -122,7 +124,7 @@ describe('the client’s controls on money (QA-P01 to QA-P10)', () => {
     const totalBefore = await total();
     await as('POST', '/fin/transferts', { fromAccountId: a.id, toAccountId: excluded.id, value: 500000, occurredAt: thisMonth() });
     assert.equal(await total(), totalBefore - 500000);
-    assert.equal((await synthesis()).fluxNet.resultat, flowBefore);
+    assert.equal((await synthesis()).fluxNet.resultat, flowBefore - 500000);
   });
 
   test('QA-P05 — a recurring salary: a reminder, no credit before confirmation, one credit after', { skip: new Date().getUTCDay() === 6 && 'Saturday: the weekend rule puts the date beyond the reminder window' }, async () => {

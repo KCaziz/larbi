@@ -81,7 +81,9 @@
     },
     "businessSpace": "My business",
     "myData": "My data",
-    "regWatch": "Regulatory watch"
+    "regWatch": "Regulatory watch",
+    "terms": "Terms of use",
+    "cookies": "Cookie settings"
   },
   "footer": {
     "copyright": "© {{year}} {{brand}}. All rights reserved.",
@@ -552,8 +554,27 @@
       "submit": "Send the link",
       "backToLogin": "Back to login",
       "errorRequired": "Please enter your email.",
-      "notWired": "Email password reset is not available yet: it requires an email service, which has not been chosen yet.",
-      "notice": "Inactive feature: no email is sent until an email service is configured."
+      "notWired": "Sending e-mails is not set up on the server yet: the link cannot be sent for now.",
+      "notice": "The link received by e-mail is valid for 1 hour and works once. Choosing a new password closes every open session.",
+      "sent": "If an account exists with this address, a link has just been sent to it (valid for 1 hour). Check your spam folder too.",
+      "invalid": "This e-mail address is not valid.",
+      "tooMany": "Too many requests. Try again in a few minutes.",
+      "error": "The request failed. Try again later."
+    },
+    "reset": {
+      "title": "New password",
+      "intro": "Choose your new password.",
+      "passwordLabel": "New password",
+      "confirmLabel": "Confirm the password",
+      "hint": "At least 8 characters.",
+      "submit": "Save the password",
+      "tooShort": "The password must have at least 8 characters.",
+      "tooLong": "The password must have at most 72 characters.",
+      "mismatch": "The two passwords are not the same.",
+      "done": "Your password has been changed. You can sign in.",
+      "invalidLink": "This link is not valid, has expired or was already used. Ask for a new one.",
+      "toLogin": "Sign in",
+      "askAgain": "Ask for a new link"
     },
     "panel": {
       "title": "Your personal space",
@@ -2975,7 +2996,8 @@
       "allStatuses": "All",
       "ordersHint": "View only: an order's status only changes with the payment provider's confirmation.",
       "noOrder": "No order."
-    }
+    },
+    "providerDown": "The payment service is not answering right now. Try again in a few minutes: nothing was charged."
   },
   "invoice": {
     "title": "Invoice generator",
@@ -3723,7 +3745,8 @@
         "noIncome": "No income in the budget’s period: declare or confirm your income to distribute it.",
         "methodWithoutShares": "This method sets no shares to distribute."
       }
-    }
+    },
+    "carryLeft": "Balance left (previous period)"
   },
   "goals": {
     "title": "Goals",
@@ -4356,7 +4379,9 @@
       "heldByAccount": "“{{label}}”: already counted through your account of the same kind (so the same money is not counted twice).",
       "accountExcluded": "Account “{{label}}”: set not to count in your net worth (can be changed on that account)."
     },
-    "countedHint": "Counted: your accounts (their balance), your declared assets (property, vehicle, gold, investments…) and money owed to you. Taken off: your debts, credits and overdrawn accounts. The paper portfolio never counts."
+    "countedHint": "Counted: your accounts (their balance), your declared assets (property, vehicle, gold, investments…) and money owed to you. Taken off: your debts, credits and overdrawn accounts. The paper portfolio never counts.",
+    "allocationByAssetTitle": "Breakdown by account and asset",
+    "concentrationOf": "The largest item: {{label}}."
   },
   "paper": {
     "title": "Practice portfolio",
@@ -8374,7 +8399,27 @@
     "plannedFlow": "Expected flow (with the income still expected)",
     "plannedFlowDetail": "Received {{received}} + still expected {{expected}} − spending {{expenses}}.",
     "advanceIncomeHint": "Including {{label}}: {{amount}}, received on {{date}} to fund this period.",
-    "otherCurrencies": "Movements in {{currencies}} are not added to those in {{currency}}: choose their account to see them."
+    "otherCurrencies": "Movements in {{currencies}} are not added to those in {{currency}}: choose their account to see them.",
+    "transfers": "Transfers",
+    "carry": {
+      "left": "Balance left (previous period)",
+      "negative": "Overdraft from the previous period",
+      "leftHint": "Balance left from the previous period: {{amount}}, apart from this period’s income.",
+      "negativeHint": "Overdraft from the previous period: {{amount}}.",
+      "question": "The previous period ended with an overdraft of {{amount}}. What do you want to do with it?",
+      "settle": "Settle it with my income",
+      "visible": "Leave it visible",
+      "hide": "Remove it from the display",
+      "choice": {
+        "settle": "It is deducted from this period’s income.",
+        "visible": "It stays visible, not deducted from your income.",
+        "hide": "It is no longer shown (the account’s real balance does not change)."
+      }
+    },
+    "overspend": {
+      "beyond": "You spent {{amount}} more than your income for the period.",
+      "eatsCarry": "You spent {{amount}} more than your income for the period: you are eating into your balance left."
+    }
   },
   "finProfile": {
     "incomeRegularity": "How regular my income is",
@@ -9356,6 +9401,10 @@
         "title": "Forgotten password",
         "description": "Receive a link to choose a new password."
       },
+      "reset": {
+        "title": "New password",
+        "description": "Choose a new password for your FINCLUDIA account."
+      },
       "newsletter": {
         "title": "Newsletter",
         "description": "Your subscription to the FINCLUDIA newsletter."
@@ -9371,6 +9420,14 @@
       "notFound": {
         "title": "Page not found",
         "description": "The page you are looking for does not exist or has moved."
+      },
+      "terms": {
+        "title": "Terms of use",
+        "description": "The rules for using FINCLUDIA: account, free and Premium offers, liability, governing law."
+      },
+      "cookies": {
+        "title": "Cookie settings",
+        "description": "The cookies FINCLUDIA uses, how long they last, and your choices: accept all, refuse all or choose."
       }
     },
     "templates": {

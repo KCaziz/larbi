@@ -92,6 +92,9 @@ model User {
   // R32 (2026-12-05): how the person measures the safety reserve — "salaire" (2 to 6 months of salary,
   // a goal of its own) or "epargne" (the ratio of screen C12: liquid savings ÷ essential expenses).
   finReserveMethod        String?                  @db.VarChar(10)
+  // R33 (2026-12-05): what to do with a NEGATIVE balance left from the period before, per period start
+  // and scope ("2026-12|total" or "2026-12|<accountId>"): "settle" | "visible" | "hide".
+  finCarryChoices         Json                     @default("{}")
   // « Régularité du revenu = Stable | Irrégulier | Saisonnier » (the client's
   // answer C3, 2026-10-28): declared by the person, never changed by the
   // system. Irregular or seasonal raises the emergency fund's default target

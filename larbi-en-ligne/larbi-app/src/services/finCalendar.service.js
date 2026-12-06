@@ -612,7 +612,7 @@ export async function loadCalendarData(prisma, userId, { from, to, accountId = n
       // Recette R9-06: an account kept apart from the total is not part of it.
       // 2026-12-05: one account chosen — its own movements, even when kept apart from the total.
       where: { userId, deletedAt: null, planned: false, ...(accountId ? { accountId } : { OR: [{ accountId: null }, { account: { includeInTotal: true, archivedAt: null } }] }), occurredAt: { gte: from, lte: to } },
-      select: { id: true, kind: true, value: true, currency: true, planned: true, status: true, category: { select: { family: true } } },
+      select: { id: true, kind: true, value: true, currency: true, planned: true, status: true, transferId: true, category: { select: { family: true } } },
     }),
   ]);
   // P8-11: what was said about each occurrence (a month either side, for the

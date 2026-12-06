@@ -41,6 +41,10 @@ export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1).max(72), newPassword: z.string().min(8).max(72) })
   .strict();
 
+// R36: « mot de passe oublié ».
+export const forgotPasswordSchema = z.object({ email, locale: z.enum(['fr', 'en', 'ar']).optional() }).strict();
+export const resetPasswordSchema = z.object({ token: z.string().min(10).max(300), password: z.string().min(8).max(72) }).strict();
+
 export const loginSchema = z.object({ email, password: z.string().min(1).max(72) }).strict();
 
 // R22: opening another space.

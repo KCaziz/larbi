@@ -1,3 +1,4 @@
+import { saveCarryChoice } from '../services/finCarry.service.js';
 import { prisma } from '../config/prisma.js';
 import { CLEARING_STATES, EXPORT_COLUMNS, PAYMENT_METHODS, TRANSACTION_KINDS, TRANSACTION_SORTS } from '../constants/finMoney.js';
 import { PAYMENT_METHODS_REFERENCE } from '../constants/finAccounts.js';
@@ -288,7 +289,7 @@ export async function getSynthesis(req, res) {
   const labels = new Map(
     (await prisma.finCategory.findMany({ where: { id: { in: ids } }, select: { id: true, label: true } })).map((row) => [row.id, row.label]),
   );
-  synthesis.repartition = synthesis.repartition.map((row) => ({ ...row, label: row.categoryId ? (labels.get(row.categoryId) ?? null) : null }));
+  synthesis.repartition = synthesis.repartition.map((row) => ({ ...row, label: row.transfer ? 'Transferts' : row.categoryId ? (labels.get(row.categoryId) ?? null) : null }));
 
   res.json({ periode: { debut: period.start, fin: period.end }, synthese: synthesis });
 }
@@ -304,4 +305,11 @@ export async function getMoneySynthesisHistory(req, res) {
       ? await monthlyMoneyHistory(prisma, req.user.id, { months: req.query.months ?? 6, currency, accountId: req.query.accountId ?? null, until: req.query.fin ?? null })
       : await stepMoneyHistory(prisma, req.user.id, { step, currency, accountId: req.query.accountId ?? null });
   res.json({ currency, pas: step, points });
+}
+
+// R33 (2026-12-05): what to do with a negative balance left from the period before — settle it with the
+// income of the period, leave it visible, or hide it. Kept per period and scope.
+export async function putCarryChoice(req, res) {
+  await saveCarryChoice(prisma, req.user.id, { key: req.body.cle, choice: req.body.choix });
+  res.json({ cle: req.body.cle, choix: req.body.choix });
 }

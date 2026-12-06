@@ -10,6 +10,7 @@ import { buildSafetyReserveView } from '../services/finReserve.service.js';
 import { breakdown, buildSynthesis, currentMonth, isSavingsMovement, loadSynthesisData } from '../services/finSynthesis.service.js';
 import { isReal } from '../services/finance/dataModel.js';
 import { chosenColors } from '../services/finCategory.service.js';
+import { carryOver } from '../services/finCarry.service.js';
 
 // The Accueil of the application (P8-06, tab 03_Accueil_Synthese): ONE screen,
 // the same for every profile (ARC-01), in one request. Every figure comes from
@@ -46,12 +47,22 @@ export async function getHome(req, res) {
     : currentBudgetRows.find((row) => !row.accountId) ?? currentBudgetRows[0] ?? null;
 
   const synthesis = buildSynthesis({ ...synthesisData, fallbackCurrency: currency, period, now });
+  // R33: the balance left from the period before, apart from its income (another colour), and what the
+  // person chose for a negative one — the same number as the report's « solde de début ».
+  const soldeRestant = synthesis.mixedCurrencies ? null : await carryOver(prisma, req.user, { period, accountId: oneAccount, currency: synthesis.currency, openings: synthesisData.openings, advances: synthesisData.advances });
+  // R33: « le principe est de consommer le revenu mensuel ; un dépassement doit être signalé » — spending
+  // beyond the income of the period (less a negative balance settled with it).
+  const incomeAvailable = (synthesis.revenus.resultat ?? 0) - (soldeRestant?.deduit ?? 0);
+  const spent = synthesis.depenses.resultat ?? 0;
+  const depassement = synthesis.revenus.resultat === null && synthesis.depenses.resultat === null ? null : { montant: Math.max(0, spent - incomeAvailable), reste: Math.max(0, incomeAvailable - spent), entameSoldeRestant: spent > incomeAvailable && (soldeRestant?.montant ?? 0) > 0 };
   // The income side of the ring (ACC-04): realised income per category, the
   // same rule as PB-F004 (money taken back from savings is not income).
   const incomeRows = synthesisData.movements.filter((row) => row.kind === 'income' && !row.planned && isReal(row) && !isSavingsMovement(row) && row.currency === synthesis.currency);
   const incomeBreakdown = synthesis.mixedCurrencies ? [] : breakdown(incomeRows);
   // R16: the « revenu initial » (opening balance of the accounts opened in the period) is a slice of its own.
   if (synthesis.revenuInitial?.montant > 0) incomeBreakdown.unshift({ categoryId: null, total: synthesis.revenuInitial.montant, initial: true });
+  // R33: the transfers received from outside the scope, « sur le revenu, mais comme un transfert ».
+  if (synthesis.transferts?.recus > 0) incomeBreakdown.push({ categoryId: null, total: synthesis.transferts.recus, transfer: true });
 
   // Category labels, icons and colours, joined once for both breakdowns.
   const declared = synthesisData.incomes.filter((row) => !row.archivedAt && row.currency === synthesis.currency);
@@ -140,6 +151,12 @@ export async function getHome(req, res) {
       depenses: synthesis.depenses,
       fluxNet: synthesis.fluxNet,
       fluxDetail: synthesis.fluxDetail,
+      transferts: synthesis.transferts,
+      // R32/R33: the activity alone (no transfer, no savings) — what the health index reads.
+      revenusActivite: synthesis.revenusActivite,
+      fluxActivite: synthesis.fluxActivite,
+      soldeRestant,
+      depassement,
       revenusPrevus: synthesis.revenusPrevus,
       revenusDeclares,
       revenusAttendus,

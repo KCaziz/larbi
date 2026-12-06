@@ -10,7 +10,10 @@ import './Charts.css';
 // `rows`: [{ key, label, value }]; `format(value)` writes a value;
 // `signed`: draw a centre baseline for positive and negative values;
 // `max`: a fixed scale end (the health scores are out of 100) instead of the data's own.
-export default function BarList({ rows, format, signed = false, max = null, caption, negativeLabel, positiveLabel }) {
+// A row may carry `segments` [{ key, label, value, color }] (R34, client 2026-12-06: « le total des actifs
+// en un seul bleu : il faut les différents comptes qui le composent, en couleurs différenciées »): its bar
+// is then cut into one coloured piece per component, named with its amount in a legend under the row.
+export default function BarList({ rows, format, formatShare = null, signed = false, max = null, caption, negativeLabel, positiveLabel }) {
   const { t } = useTranslation();
   const known = rows.filter((row) => row.value !== null && row.value !== undefined);
   if (rows.length === 0) return null;
@@ -41,15 +44,37 @@ export default function BarList({ rows, format, signed = false, max = null, capt
               <span className="chart-bar-label">{row.label}</span>
               <span className="chart-bar-line">
                 <span className={signed ? 'chart-bar-track chart-bar-track-signed' : 'chart-bar-track'} aria-hidden="true">
-                  {!unknown && (
+                  {!unknown && !row.segments?.length && (
                     <span
                       className={`chart-bar ${signed ? (negative ? 'chart-bar-neg' : 'chart-bar-pos') : 'chart-bar-tone-0'}`}
                       style={{ inlineSize: `${share * (signed ? 50 : 100)}%` }}
                     />
                   )}
+                  {!unknown && row.segments?.length > 0 && (
+                    <span className="chart-bar-stack" style={{ inlineSize: `${share * 100}%` }}>
+                      {row.segments
+                        .filter((part) => part.value > 0)
+                        .map((part) => (
+                          <span key={part.key} className="chart-bar-piece" title={`${part.label} : ${format(part.value)}`} style={{ flexGrow: part.value, background: part.color }} />
+                        ))}
+                    </span>
+                  )}
                 </span>
                 <span className="chart-bar-value">{unknown ? t('fincludia.notComputed') : format(row.value)}</span>
               </span>
+              {!unknown && row.segments?.length > 0 && (
+                <ul className="chart-legend chart-bar-legend" aria-label={row.label}>
+                  {row.segments.map((part) => (
+                    <li key={part.key} className="chart-legend-item">
+                      <span className="chart-swatch chart-swatch-block" style={{ background: part.color }} aria-hidden="true" />
+                      <span>
+                        {part.label} · {format(part.value)}
+                        {row.value > 0 && formatShare && ` · ${formatShare(part.value / row.value)}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           );
         })}

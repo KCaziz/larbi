@@ -37,6 +37,8 @@ export const STATIC_PAGES = [
   { path: '/verification', id: 'verify', priority: '0.4', changefreq: 'yearly' },
   { path: '/mentions-legales', id: 'legal', priority: '0.2', changefreq: 'yearly' },
   { path: '/confidentialite', id: 'privacy', priority: '0.2', changefreq: 'yearly' },
+  { path: '/conditions-utilisation', id: 'terms', priority: '0.2', changefreq: 'yearly' },
+  { path: '/cookies', id: 'cookies', priority: '0.1', changefreq: 'yearly' },
 ];
 
 // Real pages a search engine has nothing to do with: served normally, but
@@ -44,6 +46,7 @@ export const STATIC_PAGES = [
 export const NOINDEX_PAGES = [
   { path: '/connexion', id: 'login' },
   { path: '/mot-de-passe-oublie', id: 'forgot' },
+  { path: '/reinitialiser-mot-de-passe', id: 'reset' },
   { path: '/newsletter/confirmer', id: 'newsletter' },
   { path: '/newsletter/desinscription', id: 'newsletter' },
   { path: '/paiement/retour', id: 'payment' },
@@ -65,4 +68,4 @@ export const LEGACY_PATHS = [
   'compte/premiers-pas',
 ];
 
-export const ROBOTS_DISALLOW = ['/app', '/partage', '/espaces', '/admin', '/connexion', '/mot-de-passe-oublie', '/newsletter/', '/paiement/'];
+export const ROBOTS_DISALLOW = ['/app', '/partage', '/espaces', '/admin', '/connexion', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe', '/newsletter/', '/paiement/'];

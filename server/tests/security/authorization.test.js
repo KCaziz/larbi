@@ -15,6 +15,9 @@ const PUBLIC = new Set([
   'GET /sitemap.xml',
   'POST /api/auth/register',
   'POST /api/auth/login',
+  // R36: « mot de passe oublié » — by nature for someone who cannot sign in.
+  'POST /api/auth/mot-de-passe-oublie',
+  'POST /api/auth/reinitialiser',
   'POST /api/auth/logout',
   'POST /api/contact',
   // R26-05: the law 18-07 form, signed in or not; R26-08: the public regulatory watch.

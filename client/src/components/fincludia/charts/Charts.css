@@ -300,3 +300,26 @@
   background: var(--surface);
   box-shadow: 0 2px 10px rgba(16, 42, 67, 0.06);
 }
+
+/* R34: a bar cut into its components (the accounts behind « Total des actifs »). */
+.chart-bar-stack {
+  display: flex;
+  block-size: 100%;
+  gap: 2px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.chart-bar-piece {
+  display: block;
+  block-size: 100%;
+  flex-basis: 0;
+  min-inline-size: 3px;
+}
+.chart-bar-legend {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+}
+.chart-swatch-block {
+  inline-size: 10px;
+  block-size: 10px;
+}

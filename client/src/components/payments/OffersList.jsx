@@ -26,7 +26,7 @@ export default function OffersList() {
       const { redirectUrl } = await api.post('/payments/orders', { offerId: offer.id });
       window.location.assign(redirectUrl);
     } catch (err) {
-      setError(t(errorKey(err, { 409: 'payments.alreadyGranted', 503: 'payments.unavailable' })));
+      setError(t(errorKey(err, { 409: 'payments.alreadyGranted', 502: 'payments.providerDown', 503: 'payments.unavailable' })));
       setBusyId(null);
     }
   };

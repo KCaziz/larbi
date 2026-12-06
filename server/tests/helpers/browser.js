@@ -182,6 +182,29 @@ export class Browser {
   }
 
   clickContaining = (text) => this.clickWhere(`e => e.textContent.trim().includes(${JSON.stringify(text)}) && !e.disabled`);
+
+  // A REAL mouse click (R33): `el.click()` from a script lets React commit only after every listener ran,
+  // a person's click commits between them — a behaviour that hangs on that order is only seen this way.
+  async mouseClickContaining(text, timeout = 4000) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeout) {
+      const box = await this.ev(`(() => {
+        const el = [...document.querySelectorAll('button, a, [role=tab]')].find((e) => e.textContent.trim().includes(${JSON.stringify(text)}) && !e.disabled && e.offsetParent);
+        if (!el) return null;
+        el.scrollIntoView({ block: 'center' });
+        const r = el.getBoundingClientRect();
+        return JSON.stringify({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      })()`);
+      if (box) {
+        const { x, y } = JSON.parse(box);
+        await sleep(100);
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await this.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+        return true;
+      }
+      await sleep(150);
+    }
+    return false;
+  }
   clickTab = (label) => this.clickWhere(`e => e.getAttribute('role') === 'tab' && e.textContent.trim().endsWith(${JSON.stringify(label)})`);
 
   async type(selector, text) {

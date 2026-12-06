@@ -51,6 +51,21 @@ export async function getMyOrder(req, res) {
     include: { offer: { select: { id: true, name: true } } },
   });
   if (!order) throw new HttpError(404, 'Not found');
+  // R37: while it is pending, the provider is asked directly (server to server, with the secret key).
+  // The answer goes through the same processing as a webhook: idempotent, amount checked.
+  const provider = getPaymentProviderByName(order.provider);
+  if (order.status === ORDER_STATUS.PENDING && order.providerReference && provider?.fetchCheckout) {
+    try {
+      const event = await provider.fetchCheckout(order.providerReference);
+      if (event) {
+        await processNotification(provider.name, event);
+        const fresh = await prisma.paymentOrder.findUnique({ where: { id: order.id }, include: { offer: { select: { id: true, name: true } } } });
+        return res.json({ order: myOrder(fresh) });
+      }
+    } catch {
+      // The provider is unreachable: the page keeps waiting, the webhook will settle it.
+    }
+  }
   res.json({ order: myOrder(order) });
 }
 

@@ -2332,3 +2332,75 @@ Décisions de l'utilisateur (2026-12-05) :
 5. ✅ **Fait le 2026-12-05** — `client/src/lib/useRevealOnAction.js` réécrit (déjà installé dans AppLayout et SharedLayout) : le chargement (`role="status"` du spinner) n'arrête plus la recherche ; tout nouveau bloc (formulaire, panneau, scénario, résultat) est visé, formulaire en priorité ; attente que le contenu se stabilise ; onglets, bascules et menus ne font pas défiler. Test navigateur `fin-reveal-journey` 3/3 (nouveau cas : « Proposer une répartition »).
    Détail d'origine — **Point 1 du client** : chaque bouton qui ouvre un formulaire / scénario / nouvel élément doit amener dessus. Idée retenue : un composant global (installé dans `main.jsx`) qui, après un clic sur un `<button type="button">`, observe les éléments ajoutés (MutationObserver ~800 ms) et fait `scrollIntoView` + focus du premier champ si l'élément ajouté (form, section, fieldset, dialog) est hors écran ; exclure toasts (`role=status/alert`), menus, listes.
 6. **Docs** : REGLES_METIER (PB-F004/F005 v2 avec transferts traversants ; solde restant ; choix du solde négatif), SUIVI R33 statuts ; i18n fr/en/ar ; build client ; script SQL en ligne + paquet `larbi-en-ligne/`.
+
+### R33 — Reprise du 2026-12-06
+- **Défilement vers le contenu créé (« tu as juste fait le cas des enveloppes »)** — cause trouvée : le suivi des clics écoutait après React. Sur un vrai clic de souris, React 18 affiche le nouveau contenu avant que la surveillance ne démarre : seuls les formulaires qui chargent d'abord leurs listes (l'enveloppe) étaient rattrapés. Les tests cliquaient par script (`el.click()`), où l'ordre est inverse : ils passaient. Corrigé : écoute en phase de capture (`useRevealOnAction.js`) ; le test navigateur clique maintenant avec la souris (`mouseClickContaining`, `tests/helpers/browser.js`).
+- **Script SQL** : `20261218150000_user_carry_choices` ajoutée (version rejouable) à `mise-a-jour-2026-12-05.sql` et à `mise-a-jour-base.sql`. Sans elle, le code R33 en ligne échoue sur toute lecture d'un utilisateur (colonne `users.finCarryChoices`).
+- **REGLES_METIER** : RM-20, RM-30, RM-119 mis à jour (transferts qui traversent le périmètre) ; RM-122 à RM-125 (solde restant, dépassement, solde négatif, synchronisation).
+- Reste : audit navigateur de tous les boutons de création (script prêt), suite complète, paquet en ligne — bloqués, MariaDB (WAMP) arrêté sur le poste.
+
+## R34 — Patrimoine : plusieurs comptes, pas un seul (client, 2026-12-06, captures `1.jpeg`, `2.jpeg`)
+
+### R34-01 — « Concentration maximale 100 % » avec quatre comptes
+- Statut : `✅ fait le 2026-12-06`
+- Cause : la concentration (F037) se calculait par TYPE ; quatre comptes bancaires faisaient un seul type, donc 100 %. Elle se calcule maintenant par compte ou bien, et nomme le poste (« Le poste le plus important : Compte courant ») — capture : 72 350 / 106 650 ≈ 67,8 %.
+- Test : `tests/unit/finWealth.test.js` (R34, 4 comptes bancaires).
+
+### R34-02 — « Total des actifs » en un seul bleu
+- Statut : `✅ fait le 2026-12-06`
+- La barre est découpée par compte ou bien, une couleur chacun, avec une légende (nom, montant, part).
+
+### R34-03 — Camembert : les comptes qui composent le total
+- Statut : `✅ fait le 2026-12-06`
+- « Répartition par compte et par bien » : une part par compte ou bien, mêmes couleurs que la barre ; la répartition par type reste en dessous quand il y a plusieurs types. Au-delà de 5 parts, le reste est regroupé en « Autres » (règle du camembert de l'Accueil).
+- Vérifié le 2026-12-06 : les 4 comptes de la capture → concentration 67,8 % (« Compte courant »), barre en 4 couleurs avec légende, camembert en 4 parts (capture `screenshots/r34-patrimoine.png`).
+- Audit de cohérence (tests de jeudi) étendu : invariant **I9** — le patrimoine reprend chaque compte du total à son solde de « Mes comptes », parts = 100 %, concentration = plus grande ligne. 89/89 tests de cohérence passent.
+
+### R33 — Défilement vérifié le 2026-12-06 (vrais clics souris)
+- Boutons : « Ajouter une enveloppe », « Ajouter une provision », « Ajouter un actif », « Ajouter une catégorie », « Ajouter un support », « Calculer mon score » → la page arrive sur le formulaire, curseur dans le premier champ.
+- Liens de création (« Ajouter un compte », « Créer un objectif », « Déclarer une dette », « Ajouter une dépense ou un revenu », « Ajouter un revenu ou une dépense régulière ») : ils ouvrent une page dédiée, formulaire visible à l'arrivée.
+- Trouvé en passant : le client Prisma local n'était pas régénéré après les migrations R32/R33 (`prisma generate`) — toutes les pages renvoyaient 500 en local. Le zip du 2026-12-06 09:58 embarquait ce client périmé (sans `finCarryChoices`) : mis en ligne, l'Accueil, le Budget et la Synthèse auraient renvoyé 500. Le zip est refait avec le client régénéré.
+
+## R35 — Retours du 2026-12-06 (`test.txt`)
+
+### R35-01 — « La newsletter n'est pas encore disponible » (en ligne)
+- Statut : `⏳ réglage hébergeur` — le code répond comme prévu : sans boîte d'envoi configurée (`MAIL_DRIVER` absent du `.env` en ligne), l'inscription est refusée plutôt que de faire semblant. À régler dans le `.env` en ligne : `MAIL_DRIVER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `CONTACT_INBOX`, puis `npm run mail:check -- adresse`. Vérifié sans rien écrire en ligne : formulaire présent sur /blog, route et base répondent.
+- À retirer en ligne : un article de test « azdda » (résumé « legal.notice ») est visible sur /blog.
+
+### R35-02 — Barre du haut une fois connecté : un bouton « Plus » cachait les liens
+- Statut : `✅ fait le 2026-12-06` — les liens (Accueil, Formations, Outils, Blog, Services, À propos, Contact) restent dans la barre, comme pour un visiteur ; style inchangé. Vérifié à 1440 et 1366 px : pas de débordement.
+
+### R35-03 — Pages Mentions légales, Politique de confidentialité, Conditions d'utilisation, Paramètres des cookies
+- Statut : `✅ fait le 2026-12-06` (fr, en, ar), sur le modèle de bridgchannel.app/fr/cookies : badges des textes applicables (lois 18-05, 18-07, RGPD), date de mise à jour, « Imprimer », sommaire, sections numérotées, liens vers les autres documents ; les quatre liens en bas de chaque page.
+- Cookies : « Tout accepter », « Tout refuser », une case par catégorie, « Enregistrer mes choix » — le même choix que le bandeau (refuser efface les cookies de mesure) ; tableau des cookies et stockages réellement utilisés.
+- **En attente** : identité de l'éditeur (raison sociale, forme, siège, RC, NIF, NIS, directeur de la publication) et hébergeur — à saisir dans `client/src/pages/legal/legalIdentity.js` ; un champ vide n'est pas affiché.
+
+### Trouvé en passant (suite complète du 2026-12-06 : 2501/2505, corrigés)
+- Noms des types de compte présents en anglais seulement → ajoutés en français et en arabe.
+- 3 tests antérieurs à R32-11/R33 (virement vers un compte hors du total, prêt accordé, emprunt reçu) mis à la règle du client : ils comptent en « Transferts », jamais dans l'activité (santé, taux d'épargne).
+- Paquet : le zip du 2026-12-06 09:58 avait un client Prisma périmé ; refait (957 fichiers, client à jour, traductions dans `src/seo/locales`).
+
+## R36 — Retours du 2026-12-06 (suite)
+
+### R36-01 — « Le mot de passe oublié ne marche pas encore »
+- Statut : `✅ fait le 2026-12-06` — la page envoie un lien par e-mail (valable 1 heure, une seule fois) qui ouvre « Nouveau mot de passe » (`/reinitialiser-mot-de-passe`, fr/en/ar, non indexée). Changer le mot de passe ferme toutes les sessions ouvertes. La réponse est la même que l'adresse ait un compte ou non ; un seul e-mail toutes les 3 minutes par adresse ; demandes limitées comme la newsletter.
+- Sans boîte d'envoi configurée en ligne, la page le dit (« l'envoi d'e-mails n'est pas encore configuré ») au lieu de faire semblant.
+- Tests : `tests/functional/password-reset.test.js` (12/12).
+
+### R36-02 — Newsletter et mot de passe oublié en ligne : boîte mail à brancher
+- Statut : `⏳ réglage hébergeur` — avoir une boîte mail ne suffit pas : le serveur doit savoir l'utiliser. Dans le `.env` en ligne : `MAIL_DRIVER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `CONTACT_INBOX`, redémarrer l'application, puis `npm run mail:check -- votre-adresse`.
+
+### R36-03 — Tests de cohérence côté administration (« comme jeudi, mais pour l'admin »)
+- Statut : `✅ fait le 2026-12-06` — `tests/functional/finCoherenceAdmin.test.js`, 13 scénarios : chaque changement fait par l'admin est relu sur tous les écrans où il apparaît (site public, plan du site, application de l'utilisateur, accueil admin), puis retiré partout.
+  - A1 article (liste admin, blog, page article, plan du site, compteurs) · A2 formation (catalogue, inscriptions, achèvements, certificat révoqué/rétabli sur la vérification publique) · A3 offre (prix affiché = prix commandé, offre retirée non achetable) · A4 utilisateur (niveau d'accès, rôle admin, suspension) · A5 types de compte (formulaire d'inscription) · A6 réglages (contact, Analytics, maintenance) · A7 comparateur (compteurs, rubrique, renommage) · A8 glossaire et chatbot · A9 newsletter (accueil admin = liste = CSV = destinataires) · A10 demandes sur les données · A11 veille réglementaire (« à valider » / « à publier », page publique) · A12 cours de change (valeur des comptes en devise).
+  - Résultat : 13/13, aucune incohérence trouvée.
+
+## R37 — Paiement Chargily et durée des tests (2026-12-06)
+
+### R37-01 — Paiement en ligne avec Chargily Pay (CIB / EDAHABIA)
+- Statut : `✅ fait en mode test le 2026-12-06` — `PAYMENT_PROVIDER=chargily`, `CHARGILY_MODE=test|live`, `CHARGILY_SECRET_KEY`. Le prix vient toujours du serveur (centimes → dinars entiers), l'accès est donné par la notification signée de Chargily ou, si elle n'arrive pas, par la page de retour qui interroge Chargily ; une notification fausse, d'un autre mode ou d'un autre montant ne donne rien. Vérifié contre l'API de test réelle (création et lecture d'un paiement). Tests : `payment-chargily.test.js`.
+- Limites de Chargily : pas d'abonnement (l'achat donne le premium sans durée), pas de remboursement par l'API (à faire dans leur tableau de bord).
+- Trouvé en passant : les tests héritaient du prestataire de paiement du `.env` de développement → ils l'ignorent désormais.
+
+### R37-02 — « La suite de tests est beaucoup trop longue »
+- 12 processus au lieu de 6 ; les deux fichiers les plus longs découpés (parcours de cohérence en 4, contrôle « personne n'atteint les données d'un autre » en 4). Suite complète : 2 541/2 541, 13 min 30 (au lieu de 14 à 20 min). La base de données partagée reste le frein.

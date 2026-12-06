@@ -1,0 +1,232 @@
+/* R35 (2026-12-06): the four legal documents (mentions, confidentialité, conditions, cookies). */
+.legal-doc {
+  max-inline-size: 880px;
+  line-height: 1.65;
+}
+.legal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.legal-badges li {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted, inherit);
+}
+.legal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+.legal-meta p {
+  margin: 0;
+}
+.legal-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.legal-print:hover {
+  border-color: var(--accent);
+}
+.legal-intro {
+  padding: 14px 18px;
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+}
+.legal-toc {
+  margin: 24px 0;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.legal-toc h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.legal-toc ol {
+  columns: 2 220px;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+.legal-toc li {
+  margin-block: 3px;
+  break-inside: avoid;
+}
+.legal-section {
+  scroll-margin-top: 90px;
+}
+.legal-section h2 {
+  margin: 32px 0 12px;
+  padding-block-end: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.3rem;
+}
+.legal-number {
+  color: var(--accent);
+}
+.legal-section h3 {
+  margin: 18px 0 8px;
+  font-size: 1.05rem;
+}
+.legal-identity {
+  display: grid;
+  margin: 8px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.legal-identity > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 2fr;
+}
+.legal-identity > div + div {
+  border-top: 1px solid var(--border);
+}
+.legal-identity dt,
+.legal-identity dd {
+  margin: 0;
+  padding: 8px 14px;
+}
+.legal-identity dt {
+  background: var(--bg-alt);
+  font-weight: 600;
+}
+.legal-table-wrap {
+  overflow-x: auto;
+  margin: 8px 0 16px;
+}
+.legal-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.legal-table th,
+.legal-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+.legal-table th {
+  background: var(--bg-alt);
+}
+.legal-table code {
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+.legal-others {
+  margin-block-start: 40px;
+  padding-block-start: 16px;
+  border-top: 1px solid var(--border);
+}
+.legal-others h2 {
+  font-size: 1rem;
+}
+.legal-others ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 0;
+  list-style: none;
+}
+
+/* The cookie choices. */
+.cookie-panel {
+  margin: 24px 0;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.cookie-panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+.cookie-panel-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-end: 14px;
+}
+.cookie-category {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.cookie-category h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+.cookie-category p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.cookie-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-alt);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.cookie-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.cookie-switch input {
+  inline-size: 40px;
+  block-size: 22px;
+  accent-color: var(--accent);
+}
+.cookie-panel-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block-start: 14px;
+  border-top: 1px solid var(--border);
+}
+.cookie-panel-bottom p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+@media print {
+  .legal-print,
+  .legal-toc,
+  .cookie-panel,
+  .site-header,
+  .site-footer {
+    display: none !important;
+  }
+}

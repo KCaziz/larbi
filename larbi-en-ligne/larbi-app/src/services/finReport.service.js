@@ -220,7 +220,7 @@ export async function buildMonthlyReport(prisma, user, { month, now = new Date()
   const labels = new Map((await prisma.finCategory.findMany({ where: { id: { in: ids } }, select: { id: true, label: true } })).map((row) => [row.id, row.label]));
   const daysElapsed = Math.max(1, Math.round((until.getTime() - period.start.getTime()) / DAY) + (until === now ? 1 : 0));
   const r03 = {
-    topCategories: synthesis.repartition.slice(0, 5).map((row) => ({ ...row, label: row.categoryId ? (labels.get(row.categoryId) ?? null) : null })),
+    topCategories: synthesis.repartition.slice(0, 5).map((row) => ({ ...row, label: row.transfer ? 'Transferts' : row.categoryId ? (labels.get(row.categoryId) ?? null) : null })),
     moyenneJournaliere: computed('PB-F011', synthesis.depenses.resultat === null ? null : Math.round(synthesis.depenses.resultat / daysElapsed), {
       inputs: { depenses: synthesis.depenses.resultat, jours_ecoules: daysElapsed },
       currency,

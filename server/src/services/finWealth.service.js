@@ -281,8 +281,12 @@ export function buildWealthView({ assets = [], debts = [], currency, now = new D
   // portfolio: « message éducatif, pas une alarme ». Same restraint here — the
   // answer carries the share and whether it crossed the notice threshold, and
   // the wording that goes with it is the interface's, never a verdict.
-  const shares = kinds.map((row) => row.allocation.resultat).filter((share) => share !== null);
+  // R34 (client, 2026-12-06): « nous avons plusieurs comptes qui font le total, il n'y a pas qu'un seul
+  // compte : refaites le 100 % ». Four bank accounts are four lines, not one: the biggest share is the
+  // biggest ACCOUNT OR ASSET, named, no longer the biggest type.
+  const shares = lines.map((row) => row.allocation.resultat).filter((share) => share !== null);
   const concentration = shares.length === 0 ? null : maxConcentration(shares);
+  const biggest = concentration === null ? null : lines.find((row) => row.allocation.resultat === concentration) ?? null;
 
   const stale = lines.filter((line) => line.valeurAncienne === true);
   if (stale.length > 0) {
@@ -308,6 +312,8 @@ export function buildWealthView({ assets = [], debts = [], currency, now = new D
     concentrationMax: answer('F037', concentration),
     // A fact and a threshold, never an alarm.
     concentrationSignalee: concentration === null ? null : concentration >= noticeShare,
+    // Which account or asset that biggest share is.
+    concentrationActif: biggest ? { id: biggest.id, label: biggest.label, kind: biggest.kind } : null,
     seuilConcentration: noticeShare,
     valeursAnciennes: stale.map((line) => ({ id: line.id, label: line.label, ageJours: line.ageJours })),
     seuilValeurAncienneJours: staleDays,

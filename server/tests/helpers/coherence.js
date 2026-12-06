@@ -172,6 +172,26 @@ export async function audit({ months = [-2, -1, 0], budgets = [] } = {}) {
     check(same(value(goal.view?.progres), pageGoals.get(goal.id) ?? null), `I8 objectif « ${goal.label} » : Accueil ${value(goal.view?.progres)} ≠ page Objectifs ${pageGoals.get(goal.id)}`);
   }
 
+  // I9 (R34, 2026-12-06) — the patrimony is the accounts' balances, one line each (never one « type »):
+  // every open account counted in the net worth with a positive balance is an asset line at « Mes comptes »'
+  // balance; the shares add up to 100 %; the biggest share is the biggest LINE, the one named.
+  // A person whose age is not known has no patrimony page (adults only, 403 « ageUnknown »): nothing to compare.
+  const wealthRes = await ctx.t.request('GET', '/fin/patrimoine', { user: ctx.user });
+  const wealth = wealthRes.status === 403 ? { actifs: [] } : wealthRes.body.patrimoine;
+  check(wealthRes.status === 403 || wealthRes.status < 400, `I9 GET /patrimoine → ${wealthRes.status}`);
+  const lines = new Map((wealth.actifs ?? []).map((row) => [row.id, row]));
+  for (const row of (wealthRes.status === 403 ? [] : accounts).filter((a) => !a.archivedAt && a.includeInNetWorth !== false && !a.liability && a.currency === wealth.currency && (value(a.solde) ?? 0) > 0)) {
+    const line = lines.get(`account:${row.id}`);
+    check(line && line.value === value(row.solde), `I9 « ${row.label} » : Mes comptes ${value(row.solde)} ≠ patrimoine ${line?.value ?? 'absent'}`);
+  }
+  if (wealth.actifs?.length) {
+    const sum = wealth.actifs.reduce((total, row) => total + row.value, 0);
+    check(sum === wealth.totalActifs, `I9 total des actifs ${wealth.totalActifs} ≠ somme des lignes ${sum}`);
+    const shares = wealth.actifs.map((row) => value(row.allocation)).filter((share) => share !== null);
+    check(Math.abs(shares.reduce((a, b) => a + b, 0) - 1) < 1e-9, `I9 parts des actifs : total ${shares.reduce((a, b) => a + b, 0)} ≠ 100 %`);
+    check(same(value(wealth.concentrationMax), Math.max(...shares)) && wealth.concentrationActif?.id === wealth.actifs.find((row) => value(row.allocation) === Math.max(...shares))?.id, `I9 concentration ${value(wealth.concentrationMax)} (« ${wealth.concentrationActif?.label} ») ≠ plus grande ligne ${Math.max(...shares)}`);
+  }
+
   // I6 — budgets of one account over one period.
   const bodies = await Promise.all(budgets.map((id) => req('GET', `/budgets/${id}`)));
   const views = bodies.map((body) => body.vue);

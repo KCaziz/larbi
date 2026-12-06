@@ -13,6 +13,8 @@ import { useEffect } from 'react';
 //   - the first thing seen was taken at once — the page now waits for the new content to settle (a short
 //     pause without change) and goes to the most meaningful part: a form first, then a panel, then a
 //     message.
+//   - the watch started after React had already shown the new content (see the capture phase below):
+//     every button that opens something at once was missed — now every one is followed.
 // Nothing moves when what appeared is already in sight; tabs, toggles and menus never move the page; the
 // smooth scroll gives way to `prefers-reduced-motion`; the bar fixed at the top never covers what is shown.
 const WATCH_MS = 2500;
@@ -116,9 +118,13 @@ export function useRevealOnAction() {
       stopTimer = setTimeout(() => (best ? settle() : stop()), WATCH_MS);
     };
 
-    document.addEventListener('click', onClick);
+    // Capture phase: the watch must start BEFORE React handles the click. React 18 commits a click's
+    // update in a microtask that runs as soon as its own listener returns — a person's click (not a
+    // script's) — so a form that opens at once was already in the page when a bubbling listener started
+    // to watch: only the forms that load first (the envelope) were ever reached (R33, client 2026-12-06).
+    document.addEventListener('click', onClick, true);
     return () => {
-      document.removeEventListener('click', onClick);
+      document.removeEventListener('click', onClick, true);
       stop();
     };
   }, []);

@@ -144,6 +144,7 @@ exports.Prisma.UserScalarFieldEnum = {
   finOnboardedAt: 'finOnboardedAt',
   finReserveTargetMonths: 'finReserveTargetMonths',
   finReserveMethod: 'finReserveMethod',
+  finCarryChoices: 'finCarryChoices',
   finIncomeRegularity: 'finIncomeRegularity',
   finFirstSteps: 'finFirstSteps',
   finNotificationSettings: 'finNotificationSettings'

@@ -123,6 +123,21 @@ describe('P6-11 — allocation (F036) and concentration (F037)', () => {
     assert.equal(v.seuilConcentration, CONCENTRATION_NOTICE_SHARE, 'the threshold compared against is visible');
   });
 
+  test('R34 — four bank accounts are four shares, not one type at 100 %', () => {
+    const v = view({
+      assets: [
+        asset({ id: 'c1', label: 'Compte courant', kind: 'account', value: 7235000 }),
+        asset({ id: 'c2', label: 'Chash', kind: 'account', value: 1380000 }),
+        asset({ id: 'c3', label: 'Épargne long terme', kind: 'account', value: 1250000 }),
+        asset({ id: 'c4', label: 'Fonds d’urgence', kind: 'account', value: 800000 }),
+      ],
+      debts: [],
+    });
+    assert.equal(v.parType.length, 1, 'one type');
+    assert.equal(v.concentrationMax.resultat, 7235000 / 10665000, 'the biggest ACCOUNT, not the type');
+    assert.deepEqual(v.concentrationActif, { id: 'c1', label: 'Compte courant', kind: 'account' });
+  });
+
   test('a balanced patrimony raises no notice', () => {
     const v = view({
       assets: [asset({ id: 'a1', kind: 'account', value: 1000000 }), asset({ id: 'a2', kind: 'gold', value: 1000000 }), asset({ id: 'a3', kind: 'property', value: 1000000 })],

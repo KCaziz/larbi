@@ -38,6 +38,8 @@ export const footerColumns = [
       { labelKey: 'nav.regWatch', to: '/veille-reglementaire' },
       { labelKey: 'nav.legalNotice', to: '/mentions-legales' },
       { labelKey: 'nav.privacy', to: '/confidentialite' },
+      { labelKey: 'nav.terms', to: '/conditions-utilisation' },
+      { labelKey: 'nav.cookies', to: '/cookies' },
       // R25-06: exercer ses droits (loi 18-07).
       { labelKey: 'nav.myData', to: '/mes-donnees' },
     ],

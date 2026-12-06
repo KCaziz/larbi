@@ -61,7 +61,7 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 
 | ID | Règle | Source | Écrans | Test |
 |---|---|---|---|---|
-| RM-20 | **Revenus d'une période** = revenus **réalisés** de la période, transferts exclus. Un revenu déclaré mais pas reçu n'y est pas : il est « encore attendu ». | PB-F004, C1 diag. n°2 | ACC, SYN, AUJ, CPT | I1 |
+| RM-20 | **Revenus d'une période** = revenus **réalisés** de la période, plus les virements **reçus d'un compte hors du périmètre** (part « Transferts », R33). Un virement entre deux comptes du total se compense et n'y est pas. Un revenu déclaré mais pas reçu n'y est pas : il est « encore attendu ». Les « revenus d'activité » (sans transferts) servent à la santé financière et au taux d'épargne. | PB-F004 v2, C1 diag. n°2, R33 | ACC, SYN, AUJ, CPT | I1 |
 | RM-21 | **Revenu initial** : le solde de départ d'un compte (réel, d'actif, compté dans le total ou choisi seul) est un revenu de la période de sa date d'ouverture. Il est compté dans les revenus, le flux et le taux d'épargne. Un solde de départ négatif est un revenu initial négatif. | R16-01 (client : « fait tous les calculs à partir du solde de départ ») | ACC, SYN, AUJ, CPT, SF | finRecette16, I1/I2 |
 | RM-22 | **Revenu qui finance le mois suivant** : un revenu mensuel versé à partir du 20 (case cochée par défaut, modifiable) compte dans le mois qu'il finance, dès son premier jour. Le budget, l'Accueil, la Synthèse, le rapport, la page du compte, le calendrier (réel de la période) et la santé financière l'appliquent tous. Reçu en retard (après le 1er du mois financé), il compte quand il arrive. | R28-01, R31-01/03/06 | tous | finRecette31, I1, P1, P7 |
 | RM-23 | Un revenu qui finance le mois suivant n'est **pas « encore attendu »** dans le mois où il tombe. Aujourd'hui le garde à confirmer à son arrivée, avec la mention « compté pour le mois suivant ». | R31-06, audit 2026-12-03 | ACC, BUD, AUJ | finRecette31 |
@@ -74,7 +74,7 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 
 | ID | Règle | Source | Écrans | Test |
 |---|---|---|---|---|
-| RM-30 | **Dépenses d'une période** = dépenses **réalisées**, transferts exclus. | PB-F005 | ACC, SYN, CPT | I1/I2 |
+| RM-30 | **Dépenses d'une période** = dépenses **réalisées**, plus les virements **émis vers un compte hors du périmètre** (part « Transferts », R33). Un virement entre deux comptes du total se compense. Les « dépenses d'activité » (sans transferts) servent à la santé financière. | PB-F005 v2, R33 | ACC, SYN, CPT | I1/I2 |
 | RM-31 | **L'épargne n'est pas une dépense.** Un virement vers un compte d'épargne, ou un mouvement sur une catégorie « objectif », est de l'épargne : il est hors des dépenses sur **tous** les écrans, y compris la page du compte. | AC-04, 11_Analyse « séparer transfert vers épargne et dépense », audit 2026-12-03 | ACC, SYN, CPT | I2 (P5) |
 | RM-32 | **Épargne nette** = versements vers l'épargne − retraits. **Taux d'épargne** = épargne nette / revenus de la même période (si revenus > 0). | F007, F008 | ACC, SYN, SF | finSavings |
 | RM-33 | **Dépenses essentielles** = dépenses des catégories marquées « essentielle » (modifiable par catégorie). | AN-F001 | RS, FU | finReserve |
@@ -159,10 +159,14 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 | RM-112 | Carte « Réserve de sécurité » : mois de salaire couverts, cible, manque (RM-81). | ACC-12, R32 |
 | RM-115 | **Le calendrier suit le compte choisi** comme les autres écrans : un compte tenu hors du total n'y apparaît, prévu comme réel, que lorsqu'on le choisit ; sur le total, ni son prévu ni son réel. | R32 (client : « revenu réel non calculé ») |
 | RM-116 | **Une action n'est faite qu'une fois** : une même écriture déjà en cours n'est jamais renvoyée (double clic), et une contribution porte une clé anti-répétition réservée dès son arrivée au serveur ; une contribution se supprime depuis son objectif (le virement est annulé sur les deux comptes). | R32 |
-| RM-119 | **Flux net (PB-F006 v2, client 2026-12-05)** : toutes les opérations qui entrent et sortent du périmètre — revenus − dépenses + virements reçus − virements émis + épargne reprise − épargne mise. Deux comptes du total se compensent. Revenus et dépenses restent sans virements (PB-F004, PB-F005) ; l'indice de santé lit (revenus − dépenses) ÷ revenus — validé par le client. | R32 |
+| RM-119 | **Flux net (PB-F006 v2, client 2026-12-05)** : toutes les opérations qui entrent et sortent du périmètre — revenus − dépenses + virements reçus − virements émis + épargne reprise − épargne mise. Deux comptes du total se compensent. Depuis R33, revenus et dépenses comptent aussi les virements qui traversent le périmètre (RM-20, RM-30) ; l'indice de santé lit l'activité seule, (revenus d'activité − dépenses d'activité) ÷ revenus d'activité — validé par le client. | R32 |
 | RM-120 | **Réserve de sécurité, méthode au choix** : « mois de salaire » (objectif GO-18, RS-01 à RS-03) ou « ratio » (épargne liquide ÷ dépenses essentielles, F014 à F016, écran C12). Le choix est retenu par personne ; par défaut, mois de salaire. L'Accueil suit la méthode choisie. | R32 |
 | RM-117 | **Compte professionnel** : le titulaire d'une organisation peut relier un de ses comptes personnels (ouvert, même devise). Chaque règlement de facture fait ensuite y crée un mouvement réel — vente encaissée = revenu « Autre revenu », achat payé = dépense « Autre dépense variable » — dans la même transaction que le règlement. Rien pour un règlement futur, un compte archivé ou d'une autre devise. Catégories validées par le client le 2026-12-05. | R32 |
 | RM-118 | Une facture existante s'enregistre avec son numéro et sa pièce (photo ou PDF), privée à l'organisation et supprimée avec le document. | R32 |
+| RM-122 | **Solde restant (R33)** : le solde positif laissé par la période précédente (solde de début − revenu initial − revenus reçus d'avance) est affiché **à part**, d'une autre couleur que le revenu du mois, jamais ajouté au total « Revenus ». Le budget se fait d'abord sur le revenu du mois. | R33 (client 2026-12-05) |
+| RM-123 | **Dépassement (R33)** : des dépenses supérieures au revenu du mois sont signalées ; le message dit si le dépassement entame le solde restant ou s'il n'en reste plus. | R33 |
+| RM-124 | **Solde négatif de la période précédente (R33)** : une part rouge sur le camembert des revenus, et une question : « solder avec le revenu » (déduit, par défaut), « laisser visible » (affiché, non déduit) ou « supprimer » (ni affiché ni déduit ; le solde réel du compte ne change pas). Le choix est gardé par mois et par périmètre (total ou compte). | R33 |
+| RM-125 | **Synchronisation (R33)** : Accueil, Synthèse, Budget, Comptes et Calendrier donnent les mêmes revenus, dépenses, transferts et solde restant pour la même période et le même périmètre (invariants I1, I2, I5). | R33 |
 | RM-113 | La liste des mouvements de l'Accueil suit la période choisie (« Mois » = le mois en cours) ; chaque mouvement affiche sa propre catégorie. | ACC-05, audit 2026-12-03 |
 | RM-114 | Un compteur dit sa période : « à pointer ce mois-ci » (Synthèse) ou « tous mois confondus » (Aujourd'hui). | audit 2026-12-03 |
 
@@ -193,6 +197,7 @@ Référentiel unique des règles de calcul de la gestion budgétaire personnelle
 | I7 | Pas de « non calculé » sur un écran quand un autre donne le chiffre (vérifié dans I1 et I2). |
 | I1b | Les mêmes égalités pour les autres périodes de l'Accueil (Semaine, 90 jours, Année), au total et par compte. |
 | I8 | Un objectif affiche la même progression à l'Accueil, sur Aujourd'hui et sur la page Objectifs (capital du compte rattaché). |
+| I9 | Le patrimoine reprend chaque compte du total à son solde de « Mes comptes », une ligne par compte ; les parts font 100 % ; la concentration maximale est la plus grande ligne, nommée (R34). |
 
 Profils types :
 
@@ -209,6 +214,6 @@ Profils types :
 
 **Toute nouvelle règle** s'ajoute ici avec sa source, et, si elle touche un chiffre affiché sur plusieurs écrans, à un invariant de ce test.
 
-**Deuxième série** (`finCoherenceWorkflows.test.js`) : 12 parcours où l'on corrige, supprime, déplace, reporte, archive, rembourse ou paie un prévu, et les bords de mois ; l'audit complet est relancé après **chaque** action. **Parcours navigateur** (`e2e/fin-month-journey.test.js`) : 18 écrans en français (ordinateur et téléphone), en arabe sur téléphone et en anglais sur ordinateur.
+**Deuxième série** (`finCoherenceWorkflows.*.test.js`, une série par fichier) : 12 parcours où l'on corrige, supprime, déplace, reporte, archive, rembourse ou paie un prévu, et les bords de mois ; l'audit complet est relancé après **chaque** action. **Parcours navigateur** (`e2e/fin-month-journey.test.js`) : 18 écrans en français (ordinateur et téléphone), en arabe sur téléphone et en anglais sur ordinateur.
 
 **Troisième série** : la gestion commune (`finCoherenceShared.test.js` — G1 somme des soldes nulle, G2 parts = montant au centime, G3 composition de chaque solde, G4 tous les membres voient la même chose, G5 tableau de bord de l'espace, G6 le plan de remboursement solde tout, G7 avance personnelle du payeur) et l'espace professionnel (`finCoherenceBusiness.test.js` — B1 restant de chaque facture, B2 créances / dettes / à rembourser, B3 encaissements et trésorerie, B4 chiffre d'affaires, B5 stock et sa valeur). Le parcours navigateur relève en arabe tout mot resté en lettres latines.

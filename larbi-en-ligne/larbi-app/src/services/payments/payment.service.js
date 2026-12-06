@@ -34,7 +34,14 @@ export async function createOrder(user, offerId) {
       provider: provider.name,
     },
   });
-  const checkout = await provider.createCheckout({ order, offer, user });
+  let checkout;
+  try {
+    checkout = await provider.createCheckout({ order, offer, user });
+  } catch (err) {
+    // R37: the provider refused or could not be reached: no order left « pending » forever.
+    await prisma.paymentOrder.update({ where: { id: order.id }, data: { status: ORDER_STATUS.FAILED } });
+    throw err;
+  }
   const saved = await prisma.paymentOrder.update({ where: { id: order.id }, data: { providerReference: checkout.reference } });
   return { order: saved, redirectUrl: checkout.redirectUrl };
 }

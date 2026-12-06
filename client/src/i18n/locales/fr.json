@@ -81,7 +81,9 @@
     },
     "businessSpace": "Mon entreprise",
     "myData": "Mes données",
-    "regWatch": "Veille réglementaire"
+    "regWatch": "Veille réglementaire",
+    "terms": "Conditions d'utilisation",
+    "cookies": "Paramètres des cookies"
   },
   "footer": {
     "copyright": "© {{year}} {{brand}}. Tous droits réservés.",
@@ -552,8 +554,27 @@
       "submit": "Envoyer le lien",
       "backToLogin": "Retour à la connexion",
       "errorRequired": "Merci de renseigner votre email.",
-      "notWired": "La réinitialisation par email n'est pas encore disponible : elle nécessite un service d'envoi d'email, non encore défini.",
-      "notice": "Fonction inactive : aucun email n'est envoyé tant qu'un service d'envoi n'est pas configuré."
+      "notWired": "L'envoi d'e-mails n'est pas encore configuré sur le serveur : le lien ne peut pas être envoyé pour le moment.",
+      "notice": "Le lien reçu par e-mail est valable 1 heure et ne sert qu'une fois. Choisir un nouveau mot de passe ferme toutes les sessions ouvertes.",
+      "sent": "Si un compte existe avec cette adresse, un lien vient de lui être envoyé (valable 1 heure). Pensez à regarder dans les courriers indésirables.",
+      "invalid": "Cette adresse e-mail n'est pas valide.",
+      "tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
+      "error": "La demande n'a pas abouti. Réessayez plus tard."
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "intro": "Choisissez votre nouveau mot de passe.",
+      "passwordLabel": "Nouveau mot de passe",
+      "confirmLabel": "Confirmez le mot de passe",
+      "hint": "8 caractères minimum.",
+      "submit": "Enregistrer le mot de passe",
+      "tooShort": "Le mot de passe doit faire au moins 8 caractères.",
+      "tooLong": "Le mot de passe doit faire au plus 72 caractères.",
+      "mismatch": "Les deux mots de passe ne sont pas identiques.",
+      "done": "Votre mot de passe a été changé. Vous pouvez vous connecter.",
+      "invalidLink": "Ce lien n'est pas valide, a expiré ou a déjà servi. Demandez-en un nouveau.",
+      "toLogin": "Se connecter",
+      "askAgain": "Demander un nouveau lien"
     },
     "panel": {
       "title": "Votre espace personnel",
@@ -2976,7 +2997,8 @@
       "allStatuses": "Tous",
       "ordersHint": "Consultation seulement : l'état d'une commande ne change qu'avec la confirmation du prestataire de paiement.",
       "noOrder": "Aucune commande."
-    }
+    },
+    "providerDown": "Le service de paiement ne répond pas pour le moment. Réessayez dans quelques minutes : rien n'a été débité."
   },
   "invoice": {
     "title": "Générateur de facture",
@@ -4358,7 +4380,9 @@
       "heldByAccount": "« {{label}} » : déjà compté par votre compte du même type (pour ne pas compter deux fois le même argent).",
       "accountExcluded": "Compte « {{label}} » : réglé pour ne pas compter dans le patrimoine (modifiable dans ce compte)."
     },
-    "countedHint": "Comptent : vos comptes (leur solde), vos biens déclarés (immobilier, véhicule, or, placements…) et les sommes qu’on vous doit. Se retirent : vos dettes, crédits et comptes à découvert. Le portefeuille fictif ne compte jamais."
+    "countedHint": "Comptent : vos comptes (leur solde), vos biens déclarés (immobilier, véhicule, or, placements…) et les sommes qu’on vous doit. Se retirent : vos dettes, crédits et comptes à découvert. Le portefeuille fictif ne compte jamais.",
+    "allocationByAssetTitle": "Répartition par compte et par bien",
+    "concentrationOf": "Le poste le plus important : {{label}}."
   },
   "paper": {
     "title": "Portefeuille d’entraînement",
@@ -8149,7 +8173,19 @@
       "openingHint": "Ce que le compte contenait à cette date, avant les mouvements saisis dans l'application. Le corriger recalcule le solde ; l'ancienne valeur reste dans l'historique du compte."
     },
     "savingsOut": "Dont {{amount}} mis de côté (épargne) : ce n'est pas une dépense.",
-    "savingsBack": "Dont {{amount}} repris de votre épargne : ce n'est pas un revenu."
+    "savingsBack": "Dont {{amount}} repris de votre épargne : ce n'est pas un revenu.",
+    "typeNames": {
+      "AC-01": "Espèces",
+      "AC-02": "Compte courant bancaire",
+      "AC-03": "CCP",
+      "AC-04": "Compte d’épargne",
+      "AC-05": "Portefeuille / paiement mobile",
+      "AC-06": "Compte investissement",
+      "AC-07": "Carte de crédit / débit différé",
+      "AC-08": "Prêt / crédit bancaire",
+      "AC-09": "Créance — argent prêté",
+      "AC-10": "Autre compte suivi"
+    }
   },
   "health": {
     "title": "Santé financière",
@@ -9366,6 +9402,10 @@
         "title": "Mot de passe oublié",
         "description": "Recevez un lien pour choisir un nouveau mot de passe."
       },
+      "reset": {
+        "title": "Nouveau mot de passe",
+        "description": "Choisissez un nouveau mot de passe pour votre compte FINCLUDIA."
+      },
       "newsletter": {
         "title": "Newsletter",
         "description": "Votre abonnement à la newsletter FINCLUDIA."
@@ -9381,6 +9421,14 @@
       "notFound": {
         "title": "Page introuvable",
         "description": "La page que vous cherchez n’existe pas ou a été déplacée."
+      },
+      "terms": {
+        "title": "Conditions d’utilisation",
+        "description": "Les règles d’utilisation de FINCLUDIA : compte, offres gratuites et Premium, responsabilités, droit applicable."
+      },
+      "cookies": {
+        "title": "Paramètres des cookies",
+        "description": "Les cookies utilisés par FINCLUDIA, leur durée, et vos choix : tout accepter, tout refuser ou choisir."
       }
     },
     "templates": {

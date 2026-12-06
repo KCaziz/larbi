@@ -48,7 +48,7 @@ describe('after a click, the page goes to the result', { skip: findChrome() ? fa
   test('« Ajouter une enveloppe » opens the form, brings it into view and focuses its first field', async () => {
     await b.goto(`${site.url}/app/budgets/${budgetId}`);
     await b.waitFor("[...document.querySelectorAll('button')].some((e) => e.textContent.includes('Ajouter une enveloppe'))", 'the button', 15_000);
-    assert.ok(await b.clickContaining('Ajouter une enveloppe'));
+    assert.ok(await b.mouseClickContaining('Ajouter une enveloppe'));
     await b.waitFor("!!document.querySelector('main form')", 'the form', 10_000);
     await b.waitFor("document.activeElement && !!document.activeElement.closest('main form')", 'the focus in the form', 5_000);
     // The scroll is smooth: wait for it to arrive.
@@ -60,7 +60,7 @@ describe('after a click, the page goes to the result', { skip: findChrome() ? fa
     await b.goto(`${site.url}/app/budgets/${budgetId}`);
     await b.waitFor("[...document.querySelectorAll('button')].some((e) => e.textContent.includes('Proposer une répartition'))", 'the button', 15_000);
     await b.ev('window.scrollTo(0, 0)');
-    assert.ok(await b.clickContaining('Proposer une répartition'));
+    assert.ok(await b.mouseClickContaining('Proposer une répartition'));
     await b.waitFor("!!document.querySelector('.budget-proposal')", 'the panel', 10_000);
     await b.waitFor("(() => { const p = document.querySelector('.budget-proposal'); const r = p.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0 && r.top >= 0; })()", 'the panel on screen', 6_000);
     await b.shot('reveal-proposal');

@@ -1,4 +1,5 @@
 import { env } from '../../../config/env.js';
+import { chargilyProvider } from './chargily.js';
 import { fakeProvider } from './fake.js';
 
 // The payment provider in use, chosen by PAYMENT_PROVIDER (P3-09). The real one
@@ -9,7 +10,8 @@ import { fakeProvider } from './fake.js';
 //   name                                   short id, stored on orders and events
 //   createCheckout({ order, offer, user }) -> { reference, redirectUrl }
 //   verifyNotification(rawBody, headers)  -> normalised event | null (not authentic)
-const PROVIDERS = { fake: fakeProvider };
+//   fetchCheckout(reference)               -> (optional) the same event, asked to the provider
+const PROVIDERS = { fake: fakeProvider, chargily: chargilyProvider };
 
 export function getPaymentProvider() {
   return PROVIDERS[env.paymentProvider] ?? null;

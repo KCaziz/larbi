@@ -31,7 +31,7 @@ import {
   updateRecurrence,
 } from '../services/finCalendar.service.js';
 import { buildCalendar, buildProvisionView, collectEvents, recurringCost } from '../services/finCalendarView.service.js';
-import { incomeShifts, openingIncomes } from '../services/finSynthesis.service.js';
+import { crossingTransfers, incomeShifts, openingIncomes } from '../services/finSynthesis.service.js';
 import { describeFormula } from '../services/finance/describe.js';
 import { HttpError } from '../utils/httpError.js';
 import { ensureIncomeOf, linkedRecurrences } from '../services/finIncomeLink.service.js';
@@ -268,5 +268,7 @@ async function realisedAsOnTheAccueil(rows, { from, to }, userId, accountId = nu
   const arriving = shifts.into.map((row) => ({ id: row.id, kind: 'income', value: row.montant, currency: row.currency, planned: false, status: 'real' }));
   // R16: the opening balance of an account opened in the period is its « revenu initial ».
   const openings = (await openingIncomes(prisma, userId, { from, to, accountId })).map((row) => ({ id: `opening-${row.accountId}`, kind: 'income', value: row.value, currency: row.currency, planned: false, status: 'real' }));
-  return [...rows.filter((row) => !leaving.has(row.id) && row.category?.family !== 'goal'), ...arriving, ...openings];
+  // R33: a transfer that crosses the scope is an income or a spending « Transfert », as on the Accueil.
+  const transfers = crossingTransfers(rows.filter((row) => !row.planned && row.status === 'real')).map((row) => ({ ...row, kind: row.kind === 'transfer_in' ? 'income' : 'expense' }));
+  return [...rows.filter((row) => !leaving.has(row.id) && row.category?.family !== 'goal' && row.kind !== 'transfer_in' && row.kind !== 'transfer_out'), ...transfers, ...arriving, ...openings];
 }

@@ -351,12 +351,15 @@ const publicPages = () => [
       { path: 'contact', lazy: lazyPage(() => import('../pages/ContactPage.jsx')) },
       { path: 'mentions-legales', lazy: lazyPage(() => import('../pages/legal/LegalNoticePage.jsx')) },
       { path: 'confidentialite', lazy: lazyPage(() => import('../pages/legal/PrivacyPolicyPage.jsx')) },
+      { path: 'conditions-utilisation', lazy: lazyPage(() => import('../pages/legal/TermsPage.jsx')) },
+      { path: 'cookies', lazy: lazyPage(() => import('../pages/legal/CookiesPage.jsx')) },
       // R25-06: les demandes sur ses données (loi 18-07), signed in or not.
       { path: 'mes-donnees', lazy: lazyPage(() => import('../pages/legal/DataRequestPage.jsx')) },
       // R25: the public page of the regulatory watch.
       { path: 'veille-reglementaire', lazy: lazyPage(() => import('../pages/legal/RegWatchPublicPage.jsx')) },
       { path: 'inscription', lazy: lazyPage(() => import('../pages/auth/RegisterPage.jsx')) },
       { path: 'mot-de-passe-oublie', lazy: lazyPage(() => import('../pages/auth/ForgotPasswordPage.jsx')) },
+      { path: 'reinitialiser-mot-de-passe', lazy: lazyPage(() => import('../pages/auth/ResetPasswordPage.jsx')) },
       // Public: anyone holding a certificate number can check it.
       { path: 'verification', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },
       { path: 'verification/:number', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },

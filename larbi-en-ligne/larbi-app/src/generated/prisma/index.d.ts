@@ -18657,6 +18657,7 @@ export namespace Prisma {
     finOnboardedAt: number
     finReserveTargetMonths: number
     finReserveMethod: number
+    finCarryChoices: number
     finIncomeRegularity: number
     finFirstSteps: number
     finNotificationSettings: number
@@ -18744,6 +18745,7 @@ export namespace Prisma {
     finOnboardedAt?: true
     finReserveTargetMonths?: true
     finReserveMethod?: true
+    finCarryChoices?: true
     finIncomeRegularity?: true
     finFirstSteps?: true
     finNotificationSettings?: true
@@ -18860,6 +18862,7 @@ export namespace Prisma {
     finOnboardedAt: Date | null
     finReserveTargetMonths: number | null
     finReserveMethod: string | null
+    finCarryChoices: JsonValue
     finIncomeRegularity: string
     finFirstSteps: JsonValue
     finNotificationSettings: JsonValue
@@ -18908,6 +18911,7 @@ export namespace Prisma {
     finOnboardedAt?: boolean
     finReserveTargetMonths?: boolean
     finReserveMethod?: boolean
+    finCarryChoices?: boolean
     finIncomeRegularity?: boolean
     finFirstSteps?: boolean
     finNotificationSettings?: boolean
@@ -18993,12 +18997,13 @@ export namespace Prisma {
     finOnboardedAt?: boolean
     finReserveTargetMonths?: boolean
     finReserveMethod?: boolean
+    finCarryChoices?: boolean
     finIncomeRegularity?: boolean
     finFirstSteps?: boolean
     finNotificationSettings?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finReserveMethod" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finReserveMethod" | "finCarryChoices" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     caseRecords?: boolean | User$caseRecordsArgs<ExtArgs>
     pretests?: boolean | User$pretestsArgs<ExtArgs>
@@ -19137,6 +19142,7 @@ export namespace Prisma {
       finOnboardedAt: Date | null
       finReserveTargetMonths: number | null
       finReserveMethod: string | null
+      finCarryChoices: Prisma.JsonValue
       finIncomeRegularity: string
       finFirstSteps: Prisma.JsonValue
       finNotificationSettings: Prisma.JsonValue
@@ -19585,6 +19591,7 @@ export namespace Prisma {
     readonly finOnboardedAt: FieldRef<"User", 'DateTime'>
     readonly finReserveTargetMonths: FieldRef<"User", 'Int'>
     readonly finReserveMethod: FieldRef<"User", 'String'>
+    readonly finCarryChoices: FieldRef<"User", 'Json'>
     readonly finIncomeRegularity: FieldRef<"User", 'String'>
     readonly finFirstSteps: FieldRef<"User", 'Json'>
     readonly finNotificationSettings: FieldRef<"User", 'Json'>
@@ -203713,6 +203720,7 @@ export namespace Prisma {
     finOnboardedAt: 'finOnboardedAt',
     finReserveTargetMonths: 'finReserveTargetMonths',
     finReserveMethod: 'finReserveMethod',
+    finCarryChoices: 'finCarryChoices',
     finIncomeRegularity: 'finIncomeRegularity',
     finFirstSteps: 'finFirstSteps',
     finNotificationSettings: 'finNotificationSettings'
@@ -209104,6 +209112,7 @@ export namespace Prisma {
     finOnboardedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     finReserveTargetMonths?: IntNullableFilter<"User"> | number | null
     finReserveMethod?: StringNullableFilter<"User"> | string | null
+    finCarryChoices?: JsonFilter<"User">
     finIncomeRegularity?: StringFilter<"User"> | string
     finFirstSteps?: JsonFilter<"User">
     finNotificationSettings?: JsonFilter<"User">
@@ -209186,6 +209195,7 @@ export namespace Prisma {
     finOnboardedAt?: SortOrderInput | SortOrder
     finReserveTargetMonths?: SortOrderInput | SortOrder
     finReserveMethod?: SortOrderInput | SortOrder
+    finCarryChoices?: SortOrder
     finIncomeRegularity?: SortOrder
     finFirstSteps?: SortOrder
     finNotificationSettings?: SortOrder
@@ -209272,6 +209282,7 @@ export namespace Prisma {
     finOnboardedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     finReserveTargetMonths?: IntNullableFilter<"User"> | number | null
     finReserveMethod?: StringNullableFilter<"User"> | string | null
+    finCarryChoices?: JsonFilter<"User">
     finIncomeRegularity?: StringFilter<"User"> | string
     finFirstSteps?: JsonFilter<"User">
     finNotificationSettings?: JsonFilter<"User">
@@ -209354,6 +209365,7 @@ export namespace Prisma {
     finOnboardedAt?: SortOrderInput | SortOrder
     finReserveTargetMonths?: SortOrderInput | SortOrder
     finReserveMethod?: SortOrderInput | SortOrder
+    finCarryChoices?: SortOrder
     finIncomeRegularity?: SortOrder
     finFirstSteps?: SortOrder
     finNotificationSettings?: SortOrder
@@ -209391,6 +209403,7 @@ export namespace Prisma {
     finOnboardedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     finReserveTargetMonths?: IntNullableWithAggregatesFilter<"User"> | number | null
     finReserveMethod?: StringNullableWithAggregatesFilter<"User"> | string | null
+    finCarryChoices?: JsonWithAggregatesFilter<"User">
     finIncomeRegularity?: StringWithAggregatesFilter<"User"> | string
     finFirstSteps?: JsonWithAggregatesFilter<"User">
     finNotificationSettings?: JsonWithAggregatesFilter<"User">
@@ -225855,6 +225868,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -225937,6 +225951,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226019,6 +226034,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226101,6 +226117,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226183,6 +226200,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226212,6 +226230,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -226241,6 +226260,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -245107,6 +245127,7 @@ export namespace Prisma {
     finOnboardedAt?: SortOrder
     finReserveTargetMonths?: SortOrder
     finReserveMethod?: SortOrder
+    finCarryChoices?: SortOrder
     finIncomeRegularity?: SortOrder
     finFirstSteps?: SortOrder
     finNotificationSettings?: SortOrder
@@ -275007,6 +275028,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275088,6 +275110,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275185,6 +275208,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275266,6 +275290,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275405,6 +275430,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275486,6 +275512,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275642,6 +275669,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275723,6 +275751,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -275950,6 +275979,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276031,6 +276061,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276128,6 +276159,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276209,6 +276241,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276290,6 +276323,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276371,6 +276405,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276468,6 +276503,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276549,6 +276585,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276630,6 +276667,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276711,6 +276749,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276808,6 +276847,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276889,6 +276929,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -276970,6 +277011,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277051,6 +277093,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277148,6 +277191,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277229,6 +277273,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277310,6 +277355,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -277391,6 +277437,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278010,6 +278057,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278091,6 +278139,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278332,6 +278381,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278413,6 +278463,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278510,6 +278561,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278591,6 +278643,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278672,6 +278725,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278753,6 +278807,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -278923,6 +278978,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279004,6 +279060,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279310,6 +279367,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279391,6 +279449,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -279946,6 +280005,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280027,6 +280087,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280204,6 +280265,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280285,6 +280347,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280455,6 +280518,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280536,6 +280600,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280696,6 +280761,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -280777,6 +280843,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281027,6 +281094,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281108,6 +281176,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281349,6 +281418,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281430,6 +281500,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281834,6 +281905,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -281915,6 +281987,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282256,6 +282329,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282337,6 +282411,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282434,6 +282509,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282515,6 +282591,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282596,6 +282673,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282677,6 +282755,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282915,6 +282994,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -282996,6 +283076,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283176,6 +283257,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283257,6 +283339,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283571,6 +283654,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283652,6 +283736,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -283968,6 +284053,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284049,6 +284135,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284223,6 +284310,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284304,6 +284392,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284468,6 +284557,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284549,6 +284639,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284755,6 +284846,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -284836,6 +284928,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285016,6 +285109,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285097,6 +285191,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285265,6 +285360,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285346,6 +285442,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285504,6 +285601,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285585,6 +285683,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285880,6 +285979,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -285961,6 +286061,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286220,6 +286321,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286301,6 +286403,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286471,6 +286574,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286552,6 +286656,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286712,6 +286817,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286793,6 +286899,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -286963,6 +287070,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -287044,6 +287152,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288003,6 +288112,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288084,6 +288194,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288592,6 +288703,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288673,6 +288785,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -288978,6 +289091,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289059,6 +289173,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289145,6 +289260,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289226,6 +289342,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289388,6 +289505,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289469,6 +289587,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289561,6 +289680,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289642,6 +289762,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289723,6 +289844,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289804,6 +289926,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -289971,6 +290094,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -290052,6 +290176,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292695,6 +292820,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292776,6 +292902,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292873,6 +293000,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -292954,6 +293082,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293278,6 +293407,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293359,6 +293489,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293456,6 +293587,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293537,6 +293669,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -293962,6 +294095,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -294043,6 +294177,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -294623,6 +294758,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -294704,6 +294840,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -295692,6 +295829,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -295773,6 +295911,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -296382,6 +296521,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -296463,6 +296603,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297028,6 +297169,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297109,6 +297251,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297376,6 +297519,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -297457,6 +297601,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298097,6 +298242,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298178,6 +298324,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298449,6 +298596,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -298530,6 +298678,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -299472,6 +299621,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -299553,6 +299703,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -299701,6 +299852,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -299782,6 +299934,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -301442,6 +301595,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -301523,6 +301677,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -303133,6 +303288,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -303214,6 +303370,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304454,6 +304611,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304535,6 +304693,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304621,6 +304780,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -304702,6 +304862,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305010,6 +305171,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305091,6 +305253,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305183,6 +305346,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305264,6 +305428,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305571,6 +305736,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305652,6 +305818,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -305941,6 +306108,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306022,6 +306190,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306244,6 +306413,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306325,6 +306495,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306569,6 +306740,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306650,6 +306822,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306731,6 +306904,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306812,6 +306986,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306909,6 +307084,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -306990,6 +307166,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313502,6 +313679,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313583,6 +313761,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313750,6 +313929,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313831,6 +314011,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -313979,6 +314160,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314060,6 +314242,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314236,6 +314419,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314317,6 +314501,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314476,6 +314661,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314557,6 +314743,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314728,6 +314915,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -314809,6 +314997,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -315095,6 +315284,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -315176,6 +315366,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -315603,6 +315794,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -315684,6 +315876,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318199,6 +318392,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318280,6 +318474,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318377,6 +318572,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318458,6 +318654,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318539,6 +318736,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318620,6 +318818,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318717,6 +318916,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -318798,6 +318998,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319251,6 +319452,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319332,6 +319534,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319429,6 +319632,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319510,6 +319714,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319633,6 +319838,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319714,6 +319920,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319852,6 +320059,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -319933,6 +320141,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -320061,6 +320270,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -320142,6 +320352,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -320239,6 +320450,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -320320,6 +320532,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325184,6 +325397,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325265,6 +325479,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325409,6 +325624,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -325490,6 +325706,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326392,6 +326609,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326473,6 +326691,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326626,6 +326845,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -326707,6 +326927,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327324,6 +327545,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327405,6 +327627,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327545,6 +327768,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -327626,6 +327850,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328058,6 +328283,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328139,6 +328365,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328265,6 +328492,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328346,6 +328574,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328462,6 +328691,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328543,6 +328773,7 @@ export namespace Prisma {
     finOnboardedAt?: Date | string | null
     finReserveTargetMonths?: number | null
     finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328715,6 +328946,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue
@@ -328796,6 +329028,7 @@ export namespace Prisma {
     finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
     finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
     finIncomeRegularity?: StringFieldUpdateOperationsInput | string
     finFirstSteps?: JsonNullValueInput | InputJsonValue
     finNotificationSettings?: JsonNullValueInput | InputJsonValue

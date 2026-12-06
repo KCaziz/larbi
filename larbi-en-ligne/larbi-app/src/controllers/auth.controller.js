@@ -4,6 +4,7 @@ import { HttpError } from '../utils/httpError.js';
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } from '../services/token.service.js';
 import { createSession, hasOpenSession, revokeOtherSessions, revokeSession } from '../services/session.service.js';
 import { isSubscriber } from '../services/subscription.service.js';
+import { requestReset, resetPassword } from '../services/passwordReset.service.js';
 import { isSelectableAccountType } from '../services/accountTypes.service.js';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
@@ -150,6 +151,26 @@ export async function changePassword(req, res, next) {
     // A changed password ends every OTHER session (P8-20): whoever knew the
     // old one, or held a stolen session, is signed out; this device stays.
     await revokeOtherSessions(prisma, req.user.id, req.sessionId ?? null);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+// R36 — « mot de passe oublié »: always the same answer whether the address has an account or not.
+export async function forgotPassword(req, res, next) {
+  try {
+    const { available } = await requestReset(prisma, req.body.email, req.body.locale);
+    if (!available) throw new HttpError(503, 'E-mails are not available yet', { reason: 'mail_unavailable' });
+    res.status(202).json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function postResetPassword(req, res, next) {
+  try {
+    if (!(await resetPassword(prisma, req.body.token, req.body.password, BCRYPT_COST))) throw new HttpError(400, 'Invalid or expired link', { reason: 'invalid_link' });
     res.status(204).end();
   } catch (err) {
     next(err);

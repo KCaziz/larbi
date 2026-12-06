@@ -67,6 +67,10 @@ export const env = {
   // Payment provider (P3-09): "fake" (simulated, development and tests only) or
   // "none" (default in production until the client's provider is wired, P3-10).
   paymentProvider: process.env.PAYMENT_PROVIDER || (process.env.NODE_ENV === 'production' ? 'none' : 'fake'),
+  // R37: Chargily Pay (PAYMENT_PROVIDER=chargily). The SECRET key stays here, never in the browser.
+  // CHARGILY_MODE "test" (test_sk_… key, no money moves) or "live" (live_sk_… key).
+  chargilySecretKey: process.env.CHARGILY_SECRET_KEY || null,
+  chargilyMode: process.env.CHARGILY_MODE || 'test',
   // Web Push (P8-24): the VAPID keys that identify this server to the browsers'
   // push services. Unset = the feature is OFF and says so (nothing is faked).
   // Generate once with `npm run push:keys`; keep the private key in the
@@ -88,8 +92,13 @@ if (env.mailDriver === 'smtp' && !(env.smtpHost && env.smtpUser && env.smtpPassw
   throw new Error('MAIL_DRIVER=smtp needs SMTP_HOST, SMTP_USER and SMTP_PASSWORD');
 }
 
-if (!['none', 'fake'].includes(env.paymentProvider)) {
-  throw new Error('PAYMENT_PROVIDER must be "none" or "fake" (no real provider is wired yet, see P3-10)');
+if (!['none', 'fake', 'chargily'].includes(env.paymentProvider)) {
+  throw new Error('PAYMENT_PROVIDER must be "none", "fake" or "chargily"');
+}
+if (env.paymentProvider === 'chargily') {
+  if (!['test', 'live'].includes(env.chargilyMode)) throw new Error('CHARGILY_MODE must be "test" or "live"');
+  const prefix = env.chargilyMode === 'live' ? 'live_sk_' : 'test_sk_';
+  if (!env.chargilySecretKey?.startsWith(prefix)) throw new Error(`PAYMENT_PROVIDER=chargily needs CHARGILY_SECRET_KEY starting with ${prefix} (CHARGILY_MODE=${env.chargilyMode})`);
 }
 // The simulated provider accepts any payment: it must never run in production.
 if (env.paymentProvider === 'fake' && env.isProduction) {

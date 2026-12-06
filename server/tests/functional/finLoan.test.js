@@ -33,7 +33,10 @@ describe('P8-13 — « J’ai prêté » and « On m’a prêté »', () => {
     assert.equal(list.synthese.encours, 0, 'a receivable is not a debt');
     assert.equal(list.synthese.creances.encours, 1000000);
     const synthesis = (await t.request('GET', '/fin/argent/synthese', { user })).body.synthese;
-    assert.equal(synthesis.depenses.resultat, null, 'lending is not spending');
+    // R33 (client, 2026-12-05): money leaving the total is shown as a « Transferts » part of the spending;
+    // lending is still not SPENDING — the activity figures (health, savings rate) do not count it.
+    assert.equal(synthesis.depensesActivite.resultat, null, 'lending is not spending');
+    assert.equal(synthesis.transferts.emis, 1000000, 'the loan leaves the total as a transfer');
 
     await t.request('POST', `/fin/debts/${res.body.debt.id}/paiements`, { user, json: { amount: 400000, currency: 'DZD', paidAt: ago(1), accountId: current.id } });
     assert.equal(await balance(current.id), 4400000);
@@ -49,7 +52,9 @@ describe('P8-13 — « J’ai prêté » and « On m’a prêté »', () => {
     const list = (await t.request('GET', '/fin/debts', { user })).body;
     assert.equal(list.synthese.encours, 2000000);
     const synthesis = (await t.request('GET', '/fin/argent/synthese', { user })).body.synthese;
-    assert.equal(synthesis.revenus.resultat, null, 'a loan received is not income');
+    // R33: shown as a « Transferts » part of the income, never as earned income (activity).
+    assert.equal(synthesis.revenusActivite.resultat, null, 'a loan received is not income');
+    assert.equal(synthesis.transferts.recus, 2000000, 'the loan enters the total as a transfer');
   });
 });
 

@@ -73,7 +73,7 @@ export default function AnalyticsConsent() {
             <h2 id="analytics-consent-title">{t('analytics.title')}</h2>
             <p>
               {t('analytics.body')}{' '}
-              <Link to={localePath('/confidentialite')}>{t('analytics.more')}</Link>
+              <Link to={localePath('/cookies')}>{t('analytics.more')}</Link>
             </p>
           </div>
           <div className="analytics-consent-actions">

@@ -24,6 +24,9 @@ import './Wealth.css';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
+// R34: one colour per account or asset, the same in the bar, the ring and its list (the charts' palette).
+const ASSET_COLORS = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-7)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-8)', 'var(--chart-5)'];
+
 // Real patrimony (P6-11), screens C16 and JA07.
 //
 // Two things this page says out loud, because both are the client's own rules:
@@ -85,6 +88,7 @@ export default function WealthPage() {
             <FigureCard label={t('wealth.netWorth')} answer={view.patrimoineNet} formula={formulas.get('F035')} />
             <FigureCard label={t('wealth.concentration')} answer={view.concentrationMax} formula={formulas.get('F037')} />
           </div>
+          {view.concentrationActif && <p className="wealth-help">{t('wealth.concentrationOf', { label: view.concentrationActif.label })}</p>}
           <dl className="wealth-totals">
             <dt>{t('wealth.totalAssets')}</dt>
             <dd>
@@ -105,10 +109,12 @@ export default function WealthPage() {
           {/* G-12: what is owned against what is owed, on one scale. A figure nobody could compute is not drawn as a zero. */}
           <BarList
             rows={[
-              { key: 'assets', label: t('wealth.totalAssets'), value: view.totalActifs },
+              // R34: the accounts and assets behind the total, each in its own colour.
+              { key: 'assets', label: t('wealth.totalAssets'), value: view.totalActifs, segments: view.actifs.map((row, index) => ({ key: row.id, label: row.label, value: row.value, color: ASSET_COLORS[index % ASSET_COLORS.length] })) },
               { key: 'debts', label: t('wealth.totalDebts'), value: view.totalDettes },
             ]}
             format={(value) => formatAmount(i18n.language, value, view.currency)}
+            formatShare={(share) => formatRatio(i18n.language, share)}
             caption={t('wealth.assetsVsDebts')}
           />
           {/* The debts come from P6-10: the figure is not computed twice. */}
@@ -151,14 +157,32 @@ export default function WealthPage() {
           </section>
         )}
 
-        {view.parType.length > 0 && (
+        {view.actifs.length > 0 && (
           <section aria-labelledby="wealth-allocation">
-            <h2 id="wealth-allocation">{t('wealth.allocationTitle')}</h2>
+            {/* R34 (client, 2026-12-06): « le camembert doit montrer les différents comptes qui composent le
+                total » — one slice per account or asset, the same colours as the bar above. */}
+            <h2 id="wealth-allocation">{t('wealth.allocationByAssetTitle')}</h2>
             <RingChart
-              rows={view.parType.map((row, index) => ({ key: row.kind, label: t(`wealth.kinds.${row.kind}`, row.kind), total: row.total, color: ['var(--accent)', 'var(--green)', 'var(--clay)', 'var(--warn)', 'var(--border-strong)'][index % 5] }))}
+              rows={view.actifs.map((row, index) => ({ key: row.id, label: row.label, total: row.value, color: ASSET_COLORS[index % ASSET_COLORS.length] }))}
               currency={view.currency}
-              label={t('wealth.allocationTitle')}
+              label={t('wealth.allocationByAssetTitle')}
             />
+            {/* The ring's legend already names up to five; beyond, the full list says what « Autres » holds. */}
+            {view.actifs.length > 5 && (
+            <ul className="wealth-breakdown">
+              {view.actifs.map((row, index) => (
+                <li key={row.id}>
+                  <span>
+                    <span className="chart-swatch chart-swatch-block" style={{ background: ASSET_COLORS[index % ASSET_COLORS.length] }} aria-hidden="true" /> {row.label}
+                  </span>
+                  <strong>{formatAmount(i18n.language, row.value, view.currency)}</strong>
+                  <span className="wealth-share">{row.allocation.resultat === null ? '—' : formatRatio(i18n.language, row.allocation.resultat)}</span>
+                </li>
+              ))}
+            </ul>
+            )}
+            {view.parType.length > 1 && <h3>{t('wealth.allocationTitle')}</h3>}
+            {view.parType.length > 1 && (
             <ul className="wealth-breakdown">
               {view.parType.map((row) => (
                 <li key={row.kind}>
@@ -168,6 +192,7 @@ export default function WealthPage() {
                 </li>
               ))}
             </ul>
+            )}
           </section>
         )}
 

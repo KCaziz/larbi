@@ -27,7 +27,7 @@ function developmentDatabaseUrl() {
 // its own process with its OWN database: a test empties the tables it works
 // on, two files on one database would wipe each other's data. Slot 0 is
 // « larbi_test », slot k « larbi_wk_test ». tests/setup.js prepares them all.
-export const TEST_DB_SLOTS = Math.max(1, Number(process.env.TEST_DB_SLOTS) || 6);
+export const TEST_DB_SLOTS = Math.max(1, Number(process.env.TEST_DB_SLOTS) || 12);
 export const slotDatabaseName = (slot) => (slot === 0 ? TEST_DB_NAME : `larbi_w${slot}_test`);
 
 // A process takes a free slot with a lock file (created exclusively, holding
@@ -138,6 +138,11 @@ export function applyTestEnv({ production = false, extra = {} } = {}) {
     NEWSLETTER_LINK_RATE_LIMIT: '100000',
     PAYMENT_NOTIFICATION_RATE_LIMIT: '100000',
     PAYMENT_ORDER_RATE_LIMIT: '100000',
+    // The payment provider of server/.env (Chargily, R37) never reaches the tests: the simulated one,
+    // or none in production mode. A test that wants Chargily says so in `extra` (and fakes its API).
+    PAYMENT_PROVIDER: production ? 'none' : 'fake',
+    CHARGILY_SECRET_KEY: '',
+    CHARGILY_MODE: 'test',
     ...extra,
   });
   return process.env;
