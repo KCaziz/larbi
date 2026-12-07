@@ -144,7 +144,7 @@ describe('each screen at its own address (P8-25)', { skip: findChrome() ? false 
     const budget = await t.prisma.finBudget.findFirst({ where: { userId: user.id } });
     await b.goto(`${site.url}/app/budgets`);
     assert.ok(await b.clickWhere(`e => e.getAttribute('href') === '/app/budgets/${budget.id}/methode'`));
-    assert.ok(await b.waitFor("!!document.querySelector('#budget-method')", 'the method picker'));
+    assert.ok(await b.waitFor("!!document.querySelector('.budget-method-cards')", 'the method picker (cards since the recette)'));
     assert.equal(await at(), `/app/budgets/${budget.id}/methode`);
   });
 

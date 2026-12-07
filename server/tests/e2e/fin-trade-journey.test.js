@@ -91,7 +91,10 @@ describe('an import operation, end to end', { skip: findChrome() ? false : 'no C
       assert.ok(await b.waitFor("!document.querySelector('[id^=cost-rate-]')", 'no rate in DZD', 5000));
       await b.type('[id^=cost-amount-]', amount);
       await button(T.addCost);
-      assert.ok(await b.waitFor(`document.querySelectorAll('.trade-details tbody tr').length >= ${kind === 'transport' ? 2 : 3}`, kind, 10_000));
+      // The cost's own row, and the form emptied after it: the scenario table
+      // also has rows, so a count alone let the next cost be typed before the
+      // form was reset (and lost).
+      assert.ok(await b.waitFor(`[...document.querySelectorAll('.trade-details tbody tr')].some((tr) => tr.cells[0]?.textContent === ${JSON.stringify(T.costKinds[kind])}) && document.querySelector('[id^=cost-amount-]').value === ''`, kind, 10_000));
     }
     assert.ok(await b.waitFor("document.body.textContent.replace(/[\\u00a0\\u202f]/g, ' ').includes('1 280 000')", 'the landed cost', 10_000));
     assert.ok((await text()).includes(T.excludingDuties.split(':')[0]), 'without duties, it says so');

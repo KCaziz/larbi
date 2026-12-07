@@ -2649,6 +2649,10 @@ model FinBusiness {
   financingBatches     FinBusinessFinancingBatch[]
   shares               FinBusinessShare[]
   risks                FinBusinessRisk[]
+  // ECR-0182 (2026-12-07): risks and incidents of the projects and the activity, every public.
+  projectRisks         FinBusinessProjectRisk[]
+  // ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation).
+  transition           FinBusinessTransition?
   fxScenarios          FinBusinessFxScenario[]
   id                   String                         @id @default(uuid())
   userId               String
@@ -3154,6 +3158,7 @@ model FinBusinessOperationPiece {
 // P13-05, lot E: a project in Algeria followed from abroad (ECR-0374).
 model FinBusinessProject {
   fxScenarios    FinBusinessFxScenario[]
+  projectRisks   FinBusinessProjectRisk[]
   id             String                        @id @default(uuid())
   businessId     String
   business       FinBusiness                   @relation(fields: [businessId], references: [id], onDelete: Cascade)
@@ -4159,19 +4164,22 @@ model FinLedgerBankLine {
 
 // P13-05, lot I: the own space of a financer, an institution or a crowdfunding platform.
 model FinPartnerSpace {
-  ownFormations       Formation[]             @relation("SpaceFormations")
+  // ECR-0143 (2026-12-07): the places an institution buys, its invoices and its log.
+  seatPurchases       FinInstitutionPurchase[]
+  seatLogs            FinInstitutionLog[]
+  ownFormations       Formation[]              @relation("SpaceFormations")
   institutionSessions FinInstitutionSession[]
   businessShares      FinBusinessShare[]
   // R23: the mandates organisations gave to this accounting firm.
   firmMandates        FinFirmMandate[]
-  id                  String                  @id @default(uuid())
-  name                String                  @db.VarChar(160)
-  kind                String                  @db.VarChar(12)
-  licences            Int                     @default(0)
-  anonymityThreshold  Int                     @default(5)
-  active              Boolean                 @default(true)
-  createdAt           DateTime                @default(now())
-  updatedAt           DateTime                @updatedAt
+  id                  String                   @id @default(uuid())
+  name                String                   @db.VarChar(160)
+  kind                String                   @db.VarChar(12)
+  licences            Int                      @default(0)
+  anonymityThreshold  Int                      @default(5)
+  active              Boolean                  @default(true)
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
   members             FinPartnerSpaceMember[]
   offers              FinPartnerOffer[]
   programs            FinPartnerProgram[]
@@ -4238,14 +4246,15 @@ model FinPartnerProgram {
 }
 
 model FinPartnerCohort {
-  sessions   FinInstitutionSession[]
-  id         String                      @id @default(uuid())
-  programId  String
-  program    FinPartnerProgram           @relation(fields: [programId], references: [id], onDelete: Cascade)
-  name       String                      @db.VarChar(160)
-  createdAt  DateTime                    @default(now())
-  formations FinPartnerCohortFormation[]
-  members    FinPartnerCohortMember[]
+  seatAllocations FinInstitutionAllocation[]
+  sessions        FinInstitutionSession[]
+  id              String                      @id @default(uuid())
+  programId       String
+  program         FinPartnerProgram           @relation(fields: [programId], references: [id], onDelete: Cascade)
+  name            String                      @db.VarChar(160)
+  createdAt       DateTime                    @default(now())
+  formations      FinPartnerCohortFormation[]
+  members         FinPartnerCohortMember[]
 
   @@index([programId])
   @@map("fin_partner_cohorts")
@@ -5970,4 +5979,197 @@ model FinBusinessReportShareAccess {
 
   @@index([shareId])
   @@map("fin_business_report_share_accesses")
+}
+
+// ECR-0182 (2026-12-07) « Risques, incidents et arbitrages projet », common to every public: a risk (or an
+// incident, a risk that happened) of a project or of the activity, rated probability × impact on the scale of
+// the trade register, with its mitigation and its owner; actions assigned; an escalation, then the arbitration
+// that answers it; closed with a reason.
+model FinBusinessProjectRisk {
+  id             String                         @id @default(uuid())
+  businessId     String
+  business       FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // risk | incident (CHECK).
+  kind           String                         @default("risk") @db.VarChar(10)
+  // The project or the part of the activity it concerns; a diaspora project can be linked.
+  scope          String                         @db.VarChar(160)
+  projectId      String?
+  project        FinBusinessProject?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  title          String                         @db.VarChar(200)
+  description    String?                        @db.VarChar(1000)
+  // delai | cout | qualite | ressources | fournisseur | client | reglementaire | financement | securite | autre (CHECK).
+  category       String                         @db.VarChar(20)
+  probability    Int
+  impact         Int
+  mitigation     String?                        @db.VarChar(1000)
+  ownerName      String                         @db.VarChar(160)
+  occurredAt     DateTime?
+  reviewAt       DateTime?
+  // open | closed (CHECK).
+  status         String                         @default("open") @db.VarChar(10)
+  escalatedAt    DateTime?
+  escalationNote String?                        @db.VarChar(500)
+  escalatedById  String?
+  decision       String?                        @db.VarChar(1000)
+  decidedAt      DateTime?
+  decidedById    String?
+  closedAt       DateTime?
+  closeNote      String?                        @db.VarChar(500)
+  version        Int                            @default(1)
+  createdById    String?
+  createdAt      DateTime                       @default(now())
+  updatedAt      DateTime                       @updatedAt
+  actions        FinBusinessProjectRiskAction[]
+
+  @@index([businessId, status])
+  @@index([projectId])
+  @@map("fin_business_project_risks")
+}
+
+model FinBusinessProjectRiskAction {
+  id        String                 @id @default(uuid())
+  riskId    String
+  risk      FinBusinessProjectRisk @relation(fields: [riskId], references: [id], onDelete: Cascade)
+  label     String                 @db.VarChar(255)
+  ownerName String                 @db.VarChar(160)
+  dueAt     DateTime?
+  doneAt    DateTime?
+  createdAt DateTime               @default(now())
+
+  @@index([riskId])
+  @@map("fin_business_project_risk_actions")
+}
+
+// ECR-0051 (2026-12-07) « Passage à une structure supérieure » (Auto-entrepreneurs, Micro-importation).
+// One profile per organisation: the annual turnover (centimes, NULL = not known, never 0 by default), where
+// it comes from (entered, or the issued invoices of the year), the development project, the headcount and the
+// current status, read from a versioned list (TRANSITION_STATUS_LIST_VERSION).
+model FinBusinessTransition {
+  id                String                      @id @default(uuid())
+  businessId        String                      @unique
+  business          FinBusiness                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  annualRevenue     Float?
+  // saisi | factures (CHECK).
+  revenueSource     String                      @default("saisi") @db.VarChar(10)
+  revenueYear       Int
+  project           String?                     @db.VarChar(250)
+  headcount         Int?
+  currentStatus     String                      @db.VarChar(30)
+  statusListVersion String                      @db.VarChar(20)
+  // The structure whose sheet was last listed.
+  targetStatus      String?                     @db.VarChar(30)
+  version           Int                         @default(1)
+  createdById       String?
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+  items             FinBusinessTransitionItem[]
+
+  @@map("fin_business_transitions")
+}
+
+// A line of the transition sheet of one target structure: a step (démarche) or a document to obtain, with
+// the indicative administrative cost the person enters (centimes; never a cost of the platform's own).
+model FinBusinessTransitionItem {
+  id           String                @id @default(uuid())
+  transitionId String
+  transition   FinBusinessTransition @relation(fields: [transitionId], references: [id], onDelete: Cascade)
+  target       String                @db.VarChar(30)
+  // step | document (CHECK).
+  kind         String                @db.VarChar(10)
+  label        String                @db.VarChar(250)
+  // todo | done | na (CHECK).
+  status       String                @default("todo") @db.VarChar(10)
+  custom       Boolean               @default(false)
+  position     Int
+  cost         Float?
+  doneAt       DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([transitionId, target])
+  @@map("fin_business_transition_items")
+}
+
+// ECR-0143 (2026-12-07) « Gérer les offres et places attribuées » (Institution). The institutional offers are
+// written and priced by an administrator (never invented): a price per place, in centimes, for a duration.
+model FinInstitutionOffer {
+  id             String                   @id @default(uuid())
+  name           String                   @db.VarChar(160)
+  description    String?                  @db.VarChar(1000)
+  unitAmount     Int
+  currency       String                   @db.VarChar(3)
+  durationMonths Int
+  active         Boolean                  @default(true)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  purchases      FinInstitutionPurchase[]
+
+  @@map("fin_institution_offers")
+}
+
+// One purchase of places = one invoice. The offer's name, price and currency are COPIED: changing the offer
+// later never changes an invoice. The rights are in force once paid, from startsAt to endsAt.
+model FinInstitutionPurchase {
+  id            String                     @id @default(uuid())
+  spaceId       String
+  space         FinPartnerSpace            @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  offerId       String
+  offer         FinInstitutionOffer        @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  offerName     String                     @db.VarChar(160)
+  unitAmount    Int
+  currency      String                     @db.VarChar(3)
+  places        Int
+  amount        Int
+  startsAt      DateTime
+  endsAt        DateTime
+  contractRef   String                     @db.VarChar(120)
+  responsible   String                     @db.VarChar(160)
+  // purchase | extension (CHECK); an extension names the purchase it extends.
+  kind          String                     @default("purchase") @db.VarChar(10)
+  extendsId     String?
+  // invoiced | paid | cancelled (CHECK).
+  status        String                     @default("invoiced") @db.VarChar(10)
+  invoiceNumber String                     @unique @db.VarChar(30)
+  paidAt        DateTime?
+  cancelledAt   DateTime?
+  cancelNote    String?                    @db.VarChar(300)
+  version       Int                        @default(1)
+  createdById   String?
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+  allocations   FinInstitutionAllocation[]
+
+  @@index([spaceId, status])
+  @@map("fin_institution_purchases")
+}
+
+// Places of a purchase given to a cohort: a learner who accepts takes one of them.
+model FinInstitutionAllocation {
+  id         String                 @id @default(uuid())
+  purchaseId String
+  purchase   FinInstitutionPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  cohortId   String
+  cohort     FinPartnerCohort       @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  places     Int
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+
+  @@unique([purchaseId, cohortId])
+  @@index([cohortId])
+  @@map("fin_institution_allocations")
+}
+
+// What was done on the offers and places of an institution (abonnement.modification.validee.v1).
+model FinInstitutionLog {
+  id        String          @id @default(uuid())
+  spaceId   String
+  space     FinPartnerSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  actorId   String?
+  action    String          @db.VarChar(40)
+  objectId  String?
+  details   Json?
+  createdAt DateTime        @default(now())
+
+  @@index([spaceId, createdAt])
+  @@map("fin_institution_logs")
 }

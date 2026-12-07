@@ -342,7 +342,8 @@ function Assistant() {
 
       {/* The floating launcher appears only when there is something to launch;
           the panel above answers the top bar either way. */}
-      {(!empty || !wanted) && (
+      {/* While its content loads the button stays (it is also the one that closes the panel). */}
+      {(!empty || !wanted || !loaded) && (
         <button
           ref={toggleRef}
           type="button"

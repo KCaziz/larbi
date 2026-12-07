@@ -183,7 +183,9 @@ describe("FINCLUDIA — les dix parcours J01 à J10 du client", { skip: findChro
     // The target in months, which the person chooses.
     await api('PUT', '/fin/reserve/cible', { targetMonths: 6 }, user);
 
-    await open('/reserve', fr.reserve.title, 'la réserve de sécurité');
+    // /app/reserve is the salary-based safety reserve since corr 15; the
+    // emergency fund (goal + target in months) lives under the goals.
+    await open('/app/objectifs/fonds-urgence', fr.reserve.title, 'la réserve de sécurité');
     assert.ok(await b.waitText(fr.reserve.title));
   });
 

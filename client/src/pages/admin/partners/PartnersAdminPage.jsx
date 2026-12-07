@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Handshake, Inbox, Mail, Store, Trash2, UserPlus, Users } from 'lucide-react';
+import { Building2, Handshake, Inbox, Mail, Store, Ticket, Trash2, UserPlus, Users } from 'lucide-react';
+import { InstitutionSeatsAdmin } from './InstitutionSeatsAdmin.jsx';
 import { api, errorKey } from '../../../lib/api.js';
 import { useApi } from '../../../lib/useApi.js';
 import { formatDate } from '../../../lib/format.js';
@@ -29,6 +30,8 @@ const PARTS = [
   { key: 'spaces', icon: Building2 },
   { key: 'offers', icon: Store },
   { key: 'requests', icon: Inbox },
+  // ECR-0143 (2026-12-07): the institutional offers and their invoices.
+  { key: 'seats', icon: Ticket },
 ];
 const empty = { partnerName: '', partnerType: 'bank', title: '', description: '', authorization: '', verifiedAt: '', wilayas: '', publics: [], conditions: '', fees: '', sourceUrl: '', contactEmail: '', validUntil: '' };
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
@@ -53,7 +56,7 @@ export default function PartnersAdminPage() {
       return true;
     } catch (err) {
       const reason = err?.details?.reason;
-      setMessage({ kind: 'error', text: reason ? t(`adminPartners.errors.${reason}`, { defaultValue: t(errorKey(err)) }) : t(errorKey(err)) });
+      setMessage({ kind: 'error', text: reason ? t(`adminPartners.errors.${reason}`, { ...err.details, defaultValue: t(errorKey(err)) }) : t(errorKey(err)) });
       return false;
     }
   };
@@ -62,6 +65,7 @@ export default function PartnersAdminPage() {
     spaces: spaces.data?.espaces?.length ?? 0,
     offers: offers.data?.offres?.length ?? 0,
     requests: requests.data?.demandes?.length ?? 0,
+    seats: null,
   };
 
   return (
@@ -93,7 +97,7 @@ export default function PartnersAdminPage() {
           <button key={key} type="button" role="tab" id={`partners-tab-${key}`} aria-selected={part === key} className={part === key ? 'business-tab is-on' : 'business-tab'} onClick={() => setPart(key)}>
             <Icon size={17} aria-hidden="true" />
             <span>{t(`adminPartners.parts.${key}`)}</span>
-            <span className="partners-count">{counts[key]}</span>
+            {counts[key] !== null && <span className="partners-count">{counts[key]}</span>}
           </button>
         ))}
       </div>
@@ -107,6 +111,7 @@ export default function PartnersAdminPage() {
       {part === 'spaces' && <Spaces spaces={spaces} run={run} />}
       {part === 'offers' && <Offers offers={offers} spaces={spaces} run={run} />}
       {part === 'requests' && <Requests requests={requests} run={run} />}
+      {part === 'seats' && <InstitutionSeatsAdmin run={run} />}
     </>
   );
 }

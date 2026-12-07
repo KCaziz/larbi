@@ -95,6 +95,8 @@ describe('FINCLUDIA foundations, end to end', { skip: findChrome() ? false : 'no
 
     await b.goto(`${site.url}/apprendre`);
     assert.ok(await b.waitText(ap.title));
+    // « Apprendre » is also in the navigation: wait for the page's own field.
+    assert.ok(await b.waitFor("!!document.querySelector('#apprendre-q')", 'the search field'));
     await b.type('#apprendre-q', 'effort');
     assert.ok(await b.click(ap.search));
     assert.ok(await b.waitText('Taux d’effort'));
@@ -178,12 +180,15 @@ describe('FINCLUDIA foundations, end to end', { skip: findChrome() ? false : 'no
     assert.ok(await b.waitText(fr.admin.finAssistant.title));
     // The first opening also seeds the client's catalogue (CB01-CB24, CB99) as
     // drafts (P8-24): a few dozen writes, once, before the list shows.
-    assert.ok(await b.waitText(fr.admin.finAssistant.intentsNote, 30_000));
-    // Edit "APPRENDRE_TERME": deep link to /apprendre, a response, and keywords.
+    // The list now names each topic by its label (« Apprendre un terme » is
+    // APPRENDRE_TERME); a topic without an answer offers « write the answer ».
+    assert.ok(await b.waitFor("document.querySelectorAll('.fa-admin-item').length > 0", 'the topics', 30_000));
+    const topic = "[...document.querySelectorAll('.fa-admin-item')].find((e) => e.querySelector('strong')?.textContent.trim() === 'Apprendre un terme')";
+    // Edit it: deep link to /apprendre, a response, and keywords.
     assert.ok(
       await b.ev(`(() => {
-        const item = [...document.querySelectorAll('.fa-admin-item')].find((e) => e.textContent.includes('APPRENDRE_TERME'));
-        const button = item && [...item.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(fr.admin.finAssistant.edit)});
+        const item = ${topic};
+        const button = item && [...item.querySelectorAll('button')].find((e) => [${JSON.stringify(fr.admin.finAssistant.edit)}, ${JSON.stringify(fr.admin.finAssistant.writeAnswer)}].includes(e.textContent.trim()));
         if (!button) return false;
         button.click();
         return true;
@@ -203,8 +208,8 @@ describe('FINCLUDIA foundations, end to end', { skip: findChrome() ? false : 'no
     assert.ok(await b.waitText(fr.admin.finAssistant.saved));
     assert.ok(
       await b.ev(`(() => {
-        const item = [...document.querySelectorAll('.fa-admin-item')].find((e) => e.textContent.includes('APPRENDRE_TERME'));
-        const button = item && [...item.querySelectorAll('button')].find((e) => e.title === ${JSON.stringify(fr.admin.finAssistant.publish)});
+        const item = ${topic};
+        const button = item && [...item.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(fr.admin.finAssistant.publish)});
         if (!button) return false;
         button.click();
         return true;
@@ -227,7 +232,9 @@ describe('FINCLUDIA foundations, end to end', { skip: findChrome() ? false : 'no
 
   test('P3-19: an unmatched query falls back to categories, never invents an answer', async () => {
     await b.goto(`${site.url}/`);
+    assert.ok(await b.waitFor("Boolean(document.querySelector('.chatbot-toggle'))"));
     assert.ok(await b.click(cb.open));
+    assert.ok(await b.waitFor("Boolean(document.querySelector('.chatbot-search input'))", 'the panel'));
     await b.type('.chatbot-search input', 'bonjour tout le monde comment ça va');
     assert.ok(await b.clickWhere("e => e.type === 'submit' && e.closest('.chatbot-search')"));
     assert.ok(await b.waitText(cb.notUnderstood));

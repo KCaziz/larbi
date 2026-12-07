@@ -89,6 +89,12 @@ const PUBLIC = new Set([
   'GET /api/tools/comparaisons',
   'POST /api/tools/comparaisons',
   'POST /api/tools/comparaisons/offres-emploi',
+  // ECR-0070 / ECR-0151 (2026-12-07): an investor pack and a shared report opened by their recipient — no
+  // account, the link's secret only (an unknown secret answers 404, an expired or revoked one 410).
+  'GET /api/investisseurs/dossiers/:secret',
+  'GET /api/investisseurs/dossiers/:secret/pieces/:docId',
+  'GET /api/rapports-partages/:secret',
+  'GET /api/rapports-partages/:secret/csv',
 ]);
 
 const UUID0 = '00000000-0000-4000-8000-000000000000';

@@ -66,6 +66,12 @@ export const NOTIFICATION_TYPES = [
   { key: 'sharing_changed', family: 'securite', alert: null, category: 'information', priority: 'apprentissage', requiresOptIn: false, defaultEnabled: true },
   // R25: a published regulatory rule that concerns one of the person's organisations.
   // ECR-0073 (2026-12-07): « Écart au-delà tolérance : notification responsable. »
+  // ECR-0182 (2026-12-07): « Escalader » — a risk awaits the arbitration of the owner or the finance manager.
+  // ECR-0051 (2026-12-07) NOT-00051: « Proche d'un seuil : dossier transition suggéré. »
+  // ECR-0143 (2026-12-07) NOT-00143: « Quota atteint : refus ou demande extension. »
+  { key: 'seats_quota', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  { key: 'transition_threshold', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  { key: 'risk_escalated', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'cash_gap', family: 'budgets', alert: null, category: 'action', priority: 'securite', requiresOptIn: false, defaultEnabled: true },
   // ECR-0084 (2026-12-07): « BFR en hausse vs cash : notification. »
   { key: 'wc_rise', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },

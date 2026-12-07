@@ -26,6 +26,9 @@ describe('the simulation workshop, end to end', { skip: findChrome() ? false : '
   const fill = (field, value) => b.type(`#field-${field}`, String(value));
 
   const login = async (email) => {
+    // P10-06: one screen at a time for a free account — the previous session
+    // is closed (signed out), not just forgotten by the browser.
+    await b.fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
     await b.clearCookies();
     await b.goto(`${site.url}/connexion`);
     await b.waitFor("!!document.querySelector('#email')");

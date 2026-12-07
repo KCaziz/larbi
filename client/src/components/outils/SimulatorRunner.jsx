@@ -440,7 +440,47 @@ export default function SimulatorRunner({ simulator, onSaved = null }) {
           the paid-in column, so the reader can see how much is interest and how
           much is their own money. A table, because that is its keyboard and
           screen-reader form too. */}
-      {answer?.serie && answer.serie.length > 0 && (
+      {/* CAL-08 (inflation): the series is the same sum and what it is worth in
+          today's money, year by year — no « paid in », no « value » (2026-12-07:
+          the screen read `valeur` on it and crashed). */}
+      {answer?.serie?.length > 0 && answer.serie[0].valeur === undefined && answer.serie[0].reel !== undefined && (
+        <section className="simulator-serie mt-lg" aria-labelledby="simulator-serie-title">
+          <h2 id="simulator-serie-title">{t('simulators.serie.title')}</h2>
+          <LineChart
+            xLabel={stepHead}
+            format={(value) => amount(value)}
+            caption={t('simulators.serie.title')}
+            series={[
+              { key: 'nominal', label: t('simulators.serie.nominal'), tone: 2, points: answer.serie.map((row) => ({ month: stepKey(row), label: stepLabel(row), value: row.nominal })) },
+              { key: 'real', label: t('simulators.serie.real'), tone: 0, points: answer.serie.map((row) => ({ month: stepKey(row), label: stepLabel(row), value: row.reel.resultat })) },
+            ]}
+          />
+          <table className="simulator-serie-table">
+            <caption className="sr-only">{t('simulators.serie.title')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{stepHead}</th>
+                <th scope="col">{t('simulators.serie.nominal')}</th>
+                <th scope="col">{t('simulators.serie.real')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {answer.serie.map((row) => (
+                <tr key={stepKey(row)}>
+                  <th scope="row">{stepLabel(row)}</th>
+                  <td>{amount(row.nominal)}</td>
+                  <td>
+                    <strong>{row.reel.resultat === null ? t('simulators.notComputed') : amount(row.reel.resultat)}</strong>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="fin-hint">{t('simulators.serie.realNote')}</p>
+        </section>
+      )}
+
+      {answer?.serie?.length > 0 && answer.serie[0].valeur !== undefined && (
         <section className="simulator-serie mt-lg" aria-labelledby="simulator-serie-title">
           <h2 id="simulator-serie-title">{t('simulators.serie.title')}</h2>
           {/* The curve: what was paid in, and what it became. The gap between the two

@@ -12,6 +12,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { FinancerShares } from '../entreprise/Financing.jsx';
 import { OwnFormations, Sessions } from './InstitutionTraining.jsx';
+import { InstitutionSeats } from './InstitutionSeats.jsx';
 import AccountingFirm from './AccountingFirm.jsx';
 import { useAuth } from '../../auth/useAuth.js';
 import '../entreprise/Business.css';
@@ -58,7 +59,7 @@ export default function PartnerPortalPage() {
       return result ?? true;
     } catch (err) {
       const reason = err?.details?.reason;
-      setMessage({ kind: 'error', text: reason ? t(`partnerPortal.errors.${reason}`, { defaultValue: t(errorKey(err)) }) : t(errorKey(err)) });
+      setMessage({ kind: 'error', text: reason ? t(`partnerPortal.errors.${reason}`, { ...err.details, defaultValue: t(errorKey(err)) }) : t(errorKey(err)) });
       return false;
     }
   };
@@ -109,6 +110,8 @@ export default function PartnerPortalPage() {
             {current?.kind === 'financer' && <Financer key={current.id} spaceId={current.id} run={run} />}
             {current?.kind === 'financer' && <FinancerShares key={`shares-${current.id}`} spaceId={current.id} />}
             {current?.kind === 'institution' && <Institution key={current.id} spaceId={current.id} run={run} />}
+            {/* ECR-0143 (2026-12-07): the offers and places the institution buys, and its invoices. */}
+            {current?.kind === 'institution' && <InstitutionSeats key={`seats-${current.id}`} spaceId={current.id} run={run} />}
             {current?.kind === 'cip' && <Platform key={current.id} spaceId={current.id} />}
             {/* R23: the accounting firm (ECR-0129 to 0133). */}
             {current?.kind === 'accounting' && <AccountingFirm key={current.id} spaceId={current.id} run={run} />}

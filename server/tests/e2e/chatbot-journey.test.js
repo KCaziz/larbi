@@ -28,6 +28,15 @@ describe('guided assistant, end to end', { skip: findChrome() ? false : 'no Chro
   const setSession = (user) =>
     user ? b.send('Network.setCookie', { name: 'session', value: t.signSession(user.id), url: site.url, httpOnly: true }) : b.clearCookies();
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // R25-05 (2026-12-02): the button shows before its content is read; hovered or focused, it reads it, and
+  // hides when nothing is published.
+  const hiddenOnceRead = async () => {
+    if (!(await b.waitFor(toggleShownExpr()))) return false;
+    // Hovered with the mouse (a programmatic focus does not fire in a page without focus).
+    const at = await b.ev("(() => { const r = document.querySelector('.chatbot-toggle').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()");
+    await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
+    return b.waitFor("!document.querySelector('.chatbot-toggle')");
+  };
 
   before(async () => {
     t = await boot();
@@ -48,8 +57,7 @@ describe('guided assistant, end to end', { skip: findChrome() ? false : 'no Chro
   test('nothing published yet: no button at all (no empty panel)', async () => {
     await b.goto(`${site.url}/`);
     assert.ok(await b.waitFor("document.querySelector('main')?.innerText.trim().length > 0"), 'the page is rendered');
-    await sleep(800);
-    assert.equal(await toggleShown(), false);
+    assert.ok(await hiddenOnceRead(), 'shown first, hidden once read empty (R25-05)');
   });
 
   test('an administrator writes a question, it stays a draft until published', async () => {
@@ -69,8 +77,7 @@ describe('guided assistant, end to end', { skip: findChrome() ? false : 'no Chro
 
     await b.clearCookies();
     await b.goto(`${site.url}/`);
-    await sleep(800);
-    assert.equal(await toggleShown(), false, 'a draft is not public');
+    assert.ok(await hiddenOnceRead(), 'a draft is not public');
 
     await setSession(admin);
     await b.goto(`${site.url}/admin/assistant`);

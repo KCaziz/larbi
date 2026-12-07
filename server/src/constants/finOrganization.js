@@ -136,6 +136,14 @@ export const PERMISSIONS = {
   'customers.credit': ['owner', 'finance_manager'],
   'reports.read': FINANCE_READERS,
   'reports.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // ECR-0182 (2026-12-07): the risks and incidents of the projects — no amount, read by every member; kept by
+  // those who run the projects; arbitrated by the owner and the finance manager (DEFAULT).
+  'projectrisk.read': ORGANIZATION_ROLES,
+  'projectrisk.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator', 'project_manager'],
+  'projectrisk.decide': ['owner', 'finance_manager'],
+  // ECR-0051 (2026-12-07): the move to a larger structure — read by the finance readers, kept by those who run the money.
+  'transition.read': FINANCE_READERS,
+  'transition.write': ['owner', 'finance_manager', 'accountant_internal'],
 };
 
 // The scope of mandate each action reaches, for a mandated role.
@@ -153,6 +161,8 @@ export const MANDATE_SCOPE_OF = {
   'vault.read': ['documents'],
   'reports.read': ['finance'],
   'customers.read': ['finance'],
+  'projectrisk.read': ['finance', 'documents'],
+  'transition.read': ['finance'],
   // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
   'trade.read': ['finance', 'documents'],
   'project.read': ['finance', 'documents'],

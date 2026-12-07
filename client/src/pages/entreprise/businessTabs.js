@@ -1,4 +1,4 @@
-import { Archive, BadgeCent, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { AlertTriangle, Archive, ArrowUpRight, BadgeCent, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 
@@ -6,9 +6,9 @@ import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 // R22, its own address (/pro/ventes, /international/import-export...): they
 // are the menu of the business spaces' sidebar.
 export const TAB_GROUPS = [
-  { key: 'steer', tabs: ['home', 'steer', 'reports', 'analytics', 'tools', 'watch'] },
+  { key: 'steer', tabs: ['home', 'steer', 'reports', 'risks', 'analytics', 'tools', 'watch'] },
   { key: 'trade', tabs: ['sales', 'purchasing', 'stock', 'production', 'trade'] },
-  { key: 'funding', tabs: ['validation', 'projects', 'funding'] },
+  { key: 'funding', tabs: ['validation', 'projects', 'funding', 'transition'] },
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
   { key: 'organisation', tabs: ['documents', 'company', 'team'] },
 ];
@@ -37,6 +37,10 @@ export const TAB_ICONS = {
   documents: Archive,
   // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports.
   reports: FileSpreadsheet,
+  // ECR-0182 (2026-12-07): risks, incidents and arbitrations, common to every public.
+  risks: AlertTriangle,
+  // ECR-0051 (2026-12-07): the move to a larger structure (PUB-02, PUB-08).
+  transition: ArrowUpRight,
   company: FileBadge,
   team: UserCog,
 };
@@ -60,6 +64,8 @@ export const TAB_SLUGS = {
   accounting: 'comptabilite',
   documents: 'documents',
   reports: 'rapports',
+  risks: 'risques',
+  transition: 'evolution',
   company: 'fiche',
   team: 'equipe',
 };
@@ -75,7 +81,7 @@ export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => (sp
 // R25-01 (2026-12-02): the parts that are modules of a public
 // (server: constants/finPublicModules.js). The others — home, budget and
 // cash, tools, regulatory watch, file, team — belong to every public.
-export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
+export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
 // The parts a public names in its own words (business.pilot.tabsByPublic).
 const OWN_LABELS = {
   'PUB-01': ['sales', 'accounting'],
@@ -122,6 +128,10 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
     (can('vault.read') || can('imports.read')) && 'documents',
     // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07).
     hasBusiness && can('reports.read') && 'reports',
+    // ECR-0182 (2026-12-07): every member reads the risks of the projects.
+    hasBusiness && can('projectrisk.read') && 'risks',
+    // ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation).
+    hasBusiness && can('transition.read') && 'transition',
     // R20: the company file (NIF, RC, NIS), read by every member, changed by the holder.
     can('org.read') && 'company',
     (can('members.manage') || can('journal.read')) && 'team',

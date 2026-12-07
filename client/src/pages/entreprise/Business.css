@@ -1963,3 +1963,311 @@ span.business-document-warning {
 .customers-table td small {
   display: block;
 }
+
+/* ECR-0182 (2026-12-07): risks, incidents and arbitrations. */
+.prk-matrix-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 24px;
+  margin: 12px 0;
+}
+.prk-matrix {
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.prk-matrix caption {
+  text-align: start;
+  font-size: 0.85rem;
+  color: var(--text-muted, inherit);
+  padding-bottom: 6px;
+}
+.prk-matrix th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  text-align: center;
+}
+.prk-cell {
+  width: 44px;
+  height: 36px;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.prk-low {
+  background: var(--green-bg);
+}
+.prk-moderate {
+  background: var(--warn-bg);
+}
+.prk-high {
+  background: var(--warn-bg);
+  box-shadow: inset 0 0 0 2px var(--warn);
+}
+.prk-critical {
+  background: var(--danger-bg);
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.prk-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.prk-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: middle;
+  margin-inline-end: 6px;
+  border: 1px solid var(--border);
+}
+.prk-tag-high {
+  background: var(--warn-bg);
+}
+.prk-tag-critical {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.prk-card.risk-high {
+  border-inline-start: 4px solid var(--warn);
+}
+.prk-card textarea {
+  width: 100%;
+}
+
+/* ECR-0051 (2026-12-07): the move to a larger structure. */
+.trn-explore,
+.trn-state {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  background: var(--blue-bg);
+}
+.trn-state {
+  background: var(--warn-bg);
+}
+.trn-explore h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.trn-explore ul,
+.trn-state ul {
+  margin: 6px 0 0;
+  padding-inline-start: 20px;
+}
+.trn-blocked,
+.trn-threshold-note {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+}
+.trn-blocked {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.trn-gauge {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.trn-gauge p {
+  margin: 0;
+}
+.trn-gauge-foot {
+  font-size: 0.85rem;
+  color: var(--text-muted, inherit);
+}
+.trn-bar {
+  position: relative;
+  height: 12px;
+  margin: 10px 0 8px;
+  border-radius: 6px;
+  background: var(--border);
+  overflow: hidden;
+}
+.trn-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--green);
+}
+.trn-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text, currentColor);
+  opacity: 0.6;
+}
+.trn-proche .trn-bar span {
+  background: var(--warn);
+}
+.trn-depasse .trn-bar span {
+  background: var(--danger);
+}
+.trn-proche {
+  border-inline-start: 4px solid var(--warn);
+}
+.trn-depasse {
+  border-inline-start: 4px solid var(--danger);
+}
+.trn-prefill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.trn-form textarea {
+  width: 100%;
+}
+.trn-form small {
+  display: block;
+  font-weight: 400;
+  color: var(--text-muted, inherit);
+}
+.trn-paths-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.trn-paths {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 0.88rem;
+}
+.trn-paths th,
+.trn-paths td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: start;
+  vertical-align: top;
+  min-width: 140px;
+}
+.trn-paths thead th {
+  background: var(--blue-bg);
+}
+.trn-paths thead th.is-current {
+  background: var(--green-bg);
+}
+.trn-paths tbody th {
+  font-weight: 600;
+  min-width: 160px;
+}
+.trn-blocked-cell {
+  color: var(--warn);
+  font-style: italic;
+}
+.trn-check {
+  color: var(--text-muted, inherit);
+}
+.trn-norec {
+  font-size: 0.85rem;
+  color: var(--text-muted, inherit);
+}
+.trn-sim-result {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.trn-sim-hyp {
+  font-weight: 600;
+}
+.trn-profile {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+}
+.trn-profile dd {
+  margin: 0;
+}
+.trn-items {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.trn-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.trn-item.is-done {
+  background: var(--green-bg);
+}
+.trn-item.is-na .trn-item-label {
+  text-decoration: line-through;
+  color: var(--text-muted, inherit);
+}
+.trn-item-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.trn-item-tools input {
+  width: 110px;
+}
+
+/* ECR-0143 (2026-12-07): the offers and places of an institution. */
+.seats-note {
+  font-size: 0.9rem;
+  color: var(--text-muted, inherit);
+  margin: 8px 0;
+}
+.seats-cohorts {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.seats-cohorts li {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.seats-cohorts li.is-full {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.seats-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+}
+.seats-status.is-invoiced {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+.seats-status.is-inForce {
+  background: var(--green-bg);
+  border-color: var(--green);
+}
+.seats-status.is-paid {
+  background: var(--blue-bg);
+}
+.seats-status.is-cancelled,
+.seats-status.is-expired {
+  color: var(--text-muted, inherit);
+  text-decoration: line-through;
+}
+.seats-invoice.is-cancelled {
+  opacity: 0.75;
+}

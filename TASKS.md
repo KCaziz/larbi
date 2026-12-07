@@ -5076,7 +5076,32 @@ Fait le 2026-12-06 : onglet « Achats » de la Micro-entreprise, de la PME et de
 
 Mise en ligne : ajouter au script SQL les migrations `20261219120000_production_pmi`, `20261219130000_production_steering`, `20261220120000_purchasing_erp`, `20261220130000_erp_depots_sales_analytics`.
 
-Reste, dans cet ordre : les startups (ECR-0057, ECR-0058, ECR-0209, ECR-0069), la facturation récurrente (ECR-0253) et la caisse (ECR-0073).
+Suite : voir « Écrans `public_cible/` du 2026-12-07 » ci-dessous.
+
+## Écrans `public_cible/` du 2026-12-07 — fait, 3 écrans restent
+
+Fait le 2026-12-07 (détail, tests et choix par défaut : `SUIVI_RECETTE.md`, sections indiquées) :
+
+- Lot S, Startups : proposition de valeur, modèle économique et prix, registre des associés (ECR-0057, ECR-0058, ECR-0209, ECR-0069) — S-01, S-02.
+- Facturation récurrente et abonnements (ECR-0253) — F-01, F-02.
+- Caisse de la Micro-entreprise (ECR-0073) — C-01, C-02.
+- Réapprovisionnement et variantes d'articles (ECR-0086, ECR-0121, ECR-0257) — SP-01 à SP-03.
+- BFR et prévision de trésorerie avec les commandes (ECR-0084, ECR-0122, ECR-0124, ECR-0095) — BT-01 à BT-03.
+- Valorisation et dilution, salle documentaire, dossier investisseurs (ECR-0068, ECR-0218, ECR-0220, ECR-0070) — SI-01 à SI-04.
+- Coffre des documents et imports CSV / Excel / écritures (ECR-0006, ECR-0038, ECR-0004, ECR-0313, ECR-0330, ECR-0347) — DI-01 à DI-03.
+- Rapports de gestion : catalogue, créateur, instantanés et partage (ECR-0149, ECR-0150, ECR-0151) — RP-01 à RP-04.
+- Encours clients et plafond de crédit, sources de données et accès (ECR-0075, ECR-0193) — CS-01 à CS-03.
+- Retours R38 (libellés, contenus internes masqués) et R39 (méthodes de budget, Académie FINCLUDIA, parcours par public).
+
+Migrations `20261221120000_startup_model_capital` à `20261221210000_data_sources` (10) : déjà dans `larbi-en-ligne/mise-a-jour-base.sql`.
+Règles : RM-151 à RM-160 (`REGLES_METIER.md`, section « 11 sexies »).
+
+Reste (contre-audit, `AUDIT_COUVERTURE_PUBLICS.md`) :
+- ~~ECR-0051 — Passage à une structure supérieure~~ : fait le 2026-12-07 (rubrique « Évolution du statut », `SUIVI_RECETTE.md` ST-01, ST-02 ; migration `20261222130000_structure_transition`, dans le SQL de mise en ligne) ;
+- ~~ECR-0143 — Offres et places attribuées par une institution~~ : fait le 2026-12-07 (partie « Offres et places » de l'espace institution, `SUIVI_RECETTE.md` OP-01, OP-02 ; migration `20261222140000_institution_seats`, dans le SQL de mise en ligne).
+- ~~ECR-0182 — Risques, incidents et arbitrages projet~~ : fait le 2026-12-07 (rubrique « Risques et incidents », `SUIVI_RECETTE.md` RK-01, RK-02 ; migration `20261222120000_project_risks`, dans le SQL de mise en ligne).
+Puis, avant la mise en ligne : la suite complète des tests une fois, et `larbi-app.zip` refait.
+À fournir par le client : le contenu des 15 parcours de l'Académie (R39-03).
 
 ## Ce qui bloque encore réellement, et qui doit trancher
 

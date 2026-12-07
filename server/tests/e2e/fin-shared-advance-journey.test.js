@@ -35,7 +35,8 @@ describe('a shared expense paid with one’s own money, end to end', { skip: fin
     })()`);
 
   before(async () => {
-    t = await boot();
+    // P10-06: a shared space is a subscriber feature.
+    t = await boot({ subscribers: true });
     await t.reset();
     a = await t.adult({ name: 'Amel Payeuse', finPublic: 'SAL', finCurrency: 'DZD', finOnboardedAt: new Date() });
     bUser = await t.adult({ name: 'Bilal', finPublic: 'SAL', finCurrency: 'DZD', finOnboardedAt: new Date() });

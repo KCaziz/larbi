@@ -26,6 +26,19 @@ import { CLIENT_CATEGORIES, CustomersSection, withCreditApproval } from './Custo
 // can take now, and the person's role allows.
 
 const REASONS = [
+  // ECR-0051: the move to a larger structure.
+  'profileRequired',
+  'targetNotAllowed',
+  'noTarget',
+  'statusUnknown',
+  // ECR-0182: risks, incidents and arbitrations.
+  'occurredAtRequired',
+  'occurredInFuture',
+  'openActions',
+  'escalationPending',
+  'nothingEscalated',
+  'actionDone',
+  'actionNotFound',
   // 2026-12-07: clients and their credit limit (ECR-0075).
   'creditLimitExceeded',
   'creditApprovalForbidden',

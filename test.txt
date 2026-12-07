@@ -1,65 +1,52 @@
-RESTE À FAIRE — FINCLUDIA / Larbi (état au 2026-12-07, fin de journée)
-Sources : AUDIT_COUVERTURE_PUBLICS.md, SUIVI_RECETTE.md, TASKS.md
+RESTE À FAIRE — FINCLUDIA / Larbi (état au 2026-12-07, soir)
 
 ====================================================================
 0. REPRENDRE DANS UNE AUTRE SESSION — à copier tel quel
 ====================================================================
-Message à donner à la nouvelle session :
+  « Reprends test.txt, section 1 : finis de corriger les 3 tests e2e
+    restants, puis refais larbi-app.zip (sans .env, sans node_modules). »
 
-  « Reprends test.txt, section 2 : les écrans encore manquants
-    (ECR-0051, ECR-0143, ECR-0182), un lot à la fois, avec tests ciblés,
-    captures, migration ajoutée à larbi-en-ligne/mise-a-jour-base.sql,
-    SUIVI_RECETTE.md et AUDIT_COUVERTURE_PUBLICS.md à jour. »
-
-Rappels pour la session :
+Rappels :
   - réponses en français ; aucun commit, aucun push ;
-  - ne pas arrêter le serveur du port 4000 (serveur de dev) ; arrêter un processus seulement par son PID ;
+  - ne pas arrêter le serveur du port 4000 ; arrêter un processus seulement par son PID ;
   - ne jamais lire ni zipper un .env ; fincludia.com en lecture seule ;
-  - la base est le conteneur Docker larbi_mariadb_dev (pas WAMP) ;
-  - un seul fichier SQL de mise en ligne : larbi-en-ligne/mise-a-jour-base.sql ;
-  - tests ciblés après chaque changement, depuis server/ :
-      node --env-file=.env tests/setup.js   (après une nouvelle migration)
-      node --env-file=.env --test --test-timeout=240000 <fichiers de test>
-    un fichier de test qui importe du code de src/ doit avoir import '../helpers/setup-env.js' en 1re ligne ;
-  - la suite complète des tests se lance une seule fois, avant la mise en ligne.
+  - base = conteneur Docker larbi_mariadb_dev (pas WAMP) ;
+  - un seul SQL de mise en ligne : larbi-en-ligne/mise-a-jour-base.sql (à jour, rien à ajouter) ;
+  - un test à la fois, depuis server/ :
+      node --env-file=.env --test --test-timeout=240000 tests/e2e/<fichier>
 
 ====================================================================
-1. FAIT LE 2026-12-07
+1. TESTS E2E ENCORE EN ÉCHEC (tous les autres passent)
 ====================================================================
-  - ECR-0075 — Clients et carnet de dettes (plafond de crédit, approbation, encours, rappels) — SUIVI CS-01
-  - ECR-0193 — Sources de données et accès — SUIVI CS-02
-  - Migrations 20261221200000_customer_credit et 20261221210000_data_sources ajoutées au SQL de mise en ligne
-  - Choix par défaut à valider : SUIVI CS-03 (voir section 5)
+  - fin-colours-journey.test.js : la création du 2e compte (Épargne, AC-04,
+    ligne 33) ne renvoie pas de compte → regarder la réponse (abonnement requis ?
+    solde d'ouverture obligatoire ?) et adapter le test.
+  - fin-client-qa-journey.test.js : dépasse 240 s → trouver l'étape qui bloque.
+  - site-sweep.test.js : dépasse 240 s → idem (peut-être juste trop long : lancer seul).
+
+Puis : refaire larbi-app.zip (fichiers à la racine, sans .env, sans node_modules).
+
+À signaler au client (vrais bugs corrigés pendant ces tests) :
+  - bouton de l'assistant qui disparaissait pendant le chargement (ChatbotWidget) ;
+  - simulateur Inflation : la page plantait après « Calculer » (toutes langues) ;
+    tableau année par année ajouté (somme nominale / pouvoir d'achat) ;
+  - administration de l'assistant : « Impossible de charger » à la 1re ouverture.
 
 ====================================================================
-2. ÉCRANS ENCORE MANQUANTS (contre-audit)
+2. TÂCHES DE RECETTE OUVERTES (SUIVI_RECETTE.md)
 ====================================================================
-  - ECR-0051 — Passage à une structure supérieure : seuils, scénarios, démarches et coûts (Auto-entrepreneurs, Micro-importation)
-  - ECR-0143 — Gérer les offres et places attribuées : achat de places par une institution, attribution, factures (Institution)
-  - ECR-0182 — Risques, incidents et arbitrages projet : registre des risques (vérifier d'abord le registre des risques existant, finRisk.service.js)
-
-Faits (sections 1 et 2 de l'ancienne liste) : Startups modèle et capital,
-facturation récurrente, caisse, stock et approvisionnement, BFR et trésorerie,
-capital et investisseurs, documents et imports, rapports de gestion.
-
-====================================================================
-3. TÂCHES DE RECETTE OUVERTES (SUIVI_RECETTE.md)
-====================================================================
-  - R20-13 — Accueil public : regrouper les parcours (outils, budget, professionnels, diaspora, commerce international ; puis formation, newsletter, veille) — en attente
+  - R20-13 — Accueil public : regrouper les parcours — en attente
   - R22-03 — Parcours des professionnels d'après leur cahier des charges — en attente
-  - R25-05 / R26-07 — Lenteur du site en ligne — en partie ; reste côté hébergeur : cron toutes les 5 min sur /api/health
+  - R25-05 / R26-07 — Lenteur en ligne : reste un cron toutes les 5 min sur /api/health (hébergeur)
 
 ====================================================================
-4. MISE EN LIGNE (larbi-en-ligne/)
+3. MISE EN LIGNE
 ====================================================================
-  - mise-a-jour-base.sql est à jour jusqu'à 20261221210000_data_sources (rien à ajouter).
-  - Avant de mettre en ligne : suite complète des tests une fois, puis refaire larbi-app.zip
-    (fichiers à la racine, sans .env, sans node_modules).
-  - Boîte mail : renseigner dans le .env en ligne MAIL_DRIVER=smtp, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
+  - .env en ligne : MAIL_DRIVER=smtp, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
     (débloque newsletter et « mot de passe oublié ») — R35-01 / R36-02
 
 ====================================================================
-5. À FAIRE VALIDER PAR LE CLIENT (valeurs par défaut en place, modifiables)
+4. À FAIRE VALIDER PAR LE CLIENT (valeurs par défaut en place, modifiables)
 ====================================================================
 Production PMI (P-02, P-05)
   - calendriers d'atelier 1×8, 2×8, 3×8, continu ; causes de rebut (5M + autre)
@@ -80,19 +67,16 @@ Dépôts, commandes clients, analytique (Q-05)
   - natures de centres : centre, projet, produit, client
   - résultat de gestion = factures du mois seulement (ni paie ni amortissements)
   - commande client livrée en partie : ne s'annule plus
-Écrans de la section 2 de l'ancienne liste (détail dans SUIVI_RECETTE.md)
-  - BT-03 (BFR et trésorerie), SI-04 (startups et investisseurs), DI-03 (documents et imports),
-    RP-04 (rapports : 6 rapports, liens 30 jours, rôles, une seule devise, tranches de retard),
-    CS-03 (clients et sources : catégories, 80 %, 15 jours, rôles, 30 jours),
-    R39-03, S-02, F-02, C-02, SP-03
+Autres écrans (détail dans SUIVI_RECETTE.md)
+  - BT-03, SI-04, DI-03, RP-04, CS-03, RK-02, ST-02, OP-02, R39-03, S-02, F-02, C-02, SP-03
 
 ====================================================================
-6. DÉCISIONS CLIENT QUI BLOQUENT ENCORE (TASKS.md)
+5. DÉCISIONS CLIENT QUI BLOQUENT ENCORE (TASKS.md)
 ====================================================================
-  - P6-01 point 2 : périmètre de la 1re livraison (tous les publics ou quelques-uns d'abord)
+  - P6-01 point 2 : périmètre de la 1re livraison
   - P6-01 point 12 / P7-01 : périmètre ERP de l'annexe 1 + avenant au contrat
-  - P6-01 point 13 : date de livraison cible (absente du contrat)
+  - P6-01 point 13 : date de livraison cible
   - P6-01 point 14 : annexe 1 du contrat, laissée vide
   - P7-04 : validation datée des valeurs fiscales et sociales (IFU, TVA, CASNOS, CNAS, seuils)
-  - P3-08 : choix des fournisseurs paiement / email / newsletter (bloque P3-10)
-  - 12_INDICATEURS : nombreuses formules « à spécifier avant activation » (anciennes formules appliquées en attendant)
+  - P3-08 : fournisseurs paiement / email / newsletter (bloque P3-10)
+  - 12_INDICATEURS : formules « à spécifier avant activation »

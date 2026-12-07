@@ -39,6 +39,8 @@ import { WorkingCapitalSection } from './WorkingCapital.jsx';
 import { InvestorsSection } from './Investors.jsx';
 import { DocumentsSection } from './Documents.jsx';
 import { ReportsSection } from './Reports.jsx';
+import { ProjectRisksSection } from './ProjectRisks.jsx';
+import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
 import PublicPreview from './PublicPreview.jsx';
@@ -439,6 +441,10 @@ function BusinessSpace({ space }) {
 
           {/* ECR-0006 / ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07). */}
           {current === 'reports' && <ReportsSection business={entreprise} can={can} run={run} />}
+          {/* ECR-0182 (2026-12-07): risks, incidents and arbitrations. */}
+          {current === 'risks' && <ProjectRisksSection can={can} run={run} />}
+          {/* ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation). */}
+          {current === 'transition' && <TransitionSection business={entreprise} can={can} run={run} />}
           {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}
 
           {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}

@@ -219,7 +219,9 @@ describe('formation: from the client to a certified learner', { skip: findChrome
 
     test('progress is kept by the server, not the browser: cleared cookies and storage, progress comes back', async () => {
       await b.click(fr.learn.course.markDone);
-      assert.ok(await b.waitText('33%'));
+      // Audit 2026-12-03: the percentage is what finishing needs — the 2
+      // required lessons; the optional one is a bonus, counted apart.
+      assert.ok(await b.waitText('50%'));
       assert.equal((await t.prisma.courseProgress.findFirst({ where: { courseId: lessons[0].id } })).status, 'completed');
       assert.equal(await t.prisma.certification.count(), 0, 'no certificate after 1 of 2 required lessons');
       // Without a subscription only one session at a time is allowed (P10-06):
@@ -229,7 +231,7 @@ describe('formation: from the client to a certified learner', { skip: findChrome
       await b.ev('localStorage.clear(); sessionStorage.clear()');
       assert.ok(await signIn(learnerEmail));
       await b.goto(`${site.url}/catalogue/${slug}`);
-      assert.ok(await b.waitFor(`${b.hasText('33%')} && ${b.hasText('1 sur 3')}`));
+      assert.ok(await b.waitFor(`${b.hasText('50%')} && ${b.hasText('1 sur 2')}`));
     });
 
     test('the last required lesson issues exactly one certificate; the optional one is not needed', async () => {

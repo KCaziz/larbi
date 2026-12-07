@@ -75,6 +75,15 @@ describe('FINCLUDIA money, end to end', { skip: findChrome() ? false : 'no Chrom
       el.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     })()`);
+  // R14 (2026-11-15): a movement is on an account or in cash, chosen by the
+  // person — the entry no longer defaults to « Espèces ».
+  const chooseCash = async () => {
+    // The new account offers « Espèces » to create; once a movement exists,
+    // the cash account is listed under its own label — the only one here.
+    const value = await b.ev("[...document.querySelectorAll('#entry-accountId option')].find((o) => o.value && !o.disabled)?.value ?? null");
+    assert.ok(value, 'an account or cash is offered');
+    assert.ok(await setValue('#entry-accountId', value, 'HTMLSelectElement'));
+  };
 
   before(async () => {
     t = await boot();
@@ -171,6 +180,7 @@ describe('FINCLUDIA money, end to end', { skip: findChrome() ? false : 'no Chrom
 
     await openEntry();
     await fill('#entry-amount', 2500);
+    await chooseCash();
     await fill('#entry-note', 'Courses de la semaine');
     assert.ok(await b.click(mm.save));
     assert.ok(await b.waitText(mm.added), 'back on the list, which says so');
@@ -189,6 +199,7 @@ describe('FINCLUDIA money, end to end', { skip: findChrome() ? false : 'no Chrom
     await openEntry();
 
     await fill('#entry-amount', 2500);
+    await chooseCash();
     assert.ok(await b.click(mm.save));
     assert.ok(await b.waitText(fr.movements.saveAnyway), 'the duplicate is asked about, not refused');
     assert.equal(await t.prisma.finTransaction.count({ where: { userId: user.id } }), 1, 'nothing saved before the answer');
@@ -202,6 +213,7 @@ describe('FINCLUDIA money, end to end', { skip: findChrome() ? false : 'no Chrom
     await openEntry();
     const future = new Date(Date.now() + 5 * 24 * HOUR).toISOString().slice(0, 10);
     await fill('#entry-amount', 1000);
+    await chooseCash();
     assert.ok(await setValue('#entry-occurredAt', future));
     assert.equal(await b.ev("document.querySelector('#entry-occurredAt').value"), future);
     assert.ok(await b.click(mm.save));

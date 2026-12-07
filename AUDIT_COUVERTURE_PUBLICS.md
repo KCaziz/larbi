@@ -4,17 +4,19 @@ Source : les 9 classeurs du client (onglet 33_CARTOGRAPHIE, 363 écrans distinct
 
 ## Synthèse par public
 
+À jour au 2026-12-07 (après le contre-audit) : tous les écrans partiels sont complétés, ECR-0182, ECR-0051 et ECR-0143 sont faits (2026-12-07) ; plus aucun écran manquant.
+
 | Public | Écrans | Couverts | Partiels | Manquants |
 |---|---|---|---|---|
-| Auto-entrepreneurs | 151 | 146 | 4 | 1 |
-| Micro-importation | 171 | 162 | 8 | 1 |
-| Professions libérales | 148 | 143 | 4 | 1 |
-| Startups | 186 | 173 | 8 | 5 |
-| Micro-entreprises | 172 | 164 | 7 | 1 |
-| PME | 189 | 182 | 6 | 1 |
-| PMI | 189 | 181 | 8 | 0 |
-| Commerce international | 154 | 144 | 9 | 1 |
-| Diaspora | 118 | 111 | 6 | 1 |
+| Auto-entrepreneurs | 151 | 151 | 0 | 0 |
+| Micro-importation | 171 | 171 | 0 | 0 |
+| Professions libérales | 148 | 148 | 0 | 0 |
+| Startups | 186 | 186 | 0 | 0 |
+| Micro-entreprises | 172 | 172 | 0 | 0 |
+| PME | 189 | 189 | 0 | 0 |
+| PMI | 189 | 189 | 0 | 0 |
+| Commerce international | 154 | 154 | 0 | 0 |
+| Diaspora | 118 | 118 | 0 | 0 |
 
 ## Faits depuis l’audit
 
@@ -66,8 +68,6 @@ ECR-0073 (2026-12-07), accueil de l’espace Micro-entreprise : tenir la caisse.
 
 Partiels complétés (2026-12-07) : ECR-0257 (variantes), ECR-0086 et ECR-0121 (vue « Réapprovisionnement » des achats).
 
-## Manquants, regroupés par module
-
 Écrans partiels « BFR et trésorerie » (2026-12-07), rubrique Pilotage :
 
 - ECR-0084 — BFR simplifié (Micro-entreprises) : mesuré sur les lots et factures, relevés historisés, comparaison, simulation, prévision
@@ -100,10 +100,20 @@ Partiels complétés (2026-12-07) : ECR-0257 (variantes), ECR-0086 et ECR-0121 (
 - ECR-0330 — Import comptable et correspondance : écritures par le même assistant (journaux, comptes, équilibre, mois clôturés, correspondance des comptes)
 - ECR-0347 — Imports et synchronisations : état par type de données (dernier import, ancienneté, statut, écarts), historique ; pas de connecteur automatique vers un autre logiciel
 
-Les 6 manquants de la section 1 de `test.txt` sont faits. Restent ceux du contre-audit ci-dessous (ECR-0038, ECR-0051, ECR-0143, ECR-0182).
+ECR-0182 (2026-12-07), rubrique « Risques et incidents » de tous les publics : risques et incidents de projet, matrice 5 × 5, mitigation, propriétaire, actions assignées, escalade et arbitrage, clôture motivée.
+
+ECR-0051 (2026-12-07), rubrique « Évolution du statut » des Auto-entrepreneurs et de la Micro-importation : situation, plafond de l'IFU, parcours comparés sans recommandation, feuille de transition (démarches, documents, coûts saisis), simulation.
+
+ECR-0143 (2026-12-07), espace des institutions et administration des partenaires : offres tarifées par l'administration, achat de places (facture), attribution aux cohortes, droits en vigueur au paiement, quota et extension.
+
+## Manquants, regroupés par module
+
+Les 6 manquants de la 1re liste et tous les partiels sont faits ; ECR-0038 est couvert par le coffre des documents. Aucun : les trois écrans du contre-audit (ECR-0182, ECR-0051, ECR-0143) sont faits le 2026-12-07.
+
 
 ## Partiels
 
+Aucun : tous complétés le 2026-12-07 (voir « Faits depuis l’audit »).
 
 ## Vérification du 2026-12-07 (contre-audit)
 

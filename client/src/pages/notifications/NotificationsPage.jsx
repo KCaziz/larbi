@@ -165,6 +165,15 @@ function NotificationText({ t, language, notification: n }) {
       return t(`notifications.messages.emergencyFund.${n.params.niveau}`);
     case 'learning_to_continue':
       return t('notifications.messages.learningToContinue', { label: n.params.label });
+    // ECR-0182: a risk escalated, awaiting an arbitration.
+    // ECR-0143 (NOT-00143): a cohort's places are all taken.
+    case 'seats_quota':
+      return t('notifications.messages.seatsQuota', { institution: n.params.institution, cohort: n.params.cohort, count: n.params.places });
+    // ECR-0051 (NOT-00051): near the ceiling, a transition file is suggested.
+    case 'transition_threshold':
+      return t('notifications.messages.transitionThreshold', { organisation: n.params.organisation, part: n.params.part });
+    case 'risk_escalated':
+      return t('notifications.messages.riskEscalated', { organisation: n.params.organisation, title: n.params.title });
     // ECR-0073: a cash day closed with a gap above the tolerance.
     case 'cash_gap':
       return t('notifications.messages.cashGap', { organisation: n.params.organisation, date: formatDate(language, n.params.date), gap: n.params.gapText });

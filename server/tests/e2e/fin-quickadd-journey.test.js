@@ -41,8 +41,8 @@ describe('the Accueil on a phone', { skip: findChrome() ? false : 'no Chrome/Chr
 
   test('the shortcut opens a sheet over the Accueil, which Escape closes, focus going back', async () => {
     await b.goto(`${site.url}/app`);
-    await b.waitFor("!!document.querySelector('.home-shortcuts a[href=\"/app/mouvements/nouveau\"]')", 'the shortcut');
-    await b.ev("document.querySelector('.home-shortcuts a[href=\"/app/mouvements/nouveau\"]').click()");
+    await b.waitFor("!!document.querySelector('a.home-add-link[href=\"/app/mouvements/nouveau\"]')", 'the shortcut');
+    await b.ev("document.querySelector('a.home-add-link[href=\"/app/mouvements/nouveau\"]').click()");
     await b.waitFor("!!document.querySelector('[role=dialog].quick-add-sheet')", 'the sheet');
     assert.equal(await b.ev('location.pathname'), '/app', 'the person is still on the Accueil');
     assert.ok(await b.ev("document.body.style.overflow === 'hidden'"), 'the page behind does not scroll');
@@ -56,9 +56,9 @@ describe('the Accueil on a phone', { skip: findChrome() ? false : 'no Chrome/Chr
 
   test('saving in the sheet records the movement and refreshes the page behind it', async () => {
     await b.goto(`${site.url}/app`);
-    await b.waitFor("!!document.querySelector('.home-shortcuts a[href=\"/app/mouvements/nouveau\"]')", 'the shortcut');
+    await b.waitFor("!!document.querySelector('a.home-add-link[href=\"/app/mouvements/nouveau\"]')", 'the shortcut');
     const before = await t.prisma.finTransaction.count({ where: { userId: user.id } });
-    await b.ev("document.querySelector('.home-shortcuts a[href=\"/app/mouvements/nouveau\"]').click()");
+    await b.ev("document.querySelector('a.home-add-link[href=\"/app/mouvements/nouveau\"]').click()");
     await b.waitFor("!!document.querySelector('.quick-add-sheet form')", 'the form');
     await b.waitFor("document.querySelectorAll('.quick-add-sheet select option').length > 3", 'the lookups');
     await b.ev(`(() => {
@@ -66,6 +66,11 @@ describe('the Accueil on a phone', { skip: findChrome() ? false : 'no Chrome/Chr
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
       set.call(input, '1500');
       input.dispatchEvent(new Event('input', { bubbles: true }));
+      // R14 (2026-11-15): the account (or cash) is chosen, never defaulted.
+      const account = document.querySelector('.quick-add-sheet #entry-accountId');
+      const option = [...account.options].find((o) => o.value && !o.disabled);
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(account, option.value);
+      account.dispatchEvent(new Event('change', { bubbles: true }));
       document.querySelector('.quick-add-sheet form').requestSubmit();
     })()`);
     await b.waitFor("!document.querySelector('[role=dialog]')", 'the sheet closed after saving', 15_000);
@@ -74,13 +79,15 @@ describe('the Accueil on a phone', { skip: findChrome() ? false : 'no Chrome/Chr
     assert.equal(await b.ev('location.pathname'), '/app');
   });
 
-  test('scrolled past the ring, the net flow stays on screen as a slim bar', async () => {
+  test('scrolled past the ring, the ring stays on screen as a slim bar', async () => {
     await b.goto(`${site.url}/app`);
     await b.waitFor("!!document.getElementById('home-ring-section')", 'the ring');
     assert.ok(!(await b.ev("!!document.querySelector('.home-miniflow')")), 'nothing while the ring is in view');
     await b.ev("window.scrollTo(0, document.body.scrollHeight)");
     await b.waitFor("!!document.querySelector('.home-miniflow')", 'the mini flow', 10_000);
-    assert.match(await b.ev("document.querySelector('.home-miniflow').textContent"), /Flux net/);
+    // R9-17: the SAME ring, flattened — so the bar carries the ring's active
+    // tab, « Dépenses » by default.
+    assert.match(await b.ev("document.querySelector('.home-miniflow').textContent"), /Dépenses :/);
     await b.shot('home-miniflow');
   });
 });

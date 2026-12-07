@@ -109,7 +109,9 @@ describe('comparing job offers, end to end', { skip: findChrome() ? false : 'no 
     assert.ok(await b.clickContaining(j.compare));
     assert.ok(await b.waitFor("document.querySelectorAll('.comparison-score-row').length === 1"));
     const text = plain(await b.text());
-    assert.ok(text.includes('F054'), 'the formula of the score is named');
+    // The method is said in words (the technical formula id is no longer
+    // printed to the person): the sentence up to its weights.
+    assert.ok(text.includes(plain(c.scoreMethod.split('{{')[0].trim())), 'the method of the score is said');
     assert.ok(text.includes(plain(c.criteria.netValue)));
   });
 

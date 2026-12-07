@@ -207,8 +207,9 @@ describe('FINCLUDIA categories, end to end', { skip: findChrome() ? false : 'no 
     await b.goto(`${site.url}/compte/categories`);
     assert.ok(await b.waitText(ar.finCategories.title));
     assert.equal(await b.ev("document.documentElement.getAttribute('dir')"), 'rtl');
-    // The category labels stay the client's own wording, untranslated.
-    assert.ok(await b.waitText('Alimentation animal'));
+    // The official categories are read in Arabic since 2026-12-03 (translations
+    // agreed by the client; finCategoryNames.js).
+    assert.ok(await b.waitText('غذاء الحيوان الأليف'));
     await b.ev("localStorage.setItem('lang', 'fr')");
   });
 });

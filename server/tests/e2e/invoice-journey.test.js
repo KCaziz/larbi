@@ -22,10 +22,12 @@ describe('invoice generator, end to end', { skip: findChrome() ? false : 'no Chr
   let user;
 
   // Types into the n-th input/textarea whose label starts with `label`.
+  // R30 (2026-12-03): a label shows no brackets — « TVA (%) » reads « TVA » + a
+  // « % » tag — so the field is found by the text before them.
   const typeIn = (label, text, index = 0) =>
     b.ev(`(() => {
       const field = [...document.querySelectorAll('.invoice-form label')]
-        .filter((l) => l.textContent.trim().startsWith(${JSON.stringify(label)}))[${index}]
+        .filter((l) => l.textContent.trim().startsWith(${JSON.stringify(label.replace(/\s*\([^()]*\)\s*$/, ''))}))[${index}]
         ?.querySelector('input, textarea');
       if (!field) return false;
       const proto = field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;

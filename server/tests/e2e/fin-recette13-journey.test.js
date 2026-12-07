@@ -72,7 +72,8 @@ describe('the seventh pass, end to end', { skip: findChrome() ? false : 'no Chro
   test('the budget says which account it is spent from, the balance it counts, and what each envelope weighs', async () => {
     await b.goto(`${site.url}/app/budgets/${budgetId}`);
     assert.ok(await b.waitText('Compte : Courant', 20_000), 'the account of the budget');
-    assert.ok(await b.waitText('Solde au début de la période'), 'the balance counted as a resource');
+    // R33: the balance left from the period before, under its own name.
+    assert.ok(await b.waitText('Solde restant (période précédente)'), 'the balance counted as a resource');
     assert.ok(await b.waitText('Ressources totales'), 'incomes + balance');
     assert.ok(await b.waitText('du budget total'), 'the share in the budget');
     assert.ok(await b.waitText('des dépenses du budget'), 'the share in the spending');
@@ -84,7 +85,7 @@ describe('the seventh pass, end to end', { skip: findChrome() ? false : 'no Chro
     await b.goto(`${site.url}/app/budgets/nouveau`);
     await b.waitFor("document.querySelectorAll('#new-budget-account option').length >= 3", 'the form and the accounts', 20_000);
     const accounts = await b.ev("[...document.querySelectorAll('#new-budget-account option')].map((o) => o.textContent.trim())");
-    assert.ok(accounts[0].includes('Tous') && accounts.includes('Courant') && accounts.includes('Autre courant'), JSON.stringify(accounts));
+    assert.ok(/tous les comptes/i.test(accounts[0]) && accounts.includes('Courant') && accounts.includes('Autre courant'), JSON.stringify(accounts));
     const recurrences = await b.ev("[...document.querySelectorAll('#new-budget-recurrence option')].map((o) => o.textContent.trim())");
     assert.ok(recurrences.includes('Hebdomadaire'), JSON.stringify(recurrences));
   });
@@ -104,6 +105,8 @@ describe('the seventh pass, end to end', { skip: findChrome() ? false : 'no Chro
     assert.ok(await b.clickContaining('Ajouter une dépense ou un revenu'));
     await b.waitFor("!!document.querySelector('#entry-amount')", 'the form', 20_000);
     await b.type('#entry-amount', '15000');
+    // R14: the account is chosen, never defaulted — the rent's own account.
+    await b.ev(`(() => { const el = document.querySelector('#entry-accountId'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${JSON.stringify(courant.id)}); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     // The category picker is a button: choose the rent in it.
     assert.ok(await b.clickWhere('e => e.id === "entry-categoryId"'));
     await b.waitFor("!!document.querySelector('.category-picker-panel input')", 'the picker', 5_000);

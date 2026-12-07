@@ -314,7 +314,12 @@
   min-block-size: 32px;
 }
 
-/* The year-by-year table of the compound-interest simulator. */
+/* The year-by-year table of the compound-interest simulator. On a phone, a
+   wide table scrolls inside its section instead of widening the page. */
+.simulator-serie {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
 .simulator-serie-table {
   inline-size: 100%;
   border-collapse: collapse;
@@ -329,4 +334,10 @@
 .simulator-serie-table th:first-child,
 .simulator-serie-table thead th {
   text-align: start;
+}
+@media (max-width: 480px) {
+  .simulator-serie-table th,
+  .simulator-serie-table td {
+    padding-inline: 6px;
+  }
 }

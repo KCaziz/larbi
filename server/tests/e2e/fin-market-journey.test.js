@@ -36,12 +36,14 @@ describe('the pedagogical market, end to end', { skip: findChrome() ? false : 'n
 
   test('every support is a card marked as a fictional example, with its risk in words', async () => {
     await b.goto(`${site.url}/app/portefeuille/marche`);
-    assert.ok(await b.waitFor("document.querySelectorAll('.market-card').length === 8", 'the eight supports'));
-    assert.equal(await b.ev("document.querySelectorAll('.market-badge').length"), 8, 'each card says it is an example');
+    // 8 archetypes + 13 placements from the client's real data (2026-11-25,
+    // realMarket.js): 21 cards, each badged « exemple » or « données client ».
+    assert.ok(await b.waitFor("document.querySelectorAll('.market-card').length === 21", 'the 21 supports'));
+    assert.equal(await b.ev("document.querySelectorAll('.market-badge').length"), 21, 'each card says where it comes from');
     assert.ok(await b.waitText(fr.market.supports.livret.name));
     assert.ok(await b.waitText('Risque 1 sur 7'));
     assert.ok(await b.click(fr.market.classes.shares));
-    assert.ok(await b.waitFor("document.querySelectorAll('.market-card').length === 2", 'the shares only'));
+    assert.ok(await b.waitFor("document.querySelectorAll('.market-card').length === 13", 'the shares only (2 archetypes, 10 listed companies, DZAIRINDEX)'));
     await b.shot('r8-12-market');
   });
 
@@ -56,7 +58,7 @@ describe('the pedagogical market, end to end', { skip: findChrome() ? false : 'n
 
   test('a fictional purchase lands in the training portfolio', async () => {
     await b.goto(`${site.url}/app/portefeuille/marche`);
-    assert.ok(await b.waitFor("document.querySelectorAll('.market-card').length === 8", 'the market'));
+    assert.ok(await b.waitFor("document.querySelectorAll('.market-card').length === 21", 'the market'));
     await b.ev("document.querySelector('#buy-livret').closest('form').querySelector('button[type=submit]').click()");
     assert.ok(await b.waitFor("location.pathname === '/app/portefeuille'", 'back on the portfolio'));
     assert.ok(await b.waitText(fr.market.supports.livret.name), 'the support is a position');

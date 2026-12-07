@@ -61,8 +61,11 @@ describe('steering a micro-business, end to end', { skip: findChrome() ? false :
 
   test('the micro-business sees its own home', async () => {
     await b.goto(`${site.url}/app/entreprise`);
-    assert.ok(await b.waitText(P.homes['PUB-05'], 15_000));
-    for (const key of ['tresorerieDisponible', 'stock', 'seuil']) assert.ok((await text()).includes(P.figures[key]), key);
+    // Since correction 10 the home of a public shows ITS dashboards (the
+    // client's TDB list), the cash register first (ECR-0073), not one card.
+    assert.ok(await b.waitText(fr.business.tdb.heading, 15_000));
+    assert.ok(await b.waitFor("document.querySelectorAll('.public-dashboards-tab').length > 1", 'the dashboards of the micro-business', 15_000));
+    assert.ok((await text()).includes(fr.business.tdb.titles['TDB-030']), 'its treasury board');
   });
 
   test('an item, a lot of 400 for 1 280 000, an exit of 280: 120 left at 3 200', async () => {
@@ -112,6 +115,9 @@ describe('steering a micro-business, end to end', { skip: findChrome() ? false :
   test('the storekeeper sees the stock and its quantities, never an amount', async () => {
     await as(keeper);
     await b.goto(`${site.url}/app/entreprise`);
+    // Without the figures, the storekeeper's space opens on its first tab
+    // (purchasing); the stock is its own tab.
+    await tab('stock');
     assert.ok(await b.waitFor("document.body.textContent.includes('120 bidon')", 'the stock', 15_000));
     // The list of the stock: quantities only. (The reception form asks the
     // cost of a new lot: entering it is part of receiving, DRT-007.)

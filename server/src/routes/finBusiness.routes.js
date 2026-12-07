@@ -347,6 +347,12 @@ import {
 import { dataRoomDocSchema, dataRoomUpdateSchema, packPreviewSchema, packSchema, roundSchema, roundSimulationSchema, roundUpdateSchema } from '../validation/finInvestors.schemas.js';
 import { workingCapitalQuerySchema, wcSnapshotSchema } from '../validation/finWorkingCapital.schemas.js';
 import { cashEntrySchema, closeCashSchema, openCashSchema } from '../validation/finCash.schemas.js';
+import { getProjectRisks, postProjectRisk, postProjectRiskAction, postProjectRiskActionDone, postProjectRiskClose, postProjectRiskDecision, postProjectRiskEscalation, putProjectRisk } from '../controllers/finProjectRisk.controller.js';
+import { createProjectRiskSchema, projectRiskActionSchema, projectRiskDecisionSchema, projectRiskNoteSchema, updateProjectRiskSchema } from '../validation/finProjectRisk.schemas.js';
+import { getSeats, postSeatAllocation, postSeatPurchase } from '../controllers/finInstitutionSeats.controller.js';
+import { seatAllocationSchema, seatPurchaseSchema } from '../validation/finInstitutionSeats.schemas.js';
+import { getTransition, postTransitionItem, postTransitionSimulation, postTransitionSteps, putTransition, putTransitionItem } from '../controllers/finTransition.controller.js';
+import { transitionItemSchema, transitionItemUpdateSchema, transitionProfileSchema, transitionSimulationSchema, transitionTargetSchema } from '../validation/finTransition.schemas.js';
 import { getRecurring, postGenerate, postRecurring, putRecurring } from '../controllers/finRecurring.controller.js';
 import { generateSchema, recurringSchema, recurringUpdateSchema } from '../validation/finRecurring.schemas.js';
 import { cancelIssueSchema, capitalSchema, scenarioSchema, scenarioUpdateSchema, shareholderSchema, shareIssueSchema, simulateIssueSchema, testPriceSchema, valuePropositionSchema } from '../validation/finStartupModel.schemas.js';
@@ -600,6 +606,22 @@ router.post('/entreprise/caisse/jours', validateBody(openCashSchema), once, asyn
 router.get('/entreprise/caisse/jours/:id', asyncRoute(getCashDay));
 router.post('/entreprise/caisse/jours/:id/operations', validateBody(cashEntrySchema), once, asyncRoute(postCashEntry));
 router.post('/entreprise/caisse/jours/:id/cloturer', validateBody(closeCashSchema), asyncRoute(postCashClose));
+// ECR-0182 (2026-12-07): risks, incidents and arbitrations of the projects, every public.
+router.get('/entreprise/risques-projets', asyncRoute(getProjectRisks));
+router.post('/entreprise/risques-projets', validateBody(createProjectRiskSchema), once, asyncRoute(postProjectRisk));
+router.put('/entreprise/risques-projets/:id', validateBody(updateProjectRiskSchema), asyncRoute(putProjectRisk));
+router.post('/entreprise/risques-projets/:id/actions', validateBody(projectRiskActionSchema), once, asyncRoute(postProjectRiskAction));
+router.post('/entreprise/risques-projets/:id/actions/:sub/faite', asyncRoute(postProjectRiskActionDone));
+router.post('/entreprise/risques-projets/:id/escalader', validateBody(projectRiskNoteSchema), asyncRoute(postProjectRiskEscalation));
+router.post('/entreprise/risques-projets/:id/arbitrer', validateBody(projectRiskDecisionSchema), asyncRoute(postProjectRiskDecision));
+router.post('/entreprise/risques-projets/:id/cloturer', validateBody(projectRiskNoteSchema), asyncRoute(postProjectRiskClose));
+// ECR-0051 (2026-12-07): passage à une structure supérieure (Auto-entrepreneurs, Micro-importation).
+router.get('/entreprise/transition', asyncRoute(getTransition));
+router.put('/entreprise/transition', validateBody(transitionProfileSchema), asyncRoute(putTransition));
+router.post('/entreprise/transition/demarches', validateBody(transitionTargetSchema), asyncRoute(postTransitionSteps));
+router.post('/entreprise/transition/elements', validateBody(transitionItemSchema), once, asyncRoute(postTransitionItem));
+router.put('/entreprise/transition/elements/:id', validateBody(transitionItemUpdateSchema), asyncRoute(putTransitionItem));
+router.post('/entreprise/transition/simulation', validateBody(transitionSimulationSchema), asyncRoute(postTransitionSimulation));
 // ECR-0086 / ECR-0121 / ECR-0257 (2026-12-07): replenishment plan, supplier offers, item sheet.
 // Startups — capital et investisseurs (2026-12-07): ECR-0068 / ECR-0218, ECR-0220, ECR-0070.
 router.get('/entreprise/levees', asyncRoute(getRounds));
@@ -685,6 +707,10 @@ router.post('/partenaire/espaces/:id/dossiers/:sub/messages', validateBody(partn
 router.post('/partenaire/espaces/:id/dossiers/:sub/messages/:msg/clore', asyncRoute(postFinancerMessageClose));
 router.get('/partenaire/espaces/:id/institution', asyncRoute(getInstitution));
 router.get('/partenaire/espaces/:id/institution/export', asyncRoute(getInstitutionCsv));
+// ECR-0143 (2026-12-07): offers and places bought by the institution, their invoices.
+router.get('/partenaire/espaces/:id/places', asyncRoute(getSeats));
+router.post('/partenaire/espaces/:id/places/achats', validateBody(seatPurchaseSchema), once, asyncRoute(postSeatPurchase));
+router.post('/partenaire/espaces/:id/places/achats/:sub/attributions', validateBody(seatAllocationSchema), asyncRoute(postSeatAllocation));
 router.post('/partenaire/espaces/:id/programmes', validateBody(programSchema), asyncRoute(postProgram));
 router.put('/partenaire/espaces/:id/programmes/:sub', validateBody(programUpdateSchema), asyncRoute(putProgram));
 router.post('/partenaire/espaces/:id/programmes/:sub/cohortes', validateBody(cohortSchema), asyncRoute(postCohort));

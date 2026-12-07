@@ -34,6 +34,9 @@ describe('profiles and newsletter, end to end', { skip: findChrome() ? false : '
   const tokenOf = (mail) => new URL(mail.text.match(/https?:\/\/\S+/)[0]).searchParams.get('token');
 
   const login = async (email, expectPath) => {
+    // P10-06: one screen at a time for a free account — the previous session
+    // is closed (signed out), not just forgotten by the browser.
+    await b.fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
     await b.clearCookies();
     await b.goto(`${site.url}/connexion`);
     await b.waitFor("!!document.querySelector('#email')");

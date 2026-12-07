@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-07 (dernière migration : 20261221210000_data_sources).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-07 (dernière migration : 20261222140000_institution_seats).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11192,3 +11192,203 @@ ALTER TABLE `fin_business_data_sources` DROP CONSTRAINT IF EXISTS `fin_business_
 ALTER TABLE `fin_business_data_sources` ADD CONSTRAINT `fin_business_data_sources_key_check` CHECK (`key` IN ('import_tiers', 'import_articles', 'import_factures', 'import_ecritures', 'releve_banque'));
 SET FOREIGN_KEY_CHECKS = @OLD_FK;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4ebf4a02563f55c7075d6f0974c00565d6c5573238b1ad3042d3de9cef02b5aa', NOW(3), '20261221210000_data_sources', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261221210000_data_sources');
+
+-- =====================================================================================
+-- 20261222120000_project_risks (Risques, incidents et arbitrages — ECR-0182)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+CREATE TABLE IF NOT EXISTS `fin_business_project_risks` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(10) NOT NULL DEFAULT 'risk',
+    `scope` VARCHAR(160) NOT NULL,
+    `projectId` VARCHAR(191) NULL,
+    `title` VARCHAR(200) NOT NULL,
+    `description` VARCHAR(1000) NULL,
+    `category` VARCHAR(20) NOT NULL,
+    `probability` INTEGER NOT NULL,
+    `impact` INTEGER NOT NULL,
+    `mitigation` VARCHAR(1000) NULL,
+    `ownerName` VARCHAR(160) NOT NULL,
+    `occurredAt` DATETIME(3) NULL,
+    `reviewAt` DATETIME(3) NULL,
+    `status` VARCHAR(10) NOT NULL DEFAULT 'open',
+    `escalatedAt` DATETIME(3) NULL,
+    `escalationNote` VARCHAR(500) NULL,
+    `escalatedById` VARCHAR(191) NULL,
+    `decision` VARCHAR(1000) NULL,
+    `decidedAt` DATETIME(3) NULL,
+    `decidedById` VARCHAR(191) NULL,
+    `closedAt` DATETIME(3) NULL,
+    `closeNote` VARCHAR(500) NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `fin_business_project_risks_businessId_status_idx`(`businessId`, `status`),
+    INDEX `fin_business_project_risks_projectId_idx`(`projectId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `fin_business_project_risk_actions` (
+    `id` VARCHAR(191) NOT NULL,
+    `riskId` VARCHAR(191) NOT NULL,
+    `label` VARCHAR(255) NOT NULL,
+    `ownerName` VARCHAR(160) NOT NULL,
+    `dueAt` DATETIME(3) NULL,
+    `doneAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_business_project_risk_actions_riskId_idx`(`riskId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_business_project_risks` DROP FOREIGN KEY IF EXISTS `fin_business_project_risks_businessId_fkey`;
+ALTER TABLE `fin_business_project_risks` ADD CONSTRAINT `fin_business_project_risks_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_business_project_risks` DROP FOREIGN KEY IF EXISTS `fin_business_project_risks_projectId_fkey`;
+ALTER TABLE `fin_business_project_risks` ADD CONSTRAINT `fin_business_project_risks_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_business_project_risk_actions` DROP FOREIGN KEY IF EXISTS `fin_business_project_risk_actions_riskId_fkey`;
+ALTER TABLE `fin_business_project_risk_actions` ADD CONSTRAINT `fin_business_project_risk_actions_riskId_fkey` FOREIGN KEY (`riskId`) REFERENCES `fin_business_project_risks`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_business_project_risks` DROP CONSTRAINT IF EXISTS `chk_project_risk`;
+ALTER TABLE `fin_business_project_risks` ADD CONSTRAINT `chk_project_risk` CHECK (`kind` IN ('risk', 'incident') AND `status` IN ('open', 'closed') AND `category` IN ('delai', 'cout', 'qualite', 'ressources', 'fournisseur', 'client', 'reglementaire', 'financement', 'securite', 'autre') AND `probability` BETWEEN 1 AND 5 AND `impact` BETWEEN 1 AND 5);
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '237f4b1b7bc6e83e837bded6baed681a49fa2aef482e8d2e05e2110f6969a7ba', NOW(3), '20261222120000_project_risks', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261222120000_project_risks');
+
+-- =====================================================================================
+-- 20261222130000_structure_transition (Passage à une structure supérieure — ECR-0051)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+CREATE TABLE IF NOT EXISTS `fin_business_transitions` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `annualRevenue` DOUBLE NULL,
+    `revenueSource` VARCHAR(10) NOT NULL DEFAULT 'saisi',
+    `revenueYear` INTEGER NOT NULL,
+    `project` VARCHAR(250) NULL,
+    `headcount` INTEGER NULL,
+    `currentStatus` VARCHAR(30) NOT NULL,
+    `statusListVersion` VARCHAR(20) NOT NULL,
+    `targetStatus` VARCHAR(30) NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_business_transitions_businessId_key`(`businessId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `fin_business_transition_items` (
+    `id` VARCHAR(191) NOT NULL,
+    `transitionId` VARCHAR(191) NOT NULL,
+    `target` VARCHAR(30) NOT NULL,
+    `kind` VARCHAR(10) NOT NULL,
+    `label` VARCHAR(250) NOT NULL,
+    `status` VARCHAR(10) NOT NULL DEFAULT 'todo',
+    `custom` BOOLEAN NOT NULL DEFAULT false,
+    `position` INTEGER NOT NULL,
+    `cost` DOUBLE NULL,
+    `doneAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `fin_business_transition_items_transitionId_target_idx`(`transitionId`, `target`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_business_transitions` DROP FOREIGN KEY IF EXISTS `fin_business_transitions_businessId_fkey`;
+ALTER TABLE `fin_business_transitions` ADD CONSTRAINT `fin_business_transitions_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_business_transition_items` DROP FOREIGN KEY IF EXISTS `fin_business_transition_items_transitionId_fkey`;
+ALTER TABLE `fin_business_transition_items` ADD CONSTRAINT `fin_business_transition_items_transitionId_fkey` FOREIGN KEY (`transitionId`) REFERENCES `fin_business_transitions`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_business_transitions` DROP CONSTRAINT IF EXISTS `chk_transition`;
+ALTER TABLE `fin_business_transitions` ADD CONSTRAINT `chk_transition` CHECK (`revenueSource` IN ('saisi', 'factures') AND (`annualRevenue` IS NULL OR `annualRevenue` >= 0) AND (`headcount` IS NULL OR `headcount` >= 0));
+ALTER TABLE `fin_business_transition_items` DROP CONSTRAINT IF EXISTS `chk_transition_item`;
+ALTER TABLE `fin_business_transition_items` ADD CONSTRAINT `chk_transition_item` CHECK (`kind` IN ('step', 'document') AND `status` IN ('todo', 'done', 'na') AND (`cost` IS NULL OR `cost` >= 0));
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '12f4226d122bbcc4415ae2b2052b3d22724a31aa7a8f9dadda241fc7f32d455b', NOW(3), '20261222130000_structure_transition', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261222130000_structure_transition');
+
+-- =====================================================================================
+-- 20261222140000_institution_seats (Offres et places attribuées par une institution — ECR-0143)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS; SET FOREIGN_KEY_CHECKS = 0;
+CREATE TABLE IF NOT EXISTS `fin_institution_offers` (
+    `id` VARCHAR(191) NOT NULL,
+    `name` VARCHAR(160) NOT NULL,
+    `description` VARCHAR(1000) NULL,
+    `unitAmount` INTEGER NOT NULL,
+    `currency` VARCHAR(3) NOT NULL,
+    `durationMonths` INTEGER NOT NULL,
+    `active` BOOLEAN NOT NULL DEFAULT true,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `fin_institution_purchases` (
+    `id` VARCHAR(191) NOT NULL,
+    `spaceId` VARCHAR(191) NOT NULL,
+    `offerId` VARCHAR(191) NOT NULL,
+    `offerName` VARCHAR(160) NOT NULL,
+    `unitAmount` INTEGER NOT NULL,
+    `currency` VARCHAR(3) NOT NULL,
+    `places` INTEGER NOT NULL,
+    `amount` INTEGER NOT NULL,
+    `startsAt` DATETIME(3) NOT NULL,
+    `endsAt` DATETIME(3) NOT NULL,
+    `contractRef` VARCHAR(120) NOT NULL,
+    `responsible` VARCHAR(160) NOT NULL,
+    `kind` VARCHAR(10) NOT NULL DEFAULT 'purchase',
+    `extendsId` VARCHAR(191) NULL,
+    `status` VARCHAR(10) NOT NULL DEFAULT 'invoiced',
+    `invoiceNumber` VARCHAR(30) NOT NULL,
+    `paidAt` DATETIME(3) NULL,
+    `cancelledAt` DATETIME(3) NULL,
+    `cancelNote` VARCHAR(300) NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_institution_purchases_invoiceNumber_key`(`invoiceNumber`),
+    INDEX `fin_institution_purchases_spaceId_status_idx`(`spaceId`, `status`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `fin_institution_allocations` (
+    `id` VARCHAR(191) NOT NULL,
+    `purchaseId` VARCHAR(191) NOT NULL,
+    `cohortId` VARCHAR(191) NOT NULL,
+    `places` INTEGER NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `fin_institution_allocations_cohortId_idx`(`cohortId`),
+    UNIQUE INDEX `fin_institution_allocations_purchaseId_cohortId_key`(`purchaseId`, `cohortId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `fin_institution_logs` (
+    `id` VARCHAR(191) NOT NULL,
+    `spaceId` VARCHAR(191) NOT NULL,
+    `actorId` VARCHAR(191) NULL,
+    `action` VARCHAR(40) NOT NULL,
+    `objectId` VARCHAR(191) NULL,
+    `details` JSON NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_institution_logs_spaceId_createdAt_idx`(`spaceId`, `createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_institution_purchases` DROP FOREIGN KEY IF EXISTS `fin_institution_purchases_spaceId_fkey`;
+ALTER TABLE `fin_institution_purchases` ADD CONSTRAINT `fin_institution_purchases_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `fin_institution_purchases` DROP FOREIGN KEY IF EXISTS `fin_institution_purchases_offerId_fkey`;
+ALTER TABLE `fin_institution_purchases` ADD CONSTRAINT `fin_institution_purchases_offerId_fkey` FOREIGN KEY (`offerId`) REFERENCES `fin_institution_offers`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `fin_institution_allocations` DROP FOREIGN KEY IF EXISTS `fin_institution_allocations_purchaseId_fkey`;
+ALTER TABLE `fin_institution_allocations` ADD CONSTRAINT `fin_institution_allocations_purchaseId_fkey` FOREIGN KEY (`purchaseId`) REFERENCES `fin_institution_purchases`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_institution_allocations` DROP FOREIGN KEY IF EXISTS `fin_institution_allocations_cohortId_fkey`;
+ALTER TABLE `fin_institution_allocations` ADD CONSTRAINT `fin_institution_allocations_cohortId_fkey` FOREIGN KEY (`cohortId`) REFERENCES `fin_partner_cohorts`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_institution_logs` DROP FOREIGN KEY IF EXISTS `fin_institution_logs_spaceId_fkey`;
+ALTER TABLE `fin_institution_logs` ADD CONSTRAINT `fin_institution_logs_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_institution_offers` DROP CONSTRAINT IF EXISTS `chk_institution_offer`;
+ALTER TABLE `fin_institution_offers` ADD CONSTRAINT `chk_institution_offer` CHECK (`unitAmount` > 0 AND `durationMonths` BETWEEN 1 AND 60);
+ALTER TABLE `fin_institution_purchases` DROP CONSTRAINT IF EXISTS `chk_institution_purchase`;
+ALTER TABLE `fin_institution_purchases` ADD CONSTRAINT `chk_institution_purchase` CHECK (`kind` IN ('purchase', 'extension') AND `status` IN ('invoiced', 'paid', 'cancelled') AND `places` > 0 AND `amount` > 0 AND `endsAt` > `startsAt`);
+ALTER TABLE `fin_institution_allocations` DROP CONSTRAINT IF EXISTS `chk_institution_allocation`;
+ALTER TABLE `fin_institution_allocations` ADD CONSTRAINT `chk_institution_allocation` CHECK (`places` > 0);
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ef0d817329f9f7a8ce7ba7849635ca6a8c07ff76b80eb62e35987eeda7aef292', NOW(3), '20261222140000_institution_seats', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261222140000_institution_seats');

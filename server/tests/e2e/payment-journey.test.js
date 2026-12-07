@@ -63,7 +63,8 @@ describe('payment, end to end (simulated provider)', { skip: findChrome() ? fals
     assert.ok(await b.click(p.admin.add));
     assert.ok(await b.waitFor("Boolean(document.querySelector('#po-name'))"));
     await fill('#po-name', OFFER);
-    await fill('#po-currency', 'dzd');
+    // R20: the currency is chosen in the list of the application's currencies.
+    await b.ev("(() => { const e = document.querySelector('#po-currency'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(e, 'DZD'); e.dispatchEvent(new Event('change', { bubbles: true })); })()");
     await fill('#po-price', '2500,5');
     assert.ok(await b.waitFor("document.body.innerText.includes('2') && document.body.innerText.includes('500,50')"), 'the preview shows the formatted price');
     assert.ok(await b.clickWhere("e => e.closest('form') && e.type === 'submit' && !e.disabled"));
