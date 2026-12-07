@@ -1795,3 +1795,171 @@ span.business-document-warning {
 .pilot-table td .steer-inline {
   margin: 0;
 }
+
+/* 2026-12-07: capital and investors. */
+.inv-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.inv-link-line code {
+  word-break: break-all;
+}
+.investor-pack h3 {
+  margin-block: 18px 6px;
+}
+.investor-public {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+.investor-public h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ECR-0006 (2026-12-07): the vault's tags and filters. */
+.vault-tag-soon {
+  background: color-mix(in srgb, var(--warning, #b45309) 14%, transparent);
+  color: var(--warning, #b45309);
+}
+.vault-tag-late {
+  background: color-mix(in srgb, var(--danger, #b91c1c) 12%, transparent);
+  color: var(--danger, #b91c1c);
+}
+.vault-filters {
+  align-items: flex-end;
+  margin-top: 1.25rem;
+}
+.business-form-row > label.inv-upload {
+  flex-direction: row;
+  align-self: end;
+  justify-content: center;
+  width: auto;
+}
+
+/* ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): reports. */
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: start;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.report-card span {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.report-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.report-bar-col {
+  width: 22%;
+}
+.report-bar {
+  display: block;
+  height: 0.7rem;
+  min-width: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.report-shares {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+.report-shares li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Reports history: the share form, the one-time link, the shares and the
+   audit sit under the line and its buttons, at full width. */
+.business-late li.report-history-item > :not(.business-late-label):not(.inv-actions) {
+  flex-basis: 100%;
+}
+
+/* ECR-0075: clients and what they owe. */
+.customers-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.customers-figures li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+}
+.customers-figures span,
+.customers-figures small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.customers-figures .customers-over {
+  color: var(--danger);
+}
+.customers-table th:first-child,
+.customers-table td:nth-child(5) {
+  text-align: start;
+}
+.customers-table .academy-tag {
+  margin-inline-start: 8px;
+}
+.customers-state-depasse {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+.customers-state-proche {
+  background: color-mix(in srgb, var(--warning, #b45309) 16%, transparent);
+  color: var(--warning, #b45309);
+}
+.customers-sheet h3 {
+  margin-block: 0 6px;
+}
+.customers-sheet h4 {
+  margin-block: 18px 6px;
+}
+.customers-limit {
+  align-items: end;
+}
+/* The clients and the sources tables wrap their cells instead of running past the card. */
+.customers-table th,
+.customers-table td,
+.sources-table th,
+.sources-table td {
+  white-space: normal;
+}
+.sources-table th,
+.sources-table td {
+  text-align: start;
+}
+.customers-sheet .business-late-label .academy-tag,
+.customers-table td .academy-tag {
+  margin-inline-start: 8px;
+}
+.customers-table td small {
+  display: block;
+}

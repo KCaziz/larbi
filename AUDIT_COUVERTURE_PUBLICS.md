@@ -53,44 +53,74 @@ Lot Q, 2e partie (2026-12-06), onglets « Achats et commandes » et « Analytiqu
 - ECR-0263 — Coûts et centres analytiques
 - ECR-0230 — Coûts et centres de rentabilité
 
+Lot S (2026-12-07), onglets « Validation » et « Financement » des Startups (registre aussi pour la Diaspora) :
+
+- ECR-0057 — Proposition de valeur
+- ECR-0058 — Modèle économique
+- ECR-0209 — Modèle économique et prix
+- ECR-0069 — Registre des associés
+
+ECR-0253 (2026-12-07), onglet « Ventes » : facturation récurrente et abonnements.
+
+ECR-0073 (2026-12-07), accueil de l’espace Micro-entreprise : tenir la caisse.
+
+Partiels complétés (2026-12-07) : ECR-0257 (variantes), ECR-0086 et ECR-0121 (vue « Réapprovisionnement » des achats).
+
 ## Manquants, regroupés par module
 
-### Startups — modèle et capital
+Écrans partiels « BFR et trésorerie » (2026-12-07), rubrique Pilotage :
 
-- ECR-0057 — Proposition de valeur (Startups)
-- ECR-0058 — Modèle économique (Startups)
-- ECR-0209 — Modèle économique et prix (Startups)
-- ECR-0069 — Registre des associés (Startups, Diaspora)
+- ECR-0084 — BFR simplifié (Micro-entreprises) : mesuré sur les lots et factures, relevés historisés, comparaison, simulation, prévision
+- ECR-0122 — BFR et cycle industriel (PMI) : matières, encours, finis, délais clients / stock / fournisseurs, cycle de conversion
+- ECR-0124 — Prévision cash industrielle (PMI) : commandes d'achat et de vente non facturées, retard de production, sorties reportables, export
+- ECR-0095 — Prévision glissante 13 semaines (PME, Commerce international) : le plan existant était déjà hebdomadaire et glissant ; ajout de la part assurée / estimée et des paiements projetés
 
-### Facturation
+Écrans partiels « Startups — capital et investisseurs » (2026-12-07), onglet « Financement » :
 
-- ECR-0253 — Facturation récurrente et abonnements (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, PME, Commerce international)
+- ECR-0068 / ECR-0218 — Valorisation et dilution : scénarios de tour sur le registre des associés (valorisation avant / après, options pour l'équipe, plafond de dilution, comparaison, export)
+- ECR-0220 — Salle documentaire investisseur : pièces par rubrique, versions datées avec empreinte, contrôle, complétude
+- ECR-0070 — Dossier investisseurs : synthèse datée (marché, traction, trésorerie, autonomie, montant recherché, preuves, annexes), lien nominatif qui expire et se révoque, consultations suivies
 
-### Micro-entreprises — caisse
+Écrans partiels du contre-audit (2026-12-07) :
 
-- ECR-0073 — Tenir la caisse (Micro-entreprises)
+- ECR-0075 — Clients et carnets de dettes : plafond de crédit et catégorie par client, vente à crédit au-delà du plafond soumise à approbation (journalisée), encours, retard, concentration, clients à relancer, fiche client (factures ouvertes, paiements, journal des rappels), rappel client et notification de la prochaine action, export
+- ECR-0193 — Sources de données et synchronisation : saisie, imports par type et relevés bancaires (dernière mise à jour, statut, incidents, source ancienne), désactiver / réactiver une source, accès extérieurs avec retrait ; aucune connexion automatique annoncée
+
+Écrans partiels « Rapports » (2026-12-07), rubrique « Rapports » (groupe Piloter) de tous les publics :
+
+- ECR-0149 — Choisir un rapport de gestion : catalogue de 6 rapports (activité, ventes par client, achats par famille, créances et dettes par ancienneté, encaissements et décaissements), période, périmètre, aperçu sans enregistrement
+- ECR-0150 — Sélectionner indicateurs et présentation : créateur limité aux indicateurs, calculs, regroupements et filtres prévus ; contrôle ; modèles sauvegardés et versionnés
+- ECR-0151 — Suivre les rapports produits et partagés : instantanés numérotés et versionnés, export CSV, lien de partage nominatif (30 jours au plus) annulable, audit des générations, téléchargements et ouvertures
+
+Écrans partiels « Documents et imports » (2026-12-07), rubrique « Documents et imports » de tous les publics :
+
+- ECR-0006 — Coffre des documents : pièces typées, datées, versionnées avec empreinte, confidentialité, fin de validité et rappel, rattachement à un tiers ; justificatifs de factures et salle documentaire regroupés ; prévisualiser, exporter l'index, révoquer
+- ECR-0038 — Carte et documents administratifs : couvert par le coffre (type, date de délivrance, fin de validité, rappel)
+- ECR-0004 / ECR-0313 — Import CSV et Excel : tiers, articles, factures ; correspondance des colonnes proposée, test ligne par ligne sans écriture, validation, modèles CSV
+- ECR-0330 — Import comptable et correspondance : écritures par le même assistant (journaux, comptes, équilibre, mois clôturés, correspondance des comptes)
+- ECR-0347 — Imports et synchronisations : état par type de données (dernier import, ancienneté, statut, écarts), historique ; pas de connecteur automatique vers un autre logiciel
+
+Les 6 manquants de la section 1 de `test.txt` sont faits. Restent ceux du contre-audit ci-dessous (ECR-0038, ECR-0051, ECR-0143, ECR-0182).
 
 ## Partiels
 
-- ECR-0257 — Catalogue articles, variantes et lots : articles et lots existent, pas de variantes (Micro-entreprises, PME, PMI)
-- ECR-0121 — Approvisionnement industriel : stock présent, pas de plan d’approvisionnement (PMI)
-- ECR-0086 — Plan de réapprovisionnement : stock présent, pas de plan de réapprovisionnement (Micro-entreprises)
-- ECR-0122 — BFR et cycle industriel : BFR en simulateur seulement (PMI)
-- ECR-0084 — BFR simplifié : BFR en simulateur seulement (Micro-entreprises)
-- ECR-0124 — Prévision cash industrielle : plan de trésorerie général, pas industriel (PMI)
-- ECR-0095 — Prévision glissante 13 semaines : plan de trésorerie mensuel, pas glissant 13 semaines (PME, Commerce international)
-- ECR-0068 — Valorisation et dilution : dilution en simulateur, pas d’écran dédié (Startups, Diaspora)
-- ECR-0218 — Capital et dilution pédagogique : dilution en simulateur, pas d’écran dédié (Startups)
-- ECR-0070 — Dossier investisseurs : passeport et partage existent, pas de dossier investisseurs dédié (Startups, Diaspora)
-- ECR-0220 — Salle documentaire investisseur : passeport et partage existent, pas de salle documentaire (Startups)
-- ECR-0006 — Coffre des documents : pièces jointes par objet, pas de coffre central (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, Micro-entreprises, PME, PMI, Commerce international, Diaspora)
-- ECR-0004 — Import CSV et Excel : import de relevé bancaire seulement (Micro-importation, Commerce international)
-- ECR-0313 — Import CSV/Excel : import de relevé bancaire seulement (Micro-importation, Commerce international)
-- ECR-0330 — Import comptable et correspondance : import de relevé bancaire seulement (Micro-importation, Commerce international)
-- ECR-0347 — Imports et synchronisations : import de relevé bancaire seulement (Micro-importation, Commerce international)
-- ECR-0149 — Choisir un rapport de gestion : exports existants, pas de choix de rapport (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, Micro-entreprises, PME, PMI, Commerce international, Diaspora)
-- ECR-0150 — Sélectionner indicateurs et présentation : exports existants, pas de sélection d’indicateurs (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, Micro-entreprises, PME, PMI, Commerce international, Diaspora)
-- ECR-0151 — Suivre les rapports produits et partagés : pas de suivi des rapports produits (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, Micro-entreprises, PME, PMI, Commerce international, Diaspora)
+
+## Vérification du 2026-12-07 (contre-audit)
+
+Les 363 écrans des 9 classeurs relus contre le code : 108 sont cités par leur code `ECR-` dans l’application, 48 sont listés ci-dessus (partiels, manquants), 207 étaient « couverts par rapprochement » et ont été recherchés par leurs mots-clés puis, pour les 39 sans correspondance évidente, par la fonction elle-même (modèles, services, écrans).
+
+**Manquants en plus de ceux ci-dessus** (la fonction n’existe pas dans l’application) :
+
+- ECR-0051 — Passage à une structure supérieure : seuils, scénarios, démarches et coûts pour passer d’auto-entrepreneur à société (Auto-entrepreneurs, Micro-importation)
+- ECR-0143 — Gérer les offres et places attribuées : achat de places par une institution, attribution, factures (public « Institution »)
+- ECR-0182 — Risques, incidents et arbitrages projet : les projets ont jalons, dépenses et partages, pas de registre des risques (probabilité, impact, mitigation, propriétaire)
+
+**Partiels en plus** : ECR-0075 et ECR-0193 faits le 2026-12-07 (voir ci-dessus).
+
+
+**Confirmés couverts** parmi les douteux : ECR-0219 feuille de route produit (projets à jalons pondérés, preuve et validation), ECR-0125 simulation nouvel équipement (projets d’investissement : budget, gain annuel, horizon), ECR-0216 économie unitaire (coût d’acquisition et valeur client), ECR-0217 autonomie de trésorerie, ECR-0254 relances, ECR-0255 avoirs, ECR-0341 newsletter, ECR-0345 veille.
+
+Limite : les 87 écrans au rapprochement « faible » ont été jugés sur leurs mots-clés, pas ouverts un par un ; ils restent à confirmer à l’écran pendant la recette.
 
 ## Points à signaler au client
 

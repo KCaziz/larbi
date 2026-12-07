@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Check, Lock, Mail, Plus, Users, Wallet } from 'lucide-react';
+import { ArrowRight, Check, GraduationCap, Lock, Mail, Plus, Users, Wallet } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth.js';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -35,7 +35,7 @@ export default function SpaceChoicePage() {
 
   // R29: a window — gestion budgétaire, gestion commune, or one public.
   const enter = (window) => {
-    rememberSpace(window.space);
+    if (window.space) rememberSpace(window.space);
     navigate(window.to);
   };
 
@@ -98,6 +98,8 @@ export default function SpaceChoicePage() {
   });
   const mineWindows = [
     ...(opened.includes('particulier') ? halves : []),
+    // Académie FINCLUDIA (2026-12-07): every account has it.
+    { id: 'academy', space: null, to: '/academie', icon: GraduationCap, name: t('academyHome.switchLabel'), text: t('academyHome.switchIntro') },
     ...['professionnel', 'international'].filter((space) => opened.includes(space)).flatMap((space) => publicsOfSpace(user, space, orgs).map((key) => publicWindow(space, key))),
   ];
   const mineIds = new Set(mineWindows.map((window) => window.id));

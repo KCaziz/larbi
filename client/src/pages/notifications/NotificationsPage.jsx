@@ -165,6 +165,23 @@ function NotificationText({ t, language, notification: n }) {
       return t(`notifications.messages.emergencyFund.${n.params.niveau}`);
     case 'learning_to_continue':
       return t('notifications.messages.learningToContinue', { label: n.params.label });
+    // ECR-0073: a cash day closed with a gap above the tolerance.
+    case 'cash_gap':
+      return t('notifications.messages.cashGap', { organisation: n.params.organisation, date: formatDate(language, n.params.date), gap: n.params.gapText });
+    // ECR-0084: the working capital up while the cash is down.
+    case 'wc_rise':
+      return t('notifications.messages.wcRise', { organisation: n.params.organisation, rise: n.params.riseText });
+    // ECR-0006: a document of the vault reaches its end of validity.
+    case 'vault_expiry':
+      return t('notifications.messages.vaultExpiry', { organisation: n.params.organisation, title: n.params.title, date: formatDate(language, n.params.date) });
+    // ECR-0004 / ECR-0313: an import applied, or applied in part / refused.
+    case 'import_done':
+      return t('notifications.messages.importDone', { organisation: n.params.organisation, type: t(`imports.types.${n.params.type}`), count: n.params.created });
+    case 'import_failed':
+      return t('notifications.messages.importFailed', { organisation: n.params.organisation, type: t(`imports.types.${n.params.type}`), created: n.params.created, rejected: n.params.rejected });
+    // ECR-0075: the next action planned with a client who still owes.
+    case 'client_followup':
+      return t('notifications.messages.clientFollowup', { organisation: n.params.organisation, client: n.params.client, date: formatDate(language, n.params.date) });
     // R25: a published regulatory rule that concerns one of the person's organisations.
     case 'reg_rule':
       return t('notifications.messages.regRule', { title: n.params.title, theme: t(`regWatch.themes.${n.params.theme}`), date: n.params.date ? formatDate(language, n.params.date) : '—' });

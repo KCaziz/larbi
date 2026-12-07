@@ -17,6 +17,7 @@ import { EXPENSE_CATEGORIES } from './Pilot.jsx';
 import { CurrencySelect, RuledInput } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { CLIENT_CATEGORIES, CustomersSection, withCreditApproval } from './Customers.jsx';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
 // 19_CYCLE_FACTURE describes it. Quote → invoice (drafted, then issued with
@@ -25,6 +26,59 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // can take now, and the person's role allows.
 
 const REASONS = [
+  // 2026-12-07: clients and their credit limit (ECR-0075).
+  'creditLimitExceeded',
+  'creditApprovalForbidden',
+  'clientOnly',
+  'clientNotFound',
+  // ECR-0193: data sources.
+  'sourceDisabled',
+  'sourceNotFound',
+  // 2026-12-07: management reports.
+  'fieldNotAllowed',
+  'aggregationNotAllowed',
+  'countOnly',
+  'groupingTwice',
+  'measureRequired',
+  'unknownSource',
+  'currencyNotAvailable',
+  'templateNameTaken',
+  'templateNotFound',
+  'reportNotFound',
+  'shareCancelled',
+  'shareNotFound',
+  // 2026-12-07: the vault and the imports.
+  'vaultRevoked',
+  'confidentialNotAllowed',
+  'expiresBeforeDate',
+  'unsupportedFile',
+  'fileTooLarge',
+  'nothingToImport',
+  'missingColumns',
+  'tooManyRows',
+  'unreadableFile',
+  'importTypeNotAllowed',
+  // 2026-12-07: capital and investors.
+  'alreadyRevoked',
+  'noFile',
+  // Lot S (2026-12-07): value proposition, business model, shareholders' register.
+  'proofUnknown',
+  'offerUnknown',
+  'capitalMissing',
+  'sharesOverAuthorized',
+  // ECR-0253: recurring invoicing.
+  'endBeforeStart',
+  'contractEnded',
+  // ECR-0073: the cash register.
+  'cashDayOpen',
+  'cashDayExists',
+  'cashDayClosed',
+  'alreadyReversed',
+  'reasonRequired',
+  'gapNoteRequired',
+  // ECR-0086 / ECR-0121 / ECR-0257.
+  'nothingToOrder',
+  'variantOfVariant',
   // R26: the validation workshop.
   'resultRequired',
   // R27: the creation path of a startup being created.
@@ -259,8 +313,10 @@ export function InvoicingSection({ business, documents, can, run }) {
         <h2 id="business-contacts">
           <UserPlus size={18} aria-hidden="true" /> {t('business.inv.contactsTitle')}
         </h2>
-        <Contacts contacts={list} canWrite={can('contacts.write')} run={runAndReload} />
+        <Contacts contacts={list} canWrite={can('contacts.write')} canCredit={can('customers.credit')} currency={business.currency} run={runAndReload} />
       </section>
+
+      {can('customers.read') && <CustomersSection can={can} run={runAndReload} />}
 
       <section aria-labelledby="business-documents">
         <div className="inv-heading">
@@ -273,7 +329,7 @@ export function InvoicingSection({ business, documents, can, run }) {
           </Button>
         </div>
         <p className="business-blocked-intro">{t('business.inv.intro')}</p>
-        {can('documents.write') && <NewDocument business={business} contacts={list} operations={openOperations} items={items} run={run} />}
+        {can('documents.write') && <NewDocument business={business} contacts={list} operations={openOperations} items={items} can={can} run={runAndReload} />}
 
         <div className="inv-filters" role="group" aria-label={t('business.inv.filter')}>
           {['all', 'quote', 'draft', 'sale', 'purchase'].map((key) => (
@@ -320,9 +376,9 @@ async function exportCsv(t) {
 
 // ---- clients and suppliers --------------------------------------------------
 
-function Contacts({ contacts, canWrite, run }) {
+function Contacts({ contacts, canWrite, canCredit, currency, run }) {
   const { t } = useTranslation();
-  const blank = (kind) => ({ kind, name: '', email: '', phone: '', taxId: '', tradeRegister: '' });
+  const blank = (kind) => ({ kind, name: '', email: '', phone: '', taxId: '', tradeRegister: '', category: '', creditLimit: '' });
   const [form, setForm] = useState(() => blank('client'));
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (event) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
@@ -352,6 +408,9 @@ function Contacts({ contacts, canWrite, run }) {
             event.preventDefault();
             const optional = ['email', 'phone', 'taxId', 'tradeRegister'].filter((field) => form[field].trim());
             const body = { kind: form.kind, name: form.name.trim(), ...Object.fromEntries(optional.map((field) => [field, form[field].trim()])) };
+            // ECR-0075: a client's category and, for those who decide credit, its limit.
+            if (form.kind === 'client' && form.category) body.category = form.category;
+            if (form.kind === 'client' && canCredit && form.creditLimit !== '') body.creditLimit = toMinorUnits(form.creditLimit, currency, { allowZero: true });
             if (await run(() => api.post('/fin/entreprise/tiers', body, { idempotencyKey: key }), 'business.inv.contactCreated')) {
               setKey(newIdempotencyKey());
               setForm(blank(form.kind));
@@ -391,6 +450,22 @@ function Contacts({ contacts, canWrite, run }) {
               <span className="fin-hint">{fieldLabel(t('fields.rules.rc'))}</span>
             </label>
           </div>
+          {form.kind === 'client' && (
+            <div className="business-form-row">
+              <label>
+                {fieldLabel(t('customers.categoryOptional'))}
+                <select value={form.category} onChange={set('category')}>
+                  <option value="">{t('customers.noCategory')}</option>
+                  {CLIENT_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {t(`customers.categories.${c}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {canCredit && <AmountField id="contact-limit" label={t('customers.limitOptional')} currency={currency} value={form.creditLimit} onChange={(creditLimit) => setForm((p) => ({ ...p, creditLimit }))} />}
+            </div>
+          )}
           <Button type="submit" variant="secondary">
             <Plus size={16} aria-hidden="true" />
             {t('business.inv.addContact')}
@@ -405,7 +480,7 @@ function Contacts({ contacts, canWrite, run }) {
 
 const emptyLine = () => ({ label: '', quantity: '1', unitPrice: '', itemId: '' });
 
-function NewDocument({ business, contacts, operations = [], items = [], run }) {
+function NewDocument({ business, contacts, operations = [], items = [], can, run }) {
   const { t, i18n } = useTranslation();
   // R25 (2026-12-01): the quick buttons of the business home open this form
   // with its type chosen (?nouveau=invoice|quote|purchase).
@@ -479,7 +554,8 @@ function NewDocument({ business, contacts, operations = [], items = [], run }) {
     const okKey = quote ? 'business.inv.quoteCreated' : draft ? 'business.inv.draftCreated' : 'business.documentCreated';
     const file = !quote ? fileInput.current?.files?.[0] : null;
     const create = async () => {
-      const answer = await api.post('/fin/entreprise/documents', body, { idempotencyKey: key });
+      // ECR-0075: beyond the client's credit limit, a sale on credit is approved or refused.
+      const answer = await withCreditApproval((approved) => api.post('/fin/entreprise/documents', approved ? { ...body, approbationPlafond: true } : body, { idempotencyKey: approved ? newIdempotencyKey() : key }), { can, t, language: i18n.language, currency: business.currency });
       if (file && answer?.document?.id) await api.upload(`/fin/entreprise/documents/${answer.document.id}/justificatif`, file);
       return answer;
     };
@@ -783,7 +859,7 @@ function DocumentCard({ doc, business, can, run }) {
     accepter: () => api.post(`/fin/entreprise/documents/${doc.id}/accepter`, {}, once()),
     refuser: () => api.post(`/fin/entreprise/documents/${doc.id}/refuser`, {}, once()),
     facturer: () => api.post(`/fin/entreprise/documents/${doc.id}/facturer`, {}, once()),
-    emettre: () => api.post(`/fin/entreprise/documents/${doc.id}/emettre`, {}, once()),
+    emettre: () => withCreditApproval((approved) => api.post(`/fin/entreprise/documents/${doc.id}/emettre`, approved ? { approbationPlafond: true } : {}, once()), { can, t, language: i18n.language, currency: business.currency }),
   };
   // R25-04: une facture d'acompte, deducted from the final invoice.
   const deposit = () => {

@@ -11,9 +11,11 @@ import EmptyState from '../../components/cms/EmptyState.jsx';
 import EducationPanel from '../../components/fincludia/EducationPanel.jsx';
 import '../learn/Certificate.css';
 import '../Pages.css';
+import { useLearnBase } from '../../lib/useToolsBase.js';
 
 export default function MyCertificatesPage() {
   const { t, i18n } = useTranslation();
+  const learnBase = useLearnBase() || '/app';
   useDocumentMeta(t('certificate.mine.title'), t('certificate.mine.intro'));
   const { status, data, reload } = useApi('/learn/certificates');
 
@@ -30,7 +32,7 @@ export default function MyCertificatesPage() {
         {status === 'ready' && data.certificates.length === 0 && (
           <EmptyState icon={Award} title={t('certificate.mine.empty')}>
             <p>{t('certificate.mine.emptyHint')}</p>
-            <Button to="/app/formation" arrow>
+            <Button to={`${learnBase}/formation`} arrow>
               {t('certificate.mine.browse')}
             </Button>
           </EmptyState>
@@ -46,7 +48,7 @@ export default function MyCertificatesPage() {
                 <p className="certificate-number" dir="ltr">
                   {c.certificateNumber}
                 </p>
-                <Button to={`/app/formation/${c.formationSlug}/certificat`} variant="secondary">
+                <Button to={`${learnBase}/formation/${c.formationSlug}/certificat`} variant="secondary">
                   {t('certificate.mine.view')}
                 </Button>
               </article>

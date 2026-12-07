@@ -2487,3 +2487,210 @@ Suite de l'audit `AUDIT_COUVERTURE_PUBLICS.md` : la chaîne achats de la Micro-e
   - natures de centres : centre, projet, produit, client ; analytique tenue par le titulaire, le gestionnaire et le comptable interne ;
   - le résultat de gestion ne couvre que les factures du mois (ni paie ni amortissements) ;
   - une commande client livrée en partie ne s'annule plus.
+
+## R38 — Contre-audit des parcours `public_cible/` et reste à faire (`test.txt`, 2026-12-07)
+
+### R38-01 — Libellés « onglet » à l'écran
+- Statut : `✅ corrigé le 2026-12-07` — 7 textes des écrans Production, Achats et Dépôts renvoyaient à « l’onglet … » (mot interdit à l'écran) : ils disent « la rubrique … ». Test `screens.test.js` vert.
+
+### R38-02 — Mise en ligne des lots P et Q
+- Statut : `✅ fait le 2026-12-07` — les 4 migrations sont dans `larbi-en-ligne/mise-a-jour-base.sql` (blocs rejouables, rejoués deux fois sur une base d'essai, schéma identique). Clôt Q-03.
+
+### R38-03 — « Qualité des données » : c'est interne, à masquer (Invest Lab et autres)
+- Statut : `✅ corrigé le 2026-12-07` — l'onglet « Qualité des données » d'Invest Lab est retiré. Le serveur n'envoie plus la méthodologie, les décisions sur l'univers, les décisions d'architecture ni le registre des sources (sections 1, 2, 13 et 14 du document). Il réécrit aussi les phrases destinées aux développeurs (« le moteur de production doit… », « FINCLUDIA doit l'afficher comme target_profit_rate », liste des champs stockés).
+- La « Qualité des données » de la Synthèse mensuelle et de la santé financière porte sur les propres saisies de la personne (pointage, catégories) : gardée.
+
+### R38-04 — Plus aucune mention des fichiers internes (« Annexe A » et autres)
+- Statut : `✅ corrigé le 2026-12-07` — Invest Lab : « Annexe A — » et « Annexe B — » retirés des titres, ainsi que les numéros de sections du document (« 3.1 », « 12. »…) ; onglet « Rendements des actions ». Marché : « document de référence » et « Document FINCLUDIA Portefeuille… » deviennent « données de marché publiées ». Simulateur de crédit : « Les offres du référentiel » devient « Les offres repères ». Santé financière et formation : plus de nom de fichier ni d'onglet dans les sources renvoyées (fr, en, ar).
+- Test : `tests/unit/investLab.test.js` vérifie que rien d'interne n'est envoyé.
+
+### R38-05 — Boutons collés (« Voir le marché pédagogique » et « InvestLab », et ailleurs)
+- Statut : `✅ corrigé le 2026-12-07` — un bouton n'avait aucune marge : deux boutons à la suite, hors d'un conteneur qui les espace, se touchaient. Règle globale `client/src/styles/buttonSpacing.css` : deux boutons voisins sont espacés de 8 px (côte à côte) et 4 px (l'un au-dessus de l'autre) ; aucune marge ajoutée dans les 862 conteneurs qui espacent déjà leurs éléments (`gap`). Fichier généré par `client/scripts/generate-button-spacing.mjs` (à relancer après un changement de CSS).
+
+## Lot S — Startups : modèle et capital (2026-12-07, `public_cible/`)
+
+### S-01 — Proposition de valeur, modèle économique et prix, registre des associés
+- Statut : `✅ fait le 2026-12-07`.
+- ECR-0057 (onglet Validation) : segment, problème, bénéfice ; chaque enregistrement est une nouvelle version ; les preuves sont les hypothèses de l'atelier de validation ; sans hypothèse validée de la bonne nature, la partie est marquée « non démontré » et la proposition reste « Hypothèse » ; une preuve supprimée est signalée ; deux enregistrements concurrents : le second est refusé (409).
+- ECR-0058 / ECR-0209 (onglet Validation) : scénarios (offres avec unité, prix, coût variable, volume ; charges fixes ; partenaires critiques ; canaux ; croissance ; horizon ; budget de lancement). Calculs : marge unitaire, seuil en unités par offre, taux de marge, seuil de rentabilité en ventes du mois, résultat prévisionnel sur l'horizon, trésorerie cumulée et mois du point mort ; « Tester prix » sans rien enregistrer ; comparaison des scénarios ; export CSV ; prévision bloquée sans unité de revenu ; seuil « inaccessible » si le prix ne couvre pas le coût variable.
+- ECR-0069 (onglet Financement) : parts autorisées, associés par catégorie, émissions datées (prix par part facultatif) ; détention par associé et par catégorie ; jamais plus de parts émises qu'autorisées (vérifié sous verrou : deux émissions simultanées ne passent pas toutes les deux) ; simulation d'émission (dilution, valorisation après levée) sans écriture ; annulation d'une émission avec motif ; chaque changement au journal ; export CSV ; mention « conformité aux statuts à confirmer hors FINCLUDIA ».
+- Serveur : migration `20261221120000_startup_model_capital` (5 tables + contraintes CHECK) ; `services/finStartupModel.service.js`, `controllers/finStartupModel.controller.js`, `validation/finStartupModel.schemas.js` ; routes `/fin/entreprise/proposition-valeur`, `/modele-economique`, `/associes`.
+- Client : `pages/entreprise/StartupModel.jsx`, fr/en/ar.
+- Tests : `tests/functional/finStartupModel.test.js` (10/10) ; cohérence, sécurité et unitaires 1270/1270.
+- Mise en ligne : bloc rejouable ajouté à `larbi-en-ligne/mise-a-jour-base.sql` (validé deux passes, schéma identique).
+
+### S-02 — Choix par défaut à faire valider par le client
+- Statut : `⏳ à valider` :
+  - registre : lu par le titulaire, le gestionnaire financier et le comptable interne ; tenu par le titulaire et le gestionnaire financier ;
+  - proposition et modèle : lus par tous les membres, écrits par ceux qui écrivent dans l'atelier de validation ;
+  - une partie est « démontrée » par une hypothèse validée : segment ← marché, problème ← problème, bénéfice ← solution, prix, canal ou autre ;
+  - même croissance mensuelle pour toutes les offres ; aucun délai de paiement dans la trésorerie prévisionnelle ;
+  - dépendance critique : partenaire déclaré critique, offre faisant 80 % des ventes ou plus, canal unique ;
+  - catégories d'associés : fondateur, associé, investisseur, salarié, autre.
+
+## ECR-0253 — Facturation récurrente et abonnements (2026-12-07, `public_cible/`)
+
+### F-01 — Contrats récurrents et factures brouillon
+- Statut : `✅ fait le 2026-12-07` — onglet Ventes (Professions libérales, Auto-entrepreneurs, Micro-importation, Startups, Micro-entreprises, PME, PMI, Commerce international).
+- Contrat : client, intitulé, périodicité (mensuelle, trimestrielle, semestrielle, annuelle), prix HT et taxe déclarée par période, prochaine émission, fin facultative ; suspendre, reprendre, terminer (toujours depuis la version lue : 409 sinon).
+- « Générer les brouillons » : chaque période échue devient une facture brouillon du circuit habituel (sans numéro, émise ensuite avec les autres) ; rejouée ou cliquée deux fois, aucune période n'est facturée deux fois ; au plus 24 périodes rattrapées par passage ; un contrat arrivé à sa fin passe « Terminé » ; client archivé : contrat ignoré et signalé.
+- Indicateurs : revenu mensuel récurrent (MES-0486, « non calculable » sans contrat actif), échéances, brouillons, prévision des 12 prochains mois.
+- Serveur : migration `20261221130000_recurring_invoicing` ; `services/finRecurring.service.js`, `controllers/finRecurring.controller.js`, `validation/finRecurring.schemas.js` ; routes `/fin/entreprise/facturation-recurrente`. Permissions `recurring.read` / `recurring.write` (module Ventes).
+- Client : `pages/entreprise/Recurring.jsx`, fr/en/ar.
+- Tests : `tests/functional/finRecurring.test.js` (6/6).
+- Mise en ligne : bloc rejouable ajouté à `larbi-en-ligne/mise-a-jour-base.sql`.
+
+### F-02 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : un 31 devient le dernier jour des mois plus courts ; la taxe est déclarée par contrat (aucun taux supposé) ; revenu mensuel = prix de la période ÷ nombre de mois ; tenue par titulaire, gestionnaire, comptable interne et collaborateur.
+
+## ECR-0073 — Tenir la caisse (Micro-entreprises, 2026-12-07)
+
+### C-01 — Caisse du jour
+- Statut : `✅ fait le 2026-12-07` — en tête de l'accueil de l'espace Micro-entreprise (nouveau module « caisse », réservé au PUB-05).
+- Ouverture avec le solde (proposé : le compté de la dernière fermeture) ; une seule journée ouverte à la fois, une caisse par date ; entrées et sorties d'espèces ; montant théorique ; clôture avec le solde compté : écart = compté − (ouverture + entrées − sorties), à expliquer s'il n'est pas nul.
+- Caisse fermée : aucune opération, seulement une contrepassation avec motif (l'écart est recalculé) ; une opération ne se contrepasse qu'une fois. « Voir écarts » : les journées clôturées avec un écart. Tout est au journal.
+- Écart au-delà de la tolérance : notification « Écarts de caisse » au titulaire et aux gestionnaires financiers.
+- Serveur : migration `20261221140000_cash_register` (dans `mise-a-jour-base.sql`) ; `services/finCash.service.js`, `controllers/finCash.controller.js`, `validation/finCash.schemas.js` ; routes `/fin/entreprise/caisse`.
+- Client : `pages/entreprise/Cash.jsx`, fr/en/ar. Tests : `tests/functional/finCash.test.js` (3/3).
+
+### C-02 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : tolérance d'écart 1 000 DA ; caisse tenue par titulaire, gestionnaire, comptable interne et collaborateur ; une seule journée ouverte à la fois ; la caisse n'est pas encore reliée aux factures payées en espèces (saisie séparée).
+
+## Écrans partiels — Stock et approvisionnement (2026-12-07, `test.txt` section 2)
+
+### SP-01 — ECR-0086 Plan de réapprovisionnement, ECR-0121 Approvisionnement industriel
+- Statut : `✅ fait le 2026-12-07` — vue « Réapprovisionnement » de l'onglet Achats et commandes (Micro-entreprise, PME, PMI).
+- Par article : disponible (stock − réservé + commandes en cours), consommation par jour (saisie, sinon calculée sur 90 jours), stock de sécurité, offres fournisseurs comparées (coût rendu = prix + transport + autres frais, délai, quantité minimum) ; seuil de commande = consommation × délai + sécurité ; quantité conseillée ; rupture estimée ; impact cash. Champs manquants : « non calculable », jamais 0.
+- Calendrier des commandes, cash à prévoir par mois, dépendance fournisseur (part des achats prévus) ; « Créer la proposition d'achat » : bons de commande brouillon par fournisseur, approuvés ensuite dans la vue Achats.
+- Serveur : migration `20261221150000_supply_plan_variants` (dans `mise-a-jour-base.sql`) ; `services/finSupply.service.js` ; routes `/fin/entreprise/reapprovisionnement`, `/stock/articles/:id/fiche`. Client : `pages/entreprise/Supply.jsx`. Tests : `tests/functional/finSupply.test.js` (2/2) ; achats, dépôts, R26 (18/18).
+
+### SP-02 — ECR-0257 Catalogue : variantes
+- Statut : `✅ fait le 2026-12-07` — une variante (taille, couleur…) est un article à part entière rattaché à son modèle (nom « Modèle — variante », même unité, même famille) ; famille, coût standard et prix indicatif sur l'article (coûts et prix masqués au magasinier).
+
+### SP-03 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : la quantité conseillée couvre 30 jours au-delà du seuil ; les bons de commande brouillon et approuvés comptent comme « en commande » ; un fournisseur au-delà de 50 % des achats prévus est une dépendance forte ; une offre par article et par fournisseur.
+
+## Écrans partiels — BFR et trésorerie (2026-12-07, `test.txt` section 2)
+
+### BT-01 — ECR-0084 BFR simplifié, ECR-0122 BFR et cycle industriel
+- Statut : `✅ fait le 2026-12-07` — section « Besoin en fonds de roulement » de la rubrique Pilotage (Micro-entreprise, PME, PMI, importateurs : là où il y a un stock).
+- BFR = stock + créances clients − dettes fournisseurs + autres postes saisis (actif / dettes d'exploitation). En PMI : matières (articles non fabriqués), encours (consommations des ordres en cours, au coût des lots), produits finis (articles d'une nomenclature ou d'un ordre).
+- Délais sur 90 jours : clients, rotation du stock, fournisseurs, cycle de conversion ; BFR en jours de ventes ; facteurs dominants (part de chaque poste) ; comparaison avec le dernier relevé (variation par poste, effet sur la trésorerie).
+- Simulations sans enregistrement : baisse du stock (trésorerie libérée), évolution des ventes (BFR prévu, trésorerie à prévoir).
+- Aucun poste : formulaire d'ouverture (stock déclaré). Stock déclaré sans lot : confiance faible. Encours sans coût : BFR partiel. Coût des lots ≠ coût standard de plus de 10 % : avertissement. BFR en hausse et trésorerie en baisse : alerte et notification « BFR en hausse » au titulaire et aux gestionnaires financiers ; BFR en hausse à ventes stables : alerte.
+- Serveur : migration `20261221160000_working_capital` (dans `mise-a-jour-base.sql`) ; `services/finWorkingCapital.service.js` ; routes `/fin/entreprise/bfr`, `/bfr/releves` ; permissions `workingcap.read` / `workingcap.write`. Client : `pages/entreprise/WorkingCapital.jsx`, fr/en/ar.
+
+### BT-02 — ECR-0124 Prévision cash industrielle, ECR-0095 Prévision glissante 13 semaines
+- Statut : `✅ fait le 2026-12-07` — le plan de trésorerie à 13 semaines existant (glissant, hebdomadaire) gagne l'option « Inclure les commandes en cours » (cochée d'office en PMI) : commandes d'achat approuvées payées à la livraison prévue + délai de paiement, commandes clients confirmées encaissées à la date souhaitée + retard de production choisi. Seul le reste non facturé compte : une commande facturée n'est jamais comptée deux fois.
+- Chaque semaine distingue la part estimée (budgets, commandes) de la part assurée (factures). Achats approuvés non reçus tombant avant la première semaine en tension : listés comme reportables. Export CSV.
+- Tests : `tests/functional/finWorkingCapital.test.js` (2/2) ; pilotage et caisse (13/13 avec) ; cohérence (51/51).
+
+### BT-03 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : délais calculés sur 90 jours ; « ventes stables » = ±10 % sur 30 jours ; écart de valorisation signalé au-delà de 10 % ; montants des commandes hors taxes ; la prévision suppose stock, créances et dettes fournisseurs proportionnels aux ventes.
+
+## Écrans partiels du contre-audit — Clients et sources de données (2026-12-07)
+
+### CS-01 — ECR-0075 Clients et carnet de dettes
+- Statut : `✅ fait le 2026-12-07` — bloc « Encours clients » dans Ventes et achats, pour tous les publics qui vendent (la spécification vise les Micro-entreprises).
+- Ce qu'un client doit n'est jamais saisi : c'est le reste dû de ses factures de vente émises (règlements et avoirs déduits), dans la devise de l'organisation.
+- Catégorie (particulier, professionnel, revendeur, administration, autre) et plafond de crédit facultatifs, à la création du client ou sur sa fiche. Fixer ou changer le plafond : titulaire et gestionnaire financier seulement.
+- « Plafond dépassé : vente crédit requiert approbation » : une facture émise à crédit (création ou émission d'un brouillon) qui ferait dépasser le plafond est refusée ; le titulaire ou le gestionnaire financier voit les montants et peut approuver, l'approbation est inscrite au journal. Une vente payée comptant n'est jamais bloquée. Les factures créées automatiquement (contrats récurrents, imports, livraisons) ne sont pas bloquées.
+- Vue : encours total, part en retard, concentration (premier client, trois premiers), clients à relancer (en retard sans rappel depuis 15 jours), plafonds dépassés, factures sans client nommé, filtre « seulement les clients qui doivent », export CSV.
+- Fiche client : factures ouvertes avec retard, paiements reçus, journal des rappels (rappels de factures et rappels sur tout l'encours). « Enregistrer un rappel » garde le montant dû ce jour-là ; à la date de prochaine action, notification « Rappel client à reprendre » au titulaire et au gestionnaire financier (une fois).
+- Serveur : migration `20261221200000_customer_credit` ; `services/finCustomers.service.js` ; routes `/fin/entreprise/clients…` ; permissions `customers.read`, `customers.credit`. Client : `pages/entreprise/Customers.jsx`, fr/en/ar.
+- Tests : `tests/functional/finCustomers.test.js` (2/2) ; facturation et contrats récurrents sans régression.
+
+### CS-02 — ECR-0193 Sources de données et synchronisation
+- Statut : `✅ fait le 2026-12-07` — bloc « Sources de données et accès » dans Documents et imports.
+- Sources : saisie dans FINCLUDIA, import de tiers, d'articles, de factures, d'écritures, relevés bancaires (si la comptabilité est ouverte au rôle). Pour chacune : dernière mise à jour, statut du dernier lot, incidents (imports incomplets sur 90 jours et lignes écartées ; lignes bancaires non rapprochées), « ancienne » après 30 jours sans nouvelle donnée.
+- Désactiver une source (avec un motif) : tout import de ce type est refusé jusqu'à sa réactivation ; ce qui a déjà été repris reste. Geste inscrit au journal.
+- Aucune connexion automatique n'est annoncée : l'écran le dit (aucune banque, aucun logiciel partenaire raccordé).
+- Accès donnés : mandats, cabinets comptables, partages avec un financeur en cours, avec « retirer l'accès » pour qui en a le droit.
+- Au passage : les tiers et pièces créés par un import sont maintenant marqués « importé » (ils étaient marqués « saisi »).
+- Serveur : migration `20261221210000_data_sources` ; `services/finSources.service.js` ; routes `/fin/entreprise/sources…`. Client : `pages/entreprise/Sources.jsx`, fr/en/ar.
+- Tests : `tests/functional/finSources.test.js` (1/1), imports sans régression, cohérence verte. Captures vérifiées (aucune clé brute, aucun mot interne).
+- Correctif de test : `tests/functional/finRecurring.test.js` ne démarrait plus (il se connectait à la base de développement) ; import de `setup-env.js` ajouté en première ligne.
+
+### CS-03 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : catégories de client ; « proche du plafond » à 80 % ; « à relancer » après 15 jours sans rappel ; plafond fixé et dépassement approuvé par le titulaire ou le gestionnaire financier ; factures automatiques non bloquées par le plafond ; source « ancienne » après 30 jours ; écran des sources réservé au titulaire, au gestionnaire financier et au comptable interne.
+
+## Écrans partiels — Rapports de gestion (2026-12-07, `test.txt` section 2)
+
+### RP-01 — ECR-0149 Choisir un rapport de gestion
+- Statut : `✅ fait le 2026-12-07` — nouvelle rubrique « Rapports » (groupe Piloter), commune à tous les publics, visible des rôles qui lisent la finance.
+- Catalogue de 6 rapports : synthèse d'activité, ventes par client, achats par famille, créances par ancienneté, dettes fournisseurs par ancienneté, encaissements et décaissements. Période, périmètre (un client ou un fournisseur), devise de l'organisation. « Prévisualiser » calcule sans rien enregistrer ; la source (nombre de lignes, période, devise, date de calcul) et les données partielles (factures en devises, pièces sans tiers ou sans famille) sont affichées sous le tableau.
+- Aucun historique : message invitant à partir du catalogue ou d'un modèle vierge.
+
+### RP-02 — ECR-0150 Sélectionner indicateurs et présentation
+- Statut : `✅ fait le 2026-12-07` — créateur : données (factures ou règlements), indicateurs avec calcul (somme, moyenne, minimum, maximum, nombre), deux regroupements, filtres. Seuls les indicateurs prévus sont acceptés : tout autre champ est refusé par le serveur (« Indicateur non autorisé »).
+- « Contrôler » liste les problèmes ; modèles sauvegardés, nom unique, version incrémentée à chaque modification, suppression sans toucher aux rapports déjà générés.
+
+### RP-03 — ECR-0151 Suivre les rapports produits et partagés
+- Statut : `✅ fait le 2026-12-07` — chaque génération est un instantané figé, numéroté, versionné (même rapport régénéré = version suivante), téléchargeable en CSV.
+- Partage par lien nominatif (destinataire, 1 à 30 jours), affiché une seule fois ; page publique en lecture avec export CSV ; annulation immédiate (lien expiré : « demander un nouveau lien »). Audit : génération, téléchargement, partage, annulation, ouverture et téléchargement par le destinataire.
+- Serveur : migration `20261221190000_business_reports` (dans `mise-a-jour-base.sql`) ; `services/finReports.service.js` ; routes `/fin/entreprise/rapports…` et `/rapports-partages/:secret` ; permissions `reports.read` (lecteurs de la finance) et `reports.write` (titulaire, gestionnaire financier, comptable interne). Client : `pages/entreprise/Reports.jsx`, `pages/rapports/SharedReportPage.jsx`, fr/en/ar.
+- Tests : `tests/functional/finReports.test.js` (2/2), cohérence (46/46 avec documents et imports). Capture vérifiée (aucune clé brute, aucun mot interne).
+
+### RP-04 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : liste des 6 rapports du catalogue ; lien de partage 30 jours au plus ; rôles (génération et partage : titulaire, gestionnaire financier, comptable interne) ; rapports dans la seule devise de l'organisation (règlements des factures en devises signalés comme données partielles) ; tranches d'ancienneté 1-30, 31-60, 61-90, plus de 90 jours.
+
+## Écrans partiels — Documents et imports (2026-12-07, `test.txt` section 2)
+
+### DI-01 — ECR-0006 Coffre des documents (et ECR-0038)
+- Statut : `✅ fait le 2026-12-07` — nouvelle rubrique « Documents et imports » (groupe Organisation), commune à tous les publics.
+- Pièces typées (juridique, fiscal, social, banque, assurance, contrat, facture, justificatif, RH, autre), datées, avec fin de validité et tiers rattaché facultatifs. Chaque dépôt crée une version datée avec son empreinte SHA-256 ; historique des versions. Seuls les PDF et images sont acceptés, reconnus par leur contenu ; un fichier trop gros est refusé. Le contenu des fichiers n'est jamais analysé.
+- Les justificatifs de ventes et d'achats et les pièces de la salle documentaire apparaissent dans le coffre, en lecture, avec l'objet auquel ils se rattachent.
+- Confidentiel : visible du titulaire, du gestionnaire financier et du comptable interne seulement (inexistant pour les autres rôles). Révoquer : la pièce sort de la liste courante, reste dans l'historique avec son motif. Filtres par type, recherche, export de l'index (CSV, sans les fichiers).
+- Fin de validité dans 30 jours : notification « Document bientôt expiré » au titulaire et au gestionnaire financier (une fois par échéance, générée à la consultation du coffre).
+- Couvre aussi ECR-0038 « Carte et documents administratifs » (type, délivrance, expiration).
+
+### DI-02 — ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 Imports
+- Statut : `✅ fait le 2026-12-07` — assistant d'import CSV (« ; », « , » ou tabulation, guillemets, UTF-8 ou Windows-1252) et Excel (.xlsx, première feuille), 5 000 lignes et 5 Mo au plus.
+- Données : tiers, articles (si le stock fait partie de l'activité), factures de vente et d'achat (numéro propre, tiers absent créé), écritures comptables (si la comptabilité fait partie de l'activité). Chaque type demande aussi le droit correspondant.
+- Correspondance des colonnes proposée d'après leurs noms, modifiable ; « Tester » contrôle chaque ligne (champs, dates, montants, devise, doublons, totaux) sans rien enregistrer ; « Valider » crée. Ce qui existe déjà n'est jamais créé deux fois ; un même fichier déjà importé est signalé. Lignes en anomalie : import refusé, ou seulement des lignes acceptées si la personne le coche. Écritures : tout ou rien (pièces équilibrées, mois clôturés refusés).
+- État des imports par type (dernier import, ancienneté, statut, écarts), historique, modèles CSV téléchargeables. Notifications « Import validé » (aux autres gestionnaires) et « Import à reprendre » (application partielle).
+- Les relevés bancaires restent importés dans Comptabilité › Banque. Pas de synchronisation automatique avec un autre logiciel.
+- Correctif au passage : l'import d'écritures existant (2 Mo annoncés) était limité à 100 Ko par le serveur ; les routes d'import acceptent maintenant 8 Mo.
+- Serveur : migration `20261221180000_vault_imports` (dans `mise-a-jour-base.sql`) ; `services/finVault.service.js`, `services/finImports.service.js` ; routes `/fin/entreprise/coffre…`, `/fin/entreprise/imports…` ; permissions `vault.read` / `vault.write` / `vault.confidential`, `imports.read` / `imports.write`. Client : `pages/entreprise/Documents.jsx`, fr/en/ar.
+- Tests : `tests/functional/finVaultImports.test.js` (3/3) ; paie et comptabilité, cohérence (44/44 avec). Capture vérifiée (aucune clé brute, aucun mot interne).
+
+### DI-03 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : rappel 30 jours avant la fin de validité ; liste des types de pièces ; rôles (confidentiel : titulaire, gestionnaire financier, comptable interne ; import : les mêmes) ; une facture importée dans une autre devise est refusée (à saisir avec son cours daté) ; limites 5 000 lignes / 5 Mo.
+
+## Écrans partiels — Startups : capital et investisseurs (2026-12-07, `test.txt` section 2)
+
+### SI-01 — ECR-0068 / ECR-0218 Valorisation et dilution
+- Statut : `✅ fait le 2026-12-07` — onglet « Financement » (Startups, PME, PMI ; module « investisseurs »), sous le registre des associés.
+- Simulation sur le registre réel : valorisation après = avant + apport ; part des nouveaux investisseurs = apport / valorisation après ; options pour l'équipe créées avant le tour ; nouveau nombre de parts, prix par part, part des fondateurs avant / après, tableau associé par associé.
+- Registre vide : les pourcentages seuls et le message « créez d'abord le registre des fondateurs ». Valorisation nulle ou négative : rien n'est calculé, la limite est expliquée. Dilution au-delà du plafond choisi : alerte. Scénarios enregistrés, comparables côte à côte, exportables (CSV). Rien n'est émis dans le registre.
+
+### SI-02 — ECR-0220 Salle documentaire investisseur
+- Statut : `✅ fait le 2026-12-07` — 9 rubriques attendues (statuts, registre du commerce, pacte, comptes, prévisionnel, table de capitalisation, contrats, propriété intellectuelle, équipe) + « autre ». Chaque dépôt crée une version datée avec son empreinte ; historique des versions ; pièce marquée « contrôlée » ; pièce confidentielle ; taux de complétude et pièces manquantes.
+
+### SI-03 — ECR-0070 Dossier investisseurs
+- Statut : `✅ fait le 2026-12-07` — aperçu calculé sur les données de l'organisation (marché et proposition de valeur, traction ou « avant revenus », trésorerie, consommation, autonomie, montant recherché d'après un scénario, répartition du capital, preuves validées, prévision / réel, annexes, pistes de vérification).
+- Génération seulement avec le consentement coché, pour un destinataire nommé, lien valable 1 à 90 jours. Le lien n'est affiché qu'une fois (seule son empreinte est conservée). Pièce confidentielle non autorisée ou sans fichier : exclue et signalée. Lien révoqué ou expiré : page « ce lien n'est plus valide ». Consultations et téléchargements comptés. Mention : aucun investissement n'est automatisé.
+- Page publique : `/dossier-investisseur/…` (sans compte).
+- Serveur : migration `20261221170000_investors_data_room` (dans `mise-a-jour-base.sql`) ; `services/finInvestors.service.js` ; routes `/fin/entreprise/levees`, `/salle-documentaire`, `/dossiers-investisseurs`, public `/investisseurs/dossiers/…` ; permissions `investors.read` / `investors.write`. Client : `pages/entreprise/Investors.jsx`, `pages/investisseurs/InvestorPackPage.jsx`, fr/en/ar.
+- Tests : `tests/functional/finInvestors.test.js` (2/2) ; modèle startup et cohérence (52/52 avec).
+
+### SI-04 — Choix par défaut à faire valider
+- Statut : `⏳ à valider` : options pour l'équipe comptées avant le tour (dans la valorisation avant) ; validité du lien 30 jours par défaut, 90 au plus ; rubriques attendues de la salle documentaire ; rôles : titulaire et gestionnaire financier préparent et partagent, comptable interne consulte.
+
+## R39 — Remarques du client (2026-12-07, fin de `test.txt`)
+
+### R39-01 — « Il y a que celle de 50/30/20 et je n'arrive pas à l'utiliser »
+- Statut : `✅ corrigé le 2026-12-07`.
+- Cause : la page « Méthodes de budget » plantait à l'ouverture (« Une erreur inattendue est survenue ») — une variable de langue manquait dans le panneau des méthodes ; 50/30/20 étant présélectionnée, rien d'autre ne s'affichait.
+- Les 4 méthodes (50/30/20, 80/20, base zéro, enveloppes) sont maintenant des cartes visibles, chacune avec son explication.
+- Sans revenu enregistré sur la période, la répartition était impossible : on peut désormais saisir le montant à répartir (non enregistré), voir la proposition puis l'appliquer. On peut aussi répartir un autre montant que les revenus.
+- Vérifié par capture (aucune erreur dans la page). Tests : `tests/functional/finAcademy.test.js` (répartition sur montant saisi), budgets (34/34 avec).
+
+### R39-02 — Académie FINCLUDIA : un espace à part, accessible directement
+- Statut : `✅ fait le 2026-12-07` — nouvel espace `/academie`, avec son propre menu (accueil, catalogue, mes formations, missions, apprendre, progression, certificats), ouvert à tous les comptes quels que soient leurs espaces.
+- Intégré aux autres solutions : présent dans le sélecteur d'espaces de toutes les fenêtres et sur la page « Mes espaces ». La formation reste aussi disponible dans la gestion budgétaire, comme demandé. Un lien ouvert dans l'Académie y reste.
+
+### R39-03 — Formations réparties par public
+- Statut : `✅ fait le 2026-12-07` — un parcours par public : les 5 profils particuliers (Avenir, Campus, Premier Revenu, Mon Argent, Épargne & Investissement) et les 10 publics entreprise / international. L'accueil de l'Académie montre d'abord les parcours de la personne (son profil et les publics de ses organisations), puis tous les autres, regroupés.
+- Chaque parcours a ses thèmes et son certificat ; tant que le contenu n'est pas publié, il est dit « en préparation ». Dans l'administration, une formation peut maintenant être rattachée aux publics entreprise (en plus des profils particuliers) : elle apparaît alors sous le parcours de ce public.
+- À fournir par le client : le contenu des 15 parcours (adresses `parcours-…` prévues) et la validation des thèmes et des intitulés de certificats proposés.

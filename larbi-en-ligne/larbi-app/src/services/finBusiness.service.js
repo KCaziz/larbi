@@ -264,7 +264,9 @@ async function assertNumberFree(prisma, businessId, kind, docType, number) {
 
 export async function createDocument(prisma, ctx, body) {
   const { business } = ctx;
-  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, ...fields } = body;
+  // `stockMoved` (internal, never from a request: the route's schema is strict): the goods already left the
+  // stock with their delivery (Lot Q, ECR-0262) — the invoice must not draw them a second time.
+  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, ...fields } = body;
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
     throw new HttpError(422, 'Unknown document kind', { reason: 'unknownKind' });
   }
@@ -361,7 +363,7 @@ export async function createDocument(prisma, ctx, body) {
         });
         // R25-04: an issued invoice moves the stock now; a draft or a quote waits.
         if (docType === 'invoice' && state === 'issued') {
-          if (document.kind === 'sale' && rows) {
+          if (document.kind === 'sale' && rows && !stockMoved) {
             const drawnCost = await drawSaleFromStock(tx, business, document, lines ?? []);
             if (drawnCost !== null && fields.costExcl === undefined) document = await tx.finBusinessDocument.update({ where: { id: document.id }, data: { costExcl: drawnCost } });
           }

@@ -47,3 +47,13 @@ describe('InvestLab', () => {
     assert.equal(cpa.series.find((p) => p.year === 2020).status, 'NOT_LISTED');
   });
 });
+
+// 2026-12-07 (client): the internal part of the document never reaches the screen.
+test('the overview sends no internal section, no annex, no storage field', async () => {
+  const { investLabOverview } = await import('../../src/services/investLab.service.js');
+  const overview = investLabOverview();
+  const text = JSON.stringify(overview);
+  for (const word of ['Annexe', 'Méthodologie', 'Décisions d’architecture', 'Registre des sources', 'target_profit_rate', 'bank_id', 'moteur de production']) assert.ok(!text.includes(word), word);
+  assert.ok(overview.sections.every((s) => s.view && !/^\d{1,2}\.\s/.test(s.title)));
+  assert.equal(overview.sources, undefined);
+});

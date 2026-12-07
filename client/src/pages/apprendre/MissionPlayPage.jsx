@@ -12,12 +12,14 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Missions.css';
+import { useLearnBase } from '../../lib/useToolsBase.js';
 
 // Playing one mission (P8-17): one choice per step, then the result — what each
 // choice did and why, the rule in words, and the badge. It is all fictive:
 // nothing here reads or writes the person's own accounts.
 export default function MissionPlayPage() {
   const { t, i18n } = useTranslation();
+  const learnBase = useLearnBase() || '/app';
   const { slug } = useParams();
   const mission = useApi(`/fin/missions/${slug}`);
   useDocumentMeta(mission.data?.mission.title ?? t('missions.title'));
@@ -44,7 +46,7 @@ export default function MissionPlayPage() {
 
   return (
     <>
-      <PageHeader back={{ to: '/app/apprendre/missions', label: t('missions.backToList') }} icon={Target} title={m.title} subtitle={m.summary} maxWidth={760} />
+      <PageHeader back={{ to: `${learnBase}/apprendre/missions`, label: t('missions.backToList') }} icon={Target} title={m.title} subtitle={m.summary} maxWidth={760} />
       <div className="fin-page-narrow">
         <p className="fin-hint">{t('missions.startingAmount', { amount: money(m.startingAmount) })}</p>
 

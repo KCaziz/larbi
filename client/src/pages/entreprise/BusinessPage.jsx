@@ -33,6 +33,13 @@ import { TaxSection } from './Tax.jsx';
 import { FirmsSection } from './Firms.jsx';
 import { WatchSection } from './Watch.jsx';
 import { StartupValidationSection } from './StartupValidation.jsx';
+import { RecurringSection } from './Recurring.jsx';
+import { CashSection } from './Cash.jsx';
+import { WorkingCapitalSection } from './WorkingCapital.jsx';
+import { InvestorsSection } from './Investors.jsx';
+import { DocumentsSection } from './Documents.jsx';
+import { ReportsSection } from './Reports.jsx';
+import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
@@ -245,6 +252,8 @@ function BusinessSpace({ space }) {
           {current === 'home' && entreprise.publicKey === 'PUB-03' && (
             <StartupCreationPath can={can} run={run} tabs={tabs} onOpen={setTab} onCreated={() => window.location.assign(spaceByKey(space).home)} />
           )}
+          {/* ECR-0073 (2026-12-07): the cash register, at the top of the Micro-entreprise's home. */}
+          {current === 'home' && can('cashbook.read') && <CashSection business={entreprise} can={can} run={run} />}
           {current === 'home' && entreprise.publicKey !== 'PUB-03' && (
             <>
               {/* La phrase qui cadre tout le reste, au-dessus des chiffres et
@@ -344,6 +353,8 @@ function BusinessSpace({ space }) {
           {/* P13-05, lot B (19_CYCLE_FACTURE): clients, quotes, invoices,
               credit notes, reminders, export. */}
           {current === 'sales' && <InvoicingSection business={entreprise} documents={documents.data?.documents ?? []} can={can} run={run} />}
+          {/* ECR-0253 (2026-12-07): recurring invoicing, under the invoices. */}
+          {current === 'sales' && can('recurring.read') && <RecurringSection business={entreprise} can={can} run={run} />}
 
           {/* P13-05, lot D: micro-import and international trade. */}
           {current === 'trade' && <TradeSection business={entreprise} can={can} run={run} />}
@@ -363,6 +374,10 @@ function BusinessSpace({ space }) {
               {can('finance.read') && <PassportSection can={can} run={run} />}
               {can('finance.read') && <ReceivablesFinancingSection business={entreprise} can={can} run={run} />}
               {can('finance.read') && <CampaignsSection business={entreprise} can={can} run={run} />}
+              {/* Lot S (2026-12-07): ECR-0069, the shareholders' register. */}
+              {can('captable.read') && <CapTableSection business={entreprise} can={can} run={run} />}
+              {/* 2026-12-07: valuation and dilution, data room, investor pack (ECR-0068, ECR-0218, ECR-0220, ECR-0070). */}
+              {can('investors.read') && <InvestorsSection business={entreprise} can={can} run={run} />}
             </>
           )}
           {current === 'hr' && (
@@ -377,7 +392,14 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
-          {current === 'validation' && <StartupValidationSection can={can} run={run} />}
+          {current === 'validation' && (
+            <>
+              <StartupValidationSection can={can} run={run} />
+              {/* Lot S (2026-12-07): ECR-0057, ECR-0058, ECR-0209. */}
+              <ValuePropositionSection can={can} run={run} />
+              <BusinessModelSection business={entreprise} can={can} run={run} />
+            </>
+          )}
           {current === 'watch' && <WatchSection onOpenCompany={can('org.update') ? () => setTab('company') : null} />}
 
           {current === 'stock' && <StockSection currency={entreprise.currency} canWrite={can('stock.write')} showValues={readsFinance} run={run} />}
@@ -390,7 +412,9 @@ function BusinessSpace({ space }) {
 
           {current === 'steer' && (
             <>
-              <CashPlanSection currency={entreprise.currency} canWrite={can('cash.write')} run={run} />
+              <CashPlanSection currency={entreprise.currency} canWrite={can('cash.write')} run={run} industrial={entreprise.publicKey === 'PUB-07'} />
+              {/* ECR-0084 / ECR-0122 (2026-12-07): the working capital. */}
+              {can('workingcap.read') && <WorkingCapitalSection business={entreprise} can={can} run={run} />}
               <SteeringSection dashboard={dashboard.data} currency={entreprise.currency} />
               <BudgetSection currency={entreprise.currency} canWrite={can('budget.write')} run={run} />
 
@@ -412,6 +436,10 @@ function BusinessSpace({ space }) {
               </section>
             </>
           )}
+
+          {/* ECR-0006 / ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07). */}
+          {current === 'reports' && <ReportsSection business={entreprise} can={can} run={run} />}
+          {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}
 
           {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}

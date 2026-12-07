@@ -5,6 +5,7 @@ import {
   BUSINESS_DOCUMENT_KINDS,
   BUSINESS_LEGAL_FORMS,
   BUSINESS_PAYMENT_METHODS,
+  CLIENT_CATEGORIES,
   COST_NATURES,
   EXPENSE_CATEGORIES,
   REMINDER_CHANNELS,
@@ -98,6 +99,27 @@ export const createContactSchema = z
     address: optionalText(300),
     country: z.string().regex(/^[A-Z]{2}$/).optional().nullable(),
     note: optionalText(300),
+    // ECR-0075: a client's category and credit limit (minor units).
+    category: z.enum(CLIENT_CATEGORIES).optional().nullable(),
+    creditLimit: z.number().int().min(0).max(MAX_STORED_AMOUNT).optional().nullable(),
+  })
+  .strict();
+
+export const customerUpdateSchema = z
+  .object({
+    version: z.number().int().min(1),
+    category: z.enum(CLIENT_CATEGORIES).optional().nullable(),
+    creditLimit: z.number().int().min(0).max(MAX_STORED_AMOUNT).optional().nullable(),
+  })
+  .strict()
+  .refine((b) => b.category !== undefined || b.creditLimit !== undefined, { message: 'Nothing to change' });
+
+export const customerReminderSchema = z
+  .object({
+    channel: z.enum(REMINDER_CHANNELS),
+    sentAt: isoDate.optional(),
+    note: optionalText(300),
+    nextActionAt: isoDate.optional().nullable(),
   })
   .strict();
 
@@ -137,6 +159,8 @@ export const createDocumentSchema = z
     number: shortText(40).optional(),
     // Une facture en brouillon ne crée aucune créance tant qu'elle n'est pas émise.
     draft: z.boolean().optional(),
+    // ECR-0075: the person approves a sale on credit beyond the client's limit.
+    approbationPlafond: z.boolean().optional(),
     label: shortText(200),
     contactId: z.string().uuid().optional().nullable(),
     issuedAt: isoDate,
@@ -200,6 +224,7 @@ export const issueDocumentSchema = z
   .object({
     issuedAt: isoDate.optional(),
     dueAt: isoDate.optional().nullable(),
+    approbationPlafond: z.boolean().optional(),
   })
   .strict();
 
@@ -255,11 +280,18 @@ export const dashboardQuerySchema = z.object({ from: isoDate.optional(), to: iso
 
 export const createItemSchema = z
   .object({
-    name: shortText(160),
-    unit: shortText(20),
+    // ECR-0257: a variant names its model item and what distinguishes it; its name and unit come from the model.
+    name: shortText(160).optional(),
+    unit: shortText(20).optional(),
     reference: optionalText(60),
+    parentId: z.string().uuid().optional(),
+    variant: optionalText(120),
+    category: optionalText(60),
+    standardCost: z.number().int().min(0).max(1e13).optional().nullable(),
+    listPrice: z.number().int().min(0).max(1e13).optional().nullable(),
   })
-  .strict();
+  .strict()
+  .refine((b) => (b.parentId ? Boolean(b.variant) : Boolean(b.name && b.unit)), { message: 'name and unit, or parentId and variant' });
 
 const quantity = z.number().positive().max(1_000_000_000).refine((q) => Math.round(q * 1000) === q * 1000, { message: 'At most three decimals' });
 
@@ -304,6 +336,9 @@ export const cashPlanQuerySchema = z
   .object({
     // Scénario : les clients paient N jours plus tard (CNV-12, rien n'est créé).
     retardClients: z.coerce.number().int().min(0).max(365).optional(),
+    // ECR-0124 / ECR-0095: the orders not invoiced yet, and a production delay (days) on the sales.
+    commandes: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+    retardProduction: z.coerce.number().int().min(0).max(365).optional(),
   })
   .strict();
 

@@ -8,6 +8,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import '../../components/fincludia/Fincludia.css';
 import './Missions.css';
+import { useLearnBase } from '../../lib/useToolsBase.js';
 
 // The missions of the person's profile (P8-17): short series of choices on a
 // FICTIVE sum. The list shows what was played and the best badge earned, and
@@ -43,6 +44,7 @@ function CertificationCard({ t, status }) {
 
 export default function MissionsPage() {
   const { t } = useTranslation();
+  const learnBase = useLearnBase() || '/app';
   useDocumentMeta(t('missions.title'), t('missions.intro'));
   const list = useApi('/fin/missions');
   const certification = useApi('/fin/missions/certification');
@@ -52,7 +54,7 @@ export default function MissionsPage() {
 
   return (
     <>
-      <PageHeader back={{ to: '/app/progression', label: t('missions.backToProgress') }} icon={Target} title={t('missions.title')} subtitle={t('missions.intro')} maxWidth={760} />
+      <PageHeader back={{ to: `${learnBase}/progression`, label: t('missions.backToProgress') }} icon={Target} title={t('missions.title')} subtitle={t('missions.intro')} maxWidth={760} />
       <div className="fin-page-narrow">
         <p className="missions-fictive">{t('missions.fictive')}</p>
         {certification.data?.certification && <CertificationCard t={t} status={certification.data.certification} />}
@@ -62,7 +64,7 @@ export default function MissionsPage() {
           <ul className="missions-list">
             {list.data.missions.map((mission) => (
               <li key={mission.slug}>
-                <Link to={`/app/apprendre/missions/${mission.slug}`}>
+                <Link to={`${learnBase}/apprendre/missions/${mission.slug}`}>
                   <strong>{mission.title}</strong>
                   <span>{mission.summary}</span>
                 </Link>

@@ -217,6 +217,41 @@ const sharedRoutes = {
   ],
 };
 
+// Académie FINCLUDIA (2026-12-07): the learning in a window of its own, reached directly — the same screens
+// as the budget management's « Apprendre », open to every signed-in account.
+const academyRoutes = {
+  path: '/academie',
+  element: <RequireAuth />,
+  errorElement: <ErrorPage />,
+  children: [
+    {
+      element: <MaintenanceGate />,
+      children: [
+        {
+          lazy: lazyPage(() => import('../layouts/AcademyLayout.jsx')),
+          children: [
+            { index: true, lazy: lazyPage(() => import('../pages/academie/AcademyHomePage.jsx')) },
+            { path: 'formation', lazy: lazyPage(() => import('../pages/learn/CatalogPage.jsx')) },
+            { path: 'formation/:slug', lazy: lazyPage(() => import('../pages/learn/FormationPage.jsx')) },
+            { path: 'formation/:slug/quiz/:quizId', lazy: lazyPage(() => import('../pages/learn/QuizPage.jsx')) },
+            { path: 'formation/:slug/cours/:courseId', lazy: lazyPage(() => import('../pages/learn/CoursePage.jsx')) },
+            { path: 'formation/:slug/certificat', lazy: lazyPage(() => import('../pages/learn/CertificatePage.jsx')) },
+            { path: 'mes-formations', lazy: lazyPage(() => import('../pages/account/MyFormationsPage.jsx')) },
+            { path: 'apprendre', lazy: lazyPage(() => import('../pages/apprendre/ApprendrePage.jsx')) },
+            { path: 'apprendre/termes/:slug', lazy: lazyPage(() => import('../pages/apprendre/TermPage.jsx')) },
+            { path: 'apprendre/guides/:slug', lazy: lazyPage(() => import('../pages/apprendre/GuidePage.jsx')) },
+            { path: 'apprendre/missions', lazy: lazyPage(() => import('../pages/apprendre/MissionsPage.jsx')) },
+            { path: 'apprendre/missions/:slug', lazy: lazyPage(() => import('../pages/apprendre/MissionPlayPage.jsx')) },
+            { path: 'progression', lazy: lazyPage(() => import('../pages/apprendre/PassportPage.jsx')) },
+            { path: 'certificats', lazy: lazyPage(() => import('../pages/account/MyCertificatesPage.jsx')) },
+            { path: '*', element: <NotFoundPage /> },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 // Administration (recette R8-09): a window of its own, like the two
 // applications, with the same top bar — its switcher offers « Administration »
 // to administrators only. It used to sit inside the showcase site's layout,
@@ -362,6 +397,10 @@ const publicPages = () => [
       { path: 'reinitialiser-mot-de-passe', lazy: lazyPage(() => import('../pages/auth/ResetPasswordPage.jsx')) },
       // Public: anyone holding a certificate number can check it.
       { path: 'verification', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },
+      // ECR-0070 (2026-12-07): an investor pack, opened by its recipient through its link.
+      { path: 'dossier-investisseur/:secret', lazy: lazyPage(() => import('../pages/investisseurs/InvestorPackPage.jsx')) },
+      // ECR-0151 (2026-12-07): a report shared by a short link.
+      { path: 'rapport-partage/:secret', lazy: lazyPage(() => import('../pages/rapports/SharedReportPage.jsx')) },
       { path: 'verification/:number', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },
       // Public tools and learning pages (P8-02): a visitor reads them here,
       // a signed-in person is sent to the same page inside the application.
@@ -407,6 +446,7 @@ export const router = createBrowserRouter([
   { path: '/commerce-international', element: <Navigate to="/international?public=PUB-09" replace /> },
   spaceChoiceRoute,
   sharedRoutes,
+  academyRoutes,
   adminRoutes,
   { path: '/espaces', element: <Navigate to="/partage" replace /> },
   {

@@ -519,3 +519,49 @@
   margin: 4px 0 0;
   padding-inline-start: 1.1rem;
 }
+
+/* 2026-12-07: the budgeting methods as cards, every one in view. */
+.budget-method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.budget-method-cards legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.budget-method-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: start;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.budget-method-card span {
+  font-size: 0.88rem;
+  opacity: 0.85;
+}
+.budget-method-card:hover,
+.budget-method-card:focus-visible {
+  border-color: var(--accent);
+}
+.budget-method-card.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.budget-allocation-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-block: 8px;
+}

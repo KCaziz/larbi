@@ -21,26 +21,12 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // credit decision; never a recommendation. The tables are the document's, as
 // published (« — » and N/C are never zero).
 
-const VIEWS = [
-  ['market', ['3. ', '3.', '4. ']],
-  // 2026-12-05 (client): « l'annexe A devrait être mise en valeur et intégrée au parcours
-  // tout en haut avec les autres parcours » — a view of its own, second.
-  ['annexA', ['Annexe A']],
-  ['stock', []],
-  ['debt', ['5.', '6. ']],
-  ['savings', ['7.']],
-  ['currencies', ['8.']],
-  ['islamic', ['9.']],
-  ['metals', ['10. ', '11. ']],
-  ['backtest', ['12.', 'Annexe B']],
-  ['quality', ['1. ', '2.', '13.', '14. ']],
-];
+// 2026-12-07 (client): the « Qualité des données » view is internal and is gone; the server sends each
+// public section with its view, its title cleaned of the internal document's numbering and annexes.
+const VIEWS = ['market', 'annexA', 'stock', 'debt', 'savings', 'currencies', 'islamic', 'metals', 'backtest'];
 
-// A section belongs to a view by the number its title starts with (« 3.1 » is in « 3. »).
-const inView = (title, prefixes) => prefixes.some((p) => (p.endsWith('. ') ? title.startsWith(p) : title.startsWith(p)));
-
-function Sections({ sections, prefixes, exclude = [] }) {
-  const list = sections.filter((s) => s.title && inView(s.title, prefixes) && !exclude.some((e) => s.title.startsWith(e)));
+function Sections({ sections, view }) {
+  const list = sections.filter((s) => s.view === view);
   return list.map((s) => (
     <section key={s.title} className="investlab-section" aria-label={s.title}>
       {s.level === 1 ? <h2>{s.title}</h2> : <h3 className="pilot-subtitle">{s.title}</h3>}
@@ -84,14 +70,13 @@ export default function InvestLabPage() {
   const [view, setView] = useState('market');
   useDocumentMeta(t('investLab.title'), t('investLab.intro'));
   const data = lab.data;
-  const prefixes = VIEWS.find(([k]) => k === view)?.[1] ?? [];
   return (
     <>
       <PageHeader icon={LineChart} title={t('investLab.title')} subtitle={t('investLab.intro')} maxWidth={1100} />
       <div className="business-page">
         <Notice variant="info">{t('investLab.notice')}</Notice>
         <div className="business-tabs" role="tablist" aria-label={t('investLab.views')}>
-          {VIEWS.map(([key]) => (
+          {VIEWS.map((key) => (
             <button key={key} type="button" role="tab" aria-selected={view === key} className={view === key ? 'business-tab is-on' : 'business-tab'} onClick={() => setView(key)}>
               {t(`investLab.tabs.${key}`)}
             </button>
@@ -106,7 +91,7 @@ export default function InvestLabPage() {
             {view === 'annexA' && <Notice variant="info">{t('investLab.annexAIntro')}</Notice>}
             {view !== 'stock' && (
               <div className={view === 'annexA' ? 'investlab-highlight' : undefined}>
-                <Sections sections={data.sections} prefixes={prefixes} exclude={view === 'quality' ? ['12.'] : view === 'market' ? ['13.', '14.'] : []} />
+                <Sections sections={data.sections} view={view} />
               </div>
             )}
           </>

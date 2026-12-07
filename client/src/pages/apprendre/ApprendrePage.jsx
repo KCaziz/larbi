@@ -12,7 +12,7 @@ import Button from '../../components/ui/Button.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
-import { useToolsBase } from '../../lib/useToolsBase.js';
+import { useLearnBase, useToolsBase } from '../../lib/useToolsBase.js';
 import './Apprendre.css';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
@@ -34,6 +34,7 @@ const GROUPS = [
 // FINCLUDIA public first.
 export default function ApprendrePage() {
   const toolsBase = useToolsBase();
+  const learnBase = useLearnBase();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -102,7 +103,7 @@ export default function ApprendrePage() {
     const id = `${item.kind}:${item.id}`;
     return (
       <li className="apprendre-card" key={item.id}>
-        <Link to={group.to(item, toolsBase)} className="apprendre-card-main">
+        <Link to={group.to(item, learnBase)} className="apprendre-card-main">
           <Icon size={18} aria-hidden="true" />
           <span className="apprendre-card-title">{item.title}</span>
         </Link>

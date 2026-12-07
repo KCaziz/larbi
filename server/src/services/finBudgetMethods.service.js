@@ -104,10 +104,12 @@ function mappingTable(mapping) {
  *
  * `view` is buildBudgetView's, `envelopes` loadBudgetData's (with their category).
  */
-export function methodAllocation({ method, budget, view, envelopes, categories, savingsCategoryId = null }) {
+export function methodAllocation({ method, budget, view, envelopes, categories, savingsCategoryId = null, amount = null }) {
   const targets = TARGETS[method];
   if (!targets) return { methode: method, disponible: false, raison: 'methodWithoutShares' };
-  const base = view.ressources?.resultat ?? null;
+  // The period's income; else the amount the person gives to distribute (2026-12-07), never saved.
+  const income = view.ressources?.resultat ?? null;
+  const base = amount ?? income;
   if (!base || base <= 0) return { methode: method, disponible: false, raison: 'noIncome' };
   const mapping = budget.methodMapping ?? {};
   const pocketOfEnvelope = (envelope) => {
@@ -147,5 +149,5 @@ export function methodAllocation({ method, budget, view, envelopes, categories, 
     const largest = pocket.enveloppes.reduce((a, b) => (b.actuel > a.actuel ? b : a));
     largest.propose += pocket.cible - given;
   }
-  return { methode: method, disponible: true, base, poches: pockets, aCreer: toCreate, pochesSansEnveloppe: missing, enveloppesNonClassees: unclassified };
+  return { methode: method, disponible: true, base, baseSaisie: amount !== null && amount !== undefined, revenusPeriode: income, poches: pockets, aCreer: toCreate, pochesSansEnveloppe: missing, enveloppesNonClassees: unclassified };
 }

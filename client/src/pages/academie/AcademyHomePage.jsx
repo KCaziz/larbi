@@ -1,0 +1,112 @@
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Award, Briefcase, Globe2, GraduationCap, User } from 'lucide-react';
+import { useApi } from '../../lib/useApi.js';
+import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
+import PageHeader from '../../components/layout/PageHeader.jsx';
+import LoadingState from '../../components/ui/LoadingState.jsx';
+import ErrorState from '../../components/ui/ErrorState.jsx';
+import './Academy.css';
+
+// Académie FINCLUDIA (2026-12-07): one parcours per public, for a rise in skills — the person's own first,
+// then every other public, grouped (particuliers, entreprises, international). A parcours not yet published
+// is said « en préparation », never hidden.
+const GROUPS = [
+  { key: 'particulier', icon: User },
+  { key: 'entreprise', icon: Briefcase },
+  { key: 'international', icon: Globe2 },
+];
+
+export default function AcademyHomePage() {
+  const { t } = useTranslation();
+  const data = useApi('/fin/academie');
+  useDocumentMeta(t('academyHome.title'));
+  if (data.status === 'loading' && !data.data) return <LoadingState />;
+  if (!data.data) return <ErrorState message={t('state.loadError')} onRetry={data.reload} />;
+  const v = data.data;
+  const mine = v.parcours.filter((p) => p.pourVous);
+
+  return (
+    <>
+      <PageHeader icon={GraduationCap} title={t('academyHome.title')} subtitle={t('academyHome.subtitle')} maxWidth={1100} />
+      <div className="academy-page">
+        {mine.length > 0 && (
+          <section aria-labelledby="academy-mine">
+            <h2 id="academy-mine">{t('academyHome.mineTitle')}</h2>
+            <div className="academy-grid">
+              {mine.map((track) => (
+                <TrackCard key={track.code} track={track} highlight />
+              ))}
+            </div>
+          </section>
+        )}
+        {GROUPS.map(({ key, icon: Icon }) => {
+          const tracks = v.parcours.filter((p) => p.groupe === key && !p.pourVous);
+          if (tracks.length === 0) return null;
+          return (
+            <section key={key} aria-labelledby={`academy-${key}`}>
+              <h2 id={`academy-${key}`}>
+                <Icon size={18} aria-hidden="true" /> {t(`academyHome.groups.${key}`)}
+              </h2>
+              <div className="academy-grid">
+                {tracks.map((track) => (
+                  <TrackCard key={track.code} track={track} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+        {v.pourTous.length > 0 && (
+          <section aria-labelledby="academy-all">
+            <h2 id="academy-all">{t('academyHome.forEveryone')}</h2>
+            <ul className="academy-list">
+              {v.pourTous.map((f) => (
+                <li key={f.slug}>
+                  <Link to={`/academie/formation/${f.slug}`}>{f.title}</Link>
+                  {f.etat && <span className="academy-tag">{t(`academyHome.states.${f.etat}`)}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p className="academy-more">
+          <Link to="/academie/formation">{t('academyHome.allCatalogue', { count: v.totalFormations })}</Link>
+        </p>
+      </div>
+    </>
+  );
+}
+
+function TrackCard({ track, highlight = false }) {
+  const { t } = useTranslation();
+  const base = `academyHome.tracks.${track.code}`;
+  return (
+    <article className={`academy-card${highlight ? ' is-mine' : ''}`}>
+      <header>
+        <h3>{t(`${base}.name`)}</h3>
+        {highlight && <span className="academy-tag is-mine">{t('academyHome.forYou')}</span>}
+      </header>
+      <p>{t(`${base}.contents`)}</p>
+      <p className="academy-cert">
+        <Award size={14} aria-hidden="true" /> {t(`${base}.certificate`)}
+      </p>
+      {track.parcours ? (
+        <Link className="academy-cta" to={`/academie/formation/${track.parcours.slug}`}>
+          {t(track.parcours.etat === 'termine' ? 'academyHome.review' : track.parcours.etat ? 'academyHome.continue' : 'academyHome.start')}
+        </Link>
+      ) : (
+        <p className="academy-preparing">{t('academyHome.preparing')}</p>
+      )}
+      {track.formations.length > 0 && (
+        <ul className="academy-list">
+          {track.formations.map((f) => (
+            <li key={f.slug}>
+              <Link to={`/academie/formation/${f.slug}`}>{f.title}</Link>
+              {f.etat && <span className="academy-tag">{t(`academyHome.states.${f.etat}`)}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}

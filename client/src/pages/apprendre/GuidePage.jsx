@@ -8,11 +8,12 @@ import PageHeader from '../../components/layout/PageHeader.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import RichContent from '../../components/ui/RichContent.jsx';
-import { useToolsBase } from '../../lib/useToolsBase.js';
+import { useLearnBase, useToolsBase } from '../../lib/useToolsBase.js';
 import './Apprendre.css';
 
 export default function GuidePage() {
   const toolsBase = useToolsBase();
+  const learnBase = useLearnBase();
   const { t, i18n } = useTranslation();
   const { slug } = useParams();
   const guide = useApi(withLang(`/apprendre/guides/${slug}`, i18n.language));
@@ -24,7 +25,7 @@ export default function GuidePage() {
   const { guide: g } = guide.data;
   return (
     <>
-      <PageHeader icon={BookOpen} title={g.title} back={{ to: `${toolsBase}/apprendre`, label: t('apprendre.back') }} />
+      <PageHeader icon={BookOpen} title={g.title} back={{ to: `${learnBase}/apprendre`, label: t('apprendre.back') }} />
       <div className="apprendre-page apprendre-term-page">
         <RichContent html={g.body} />
         {/* "Simuler" (C21): shown only when an administrator attached a

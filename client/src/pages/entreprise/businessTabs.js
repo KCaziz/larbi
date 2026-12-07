@@ -1,4 +1,4 @@
-import { BadgeCent, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { Archive, BadgeCent, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 
@@ -6,11 +6,11 @@ import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 // R22, its own address (/pro/ventes, /international/import-export...): they
 // are the menu of the business spaces' sidebar.
 export const TAB_GROUPS = [
-  { key: 'steer', tabs: ['home', 'steer', 'analytics', 'tools', 'watch'] },
+  { key: 'steer', tabs: ['home', 'steer', 'reports', 'analytics', 'tools', 'watch'] },
   { key: 'trade', tabs: ['sales', 'purchasing', 'stock', 'production', 'trade'] },
   { key: 'funding', tabs: ['validation', 'projects', 'funding'] },
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
-  { key: 'organisation', tabs: ['company', 'team'] },
+  { key: 'organisation', tabs: ['documents', 'company', 'team'] },
 ];
 export const TAB_ICONS = {
   home: House,
@@ -33,6 +33,10 @@ export const TAB_ICONS = {
   hr: Users,
   payroll: BadgeCent,
   accounting: Calculator,
+  // ECR-0006 / ECR-0004 (2026-12-07): the vault and the imports, common to every public.
+  documents: Archive,
+  // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports.
+  reports: FileSpreadsheet,
   company: FileBadge,
   team: UserCog,
 };
@@ -54,6 +58,8 @@ export const TAB_SLUGS = {
   hr: 'rh',
   payroll: 'paie',
   accounting: 'comptabilite',
+  documents: 'documents',
+  reports: 'rapports',
   company: 'fiche',
   team: 'equipe',
 };
@@ -112,6 +118,10 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
     // R26: the validation workshop, for the publics that have it (PUB-03, PUB-04).
     can('validation.read') && 'validation',
     readsFinance && 'steer',
+    // ECR-0006 / ECR-0004 (2026-12-07): the vault and the imports.
+    (can('vault.read') || can('imports.read')) && 'documents',
+    // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07).
+    hasBusiness && can('reports.read') && 'reports',
     // R20: the company file (NIF, RC, NIS), read by every member, changed by the holder.
     can('org.read') && 'company',
     (can('members.manage') || can('journal.read')) && 'team',

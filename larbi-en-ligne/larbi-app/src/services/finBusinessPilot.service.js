@@ -41,6 +41,8 @@ export function stockLots(moves = []) {
     const lot = byId.get(move.lotId);
     if (!lot) continue;
     if (move.kind === 'loss') lot.losses += move.quantity;
+    // Lot P: what a manufacturing order gives back (ECR-0113 « Retour stock »).
+    else if (move.kind === 'return') lot.outs -= move.quantity;
     else lot.outs += move.quantity;
   }
   return lots.map((lot) => {

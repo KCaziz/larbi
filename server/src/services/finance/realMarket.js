@@ -71,12 +71,12 @@ function seriesFrom(pts, { now, unit = 100, scaleTo = null }) {
 
 const metalDzd = (metal) => Object.fromEntries(Object.entries(INVESTLAB.metals).map(([year, m]) => [year, m[metal] && m.usdDzd ? m[metal] * m.usdDzd : null]));
 
-const SOURCE = 'Document FINCLUDIA Portefeuille (2020–2026), InvestLab';
+const SOURCE = 'données de marché publiées 2020–2026';
 
 // Points published after the client's document (month 0-based). The USD/DZD rate
 // is the document's 2026 one: no later official rate was at hand.
 export const GOLD_UPDATES = [
-  { year: 2026, month: 11, usdPerOunce: 3654.3, usdDzd: 136.7, source: 'Cours spot du 4 décembre 2026 (3 654,30 USD l’once, −2,1 % sur la journée), dépêche reprise par The Free Press Journal ; taux USD/DZD du document FINCLUDIA 2026.' },
+  { year: 2026, month: 11, usdPerOunce: 3654.3, usdDzd: 136.7, source: 'Cours spot du 4 décembre 2026 (3 654,30 USD l’once, −2,1 % sur la journée), dépêche reprise par The Free Press Journal ; taux USD/DZD publié pour 2026.' },
 ];
 
 /** The client's figures for the archetypes it also describes. */

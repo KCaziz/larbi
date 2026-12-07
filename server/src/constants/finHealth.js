@@ -174,7 +174,7 @@ export const READINESS_INCOME_STABILITY = {
   irregular_verified: { score: 50, label: 'Revenu irrégulier vérifié' },
   unverified: { score: 20, label: 'Revenu non vérifié' },
 };
-export const READINESS_INCOME_STABILITY_SOURCE = 'heuristique FINCLUDIA (onglet 11_Readiness), non réglementaire';
+export const READINESS_INCOME_STABILITY_SOURCE = 'heuristique FINCLUDIA, non réglementaire';
 
 // L'effort, quand le plafond de la banque est connu. Exprimé en part du
 // plafond, pas en taux d'effort absolu.

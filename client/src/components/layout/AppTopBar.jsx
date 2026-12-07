@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, LayoutDashboard, LifeBuoy, Lock, LogOut, Menu, Plus, Users, Wallet } from 'lucide-react';
+import { Check, ChevronDown, GraduationCap, LayoutDashboard, LifeBuoy, Lock, LogOut, Menu, Plus, Users, Wallet } from 'lucide-react';
 import { BUSINESS_SPACES, INTERNATIONAL_SOLUTIONS, SPACES, userSolutions, publicsOfSpace, spaceOfPublicKey, rememberSpace, rememberedSpace, spaceName, userSpaces } from '../../config/spaces.js';
 import { currentPublic, useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import '../../pages/espaces/SpaceChoice.css';
@@ -50,7 +50,7 @@ export default function AppTopBar({ app = 'budget', menu = null, space: spacePro
   // « Gestion budgétaire / Gestion commune » halves moved into the space
   // switcher, which lists every space of the account in one place.
   const apps = user?.role === 'admin' ? [{ key: 'admin', to: '/admin', labelKey: 'nav.admin', icon: LayoutDashboard }] : [];
-  const home = app === 'shared' ? '/partage' : app === 'admin' ? '/admin' : (SPACES.find((entry) => entry.key === space)?.home ?? '/app');
+  const home = app === 'shared' ? '/partage' : app === 'admin' ? '/admin' : app === 'academy' ? '/academie' : (SPACES.find((entry) => entry.key === space)?.home ?? '/app');
 
   return (
     <header className={`app-topbar${menu ? ' app-topbar-with-menu' : ''}`}>
@@ -183,7 +183,7 @@ function SpaceSwitch({ space, app }) {
   const windowKey = [asked, kept, currentOrg && (currentOrg.publicKey ?? 'aucun')].find(inSpace);
   const herePublic = BUSINESS_SPACES.includes(space) ? (windowKey ? (windowKey === 'aucun' ? null : windowKey) : (publicsOfSpace(user, space, organisations)[0] ?? null)) : undefined;
   // The window the person is in: a half of the personal space, a public, or a space.
-  const here = app === 'shared' ? 'shared' : app === 'budget' ? 'budget' : herePublic !== undefined ? `${space}:${herePublic}` : space;
+  const here = app === 'academy' ? 'academy' : app === 'shared' ? 'shared' : app === 'budget' ? 'budget' : herePublic !== undefined ? `${space}:${herePublic}` : space;
   const publicLabel = (spaceKey, publicKey) => (publicKey ? t(`workspaces.publics.${publicKey}.name`) : t(`workspaces.${spaceKey}.name`));
   const halves = [
     { key: 'budget', to: '/app', icon: Wallet, labelKey: 'appNav.budgetApp', introKey: 'workspaces.budget.intro' },
@@ -220,8 +220,8 @@ function SpaceSwitch({ space, app }) {
           if (!open && business) orgs.reload();
           setOpen((value) => !value);
         }}>
-        {here === 'shared' ? <Users size={16} aria-hidden="true" /> : current.key === 'particulier' ? <Wallet size={16} aria-hidden="true" /> : <current.icon size={16} aria-hidden="true" />}
-        <span className="app-space-label">{here === 'shared' ? t('appNav.sharedApp') : current.key === 'particulier' ? t('appNav.budgetApp') : herePublic !== undefined && (herePublic || organisations.length) ? publicLabel(current.key, herePublic) : spaceName(t, current.key, user)}</span>
+        {here === 'academy' ? <GraduationCap size={16} aria-hidden="true" /> : here === 'shared' ? <Users size={16} aria-hidden="true" /> : current.key === 'particulier' ? <Wallet size={16} aria-hidden="true" /> : <current.icon size={16} aria-hidden="true" />}
+        <span className="app-space-label">{here === 'academy' ? t('academyHome.switchLabel') : here === 'shared' ? t('appNav.sharedApp') : current.key === 'particulier' ? t('appNav.budgetApp') : herePublic !== undefined && (herePublic || organisations.length) ? publicLabel(current.key, herePublic) : spaceName(t, current.key, user)}</span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {open && (
@@ -250,6 +250,8 @@ function SpaceSwitch({ space, app }) {
                     ));
                   })(),
             )}
+            {/* Académie FINCLUDIA (2026-12-07): open to every account, whatever its spaces. */}
+            <li key="academy">{item('academy', '/academie', GraduationCap, t('academyHome.switchLabel'), t('academyHome.switchIntro'))}</li>
           </ul>
           {notOpened.length > 0 && (
             <div className="app-space-more">

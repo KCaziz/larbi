@@ -33,6 +33,12 @@ import {
   firmReviewSchema,
 } from '../validation/finBusiness.schemas.js';
 import { Router } from 'express';
+import { getAnalytics, getDepots, getSalesOrders, postCostCenter, postDelivery, postDepot, postInventory, postSalesInvoice, postSalesOrder, postSalesOrderStep, postTransfer, putAllocationKeys, putAssignment, putMinStock } from '../controllers/finErp.controller.js';
+import { allocationKeysSchema, analyticsQuerySchema, assignmentSchema, costCenterSchema, createSalesOrderSchema, deliverySchema, depotSchema, inventorySchema, minStockSchema, salesInvoiceSchema, salesOrderStepSchema, transferSchema } from '../validation/finPurchasing.schemas.js';
+import { getPurchasing, postPurchaseInvoice, postPurchaseOrder, postPurchaseOrderStep, postReception, putSupplierRisk, putSupplierTerms } from '../controllers/finPurchasing.controller.js';
+import { createPurchaseOrderSchema, purchaseInvoiceSchema, purchaseOrderStepSchema, purchasingQuerySchema, receptionSchema, supplierRiskSchema, supplierTermsSchema } from '../validation/finPurchasing.schemas.js';
+import { getCapacityCsv, getProduction, getSimulation, getSteering, postBom, postBomValidation, postConsumption, postDowntime, postCapexProject, postQualityCheck, postSite, postWorkOrder, postWorkOrderStep, putCapacityPlan, putEnergyReading, putCapexProject, putQualityCost, putSite } from '../controllers/finProduction.controller.js';
+import { capacityPlanSchema, consumptionSchema, createBomSchema, createCapexSchema, createSiteSchema, createWorkOrderSchema, downtimeSchema, energyReadingSchema, qualityCheckSchema, qualityCostSchema, steeringQuerySchema, updateCapexSchema, updateSiteSchema } from '../validation/finProduction.schemas.js';
 import {
   deleteMandate,
   getDocumentFile,
@@ -382,6 +388,50 @@ router.post('/entreprise/documents/:id/:step(envoyer|accepter|refuser|facturer|e
 router.get('/entreprise/stock', asyncRoute(getStock));
 router.post('/entreprise/stock/articles', validateBody(createItemSchema), once, asyncRoute(postItem));
 router.post('/entreprise/stock/mouvements', validateBody(createStockMoveSchema), once, asyncRoute(postStockMove));
+
+// Lot P (2026-12-06, public_cible 07_PMI): sites, bills of materials, manufacturing orders, consumptions, quality.
+router.get('/entreprise/production', asyncRoute(getProduction));
+router.post('/entreprise/production/sites', validateBody(createSiteSchema), once, asyncRoute(postSite));
+router.put('/entreprise/production/sites/:id', validateBody(updateSiteSchema), asyncRoute(putSite));
+router.post('/entreprise/production/nomenclatures', validateBody(createBomSchema), once, asyncRoute(postBom));
+router.post('/entreprise/production/nomenclatures/:id/valider', once, asyncRoute(postBomValidation));
+router.post('/entreprise/production/ordres', validateBody(createWorkOrderSchema), once, asyncRoute(postWorkOrder));
+router.post('/entreprise/production/ordres/:id/:step(lancer|clore|annuler)', once, asyncRoute(postWorkOrderStep));
+router.post('/entreprise/production/ordres/:id/consommations', validateBody(consumptionSchema), once, asyncRoute(postConsumption));
+router.post('/entreprise/production/ordres/:id/controles', validateBody(qualityCheckSchema), once, asyncRoute(postQualityCheck));
+// Lot P, 2nd part: capacity, stops and maintenance, non-quality, variances, margin, energy, investments, consolidated.
+router.get('/entreprise/production/pilotage', validateQuery(steeringQuerySchema), asyncRoute(getSteering));
+router.get('/entreprise/production/simulations/:kind(capacite|non-qualite|prix|energie)', asyncRoute(getSimulation));
+router.get('/entreprise/production/capacite.csv', validateQuery(steeringQuerySchema), asyncRoute(getCapacityCsv));
+router.post('/entreprise/production/arrets', validateBody(downtimeSchema), once, asyncRoute(postDowntime));
+router.put('/entreprise/production/capacite', validateBody(capacityPlanSchema), asyncRoute(putCapacityPlan));
+router.put('/entreprise/production/non-qualite', validateBody(qualityCostSchema), asyncRoute(putQualityCost));
+router.put('/entreprise/production/energie', validateBody(energyReadingSchema), asyncRoute(putEnergyReading));
+router.post('/entreprise/production/projets', validateBody(createCapexSchema), once, asyncRoute(postCapexProject));
+router.put('/entreprise/production/projets/:id', validateBody(updateCapexSchema), asyncRoute(putCapexProject));
+// Lot Q (2026-12-06): the purchasing chain (ECR-0258 to ECR-0260).
+router.get('/entreprise/achats', validateQuery(purchasingQuerySchema), asyncRoute(getPurchasing));
+router.put('/entreprise/achats/fournisseurs/:id', validateBody(supplierTermsSchema), asyncRoute(putSupplierTerms));
+router.put('/entreprise/achats/fournisseurs/:id/risque', validateBody(supplierRiskSchema), asyncRoute(putSupplierRisk));
+router.post('/entreprise/achats/commandes', validateBody(createPurchaseOrderSchema), once, asyncRoute(postPurchaseOrder));
+router.post('/entreprise/achats/commandes/:id/:step(approuver|annuler|solder)', validateBody(purchaseOrderStepSchema), once, asyncRoute(postPurchaseOrderStep));
+router.post('/entreprise/achats/commandes/:id/receptions', validateBody(receptionSchema), once, asyncRoute(postReception));
+router.post('/entreprise/achats/commandes/:id/facture', validateBody(purchaseInvoiceSchema), once, asyncRoute(postPurchaseInvoice));
+// Lot Q, 2nd part (2026-12-06): depots (ECR-0261), customer orders (ECR-0262), cost centres (ECR-0263 / ECR-0230).
+router.get('/entreprise/depots', asyncRoute(getDepots));
+router.post('/entreprise/depots', validateBody(depotSchema), once, asyncRoute(postDepot));
+router.put('/entreprise/depots/articles/:id/minimum', validateBody(minStockSchema), asyncRoute(putMinStock));
+router.post('/entreprise/depots/transferts', validateBody(transferSchema), once, asyncRoute(postTransfer));
+router.post('/entreprise/depots/inventaires', validateBody(inventorySchema), once, asyncRoute(postInventory));
+router.get('/entreprise/commandes-clients', asyncRoute(getSalesOrders));
+router.post('/entreprise/commandes-clients', validateBody(createSalesOrderSchema), once, asyncRoute(postSalesOrder));
+router.post('/entreprise/commandes-clients/:id/:step(confirmer|annuler)', validateBody(salesOrderStepSchema), once, asyncRoute(postSalesOrderStep));
+router.post('/entreprise/commandes-clients/:id/livraisons', validateBody(deliverySchema), once, asyncRoute(postDelivery));
+router.post('/entreprise/commandes-clients/:id/facture', validateBody(salesInvoiceSchema), once, asyncRoute(postSalesInvoice));
+router.get('/entreprise/analytique', validateQuery(analyticsQuerySchema), asyncRoute(getAnalytics));
+router.post('/entreprise/analytique/centres', validateBody(costCenterSchema), once, asyncRoute(postCostCenter));
+router.put('/entreprise/analytique/affectations', validateBody(assignmentSchema), asyncRoute(putAssignment));
+router.put('/entreprise/analytique/cles', validateBody(allocationKeysSchema), asyncRoute(putAllocationKeys));
 router.get('/entreprise/budgets', validateQuery(budgetQuerySchema), asyncRoute(getBudgets));
 router.put('/entreprise/budgets', validateBody(setBudgetSchema), asyncRoute(putBudget));
 router.get('/entreprise/tresorerie', validateQuery(cashPlanQuerySchema), asyncRoute(getCashPlan));

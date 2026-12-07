@@ -104,14 +104,14 @@ export const PUBLIC_ICONS = {
 export const PUBLIC_MODULES = {
   'PUB-01': ['sales', 'funding', 'accounting'],
   'PUB-02': ['sales', 'funding', 'accounting'],
-  'PUB-03': ['validation', 'funding'],
-  'PUB-04': ['validation', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-03': ['validation', 'investors', 'funding'],
+  'PUB-04': ['validation', 'investors', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
   'PUB-05': ['sales', 'stock', 'purchasing', 'funding', 'hr', 'payroll', 'accounting'],
   'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
   'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
   'PUB-08': ['trade', 'sales', 'stock'],
   'PUB-09': ['trade', 'sales', 'stock', 'funding', 'accounting'],
-  'PUB-10': ['projects', 'funding'],
+  'PUB-10': ['projects', 'investors', 'funding'],
 };
 
 // R28 (2026-12-03): « Tu vois comment la gestion budgétaire et la gestion commune

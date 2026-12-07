@@ -9,6 +9,7 @@ import FigureCard from '../fincludia/FigureCard.jsx';
 import Button from '../ui/Button.jsx';
 import './ModuleValidation.css';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { useLearnBase } from '../../lib/useToolsBase.js';
 
 const STEPS = ['diagnostic', 'method', 'result', 'interpretation', 'decision'];
 const RATINGS = [1, 0.5, 0];
@@ -59,6 +60,7 @@ function useSaver(base, onChange) {
 
 function ModuleBlock({ base, module, onChange }) {
   const { t, i18n } = useTranslation();
+  const learnBase = useLearnBase() || '/app';
   const [answer, setAnswer] = useState(null);
   const [steps, setSteps] = useState(null);
   const [evidence, setEvidence] = useState(null);
@@ -177,7 +179,7 @@ function ModuleBlock({ base, module, onChange }) {
             {t('academy.missionMark')}
           </Button>
         )}
-        <Link to="/app/progression">{t('academy.passportLink')}</Link>
+        <Link to={`${learnBase}/progression`}>{t('academy.passportLink')}</Link>
       </div>
       {status}
     </section>

@@ -65,6 +65,17 @@ export const NOTIFICATION_TYPES = [
   // P6-13: another member of a shared space changed what they share.
   { key: 'sharing_changed', family: 'securite', alert: null, category: 'information', priority: 'apprentissage', requiresOptIn: false, defaultEnabled: true },
   // R25: a published regulatory rule that concerns one of the person's organisations.
+  // ECR-0073 (2026-12-07): « Écart au-delà tolérance : notification responsable. »
+  { key: 'cash_gap', family: 'budgets', alert: null, category: 'action', priority: 'securite', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0084 (2026-12-07): « BFR en hausse vs cash : notification. »
+  { key: 'wc_rise', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0006 (2026-12-07): « Document arrive à expiration : rappel. »
+  { key: 'vault_expiry', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0004 (2026-12-07): « Import validé : vues recalculées » ; ECR-0313 : « Synchronisation échouée ».
+  { key: 'import_done', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  { key: 'import_failed', family: 'budgets', alert: null, category: 'action', priority: 'securite', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0075 (2026-12-07): « Retard selon politique : rappel » — the next action planned with a client reminder.
+  { key: 'client_followup', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'reg_rule', family: 'reglementaire', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
 ];
 

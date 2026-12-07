@@ -2093,6 +2093,15 @@ model Media {
   businessDocumentId String?              @unique
   businessDocument   FinBusinessDocument? @relation("BusinessDocumentFile", fields: [businessDocumentId], references: [id], onDelete: Cascade)
 
+  // ECR-0220 (2026-12-07): the current file of a document of the investors' data room. Private, served only to
+  // the organisation's members, or through an investor pack whose link is valid and which includes it.
+  dataRoomDocId String?                 @unique
+  dataRoomDoc   FinBusinessDataRoomDoc? @relation("DataRoomFile", fields: [dataRoomDocId], references: [id], onDelete: Cascade)
+
+  // ECR-0006 (2026-12-07): the current file of a document of the organisation's vault. Private.
+  vaultDocId String?              @unique
+  vaultDoc   FinBusinessVaultDoc? @relation("VaultFile", fields: [vaultDocId], references: [id], onDelete: Cascade)
+
   // Target of the composite foreign key from lesson_blocks: a block can only show a file
   // that belongs to ITS OWN lesson.
   @@unique([id, courseId])
@@ -2616,60 +2625,80 @@ model ComparatorMeta {
 model FinBusiness {
   // R23: the accounting firms this organisation gave a mandate to.
   firmMandates         FinFirmMandate[]
+  // Lot S (2026-12-07): Startups — modèle et capital.
+  valuePropositions    FinBusinessValueProposition[]
+  modelScenarios       FinBusinessModelScenario[]
+  capital              FinBusinessCapital?
+  shareholders         FinBusinessShareholder[]
+  shareIssues          FinBusinessShareIssue[]
+  recurringContracts   FinBusinessRecurringContract[]
+  cashDays             FinBusinessCashDay[]
+  wcSnapshots          FinBusinessWcSnapshot[]
+  roundScenarios       FinBusinessRoundScenario[]
+  dataRoomDocs         FinBusinessDataRoomDoc[]
+  investorPacks        FinBusinessInvestorPack[]
+  vaultDocs            FinBusinessVaultDoc[]
+  imports              FinBusinessImport[]
+  reportTemplates      FinBusinessReportTemplate[]
+  reports              FinBusinessReport[]
+  contactReminders     FinBusinessContactReminder[]
+  dataSources          FinBusinessDataSource[]
+  supplyOffers         FinBusinessSupplyOffer[]
+  cashEntries          FinBusinessCashEntry[]
   passports            FinBusinessPassport[]
   financingBatches     FinBusinessFinancingBatch[]
   shares               FinBusinessShare[]
   risks                FinBusinessRisk[]
   fxScenarios          FinBusinessFxScenario[]
-  id                   String                      @id @default(uuid())
+  id                   String                         @id @default(uuid())
   userId               String
-  user                 User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name                 String                      @db.VarChar(160)
+  user                 User                           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                 String                         @db.VarChar(160)
   // R32-09 (2026-12-05, « compte spécial professionnel »): a personal account of the OWNER where every
   // payment of an invoice becomes a movement — received → income, paid → expense. Set by the owner only.
   linkedAccountId      String?
-  linkedAccount        FinAccount?                 @relation("BusinessLinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
-  tradeName            String?                     @db.VarChar(160)
+  linkedAccount        FinAccount?                    @relation("BusinessLinkedAccount", fields: [linkedAccountId], references: [id], onDelete: SetNull)
+  tradeName            String?                        @db.VarChar(160)
   // PUB-01 to PUB-10 (tab 01_PUBLICS): which home, path and indicators fit.
-  publicKey            String?                     @db.VarChar(10)
-  sector               String?                     @db.VarChar(160)
-  wilaya               String?                     @db.VarChar(60)
-  timezone             String                      @default("Africa/Algiers") @db.VarChar(40)
+  publicKey            String?                        @db.VarChar(10)
+  sector               String?                        @db.VarChar(160)
+  wilaya               String?                        @db.VarChar(60)
+  timezone             String                         @default("Africa/Algiers") @db.VarChar(40)
   // Forme juridique DÉCLARÉE par le compte, pas déduite : les obligations
   // attachées à chaque forme relèvent du droit algérien, que nous ne
   // modélisons pas (P7-01).
-  legalForm            String?                     @db.VarChar(40)
+  legalForm            String?                        @db.VarChar(40)
   // Identifiants fiscaux et commerciaux : saisis tels quels, jamais validés
   // contre un format inventé. Un NIF refusé à tort empêche d'enregistrer une
   // entreprise réelle.
-  taxId                String?                     @db.VarChar(40)
-  tradeRegister        String?                     @db.VarChar(40)
-  statisticalId        String?                     @db.VarChar(40)
-  activity             String?                     @db.VarChar(160)
-  currency             String                      @db.VarChar(3)
+  taxId                String?                        @db.VarChar(40)
+  tradeRegister        String?                        @db.VarChar(40)
+  statisticalId        String?                        @db.VarChar(40)
+  activity             String?                        @db.VarChar(160)
+  currency             String                         @db.VarChar(3)
   // Début de l'exercice : un mois (1-12). Le client n'a fourni aucune règle
   // d'exercice, donc il est déclaré et non supposé janvier.
-  fiscalYearStartMonth Int                         @default(1)
+  fiscalYearStartMonth Int                            @default(1)
   // R24: the tax regime DECLARED by the organisation (ifu | bnc | reel), which
   // decides its declarations and its annual return; null = by its public.
-  taxRegime            String?                     @db.VarChar(8)
+  taxRegime            String?                        @db.VarChar(8)
   // R27: the creation steps a startup being created has ticked (PUB-03), and
   // when it declared itself created and became an operating startup (PUB-04).
   creationSteps        Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
-  scope                String                      @default("business") @db.VarChar(20)
-  source               String                      @db.VarChar(20)
-  sourceRef            String?                     @db.VarChar(200)
-  status               String                      @db.VarChar(20)
-  consentUses          Json                        @default("[]")
-  effectiveAt          DateTime                    @default(now())
-  collectedAt          DateTime                    @default(now())
-  version              Int                         @default(1)
+  scope                String                         @default("business") @db.VarChar(20)
+  source               String                         @db.VarChar(20)
+  sourceRef            String?                        @db.VarChar(200)
+  status               String                         @db.VarChar(20)
+  consentUses          Json                           @default("[]")
+  effectiveAt          DateTime                       @default(now())
+  collectedAt          DateTime                       @default(now())
+  version              Int                            @default(1)
   archivedAt           DateTime?
   deletedAt            DateTime?
-  createdAt            DateTime                    @default(now())
-  updatedAt            DateTime                    @updatedAt
+  createdAt            DateTime                       @default(now())
+  updatedAt            DateTime                       @updatedAt
   contacts             FinBusinessContact[]
   documents            FinBusinessDocument[]
   payments             FinBusinessPayment[]
@@ -2806,42 +2835,49 @@ model FinIdempotencyKey {
 }
 
 model FinBusinessContact {
-  id             String                     @id @default(uuid())
-  businessId     String
-  business       FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  id                 String                         @id @default(uuid())
+  businessId         String
+  business           FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
   // "client" | "supplier" (BUSINESS_CONTACT_KINDS). Un même tiers peut être
   // les deux : il est alors enregistré deux fois, parce qu'un client et un
   // fournisseur n'ont ni le même solde ni le même délai.
-  kind           String                     @db.VarChar(10)
-  name           String                     @db.VarChar(160)
-  taxId          String?                    @db.VarChar(40)
-  tradeRegister  String?                    @db.VarChar(40)
-  email          String?                    @db.VarChar(254)
-  phone          String?                    @db.VarChar(40)
-  address        String?                    @db.VarChar(300)
-  country        String?                    @db.VarChar(2)
-  note           String?                    @db.VarChar(300)
-  scope          String                     @default("business") @db.VarChar(20)
-  source         String                     @db.VarChar(20)
-  sourceRef      String?                    @db.VarChar(200)
-  status         String                     @db.VarChar(20)
-  consentUses    Json                       @default("[]")
-  effectiveAt    DateTime                   @default(now())
-  collectedAt    DateTime                   @default(now())
-  version        Int                        @default(1)
-  archivedAt     DateTime?
-  deletedAt      DateTime?
-  createdAt      DateTime                   @default(now())
-  updatedAt      DateTime                   @updatedAt
-  documents      FinBusinessDocument[]
-  operations     FinBusinessOperation[]
+  kind               String                         @db.VarChar(10)
+  name               String                         @db.VarChar(160)
+  taxId              String?                        @db.VarChar(40)
+  tradeRegister      String?                        @db.VarChar(40)
+  email              String?                        @db.VarChar(254)
+  phone              String?                        @db.VarChar(40)
+  address            String?                        @db.VarChar(300)
+  country            String?                        @db.VarChar(2)
+  note               String?                        @db.VarChar(300)
+  scope              String                         @default("business") @db.VarChar(20)
+  source             String                         @db.VarChar(20)
+  sourceRef          String?                        @db.VarChar(200)
+  status             String                         @db.VarChar(20)
+  consentUses        Json                           @default("[]")
+  effectiveAt        DateTime                       @default(now())
+  collectedAt        DateTime                       @default(now())
+  version            Int                            @default(1)
+  archivedAt         DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime                       @default(now())
+  updatedAt          DateTime                       @updatedAt
+  documents          FinBusinessDocument[]
+  operations         FinBusinessOperation[]
   // Lot Q (ECR-0258): a supplier's terms, its usual lead time, a risk flagged by hand.
-  paymentTerms   String?                    @db.VarChar(14)
-  leadTimeDays   Int?
-  riskFlaggedAt  DateTime?
-  riskNote       String?                    @db.VarChar(300)
-  purchaseOrders FinBusinessPurchaseOrder[]
-  salesOrders    FinBusinessSalesOrder[]
+  paymentTerms       String?                        @db.VarChar(14)
+  leadTimeDays       Int?
+  riskFlaggedAt      DateTime?
+  riskNote           String?                        @db.VarChar(300)
+  purchaseOrders     FinBusinessPurchaseOrder[]
+  salesOrders        FinBusinessSalesOrder[]
+  recurringContracts FinBusinessRecurringContract[]
+  supplyOffers       FinBusinessSupplyOffer[]
+  vaultDocs          FinBusinessVaultDoc[]
+  // ECR-0075 (2026-12-07): a client's credit limit (minor units, none = no limit), its category, the reminders sent to it.
+  creditLimit        Float?
+  category           String?                        @db.VarChar(14)
+  contactReminders   FinBusinessContactReminder[]
 
   @@index([businessId, kind])
   @@map("fin_business_contacts")
@@ -2983,6 +3019,20 @@ model FinBusinessItem {
   minStock       Float?
   salesLines     FinBusinessSalesOrderLine[]
   inventoryLines FinBusinessInventoryLine[]
+  // ECR-0257 (2026-12-07): a variant (size, colour…) is an item of its own, attached to its model item;
+  // the catalogue's family, standard cost and indicative price.
+  parentId       String?
+  parent         FinBusinessItem?               @relation("ItemVariants", fields: [parentId], references: [id], onDelete: SetNull)
+  variants       FinBusinessItem[]              @relation("ItemVariants")
+  variant        String?                        @db.VarChar(120)
+  category       String?                        @db.VarChar(60)
+  standardCost   Int?
+  listPrice      Int?
+  // ECR-0086 / ECR-0121: the replenishment settings — safety stock, and a declared daily demand
+  // (when null, the outflows of the last 90 days give it).
+  safetyStock    Float?
+  dailyDemand    Float?
+  supplyOffers   FinBusinessSupplyOffer[]
 
   @@unique([businessId, name])
   @@map("fin_business_items")
@@ -3491,6 +3541,45 @@ model FinBusinessReminder {
   @@index([businessId])
   @@index([documentId])
   @@map("fin_business_reminders")
+}
+
+// ECR-0075 (2026-12-07): a reminder sent to a client for everything it owes. It
+// changes no balance; the amount then due is kept as it was.
+model FinBusinessContactReminder {
+  id           String             @id @default(uuid())
+  businessId   String
+  business     FinBusiness        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId    String
+  contact      FinBusinessContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  channel      String             @db.VarChar(12)
+  sentAt       DateTime
+  note         String?            @db.VarChar(300)
+  nextActionAt DateTime?
+  amountDue    Float
+  actorId      String?            @db.VarChar(191)
+  notifiedAt   DateTime?
+  createdAt    DateTime           @default(now())
+
+  @@index([businessId, nextActionAt])
+  @@index([contactId])
+  @@map("fin_business_contact_reminders")
+}
+
+// ECR-0193 (2026-12-07): a data source of an organisation switched off (or on
+// again). No row: the source is on. Keys: import_tiers, import_articles,
+// import_factures, import_ecritures, releve_banque (CHECK).
+model FinBusinessDataSource {
+  id           String      @id @default(uuid())
+  businessId   String
+  business     FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  key          String      @db.VarChar(20)
+  disabledAt   DateTime?
+  disabledById String?     @db.VarChar(191)
+  reason       String?     @db.VarChar(200)
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([businessId, key])
+  @@map("fin_business_data_sources")
 }
 
 model FinBusinessPayment {
@@ -4890,6 +4979,211 @@ model FinBusinessMilestone {
   @@map("fin_business_milestones")
 }
 
+// ---- Lot S (2026-12-07): Startups — modèle et capital (public_cible 04, ECR-0057, ECR-0058, ECR-0209, ECR-0069) ----
+
+// ECR-0057: the value proposition. Each « Enregistrer » keeps a new version (« Comparer versions »); its
+// proofs are hypotheses of the validation workshop. Nothing is scored: a benefit with no validated proof
+// is shown as an hypothesis.
+model FinBusinessValueProposition {
+  id         String      @id @default(uuid())
+  businessId String
+  business   FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  version    Int
+  segment    String      @db.VarChar(250)
+  problem    String      @db.VarChar(250)
+  benefit    String      @db.VarChar(250)
+  // ids of FinBusinessHypothesis of the same organisation
+  evidence   Json
+  authorId   String?
+  createdAt  DateTime    @default(now())
+
+  @@unique([businessId, version])
+  @@map("fin_business_value_propositions")
+}
+
+// ECR-0058 / ECR-0209: a business model scenario. Amounts in the smallest unit of the organisation's currency.
+//   revenues  [{ label, unit, price, unitCost, volume }] price and unitCost per unit; volume = units a month
+//   costs     [{ label, amount }]                          the fixed costs, a month
+//   partners  [{ name, critical }]   channels [label]
+model FinBusinessModelScenario {
+  id            String      @id @default(uuid())
+  businessId    String
+  business      FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String      @db.VarChar(120)
+  revenues      Json
+  costs         Json
+  partners      Json
+  channels      Json
+  growth        String?     @db.VarChar(250)
+  monthlyGrowth Float?
+  horizonMonths Int         @default(12)
+  launchBudget  Int?
+  persona       String?     @db.VarChar(250)
+  marketSize    String?     @db.VarChar(250)
+  version       Int         @default(1)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([businessId])
+  @@map("fin_business_model_scenarios")
+}
+
+// ECR-0069: the shareholders' register. The total of shares the articles allow, the shareholders, and every
+// issue (« historique émissions »); the cap table is counted from the issues, never typed.
+model FinBusinessCapital {
+  id               String      @id @default(uuid())
+  businessId       String      @unique
+  business         FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  authorizedShares Int
+  nominal          Int?
+  version          Int         @default(1)
+  updatedAt        DateTime    @updatedAt
+
+  @@map("fin_business_capital")
+}
+
+model FinBusinessShareholder {
+  id         String                  @id @default(uuid())
+  businessId String
+  business   FinBusiness             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String                  @db.VarChar(250)
+  // fondateur | associe | investisseur | salarie | autre (default list, CHECK)
+  category   String                  @db.VarChar(12)
+  createdAt  DateTime                @default(now())
+  issues     FinBusinessShareIssue[]
+
+  @@index([businessId])
+  @@map("fin_business_shareholders")
+}
+
+model FinBusinessShareIssue {
+  id            String                 @id @default(uuid())
+  businessId    String
+  business      FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  shareholderId String
+  shareholder   FinBusinessShareholder @relation(fields: [shareholderId], references: [id], onDelete: Cascade)
+  shares        Int
+  issuedOn      DateTime               @db.Date
+  pricePerShare Int?
+  note          String?                @db.VarChar(300)
+  authorId      String?
+  createdAt     DateTime               @default(now())
+
+  @@index([businessId])
+  @@index([shareholderId])
+  @@map("fin_business_share_issues")
+}
+
+// ECR-0253 (2026-12-07): recurring invoicing. A contract with a client, its period and its price; « générer
+// brouillons » turns each period due into a DRAFT invoice of the ordinary invoicing cycle (issued there).
+model FinBusinessRecurringContract {
+  id          String                    @id @default(uuid())
+  businessId  String
+  business    FinBusiness               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId   String
+  contact     FinBusinessContact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contract    String                    @db.VarChar(250)
+  // mensuel | trimestriel | semestriel | annuel
+  periodicity String                    @db.VarChar(12)
+  // Per period, in the smallest unit; the tax is DECLARED, no rate is assumed (as on every invoice).
+  amountExcl  Int
+  taxAmount   Int                       @default(0)
+  nextIssueOn DateTime                  @db.Date
+  endsOn      DateTime?                 @db.Date
+  // actif | suspendu | termine
+  status      String                    @default("actif") @db.VarChar(10)
+  version     Int                       @default(1)
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
+  runs        FinBusinessRecurringRun[]
+
+  @@index([businessId, status])
+  @@index([contactId])
+  @@map("fin_business_recurring_contracts")
+}
+
+// One period of a contract turned into a draft: the unique key makes « générer » safe to replay.
+model FinBusinessRecurringRun {
+  id         String                       @id @default(uuid())
+  contractId String
+  contract   FinBusinessRecurringContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  periodOn   DateTime                     @db.Date
+  documentId String?
+  createdAt  DateTime                     @default(now())
+
+  @@unique([contractId, periodOn])
+  @@map("fin_business_recurring_runs")
+}
+
+// ECR-0086 / ECR-0121 (2026-12-07): a supplier's offer for an item — price, transport and other documented
+// costs per unit (« coût rendu »), lead time, minimum quantity. Compared to plan the replenishment.
+model FinBusinessSupplyOffer {
+  id         String             @id @default(uuid())
+  businessId String
+  business   FinBusiness        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  itemId     String
+  item       FinBusinessItem    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  contactId  String
+  contact    FinBusinessContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  unitPrice  Int
+  transport  Int                @default(0)
+  otherCosts Int                @default(0)
+  leadDays   Int
+  minQty     Float?
+  validUntil DateTime?          @db.Date
+  note       String?            @db.VarChar(300)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@unique([itemId, contactId])
+  @@index([businessId])
+  @@map("fin_business_supply_offers")
+}
+
+// ECR-0073 (2026-12-07): tenir la caisse (Micro-entreprises). One cash day per date: its opening balance, the
+// cash in and out, the counted balance at closing and the gap, explained. A closed day is never modified:
+// a mistake is reversed by a correcting entry with its reason.
+model FinBusinessCashDay {
+  id             String                 @id @default(uuid())
+  businessId     String
+  business       FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  day            DateTime               @db.Date
+  openingBalance Int
+  countedBalance Int?
+  gapNote        String?                @db.VarChar(300)
+  // ouverte | cloturee
+  status         String                 @default("ouverte") @db.VarChar(10)
+  closedAt       DateTime?
+  closedById     String?
+  version        Int                    @default(1)
+  createdAt      DateTime               @default(now())
+  entries        FinBusinessCashEntry[]
+
+  @@unique([businessId, day])
+  @@map("fin_business_cash_days")
+}
+
+model FinBusinessCashEntry {
+  id         String             @id @default(uuid())
+  businessId String
+  business   FinBusiness        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  dayId      String
+  cashDay    FinBusinessCashDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  // entree | sortie
+  direction  String             @db.VarChar(6)
+  amount     Int
+  label      String             @db.VarChar(200)
+  // A correcting entry names the entry it reverses, and why.
+  correctsId String?
+  reason     String?            @db.VarChar(300)
+  authorId   String?
+  createdAt  DateTime           @default(now())
+
+  @@index([businessId])
+  @@index([dayId])
+  @@map("fin_business_cash_entries")
+}
+
 // ---- Lot P (2026-12-06): the PMI's production (public_cible, ECR-0110 to ECR-0115, ECR-0234/0235/0239) ----
 
 // ECR-0110: site > atelier > ligne. A line has its hourly capacity and its calendar; any level its manager
@@ -5391,4 +5685,289 @@ model FinBusinessAllocationKey {
   @@unique([costCenterId, month])
   @@index([businessId, month])
   @@map("fin_business_allocation_keys")
+}
+
+// ECR-0084 / ECR-0122 (2026-12-07): the working capital (BFR), as measured on a day — its history, compared.
+// « BFR = stock + créances − dettes fournisseurs » (+ matières / encours / finis for an industry), with the
+// other items added by hand (« les autres postes ajoutables en avancé »). Amounts: minor units.
+model FinBusinessWcSnapshot {
+  id               String      @id @default(uuid())
+  businessId       String
+  business         FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  takenAt          DateTime
+  stock            Float?
+  // A stock value declared by hand, not measured from the lots: « confiance faible ».
+  stockDeclared    Boolean     @default(false)
+  rawMaterials     Float?
+  workInProgress   Float?
+  finishedGoods    Float?
+  receivables      Float?
+  payables         Float?
+  otherAssets      Float       @default(0)
+  otherLiabilities Float       @default(0)
+  total            Float?
+  cash             Float?
+  // The sales of the 30 days before (excl. tax): « BFR augmente malgré volume stable ».
+  sales30          Float       @default(0)
+  note             String?     @db.VarChar(300)
+  createdById      String?
+  createdAt        DateTime    @default(now())
+
+  @@index([businessId, takenAt])
+  @@map("fin_business_wc_snapshots")
+}
+
+// ---- Startups — capital et investisseurs (2026-12-07, test.txt section 2) ----------------------------------
+
+// ECR-0068 / ECR-0218 « Valorisation et dilution »: a round, simulated and kept to compare.
+// « Valorisation après = avant + apport ; part des nouveaux investisseurs = apport / après. » Minor units.
+model FinBusinessRoundScenario {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  label       String      @db.VarChar(120)
+  preMoney    Float
+  amount      Float
+  // Options (BSPCE…) created before the round, as a share of the capital after it (0 to 0.5).
+  optionPool  Float       @default(0)
+  // « Dilution projetée > plafond choisi : avertissement » (0 to 1), none when null.
+  dilutionCap Float?
+  note        String?     @db.VarChar(300)
+  version     Int         @default(1)
+  createdById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId])
+  @@map("fin_business_round_scenarios")
+}
+
+// ECR-0220 « Salle documentaire investisseur »: the documents an investor expects, each with its current file
+// and its dated versions; « exposition uniquement après consentement et autorisation ».
+model FinBusinessDataRoomDoc {
+  id           String                       @id @default(uuid())
+  businessId   String
+  business     FinBusiness                  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // statuts | registre | pacte | comptes | previsionnel | captable | contrats | propriete | equipe | autre (CHECK)
+  category     String                       @db.VarChar(14)
+  title        String                       @db.VarChar(160)
+  // A confidential document leaves only when a pack authorises it explicitly.
+  confidential Boolean                      @default(false)
+  // depose | controle (CHECK)
+  status       String                       @default("depose") @db.VarChar(10)
+  version      Int                          @default(0)
+  checkedAt    DateTime?
+  checkedById  String?
+  createdById  String?
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
+  file         Media?                       @relation("DataRoomFile")
+  versions     FinBusinessDataRoomVersion[]
+
+  @@index([businessId])
+  @@map("fin_business_data_room_docs")
+}
+
+// Each file put in a document: its version number, name, size, fingerprint and date — the dated proof.
+model FinBusinessDataRoomVersion {
+  id           String                 @id @default(uuid())
+  docId        String
+  doc          FinBusinessDataRoomDoc @relation(fields: [docId], references: [id], onDelete: Cascade)
+  version      Int
+  originalName String                 @db.VarChar(255)
+  sizeBytes    Int
+  sha256       String                 @db.Char(64)
+  uploadedById String?
+  uploadedAt   DateTime               @default(now())
+
+  @@unique([docId, version])
+  @@map("fin_business_data_room_versions")
+}
+
+// ECR-0070 « Dossier investisseurs »: a dated snapshot (market, traction, burn, runway, amount sought, proofs,
+// annexes), sent to one named recipient through a link that expires and can be revoked; every opening counted.
+model FinBusinessInvestorPack {
+  id          String                          @id @default(uuid())
+  businessId  String
+  business    FinBusiness                     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  number      Int
+  recipient   String                          @db.VarChar(160)
+  periodFrom  DateTime
+  periodTo    DateTime
+  content     Json
+  // The data room documents the pack exposes (ids), confidential ones only when authorised.
+  documentIds Json
+  // sha256 of the link's secret: the secret itself is shown once, never stored.
+  tokenHash   String                          @unique @db.Char(64)
+  consentAt   DateTime
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdById String?
+  createdAt   DateTime                        @default(now())
+  accesses    FinBusinessInvestorPackAccess[]
+
+  @@unique([businessId, number])
+  @@map("fin_business_investor_packs")
+}
+
+model FinBusinessInvestorPackAccess {
+  id         String                  @id @default(uuid())
+  packId     String
+  pack       FinBusinessInvestorPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  // vue | piece
+  kind       String                  @db.VarChar(6)
+  docId      String?
+  accessedAt DateTime                @default(now())
+
+  @@index([packId])
+  @@map("fin_business_investor_pack_accesses")
+}
+
+// ECR-0006 (2026-12-07): the organisation's document vault — typed, dated, versioned (sha256 of each file),
+// confidential or not, with an end of validity (reminder 30 days before) and an optional third party.
+model FinBusinessVaultDoc {
+  id           String                    @id @default(uuid())
+  businessId   String
+  business     FinBusiness               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // juridique | fiscal | social | banque | assurance | contrat | facture | justificatif | rh | autre
+  docType      String                    @db.VarChar(14)
+  title        String                    @db.VarChar(160)
+  docDate      DateTime?
+  expiresAt    DateTime?
+  confidential Boolean                   @default(false)
+  contactId    String?
+  contact      FinBusinessContact?       @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  note         String?                   @db.VarChar(300)
+  // actif | revoque
+  status       String                    @default("actif") @db.VarChar(8)
+  revokedAt    DateTime?
+  revokeReason String?                   @db.VarChar(300)
+  // The number of the current file's version (0: no file yet).
+  version      Int                       @default(0)
+  createdById  String
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  file         Media?                    @relation("VaultFile")
+  versions     FinBusinessVaultVersion[]
+
+  @@index([businessId, docType])
+  @@index([contactId])
+  @@map("fin_business_vault_docs")
+}
+
+model FinBusinessVaultVersion {
+  id           String              @id @default(uuid())
+  docId        String
+  doc          FinBusinessVaultDoc @relation(fields: [docId], references: [id], onDelete: Cascade)
+  version      Int
+  originalName String              @db.VarChar(255)
+  sizeBytes    Int
+  sha256       String              @db.Char(64)
+  uploadedById String
+  uploadedAt   DateTime            @default(now())
+
+  @@unique([docId, version])
+  @@map("fin_business_vault_versions")
+}
+
+// ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): one import of a CSV or Excel file — what it was,
+// the columns chosen, what was accepted, rejected, already there, created; the first rejects kept.
+model FinBusinessImport {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // tiers | articles | factures | ecritures
+  type        String      @db.VarChar(10)
+  fileName    String      @db.VarChar(200)
+  sha256      String      @db.Char(64)
+  // csv | xlsx
+  format      String      @db.VarChar(4)
+  rowsCount   Int
+  accepted    Int
+  rejected    Int
+  duplicates  Int
+  created     Int
+  // applique | partiel | echoue
+  status      String      @db.VarChar(8)
+  mapping     Json
+  rejects     Json
+  createdById String
+  createdAt   DateTime    @default(now())
+
+  @@index([businessId, type, createdAt])
+  @@index([businessId, sha256])
+  @@map("fin_business_imports")
+}
+
+// ECR-0150 (2026-12-07): a report model — a source and only pre-approved columns, groupings, filters and
+// aggregations (never a free query).
+model FinBusinessReportTemplate {
+  id          String              @id @default(uuid())
+  businessId  String
+  business    FinBusiness         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String              @db.VarChar(120)
+  // documents | paiements
+  source      String              @db.VarChar(10)
+  definition  Json
+  version     Int                 @default(1)
+  createdById String
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  reports     FinBusinessReport[]
+
+  @@unique([businessId, name])
+  @@map("fin_business_report_templates")
+}
+
+// ECR-0149 / ECR-0151 (2026-12-07): a generated report — an immutable snapshot (its parameters and its result),
+// numbered, versioned per report, shared by short links.
+model FinBusinessReport {
+  id          String                     @id @default(uuid())
+  businessId  String
+  business    FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  number      Int
+  title       String                     @db.VarChar(160)
+  // a key of the catalogue, or "modele"
+  kind        String                     @db.VarChar(12)
+  templateId  String?
+  template    FinBusinessReportTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  version     Int
+  params      Json
+  result      Json
+  createdById String
+  createdAt   DateTime                   @default(now())
+  shares      FinBusinessReportShare[]
+
+  @@unique([businessId, number])
+  @@index([businessId, kind])
+  @@index([templateId])
+  @@map("fin_business_reports")
+}
+
+model FinBusinessReportShare {
+  id          String                         @id @default(uuid())
+  reportId    String
+  report      FinBusinessReport              @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  recipient   String                         @db.VarChar(160)
+  tokenHash   String                         @unique @db.Char(64)
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdById String
+  createdAt   DateTime                       @default(now())
+  accesses    FinBusinessReportShareAccess[]
+
+  @@index([reportId])
+  @@map("fin_business_report_shares")
+}
+
+model FinBusinessReportShareAccess {
+  id         String                 @id @default(uuid())
+  shareId    String
+  share      FinBusinessReportShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  // vue | csv
+  kind       String                 @db.VarChar(4)
+  accessedAt DateTime               @default(now())
+
+  @@index([shareId])
+  @@map("fin_business_report_share_accesses")
 }

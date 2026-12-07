@@ -240,7 +240,40 @@ export function cashAvailable({ cashPositions = [], payments = [], invoices = []
  *   crée ni ne modifie rien (CNV-12).
  * Sans solde de départ, rien n'est projeté : le plan l'exige (TST-00030).
  */
-export function cashPlan({ business, documents = [], payments = [], budgets = [], cashPositions = [], now = new Date(), clientDelayDays = 0, floor = CASH_FLOOR }) {
+// ECR-0124 / ECR-0095 (2026-12-07): the days after which an order is paid, by its payment terms.
+const TERMS_DAYS = { comptant: 0, a_la_commande: 0, '30j': 30, '45j': 45, '60j': 60, '90j': 90 };
+
+/**
+ * What the orders still bring in or take out once invoiced (ECR-0124 « Achats programmés ; ventes prévues »):
+ * only what is NOT invoiced yet — an invoice already in the plan is never counted twice.
+ * Purchases: approved or partly received orders, paid at their expected date + their payment terms.
+ * Sales: confirmed or partly delivered orders, cashed at their wanted date + the production delay.
+ * Amounts excluding tax (an order carries no tax yet): said in `hypotheses`.
+ */
+export function orderFlows({ purchaseOrders = [], salesOrders = [], invoices = [], productionDelayDays = 0, now = new Date() }) {
+  const invoicedFor = (field, id) => invoices.filter((d) => d[field] === id && (d.docType ?? 'invoice') === 'invoice' && active(d)).reduce((sum, d) => sum + d.amountExcl, 0);
+  const flows = [];
+  for (const order of purchaseOrders) {
+    if (!['approved', 'partial'].includes(order.status)) continue;
+    const total = (order.lines ?? []).reduce((sum, l) => sum + l.amount, 0);
+    const left = round(total - invoicedFor('purchaseOrderId', order.id));
+    if (left <= 0) continue;
+    const base = new Date(order.expectedAt ?? order.orderedAt ?? now);
+    const days = order.paymentTerms === 'a_la_commande' ? 0 : (TERMS_DAYS[order.paymentTerms] ?? 0);
+    const due = order.paymentTerms === 'a_la_commande' ? new Date(order.orderedAt) : new Date(base.getTime() + days * DAY);
+    flows.push({ sens: 'sortie', type: 'commandeAchat', id: order.id, numero: order.number, montant: left, date: due, reportable: order.status === 'approved' });
+  }
+  for (const order of salesOrders) {
+    if (!['confirmed', 'partial'].includes(order.status)) continue;
+    const left = round((order.lines ?? []).reduce((sum, l) => sum + (l.quantity > 0 ? (l.amount * Math.max(0, l.quantity - (l.invoiced ?? 0))) / l.quantity : 0), 0));
+    if (left <= 0) continue;
+    const base = new Date(order.wantedAt ?? order.orderedAt ?? now);
+    flows.push({ sens: 'entree', type: 'commandeVente', id: order.id, numero: order.number, montant: left, date: new Date(base.getTime() + productionDelayDays * DAY), reportable: false });
+  }
+  return flows;
+}
+
+export function cashPlan({ business, documents = [], payments = [], budgets = [], cashPositions = [], now = new Date(), clientDelayDays = 0, floor = CASH_FLOOR, flows = null }) {
   const currency = business.currency;
   const all = documents.filter(active).filter((d) => d.currency === currency);
   const livePayments = payments.filter(active).filter((p) => p.currency === currency);
@@ -258,6 +291,9 @@ export function cashPlan({ business, documents = [], payments = [], budgets = []
     encaissements: 0,
     decaissements: 0,
     chargesPrevues: 0,
+    commandesEntrees: 0,
+    commandesSorties: 0,
+    reportables: [],
   }));
   const horizonEnd = weeks[weeks.length - 1].fin;
   const weekOf = (date) => Math.floor((dayStart(date) - start) / (7 * DAY));
@@ -303,18 +339,46 @@ export function cashPlan({ business, documents = [], payments = [], budgets = []
     }
   }
 
+  // ECR-0124: the orders not invoiced yet — estimated, never mixed with what an invoice assures.
+  for (const flow of flows ?? []) {
+    let due = new Date(flow.date);
+    if (flow.sens === 'entree' && clientDelayDays) due = new Date(due.getTime() + clientDelayDays * DAY);
+    const index = Math.max(0, weekOf(due));
+    if (index >= weeks.length) continue;
+    if (flow.sens === 'entree') weeks[index].commandesEntrees += flow.montant;
+    else {
+      weeks[index].commandesSorties += flow.montant;
+      if (flow.reportable) weeks[index].reportables.push({ numero: flow.numero, montant: flow.montant });
+    }
+  }
+
   let balance = cash.amount;
   let lowest = Infinity;
   let firstTension = null;
   const rows = weeks.map((week, i) => {
-    const encaissements = round(week.encaissements);
-    const decaissements = round(week.decaissements + week.chargesPrevues);
+    const encaissements = round(week.encaissements + week.commandesEntrees);
+    const decaissements = round(week.decaissements + week.chargesPrevues + week.commandesSorties);
     balance += encaissements - decaissements;
     lowest = Math.min(lowest, balance);
     const tension = balance < floor;
     if (tension && firstTension === null) firstTension = i + 1;
-    return { semaine: i + 1, debut: week.debut, fin: week.fin, encaissements, decaissements, chargesPrevues: round(week.chargesPrevues), solde: round(balance), tension };
+    return {
+      semaine: i + 1,
+      debut: week.debut,
+      fin: week.fin,
+      encaissements,
+      decaissements,
+      chargesPrevues: round(week.chargesPrevues),
+      // ECR-0095 « distinguer assuré/estimé »: invoices assure, budgets and orders estimate.
+      encaissementsEstimes: round(week.commandesEntrees),
+      decaissementsEstimes: round(week.chargesPrevues + week.commandesSorties),
+      solde: round(balance),
+      tension,
+    };
   });
+  // ECR-0124 « coûts évitables »: the approved purchase orders, not received yet, that fall on or before
+  // the first week in tension — they can still be pushed back.
+  const evitables = firstTension === null ? [] : weeks.slice(0, firstTension).flatMap((w, i) => w.reportables.map((r) => ({ ...r, semaine: i + 1 })));
 
   return {
     depart: { montant: cash.amount, constateLe: cash.observedAt },
@@ -323,6 +387,7 @@ export function cashPlan({ business, documents = [], payments = [], budgets = []
     premiereTension: firstTension,
     enRetard: late,
     sansEcheance: noDue,
+    ...(flows ? { commandes: { entrees: round(flows.filter((f) => f.sens === 'entree').reduce((a, f) => a + f.montant, 0)), sorties: round(flows.filter((f) => f.sens === 'sortie').reduce((a, f) => a + f.montant, 0)), evitables } } : {}),
     besoin: computed('E024', Math.max(0, round(floor - lowest)), { inputs: { ...inputs, plancher: floor }, currency, now }),
   };
 }

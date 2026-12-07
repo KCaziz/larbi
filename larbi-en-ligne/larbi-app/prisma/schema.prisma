@@ -1016,64 +1016,64 @@ model FinDebtPayment {
 // (« jamais de résiliation automatique » — this table has no notion of
 // terminating a contract, only of no longer tracking it).
 model FinRecurrence {
-  id           String          @id @default(uuid())
-  userId       String
-  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  label        String          @db.VarChar(80)
+  id             String          @id @default(uuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label          String          @db.VarChar(80)
   // Recette R10-05: the declared income this recurrence brings in, when there
   // is one. Correcting, archiving or deleting the income does the same to it.
-  incomeId     String?         @db.VarChar(191)
-  categoryId   String?
-  category     FinCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  incomeId       String?         @db.VarChar(191)
+  categoryId     String?
+  category       FinCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   // "income" | "expense" (TRANSACTION_KINDS): a recurrence is money that comes
   // in or goes out, like the movement it will become.
-  kind         String          @db.VarChar(10)
-  value        Float
-  currency     String          @db.VarChar(3)
+  kind           String          @db.VarChar(10)
+  value          Float
+  currency       String          @db.VarChar(3)
   // One of FREQUENCIES (constants/finance.js). F049 normalises it to the month
   // so the monthly and yearly cost of a subscription can be shown.
-  frequency    String          @db.VarChar(20)
+  frequency      String          @db.VarChar(20)
   // The next date this is expected. Advanced when an occurrence is confirmed;
   // the calendar projects the following ones from the frequency.
-  nextDate     DateTime
-  endDate      DateTime?
+  nextDate       DateTime
+  endDate        DateTime?
   // Days BEFORE `nextDate` to remind. The channel is P6-18's; until then this
   // is read by the interface and pushed nowhere.
-  reminderDays Json            @default("[7, 1]")
+  reminderDays   Json            @default("[7, 1]")
   // Where this row came from: `detected` means ALG-04 proposed it and the
   // person confirmed it, `manual` means they typed it. Kept apart from the
   // socle's `source` (which says HOW the value entered) because the client asks
   // specifically for a detection that is proposed then confirmed.
-  detected     Boolean         @default(false)
+  detected       Boolean         @default(false)
   // P8-11 (tab 08B): the account credited or debited, how an occurrence
   // becomes real — « confirm » (asked the day it falls, recommended for
   // income), « auto_real » (recorded as realised on its own), « planned »
   // (shown as planned until marked paid) — and what to do when the usual day
   // falls on a weekend (PB-F021's « règle jour »; « previous » working day by
   // default, the value retained until the client answers question C4).
-  accountId    String?
-  account      FinAccount?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  creationMode String          @default("confirm") @db.VarChar(12)
-  weekendRule  String          @default("previous") @db.VarChar(10)
+  accountId      String?
+  account        FinAccount?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  creationMode   String          @default("confirm") @db.VarChar(12)
+  weekendRule    String          @default("previous") @db.VarChar(10)
   // R28 (2026-12-03, le client): a monthly income paid at the end of the
   // month (a salary on the 27th) funds the NEXT month: its budget counts it
   // there, never twice in one month (the starting balance already holds it).
-  fundsNextMonth Boolean       @default(false)
-  occurrences  FinOccurrence[]
-  note         String?         @db.VarChar(300)
-  scope        String          @default("personal") @db.VarChar(20)
-  source       String          @db.VarChar(20)
-  sourceRef    String?         @db.VarChar(200)
-  status       String          @db.VarChar(20)
-  confidence   String?         @db.VarChar(10)
-  consentUses  Json            @default("[]")
-  effectiveAt  DateTime        @default(now())
-  collectedAt  DateTime        @default(now())
-  version      Int             @default(1)
-  archivedAt   DateTime?
-  deletedAt    DateTime?
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  fundsNextMonth Boolean         @default(false)
+  occurrences    FinOccurrence[]
+  note           String?         @db.VarChar(300)
+  scope          String          @default("personal") @db.VarChar(20)
+  source         String          @db.VarChar(20)
+  sourceRef      String?         @db.VarChar(200)
+  status         String          @db.VarChar(20)
+  confidence     String?         @db.VarChar(10)
+  consentUses    Json            @default("[]")
+  effectiveAt    DateTime        @default(now())
+  collectedAt    DateTime        @default(now())
+  version        Int             @default(1)
+  archivedAt     DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@index([userId, nextDate])
   @@index([categoryId])
@@ -2698,6 +2698,26 @@ model FinBusiness {
   members              FinOrganizationMember[]
   mandates             FinOrganizationMandate[]
   journal              FinOrganizationJournal[]
+  // Lot P (2026-12-06, public_cible): the PMI's production.
+  productionSites      FinBusinessProductionSite[]
+  boms                 FinBusinessBom[]
+  workOrders           FinBusinessWorkOrder[]
+  qualityChecks        FinBusinessQualityCheck[]
+  downtimes            FinBusinessDowntime[]
+  capacityPlans        FinBusinessCapacityPlan[]
+  qualityCosts         FinBusinessQualityCost[]
+  energyReadings       FinBusinessEnergyReading[]
+  capexProjects        FinBusinessCapexProject[]
+  // Lot Q (2026-12-06): purchasing (ECR-0258 to ECR-0260).
+  purchaseOrders       FinBusinessPurchaseOrder[]
+  receptions           FinBusinessReception[]
+  // Lot Q, 2nd part: depots, inventories, customer orders, cost centres.
+  depots               FinBusinessDepot[]
+  inventories          FinBusinessInventory[]
+  salesOrders          FinBusinessSalesOrder[]
+  salesDeliveries      FinBusinessSalesDelivery[]
+  costCenters          FinBusinessCostCenter[]
+  allocationKeys       FinBusinessAllocationKey[]
 
   @@index([userId])
   @@map("fin_businesses")
@@ -2786,35 +2806,42 @@ model FinIdempotencyKey {
 }
 
 model FinBusinessContact {
-  id            String                 @id @default(uuid())
-  businessId    String
-  business      FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  id             String                     @id @default(uuid())
+  businessId     String
+  business       FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
   // "client" | "supplier" (BUSINESS_CONTACT_KINDS). Un même tiers peut être
   // les deux : il est alors enregistré deux fois, parce qu'un client et un
   // fournisseur n'ont ni le même solde ni le même délai.
-  kind          String                 @db.VarChar(10)
-  name          String                 @db.VarChar(160)
-  taxId         String?                @db.VarChar(40)
-  tradeRegister String?                @db.VarChar(40)
-  email         String?                @db.VarChar(254)
-  phone         String?                @db.VarChar(40)
-  address       String?                @db.VarChar(300)
-  country       String?                @db.VarChar(2)
-  note          String?                @db.VarChar(300)
-  scope         String                 @default("business") @db.VarChar(20)
-  source        String                 @db.VarChar(20)
-  sourceRef     String?                @db.VarChar(200)
-  status        String                 @db.VarChar(20)
-  consentUses   Json                   @default("[]")
-  effectiveAt   DateTime               @default(now())
-  collectedAt   DateTime               @default(now())
-  version       Int                    @default(1)
-  archivedAt    DateTime?
-  deletedAt     DateTime?
-  createdAt     DateTime               @default(now())
-  updatedAt     DateTime               @updatedAt
-  documents     FinBusinessDocument[]
-  operations    FinBusinessOperation[]
+  kind           String                     @db.VarChar(10)
+  name           String                     @db.VarChar(160)
+  taxId          String?                    @db.VarChar(40)
+  tradeRegister  String?                    @db.VarChar(40)
+  email          String?                    @db.VarChar(254)
+  phone          String?                    @db.VarChar(40)
+  address        String?                    @db.VarChar(300)
+  country        String?                    @db.VarChar(2)
+  note           String?                    @db.VarChar(300)
+  scope          String                     @default("business") @db.VarChar(20)
+  source         String                     @db.VarChar(20)
+  sourceRef      String?                    @db.VarChar(200)
+  status         String                     @db.VarChar(20)
+  consentUses    Json                       @default("[]")
+  effectiveAt    DateTime                   @default(now())
+  collectedAt    DateTime                   @default(now())
+  version        Int                        @default(1)
+  archivedAt     DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+  documents      FinBusinessDocument[]
+  operations     FinBusinessOperation[]
+  // Lot Q (ECR-0258): a supplier's terms, its usual lead time, a risk flagged by hand.
+  paymentTerms   String?                    @db.VarChar(14)
+  leadTimeDays   Int?
+  riskFlaggedAt  DateTime?
+  riskNote       String?                    @db.VarChar(300)
+  purchaseOrders FinBusinessPurchaseOrder[]
+  salesOrders    FinBusinessSalesOrder[]
 
   @@index([businessId, kind])
   @@map("fin_business_contacts")
@@ -2823,7 +2850,7 @@ model FinBusinessContact {
 model FinBusinessDocument {
   // R25-04 (2026-12-02): an invoice of a down payment on a quote or a pro forma,
   // deducted from the final invoice.
-  deposit          Boolean                     @default(false)
+  deposit           Boolean                    @default(false)
   financingItems    FinBusinessFinancingItem[]
   id                String                     @id @default(uuid())
   businessId        String
@@ -2891,6 +2918,14 @@ model FinBusinessDocument {
   lines             FinBusinessDocumentLine[]
   reminders         FinBusinessReminder[]
   stockMoves        FinBusinessStockMove[]
+  // Lot Q: the purchase order a supplier invoice settles (the reception brought the goods, not the invoice).
+  purchaseOrderId   String?
+  purchaseOrder     FinBusinessPurchaseOrder?  @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  // Lot Q, 2nd part: the customer order an invoice settles; the cost centre a document is assigned to.
+  salesOrderId      String?
+  salesOrder        FinBusinessSalesOrder?     @relation(fields: [salesOrderId], references: [id], onDelete: SetNull)
+  costCenterId      String?
+  costCenter        FinBusinessCostCenter?     @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
   attachment        Media?                     @relation("BusinessDocumentFile")
 
   // Un numéro de document est unique dans l'entreprise qui l'émet : deux
@@ -2926,19 +2961,28 @@ model FinBusinessDocumentLine {
 
 // P13-05, lot C: what the organisation keeps in stock.
 model FinBusinessItem {
-  id         String                 @id @default(uuid())
-  businessId String
-  business   FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  name       String                 @db.VarChar(160)
-  unit       String                 @db.VarChar(20)
-  reference  String?                @db.VarChar(60)
-  archivedAt DateTime?
-  version    Int                    @default(1)
-  createdAt  DateTime               @default(now())
-  updatedAt  DateTime               @updatedAt
-  moves      FinBusinessStockMove[]
-  operations FinBusinessOperation[]
-  lines      FinBusinessDocumentLine[]
+  id             String                         @id @default(uuid())
+  businessId     String
+  business       FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name           String                         @db.VarChar(160)
+  unit           String                         @db.VarChar(20)
+  reference      String?                        @db.VarChar(60)
+  archivedAt     DateTime?
+  version        Int                            @default(1)
+  createdAt      DateTime                       @default(now())
+  updatedAt      DateTime                       @updatedAt
+  moves          FinBusinessStockMove[]
+  operations     FinBusinessOperation[]
+  lines          FinBusinessDocumentLine[]
+  // Lot P: the item as a finished product, as a component, as what an order makes.
+  boms           FinBusinessBom[]
+  bomLines       FinBusinessBomLine[]
+  workOrders     FinBusinessWorkOrder[]
+  purchaseLines  FinBusinessPurchaseOrderLine[]
+  // Lot Q, 2nd part (ECR-0261): the minimum below which a shortage is said.
+  minStock       Float?
+  salesLines     FinBusinessSalesOrderLine[]
+  inventoryLines FinBusinessInventoryLine[]
 
   @@unique([businessId, name])
   @@map("fin_business_items")
@@ -2946,32 +2990,43 @@ model FinBusinessItem {
 
 // P13-05, lot C (CNV-16): an entry is a lot; losses and exits name their lot.
 model FinBusinessStockMove {
-  id          String                 @id @default(uuid())
-  businessId  String
-  business    FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  itemId      String
-  item        FinBusinessItem        @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  lotId       String?
-  lot         FinBusinessStockMove?  @relation("StockLot", fields: [lotId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  drawn       FinBusinessStockMove[] @relation("StockLot")
-  kind        String                 @db.VarChar(10)
-  lotRef      String?                @db.VarChar(60)
-  quantity    Float
-  totalCost   Float?
-  movedAt     DateTime
-  documentId  String?
-  document    FinBusinessDocument?   @relation(fields: [documentId], references: [id], onDelete: SetNull)
-  note        String?                @db.VarChar(300)
+  id            String                    @id @default(uuid())
+  businessId    String
+  business      FinBusiness               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  itemId        String
+  item          FinBusinessItem           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  lotId         String?
+  lot           FinBusinessStockMove?     @relation("StockLot", fields: [lotId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  drawn         FinBusinessStockMove[]    @relation("StockLot")
+  kind          String                    @db.VarChar(10)
+  lotRef        String?                   @db.VarChar(60)
+  quantity      Float
+  totalCost     Float?
+  movedAt       DateTime
+  documentId    String?
+  document      FinBusinessDocument?      @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  note          String?                   @db.VarChar(300)
   // Lot D: the operation whose reception made this lot.
-  operationId String?
-  operation   FinBusinessOperation?  @relation(fields: [operationId], references: [id], onDelete: SetNull)
-  createdAt   DateTime               @default(now())
+  operationId   String?
+  operation     FinBusinessOperation?     @relation(fields: [operationId], references: [id], onDelete: SetNull)
+  // Lot P: a consumption (out), a return (return) for a manufacturing order, or the lot it produced (in).
+  workOrderId   String?
+  workOrder     FinBusinessWorkOrder?     @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+  // Lot Q: the reception line whose accepted quantity made this lot.
+  receptionLine FinBusinessReceptionLine?
+  // Lot Q, 2nd part: the depot a lot is in (null: the main depot); the delivery that drew it.
+  depotId       String?
+  depot         FinBusinessDepot?         @relation(fields: [depotId], references: [id], onDelete: Restrict)
+  deliveryId    String?
+  delivery      FinBusinessSalesDelivery? @relation(fields: [deliveryId], references: [id], onDelete: SetNull)
+  createdAt     DateTime                  @default(now())
 
   @@index([businessId])
   @@index([itemId])
   @@index([lotId])
   @@index([documentId])
   @@index([operationId])
+  @@index([workOrderId])
   @@map("fin_business_stock_moves")
 }
 
@@ -4835,3 +4890,505 @@ model FinBusinessMilestone {
   @@map("fin_business_milestones")
 }
 
+// ---- Lot P (2026-12-06): the PMI's production (public_cible, ECR-0110 to ECR-0115, ECR-0234/0235/0239) ----
+
+// ECR-0110: site > atelier > ligne. A line has its hourly capacity and its calendar; any level its manager
+// and its cost centre.
+model FinBusinessProductionSite {
+  id              String                      @id @default(uuid())
+  businessId      String
+  business        FinBusiness                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  parentId        String?
+  parent          FinBusinessProductionSite?  @relation("SiteTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children        FinBusinessProductionSite[] @relation("SiteTree")
+  // site | workshop | line
+  kind            String                      @db.VarChar(10)
+  name            String                      @db.VarChar(250)
+  capacityPerHour Int?
+  calendar        String?                     @db.VarChar(20)
+  manager         String?                     @db.VarChar(160)
+  costCenter      String?                     @db.VarChar(60)
+  archivedAt      DateTime?
+  version         Int                         @default(1)
+  createdAt       DateTime                    @default(now())
+  updatedAt       DateTime                    @updatedAt
+  workOrders      FinBusinessWorkOrder[]
+  downtimes       FinBusinessDowntime[]
+  capacityPlans   FinBusinessCapacityPlan[]
+  energyReadings  FinBusinessEnergyReading[]
+  capexProjects   FinBusinessCapexProject[]
+
+  @@unique([businessId, parentId, name])
+  @@index([parentId])
+  @@map("fin_business_production_sites")
+}
+
+// ECR-0111 / ECR-0235: a dated version of the bill of materials of a finished product. One version is
+// active at a time; a validated version is never rewritten — a new version is made.
+model FinBusinessBom {
+  id            String                 @id @default(uuid())
+  businessId    String
+  business      FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  productId     String
+  product       FinBusinessItem        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  version       String                 @db.VarChar(60)
+  // % of loss on the components (0–100), null = not said.
+  lossRate      Float?
+  // draft | active | archived
+  status        String                 @default("draft") @db.VarChar(10)
+  validatedAt   DateTime?
+  validatedById String?
+  note          String?                @db.VarChar(500)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  lines         FinBusinessBomLine[]
+  workOrders    FinBusinessWorkOrder[]
+
+  @@unique([businessId, productId, version])
+  @@index([productId])
+  @@map("fin_business_boms")
+}
+
+model FinBusinessBomLine {
+  id           String          @id @default(uuid())
+  bomId        String
+  bom          FinBusinessBom  @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  componentId  String
+  component    FinBusinessItem @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  // Normative quantity per unit of finished product, in the component's unit.
+  quantity     Float
+  // Standard cost of one unit of the component (minor units), null = not said.
+  standardCost Float?
+
+  @@unique([bomId, componentId])
+  @@index([componentId])
+  @@map("fin_business_bom_lines")
+}
+
+// ECR-0112 / ECR-0234: planned → running → done (closed with its proof), or cancelled.
+model FinBusinessWorkOrder {
+  id                  String                    @id @default(uuid())
+  businessId          String
+  business            FinBusiness               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  number              String                    @db.VarChar(30)
+  productId           String
+  product             FinBusinessItem           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  bomId               String?
+  bom                 FinBusinessBom?           @relation(fields: [bomId], references: [id], onDelete: SetNull)
+  workshopId          String
+  workshop            FinBusinessProductionSite @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  targetQuantity      Float
+  startAt             DateTime
+  dueAt               DateTime
+  // planned | running | done | cancelled
+  status              String                    @default("planned") @db.VarChar(10)
+  plannedMachineHours Float?
+  actualMachineHours  Float?
+  goodQuantity        Float?
+  scrapQuantity       Float?
+  proof               String?                   @db.VarChar(300)
+  launchedAt          DateTime?
+  closedAt            DateTime?
+  cancelledAt         DateTime?
+  version             Int                       @default(1)
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  moves               FinBusinessStockMove[]
+  qualityChecks       FinBusinessQualityCheck[]
+
+  @@unique([businessId, number])
+  @@index([businessId, status])
+  @@index([productId])
+  @@index([workshopId])
+  @@index([bomId])
+  @@map("fin_business_work_orders")
+}
+
+// ECR-0115 / ECR-0239: a quality check of an order — processed, scrapped, reworked, and why.
+model FinBusinessQualityCheck {
+  id          String               @id @default(uuid())
+  businessId  String
+  business    FinBusiness          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  workOrderId String
+  workOrder   FinBusinessWorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  checkedAt   DateTime
+  processed   Float
+  scrap       Float
+  rework      Float                @default(0)
+  cause       String?              @db.VarChar(20)
+  note        String?              @db.VarChar(300)
+  createdById String?
+  createdAt   DateTime             @default(now())
+
+  @@index([businessId])
+  @@index([workOrderId])
+  @@map("fin_business_quality_checks")
+}
+
+// ---- Lot P, 2nd part (2026-12-06): capacity, stops and maintenance, non-quality, energy, investments ----
+
+// ECR-0236 « Ajouter arrêt », ECR-0240 « heures arrêt ; coût de maintenance = Σ(pièces + main-d'œuvre +
+// prestataires) ». A planned stop (maintenance, changeover) is apart from a breakdown.
+model FinBusinessDowntime {
+  id             String                    @id @default(uuid())
+  businessId     String
+  business       FinBusiness               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  siteId         String
+  site           FinBusinessProductionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  occurredAt     DateTime
+  hours          Float
+  planned        Boolean                   @default(false)
+  // panne | preventive | corrective | reglage | autre (default list, CHECK)
+  kind           String                    @db.VarChar(12)
+  partsCost      Float?
+  labourCost     Float?
+  contractorCost Float?
+  note           String?                   @db.VarChar(300)
+  createdById    String?
+  createdAt      DateTime                  @default(now())
+
+  @@index([businessId, occurredAt])
+  @@index([siteId])
+  @@map("fin_business_downtimes")
+}
+
+// ECR-0114 « Heures disponibles » of a line (or a workshop) for a month.
+model FinBusinessCapacityPlan {
+  id             String                    @id @default(uuid())
+  businessId     String
+  business       FinBusiness               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  siteId         String
+  site           FinBusinessProductionSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  month          String                    @db.VarChar(7)
+  availableHours Float
+  updatedAt      DateTime                  @updatedAt
+
+  @@unique([siteId, month])
+  @@index([businessId, month])
+  @@map("fin_business_capacity_plans")
+}
+
+// ECR-0116: what the scrap values do not say — rework hours and their cost, claims, the quality budget.
+model FinBusinessQualityCost {
+  id            String      @id @default(uuid())
+  businessId    String
+  business      FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  month         String      @db.VarChar(7)
+  // When given, replaces the scrap valued from the orders (never both: « sans doubles comptes »).
+  scrapCost     Float?
+  reworkHours   Float?
+  hourlyCost    Float?
+  claimsCost    Float?
+  qualityBudget Float?
+  note          String?     @db.VarChar(300)
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([businessId, month])
+  @@map("fin_business_quality_costs")
+}
+
+// ECR-0126: the energy consumed in a month (the whole plant, or one site / workshop / line).
+model FinBusinessEnergyReading {
+  id         String                     @id @default(uuid())
+  businessId String
+  business   FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  siteId     String?
+  site       FinBusinessProductionSite? @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  month      String                     @db.VarChar(7)
+  kwh        Float
+  unitPrice  Float
+  updatedAt  DateTime                   @updatedAt
+
+  @@index([businessId, month])
+  @@index([siteId])
+  @@map("fin_business_energy_readings")
+}
+
+// ECR-0240 « Créer projet ; Relier machine », ECR-0126 « Créer action »: an investment, its budget, what is
+// committed, the yearly gain expected — a projection, never a promise.
+model FinBusinessCapexProject {
+  id           String                     @id @default(uuid())
+  businessId   String
+  business     FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  siteId       String?
+  site         FinBusinessProductionSite? @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  name         String                     @db.VarChar(160)
+  code         String?                    @db.VarChar(40)
+  // machine | energie | capacite | qualite | autre (default list, CHECK)
+  kind         String                     @db.VarChar(10)
+  // etude | engage | realise | abandonne (default list, CHECK)
+  status       String                     @default("etude") @db.VarChar(10)
+  budget       Float
+  committed    Float                      @default(0)
+  annualGain   Float?
+  horizonYears Int?
+  note         String?                    @db.VarChar(500)
+  version      Int                        @default(1)
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  @@index([businessId])
+  @@index([siteId])
+  @@map("fin_business_capex_projects")
+}
+
+// ---- Lot Q (2026-12-06): the purchasing chain — ECR-0258 suppliers, ECR-0259 orders, ECR-0260 receptions ----
+
+// ECR-0259 « Créer ; approuver ; recevoir ; annuler » — « Engagement = quantité commandée × coût engagé ».
+model FinBusinessPurchaseOrder {
+  id           String                         @id @default(uuid())
+  businessId   String
+  business     FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId    String
+  contact      FinBusinessContact             @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  // BC-YYYY-NNNN
+  number       String                         @db.VarChar(20)
+  // draft | approved | partial | received | cancelled (CHECK)
+  status       String                         @default("draft") @db.VarChar(10)
+  orderedAt    DateTime
+  expectedAt   DateTime?
+  paymentTerms String?                        @db.VarChar(14)
+  // The expense family, for the budget left (EXPENSE_CATEGORIES).
+  category     String?                        @db.VarChar(30)
+  project      String?                        @db.VarChar(120)
+  costCenter   String?                        @db.VarChar(60)
+  note         String?                        @db.VarChar(300)
+  createdById  String?
+  approvedById String?
+  approvedAt   DateTime?
+  cancelledAt  DateTime?
+  cancelReason String?                        @db.VarChar(300)
+  version      Int                            @default(1)
+  createdAt    DateTime                       @default(now())
+  updatedAt    DateTime                       @updatedAt
+  lines        FinBusinessPurchaseOrderLine[]
+  receptions   FinBusinessReception[]
+  invoices     FinBusinessDocument[]
+
+  @@unique([businessId, number])
+  @@index([businessId, status])
+  @@index([contactId])
+  @@map("fin_business_purchase_orders")
+}
+
+model FinBusinessPurchaseOrderLine {
+  id         String                     @id @default(uuid())
+  orderId    String
+  order      FinBusinessPurchaseOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position   Int
+  // A stock item, or a purchase that does not go in stock (a service): then no lot is made.
+  itemId     String?
+  item       FinBusinessItem?           @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  label      String                     @db.VarChar(200)
+  quantity   Float
+  // Excluding tax, minor units.
+  unitPrice  Float
+  amount     Float
+  receptions FinBusinessReceptionLine[]
+
+  @@index([orderId])
+  @@index([itemId])
+  @@map("fin_business_purchase_order_lines")
+}
+
+// ECR-0260 « Réceptionner ; refuser ; rattacher pièce » — « Écart quantité = commandé − accepté ».
+model FinBusinessReception {
+  id          String                     @id @default(uuid())
+  businessId  String
+  business    FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  orderId     String
+  order       FinBusinessPurchaseOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // REC-YYYY-NNNN
+  number      String                     @db.VarChar(20)
+  receivedAt  DateTime
+  // The delivery note (« rattacher pièce »).
+  proof       String                     @db.VarChar(120)
+  note        String?                    @db.VarChar(300)
+  createdById String?
+  createdAt   DateTime                   @default(now())
+  lines       FinBusinessReceptionLine[]
+
+  @@unique([businessId, number])
+  @@index([orderId])
+  @@map("fin_business_receptions")
+}
+
+model FinBusinessReceptionLine {
+  id          String                       @id @default(uuid())
+  receptionId String
+  reception   FinBusinessReception         @relation(fields: [receptionId], references: [id], onDelete: Cascade)
+  orderLineId String
+  orderLine   FinBusinessPurchaseOrderLine @relation(fields: [orderLineId], references: [id], onDelete: Cascade)
+  received    Float
+  accepted    Float
+  lotRef      String?                      @db.VarChar(60)
+  // Why what was received was not accepted (required then).
+  defect      String?                      @db.VarChar(300)
+  stockMoveId String?                      @unique
+  stockMove   FinBusinessStockMove?        @relation(fields: [stockMoveId], references: [id], onDelete: SetNull)
+
+  @@index([receptionId])
+  @@index([orderLineId])
+  @@map("fin_business_reception_lines")
+}
+
+// ---- Lot Q, 2nd part (2026-12-06): ECR-0261 depots and inventories, ECR-0262 customer orders, ECR-0263 / ECR-0230 cost centres ----
+
+model FinBusinessDepot {
+  id          String                 @id @default(uuid())
+  businessId  String
+  business    FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String                 @db.VarChar(120)
+  code        String?                @db.VarChar(20)
+  archivedAt  DateTime?
+  createdAt   DateTime               @default(now())
+  moves       FinBusinessStockMove[]
+  inventories FinBusinessInventory[]
+
+  @@unique([businessId, name])
+  @@map("fin_business_depots")
+}
+
+// ECR-0261 « inventaire ; rapprocher »: a count, its gaps, the adjustments it made.
+model FinBusinessInventory {
+  id          String                     @id @default(uuid())
+  businessId  String
+  business    FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  depotId     String?
+  depot       FinBusinessDepot?          @relation(fields: [depotId], references: [id], onDelete: Restrict)
+  number      String                     @db.VarChar(20)
+  countedAt   DateTime
+  note        String?                    @db.VarChar(300)
+  createdById String?
+  createdAt   DateTime                   @default(now())
+  lines       FinBusinessInventoryLine[]
+
+  @@unique([businessId, number])
+  @@map("fin_business_inventories")
+}
+
+model FinBusinessInventoryLine {
+  id          String               @id @default(uuid())
+  inventoryId String
+  inventory   FinBusinessInventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  itemId      String
+  item        FinBusinessItem      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  theoretical Float
+  counted     Float
+  // counted − theoretical, valued at the item's average cost (null when unknown).
+  gapValue    Float?
+
+  @@index([inventoryId])
+  @@map("fin_business_inventory_lines")
+}
+
+// ECR-0262 « Créer ; réserver ; livrer ; facturer ».
+model FinBusinessSalesOrder {
+  id           String                      @id @default(uuid())
+  businessId   String
+  business     FinBusiness                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId    String
+  contact      FinBusinessContact          @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  // CC-YYYY-NNNN
+  number       String                      @db.VarChar(20)
+  // draft | confirmed | partial | delivered | cancelled (CHECK); invoicing is read from the lines.
+  status       String                      @default("draft") @db.VarChar(10)
+  orderedAt    DateTime
+  wantedAt     DateTime?
+  carrier      String?                     @db.VarChar(120)
+  project      String?                     @db.VarChar(120)
+  note         String?                     @db.VarChar(300)
+  confirmedAt  DateTime?
+  cancelledAt  DateTime?
+  cancelReason String?                     @db.VarChar(300)
+  createdById  String?
+  version      Int                         @default(1)
+  createdAt    DateTime                    @default(now())
+  updatedAt    DateTime                    @updatedAt
+  lines        FinBusinessSalesOrderLine[]
+  deliveries   FinBusinessSalesDelivery[]
+  invoices     FinBusinessDocument[]
+
+  @@unique([businessId, number])
+  @@index([businessId, status])
+  @@map("fin_business_sales_orders")
+}
+
+model FinBusinessSalesOrderLine {
+  id           String                @id @default(uuid())
+  orderId      String
+  order        FinBusinessSalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position     Int
+  itemId       String?
+  item         FinBusinessItem?      @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  label        String                @db.VarChar(200)
+  quantity     Float
+  unitPrice    Float
+  // « remises »: a discount in percent of the line.
+  discountRate Float                 @default(0)
+  // Net of the discount, excluding tax.
+  amount       Float
+  delivered    Float                 @default(0)
+  invoiced     Float                 @default(0)
+
+  @@index([orderId])
+  @@map("fin_business_sales_order_lines")
+}
+
+model FinBusinessSalesDelivery {
+  id          String                 @id @default(uuid())
+  businessId  String
+  business    FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  orderId     String
+  order       FinBusinessSalesOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // BL-YYYY-NNNN
+  number      String                 @db.VarChar(20)
+  deliveredAt DateTime
+  // [{ lineId, quantity }]
+  lines       Json
+  carrier     String?                @db.VarChar(120)
+  createdById String?
+  createdAt   DateTime               @default(now())
+  moves       FinBusinessStockMove[]
+
+  @@unique([businessId, number])
+  @@index([orderId])
+  @@map("fin_business_sales_deliveries")
+}
+
+// ECR-0263 / ECR-0230 « Créer centre ; Affecter » — a cost centre, a project or a product line.
+model FinBusinessCostCenter {
+  id            String                     @id @default(uuid())
+  businessId    String
+  business      FinBusiness                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String                     @db.VarChar(120)
+  code          String?                    @db.VarChar(20)
+  // centre | projet | produit | client (default list, CHECK)
+  kind          String                     @db.VarChar(10)
+  monthlyBudget Float?
+  archivedAt    DateTime?
+  createdAt     DateTime                   @default(now())
+  documents     FinBusinessDocument[]
+  keys          FinBusinessAllocationKey[]
+
+  @@unique([businessId, name])
+  @@map("fin_business_cost_centers")
+}
+
+// « Coût alloué = coût commun × clé validée »: the share of the common costs of a month for each centre.
+model FinBusinessAllocationKey {
+  id            String                @id @default(uuid())
+  businessId    String
+  business      FinBusiness           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  costCenterId  String
+  costCenter    FinBusinessCostCenter @relation(fields: [costCenterId], references: [id], onDelete: Cascade)
+  month         String                @db.VarChar(7)
+  share         Float
+  basis         String?               @db.VarChar(120)
+  validatedById String?
+  updatedAt     DateTime              @updatedAt
+
+  @@unique([costCenterId, month])
+  @@index([businessId, month])
+  @@map("fin_business_allocation_keys")
+}

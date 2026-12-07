@@ -12,6 +12,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { downloadCsv } from '../../lib/downloadCsv.js';
 
 // P13-05, lot C (2026-11-23): steering the organisation — the home of its
 // public (01_PUBLICS « accueil spécialisé »), stock by lot (CNV-16), budgets,
@@ -177,10 +178,14 @@ export function BudgetSection({ currency, canWrite, run }) {
 
 // ---- 13-week cash plan ----------------------------------------------------------
 
-export function CashPlanSection({ currency, canWrite, run }) {
+export function CashPlanSection({ currency, canWrite, run, industrial = false }) {
   const { t, i18n } = useTranslation();
   const [delay, setDelay] = useState(0);
-  const plan = useApi(`/fin/entreprise/tresorerie?retardClients=${delay}`);
+  // ECR-0124 / ECR-0095: the orders not invoiced yet (estimated) and a production delay on the sales.
+  const [withOrders, setWithOrders] = useState(industrial);
+  const [prodDelay, setProdDelay] = useState(0);
+  const query = `retardClients=${delay}${withOrders ? `&commandes=true&retardProduction=${prodDelay}` : ''}`;
+  const plan = useApi(`/fin/entreprise/tresorerie?${query}`);
   const [balance, setBalance] = useState({ amount: '', observedAt: today(), negative: false });
   const [key, setKey] = useState(newIdempotencyKey);
   const money = (value) => formatAmount(i18n.language, value, currency);
@@ -252,6 +257,25 @@ export function CashPlanSection({ currency, canWrite, run }) {
                 ))}
               </select>
             </label>
+            <label className="pilot-check">
+              <input type="checkbox" checked={withOrders} onChange={(e) => setWithOrders(e.target.checked)} />
+              {fieldLabel(t('business.pilot.withOrders'))}
+            </label>
+            {withOrders && (
+              <label className="pilot-inline">
+                {fieldLabel(t('business.pilot.productionDelay'))}
+                <select value={prodDelay} onChange={(e) => setProdDelay(Number(e.target.value))}>
+                  {[0, 7, 15, 30].map((d) => (
+                    <option key={d} value={d}>
+                      {d === 0 ? t('business.pilot.scenarioNone') : t('business.pilot.productionDelayDays', { n: d })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <Button type="button" variant="ghost" onClick={() => downloadCsv(`/fin/entreprise/tresorerie/export?${query}`, 'tresorerie-13-semaines.csv')}>
+              {t('business.pilot.export')}
+            </Button>
           </div>
           <div className="fin-figure-grid">
             <FigureCard label={t('business.pilot.figures.besoin')} answer={data.besoin} />
@@ -275,8 +299,14 @@ export function CashPlanSection({ currency, canWrite, run }) {
                     <th scope="row">
                       {t('business.pilot.weekLabel', { n: week.semaine })} <span className="inv-muted">{formatDate(i18n.language, week.debut)}</span>
                     </th>
-                    <td>{money(week.encaissements)}</td>
-                    <td>{money(week.decaissements)}</td>
+                    <td>
+                      {money(week.encaissements)}
+                      {week.encaissementsEstimes > 0 && <span className="inv-muted"> · {t('business.pilot.estimated', { amount: money(week.encaissementsEstimes) })}</span>}
+                    </td>
+                    <td>
+                      {money(week.decaissements)}
+                      {week.decaissementsEstimes > 0 && <span className="inv-muted"> · {t('business.pilot.estimated', { amount: money(week.decaissementsEstimes) })}</span>}
+                    </td>
                     <td>
                       {money(week.solde)}
                       {week.tension && <span className="pilot-flag"> {t('business.pilot.tension')}</span>}
@@ -293,6 +323,22 @@ export function CashPlanSection({ currency, canWrite, run }) {
               {data.sansEcheance.decaissements > 0 && <li>{t('business.pilot.noDueOut', { amount: money(data.sansEcheance.decaissements) })}</li>}
             </ul>
           )}
+          {data.commandes && (
+            <ul className="pilot-notes">
+              <li>{t('business.pilot.ordersIncluded', { inAmount: money(data.commandes.entrees), outAmount: money(data.commandes.sorties) })}</li>
+              <li>{t('business.pilot.ordersHypotheses')}</li>
+              {data.commandes.evitables.length > 0 && (
+                <li>
+                  {t('business.pilot.avoidable')}
+                  <ul>
+                    {data.commandes.evitables.map((r) => (
+                      <li key={`${r.numero}-${r.semaine}`}>{t('business.pilot.avoidableLine', { number: r.numero, amount: money(r.montant), week: r.semaine })}</li>
+                    ))}
+                  </ul>
+                </li>
+              )}
+            </ul>
+          )}
         </>
       )}
     </section>
@@ -305,7 +351,7 @@ export function StockSection({ currency, canWrite, showValues, run }) {
   const { t, i18n } = useTranslation();
   const stock = useApi('/fin/entreprise/stock');
   const items = stock.data?.articles ?? [];
-  const [item, setItem] = useState({ name: '', unit: '' });
+  const [item, setItem] = useState({ name: '', unit: '', parentId: '', variant: '', category: '' });
   const [move, setMove] = useState({ itemId: '', kind: 'in', quantity: '', totalCost: '', lotRef: '', lotId: '', movedAt: today() });
   const [keys, setKeys] = useState({ item: newIdempotencyKey(), move: newIdempotencyKey() });
   const money = (value) => (value === null || value === undefined ? t('fincludia.notComputed') : formatAmount(i18n.language, value, currency));
@@ -365,16 +411,47 @@ export function StockSection({ currency, canWrite, showValues, run }) {
             className="business-form business-payment"
             onSubmit={async (event) => {
               event.preventDefault();
-              if (await after(() => api.post('/fin/entreprise/stock/articles', { name: item.name.trim(), unit: item.unit.trim() }, { idempotencyKey: keys.item }), 'business.pilot.itemCreated', 'item')) setItem({ name: '', unit: '' });
+              // ECR-0257: an item, or a variant of an existing item (its name and unit come from the model).
+              const body = item.parentId ? { parentId: item.parentId, variant: item.variant.trim() } : { name: item.name.trim(), unit: item.unit.trim() };
+              if (item.category.trim()) body.category = item.category.trim();
+              if (await after(() => api.post('/fin/entreprise/stock/articles', body, { idempotencyKey: keys.item }), 'business.pilot.itemCreated', 'item')) setItem({ name: '', unit: '', parentId: item.parentId, variant: '', category: item.category });
             }}
           >
+            {items.some((i) => !i.parentId) && (
+              <label>
+                {fieldLabel(t('business.pilot.variantOf'))}
+                <select value={item.parentId} onChange={(e) => setItem((p) => ({ ...p, parentId: e.target.value }))}>
+                  <option value="">{t('business.pilot.newModel')}</option>
+                  {items
+                    .filter((i) => !i.parentId)
+                    .map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+            {item.parentId ? (
+              <label>
+                {fieldLabel(t('business.pilot.variant'))}
+                <input value={item.variant} onChange={(e) => setItem((p) => ({ ...p, variant: e.target.value }))} maxLength={120} placeholder={t('business.pilot.variantHint')} required />
+              </label>
+            ) : (
+              <>
+                <label>
+                  {fieldLabel(t('business.pilot.itemName'))}
+                  <input id="item-name" value={item.name} onChange={(e) => setItem((p) => ({ ...p, name: e.target.value }))} maxLength={160} required />
+                </label>
+                <label>
+                  {fieldLabel(t('business.pilot.unit'))}
+                  <input id="item-unit" value={item.unit} onChange={(e) => setItem((p) => ({ ...p, unit: e.target.value }))} maxLength={20} placeholder={t('business.pilot.unitHint')} required />
+                </label>
+              </>
+            )}
             <label>
-              {fieldLabel(t('business.pilot.itemName'))}
-              <input id="item-name" value={item.name} onChange={(e) => setItem((p) => ({ ...p, name: e.target.value }))} maxLength={160} required />
-            </label>
-            <label>
-              {fieldLabel(t('business.pilot.unit'))}
-              <input id="item-unit" value={item.unit} onChange={(e) => setItem((p) => ({ ...p, unit: e.target.value }))} maxLength={20} placeholder={t('business.pilot.unitHint')} required />
+              {fieldLabel(t('business.pilot.category'))}
+              <input value={item.category} onChange={(e) => setItem((p) => ({ ...p, category: e.target.value }))} maxLength={60} placeholder={t('business.pilot.categoryHint')} />
             </label>
             <Button type="submit" variant="secondary">
               <Plus size={16} aria-hidden="true" />

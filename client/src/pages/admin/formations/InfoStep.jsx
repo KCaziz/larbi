@@ -11,6 +11,8 @@ import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 
 // The client's six educational profiles (P8-17), in his order.
 const EDUCATION_PROFILES = ['LYC', 'ETU', 'JAC', 'SAL', 'EPG', 'AUT'];
+// Académie FINCLUDIA (2026-12-07): the publics of the business spaces, one parcours each.
+const BUSINESS_PUBLICS = ['PUB-01', 'PUB-02', 'PUB-03', 'PUB-04', 'PUB-05', 'PUB-06', 'PUB-07', 'PUB-08', 'PUB-09', 'PUB-10'];
 
 export default function InfoStep({ draft, setField, titleError, formation, categories, onCategoryCreated, onChanged }) {
   const { t } = useTranslation();
@@ -163,6 +165,18 @@ export default function InfoStep({ draft, setField, titleError, formation, categ
               }
             />
             {profileLabel(code)}
+          </label>
+        ))}
+        {BUSINESS_PUBLICS.map((code) => (
+          <label key={code} className="cms-check">
+            <input
+              type="checkbox"
+              checked={draft.educationProfiles.includes(code)}
+              onChange={(e) =>
+                setField('educationProfiles', e.target.checked ? [...draft.educationProfiles, code] : draft.educationProfiles.filter((v) => v !== code))
+              }
+            />
+            {t(`workspaces.publics.${code}.name`)}
           </label>
         ))}
       </fieldset>

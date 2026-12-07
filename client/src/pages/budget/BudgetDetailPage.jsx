@@ -337,7 +337,7 @@ export default function BudgetDetailPage() {
 // The optional methods (P8-09, tab 12): compare, never judge (ARC-08). The
 // category → pocket mapping is shown and can be changed here (tab 12B).
 export function MethodPanel({ budgetId, budget, references, run, initialMethod = '' }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [method, setMethod] = useState(initialMethod);
   const analysis = useApi(method ? `/fin/budgets/${budgetId}/methode?methode=${method}` : null);
   const methods = (references?.methods ?? []).filter((row) => row.id !== 'M-05');
@@ -353,23 +353,21 @@ export function MethodPanel({ budgetId, budget, references, run, initialMethod =
     <section className="budget-methods">
       <h2>{t('budget.methods.title')}</h2>
       <p className="fin-hint">{t('budget.methods.intro')}</p>
-      <div className="fin-field">
-        <label htmlFor="budget-method">{fieldLabel(t('budget.methods.choose'))}</label>
-        <select id="budget-method" value={method} onChange={(event) => setMethod(event.target.value)}>
-          <option value="">{t('budget.methods.none')}</option>
-          {methods.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* 2026-12-07 (client: « il y a que celle de 50/30/20 »): every method in view, with what it does. */}
+      <fieldset className="budget-method-cards">
+        <legend>{fieldLabel(t('budget.methods.choose'))}</legend>
+        {methods.map((row) => (
+          <button key={row.id} type="button" className={`budget-method-card${method === row.id ? ' is-active' : ''}`} aria-pressed={method === row.id} onClick={() => setMethod(method === row.id ? '' : row.id)}>
+            <strong>{row.label}</strong>
+            <span>{t(`budget.methods.summaries.${row.id}`)}</span>
+          </button>
+        ))}
+      </fieldset>
 
       {/* 2026-12-05: « je ne trouve pas comment le répartir » — the distribution itself, proposed then applied. */}
       {(method === 'M-01' || method === 'M-02') && <AllocationPanel budgetId={budgetId} method={method} currency={budget.currency} run={run} onApplied={() => analysis.reload?.()} />}
       {method && analysis.data && (
         <>
-          <p className="fin-hint">{analysis.data.methode.rule}</p>
           {analysis.data.poches && (
             <div className="fin-figure-grid">
               {analysis.data.poches.map((pocket) => (
@@ -627,16 +625,39 @@ function Proposal({ budgetId, currency, usedCategoryIds, categories, run }) {
 // what it is, what it would become; nothing changes until « Appliquer ».
 function AllocationPanel({ budgetId, method, currency, run, onApplied }) {
   const { t, i18n } = useTranslation();
-  const proposal = useApi(`/fin/budgets/${budgetId}/methode/repartition?methode=${method}`);
+  // 2026-12-07: without income on the period, the amount to distribute is typed here (never saved).
+  const [typed, setTyped] = useState('');
+  const [amount, setAmount] = useState(null);
+  const proposal = useApi(`/fin/budgets/${budgetId}/methode/repartition?methode=${method}${amount ? `&montant=${amount}` : ''}`);
   const [busy, setBusy] = useState(false);
   const money = (value) => formatAmount(i18n.language, value ?? 0, currency);
   if (!proposal.data) return null;
   const p = proposal.data;
-  if (!p.disponible) return <p className="fin-hint">{t(`budget.allocation.unavailable.${p.raison}`, { defaultValue: t('budget.allocation.unavailable.noIncome') })}</p>;
+  const amountForm = (
+    <form
+      className="budget-allocation-amount"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const minor = toMinorUnits(typed, currency);
+        if (minor) setAmount(minor);
+      }}
+    >
+      <AmountField id="allocation-amount" label={t('budget.allocation.amountLabel')} value={typed} currency={currency} onChange={setTyped} hint={t('budget.allocation.amountHint')} required />
+      <Button type="submit">{t('budget.allocation.propose')}</Button>
+    </form>
+  );
+  if (!p.disponible) {
+    return (
+      <section className="budget-allocation">
+        <p className="fin-hint">{t(`budget.allocation.unavailable.${p.raison}`, { defaultValue: t('budget.allocation.unavailable.noIncome') })}</p>
+        {p.raison === 'noIncome' && amountForm}
+      </section>
+    );
+  }
   const changes = p.poches.some((pocket) => pocket.enveloppes.some((envelope) => envelope.propose !== envelope.actuel)) || p.aCreer.length > 0;
   const apply = async () => {
     setBusy(true);
-    const res = await run(() => api.post(`/fin/budgets/${budgetId}/methode/repartition`, { methode: method }), 'budget.allocation.applied');
+    const res = await run(() => api.post(`/fin/budgets/${budgetId}/methode/repartition`, { methode: method, ...(amount ? { montant: amount } : {}) }), 'budget.allocation.applied');
     setBusy(false);
     if (res?.ok) {
       proposal.reload();
@@ -646,7 +667,8 @@ function AllocationPanel({ budgetId, method, currency, run, onApplied }) {
   return (
     <section className="budget-allocation" aria-labelledby="budget-allocation-title">
       <h3 id="budget-allocation-title">{t('budget.allocation.title')}</h3>
-      <p className="fin-hint">{t('budget.allocation.base', { amount: money(p.base) })}</p>
+      <p className="fin-hint">{t(p.baseSaisie ? 'budget.allocation.baseTyped' : 'budget.allocation.base', { amount: money(p.base) })}</p>
+      {!p.baseSaisie && <details><summary>{t('budget.allocation.otherAmount')}</summary>{amountForm}</details>}
       <ul className="budget-allocation-pockets">
         {p.poches.map((pocket) => (
           <li key={pocket.cle}>

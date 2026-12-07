@@ -4,6 +4,7 @@ import { ArrowRight, Award, GraduationCap, Route } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import Notice from '../ui/Notice.jsx';
 import './EducationPanel.css';
+import { useLearnBase } from '../../lib/useToolsBase.js';
 
 // The educational layer of the person (P8-17) — « la seule couche
 // véritablement différente selon le profil ». The server sends the profile,
@@ -13,6 +14,7 @@ import './EducationPanel.css';
 // certificate).
 export default function EducationPanel({ mode = 'formation' }) {
   const { t } = useTranslation();
+  const learnBase = useLearnBase() || '/app';
   const view = useApi('/fin/formation/parcours');
   if (!view.data) return null;
   const { profil, aChoisir, parcours, recommandees, missions } = view.data;
@@ -52,7 +54,7 @@ export default function EducationPanel({ mode = 'formation' }) {
                 <strong>{parcours.formation.title}</strong> —{' '}
                 {t('education.coursesDone', { done: parcours.formation.cours.faits, total: parcours.formation.cours.total })}
               </p>
-              <Link to={`/app/formation/${parcours.formation.slug}`} className="education-link">
+              <Link to={`${learnBase}/formation/${parcours.formation.slug}`} className="education-link">
                 {parcours.formation.inscrit ? t('education.continue') : t('education.start')} <ArrowRight size={14} aria-hidden="true" className="icon-dir" />
               </Link>
             </>
@@ -75,7 +77,7 @@ export default function EducationPanel({ mode = 'formation' }) {
       {mode === 'progress' && missions.statut === 'en_preparation' && <p className="fin-hint">{t('education.missionsPreparing')}</p>}
       {mode === 'progress' && missions.statut === 'publiees' && (
         <p>
-          <Link to="/app/apprendre/missions" className="education-link">
+          <Link to={`${learnBase}/apprendre/missions`} className="education-link">
             {t('education.missionsAvailable', { count: missions.total })} <ArrowRight size={14} aria-hidden="true" className="icon-dir" />
           </Link>
         </p>
@@ -93,7 +95,7 @@ export default function EducationPanel({ mode = 'formation' }) {
               const [collection, name] = row.title.includes(' — ') ? [row.title.split(' — ')[0], row.title.split(' — ').slice(1).join(' — ')] : [null, row.title];
               return (
                 <li key={row.slug}>
-                  <Link to={`/app/formation/${row.slug}`} className={row.termine ? 'education-card is-done' : row.pourVous ? 'education-card is-for-you' : 'education-card'}>
+                  <Link to={`${learnBase}/formation/${row.slug}`} className={row.termine ? 'education-card is-done' : row.pourVous ? 'education-card is-for-you' : 'education-card'}>
                     <span className="education-card-icon" aria-hidden="true">
                       {row.termine ? <Award size={20} /> : <GraduationCap size={20} />}
                     </span>

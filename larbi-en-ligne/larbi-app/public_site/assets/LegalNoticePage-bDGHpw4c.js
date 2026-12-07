@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-CpKFzYxY.js";import{it as t}from"./index-DwA3XCAF.js";import{t as n}from"./LegalDocument-B5iYOmRR.js";var r=e();function i(){return(0,r.jsx)(n,{docKey:`notice`,icon:t,seoId:`legal`})}export{i as default};

@@ -42,12 +42,14 @@ import finPaperRoutes from './finPaper.routes.js';
 import finFundingRoutes from './finFunding.routes.js';
 import finNotificationRoutes from './finNotification.routes.js';
 import finBusinessRoutes from './finBusiness.routes.js';
+import finReportsPublicRoutes from './finReportsPublic.routes.js';
 import finTrustRoutes from './finTrust.routes.js';
 import finSearchRoutes from './finSearch.routes.js';
 import finPasseportRoutes from './finPasseport.routes.js';
 import { spaceGate } from '../middleware/spaces.js';
 import dataRequestsRoutes from './dataRequests.routes.js';
 import regWatchPublicRoutes from './regWatchPublic.routes.js';
+import finInvestorsPublicRoutes from './finInvestorsPublic.routes.js';
 
 const router = Router();
 
@@ -60,6 +62,9 @@ router.use('/contact', contactRoutes);
 router.use('/donnees', dataRequestsRoutes);
 // R25: the public page of the regulatory watch.
 router.use('/veille', regWatchPublicRoutes);
+// ECR-0070 (2026-12-07): the investor packs, opened by their recipient through a link.
+router.use('/investisseurs', finInvestorsPublicRoutes);
+router.use('/rapports-partages', finReportsPublicRoutes);
 router.use('/certificates', certificatesRoutes);
 router.use('/blog', blogRoutes);
 router.use('/newsletter', newsletterRoutes);

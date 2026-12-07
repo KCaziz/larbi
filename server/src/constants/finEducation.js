@@ -54,4 +54,4 @@ export const EDUCATION_PROFILES = [
 ];
 
 export const educationProfileByCode = (code) => EDUCATION_PROFILES.find((row) => row.code === code) ?? null;
-export const EDUCATION_SOURCE = 'FINCLUDIA_Cahier_des_Charges_Consolide_Moteur_Budgetaire_Unique_.xlsx#22_Formation_Progression ; FINCLUDIA_Gestion_Budgetaire_Personnelle_Centralisee.xlsx#16_Education';
+export const EDUCATION_SOURCE = 'parcours de formation FINCLUDIA';

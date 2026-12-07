@@ -1,0 +1,82 @@
+/* Académie FINCLUDIA (2026-12-07): the parcours of every public. */
+.academy-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  display: grid;
+  gap: 28px;
+}
+.academy-page h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+.academy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.academy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.academy-card.is-mine {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.academy-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.academy-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.academy-card p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.academy-cert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.85;
+}
+.academy-cta {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.academy-preparing {
+  font-style: italic;
+  opacity: 0.75;
+}
+.academy-tag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: var(--accent-bg);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.academy-list {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+.academy-more {
+  margin: 0;
+}

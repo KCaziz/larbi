@@ -1,42 +1,46 @@
-RESTE À FAIRE — FINCLUDIA / Larbi (état au 2026-12-06)
+RESTE À FAIRE — FINCLUDIA / Larbi (état au 2026-12-07, fin de journée)
 Sources : AUDIT_COUVERTURE_PUBLICS.md, SUIVI_RECETTE.md, TASKS.md
 
 ====================================================================
-1. ÉCRANS MANQUANTS (public_cible) — à développer, dans cet ordre
+0. REPRENDRE DANS UNE AUTRE SESSION — à copier tel quel
 ====================================================================
-Startups — modèle et capital
-  - ECR-0057 — Proposition de valeur (Startups)
-  - ECR-0058 — Modèle économique (Startups)
-  - ECR-0209 — Modèle économique et prix (Startups)
-  - ECR-0069 — Registre des associés (Startups, Diaspora)
-Facturation
-  - ECR-0253 — Facturation récurrente et abonnements (Auto-entrepreneurs, Micro-importation, Professions libérales, Startups, PME, Commerce international)
-Micro-entreprises
-  - ECR-0073 — Tenir la caisse (Micro-entreprises)
+Message à donner à la nouvelle session :
+
+  « Reprends test.txt, section 2 : les écrans encore manquants
+    (ECR-0051, ECR-0143, ECR-0182), un lot à la fois, avec tests ciblés,
+    captures, migration ajoutée à larbi-en-ligne/mise-a-jour-base.sql,
+    SUIVI_RECETTE.md et AUDIT_COUVERTURE_PUBLICS.md à jour. »
+
+Rappels pour la session :
+  - réponses en français ; aucun commit, aucun push ;
+  - ne pas arrêter le serveur du port 4000 (serveur de dev) ; arrêter un processus seulement par son PID ;
+  - ne jamais lire ni zipper un .env ; fincludia.com en lecture seule ;
+  - la base est le conteneur Docker larbi_mariadb_dev (pas WAMP) ;
+  - un seul fichier SQL de mise en ligne : larbi-en-ligne/mise-a-jour-base.sql ;
+  - tests ciblés après chaque changement, depuis server/ :
+      node --env-file=.env tests/setup.js   (après une nouvelle migration)
+      node --env-file=.env --test --test-timeout=240000 <fichiers de test>
+    un fichier de test qui importe du code de src/ doit avoir import '../helpers/setup-env.js' en 1re ligne ;
+  - la suite complète des tests se lance une seule fois, avant la mise en ligne.
 
 ====================================================================
-2. ÉCRANS PARTIELS — à compléter
+1. FAIT LE 2026-12-07
 ====================================================================
-Stock et approvisionnement
-  - ECR-0257 — Catalogue articles : manquent les variantes (Micro, PME, PMI)
-  - ECR-0121 — Approvisionnement industriel : pas de plan d'approvisionnement (PMI)
-  - ECR-0086 — Plan de réapprovisionnement (Micro-entreprises)
-BFR et trésorerie
-  - ECR-0122 — BFR et cycle industriel : seulement en simulateur (PMI)
-  - ECR-0084 — BFR simplifié : seulement en simulateur (Micro-entreprises)
-  - ECR-0124 — Prévision cash industrielle (PMI)
-  - ECR-0095 — Prévision glissante 13 semaines (PME, Commerce international)
-Startups — capital et investisseurs
-  - ECR-0068 / ECR-0218 — Valorisation et dilution : écran dédié (Startups, Diaspora)
-  - ECR-0070 — Dossier investisseurs (Startups, Diaspora)
-  - ECR-0220 — Salle documentaire investisseur (Startups)
-Documents et imports
-  - ECR-0006 — Coffre des documents central (tous les publics)
-  - ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 — Imports CSV / Excel / comptables / synchronisations (Micro-importation, Commerce international)
-Rapports
-  - ECR-0149 — Choisir un rapport de gestion (tous les publics)
-  - ECR-0150 — Sélectionner indicateurs et présentation (tous les publics)
-  - ECR-0151 — Suivre les rapports produits et partagés (tous les publics)
+  - ECR-0075 — Clients et carnet de dettes (plafond de crédit, approbation, encours, rappels) — SUIVI CS-01
+  - ECR-0193 — Sources de données et accès — SUIVI CS-02
+  - Migrations 20261221200000_customer_credit et 20261221210000_data_sources ajoutées au SQL de mise en ligne
+  - Choix par défaut à valider : SUIVI CS-03 (voir section 5)
+
+====================================================================
+2. ÉCRANS ENCORE MANQUANTS (contre-audit)
+====================================================================
+  - ECR-0051 — Passage à une structure supérieure : seuils, scénarios, démarches et coûts (Auto-entrepreneurs, Micro-importation)
+  - ECR-0143 — Gérer les offres et places attribuées : achat de places par une institution, attribution, factures (Institution)
+  - ECR-0182 — Risques, incidents et arbitrages projet : registre des risques (vérifier d'abord le registre des risques existant, finRisk.service.js)
+
+Faits (sections 1 et 2 de l'ancienne liste) : Startups modèle et capital,
+facturation récurrente, caisse, stock et approvisionnement, BFR et trésorerie,
+capital et investisseurs, documents et imports, rapports de gestion.
 
 ====================================================================
 3. TÂCHES DE RECETTE OUVERTES (SUIVI_RECETTE.md)
@@ -48,11 +52,9 @@ Rapports
 ====================================================================
 4. MISE EN LIGNE (larbi-en-ligne/)
 ====================================================================
-  - Ajouter au script SQL de la base en ligne les migrations :
-      20261219120000_production_pmi
-      20261219130000_production_steering
-      20261220120000_purchasing_erp
-      20261220130000_erp_depots_sales_analytics
+  - mise-a-jour-base.sql est à jour jusqu'à 20261221210000_data_sources (rien à ajouter).
+  - Avant de mettre en ligne : suite complète des tests une fois, puis refaire larbi-app.zip
+    (fichiers à la racine, sans .env, sans node_modules).
   - Boîte mail : renseigner dans le .env en ligne MAIL_DRIVER=smtp, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD
     (débloque newsletter et « mot de passe oublié ») — R35-01 / R36-02
 
@@ -78,6 +80,11 @@ Dépôts, commandes clients, analytique (Q-05)
   - natures de centres : centre, projet, produit, client
   - résultat de gestion = factures du mois seulement (ni paie ni amortissements)
   - commande client livrée en partie : ne s'annule plus
+Écrans de la section 2 de l'ancienne liste (détail dans SUIVI_RECETTE.md)
+  - BT-03 (BFR et trésorerie), SI-04 (startups et investisseurs), DI-03 (documents et imports),
+    RP-04 (rapports : 6 rapports, liens 30 jours, rôles, une seule devise, tranches de retard),
+    CS-03 (clients et sources : catégories, 80 %, 15 jours, rôles, 30 jours),
+    R39-03, S-02, F-02, C-02, SP-03
 
 ====================================================================
 6. DÉCISIONS CLIENT QUI BLOQUENT ENCORE (TASKS.md)

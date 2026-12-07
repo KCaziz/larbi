@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SupplyPlanPart } from './Supply.jsx';
 import { AlertTriangle, ArrowLeftRight, ClipboardCheck, PieChart, Plus, ReceiptText, Truck, Warehouse, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -38,7 +39,7 @@ export function ErpTab(props) {
   return (
     <>
       <div className="inv-filters prod-views" role="group" aria-label={t('business.erp.views.label')}>
-        {['purchases', 'sales', 'depots'].map((key) => (
+        {['purchases', 'sales', 'depots', 'supply'].map((key) => (
           <button key={key} type="button" id={`erp-view-${key}`} className={`inv-filter${view === key ? ' is-on' : ''}`} aria-pressed={view === key} onClick={() => setView(key)}>
             {t(`business.erp.views.${key}`)}
           </button>
@@ -47,6 +48,8 @@ export function ErpTab(props) {
       {view === 'purchases' && <PurchasingSection {...props} />}
       {view === 'sales' && <SalesOrdersPart {...props} />}
       {view === 'depots' && <DepotsPart {...props} />}
+      {/* ECR-0086 / ECR-0121 (2026-12-07): the replenishment plan. */}
+      {view === 'supply' && <SupplyPlanPart {...props} />}
     </>
   );
 }

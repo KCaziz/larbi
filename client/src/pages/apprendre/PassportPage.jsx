@@ -74,14 +74,14 @@ export default function PassportPage() {
             <p className={p.dimensions.formationsCompletion === null ? 'fin-figure-value fin-figure-unknown' : 'fin-figure-value'}>
               {percent(p.dimensions.formationsCompletion)}
             </p>
-            {p.dimensions.formationsCompletion === null && <HowToCompute hint={{ key: 'formation', to: '/app/formation' }} />}
+            {p.dimensions.formationsCompletion === null && <HowToCompute hint={{ key: 'formation', to: catalogue }} />}
           </article>
           <article className="fin-figure">
             <h3 className="fin-figure-label">{t('passport.dimensions.quizzesAverage')}</h3>
             <p className={p.dimensions.quizzesAverage === null ? 'fin-figure-value fin-figure-unknown' : 'fin-figure-value'}>
               {percent(p.dimensions.quizzesAverage)}
             </p>
-            {p.dimensions.quizzesAverage === null && <HowToCompute hint={{ key: 'formation', to: '/app/formation' }} />}
+            {p.dimensions.quizzesAverage === null && <HowToCompute hint={{ key: 'formation', to: catalogue }} />}
           </article>
           <article className="fin-figure">
             <h3 className="fin-figure-label">{t('passport.dimensions.securityModule')}</h3>

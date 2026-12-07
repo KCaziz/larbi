@@ -103,6 +103,39 @@ export const PERMISSIONS = {
   'salesorder.deliver': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper', 'collaborator'],
   'analytics.read': FINANCE_READERS,
   'analytics.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // Lot S (2026-12-07): the shareholders' register (ECR-0069) — who holds what is read by those who read
+  // the figures, and changed by the owner and the finance manager only (DEFAULT, modifiable).
+  'captable.read': ['owner', 'finance_manager', 'accountant_internal'],
+  'captable.write': ['owner', 'finance_manager'],
+  // ECR-0253 (2026-12-07): recurring invoicing — read with the figures, kept by those who write the invoices.
+  'recurring.read': FINANCE_READERS,
+  'recurring.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
+  // ECR-0073 (2026-12-07): the cash register — read with the figures, kept by those who handle the cash (DEFAULT).
+  'cashbook.read': FINANCE_READERS,
+  'cashbook.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
+  // ECR-0084 / ECR-0122 (2026-12-07): the working capital — read with the figures, recorded by finance.
+  'workingcap.read': FINANCE_READERS,
+  'workingcap.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // Startups — capital et investisseurs (2026-12-07): rounds, data room, investor packs. Read like the register;
+  // only the owner and the finance manager share outside (DEFAULT).
+  'investors.read': ['owner', 'finance_manager', 'accountant_internal'],
+  'investors.write': ['owner', 'finance_manager'],
+  // ECR-0006 (2026-12-07): the document vault, common to every public. A confidential document is read by the
+  // owner, the finance manager and the internal accountant only (DEFAULT).
+  'vault.read': [...FINANCE_READERS, 'hr_manager'],
+  'vault.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator', 'hr_manager'],
+  'vault.confidential': ['owner', 'finance_manager', 'accountant_internal'],
+  // ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): imports of CSV / Excel files. Each type also needs
+  // the right of what it creates (contacts.write, stock.write, documents.write, ledger.write).
+  'imports.read': ['owner', 'finance_manager', 'accountant_internal'],
+  'imports.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports — read with the figures; generated, saved
+  // and shared by finance (DEFAULT).
+  // ECR-0075 (2026-12-07): what clients owe; setting a credit limit or approving a sale beyond it.
+  'customers.read': FINANCE_READERS,
+  'customers.credit': ['owner', 'finance_manager'],
+  'reports.read': FINANCE_READERS,
+  'reports.write': ['owner', 'finance_manager', 'accountant_internal'],
 };
 
 // The scope of mandate each action reaches, for a mandated role.
@@ -114,6 +147,12 @@ export const MANDATE_SCOPE_OF = {
   'production.read': ['finance', 'documents'],
   'purchase.read': ['finance', 'documents'],
   'analytics.read': ['finance'],
+  'recurring.read': ['finance', 'documents'],
+  'cashbook.read': ['finance'],
+  'workingcap.read': ['finance'],
+  'vault.read': ['documents'],
+  'reports.read': ['finance'],
+  'customers.read': ['finance'],
   // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
   'trade.read': ['finance', 'documents'],
   'project.read': ['finance', 'documents'],

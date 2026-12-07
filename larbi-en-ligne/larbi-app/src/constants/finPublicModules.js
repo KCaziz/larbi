@@ -12,7 +12,7 @@
 //   - stock; trade (micro-importation, import-export); projects (the
 //     diaspora's projects and patrimony); funding (partners, crowdfunding);
 //   - hr, payroll; accounting (books and taxes).
-export const BUSINESS_MODULES = ['validation', 'sales', 'stock', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
+export const BUSINESS_MODULES = ['validation', 'sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
 
 export const PUBLIC_MODULES = {
   // Profession libérale: fees, charges, obligations, financing (no stock, no staff module).
@@ -24,14 +24,17 @@ export const PUBLIC_MODULES = {
   // R26: and its validation workshop (hypotheses, tests, milestones).
   'PUB-03': ['validation', 'funding'],
   // Startup: sales, team and payroll, books, fund raising.
-  'PUB-04': ['validation', 'sales', 'funding', 'hr', 'payroll', 'accounting'],
+  // Lot Q, 2nd part: cost centres (ECR-0263: Startups, PME, PMI; ECR-0230: PME).
+  'PUB-04': ['validation', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
   // Micro-entreprise: cash, sales, expenses, stock, margins.
   // R27 (le client): « une PME ou PMI dans le cadre de son exercice pourrait
   // bien faire des opérations d'importation et d'exportation » — PUB-06 and
   // PUB-07 have the import-export operations too.
-  'PUB-05': ['sales', 'stock', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-06': ['sales', 'stock', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-07': ['sales', 'stock', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  // Lot Q (2026-12-06): the purchasing chain (ECR-0258 to ECR-0260) of the Micro-entreprise, PME and PMI.
+  'PUB-05': ['sales', 'stock', 'purchasing', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  // Lot P (2026-12-06, public_cible 07_PMI): production — sites, BOMs, orders, consumptions, quality.
+  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
   // Micro-importateur: operations, landed cost, documents, stock and sale.
   'PUB-08': ['trade', 'sales', 'stock'],
   // Importateur / exportateur: operations, partners, payments, customs, FX.
@@ -51,6 +54,17 @@ export const ACTION_MODULE = {
   'validation.write': 'validation',
   'stock.read': 'stock',
   'stock.write': 'stock',
+  'purchase.read': 'purchasing',
+  'purchase.write': 'purchasing',
+  'purchase.approve': 'purchasing',
+  'purchase.receive': 'purchasing',
+  'depot.write': 'purchasing',
+  'salesorder.write': 'purchasing',
+  'salesorder.deliver': 'purchasing',
+  'analytics.read': 'analytics',
+  'analytics.write': 'analytics',
+  'production.read': 'production',
+  'production.write': 'production',
   'trade.write': 'trade',
   'trade.read': 'trade',
   'project.read': 'projects',
