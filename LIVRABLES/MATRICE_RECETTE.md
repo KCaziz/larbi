@@ -1,14 +1,14 @@
 # Matrice des livrables et recette
 
-> Généré le 2026-11-16 par `node server/scripts/generate-deliverables.js` depuis `TASKS.md` et `server/tests/`. Ne pas modifier à la main.
+> Généré le 2026-12-08 par `node server/scripts/generate-deliverables.js` depuis `TASKS.md` et `server/tests/`. Ne pas modifier à la main.
 
 Livrable de l'**annexe 2** du contrat, dont le tableau est fourni vide (livrable / prévu / livré / test / réserve).
 
 La colonne « Test / résultat » renvoie à la suite automatisée : `npm test` dans `server/`. La colonne « Réserve » reprend ce que le plan déclare bloqué, sans l'adoucir — l'article 7 distingue les anomalies bloquantes, majeures et mineures, et une donnée que le client doit fournir n'est aucune des trois : c'est une réserve.
 
-**132 livrables sur 147** sont terminés et vérifiés. **7** sont bloqués par une décision ou une donnée du client.
+**136 livrables sur 147** sont terminés et vérifiés. **2** sont bloqués par une décision ou une donnée du client.
 
-Suite de tests : 209 fichiers (consistency : 5, e2e : 44, functional : 78, security : 43, unit : 39).
+Suite de tests : 289 fichiers (consistency : 5, e2e : 60, functional : 131, security : 50, unit : 43).
 
 | Livrable | Prévu | Livré | Test / résultat | Réserve / correction |
 | --- | --- | --- | --- | --- |
@@ -42,9 +42,9 @@ Suite de tests : 209 fichiers (consistency : 5, e2e : 44, functional : 78, secur
 | `P3-05` — Newsletter | Oui | Oui | Suite automatisée verte |  |
 | `P3-06` — Suite de tests automatisés (unitaires, fonctionnels, sécurité, cohérence globale) | Oui | Oui | Suite automatisée verte |  |
 | `P3-07` — Assistant guidé (chatbot à questions / réponses prédéfinies) | Oui | Oui | Suite automatisée verte |  |
-| `P3-08` — Paiement : décisions à préciser (recherches à mener par le client) | Oui | Bloqué | — | Bloqué : décision ou donnée attendue du client |
+| `P3-08` — Paiement : décisions à préciser (recherches à mener par le client) | Oui | Oui | Suite automatisée verte |  |
 | `P3-09` — Paiement : socle indépendant du fournisseur | Oui | Oui | Suite automatisée verte |  |
-| `P3-10` — Paiement : branchement du fournisseur choisi | Oui | Non | — | Non commencé |
+| `P3-10` — Paiement : branchement du fournisseur choisi | Oui | Oui | Suite automatisée verte |  |
 | `P9-14` — Dépenses partagées : sous-catégorie et justificatif | Oui | Oui | Suite automatisée verte |  |
 | `P3-11` — CMS pédagogique, lot A : structure d'une formation | Oui | Oui | Suite automatisée verte |  |
 | `P3-12` — CMS pédagogique, lot B : blocs de contenu et éditeur avancé | Oui | Oui | Suite automatisée verte |  |
@@ -79,7 +79,7 @@ Suite de tests : 209 fichiers (consistency : 5, e2e : 44, functional : 78, secur
 | `P5-05` — Tests fonctionnels et sécurité | Oui | Non | — | Non commencé |
 | `P5-06` — Préparation production et livraison | Oui | Non | — | Non commencé |
 | `P5-07` — Livrables contractuels, réversibilité et matrice de recette | Oui | Oui | Suite automatisée verte |  |
-| `P6-01` — FINCLUDIA : décisions de cadrage à obtenir du client | Oui | Bloqué | — | Bloqué : décision ou donnée attendue du client |
+| `P6-01` — FINCLUDIA : décisions de cadrage à obtenir du client | Oui | Oui | Suite automatisée verte |  |
 | `P6-22` — FINCLUDIA : intégration du référentiel maître (seuils, paie, mineurs, assistant, objectifs) | Oui | Oui | Suite automatisée verte |  |
 | `P6-02` — FINCLUDIA : modèle de données financier commun | Oui | Oui | Suite automatisée verte |  |
 | `P6-03` — FINCLUDIA : onboarding financier progressif | Oui | Oui | Suite automatisée verte |  |
@@ -104,11 +104,11 @@ Suite de tests : 209 fichiers (consistency : 5, e2e : 44, functional : 78, secur
 | `P6-24` — FINCLUDIA : comptes financiers multiples et coordination des opérations | Oui | Oui | Suite automatisée verte |  |
 | `P6-21` — FINCLUDIA : validation de fin de phase | Oui | Oui | Suite automatisée verte |  |
 | `P5-08` — Livrables contractuels qui dépendent de la mise en production | Oui | Non | — | Non commencé |
-| `P7-01` — ERP entreprises, diaspora et commerce international | Oui | Bloqué | — | Bloqué : décision ou donnée attendue du client |
+| `P7-01` — ERP entreprises, diaspora et commerce international | Oui | Oui | Suite automatisée verte |  |
 | `P7-02` — Espace entreprise : socle de trésorerie (tiers, ventes, achats, règlements) | Oui | Oui | Suite automatisée verte |  |
-| `P7-03` — Espace entreprise : déclinaison par segment (PME/PMI, start-up, micro-entreprise, auto-entrepreneur, micro-importateur, profession libérale) | Oui | Bloqué | — | Bloqué : décision ou donnée attendue du client |
+| `P7-03` — Espace entreprise : déclinaison par segment (PME/PMI, start-up, micro-entreprise, auto-entrepreneur, micro-importateur, profession libérale) | Oui | Non | — | Non commencé |
 | `P7-04` — Espace entreprise : états financiers réglementaires (bilan, compte de résultat, TVA, amortissements, stocks) | Oui | Bloqué | — | Bloqué : décision ou donnée attendue du client |
-| `P7-05` — Diaspora et commerce international | Oui | Bloqué | — | Bloqué : décision ou donnée attendue du client |
+| `P7-05` — Diaspora et commerce international | Oui | Non | — | Non commencé |
 | `P8-01` — Moteur budgétaire unique : décisions de cadrage | Oui | Oui | Suite automatisée verte |  |
 | `P8-02` — Une application dans sa propre fenêtre, distincte de la vitrine, avec la navigation finale | Oui | Oui | Suite automatisée verte |  |
 | `P8-03` — Lot 0 : comptes, transactions, transferts et anti-doublon | Oui | Oui | Suite automatisée verte |  |
@@ -164,11 +164,6 @@ Suite de tests : 209 fichiers (consistency : 5, e2e : 44, functional : 78, secur
 
 Ces livrables ne sont pas en retard : ils attendent une information que seul le client détient. Les lister ici évite qu'ils soient lus comme des anomalies à la recette.
 
-- `P3-08` — Paiement : décisions à préciser (recherches à mener par le client)
-- `P6-01` — FINCLUDIA : décisions de cadrage à obtenir du client
-- `P7-01` — ERP entreprises, diaspora et commerce international
-- `P7-03` — Espace entreprise : déclinaison par segment (PME/PMI, start-up, micro-entreprise, auto-entrepreneur, micro-importateur, profession libérale)
 - `P7-04` — Espace entreprise : états financiers réglementaires (bilan, compte de résultat, TVA, amortissements, stocks)
-- `P7-05` — Diaspora et commerce international
 - `P8-29` — Vitrine, compartiments et parcours de formation : refonte
 

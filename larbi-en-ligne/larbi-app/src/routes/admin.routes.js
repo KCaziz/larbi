@@ -133,6 +133,8 @@ import { getDataRequests, patchDataRequest } from '../controllers/dataRequests.c
 import { dataRequestAnswerSchema, dataRequestsQuerySchema } from '../validation/dataRequests.schemas.js';
 import { regBulletinSchema, regCommentSchema, regReasonSchema, regRuleSchema, regRulesQuerySchema, regSourceSchema, regSourceUpdateSchema } from '../validation/finRegWatch.schemas.js';
 import { forumDecisionSchema, forumHeldSchema, partnerOfferSchema, partnerRequestStatusSchema, partnerSpaceMemberSchema, partnerSpaceSchema, partnerSpaceUpdateSchema, updatePartnerOfferSchema } from '../validation/finBusiness.schemas.js';
+import { getSeatInvoices, getSeatOffers, patchSeatOffer, postSeatInvoiceSettle, postSeatOffer } from '../controllers/admin/institutionSeats.controller.js';
+import { seatOfferSchema, seatOfferUpdateSchema, seatSettleSchema } from '../validation/finInstitutionSeats.schemas.js';
 import { deletePartnerSpaceMember, getModeration, getPartnerOffers, getPartnerRequestsAdmin, getPartnerSpaces, patchPartnerOffer, patchPartnerRequest, patchPartnerSpace, postHeldDecision, postPartnerOffer, postPartnerSpace, postPartnerSpaceMember, postReportDecision } from '../controllers/admin/lotG.controller.js';
 import {
   listCertificates,
@@ -436,6 +438,12 @@ router.post('/partenaires/espaces', validateBody(partnerSpaceSchema), asyncRoute
 router.patch('/partenaires/espaces/:id', validateBody(partnerSpaceUpdateSchema), asyncRoute(patchPartnerSpace));
 router.post('/partenaires/espaces/:id/membres', validateBody(partnerSpaceMemberSchema), asyncRoute(postPartnerSpaceMember));
 router.delete('/partenaires/espaces/:id/membres/:member', asyncRoute(deletePartnerSpaceMember));
+// ECR-0143 (2026-12-07): the institutional offers and the payments of their invoices.
+router.get('/partenaires/places/offres', asyncRoute(getSeatOffers));
+router.post('/partenaires/places/offres', validateBody(seatOfferSchema), asyncRoute(postSeatOffer));
+router.patch('/partenaires/places/offres/:id', validateBody(seatOfferUpdateSchema), asyncRoute(patchSeatOffer));
+router.get('/partenaires/places/factures', asyncRoute(getSeatInvoices));
+router.post('/partenaires/places/factures/:id', validateBody(seatSettleSchema), asyncRoute(postSeatInvoiceSettle));
 router.get('/forum/moderation', asyncRoute(getModeration));
 router.post('/forum/signalements/:id/decision', validateBody(forumDecisionSchema), asyncRoute(postReportDecision));
 router.post('/forum/:kind(thread|post)/:id/decision', validateBody(forumHeldSchema), asyncRoute(postHeldDecision));

@@ -50,6 +50,8 @@ export const PERMISSIONS = {
   'stock.read': [...FINANCE_READERS, 'storekeeper'],
   'stock.write': ['owner', 'finance_manager', 'accountant_internal', 'storekeeper'],
   'budget.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // R22-03: ticking the steps of the public's start guide.
+  'journey.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
   // The opening cash balance of the 13-week plan: a fact about the bank, set by those who handle payments.
   'cash.write': ['owner', 'finance_manager', 'accountant_internal'],
   // Lot D: international operations, their costs, file and reception.

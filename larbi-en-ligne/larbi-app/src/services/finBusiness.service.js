@@ -1,8 +1,9 @@
 import { BUSINESS_BLOCKED_STATEMENTS, BUSINESS_CONTACT_KINDS, BUSINESS_DOCUMENT_KINDS, CASH_BASIS_NOTICE, DEFAULT_COST_NATURE, DOCUMENT_NUMBER_PREFIX, QUOTE_LIKE } from '../constants/finBusiness.js';
-import { cashPlan, pilotFigures, stockLots } from './finBusinessPilot.service.js';
+import { cashPlan, orderFlows, pilotFigures, stockLots } from './finBusinessPilot.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { buildBusinessDashboard, creditNotesOf, documentSettlement, documentTotal, foreignTotal, isIssuedInvoice } from './finBusinessView.service.js';
 import { checkVersion, journal } from './finOrganization.service.js';
+import { checkCreditLimit, journalCreditOverride } from './finCustomers.service.js';
 
 /**
  * L'espace entreprise (P7-02) : accès à la base.
@@ -51,14 +52,21 @@ export async function listContacts(prisma, { business }, { kind } = {}) {
   });
 }
 
-export async function createContact(prisma, ctx, body) {
+export async function createContact(prisma, ctx, body, { origin = 'declared' } = {}) {
   const { business } = ctx;
   if (!BUSINESS_CONTACT_KINDS.includes(body.kind)) {
     throw new HttpError(422, 'Unknown contact kind', { reason: 'unknownKind' });
   }
+  // ECR-0075: a category and a credit limit belong to a client; the limit is a credit decision.
+  if ((body.category != null || body.creditLimit != null) && body.kind !== 'client') {
+    throw new HttpError(422, 'Only a client has a category and a credit limit', { reason: 'clientOnly' });
+  }
+  if (body.creditLimit != null && !(ctx.permissions ?? []).includes('customers.credit')) {
+    throw new HttpError(403, 'Your role cannot set a credit limit', { reason: 'creditApprovalForbidden' });
+  }
   return prisma.$transaction(async (tx) => {
     const contact = await tx.finBusinessContact.create({
-      data: { businessId: business.id, ...body, source: 'declared', status: 'active' },
+      data: { businessId: business.id, ...body, source: origin, status: 'active' },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'contact.created', objectType: 'contact', objectId: contact.id, details: { kind: contact.kind, name: contact.name } });
     return contact;
@@ -262,11 +270,11 @@ async function assertNumberFree(prisma, businessId, kind, docType, number) {
   if (existing) throw new HttpError(409, 'This document number already exists', { reason: 'duplicateNumber' });
 }
 
-export async function createDocument(prisma, ctx, body) {
+export async function createDocument(prisma, ctx, body, { creditCheck = false, origin = 'declared' } = {}) {
   const { business } = ctx;
   // `stockMoved` (internal, never from a request: the route's schema is strict): the goods already left the
   // stock with their delivery (Lot Q, ECR-0262) — the invoice must not draw them a second time.
-  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, ...fields } = body;
+  const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, approbationPlafond = false, ...fields } = body;
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
     throw new HttpError(422, 'Unknown document kind', { reason: 'unknownKind' });
   }
@@ -322,6 +330,12 @@ export async function createDocument(prisma, ctx, body) {
   }
 
   const state = QUOTE_LIKE.includes(docType) ? 'draft' : draft ? 'draft' : 'issued';
+  // ECR-0075: an invoice issued on credit to a client may not take it beyond its limit without an approval.
+  let creditOverride = null;
+  if (creditCheck && docType === 'invoice' && state === 'issued' && fields.kind === 'sale' && fields.contactId && !reglement) {
+    const total = (lines ? linesTotal(linesData(lines)) : fields.amountExcl ?? 0) + (fields.taxAmount ?? 0);
+    creditOverride = await checkCreditLimit(prisma, ctx, { contactId: fields.contactId, amount: foreign ? Math.round(total * foreign.rate) : total, approved: approbationPlafond });
+  }
   // Une facture en brouillon attend son numéro jusqu'à l'émission ; un devis
   // en a un dès sa création (il s'envoie, il s'exporte).
   const numbered = !fields.number && !(docType === 'invoice' && state === 'draft');
@@ -357,7 +371,8 @@ export async function createDocument(prisma, ctx, body) {
             state,
             ...amounts,
             ...(rows ? { lines: { create: rows } } : {}),
-            source: 'declared',
+            // ECR-0193: what came from an imported file says so.
+            source: origin,
             status: 'active',
           },
         });
@@ -371,6 +386,7 @@ export async function createDocument(prisma, ctx, body) {
         }
         const action = QUOTE_LIKE.includes(docType) ? 'quote.created' : state === 'draft' ? 'invoice.drafted' : 'document.created';
         await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action, objectType: 'document', objectId: document.id, details: { kind: document.kind, number: document.number } });
+        await journalCreditOverride(tx, ctx, creditOverride, document.id, document.number);
         if (reglement) {
           const total = documentTotal(document);
           if (total > 0) {
@@ -540,6 +556,8 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
 
   if (step === 'emettre') {
     const numbered = !document.number;
+    // ECR-0075: issuing a draft sale creates the debt — the client's limit is checked now.
+    const creditOverride = document.kind === 'sale' ? await checkCreditLimit(prisma, ctx, { contactId: document.contactId, amount: documentTotal(document), approved: body.approbationPlafond === true }) : null;
     return withFreshNumber(
       () =>
         prisma.$transaction(async (tx) => {
@@ -554,6 +572,7 @@ export async function moveDocument(prisma, ctx, id, step, body = {}, ifMatch) {
             if (drawnCost !== null && issued.costExcl === null) issued = await tx.finBusinessDocument.update({ where: { id: document.id }, data: { costExcl: drawnCost } });
           }
           await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: rule.action, objectType: 'document', objectId: document.id, details: { number } });
+          await journalCreditOverride(tx, ctx, creditOverride, document.id, number);
           return issued;
         }),
       numbered,
@@ -876,9 +895,29 @@ export async function businessDashboard(prisma, { business }, { from, to } = {})
 
 // ---- lot C : trésorerie à 13 semaines ------------------------------------------
 
-export async function businessCashPlan(prisma, { business }, { retardClients = 0 } = {}) {
+export async function businessCashPlan(prisma, { business }, { retardClients = 0, commandes = false, retardProduction = 0 } = {}) {
   const inputs = await pilotInputs(prisma, business.id);
-  return cashPlan({ business, ...inputs, clientDelayDays: retardClients });
+  // ECR-0124 / ECR-0095: with the orders not invoiced yet (purchases programmed, sales foreseen), and a
+  // production delay that pushes the sales back — a scenario: nothing is created nor changed.
+  let flows = null;
+  if (commandes) {
+    const [purchaseOrders, salesOrders] = await Promise.all([
+      prisma.finBusinessPurchaseOrder.findMany({ where: { businessId: business.id, status: { in: ['approved', 'partial'] } }, include: { lines: true } }),
+      prisma.finBusinessSalesOrder.findMany({ where: { businessId: business.id, status: { in: ['confirmed', 'partial'] } }, include: { lines: true } }),
+    ]);
+    flows = orderFlows({ purchaseOrders, salesOrders, invoices: inputs.documents, productionDelayDays: retardProduction });
+  }
+  const plan = cashPlan({ business, ...inputs, clientDelayDays: retardClients, flows });
+  return { ...plan, scenario: { retardClients, retardProduction, commandes }, hypotheses: commandes ? ['ordersExclTax', 'ordersNotInvoicedOnly', 'salesAtWantedDate'] : [] };
+}
+
+/** ECR-0124 « Exporter »: the 13 weeks, as a spreadsheet (semicolons, the figures in currency units). */
+export async function businessCashPlanCsv(prisma, ctx, query = {}) {
+  const plan = await businessCashPlan(prisma, ctx, query);
+  const unit = (v) => (v === null || v === undefined ? '' : (v / 100).toFixed(2).replace('.', ','));
+  const header = ['Semaine', 'Début', 'Fin', 'Encaissements', 'dont estimés', 'Décaissements', 'dont estimés', 'Solde', 'Tension'];
+  const lines = plan.semaines.map((w) => [w.semaine, w.debut.toISOString().slice(0, 10), w.fin.toISOString().slice(0, 10), unit(w.encaissements), unit(w.encaissementsEstimes), unit(w.decaissements), unit(w.decaissementsEstimes), unit(w.solde), w.tension ? 'oui' : 'non'].join(';'));
+  return `﻿${[header.join(';'), ...lines].join('\r\n')}\r\n`;
 }
 
 export async function listCashPositions(prisma, { business }) {
@@ -932,8 +971,11 @@ export async function listStock(prisma, ctx) {
   return items.map((item) => {
     const mine = lots.filter((lot) => lot.itemId === item.id);
     const strip = ({ totalCost, unitCost, value, ...rest }) => (withValues ? { ...rest, totalCost, unitCost, value } : rest);
+    // DRT-007: the storekeeper sees quantities, never the costs and prices of the catalogue (ECR-0257).
+    const { standardCost, listPrice, ...fields } = item;
     return {
-      ...item,
+      ...fields,
+      ...(withValues ? { standardCost, listPrice } : {}),
       quantite: Math.round(mine.reduce((sum, lot) => sum + Math.max(0, lot.remaining), 0) * 1000) / 1000,
       ...(withValues ? { valeur: mine.some((lot) => lot.value !== null) ? mine.reduce((sum, lot) => sum + (lot.value ?? 0), 0) : null } : {}),
       lots: mine.map(strip),
@@ -943,10 +985,30 @@ export async function listStock(prisma, ctx) {
 
 export async function createItem(prisma, ctx, body) {
   const { business } = ctx;
-  const existing = await prisma.finBusinessItem.findFirst({ where: { businessId: business.id, name: body.name } });
+  // ECR-0257: a variant (size, colour…) is an item of its own, named after its model, in the model's unit.
+  let parent = null;
+  if (body.parentId) {
+    parent = await prisma.finBusinessItem.findFirst({ where: { id: body.parentId, businessId: business.id, archivedAt: null } });
+    if (!parent) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
+    if (parent.parentId) throw new HttpError(422, 'A variant has no variants', { reason: 'variantOfVariant' });
+  }
+  const name = parent ? `${parent.name} — ${body.variant}`.slice(0, 160) : body.name;
+  const existing = await prisma.finBusinessItem.findFirst({ where: { businessId: business.id, name } });
   if (existing) throw new HttpError(409, 'This item already exists', { reason: 'duplicateItem' });
   return prisma.$transaction(async (tx) => {
-    const item = await tx.finBusinessItem.create({ data: { businessId: business.id, name: body.name, unit: body.unit, reference: body.reference ?? null } });
+    const item = await tx.finBusinessItem.create({
+      data: {
+        businessId: business.id,
+        name,
+        unit: parent ? parent.unit : body.unit,
+        reference: body.reference ?? null,
+        parentId: parent?.id ?? null,
+        variant: parent ? body.variant : null,
+        category: body.category ?? parent?.category ?? null,
+        standardCost: body.standardCost ?? parent?.standardCost ?? null,
+        listPrice: body.listPrice ?? parent?.listPrice ?? null,
+      },
+    });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'item.created', objectType: 'item', objectId: item.id, details: { name: item.name } });
     return item;
   });

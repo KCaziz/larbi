@@ -68,7 +68,7 @@ describe('site sweep', { skip: findChrome() ? false : 'no Chrome/Chromium found 
   async function renderProblems() {
     const found = [];
     const text = await b.text();
-    const raw = text.split('\n').map((l) => l.trim()).filter((l) => /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+$/.test(l) && NAMESPACES.has(l.split('.')[0]));
+    const raw = text.split('\n').map((l) => l.trim()).filter((l) => /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_]+)+$/.test(l) && NAMESPACES.has(l.split('.')[0]) && !/\.(com|dz|org|net)$/.test(l)); // « fincludia.com » is the site's address, not a key
     if (raw.length) found.push(`untranslated key: ${raw.slice(0, 3).join(', ')}`);
     if ((await b.ev('document.documentElement.scrollWidth - window.innerWidth')) > 0) found.push('horizontal overflow');
     if (text.trim().length < 40) found.push(`almost empty page (${text.trim().length} characters)`);
@@ -80,7 +80,10 @@ describe('site sweep', { skip: findChrome() ? false : 'no Chrome/Chromium found 
     visits += 1;
     const found = [];
     let render = await renderProblems();
-    if (render.length) {
+    // Up to three more looks, 1.5 s apart: once in a whole sweep, a page of the
+    // development server (Vite) took more than 1.8 s to appear. A page truly
+    // empty or broken stays so.
+    for (let retry = 0; render.length && retry < 3; retry += 1) {
       await sleep(1500);
       render = await renderProblems();
     }
@@ -107,6 +110,10 @@ describe('site sweep', { skip: findChrome() ? false : 'no Chrome/Chromium found 
 
   for (const [lang, width] of runs) {
     test(`${lang} at ${width}px: every page, as visitor, learner and administrator`, async () => {
+      // A fresh browser for each run: after three runs in a row (some 250
+      // pages), headless Chrome froze in rendering, the sweep hanging for good.
+      await b.close();
+      b = await Browser.launch();
       await b.setViewport(width);
       await setLanguage(lang);
 

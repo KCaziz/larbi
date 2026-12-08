@@ -122,9 +122,11 @@ export default function SettingsPage() {
     <>
       <PageToolbar title={t('admin.settings.title')} subtitle={t('admin.settings.subtitle')} />
       <div className="admin-panel">
-        {list.status === 'loading' && <LoadingState />}
+        {/* After a save, the reload keeps the form on screen (and its « saved »
+            confirmation): only the very first load shows the spinner. */}
+        {list.status === 'loading' && !list.data && <LoadingState />}
         {list.status === 'error' && <ErrorState message={t('admin.settings.loadError')} onRetry={list.reload} />}
-        {list.status === 'ready' && <CoreSettings settings={list.data.settings} onSaved={list.reload} />}
+        {list.status !== 'error' && list.data && <CoreSettings settings={list.data.settings} onSaved={list.reload} />}
       </div>
     </>
   );

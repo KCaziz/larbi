@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-CpKFzYxY.js";import{et as t}from"./index-DwA3XCAF.js";import{t as n}from"./LegalDocument-B5iYOmRR.js";var r=e();function i(){return(0,r.jsx)(n,{docKey:`privacy`,icon:t,seoId:`privacy`})}export{i as default};

@@ -14,7 +14,16 @@ export async function listAccountTypes(req, res) {
   res.json({ accountTypes: types.map(toRow) });
 }
 
+// Two categories with the same name would be two identical choices at
+// sign-up, impossible to tell apart (audit of the administration, 2026-12-08).
+// The database compares labels without case or accents.
+async function refuseTakenLabel(label, exceptId = null) {
+  const taken = await prisma.accountType.findFirst({ where: { label, ...(exceptId ? { NOT: { id: exceptId } } : {}) }, select: { id: true } });
+  if (taken) throw new HttpError(409, 'Label already used', { reason: 'duplicateLabel' });
+}
+
 export async function createAccountType(req, res) {
+  await refuseTakenLabel(req.body.label);
   const slug = await uniqueSlug(
     req.body.label,
     async (s) => Boolean(await prisma.accountType.findUnique({ where: { slug: s }, select: { id: true } })),
@@ -28,6 +37,7 @@ export async function createAccountType(req, res) {
 }
 
 export async function updateAccountType(req, res) {
+  if (req.body.label !== undefined) await refuseTakenLabel(req.body.label, req.params.id);
   const updated = await prisma.accountType.update({ where: { id: req.params.id }, data: req.body });
   res.json({ accountType: toRow(updated) });
 }

@@ -197,6 +197,8 @@ describe('A4 — users: the admin decision ⇄ what the person sees and can do',
 describe('A5 — account types: admin ⇄ sign-up form ⇄ user list', () => {
   test('a new type is offered at sign-up, a disabled one no longer', async () => {
     const offered = async () => (await pub('/account-types')).body.map((x) => x.value);
+    // Account types outlive the reset of the test data: one left by an interrupted run goes first.
+    await t.prisma.accountType.deleteMany({ where: { label: { in: ['Cohérence type', 'Cohérence type bis'] } } });
     const created = await api('POST', '/admin/account-types', { label: 'Cohérence type' });
     assert.equal(created.status, 201);
     const { id, slug } = created.body.accountType;

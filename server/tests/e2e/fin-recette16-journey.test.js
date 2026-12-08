@@ -56,7 +56,7 @@ describe('the ninth pass, end to end', { skip: findChrome() ? false : 'no Chrome
 
   test('the Accueil counts the opening balance as income, with its own slice in the ring', async () => {
     await b.goto(`${site.url}/app`);
-    assert.ok(await b.waitText('de revenu initial', 20_000), 'the part of the income that is the starting balance');
+    assert.ok(await b.waitText('Dont revenu initial', 20_000), 'the part of the income that is the starting balance');
     await b.ev("[...document.querySelectorAll('.movements-tab')].find((e) => e.textContent.includes('Revenus'))?.click()");
     await b.waitFor("[...document.querySelectorAll('.home-ring-legend-label')].some((e) => e.textContent.includes('Revenu initial'))", 'the revenu initial slice', 10_000);
     // R17 (2026-11-18): the client prefers the former ring (left, legend on its

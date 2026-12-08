@@ -201,44 +201,6 @@
       "title": "Prêt à commencer ?",
       "body": "Rejoignez la plateforme et accédez à des contenus adaptés à votre profil."
     },
-    "universes": {
-      "title": "Nos grands univers",
-      "subtitle": "Toute votre finance au même endroit : piloter, partager, comparer, simuler et apprendre.",
-      "items": {
-        "budget": {
-          "title": "Gestion budgétaire",
-          "body": "Revenus, dépenses, budgets et objectifs : votre argent au clair."
-        },
-        "shared": {
-          "title": "Gestion commune",
-          "body": "Un budget partagé en famille ou entre colocataires, chacun choisit ce qu’il montre."
-        },
-        "business": {
-          "title": "Espace entreprise",
-          "body": "Factures, tiers et suivi d’activité pour les indépendants et les petites entreprises."
-        },
-        "paper": {
-          "title": "Portefeuille fictif",
-          "body": "Apprenez à investir sans risque, avec un portefeuille d’entraînement."
-        },
-        "compare": {
-          "title": "Comparateurs bancaires",
-          "body": "Comptes, cartes, crédits : comparez les offres selon votre profil."
-        },
-        "simulate": {
-          "title": "Simulateurs",
-          "body": "Crédit, épargne, inflation… simulez avant de décider."
-        },
-        "learn": {
-          "title": "Formations certifiantes",
-          "body": "Des parcours en ligne, votre progression suivie et un certificat à la clé."
-        },
-        "glossary": {
-          "title": "Apprendre",
-          "body": "Lexique et guides pratiques pour comprendre chaque notion."
-        }
-      }
-    },
     "audience": {
       "title": "Pour qui ?",
       "individuals": "Particuliers",
@@ -249,6 +211,50 @@
       "desktop": "L’accueil de l’application FINCLUDIA sur un ordinateur (compte de démonstration)",
       "phone": "La même page sur un téléphone",
       "caption": "L’application FINCLUDIA, sur ordinateur et sur téléphone. Les montants sont ceux d’un compte de démonstration."
+    },
+    "paths": {
+      "title": "Vos parcours",
+      "subtitle": "Choisissez par où commencer : des outils libres d’accès, votre budget, ou l’espace de votre activité.",
+      "items": {
+        "tools": {
+          "title": "Outils gratuits",
+          "body": "Comparateurs bancaires et simulateurs, sans compte : comparez et simulez avant de décider."
+        },
+        "budget": {
+          "title": "Gestion budgétaire",
+          "body": "Revenus, dépenses, budgets et objectifs ; la gestion commune en famille et un portefeuille d’entraînement."
+        },
+        "business": {
+          "title": "Professionnels",
+          "body": "Profession libérale, auto-entrepreneur, startup, micro-entreprise, PME, PMI : un espace propre à chaque activité."
+        },
+        "diaspora": {
+          "title": "Diaspora",
+          "body": "Vos projets en Algérie et votre patrimoine, suivis à distance, en plusieurs devises."
+        },
+        "trade": {
+          "title": "Commerce international",
+          "body": "Import-export et micro-importation : opérations, coût de revient, change et Incoterms."
+        }
+      }
+    },
+    "learning": {
+      "title": "Apprendre et rester informé",
+      "subtitle": "Des formations certifiantes, un lexique, la veille réglementaire et la newsletter.",
+      "items": {
+        "learn": {
+          "title": "Formations certifiantes",
+          "body": "Des parcours en ligne, votre progression suivie et un certificat à la clé."
+        },
+        "glossary": {
+          "title": "Lexique et guides",
+          "body": "Comprendre chaque notion, avec des guides pratiques."
+        },
+        "watch": {
+          "title": "Veille réglementaire",
+          "body": "Les règles fiscales et sociales en vigueur ou à venir, avec leur texte officiel."
+        }
+      }
     }
   },
   "about": {
@@ -1398,7 +1404,11 @@
       "staleSources": "Veille réglementaire : sources à revérifier : {{count}}",
       "rulesToValidate": "Veille réglementaire : règles à valider : {{count}}",
       "rulesToPublish": "Veille réglementaire : règles validées à publier : {{count}}",
-      "dataRequestsOpen": "Demandes sur les données en attente de réponse : {{count}}"
+      "dataRequestsOpen": "Demandes sur les données en attente de réponse : {{count}}",
+      "forumHeld_other": "{{count}} messages du forum attendent une modération",
+      "forumHeld_one": "{{count}} message du forum attend une modération",
+      "forumReports_other": "{{count}} signalements du forum à traiter",
+      "forumReports_one": "{{count}} signalement du forum à traiter"
     },
     "blocks": {
       "palette": "Ajouter un bloc",
@@ -1676,7 +1686,8 @@
       "loadError": "Impossible de charger les types de compte.",
       "deleteTitle": "Supprimer cette catégorie ?",
       "deleteConfirm": "Supprimer",
-      "deleteBody": "« {{label}} » sera définitivement supprimée. Impossible si un compte l'utilise encore."
+      "deleteBody": "« {{label}} » sera définitivement supprimée. Impossible si un compte l'utilise encore.",
+      "duplicate": "Une catégorie porte déjà ce nom : choisissez-en un autre."
     },
     "media": {
       "title": "Médiathèque",
@@ -2128,7 +2139,9 @@
       "loadError": "Impossible de charger vos certificats.",
       "issuedOn": "Délivré le {{date}}",
       "view": "Voir le certificat"
-    }
+    },
+    "revokedOn": "Révoqué le {{date}} : ce certificat n’est plus valable.",
+    "revokedNotice": "Ce certificat a été révoqué le {{date}} : il n’est plus valable et ne peut plus être imprimé."
   },
   "verify": {
     "title": "Vérifier un certificat",
@@ -2150,7 +2163,9 @@
     "tooMany": "Trop de vérifications en peu de temps. Réessayez dans une minute.",
     "loadError": "La vérification est momentanément impossible.",
     "another": "Vérifier un autre numéro",
-    "privacy": "Seuls le nom du titulaire, la formation et la date sont affichés."
+    "privacy": "Seuls le nom du titulaire, la formation et la date sont affichés.",
+    "revoked": "Certificat révoqué",
+    "revokedText": "Ce certificat a été révoqué le {{date}} : il n’est plus valable."
   },
   "newsletter": {
     "title": "La newsletter",
@@ -5310,6 +5325,10 @@
     }
   },
   "search": {
+    "screensLabel": "Rechercher un écran",
+    "screensPlaceholder": "Rechercher un écran…",
+    "screensNoResultsHint": "Essayez un autre mot : le nom d’une rubrique du menu, par exemple « ventes », « stock » ou « paie ».",
+    "shortcut": "Raccourci : Ctrl + K",
     "label": "Recherche globale",
     "placeholder": "Rechercher un écran, une transaction, un objectif…",
     "clear": "Effacer",
@@ -9556,7 +9575,8 @@
     "noBudgetForAccount": "Aucun budget n’est rattaché à ce compte ce mois-ci.",
     "budgetOnTotal": "Solde total",
     "initialIncome": "Revenu initial (solde de départ)",
-    "initialIncomeHint": "Dont {{amount}} de revenu initial : le solde de départ des comptes ouverts ce mois-ci.",
+    "initialIncomeHint": "Dont revenu initial : {{amount}}",
+    "initialIncomeTitle": "Le solde de départ des comptes ouverts ce mois-ci.",
     "noGoalForAccount": "Aucun objectif sur ce compte.",
     "reserve": {
       "title": "Réserve de sécurité",
@@ -9600,7 +9620,8 @@
     "carry": {
       "left": "Solde restant (période précédente)",
       "negative": "Découvert de la période précédente",
-      "leftHint": "Solde restant de la période précédente : {{amount}}, à part de vos revenus du mois.",
+      "leftHint": "Reste de la période précédente : {{amount}}",
+      "leftTitle": "Compté à part de vos revenus du mois.",
       "negativeHint": "Découvert de la période précédente : {{amount}}.",
       "question": "La période précédente s’est terminée avec un découvert de {{amount}}. Que voulez-vous en faire ?",
       "settle": "Le solder avec mes revenus",
@@ -10433,7 +10454,7 @@
     "USD": "USD — dollar américain",
     "GBP": "GBP — livre sterling",
     "CAD": "CAD — dollar canadien",
-    "counterValue": "Contre-valeur : {{amount}} au cours officiel de la Banque d’Algérie du {{date}} (1 = {{rate}} DA).",
+    "counterValue": "Contre-valeur : {{amount}} au cours officiel de la Banque d’Algérie du {{date}} (1 {{from}} = {{rate}} DA).",
     "counterValueUnknown": "Contre-valeur en dinars : à suivre (cours officiel pas encore renseigné).",
     "held": "{{amount}} au cours officiel du {{date}}"
   },
@@ -13509,5 +13530,252 @@
     "unmatched_other": "{{count}} lignes non rapprochées",
     "importIncidents_one": "{{count}} import incomplet en 90 jours ({{rows}} lignes écartées)",
     "importIncidents_other": "{{count}} imports incomplets en 90 jours ({{rows}} lignes écartées)"
+  },
+  "businessJourney": {
+    "title": "Votre parcours",
+    "intro": "Les étapes pour bien démarrer, dans l’ordre de votre activité. Chaque étape ouvre la rubrique où elle se fait ; cochez-la quand c’est fait.",
+    "progress": "{{done}} étape(s) faite(s) sur {{total}}",
+    "markDone": "Fait",
+    "open": "Ouvrir : {{part}}",
+    "saved": "Parcours mis à jour.",
+    "finished": "Parcours terminé : les {{total}} étapes sont faites.",
+    "show": "Revoir les étapes",
+    "hide": "Masquer les étapes",
+    "steps": {
+      "PUB-01": {
+        "fiche": {
+          "title": "Se déclarer",
+          "hint": "Profession, titre, autorisation et régime déclaré : complétez la fiche de votre cabinet."
+        },
+        "activite": {
+          "title": "Enregistrer son activité",
+          "hint": "Vos prestations, leur tarif et leur unité : acte, heure, jour ou dossier."
+        },
+        "facturer": {
+          "title": "Facturer et encaisser",
+          "hint": "Devis, factures d’honoraires, encaissements et relances."
+        },
+        "rentabilite": {
+          "title": "Mesurer la rentabilité",
+          "hint": "Revenus, charges professionnelles et trésorerie du cabinet."
+        },
+        "projets": {
+          "title": "Gérer ses projets",
+          "hint": "S’équiper ou investir : comparer et préparer un financement."
+        },
+        "cloturer": {
+          "title": "Vérifier et clôturer",
+          "hint": "Obligations fiscales et sociales, et revue du mois."
+        }
+      },
+      "PUB-02": {
+        "fiche": {
+          "title": "Démarrer",
+          "hint": "Statut, activité et paramètres de votre entreprise."
+        },
+        "recettes": {
+          "title": "Suivre les recettes",
+          "hint": "Chaque encaissement, au fil de l’eau, dans le journal des recettes."
+        },
+        "facturer": {
+          "title": "Facturer",
+          "hint": "Devis puis factures, règlements partiels compris."
+        },
+        "charges": {
+          "title": "Piloter les charges",
+          "hint": "Dépenses, marge et trésorerie."
+        },
+        "conforme": {
+          "title": "Rester conforme",
+          "hint": "Seuils, impôt et cotisations à leur échéance."
+        },
+        "progresser": {
+          "title": "Progresser et financer",
+          "hint": "Préparer un financement ou l’évolution vers un autre statut."
+        }
+      },
+      "PUB-04": {
+        "fiche": {
+          "title": "Créer l’espace société",
+          "hint": "La fiche de la société et l’équipe qui y travaille."
+        },
+        "revenus": {
+          "title": "Mesurer les revenus",
+          "hint": "Ventes, factures et revenus récurrents."
+        },
+        "tresorerie": {
+          "title": "Protéger la trésorerie",
+          "hint": "Budget, trésorerie et mois d’autonomie."
+        },
+        "produit": {
+          "title": "Piloter le produit",
+          "hint": "Hypothèses, tests et jalons du produit."
+        },
+        "levee": {
+          "title": "Préparer la levée",
+          "hint": "Partenaires, investisseurs et dossier de financement."
+        },
+        "partager": {
+          "title": "Clôturer et partager",
+          "hint": "Les rapports de gestion à partager."
+        }
+      },
+      "PUB-05": {
+        "fiche": {
+          "title": "Paramétrer l’activité",
+          "hint": "Profil du commerce et caisse de départ."
+        },
+        "produits": {
+          "title": "Configurer les produits",
+          "hint": "Vos articles, leur prix et leur stock de départ."
+        },
+        "vendre": {
+          "title": "Vendre et facturer",
+          "hint": "Ventes au comptant ou à crédit, factures et recouvrement."
+        },
+        "marge": {
+          "title": "Suivre le stock et la marge",
+          "hint": "Stock, réapprovisionnement, charges et marge."
+        },
+        "projet": {
+          "title": "Gérer un projet",
+          "hint": "Un projet, ses risques et ses décisions."
+        },
+        "financer": {
+          "title": "Financer et clôturer",
+          "hint": "Obligations, besoin en fonds de roulement et financement."
+        }
+      },
+      "PUB-06": {
+        "fiche": {
+          "title": "Ouvrir l’entreprise",
+          "hint": "Fiche de la société, membres et habilitations."
+        },
+        "importer": {
+          "title": "Importer la comptabilité",
+          "hint": "Reprendre vos données comptables ou de votre ERP par import."
+        },
+        "analyser": {
+          "title": "Analyser les finances",
+          "hint": "Situation, résultat, ratios et coûts."
+        },
+        "financer": {
+          "title": "Prévoir et financer",
+          "hint": "Budget, trésorerie, besoin en fonds de roulement et financement."
+        },
+        "projets": {
+          "title": "Piloter les projets",
+          "hint": "Projets, risques et arbitrages."
+        },
+        "cloturer": {
+          "title": "Clôturer et partager",
+          "hint": "Rapports de gestion et passeport financier."
+        }
+      },
+      "PUB-07": {
+        "usine": {
+          "title": "Préparer l’usine",
+          "hint": "Sites, ateliers et périmètre industriel."
+        },
+        "nomenclatures": {
+          "title": "Structurer les nomenclatures",
+          "hint": "Nomenclatures et gammes de vos produits."
+        },
+        "capacite": {
+          "title": "Mesurer la capacité",
+          "hint": "Ordres de fabrication, consommations, capacité et charge."
+        },
+        "rentabilite": {
+          "title": "Calculer la rentabilité",
+          "hint": "Coûts de revient et marge par référence."
+        },
+        "projets": {
+          "title": "Exécuter les projets",
+          "hint": "Projets d’investissement, risques et arbitrages."
+        },
+        "cloturer": {
+          "title": "Décider et clôturer",
+          "hint": "Rapports de direction et dossier de financement."
+        }
+      },
+      "PUB-08": {
+        "operation": {
+          "title": "Créer une opération",
+          "hint": "Une opération de micro-importation, avec son fournisseur."
+        },
+        "achat": {
+          "title": "Enregistrer l’achat extérieur",
+          "hint": "Montant, devise et date de l’achat."
+        },
+        "cout": {
+          "title": "Calculer le coût rendu",
+          "hint": "Transport, frais et droits ajoutés à l’achat."
+        },
+        "reception": {
+          "title": "Réceptionner les marchandises",
+          "hint": "Les quantités reçues entrent en stock."
+        },
+        "prix": {
+          "title": "Fixer un prix cible et une marge",
+          "hint": "Le prix de vente et la marge visée."
+        },
+        "pieces": {
+          "title": "Préparer les pièces",
+          "hint": "Factures, documents de transport et déclarations."
+        }
+      },
+      "PUB-09": {
+        "operation": {
+          "title": "Qualifier une opération",
+          "hint": "Import ou export, partenaire et marchandise."
+        },
+        "incoterms": {
+          "title": "Comparer Incoterms et paiements",
+          "hint": "Qui paie quoi, et le moyen de paiement adapté."
+        },
+        "change": {
+          "title": "Mesurer le risque de change",
+          "hint": "Montants exposés et effet d’une variation du change."
+        },
+        "transport": {
+          "title": "Piloter transport et banque",
+          "hint": "Expédition, étapes bancaires et documentaires."
+        },
+        "douane": {
+          "title": "Organiser les documents douaniers",
+          "hint": "Les pièces de chaque opération, rangées et retrouvables."
+        },
+        "marge": {
+          "title": "Calculer coût rendu et marge",
+          "hint": "Le coût rendu de l’opération et sa marge."
+        }
+      },
+      "PUB-10": {
+        "patrimoine": {
+          "title": "Créer le patrimoine multi-pays",
+          "hint": "Vos biens en Algérie et à l’étranger, avec leurs justificatifs."
+        },
+        "projet": {
+          "title": "Créer un projet à distance",
+          "hint": "Le projet, son budget et son plan de réalisation."
+        },
+        "depenses": {
+          "title": "Justifier les dépenses",
+          "hint": "Chaque dépense avec sa pièce justificative."
+        },
+        "suivi": {
+          "title": "Comparer budget et réalisé",
+          "hint": "Où en est le projet par rapport à son budget."
+        },
+        "change": {
+          "title": "Simuler l’effet de change",
+          "hint": "Ce que coûte le projet si le change varie."
+        },
+        "partager": {
+          "title": "Partager un rapport",
+          "hint": "Un rapport du projet pour vos mandataires."
+        }
+      }
+    }
   }
 }

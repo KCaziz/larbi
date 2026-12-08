@@ -2689,6 +2689,8 @@ model FinBusiness {
   // R27: the creation steps a startup being created has ticked (PUB-03), and
   // when it declared itself created and became an operating startup (PUB-04).
   creationSteps        Json?
+  // R22-03 (2026-12-08): the steps of the public's journey that were ticked.
+  journeySteps         Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
   scope                String                         @default("business") @db.VarChar(20)

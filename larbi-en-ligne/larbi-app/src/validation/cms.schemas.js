@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACADEMY_BUSINESS_CODES } from '../constants/finAcademy.js';
 import { FORMATION_LEVEL, FORMATION_STATUS } from '../constants/elearning.js';
 import { EDUCATION_PROFILE_CODES } from '../constants/finPublics.js';
 import { ACCESS_LEVELS } from '../constants/roles.js';
@@ -43,8 +44,9 @@ export const updateFormationSchema = z
       .transform((types) => [...new Set(types)]),
     // The educational profiles it is recommended to (P8-17).
     educationProfiles: z
-      .array(z.enum(EDUCATION_PROFILE_CODES))
-      .max(6)
+      // 2026-12-07: and the ten publics of the business spaces (Académie FINCLUDIA, one parcours per public).
+      .array(z.enum([...EDUCATION_PROFILE_CODES, ...ACADEMY_BUSINESS_CODES]))
+      .max(16)
       .transform((codes) => [...new Set(codes)]),
   })
   .partial()

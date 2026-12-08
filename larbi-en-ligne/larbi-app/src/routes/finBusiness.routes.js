@@ -1,4 +1,9 @@
 import { receiveFile } from '../middleware/upload.js';
+import { getCustomer, getCustomers, getCustomersCsv, patchCustomer, postCustomerReminder } from '../controllers/finCustomers.controller.js';
+import { getReport, getReportAudit, getReportCsv, getReportHistory, getReportsHome, postReport, postReportControl, postReportPreview, postReportShare, postReportUnshare, postTemplate, putTemplate, removeTemplate } from '../controllers/finReports.controller.js';
+import { controlSchema, reportRunSchema, reportShareSchema, templateSchema } from '../validation/finReports.schemas.js';
+import { getSources, putSource, getImports, getImportTemplate, getVault, getVaultCsv, getVaultFile, patchVaultDoc, postImport, postImportCheck, postImportRead, postVaultDoc, postVaultFile, postVaultRevoke } from '../controllers/finVaultImports.controller.js';
+import { importApplySchema, importCheckSchema, importReadQuerySchema, sourceStateSchema, vaultDocSchema, vaultQuerySchema, vaultRevokeSchema, vaultUpdateSchema } from '../validation/finVaultImports.schemas.js';
 import {
   deleteOrgFirmMandate,
   getAnomalies,
@@ -101,6 +106,7 @@ import {
   putOperationPiece,
   getBudgets,
   getCashPlan,
+  getCashPlanCsv,
   getCashPositions,
   getStock,
   postCashPosition,
@@ -251,6 +257,8 @@ import {
   createStockMoveSchema,
   setBudgetSchema,
   createContactSchema,
+  customerReminderSchema,
+  customerUpdateSchema,
   createCreditNoteSchema,
   depositSchema,
   createDocumentSchema,
@@ -311,7 +319,44 @@ import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putTax
 import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
 import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
+import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
+import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
+import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
+import { itemSettingsSchema, proposeSchema, supplyOfferSchema } from '../validation/finSupply.schemas.js';
+import { getCash, getCashDay, postCashClose, postCashDay, postCashEntry } from '../controllers/finCash.controller.js';
+import { getWorkingCapital, postWcSnapshot } from '../controllers/finWorkingCapital.controller.js';
+import {
+  getDataRoom,
+  getDataRoomFile,
+  getPacks,
+  getRoundCsv,
+  getRounds,
+  patchDataRoomDoc,
+  postDataRoomCheck,
+  postDataRoomDoc,
+  postDataRoomFile,
+  postPack,
+  postPackPreview,
+  postPackRevoke,
+  postRound,
+  postRoundSimulation,
+  putRound,
+  removeDataRoomDoc,
+  removeRound,
+} from '../controllers/finInvestors.controller.js';
+import { dataRoomDocSchema, dataRoomUpdateSchema, packPreviewSchema, packSchema, roundSchema, roundSimulationSchema, roundUpdateSchema } from '../validation/finInvestors.schemas.js';
+import { workingCapitalQuerySchema, wcSnapshotSchema } from '../validation/finWorkingCapital.schemas.js';
+import { cashEntrySchema, closeCashSchema, openCashSchema } from '../validation/finCash.schemas.js';
+import { getProjectRisks, postProjectRisk, postProjectRiskAction, postProjectRiskActionDone, postProjectRiskClose, postProjectRiskDecision, postProjectRiskEscalation, putProjectRisk } from '../controllers/finProjectRisk.controller.js';
+import { createProjectRiskSchema, projectRiskActionSchema, projectRiskDecisionSchema, projectRiskNoteSchema, updateProjectRiskSchema } from '../validation/finProjectRisk.schemas.js';
+import { getSeats, postSeatAllocation, postSeatPurchase } from '../controllers/finInstitutionSeats.controller.js';
+import { seatAllocationSchema, seatPurchaseSchema } from '../validation/finInstitutionSeats.schemas.js';
+import { getTransition, postTransitionItem, postTransitionSimulation, postTransitionSteps, putTransition, putTransitionItem } from '../controllers/finTransition.controller.js';
+import { transitionItemSchema, transitionItemUpdateSchema, transitionProfileSchema, transitionSimulationSchema, transitionTargetSchema } from '../validation/finTransition.schemas.js';
+import { getRecurring, postGenerate, postRecurring, putRecurring } from '../controllers/finRecurring.controller.js';
+import { generateSchema, recurringSchema, recurringUpdateSchema } from '../validation/finRecurring.schemas.js';
+import { cancelIssueSchema, capitalSchema, scenarioSchema, scenarioUpdateSchema, shareholderSchema, shareIssueSchema, simulateIssueSchema, testPriceSchema, valuePropositionSchema } from '../validation/finStartupModel.schemas.js';
 
 // Espace entreprise (P7-02).
 //
@@ -365,6 +410,12 @@ router.get('/entreprise/journal', asyncRoute(getJournal));
 
 router.get('/entreprise/tiers', validateQuery(contactQuerySchema), asyncRoute(getContacts));
 router.post('/entreprise/tiers', validateBody(createContactSchema), once, asyncRoute(postContact));
+// ECR-0075 (2026-12-07): what clients owe, their credit limit, the reminders sent to them.
+router.get('/entreprise/clients', asyncRoute(getCustomers));
+router.get('/entreprise/clients/export', asyncRoute(getCustomersCsv));
+router.get('/entreprise/clients/:id', asyncRoute(getCustomer));
+router.patch('/entreprise/clients/:id', validateBody(customerUpdateSchema), asyncRoute(patchCustomer));
+router.post('/entreprise/clients/:id/rappels', validateBody(customerReminderSchema), once, asyncRoute(postCustomerReminder));
 
 router.get('/entreprise/documents', validateQuery(documentQuerySchema), asyncRoute(getDocuments));
 router.post('/entreprise/documents', validateBody(createDocumentSchema), once, asyncRoute(postDocument));
@@ -435,6 +486,7 @@ router.put('/entreprise/analytique/cles', validateBody(allocationKeysSchema), as
 router.get('/entreprise/budgets', validateQuery(budgetQuerySchema), asyncRoute(getBudgets));
 router.put('/entreprise/budgets', validateBody(setBudgetSchema), asyncRoute(putBudget));
 router.get('/entreprise/tresorerie', validateQuery(cashPlanQuerySchema), asyncRoute(getCashPlan));
+router.get('/entreprise/tresorerie/export', validateQuery(cashPlanQuerySchema), asyncRoute(getCashPlanCsv));
 router.get('/entreprise/tresorerie/soldes', asyncRoute(getCashPositions));
 router.post('/entreprise/tresorerie/soldes', validateBody(createCashPositionSchema), once, asyncRoute(postCashPosition));
 
@@ -527,10 +579,115 @@ router.delete('/entreprise/validation/hypotheses/:id', asyncRoute(removeHypothes
 router.post('/entreprise/validation/jalons', validateBody(milestoneSchema), asyncRoute(postStartupMilestone));
 router.put('/entreprise/validation/jalons/:id', validateBody(milestoneUpdateSchema), asyncRoute(putStartupMilestone));
 router.delete('/entreprise/validation/jalons/:id', asyncRoute(removeStartupMilestone));
+// Lot S (2026-12-07): proposition de valeur (ECR-0057), modèle économique et prix (ECR-0058, ECR-0209),
+// registre des associés (ECR-0069).
+router.get('/entreprise/proposition-valeur', asyncRoute(getProposition));
+router.post('/entreprise/proposition-valeur', validateBody(valuePropositionSchema), once, asyncRoute(postProposition));
+router.get('/entreprise/modele-economique', asyncRoute(getModels));
+router.post('/entreprise/modele-economique', validateBody(scenarioSchema), once, asyncRoute(postModel));
+router.put('/entreprise/modele-economique/:id', validateBody(scenarioUpdateSchema), asyncRoute(putModel));
+router.delete('/entreprise/modele-economique/:id', asyncRoute(removeModel));
+router.post('/entreprise/modele-economique/:id/tester-prix', validateBody(testPriceSchema), asyncRoute(postTestPrice));
+router.get('/entreprise/modele-economique/:id/export', asyncRoute(getModelCsv));
+router.get('/entreprise/associes', asyncRoute(getCapTable));
+router.get('/entreprise/associes/export', asyncRoute(getCapTableCsv));
+router.put('/entreprise/associes/capital', validateBody(capitalSchema), asyncRoute(putCapital));
+router.post('/entreprise/associes', validateBody(shareholderSchema), once, asyncRoute(postShareholder));
+router.post('/entreprise/associes/emissions', validateBody(shareIssueSchema), once, asyncRoute(postShareIssue));
+router.post('/entreprise/associes/emissions/:id/annuler', validateBody(cancelIssueSchema), asyncRoute(postCancelIssue));
+router.post('/entreprise/associes/simuler', validateBody(simulateIssueSchema), asyncRoute(postSimulateIssue));
+// ECR-0253 (2026-12-07): facturation récurrente et abonnements.
+router.get('/entreprise/facturation-recurrente', asyncRoute(getRecurring));
+router.post('/entreprise/facturation-recurrente', validateBody(recurringSchema), once, asyncRoute(postRecurring));
+router.put('/entreprise/facturation-recurrente/:id', validateBody(recurringUpdateSchema), asyncRoute(putRecurring));
+router.post('/entreprise/facturation-recurrente/generer', validateBody(generateSchema), once, asyncRoute(postGenerate));
+// ECR-0073 (2026-12-07): tenir la caisse.
+router.get('/entreprise/caisse', asyncRoute(getCash));
+router.post('/entreprise/caisse/jours', validateBody(openCashSchema), once, asyncRoute(postCashDay));
+router.get('/entreprise/caisse/jours/:id', asyncRoute(getCashDay));
+router.post('/entreprise/caisse/jours/:id/operations', validateBody(cashEntrySchema), once, asyncRoute(postCashEntry));
+router.post('/entreprise/caisse/jours/:id/cloturer', validateBody(closeCashSchema), asyncRoute(postCashClose));
+// ECR-0182 (2026-12-07): risks, incidents and arbitrations of the projects, every public.
+router.get('/entreprise/risques-projets', asyncRoute(getProjectRisks));
+router.post('/entreprise/risques-projets', validateBody(createProjectRiskSchema), once, asyncRoute(postProjectRisk));
+router.put('/entreprise/risques-projets/:id', validateBody(updateProjectRiskSchema), asyncRoute(putProjectRisk));
+router.post('/entreprise/risques-projets/:id/actions', validateBody(projectRiskActionSchema), once, asyncRoute(postProjectRiskAction));
+router.post('/entreprise/risques-projets/:id/actions/:sub/faite', asyncRoute(postProjectRiskActionDone));
+router.post('/entreprise/risques-projets/:id/escalader', validateBody(projectRiskNoteSchema), asyncRoute(postProjectRiskEscalation));
+router.post('/entreprise/risques-projets/:id/arbitrer', validateBody(projectRiskDecisionSchema), asyncRoute(postProjectRiskDecision));
+router.post('/entreprise/risques-projets/:id/cloturer', validateBody(projectRiskNoteSchema), asyncRoute(postProjectRiskClose));
+// ECR-0051 (2026-12-07): passage à une structure supérieure (Auto-entrepreneurs, Micro-importation).
+router.get('/entreprise/transition', asyncRoute(getTransition));
+router.put('/entreprise/transition', validateBody(transitionProfileSchema), asyncRoute(putTransition));
+router.post('/entreprise/transition/demarches', validateBody(transitionTargetSchema), asyncRoute(postTransitionSteps));
+router.post('/entreprise/transition/elements', validateBody(transitionItemSchema), once, asyncRoute(postTransitionItem));
+router.put('/entreprise/transition/elements/:id', validateBody(transitionItemUpdateSchema), asyncRoute(putTransitionItem));
+router.post('/entreprise/transition/simulation', validateBody(transitionSimulationSchema), asyncRoute(postTransitionSimulation));
+// ECR-0086 / ECR-0121 / ECR-0257 (2026-12-07): replenishment plan, supplier offers, item sheet.
+// Startups — capital et investisseurs (2026-12-07): ECR-0068 / ECR-0218, ECR-0220, ECR-0070.
+router.get('/entreprise/levees', asyncRoute(getRounds));
+router.post('/entreprise/levees/simulation', validateBody(roundSimulationSchema), asyncRoute(postRoundSimulation));
+router.post('/entreprise/levees', validateBody(roundSchema), once, asyncRoute(postRound));
+router.put('/entreprise/levees/:id', validateBody(roundUpdateSchema), asyncRoute(putRound));
+router.delete('/entreprise/levees/:id', asyncRoute(removeRound));
+router.get('/entreprise/levees/:id/export', asyncRoute(getRoundCsv));
+router.get('/entreprise/salle-documentaire', asyncRoute(getDataRoom));
+router.post('/entreprise/salle-documentaire', validateBody(dataRoomDocSchema), once, asyncRoute(postDataRoomDoc));
+router.patch('/entreprise/salle-documentaire/:id', validateBody(dataRoomUpdateSchema), asyncRoute(patchDataRoomDoc));
+router.post('/entreprise/salle-documentaire/:id/controler', asyncRoute(postDataRoomCheck));
+router.delete('/entreprise/salle-documentaire/:id', asyncRoute(removeDataRoomDoc));
+router.post('/entreprise/salle-documentaire/:id/fichier', receiveFile, asyncRoute(postDataRoomFile));
+router.get('/entreprise/salle-documentaire/:id/fichier', asyncRoute(getDataRoomFile));
+router.get('/entreprise/dossiers-investisseurs', asyncRoute(getPacks));
+router.post('/entreprise/dossiers-investisseurs/apercu', validateBody(packPreviewSchema), asyncRoute(postPackPreview));
+router.post('/entreprise/dossiers-investisseurs', validateBody(packSchema), once, asyncRoute(postPack));
+router.post('/entreprise/dossiers-investisseurs/:id/revoquer', asyncRoute(postPackRevoke));
+// ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports.
+router.get('/entreprise/rapports', asyncRoute(getReportsHome));
+router.post('/entreprise/rapports/apercu', validateBody(reportRunSchema), asyncRoute(postReportPreview));
+router.post('/entreprise/rapports/controle', validateBody(controlSchema), asyncRoute(postReportControl));
+router.post('/entreprise/rapports/modeles', validateBody(templateSchema), once, asyncRoute(postTemplate));
+router.put('/entreprise/rapports/modeles/:id', validateBody(templateSchema), asyncRoute(putTemplate));
+router.delete('/entreprise/rapports/modeles/:id', asyncRoute(removeTemplate));
+router.get('/entreprise/rapports/historique', asyncRoute(getReportHistory));
+router.post('/entreprise/rapports/generes', validateBody(reportRunSchema), once, asyncRoute(postReport));
+router.get('/entreprise/rapports/generes/:id', asyncRoute(getReport));
+router.get('/entreprise/rapports/generes/:id/export', asyncRoute(getReportCsv));
+router.get('/entreprise/rapports/generes/:id/audit', asyncRoute(getReportAudit));
+router.post('/entreprise/rapports/generes/:id/partages', validateBody(reportShareSchema), once, asyncRoute(postReportShare));
+router.post('/entreprise/rapports/generes/:id/partages/:shareId/annuler', asyncRoute(postReportUnshare));
+// ECR-0006 (2026-12-07): the document vault.
+router.get('/entreprise/coffre', validateQuery(vaultQuerySchema), asyncRoute(getVault));
+router.get('/entreprise/coffre/export', validateQuery(vaultQuerySchema), asyncRoute(getVaultCsv));
+router.post('/entreprise/coffre', validateBody(vaultDocSchema), once, asyncRoute(postVaultDoc));
+router.patch('/entreprise/coffre/:id', validateBody(vaultUpdateSchema), asyncRoute(patchVaultDoc));
+router.post('/entreprise/coffre/:id/revoquer', validateBody(vaultRevokeSchema), asyncRoute(postVaultRevoke));
+router.post('/entreprise/coffre/:id/fichier', receiveFile, asyncRoute(postVaultFile));
+router.get('/entreprise/coffre/:id/fichier', asyncRoute(getVaultFile));
+// ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): imports of CSV / Excel files.
+// ECR-0193 (2026-12-07): the data sources and the accesses given.
+router.get('/entreprise/sources', asyncRoute(getSources));
+router.put('/entreprise/sources/:key(import_tiers|import_articles|import_factures|import_ecritures|releve_banque)', validateBody(sourceStateSchema), asyncRoute(putSource));
+router.get('/entreprise/imports', asyncRoute(getImports));
+router.get('/entreprise/imports/modeles/:type', asyncRoute(getImportTemplate));
+router.post('/entreprise/imports/lire', validateQuery(importReadQuerySchema), receiveFile, asyncRoute(postImportRead));
+router.post('/entreprise/imports/verifier', validateBody(importCheckSchema), asyncRoute(postImportCheck));
+router.post('/entreprise/imports', validateBody(importApplySchema), once, asyncRoute(postImport));
+// ECR-0084 / ECR-0122 (2026-12-07): the working capital.
+router.get('/entreprise/bfr', validateQuery(workingCapitalQuerySchema), asyncRoute(getWorkingCapital));
+router.post('/entreprise/bfr/releves', validateBody(wcSnapshotSchema), once, asyncRoute(postWcSnapshot));
+router.get('/entreprise/reapprovisionnement', asyncRoute(getSupplyPlan));
+router.post('/entreprise/reapprovisionnement/offres', validateBody(supplyOfferSchema), once, asyncRoute(postSupplyOffer));
+router.delete('/entreprise/reapprovisionnement/offres/:id', asyncRoute(removeSupplyOffer));
+router.post('/entreprise/reapprovisionnement/propositions', validateBody(proposeSchema), once, asyncRoute(postProposal));
+router.put('/entreprise/stock/articles/:id/fiche', validateBody(itemSettingsSchema), asyncRoute(putItemSettings));
 // R27: the creation path of a startup being created, then « ma startup est créée ».
 router.get('/entreprise/creation', asyncRoute(getCreation));
 router.put('/entreprise/creation/etapes/:key', validateBody(creationStepSchema), asyncRoute(putCreationStep));
 router.post('/entreprise/creation/terminer', once, asyncRoute(postCreationDone));
+// R22-03: the start guide of the organisation's public (tab 09_PARCOURS).
+router.get('/entreprise/parcours', asyncRoute(getBusinessJourney));
+router.put('/entreprise/parcours/etapes/:key', validateBody(creationStepSchema), asyncRoute(putBusinessJourneyStep));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
 router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));
@@ -554,6 +711,10 @@ router.post('/partenaire/espaces/:id/dossiers/:sub/messages', validateBody(partn
 router.post('/partenaire/espaces/:id/dossiers/:sub/messages/:msg/clore', asyncRoute(postFinancerMessageClose));
 router.get('/partenaire/espaces/:id/institution', asyncRoute(getInstitution));
 router.get('/partenaire/espaces/:id/institution/export', asyncRoute(getInstitutionCsv));
+// ECR-0143 (2026-12-07): offers and places bought by the institution, their invoices.
+router.get('/partenaire/espaces/:id/places', asyncRoute(getSeats));
+router.post('/partenaire/espaces/:id/places/achats', validateBody(seatPurchaseSchema), once, asyncRoute(postSeatPurchase));
+router.post('/partenaire/espaces/:id/places/achats/:sub/attributions', validateBody(seatAllocationSchema), asyncRoute(postSeatAllocation));
 router.post('/partenaire/espaces/:id/programmes', validateBody(programSchema), asyncRoute(postProgram));
 router.put('/partenaire/espaces/:id/programmes/:sub', validateBody(programUpdateSchema), asyncRoute(putProgram));
 router.post('/partenaire/espaces/:id/programmes/:sub/cohortes', validateBody(cohortSchema), asyncRoute(postCohort));

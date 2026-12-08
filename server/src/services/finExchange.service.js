@@ -24,7 +24,7 @@ export function counterValue(amount, currency, rates) {
   if (currency === OFFICIAL_CURRENCY) return { value: amount, rate: 1, referenceDate: null, currency: OFFICIAL_CURRENCY };
   const rate = rates.get(currency);
   if (!rate) return null;
-  return { value: Math.round(amount * rate.rate), rate: rate.rate, referenceDate: rate.referenceDate, currency: OFFICIAL_CURRENCY, source: rate.source };
+  return { value: Math.round(amount * rate.rate), rate: rate.rate, referenceDate: rate.referenceDate, currency: OFFICIAL_CURRENCY, from: currency, source: rate.source };
 }
 
 export async function listRates(prisma) {

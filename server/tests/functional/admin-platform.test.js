@@ -19,6 +19,8 @@ after(() => t.close());
 
 describe('account types (P3-15)', () => {
   test('admin creates, renames, deactivates and deletes a category; it is immediately usable, then not', async () => {
+    // Account types outlive the reset of the test data: one left by an interrupted run goes first.
+    await t.prisma.accountType.deleteMany({ where: { label: { in: ['Retraité', 'Retraité(e)'] } } });
     const startCount = (await t.request('GET', '/admin/account-types', { user: admin })).body.accountTypes.length;
 
     const created = await t.request('POST', '/admin/account-types', { user: admin, json: { label: 'Retraité' } });
@@ -28,6 +30,11 @@ describe('account types (P3-15)', () => {
     const id = created.body.accountType.id;
 
     assert.equal((await t.request('GET', '/admin/account-types', { user: admin })).body.accountTypes.length, startCount + 1);
+
+    // Two categories of the same name would be two identical choices at sign-up.
+    const twin = await t.request('POST', '/admin/account-types', { user: admin, json: { label: 'RETRAITÉ' } });
+    assert.equal(twin.status, 409, 'the same name, whatever the case, is refused');
+    assert.equal(twin.body.error.details.reason, 'duplicateLabel');
 
     // Single source of truth: usable at registration with no code change.
     const reg = await t.request('POST', '/auth/register', {

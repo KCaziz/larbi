@@ -313,3 +313,9 @@
     min-height: 168mm;
   }
 }
+
+/* 2026-12-08: a certificate revoked by the administration, in « Mes certificats ». */
+.certificate-revoked {
+  color: var(--danger, #b42318);
+  font-weight: 600;
+}

@@ -25,6 +25,7 @@ import { archiveSchema, deleteSchema } from '../validation/finMoney.schemas.js';
 import {
   budgetViewQuerySchema,
   methodAllocationSchema,
+  methodAllocationQuerySchema,
   methodQuerySchema,
   createBudgetSchema,
   createEnvelopeSchema,
@@ -52,7 +53,7 @@ router.post('/budgets', validateBody(createBudgetSchema), asyncRoute(postBudget)
 router.get('/budgets/:id', validateQuery(budgetViewQuerySchema), asyncRoute(getBudget));
 // The optional methods (P8-09): an analysis, never a rule.
 router.get('/budgets/:id/methode', validateQuery(methodQuerySchema), asyncRoute(getBudgetMethod));
-router.get('/budgets/:id/methode/repartition', validateQuery(methodQuerySchema), asyncRoute(getBudgetAllocation));
+router.get('/budgets/:id/methode/repartition', validateQuery(methodAllocationQuerySchema), asyncRoute(getBudgetAllocation));
 router.post('/budgets/:id/methode/repartition', validateBody(methodAllocationSchema), asyncRoute(postBudgetAllocation));
 router.patch('/budgets/:id', validateBody(updateBudgetSchema), asyncRoute(patchBudget));
 router.put('/budgets/:id/archive', validateBody(archiveSchema), asyncRoute(putBudgetArchived));

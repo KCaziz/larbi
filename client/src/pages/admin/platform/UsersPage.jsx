@@ -246,7 +246,7 @@ function AccountTypes() {
       setLabel('');
       list.reload();
     } catch (err) {
-      setError(t(errorKey(err)));
+      setError(t(errorKey(err, { 409: 'admin.accountTypes.duplicate' })));
     } finally {
       setCreating(false);
     }
@@ -259,7 +259,7 @@ function AccountTypes() {
       await api.patch(`/admin/account-types/${type.id}`, { label: draft.label.trim(), order: Number(draft.order) });
       list.reload();
     } catch (err) {
-      setError(t(errorKey(err)));
+      setError(t(errorKey(err, { 409: 'admin.accountTypes.duplicate' })));
     }
   };
 

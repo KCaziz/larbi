@@ -3,6 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { Award, BadgeCheck, BookOpen, BookOpenCheck, GraduationCap, LayoutGrid, LifeBuoy, Target } from 'lucide-react';
 import AppTopBar from '../components/layout/AppTopBar.jsx';
 import SideNav, { useSidebarFold } from '../components/layout/SideNav.jsx';
+import { screensFromSections } from '../lib/screenSearch.js';
+
+// Everyday words for the screen search (2026-12-08).
+const ACADEMY_KEYWORDS = {
+  home: ['accueil', 'parcours'],
+  catalogue: ['catalogue', 'formation', 'cours', 'module'],
+  mine: ['mes formations', 'inscription', 'en cours', 'reprendre'],
+  missions: ['mission', 'jeu', 'defi', 'badge'],
+  learnHub: ['glossaire', 'definition', 'terme', 'guide', 'mot'],
+  progress: ['progression', 'competence', 'passeport', 'niveau'],
+  certificates: ['certificat', 'attestation', 'diplome', 'imprimer'],
+};
 import { useRevealOnAction } from '../lib/useRevealOnAction.js';
 import { ASSISTANT_OPEN_EVENT } from '../lib/finControls.js';
 import ChatbotWidget from '../components/assistant/ChatbotWidget.jsx';
@@ -53,7 +65,7 @@ export default function AcademyLayout() {
           foot={[{ key: 'help', label: t('appNav.helpSupport'), icon: LifeBuoy, onClick: () => document.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT)) }]}
         />
         <div className="app-column">
-          <AppTopBar app="academy" menu={{ folded, onToggle: toggle }} />
+          <AppTopBar app="academy" menu={{ folded, onToggle: toggle }} screens={screensFromSections(sections, { keywords: ACADEMY_KEYWORDS })} />
           <main id="academy-main" className="shared-main">
             <Outlet />
           </main>

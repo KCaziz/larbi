@@ -82,7 +82,7 @@ export default function AdminDashboardPage() {
       </PageToolbar>
 
       {/* R25: what waits for an administrator — the regulatory watch and the data requests. */}
-      {(data.veille?.staleSources > 0 || data.veille?.toValidate > 0 || data.veille?.toPublish > 0 || data.dataRequests?.open > 0) && (
+      {(data.veille?.staleSources > 0 || data.veille?.toValidate > 0 || data.veille?.toPublish > 0 || data.dataRequests?.open > 0 || data.forum?.held > 0 || data.forum?.reports > 0) && (
         <ul className="dash-reminders">
           {data.veille.staleSources > 0 && (
             <li>
@@ -102,6 +102,16 @@ export default function AdminDashboardPage() {
           {data.dataRequests.open > 0 && (
             <li>
               <Link to="/admin/donnees">{t('admin.dashboard.dataRequestsOpen', { count: data.dataRequests.open })}</Link>
+            </li>
+          )}
+          {data.forum?.held > 0 && (
+            <li>
+              <Link to="/admin/forum">{t('admin.dashboard.forumHeld', { count: data.forum.held })}</Link>
+            </li>
+          )}
+          {data.forum?.reports > 0 && (
+            <li>
+              <Link to="/admin/forum">{t('admin.dashboard.forumReports', { count: data.forum.reports })}</Link>
             </li>
           )}
         </ul>

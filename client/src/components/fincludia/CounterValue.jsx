@@ -13,6 +13,8 @@ export default function CounterValue({ value, className = 'fin-hint' }) {
         amount: formatAmount(i18n.language, value.value, value.currency ?? 'DZD'),
         rate: new Intl.NumberFormat(i18n.language === 'tzm' ? 'fr' : i18n.language, { maximumFractionDigits: 4 }).format(value.rate),
         date: formatDate(i18n.language, value.referenceDate),
+        // « 1 EUR = 152,07 DA »: the rate says which currency it converts.
+        from: value.from ?? '',
       })}
     </p>
   );

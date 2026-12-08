@@ -1,5 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
+import { assertCohortPlace, cohortPlaces } from './finInstitutionSeats.service.js';
 import { journal } from './finOrganization.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { campaignView } from './finLotG.service.js';
@@ -334,7 +335,10 @@ export async function answerCohort(prisma, user, memberId, accept) {
   if (!member || !['invited', 'active'].includes(member.status)) throw new HttpError(404, 'Invitation not found', { reason: 'invitationNotFound' });
   if (!accept) return prisma.finPartnerCohortMember.update({ where: { id: memberId }, data: { status: 'declined', userId: null, consentAt: null } });
   const space = member.cohort.program.space;
-  if (space.licences > 0 && member.status !== 'active') {
+  // ECR-0143: a cohort given places by a purchase takes one of them; the others keep the space's licences.
+  const places = member.status !== 'active' ? await cohortPlaces(prisma, member.cohortId) : null;
+  if (places) await assertCohortPlace(prisma, member.cohort, space);
+  else if (space.licences > 0 && member.status !== 'active') {
     const used = await prisma.finPartnerCohortMember.findMany({ where: { status: 'active', userId: { not: null }, cohort: { program: { spaceId: space.id } } }, select: { userId: true }, distinct: ['userId'] });
     if (!used.some((u) => u.userId === user.id) && used.length >= space.licences) throw new HttpError(409, 'No licence left', { reason: 'noLicenceLeft' });
   }

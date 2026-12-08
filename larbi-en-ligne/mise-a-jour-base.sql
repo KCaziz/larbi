@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-07 (dernière migration : 20261222140000_institution_seats).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-08 (dernière migration : 20261223120000_business_journey).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11392,3 +11392,9 @@ ALTER TABLE `fin_institution_allocations` DROP CONSTRAINT IF EXISTS `chk_institu
 ALTER TABLE `fin_institution_allocations` ADD CONSTRAINT `chk_institution_allocation` CHECK (`places` > 0);
 SET FOREIGN_KEY_CHECKS = @OLD_FK;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ef0d817329f9f7a8ce7ba7849635ca6a8c07ff76b80eb62e35987eeda7aef292', NOW(3), '20261222140000_institution_seats', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261222140000_institution_seats');
+
+-- =====================================================================================
+-- 20261223120000_business_journey (Parcours de démarrage de chaque public professionnel — R22-03)
+-- =====================================================================================
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `journeySteps` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '66f975b314b9e25b81363acdfdae91718a56339f57298a867eb0dca62368e20d', NOW(3), '20261223120000_business_journey', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261223120000_business_journey');

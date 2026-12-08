@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-CpKFzYxY.js";import{Et as t}from"./index-OQD1Qwnt.js";import{t as n}from"./LegalDocument-Dz6AWhpX.js";var r=e();function i(){return(0,r.jsx)(n,{docKey:`terms`,icon:t,seoId:`terms`})}export{i as default};

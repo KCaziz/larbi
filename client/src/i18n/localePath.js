@@ -28,7 +28,10 @@ export function localizePath(path, lang) {
 }
 
 // The applications: private, not indexed, without a language in the address.
-const APPLICATION_PREFIXES = ['/app', '/partage', '/espaces', '/admin'];
+// 2026-12-08: the Académie, the professional and international spaces and the
+// choice of a space are private windows too — the language switcher sent
+// /academie to /ar/academie, which does not exist.
+const APPLICATION_PREFIXES = ['/app', '/partage', '/espaces', '/admin', '/academie', '/pro', '/international', '/mes-espaces'];
 export function isApplicationPath(pathname = '/') {
   return APPLICATION_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }

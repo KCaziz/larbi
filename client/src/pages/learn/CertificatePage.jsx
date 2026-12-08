@@ -37,6 +37,15 @@ export default function CertificatePage() {
   }
 
   const c = data.certificate;
+  // 2026-12-08: a revoked certificate is no longer printed — the sheet would say it is valid.
+  if (c.revoked) {
+    return (
+      <div className="certificate-wrap">
+        {back}
+        <ErrorState message={t('certificate.revokedNotice', { date: formatDate(i18n.language, c.revokedAt) })} />
+      </div>
+    );
+  }
   const verifyUrl = `${window.location.origin}/verification/${c.certificateNumber}`;
 
   return (

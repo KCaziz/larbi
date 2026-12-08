@@ -201,44 +201,6 @@
       "title": "Ready to get started?",
       "body": "Join the platform and access content tailored to your profile."
     },
-    "universes": {
-      "title": "Our main areas",
-      "subtitle": "All your finances in one place: manage, share, compare, simulate and learn.",
-      "items": {
-        "budget": {
-          "title": "Budget management",
-          "body": "Income, spending, budgets and goals: your money made clear."
-        },
-        "shared": {
-          "title": "Shared management",
-          "body": "A budget shared with family or flatmates, everyone chooses what they show."
-        },
-        "business": {
-          "title": "Business space",
-          "body": "Invoices, contacts and activity tracking for freelancers and small businesses."
-        },
-        "paper": {
-          "title": "Practice portfolio",
-          "body": "Learn to invest without risk, with a practice portfolio."
-        },
-        "compare": {
-          "title": "Bank comparators",
-          "body": "Accounts, cards, loans: compare the offers for your profile."
-        },
-        "simulate": {
-          "title": "Simulators",
-          "body": "Loans, savings, inflation… simulate before you decide."
-        },
-        "learn": {
-          "title": "Certified courses",
-          "body": "Online courses, your progress tracked and a certificate at the end."
-        },
-        "glossary": {
-          "title": "Learn",
-          "body": "Glossary and practical guides to understand every notion."
-        }
-      }
-    },
     "audience": {
       "title": "Who is it for?",
       "individuals": "Individuals",
@@ -249,6 +211,50 @@
       "desktop": "The FINCLUDIA app home on a computer (demonstration account)",
       "phone": "The same page on a phone",
       "caption": "The FINCLUDIA app, on a computer and on a phone. The amounts are those of a demonstration account."
+    },
+    "paths": {
+      "title": "Your paths",
+      "subtitle": "Choose where to start: tools open to all, your budget, or the space for your activity.",
+      "items": {
+        "tools": {
+          "title": "Free tools",
+          "body": "Bank comparators and simulators, no account needed: compare and simulate before deciding."
+        },
+        "budget": {
+          "title": "Budget management",
+          "body": "Income, spending, budgets and goals; shared management with your family and a practice portfolio."
+        },
+        "business": {
+          "title": "Professionals",
+          "body": "Liberal profession, self-employed, startup, micro-business, SME, SMI: a space of its own for each activity."
+        },
+        "diaspora": {
+          "title": "Diaspora",
+          "body": "Your projects in Algeria and your assets, followed from abroad, in several currencies."
+        },
+        "trade": {
+          "title": "International trade",
+          "body": "Import-export and micro-importing: operations, cost price, exchange and Incoterms."
+        }
+      }
+    },
+    "learning": {
+      "title": "Learn and stay informed",
+      "subtitle": "Certified training, a lexicon, the regulatory watch and the newsletter.",
+      "items": {
+        "learn": {
+          "title": "Certified training",
+          "body": "Online courses, your progress tracked and a certificate at the end."
+        },
+        "glossary": {
+          "title": "Lexicon and guides",
+          "body": "Understand every notion, with practical guides."
+        },
+        "watch": {
+          "title": "Regulatory watch",
+          "body": "The tax and social rules in force or coming, with their official text."
+        }
+      }
     }
   },
   "about": {
@@ -1398,7 +1404,11 @@
       "staleSources": "Regulatory watch: sources due for a check: {{count}}",
       "rulesToValidate": "Regulatory watch: rules to validate: {{count}}",
       "rulesToPublish": "Regulatory watch: validated rules to publish: {{count}}",
-      "dataRequestsOpen": "Data requests waiting for an answer: {{count}}"
+      "dataRequestsOpen": "Data requests waiting for an answer: {{count}}",
+      "forumHeld_other": "{{count}} forum messages await moderation",
+      "forumHeld_one": "{{count}} forum message awaits moderation",
+      "forumReports_other": "{{count}} forum reports to handle",
+      "forumReports_one": "{{count}} forum report to handle"
     },
     "blocks": {
       "palette": "Add a block",
@@ -1676,7 +1686,8 @@
       "loadError": "Could not load the account types.",
       "deleteTitle": "Delete this category?",
       "deleteConfirm": "Delete",
-      "deleteBody": "\"{{label}}\" will be permanently deleted. Impossible while an account still uses it."
+      "deleteBody": "\"{{label}}\" will be permanently deleted. Impossible while an account still uses it.",
+      "duplicate": "A category already has this name: choose another one."
     },
     "media": {
       "title": "Media library",
@@ -2127,7 +2138,9 @@
       "loadError": "Your certificates could not be loaded.",
       "issuedOn": "Issued on {{date}}",
       "view": "View certificate"
-    }
+    },
+    "revokedOn": "Revoked on {{date}}: this certificate is no longer valid.",
+    "revokedNotice": "This certificate was revoked on {{date}}: it is no longer valid and can no longer be printed."
   },
   "verify": {
     "title": "Verify a certificate",
@@ -2149,7 +2162,9 @@
     "tooMany": "Too many checks in a short time. Try again in a minute.",
     "loadError": "Verification is temporarily unavailable.",
     "another": "Verify another number",
-    "privacy": "Only the holder's name, the course and the date are shown."
+    "privacy": "Only the holder's name, the course and the date are shown.",
+    "revoked": "Certificate revoked",
+    "revokedText": "This certificate was revoked on {{date}}: it is no longer valid."
   },
   "newsletter": {
     "title": "Newsletter",
@@ -2721,7 +2736,10 @@
       "note": "An illustration, not a promise: the rate is the one you typed, constant. Taxes and account fees are not counted.",
       "yearN": "Year {{year}}",
       "step": "Period",
-      "monthN": "Month {{month}}"
+      "monthN": "Month {{month}}",
+      "nominal": "Nominal amount",
+      "real": "Purchasing power in today’s money",
+      "realNote": "An illustration, not a forecast: the inflation is the one you typed, assumed constant every year."
     },
     "choices": {
       "monthly": "Monthly",
@@ -3691,7 +3709,13 @@
         "unclassified": "To classify",
         "byEssential": "By « essential »"
       },
-      "chartCaption": "Share really spent against the method’s target"
+      "chartCaption": "Share really spent against the method’s target",
+      "summaries": {
+        "M-01": "50% needs, 30% wants, 20% savings and repayments.",
+        "M-02": "80% spending, 20% savings: the simplest.",
+        "M-03": "Every dinar of income gets a job: the amount left to allocate aims at zero.",
+        "M-04": "A cap per envelope: follow what is used."
+      }
     },
     "editTitle": "Edit the budget",
     "notFound": "This budget does not exist, or it is not yours.",
@@ -3744,7 +3768,12 @@
       "unavailable": {
         "noIncome": "No income in the budget’s period: declare or confirm your income to distribute it.",
         "methodWithoutShares": "This method sets no shares to distribute."
-      }
+      },
+      "amountLabel": "Amount to distribute",
+      "amountHint": "Your monthly income, for instance. It is only used for the calculation; nothing is saved until you apply.",
+      "propose": "Propose the distribution",
+      "baseTyped": "Distribution computed on the amount entered: {{amount}}.",
+      "otherAmount": "Distribute another amount"
     },
     "carryLeft": "Balance left (previous period)"
   },
@@ -5070,7 +5099,16 @@
       "space_contribution": "Expected contributions",
       "space_goal_gap": "Delay on a common goal",
       "space_permission": "Permission changes",
-      "reg_rule": "New rules that concern my organisation"
+      "reg_rule": "New rules that concern my organisation",
+      "cash_gap": "Cash gaps",
+      "wc_rise": "Working capital rising",
+      "vault_expiry": "Document expiring soon",
+      "import_done": "Import confirmed",
+      "import_failed": "Import to resume",
+      "client_followup": "Customer follow-up due",
+      "risk_escalated": "Risk to arbitrate",
+      "transition_threshold": "Near a ceiling",
+      "seats_quota": "Place quota reached"
     },
     "messages": {
       "budgetAlert": {
@@ -5141,7 +5179,18 @@
         "member": "You are now a member of a space.",
         "viewer": "You are now a viewer of a space."
       },
-      "regRule": "New rule ({{theme}}): {{title}}. In force from {{date}}."
+      "regRule": "New rule ({{theme}}): {{title}}. In force from {{date}}.",
+      "cashGap": "The cash of “{{organisation}}” on {{date}} was closed with a gap of {{gap}}: to be checked.",
+      "wcRise": "The working capital of “{{organisation}}” rose by {{rise}} while cash fell: to review.",
+      "vaultExpiry": "“{{title}}” ({{organisation}}) expires on {{date}}: remember to renew it.",
+      "importDone_one": "{{organisation}}: “{{type}}” import confirmed, {{count}} element created. The views are recalculated.",
+      "importDone_other": "{{organisation}}: “{{type}}” import confirmed, {{count}} elements created. The views are recalculated.",
+      "importFailed": "{{organisation}}: “{{type}}” import partly applied ({{created}} created, {{rejected}} anomalies). Check the data and run it again: nothing will be created twice.",
+      "clientFollowup": "{{organisation}}: next action planned on {{date}} with {{client}}, who still owes money.",
+      "riskEscalated": "“{{title}}” ({{organisation}}) was escalated: an arbitration is awaited.",
+      "transitionThreshold": "{{organisation}} has reached {{part}} % of its regime's ceiling: a transition file is suggested.",
+      "seatsQuota_one": "{{institution}}: the cohort “{{cohort}}” has taken its place ({{count}}). New beneficiaries are refused: give places or request an extension.",
+      "seatsQuota_other": "{{institution}}: the cohort “{{cohort}}” has taken its {{count}} places. New beneficiaries are refused: give places or request an extension."
     },
     "families": {
       "budgets": "Budgets and accounts",
@@ -5275,6 +5324,10 @@
     }
   },
   "search": {
+    "screensLabel": "Search a screen",
+    "screensPlaceholder": "Search a screen…",
+    "screensNoResultsHint": "Try another word: the name of a menu entry, for example “sales”, “stock” or “payroll”.",
+    "shortcut": "Shortcut: Ctrl + K",
     "label": "Global search",
     "placeholder": "Search a screen, a transaction, a goal…",
     "clear": "Clear",
@@ -5763,7 +5816,7 @@
         "secondPersonRequired": "Someone else must validate what you declared.",
         "projectCancelled": "An abandoned project takes no more expense.",
         "memberNotFound": "This member is no longer active in the organisation.",
-        "shareNotFound": "This share cannot be found.",
+        "shareNotFound": "This sharing no longer exists. Reload the page.",
         "holdingNotFound": "This item no longer exists.",
         "simulatorNotFound": "This simulator does not exist.",
         "consentRequired": "Tick the consent to go on.",
@@ -5791,13 +5844,13 @@
         "debitOrCredit": "Each line carries either a debit or a credit.",
         "entryLocked": "A validated entry is never changed: reverse it.",
         "entryNotFound": "This entry no longer exists.",
-        "alreadyReversed": "This entry was already reversed.",
+        "alreadyReversed": "This entry is already reversed.",
         "importInvalid": "The file has errors: fix them before importing.",
         "emptyFile": "The file is empty.",
         "invalidAccount": "A sub-account starts with an account of the chart (for example 4111 under 411).",
         "accountExists": "This account already exists.",
         "notCashAccount": "Choose a bank or cash account.",
-        "reasonRequired": "Say why.",
+        "reasonRequired": "Give the reason for the correction.",
         "periodNotClosed": "This month is not closed.",
         "mappingNotFound": "This correspondence no longer exists.",
         "accountNotFound": "No FINCLUDIA account with this e-mail.",
@@ -5816,7 +5869,7 @@
         "alreadyMatched": "This entry is already matched.",
         "invalidYear": "Invalid year.",
         "noLicenceLeft": "The institution has no licence left.",
-        "reportNotFound": "This file no longer exists.",
+        "reportNotFound": "This report no longer exists. Reload the page.",
         "spaceNotFound": "This platform no longer exists.",
         "messageNotFound": "This message no longer exists.",
         "foreignInvoiceOnly": "Only an issued invoice can be in another currency (not a quote or a draft).",
@@ -5905,7 +5958,59 @@
         "costCenterNotFound": "This centre cannot be found.",
         "keysNot100": "The shares make {{total}} %: their total must be 100 %.",
         "centerTwice": "A centre appears only once in the key.",
-        "documentNotFound": "This invoice cannot be found."
+        "documentNotFound": "This invoice cannot be found.",
+        "proofUnknown": "A chosen proof no longer exists in the validation workshop. Reload the page.",
+        "offerUnknown": "This offer no longer exists in the scenario.",
+        "capitalMissing": "First enter the number of authorised shares.",
+        "sharesOverAuthorized": "The total shares would exceed the authorised shares.",
+        "endBeforeStart": "The contract end is before the next issue.",
+        "contractEnded": "This contract has ended: it can no longer be changed.",
+        "cashDayOpen": "A cash day is already open: close it first.",
+        "cashDayExists": "This day already has its cash register.",
+        "cashDayClosed": "Cash register closed: no change without a reversing entry.",
+        "gapNoteRequired": "There is a gap: explain it to close.",
+        "nothingToOrder": "Nothing to order for these items: their stock is above the reorder point.",
+        "variantOfVariant": "A variant cannot have variants.",
+        "alreadyRevoked": "This link is already revoked.",
+        "noFile": "No file to check: upload a version first.",
+        "vaultRevoked": "This document is revoked: it can no longer be changed.",
+        "confidentialNotAllowed": "Your role does not allow managing confidential documents.",
+        "expiresBeforeDate": "The end of validity precedes the document date.",
+        "unsupportedFile": "File type refused: upload a PDF or an image.",
+        "fileTooLarge": "File too large.",
+        "nothingToImport": "Nothing new to import: everything is already there.",
+        "missingColumns": "Required columns are not chosen.",
+        "tooManyRows": "Too many lines: split the file.",
+        "unreadableFile": "Unreadable file: save it as CSV (semicolon separator) or Excel (.xlsx).",
+        "importTypeNotAllowed": "Your role or activity does not allow this import.",
+        "fieldNotAllowed": "Indicator not allowed in a report.",
+        "aggregationNotAllowed": "Calculation not allowed.",
+        "countOnly": "A count is counted, not summed.",
+        "groupingTwice": "The same grouping is chosen twice.",
+        "measureRequired": "Choose at least one indicator.",
+        "unknownSource": "Unknown data.",
+        "currencyNotAvailable": "Reports are drawn up in the organisation’s currency only.",
+        "templateNameTaken": "A model already has this name.",
+        "templateNotFound": "This model no longer exists. Reload the page.",
+        "shareCancelled": "This sharing is already cancelled.",
+        "creditLimitExceeded": "Credit limit exceeded: this sale on credit must be approved by the owner or the finance manager.",
+        "creditApprovalForbidden": "Your role cannot set a credit limit or approve going beyond it.",
+        "clientOnly": "Only a customer has a category and a credit limit.",
+        "clientNotFound": "This customer no longer exists. Reload the page.",
+        "sourceDisabled": "This data source is switched off: switch it on in Documents and imports to take data from it again.",
+        "sourceNotFound": "Unknown data source.",
+        "occurredAtRequired": "Give the date the incident happened.",
+        "occurredInFuture": "An incident cannot be dated in the future.",
+        "openActions_one": "{{count}} action still open: mark it done before closing.",
+        "openActions_other": "{{count}} actions still open: mark them done before closing.",
+        "escalationPending": "An arbitration is awaited on this risk.",
+        "nothingEscalated": "This risk awaits no arbitration.",
+        "actionDone": "This action is already done.",
+        "actionNotFound": "This action cannot be found.",
+        "profileRequired": "Describe your situation first.",
+        "targetNotAllowed": "This status is not a possible path from your current status.",
+        "noTarget": "List the steps of a status first.",
+        "statusUnknown": "This status is not in the list."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -5973,7 +6078,11 @@
         "validation": "Project validation",
         "production": "Production",
         "purchasing": "Purchases and orders",
-        "analytics": "Cost accounting"
+        "analytics": "Cost accounting",
+        "documents": "Documents and imports",
+        "reports": "Reports",
+        "risks": "Risks and incidents",
+        "transition": "Status change"
       },
       "homes": {
         "PUB-01": "Liberal profession: fees, receivables, cash",
@@ -6144,7 +6253,22 @@
           "projects": "Projects in Algeria and wealth",
           "funding": "Project funding"
         }
-      }
+      },
+      "variantOf": "Variant of",
+      "newModel": "— new item —",
+      "variant": "Variant",
+      "variantHint": "E.g. size M, red",
+      "category": "Family",
+      "categoryHint": "E.g. drinks, raw materials",
+      "withOrders": "Include open orders",
+      "productionDelay": "Production delay",
+      "productionDelayDays": "Deliveries {{n}} days later",
+      "export": "Export",
+      "estimated": "of which {{amount}} estimated",
+      "ordersIncluded": "Orders not invoiced yet: {{inAmount}} to collect, {{outAmount}} to pay. An invoiced order is counted once, through its invoice.",
+      "ordersHypotheses": "Assumptions: amounts excluding tax; purchases paid at the expected delivery date plus the agreed payment terms; sales collected at your customer’s wanted date, plus the chosen delay.",
+      "avoidable": "Approved purchases, not received, falling before the first week in tension — they can still be postponed:",
+      "avoidableLine": "{{number}}: {{amount}} (week {{week}})"
     },
     "trade": {
       "title": "International operations",
@@ -8600,7 +8724,8 @@
         "label": "Part of the tab",
         "purchases": "Purchases",
         "sales": "Customer orders",
-        "depots": "Depots and counts"
+        "depots": "Depots and counts",
+        "supply": "Replenishment"
       },
       "so": {
         "title": "Customer orders",
@@ -8754,6 +8879,281 @@
         "validateKeys": "Validate the key",
         "keysSaved": "Allocation key validated."
       }
+    },
+    "prk": {
+      "title": "Risks, incidents and arbitrations",
+      "intro": "The risks of your projects and your activity: probability × impact on a 1 to 5 scale, the measure that reduces them and who answers for them. An incident is a risk that happened. What goes beyond your decision is escalated; the owner or the finance manager arbitrates.",
+      "kpi": {
+        "open": "Open risks",
+        "incidents": "Open incidents",
+        "criticalHigh": "Critical / high",
+        "noMitigation": "High without mitigation",
+        "escalated": "Arbitrations awaited",
+        "lateActions": "Late actions"
+      },
+      "matrix": {
+        "caption": "Matrix of the open risks: impact (rows) × probability (columns)",
+        "corner": "Impact \\ probability"
+      },
+      "listTitle": "Register",
+      "filterLabel": "Filter the register",
+      "filters": {
+        "open": "Open",
+        "escalated": "To arbitrate",
+        "incidents": "Incidents",
+        "closed": "Closed",
+        "all": "All"
+      },
+      "empty": "No risk recorded. Add the first one: what could delay, raise the cost of or compromise a project.",
+      "noneHere": "Nothing in this filter.",
+      "add": "Add a risk or an incident",
+      "kind": "Kind",
+      "kinds": {
+        "risk": "Risk",
+        "incident": "Incident"
+      },
+      "scope": "Project or activity concerned",
+      "scopeHint": "E.g. Bab Ezzouar site, launch of the offer",
+      "project": "Followed project",
+      "noProject": "None",
+      "titleField": "Title",
+      "category": "Category",
+      "categories": {
+        "delai": "Delay",
+        "cout": "Cost",
+        "qualite": "Quality",
+        "ressources": "Resources",
+        "fournisseur": "Supplier",
+        "client": "Client",
+        "reglementaire": "Regulatory",
+        "financement": "Funding",
+        "securite": "Safety",
+        "autre": "Other"
+      },
+      "owner": "Risk owner",
+      "occurredAt": "Happened on",
+      "incidentHint": "An incident happened: its probability is 5. Computed level: {{level}} out of 25.",
+      "mitigation": "Mitigation",
+      "description": "Description",
+      "create": "Save the risk",
+      "createIncident": "Save the incident",
+      "created": "Risk saved.",
+      "incidentCreated": "Incident saved.",
+      "awaitingDecision": "arbitration awaited",
+      "ownedBy": "owner: {{owner}}",
+      "occurredOn": "happened on {{date}}",
+      "reviewOn": "review on {{date}}",
+      "reviewLate": "review overdue",
+      "noMitigation": "No mitigation described.",
+      "noMitigationAlert": "High level without mitigation: describe the measure that reduces this risk.",
+      "escalatedOn": "Escalated on {{date}}: {{note}}",
+      "decidedOn": "Arbitrated on {{date}}: {{decision}}",
+      "actionDoneOn": "done on {{date}}",
+      "actionDue": "due {{date}}",
+      "actionLate": "late since {{date}}",
+      "actionNoDate": "no due date",
+      "markDone": "Done",
+      "actionMarked": "Action done.",
+      "closedBecause": "Closed on {{date}}: {{note}}",
+      "reassess": "Reassess",
+      "assign": "Assign an action",
+      "escalate": "Escalate",
+      "decide": "Arbitrate",
+      "close": "Close",
+      "saveRating": "Save the reassessment",
+      "updated": "Risk reassessed.",
+      "actionLabel": "Action",
+      "actionOwner": "Carried by",
+      "actionDueField": "Due date",
+      "saveAction": "Assign",
+      "actionAdded": "Action assigned.",
+      "escalationNote": "Why escalate it, and which decision is expected",
+      "doEscalate": "Send for arbitration",
+      "escalated": "Risk escalated: the owner and the finance manager are notified.",
+      "decision": "Decision",
+      "doDecide": "Save the arbitration",
+      "decided": "Arbitration saved.",
+      "closeNote": "Reason for closing",
+      "doClose": "Close the risk",
+      "closed": "Risk closed."
+    },
+    "trn": {
+      "title": "Move to a larger structure",
+      "intro": "Your situation, your regime's ceiling and the possible paths side by side: conditions, charges, obligations, steps and costs. Everything is indicative: no figure is computed without a confirmed rule, and nothing replaces a professional's advice.",
+      "exploreTitle": "No intention declared yet",
+      "exploreIntro": "A few questions to explore before describing your situation:",
+      "explore": {
+        "ceiling": "Is your turnover nearing your regime's ceiling?",
+        "hiring": "Do you plan to hire?",
+        "partners": "Do you want a partner or an investor to join?",
+        "assets": "Do you want to separate your personal assets from the business?",
+        "financing": "Do you need a bank loan or funding?",
+        "clients": "Do your clients (companies, administrations) ask for a company?"
+      },
+      "dataState": "Some data is missing or not confirmed:",
+      "missing": {
+        "annualRevenue": "the annual turnover is not known (it is never taken as zero);",
+        "headcount": "the headcount is not filled in;"
+      },
+      "unconfirmed": {
+        "annualRevenue": "the turnover comes from this year's invoices: confirm it by saving your situation;",
+        "currentStatus": "the list of statuses changed since you declared: check your status;",
+        "revenueYear": "the declared turnover is from another year: update it;"
+      },
+      "threshold": {
+        "label": "Share of the ceiling reached",
+        "ok": "Below the ceiling",
+        "proche": "Near the ceiling",
+        "depasse": "Ceiling exceeded",
+        "share": "{{share}} % of the ceiling ({{revenue}} of {{ceiling}})",
+        "margin": "Margin before the ceiling: {{margin}}. “Near” from 80 % (default value).",
+        "over": "Exceeded by {{over}}. A transition file is suggested.",
+        "notApplicable": "Your current status is under the real regime: no turnover ceiling to follow here.",
+        "notPublished": "Rule not published: the flat-rate regime's ceiling is not yet confirmed by the platform's administration. No gauge is computed.",
+        "unknown": "Confirmed ceiling: {{ceiling}}. Enter your turnover to place your activity."
+      },
+      "declare": "Describe your situation",
+      "situation": "Your situation",
+      "currentStatus": "Current status",
+      "listVersion": "List of statuses, version {{version}}",
+      "revenue": "Annual turnover",
+      "revenueHint": "Year {{year}}, excluding tax. Leave empty if not known.",
+      "headcount": "Headcount (employees)",
+      "project": "Development project",
+      "projectHint": "E.g. open a second workshop, import in volume",
+      "unknown": "Not filled in",
+      "invoiced": "Your invoices issued in {{year}} total {{amount}} excluding tax, net of credit notes.",
+      "useInvoiced": "Use this amount",
+      "invalidAmount": "This amount is not valid.",
+      "doDeclare": "Save my situation",
+      "save": "Update",
+      "declared": "Situation saved.",
+      "saved": "Situation updated.",
+      "pathsTitle": "Compare the paths",
+      "pathsIntro": "Your current status and the ones you could move to, criterion by criterion. Amounts appear only when the rule is confirmed.",
+      "noRecommendation": "No recommendation: this table compares, it does not choose. The legal conditions are indicative, to check with a professional (notary, accountant, CNRC).",
+      "criterion": "Criterion",
+      "current": "(current)",
+      "rows": {
+        "personne": "Person",
+        "responsabilite": "Liability",
+        "regime": "Tax regime",
+        "tax": "Indicative tax charges",
+        "social": "Social charges",
+        "forms": "Returns",
+        "activity": "Activity",
+        "costs": "Administrative costs (entered)",
+        "pending": "Assumptions and pending rules",
+        "sheet": "Transition sheet"
+      },
+      "person": {
+        "physique": "Individual",
+        "morale": "Legal entity (company)"
+      },
+      "liability": {
+        "personnelle": "On all your assets",
+        "apports": "Limited to contributions (indicative)",
+        "indefinie": "Unlimited, joint for the partners (indicative)"
+      },
+      "regime": {
+        "ifu": "Single flat-rate tax (IFU)",
+        "reel": "Real regime"
+      },
+      "tax": {
+        "estimated": "Estimated IFU: {{amount}} (confirmed rate {{rate}} %)",
+        "donnees_manquantes": "Turnover missing",
+        "hors_plafond": "Above the ceiling: regime not available"
+      },
+      "blocked": "Figures blocked: rule not validated",
+      "toCheck": "(to check)",
+      "employer_one": "{{count}} employee: employer obligations",
+      "employer_other": "{{count}} employees: employer obligations",
+      "noStaff": "No employee",
+      "costsNone": "Not entered: list the steps and enter the quotes",
+      "costsMissing_one": "({{count}} line without cost)",
+      "costsMissing_other": "({{count}} lines without cost)",
+      "allConfirmed": "Rules confirmed",
+      "rules": {
+        "PARM-002": "IFU rate not confirmed",
+        "PARM-003": "IFU ceiling not confirmed",
+        "PARM-005": "CASNOS contributions not confirmed",
+        "FISC-002": "Forms by regime to check",
+        "regimeReel": "Real regime rules not published"
+      },
+      "list": "List the steps",
+      "openSheet": "Open the sheet",
+      "listFor": "List the steps towards: {{status}}",
+      "listed": "Transition sheet ready.",
+      "simTitle": "Simulate the costs",
+      "simIntro": "Try another turnover or headcount: nothing is saved.",
+      "simRevenue": "Simulated turnover",
+      "simulate": "Simulate",
+      "simulated": "Simulation done: nothing was saved.",
+      "simResult": "Simulation result",
+      "simHypothesis": "Assumption: {{revenue}} of turnover, from the status {{status}}.",
+      "sheetTitle": "Transition sheet: {{status}}",
+      "sheetIntro": "Steps and documents to obtain, indicative: adapt them to your case, tick what is done and enter the cost you were quoted.",
+      "progress": "Progress",
+      "costsTotal": "Costs entered",
+      "costsToFill": "Lines without cost",
+      "steps": "Steps",
+      "documents": "Documents to obtain",
+      "custom": "(added)",
+      "itemStatus": "State: {{item}}",
+      "itemStatuses": {
+        "todo": "To do",
+        "done": "Done",
+        "na": "Not applicable"
+      },
+      "itemCost": "Cost: {{item}}",
+      "costPlaceholder": "Cost",
+      "saveCost": "Note the cost",
+      "itemSaved": "Line updated.",
+      "itemKind": "Type",
+      "kinds": {
+        "step": "Step",
+        "document": "Document"
+      },
+      "itemLabel": "Label",
+      "addItem": "Add to the sheet",
+      "itemAdded": "Line added.",
+      "statuses": {
+        "auto_entrepreneur": "Auto-entrepreneur",
+        "personne_physique_ifu": "Individual under the IFU",
+        "personne_physique_reel": "Individual under the real regime",
+        "eurl": "EURL",
+        "sarl": "SARL",
+        "snc": "SNC",
+        "spas": "SPAS",
+        "spa": "SPA"
+      },
+      "items": {
+        "aeRegister": "Update or close the registration in the auto-entrepreneur register",
+        "regimeChange": "Ask the tax office to move to the real regime",
+        "registerUpdate": "Update the trade register registration (CNRC)",
+        "bookkeeping": "Set up SCF bookkeeping (accountant or software)",
+        "socialUpdate": "Update the CASNOS affiliation",
+        "bankUpdate": "Inform the bank and adapt the accounts",
+        "nameCertificate": "Obtain the name certificate (CNRC)",
+        "statutes": "Have the articles drafted by a notary",
+        "capitalDeposit": "Deposit the capital",
+        "publication": "Publish the incorporation in the BOAL",
+        "registration": "Register the company in the trade register (CNRC)",
+        "taxId": "Obtain the tax ID (NIF) and the tax article",
+        "socialAffiliation": "Affiliate the company and the manager (CNAS, CASNOS)",
+        "bankAccount": "Open the company's bank account",
+        "transferAssets": "Transfer contracts, stock and equipment to the company",
+        "closeOld": "Stop the activity in your own name and file the cessation returns",
+        "identity": "Identity document",
+        "birthCertificate": "Birth certificate",
+        "criminalRecord": "Criminal record extract",
+        "premises": "Title to the premises (lease or deed)",
+        "lastReturns": "Latest tax returns",
+        "socialCertificate": "CASNOS up-to-date certificate",
+        "nameCertificateDoc": "Name certificate",
+        "statutesDoc": "Notarised articles",
+        "capitalCertificate": "Capital deposit certificate"
+      }
     }
   },
   "creditSim": {
@@ -8782,7 +9182,7 @@
     "cap": "Maximum instalment",
     "capUnknown": "Not computable",
     "capSource": "Cap source:",
-    "offersTitle": "The offers in the reference",
+    "offersTitle": "Benchmark offers",
     "offersIntro": "The credit offers listed, as the banks describe them.",
     "offersSource": "Information published by the banks, not verified by FINCLUDIA. Confirm with the bank before any decision.",
     "criteria": {
@@ -9174,7 +9574,8 @@
     "noBudgetForAccount": "No budget is tied to this account this month.",
     "budgetOnTotal": "Total balance",
     "initialIncome": "Initial income (starting balance)",
-    "initialIncomeHint": "Including {{amount}} of initial income: the starting balance of the accounts opened this month.",
+    "initialIncomeHint": "Including initial income: {{amount}}",
+    "initialIncomeTitle": "The starting balance of the accounts opened this month.",
     "noGoalForAccount": "No goal on this account.",
     "reserve": {
       "title": "Safety reserve",
@@ -9218,7 +9619,8 @@
     "carry": {
       "left": "Balance left (previous period)",
       "negative": "Overdraft from the previous period",
-      "leftHint": "Balance left from the previous period: {{amount}}, apart from this period’s income.",
+      "leftHint": "Left from the previous period: {{amount}}",
+      "leftTitle": "Counted apart from this period’s income.",
       "negativeHint": "Overdraft from the previous period: {{amount}}.",
       "question": "The previous period ended with an overdraft of {{amount}}. What do you want to do with it?",
       "settle": "Settle it with my income",
@@ -10022,10 +10424,10 @@
       }
     },
     "badgeClient": "real data from the document",
-    "clientReplaces": "Figures of the reference document ({{source}}): they replace our fictional assumptions for this support. The price scale is kept for positions already bought.",
-    "clientAdded": "Real instrument, yearly prices from the reference document ({{source}}).",
+    "clientReplaces": "Real figures ({{source}}): they replace our fictional assumptions for this support. The price scale is kept for positions already bought.",
+    "clientAdded": "Real instrument, yearly prices ({{source}}).",
     "interpolated": "Between two published yearly prices, the months are interpolated; after the last price, the price stays flat.",
-    "mixedNote": "Some supports carry the real data of the reference document (listed shares, DZAIRINDEX, metals, gold, savings, government bond): they are marked as such.",
+    "mixedNote": "Some supports carry real data (listed shares, DZAIRINDEX, metals, gold, savings, government bond): they are marked as such.",
     "quarterlyInterest": "The savings book’s interest is paid every quarter (end of March, June, September, December).",
     "latestPoint": "Latest point: {{source}}"
   },
@@ -10051,7 +10453,7 @@
     "USD": "USD — US dollar",
     "GBP": "GBP — pound sterling",
     "CAD": "CAD — Canadian dollar",
-    "counterValue": "Counter-value: {{amount}} at the Bank of Algeria official rate of {{date}} (1 = {{rate}} DA).",
+    "counterValue": "Counter-value: {{amount}} at the Bank of Algeria official rate of {{date}} (1 {{from}} = {{rate}} DA).",
     "counterValueUnknown": "Counter-value in dinars: to follow (official rate not entered yet).",
     "held": "{{amount}} at the official rate of {{date}}"
   },
@@ -10378,7 +10780,8 @@
     "parts": {
       "spaces": "Partner spaces",
       "offers": "Offers",
-      "requests": "Requests"
+      "requests": "Requests",
+      "seats": "Institutional offers"
     },
     "offersTitle": "Partners’ offers",
     "offersIntro": "What organisations consult in their space (Projects and funding). Link each offer to the space of the financer that receives the requests.",
@@ -10405,7 +10808,38 @@
     "errors": {
       "accountNotFound": "No FINCLUDIA account uses this e-mail address. The person must create their account first.",
       "spaceNotFound": "This space no longer exists.",
-      "memberNotFound": "This member is no longer in the space."
+      "memberNotFound": "This member is no longer in the space.",
+      "notInvoiced": "This invoice is already settled or cancelled.",
+      "noteRequired": "Give the reason for cancelling.",
+      "offerNotFound": "This offer cannot be found.",
+      "purchaseNotFound": "This invoice cannot be found."
+    },
+    "seats": {
+      "offersTitle": "Institutional offers",
+      "offersIntro": "The offers institutions can buy for their beneficiaries: a price per place, for a duration. The prices are the platform's, entered here; an invoice keeps the price of the day it was ordered.",
+      "name": "Offer name",
+      "price": "Price per place",
+      "currency": "Currency",
+      "duration": "Duration (months)",
+      "description": "Description",
+      "createOffer": "Publish the offer",
+      "offerCreated": "Offer published.",
+      "noOffer": "No institutional offer.",
+      "offerLine_one": "{{price}} per place, {{count}} month",
+      "offerLine_other": "{{price}} per place, {{count}} months",
+      "onSale": "on sale",
+      "offSale": "withdrawn",
+      "sold_one": "{{count}} purchase",
+      "sold_other": "{{count}} purchases",
+      "withdraw": "Withdraw from sale",
+      "publish": "Put back on sale",
+      "invoicesTitle": "Institutions' invoices",
+      "noInvoice": "No invoice.",
+      "markPaid": "Payment received",
+      "paid": "Payment recorded: the rights are open.",
+      "cancel": "Cancel the invoice",
+      "cancelPrompt": "Reason for cancelling (at least 3 characters):",
+      "cancelled": "Invoice cancelled."
     }
   },
   "adminForum": {
@@ -10562,7 +10996,17 @@
       "mandateNotFound": "This company has not given you a mandate in force.",
       "pieceNotFound": "This request no longer exists.",
       "anomalyNotFound": "This anomaly no longer exists.",
-      "reviewNotFound": "This review no longer exists."
+      "reviewNotFound": "This review no longer exists.",
+      "offerNotFound": "This offer cannot be found.",
+      "offerInactive": "This offer is no longer on sale.",
+      "startInPast": "The rights cannot start in the past.",
+      "purchaseNotFound": "This purchase cannot be found.",
+      "purchaseCancelled": "This purchase is cancelled.",
+      "versionConflict": "This data was changed in another workspace: the page is reloaded, try again.",
+      "quotaReached_one": "Quota reached: {{count}} place is left on this purchase. Request an extension.",
+      "quotaReached_other": "Quota reached: {{count}} places are left on this purchase. Request an extension.",
+      "placesTaken_one": "{{count}} beneficiary already holds a place in this cohort: you cannot go below.",
+      "placesTaken_other": "{{count}} beneficiaries already hold a place in this cohort: you cannot go below."
     },
     "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
     "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
@@ -10570,7 +11014,66 @@
     "regWatchTitle": "Regulatory watch: rules to validate",
     "regWatchIntro": "Your firm is a regulatory validator: read each rule in its official source, then validate it or reject it with a reason. FINCLUDIA then publishes it.",
     "regWatchReadOnly": "The firm’s manager or controller validates the rules; you can read them.",
-    "regWatchNone": "No rule to validate for now."
+    "regWatchNone": "No rule to validate for now.",
+    "seats": {
+      "title": "Offers and places",
+      "intro": "Buy places of a platform offer for your beneficiaries, give them to your cohorts and follow your invoices. Buying places gives access to no individual data: each beneficiary accepts the invitation in their own account, and you only see aggregated figures.",
+      "kpi": {
+        "inForce": "Places in force",
+        "given": "Given",
+        "taken": "Taken",
+        "toPay": "Invoices to pay",
+        "full": "Full cohorts"
+      },
+      "empty": "No purchase yet. Buy a service to open places for your cohorts: the invoice is issued with the order, the places open once the platform records the payment.",
+      "noOffer": "No institutional offer is published for now: contact the platform.",
+      "buy": "Buy a service",
+      "buyTitle": "Buy places",
+      "extendTitle": "Request an extension",
+      "offer": "Offer",
+      "places": "Number of places",
+      "startsAt": "Rights start",
+      "offerTerms_one": "{{price}} per place, for {{count}} month.",
+      "offerTerms_other": "{{price}} per place, for {{count}} months.",
+      "total": "Total: {{total}}.",
+      "contract": "Contract",
+      "contractHint": "Reference of the agreement or purchase order",
+      "responsible": "Person in charge",
+      "rightsNote": "The invoice is issued now; the places open on the start date, once the platform records the payment.",
+      "order": "Order",
+      "cancel": "Cancel",
+      "bought": "Order saved: invoice issued.",
+      "extended": "Extension ordered: invoice issued.",
+      "cohortsTitle": "Places per cohort",
+      "cohortUse": "{{taken}} taken of {{places}}",
+      "cohortFull": "full: new beneficiaries are refused, give places or request an extension",
+      "invoicesTitle": "Invoices and rights",
+      "statuses": {
+        "invoiced": "To pay",
+        "paid": "Paid, upcoming",
+        "inForce": "In force",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "issuedOn": "issued on {{date}}",
+      "extension": "extension",
+      "line_one": "{{count}} place × {{price}} = {{total}}",
+      "line_other": "{{count}} places × {{price}} = {{total}}",
+      "period": "Rights from {{from}} to {{to}}",
+      "contractOf": "contract {{ref}}, in charge {{who}}",
+      "paidOn": "paid on {{date}}",
+      "cancelledBecause": "cancelled: {{note}}",
+      "allocationLine_one": "{{cohort}}: {{count}} place",
+      "allocationLine_other": "{{cohort}}: {{count}} places",
+      "noCohort": "First create a cohort in a programme to give it places.",
+      "cohort": "Cohort",
+      "placesForCohort": "Places for this cohort",
+      "allocate": "Give",
+      "allocated": "Places given.",
+      "extend": "Request an extension",
+      "given_one": "{{given}} places given of {{places}} ({{count}} free).",
+      "given_other": "{{given}} places given of {{places}} ({{count}} free)."
+    }
   },
   "myCohorts": {
     "title": "Courses offered",
@@ -10604,8 +11107,7 @@
       "islamic": "Islamic finance",
       "metals": "Inflation and metals",
       "backtest": "Backtest",
-      "quality": "Data quality",
-      "annexA": "Share yields (Annex A)"
+      "annexA": "Share yields"
     },
     "stockTitle": "Share sheet",
     "share": "Share",
@@ -11848,5 +12350,1431 @@
     "transfersOut": "Transfers sent",
     "savingsBack": "Savings taken back",
     "savingsSet": "Savings set aside"
+  },
+  "startupModel": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Delete",
+    "export": "Export (CSV)",
+    "proposition": {
+      "title": "Value proposition",
+      "intro": "For whom, which problem, which benefit: each save creates a new version. Proofs are the hypotheses of your validation workshop; what is not proven stays a hypothesis.",
+      "empty": "No value proposition saved.",
+      "version": "Version {{version}} of {{date}}",
+      "statuses": {
+        "hypothese": "Hypothesis",
+        "partielle": "Partly demonstrated",
+        "demontree": "Demonstrated"
+      },
+      "segment": "Target segment",
+      "probleme": "Problem solved",
+      "benefice": "Benefit delivered",
+      "segmentPlaceholder": "E.g. neighbourhood shops without an accountant",
+      "problemePlaceholder": "E.g. they do not know what they earn each month",
+      "beneficePlaceholder": "E.g. their monthly margin in 2 minutes",
+      "notShown": "not demonstrated",
+      "proofs": "Proofs: {{list}}",
+      "noProof": "No proof attached: the proposition remains a hypothesis.",
+      "proofsDeleted": "{{count}} proof(s) deleted since: reliability was recomputed.",
+      "proofsLegend": "Proofs (validation workshop hypotheses)",
+      "noHypothesis": "No hypothesis in the validation workshop.",
+      "edit": "New version",
+      "create": "Write the value proposition",
+      "saved": "Value proposition saved.",
+      "history": "Previous versions ({{count}})"
+    },
+    "model": {
+      "title": "Business model and pricing",
+      "intro": "Your offers, their price and unit cost, your monthly fixed costs: the forecast result, the break-even point and cash over the chosen horizon. Several scenarios can be compared side by side.",
+      "empty": "No scenario. Create one to compute your break-even point.",
+      "create": "New scenario",
+      "edit": "Edit",
+      "saved": "Scenario saved.",
+      "deleted": "Scenario deleted.",
+      "name": "Scenario name",
+      "horizon": "Horizon (months)",
+      "growth": "Monthly volume growth (%)",
+      "launchBudget": "Launch budget",
+      "revenues": "Revenue sources",
+      "offer": "Offer",
+      "unit": "Unit sold",
+      "unitPlaceholder": "subscription, item, hour…",
+      "price": "Unit price",
+      "unitCost": "Unit variable cost",
+      "volume": "Month 1 volume",
+      "addRevenue": "Add an offer",
+      "costs": "Monthly fixed costs",
+      "costLabel": "Cost",
+      "costAmount": "Monthly amount",
+      "addCost": "Add a cost",
+      "partners": "Key partners",
+      "partner": "Partner",
+      "critical": "Critical (no activity without it)",
+      "addPartner": "Add a partner",
+      "channels": "Sales channels (comma-separated)",
+      "channelsPlaceholder": "website, resellers, fairs",
+      "persona": "Typical customer",
+      "marketSize": "Target market size",
+      "growthAssumptions": "Growth assumptions",
+      "invalidAmount": "An amount is not valid: check prices, costs and budget.",
+      "blocked": {
+        "uniteRevenuAbsente": "Forecast blocked: add at least one offer with its unit and price."
+      },
+      "kpis": {
+        "result": "Forecast result over the horizon",
+        "breakEvenRevenue": "Break-even (monthly sales)",
+        "margin": "Contribution margin rate",
+        "breakEvenMonth": "Payback (cumulative cash)",
+        "cashEnd": "Cash at end of horizon"
+      },
+      "unreachable": "Unreachable: the price does not cover the variable cost",
+      "monthN": "Month {{n}}",
+      "notWithinHorizon": "Not reached within the horizon",
+      "unitMargin": "Unit margin",
+      "breakEvenUnits": "Break-even alone (per month)",
+      "unitsPerMonth": "{{n}} {{unit}}",
+      "share": "Share of sales",
+      "dependencies": "Critical dependencies: {{list}}",
+      "dependencyTypes": {
+        "partenaire": "Partner",
+        "offre": "Dominant offer",
+        "canal": "Single channel"
+      },
+      "monthly": "Month by month",
+      "month": "Month",
+      "sales": "Sales",
+      "variable": "Variable costs",
+      "fixed": "Fixed costs",
+      "result": "Result",
+      "cumulative": "Cumulative cash",
+      "testPrice": "Test a price",
+      "newPrice": "New unit price",
+      "simulate": "Simulate",
+      "priceResult": "Result over the horizon: {{before}} → {{after}}. Break-even with this price: {{threshold}}. Nothing is saved.",
+      "compare": "Compare scenarios",
+      "horizonLine": "{{n}} months · growth {{growth}} %/month"
+    },
+    "cap": {
+      "title": "Shareholders' register",
+      "intro": "Who holds which shares, from the recorded issues. Every change is written to the journal.",
+      "kpis": {
+        "authorized": "Authorised shares",
+        "issued": "Issued shares",
+        "available": "Shares still available",
+        "holders": "Shareholders"
+      },
+      "empty": "No shareholder recorded.",
+      "holder": "Shareholder",
+      "category": "Category",
+      "shares": "Number of shares",
+      "percent": "Ownership",
+      "categories": {
+        "fondateur": "Founder",
+        "associe": "Partner",
+        "investisseur": "Investor",
+        "salarie": "Employee",
+        "autre": "Other"
+      },
+      "statutes": "Compliance with the articles of association to be confirmed with your notary or adviser: FINCLUDIA keeps the register, it does not certify it.",
+      "capitalTitle": "Capital: number of authorised shares",
+      "saved": "Capital saved.",
+      "addHolder": "Add a shareholder",
+      "add": "Add",
+      "holderAdded": "Shareholder added.",
+      "issueTitle": "Record a share issue",
+      "date": "Date",
+      "price": "Price per share (optional)",
+      "note": "Note",
+      "issue": "Record the issue",
+      "issued": "Issue recorded.",
+      "invalidShares": "Invalid number of shares or price.",
+      "simulateTitle": "Simulate an issue",
+      "to": "Beneficiary",
+      "newHolder": "New shareholder",
+      "simulation": "Dilution: {{dilution}} — issued shares {{before}} → {{after}}. Nothing is saved.",
+      "postMoney": "Post-money valuation: {{value}} (raising {{raised}}).",
+      "overAuthorized": "Warning: exceeds the authorised shares.",
+      "before": "Before",
+      "after": "After",
+      "history": "Issue history ({{count}})",
+      "sharesN": "{{n}} shares",
+      "cancelIssue": "Cancel this issue",
+      "cancelReason": "Reason for cancelling (written to the journal):",
+      "cancelled": "Issue cancelled."
+    }
+  },
+  "recurring": {
+    "title": "Recurring invoicing and subscriptions",
+    "intro": "One contract per client, its period and price: FINCLUDIA prepares the invoices at each due date, as drafts. You check them, then issue them with your other invoices.",
+    "kpis": {
+      "mrr": "Monthly recurring revenue",
+      "active": "Active contracts",
+      "suspended": "Suspended contracts",
+      "due": "Due dates to generate"
+    },
+    "empty": "No recurring contract. To start:",
+    "steps": {
+      "client": "record your client in your contacts;",
+      "contract": "create the contract below (period, price, first date);",
+      "generate": "at each due date, generate the drafts, then issue them."
+    },
+    "client": "Client",
+    "contract": "Contract",
+    "contractPlaceholder": "E.g. monthly website maintenance",
+    "periodicity": "Period",
+    "price": "Price excl. tax per period",
+    "priceExcl": "Price excl. tax per period",
+    "tax": "Tax per period (declared)",
+    "next": "Next issue",
+    "endsOn": "Contract end (optional)",
+    "status": "Status",
+    "actions": "Actions",
+    "periodicities": {
+      "mensuel": "Monthly",
+      "trimestriel": "Quarterly",
+      "semestriel": "Half-yearly",
+      "annuel": "Yearly"
+    },
+    "statuses": {
+      "actif": "Active",
+      "suspendu": "Suspended",
+      "termine": "Ended"
+    },
+    "suspend": "Suspend",
+    "resume": "Resume",
+    "end": "End",
+    "suspended": "Contract suspended.",
+    "resumed": "Contract resumed.",
+    "ended": "Contract ended.",
+    "created": "Contract saved.",
+    "schedule": "Recurring due dates",
+    "dueNow": "to generate",
+    "generate": "Generate drafts",
+    "generated": "Drafts generated.",
+    "generatedCount": "{{count}} draft invoice(s) prepared.",
+    "skipped": "{{count}} contract(s) skipped: archived client.",
+    "drafts": "Draft invoices",
+    "draftsHint": "Check then issue them in the invoice list above: a draft invoice has no number yet and does not count in turnover.",
+    "forecast": "Forecast for the next 12 months",
+    "month": "Month",
+    "invoices": "Invoices",
+    "amount": "Amount excl. tax",
+    "create": "New recurring contract",
+    "needClient": "First add a client to your contacts.",
+    "invalid": "Choose a client and enter a valid price.",
+    "save": "Save the contract"
+  },
+  "cash": {
+    "title": "Cash register",
+    "intro": "Open the day with the cash balance, record the cash coming in and going out, then count the drawer at closing: FINCLUDIA computes the gap, which you explain. A closed day is never changed: a mistake is corrected by a reversing entry with its reason.",
+    "noDay": "No cash day open: open the cash register to start.",
+    "day": "Day",
+    "opening": "Opening balance",
+    "open": "Open the cash register",
+    "opened": "Cash register opened.",
+    "proposed": "Proposed: the balance counted at the last closing ({{amount}}).",
+    "kpis": {
+      "opening": "Opening balance",
+      "in": "Cash in",
+      "out": "Cash out",
+      "theory": "Expected amount"
+    },
+    "journal": "Cash journal of {{date}}",
+    "noEntry": "No entry yet.",
+    "direction": "Direction",
+    "directions": {
+      "entree": "In",
+      "sortie": "Out"
+    },
+    "amount": "Amount",
+    "label": "Label",
+    "labelPlaceholder": "E.g. counter sale, supplies",
+    "record": "Record",
+    "recorded": "Entry recorded.",
+    "closeTitle": "Close the day",
+    "counted": "Counted balance",
+    "gapNote": "Explanation of the gap",
+    "gapNotePlaceholder": "Required if there is a gap",
+    "close": "Close",
+    "closed": "Cash register closed.",
+    "invalid": "Invalid amount.",
+    "gaps": "Gaps",
+    "noGap": "No gap on the closed days.",
+    "gap": "Gap",
+    "toCheck": "to be checked",
+    "reverse": "Reverse this entry",
+    "reverseReason": "Reason for the correction (written to the journal):",
+    "reversed": "Correction recorded.",
+    "reasonLine": "reason: {{reason}}",
+    "reversedTag": "reversed",
+    "history": "Closed days ({{count}})",
+    "closedLine": "expected {{theory}}, counted {{counted}}, gap {{gap}}"
+  },
+  "supply": {
+    "title": "Replenishment plan",
+    "intro": "For each item: the daily demand, your supplier offers (landed cost = price + transport + other costs) and the safety stock give the reorder point (demand during the lead time + safety stock). Below it, the advised quantity covers the lead time, the safety stock and {{days}} more days.",
+    "kpis": {
+      "toOrder": "Items to order",
+      "cost": "Total cost to plan",
+      "shortage": "Shortages within 7 days",
+      "incomplete": "Incomplete items"
+    },
+    "empty": "No stock item. Create your items under Stock.",
+    "select": "Select",
+    "item": "Item",
+    "available": "Available",
+    "incoming": "{{n}} on order",
+    "demand": "Demand / day",
+    "sources": {
+      "saisie": "entered",
+      "calculee": "last 90 days"
+    },
+    "threshold": "Reorder point",
+    "advised": "Advised quantity",
+    "shortage": "Estimated shortage",
+    "cash": "Cash impact",
+    "details": "Offers and settings",
+    "missing": "Not computable: {{list}}",
+    "fields": {
+      "ventesMoyennesJour": "daily demand",
+      "offreFournisseur": "supplier offer"
+    },
+    "propose": "Create the purchase proposal ({{count}})",
+    "proposed": "Draft purchase orders created in the Purchases view.",
+    "dependency": "Supplier dependency",
+    "dependent": "strong dependency",
+    "calendar": "Order calendar",
+    "now": "to order now",
+    "cashLine": "Cash to plan: {{list}}",
+    "offers": "Supplier offers compared",
+    "noOffer": "No offer: enter a supplier's (quote or usual price).",
+    "supplier": "Supplier",
+    "price": "Unit price",
+    "transport": "Transport per unit",
+    "otherCosts": "Other costs per unit",
+    "landed": "Landed cost",
+    "lead": "Lead time (days)",
+    "gap": "Gap",
+    "best": "best offer",
+    "days": "{{n}} d",
+    "minQty": "Minimum quantity",
+    "removeOffer": "Delete the offer",
+    "offerRemoved": "Offer deleted.",
+    "addOffer": "Enter an offer",
+    "needSupplier": "First add a supplier to your contacts.",
+    "saveOffer": "Save the offer",
+    "offerSaved": "Offer saved.",
+    "settings": "Item settings",
+    "safety": "Safety stock",
+    "declaredDemand": "Daily demand (if known)",
+    "demandPlaceholder": "Empty: computed over 90 days",
+    "saveSettings": "Save",
+    "settingsSaved": "Settings saved.",
+    "invalid": "A value is not valid."
+  },
+  "wc": {
+    "title": "Working capital",
+    "titleIndustrial": "Working capital and industrial cycle",
+    "intro": "The money tied up in your business: stock + what your customers owe you − what you owe your suppliers. Measured on your own records.",
+    "introIndustrial": "The money tied up at each stage: raw materials, work in progress, finished goods, receivables, less supplier debts. Measured on your lots, work orders and invoices.",
+    "empty": "No item is known yet: no stock, no open invoice. Enter your stock and other items to start tracking.",
+    "openTitle": "Start tracking working capital",
+    "recordTitle": "Record a snapshot",
+    "declaredStock": "Stock value (declared)",
+    "otherAssets": "Other current assets (advances, VAT to recover…)",
+    "otherLiabilities": "Other operating debts (tax, social…)",
+    "note": "Comment",
+    "record": "Compute and record",
+    "recordHint": "The snapshot keeps today’s picture, to compare the next ones. Measured amounts are not typed: they come from your lots and invoices.",
+    "recorded": "Snapshot recorded.",
+    "invalid": "An amount is not valid.",
+    "kpis": {
+      "bfr": "Working capital",
+      "salesDays": "In days of sales",
+      "cash": "Available cash",
+      "confidence": "Confidence"
+    },
+    "confidence": {
+      "normale": "Normal",
+      "moyenne": "Medium",
+      "faible": "Low"
+    },
+    "days": "{{n}} d",
+    "partial": "Partial figure: an item is unknown or not fully valued.",
+    "alerts": {
+      "stockDeclared": "Stock value declared, not verifiable on lots: low confidence.",
+      "stockPartlyValued": "Part of the stock has no cost: its value is understated.",
+      "wipNotValued": "Work in progress not valued: a running order’s consumption has no cost. Partial figure.",
+      "twoValuations": "Stock valued two ways: the lots’ cost differs from the standard cost.",
+      "bfrUpCashDown": "Working capital is rising while cash is falling since the last snapshot.",
+      "bfrUpVolumeStable": "Working capital is rising while sales are stable: check stock and collections."
+    },
+    "twoValuationsLine": "{{item}}: lots {{lots}}, standard {{standard}}",
+    "itemsTitle": "Items and main drivers",
+    "item": "Item",
+    "amount": "Amount",
+    "share": "Share of tied-up money",
+    "change": "Change",
+    "items": {
+      "stock": "Stock",
+      "matieres": "Raw materials",
+      "encours": "Work in progress",
+      "finis": "Finished goods",
+      "creances": "Receivables",
+      "fournisseurs": "Supplier debts",
+      "autresActifs": "Other current assets",
+      "autresPassifs": "Other operating debts"
+    },
+    "compare": "Since the snapshot of {{date}}: working capital {{change}}, a cash effect of {{impact}}.",
+    "daysTitle": "Days, over the last {{n}} days",
+    "dayKpis": {
+      "clients": "Customer days",
+      "stock": "Stock days",
+      "fournisseurs": "Supplier days",
+      "cycle": "Cash conversion cycle"
+    },
+    "simulateTitle": "Simulate and forecast",
+    "lowerStock": "Stock reduction",
+    "salesGrowth": "Sales change",
+    "none": "None",
+    "simulation": "With stock reduced by {{pct}}% ({{stock}}), {{cash}} of cash would be freed.",
+    "forecastNeed": "With sales at {{pct}}%, working capital would reach {{bfr}}: {{cash}} of cash to plan for.",
+    "forecastFree": "With sales at {{pct}}%, working capital would reach {{bfr}}: {{cash}} of cash freed.",
+    "simulationNote": "Simulation: nothing is saved or changed.",
+    "history": "Snapshot history ({{count}})",
+    "date": "Date",
+    "declared": "declared"
+  },
+  "academyHome": {
+    "title": "FINCLUDIA Academy",
+    "subtitle": "A learning path for every audience, to build your skills at your own pace, with a certificate at the end.",
+    "nav": {
+      "label": "Academy menu",
+      "title": "Learn",
+      "home": "Academy home",
+      "mine": "My courses",
+      "missions": "Missions",
+      "progressTitle": "My progress"
+    },
+    "mineTitle": "Your paths",
+    "groups": {
+      "particulier": "Individuals",
+      "entreprise": "Businesses",
+      "international": "International and diaspora"
+    },
+    "forEveryone": "For every audience",
+    "allCatalogue": "See the whole catalogue ({{count}} courses)",
+    "forYou": "For you",
+    "start": "Start the path",
+    "continue": "Continue the path",
+    "review": "Review the path",
+    "preparing": "Path in preparation: it will be published here.",
+    "states": {
+      "termine": "Completed",
+      "en_cours": "In progress"
+    },
+    "switchLabel": "FINCLUDIA Academy",
+    "switchIntro": "Courses, paths by audience and certificates",
+    "tracks": {
+      "LYC": {
+        "name": "Future — high-school students",
+        "contents": "Money, budget, banking, online safety, savings, studies and the first salary.",
+        "certificate": "Future path teaching certificate"
+      },
+      "ETU": {
+        "name": "Campus — students",
+        "contents": "Student budget, independence, grants, first job and payslip.",
+        "certificate": "Campus teaching certificate"
+      },
+      "JAC": {
+        "name": "First Income — young workers",
+        "contents": "First salary, safety reserve, debts, projects and financing.",
+        "certificate": "First Income certificate"
+      },
+      "SAL": {
+        "name": "My Money — employees",
+        "contents": "Monthly steering, goals, debts, wealth and retirement.",
+        "certificate": "Personal financial steering certificate"
+      },
+      "EPG": {
+        "name": "Savings & Investment — savers",
+        "contents": "Inflation, savings, risk, diversification and paper portfolio.",
+        "certificate": "Savings teaching certificate"
+      },
+      "PUB-01": {
+        "name": "Liberal profession",
+        "contents": "Fees, expenses, collections, tax and social obligations, financing the practice.",
+        "certificate": "Practice management certificate"
+      },
+      "PUB-02": {
+        "name": "Self-employed",
+        "contents": "Sales and invoices, scheme threshold, returns, cash and social protection.",
+        "certificate": "Self-employed management certificate"
+      },
+      "PUB-03": {
+        "name": "Start-up in creation",
+        "contents": "Idea, assumptions to test, first customers, launch budget and milestones.",
+        "certificate": "Launching your project certificate"
+      },
+      "PUB-04": {
+        "name": "Operating start-up",
+        "contents": "Business model, cash and runway, fundraising, equity and dilution.",
+        "certificate": "Start-up steering certificate"
+      },
+      "PUB-05": {
+        "name": "Micro-business",
+        "contents": "Cash register, sales, expenses, stock, margins and working capital.",
+        "certificate": "Micro-business management certificate"
+      },
+      "PUB-06": {
+        "name": "SME",
+        "contents": "13-week cash plan, budgets, purchasing, sales, cost centres and steering.",
+        "certificate": "SME financial steering certificate"
+      },
+      "PUB-07": {
+        "name": "Industrial SME",
+        "contents": "Production, cost prices, stock, industrial cycle, working capital and investments.",
+        "certificate": "Industrial financial steering certificate"
+      },
+      "PUB-08": {
+        "name": "Micro-import",
+        "contents": "Import operations, landed cost, documents, exchange and resale.",
+        "certificate": "Micro-import certificate"
+      },
+      "PUB-09": {
+        "name": "International trade",
+        "contents": "Import and export, partners, payments, customs and currency risk.",
+        "certificate": "International trade certificate"
+      },
+      "PUB-10": {
+        "name": "Diaspora",
+        "contents": "Projects in Algeria from abroad, wealth in several currencies, proofs and follow-up.",
+        "certificate": "Diaspora projects certificate"
+      }
+    }
+  },
+  "investors": {
+    "invalid": "An amount or a percentage is not valid.",
+    "actions": "Actions",
+    "delete": "Delete",
+    "deleted": "Deleted.",
+    "rounds": {
+      "title": "Valuation and dilution",
+      "intro": "Simulate a funding round on your shareholders’ register: post-money = pre-money + investment; new investors’ share = investment / post-money, excluding special clauses.",
+      "noCapTable": "No share is recorded in the shareholders’ register yet: create the founders’ register first. The simulation gives percentages, without numbers of shares.",
+      "label": "Scenario name",
+      "labelPlaceholder": "Seed, Series A…",
+      "preMoney": "Pre-money valuation",
+      "amount": "Investors’ contribution",
+      "pool": "Team options (% after the round)",
+      "cap": "Maximum accepted dilution (%)",
+      "simulate": "Simulate the dilution",
+      "save": "Save the scenario",
+      "saved": "Scenario saved.",
+      "compare": "Compare rounds",
+      "scenario": "Scenario",
+      "postMoney": "Post-money valuation",
+      "investorShare": "New investors’ share",
+      "dilution": "Dilution of current holders",
+      "price": "Price per share",
+      "foundersAfter": "Founders’ share after",
+      "export": "Export the cap table",
+      "deleteConfirm": "Delete this scenario?",
+      "holder": "Holder",
+      "before": "Before (shares · %)",
+      "after": "After (shares · %)",
+      "lines": {
+        "options": "Team options",
+        "nouveaux": "New investors"
+      },
+      "alerts": {
+        "valuationNotPositive": "A zero or negative valuation allows no calculation: the investors’ share would be meaningless. Enter a positive pre-money valuation.",
+        "poolTooLarge": "The investment and the options exceed the whole capital: reduce one or the other.",
+        "aboveCap": "above the chosen cap",
+        "noCapTable": "Shareholders’ register empty."
+      },
+      "note": "Indicative simulation: special clauses (preferred shares, anti-dilution…) are not taken into account. Nothing is issued until you record an issue in the register."
+    },
+    "room": {
+      "title": "Investor data room",
+      "intro": "The documents an investor asks for, each with its dated version and fingerprint. Nothing is shown outside without an investor pack you generate, with your consent.",
+      "completeness": "Completeness",
+      "missing": "Expected documents missing: {{list}}.",
+      "empty": "No document yet.",
+      "confidential": "Confidential",
+      "versionLine": "version {{version}} — {{name}}, uploaded on {{date}}",
+      "noFile": "no file",
+      "checked": "Checked",
+      "open": "Open",
+      "openFailed": "The file could not be opened.",
+      "upload": "Upload the file",
+      "newVersion": "New version",
+      "uploaded": "Version uploaded.",
+      "check": "Mark as checked",
+      "checkedOk": "Document checked.",
+      "deleteConfirm": "Delete this document and all its versions?",
+      "history": "Version history ({{count}})",
+      "historyLine": "v{{version}} — {{name}}, {{date}}",
+      "category": "Section",
+      "docTitle": "Document title",
+      "add": "Add the document",
+      "added": "Document added.",
+      "categories": {
+        "statuts": "Articles of association",
+        "registre": "Trade register",
+        "pacte": "Shareholders’ agreement",
+        "comptes": "Accounts and balance sheets",
+        "previsionnel": "Forecast",
+        "captable": "Cap table",
+        "contrats": "Key contracts",
+        "propriete": "Intellectual property",
+        "equipe": "Team and CVs",
+        "autre": "Other"
+      }
+    },
+    "packs": {
+      "title": "Investor pack",
+      "intro": "A dated summary of your project — market, traction, cash, runway, amount sought, proofs and appendices — sent to a named recipient through a link that expires and that you can revoke.",
+      "from": "From",
+      "to": "To",
+      "round": "Amount sought",
+      "noRound": "No scenario",
+      "documents": "Appendices to attach",
+      "allowConfidential": "I authorise sending the ticked confidential documents",
+      "preview": "Preview",
+      "generateTitle": "Generate and share",
+      "recipient": "Recipient",
+      "recipientPlaceholder": "Name of the fund or investor",
+      "validity": "Link validity",
+      "days": "{{n}} days",
+      "consent": "I consent to share this pack and the chosen appendices with this recipient.",
+      "generate": "Generate the link",
+      "generated": "Pack generated.",
+      "linkOnce": "Copy this link now: for your security, it will not be shown again.",
+      "copy": "Copy",
+      "number": "No.",
+      "status": "Status",
+      "views": "Views",
+      "viewsLine": "{{views}} views · {{downloads}} downloads",
+      "until": "until {{date}}",
+      "statuses": {
+        "actif": "Active",
+        "expire": "Expired",
+        "revoque": "Revoked"
+      },
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this link? The recipient will no longer have access.",
+      "revoked": "Link revoked.",
+      "never": "FINCLUDIA neither raises nor invests funds: no investment is automated."
+    },
+    "pack": {
+      "market": "Market and value proposition",
+      "segment": "Target customers: {{text}}",
+      "problem": "Problem: {{text}}",
+      "benefit": "Benefit: {{text}}",
+      "marketSize": "Market size: {{text}}",
+      "vpStatus": {
+        "hypothese": "Proposition still a hypothesis",
+        "partielle": "Proposition partly demonstrated",
+        "demontree": "Proposition demonstrated by tests"
+      },
+      "noMarket": "Value proposition not filled in.",
+      "traction": "Traction",
+      "preRevenue": "Pre-revenue: no sale invoiced over the period.",
+      "revenue": "Revenue invoiced over the period: {{amount}}, {{clients}} customers.",
+      "mrr": "Monthly recurring revenue: {{amount}}",
+      "forecastVsActual": "Forecast “{{scenario}}” over {{months}} months: {{planned}}; actual: {{actual}}.",
+      "cash": "Cash and runway",
+      "cashAvailable": "Available cash: {{amount}}",
+      "burn": "Monthly net burn: {{amount}}",
+      "runway": "Runway: {{n}} months",
+      "runwayNone": "Runway: not computable (no net burn or no observed balance).",
+      "amount": "Amount sought",
+      "amountLine": "{{amount}} on a pre-money valuation of {{pre}}, i.e. {{share}} for the new investors.",
+      "capital": "Capital split",
+      "holderCategories": {
+        "fondateur": "Founders",
+        "associe": "Partners",
+        "investisseur": "Investors",
+        "salarie": "Employees",
+        "autre": "Others"
+      },
+      "proofs": "Proofs",
+      "noProof": "No hypothesis validated by a test.",
+      "annexes": "Appendices",
+      "noAnnex": "No appendix.",
+      "annexLine": "version {{version}} of {{date}}",
+      "excluded": "Excluded (unauthorised confidential or without file): {{list}}.",
+      "verification": "Verification trail",
+      "verificationLine": "Figures from {{invoices}} issued invoices and {{payments}} recorded payments; {{checked}} appendices checked.",
+      "never": "Information document: neither an offer nor a solicitation of investment."
+    },
+    "public": {
+      "title": "Investor pack",
+      "expired": "This link is no longer valid: it expired or was revoked. Ask the company for a new link.",
+      "missing": "This pack cannot be found.",
+      "meta": "Pack no. {{number}} prepared for {{recipient}} — period from {{from}} to {{to}} — link valid until {{until}}."
+    }
+  },
+  "vault": {
+    "title": "Document vault",
+    "intro": "All the organisation’s documents in one place: articles, certificates, contracts, statements… Each upload creates a dated version with its fingerprint. Invoice receipts and the data room appear here too, with what they belong to. File contents are never analysed.",
+    "kpis": {
+      "documents": "Documents",
+      "soon": "Expire within {{days}} days",
+      "expired": "Expired",
+      "noFile": "Without file"
+    },
+    "firstTitle": "Upload your first document",
+    "addTitle": "Add a document",
+    "type": "Document type",
+    "docTitle": "Title",
+    "date": "Document date (optional)",
+    "expiresAt": "End of validity (optional)",
+    "contact": "Related third party (optional)",
+    "noContact": "None",
+    "file": "File (optional)",
+    "confidentialHint": "Confidential: visible only to the owner, the finance manager and the internal accountant",
+    "fileHint": "PDF or image (JPG, PNG, WebP). A file of another type or too large is refused.",
+    "add": "Add to the vault",
+    "added": "Document added to the vault.",
+    "filterType": "Type",
+    "allTypes": "All types",
+    "search": "Search",
+    "showRevoked": "Show revoked documents",
+    "export": "Export the index",
+    "empty": "The vault is empty: upload your first document.",
+    "noMatch": "No document matches these criteria.",
+    "origins": {
+      "vente": "Sales receipt",
+      "achat": "Purchase receipt",
+      "salle": "Data room"
+    },
+    "confidential": "Confidential",
+    "revokedTag": "Revoked on {{date}}",
+    "expired": "Expired on {{date}}",
+    "expiresSoon_one": "Expires in {{count}} day ({{date}})",
+    "expiresSoon_other": "Expires in {{count}} days ({{date}})",
+    "validUntil": "valid until {{date}}",
+    "fileLine": "version {{version}} — {{name}}, {{size}}",
+    "noFileYet": "no file uploaded",
+    "preview": "Preview",
+    "openFailed": "The file could not be opened.",
+    "upload": "Upload the file",
+    "newVersion": "New version",
+    "uploaded": "Version uploaded.",
+    "revoke": "Revoke",
+    "revokeReason": "Reason for revoking",
+    "revokeConfirm": "Confirm the revocation",
+    "cancel": "Cancel",
+    "revoked": "Document revoked: it stays in the history.",
+    "history": "Version history ({{count}})",
+    "historyLine": "v{{version}} — {{name}}, {{date}}",
+    "note": "A reminder is sent to the owner and the finance manager 30 days before a document’s end of validity. The export holds the index and fingerprints, never the files.",
+    "types": {
+      "juridique": "Legal",
+      "fiscal": "Tax",
+      "social": "Social security",
+      "banque": "Bank",
+      "assurance": "Insurance",
+      "contrat": "Contract",
+      "facture": "Invoice",
+      "justificatif": "Receipt",
+      "rh": "Human resources",
+      "autre": "Other"
+    }
+  },
+  "imports": {
+    "title": "Import data",
+    "intro": "Bring in your third parties, items, invoices or entries from a CSV or Excel file. Choose the columns, test: each line is checked (fields, dates, currency, duplicates, totals) without saving anything. Then you confirm. What already exists is never created twice.",
+    "statusTitle": "Import status",
+    "type": "Data",
+    "last": "Last import",
+    "status": "Status",
+    "gaps": "Gaps",
+    "template": "CSV template",
+    "download": "Download",
+    "lastLine_one": "{{date}} ({{count}} day ago)",
+    "lastLine_other": "{{date}} ({{count}} days ago)",
+    "never": "Never imported",
+    "notAvailable": "Not available for your role or activity",
+    "statuses": {
+      "applique": "Applied",
+      "partiel": "Partly applied",
+      "echoue": "Failed"
+    },
+    "types": {
+      "tiers": "Third parties (customers, suppliers)",
+      "articles": "Items",
+      "factures": "Sales and purchase invoices",
+      "ecritures": "Accounting entries"
+    },
+    "newTitle": "New import",
+    "whatType": "What do you want to import?",
+    "chooseFile": "Choose a CSV or Excel file",
+    "otherFile": "Choose another file",
+    "hints": {
+      "tiers": "One line per third party. The type is “client” or “fournisseur”.",
+      "articles": "One line per item. Costs and prices are amounts in your currency.",
+      "factures": "One line per invoice, with its own number. The direction is “vente” or “achat”. A missing third party is created.",
+      "ecritures": "One line per movement; each entry must balance. Accounts of another software go through your account correspondences."
+    },
+    "limits": "Up to {{rows}} lines and {{size}}; only the first sheet of an Excel file is read.",
+    "fileLine": "{{name}} ({{format}}): {{rows}} lines, {{columns}} columns.",
+    "alreadyImported": "This same file was already imported on {{date}} ({{type}}): what already exists will not be created again.",
+    "mappingTitle": "Column correspondence",
+    "optional": "optional",
+    "notImported": "— not imported —",
+    "missingFields": "Columns to choose: {{list}}.",
+    "test": "Test the import",
+    "reportTitle": "Test result",
+    "kpis": {
+      "accepted": "Accepted lines",
+      "acceptedLines": "Accepted lines",
+      "rejected": "Anomalies",
+      "duplicates": "Already there",
+      "duplicatePieces": "Entries already imported",
+      "newContacts": "Third parties to create"
+    },
+    "invoiceTotals": "Total of the accepted lines: {{excl}} excl. tax, {{tax}} VAT.",
+    "entryTotals": "{{pieces}} entries: debit {{debit}}, credit {{credit}}.",
+    "line": "Line",
+    "field": "Column",
+    "problem": "Anomaly",
+    "value": "Value read",
+    "onlyAccepted": "Import only the accepted lines (the anomalies remain to correct)",
+    "entriesAllOrNothing": "Entries are imported only when the whole file is correct: correct the anomalies then test again.",
+    "nothingNew": "Everything is already there: nothing new to import.",
+    "apply": "Confirm the import",
+    "read": "File read: check the column correspondence.",
+    "tested": "Test done: nothing was saved.",
+    "applied": "Import confirmed: the views are recalculated.",
+    "bankHint": "Bank statements are imported in Accounting, Bank section, to be reconciled.",
+    "history": "Import history ({{count}})",
+    "date": "Date",
+    "file": "File",
+    "counts": "Result",
+    "countsLine": "{{created}} created · {{rejected}} anomalies · {{duplicates}} already there",
+    "fields": {
+      "type": "Type (customer or supplier)",
+      "nom": "Name",
+      "nif": "Tax ID",
+      "rc": "Trade register",
+      "email": "Email",
+      "telephone": "Phone",
+      "adresse": "Address",
+      "pays": "Country (2-letter code)",
+      "unite": "Unit",
+      "reference": "Reference",
+      "famille": "Family",
+      "coutStandard": "Standard cost",
+      "prixVente": "Selling price",
+      "sens": "Direction (sale or purchase)",
+      "numero": "Number",
+      "date": "Date",
+      "echeance": "Due date",
+      "tiers": "Third party",
+      "libelle": "Label",
+      "montantHT": "Amount excl. tax",
+      "tva": "VAT",
+      "devise": "Currency",
+      "journal": "Journal",
+      "piece": "Entry",
+      "compte": "Account",
+      "debit": "Debit",
+      "credit": "Credit"
+    },
+    "reasons": {
+      "kind": "Value not recognised",
+      "invalid": "Invalid or missing value",
+      "amount": "Unreadable amount (digits, comma or dot, no minus sign)",
+      "date": "Unreadable date (YYYY-MM-DD or DD/MM/YYYY)",
+      "currency": "Another currency than the organisation’s: enter it by hand with its dated rate",
+      "dueBeforeIssue": "Due date before the date",
+      "refused": "Line refused",
+      "journal": "Unknown journal (VT, AC, BQ, CA, PA, OD, AN)",
+      "piece": "Entry number missing",
+      "account": "Unknown account: add an account correspondence",
+      "closedPeriod": "Closed month",
+      "unbalanced": "Unbalanced entry (debit ≠ credit)",
+      "duplicateNumber": "Number already used",
+      "duplicateItem": "Item already there",
+      "contactKindMismatch": "Third party of the wrong type"
+    }
+  },
+  "reports": {
+    "none": {
+      "tiers": "No third party",
+      "famille": "No family",
+      "mode": "Method not specified",
+      "etat": "—",
+      "sens": "—",
+      "anciennete": "—",
+      "mois": "—",
+      "trimestre": "—",
+      "annee": "—"
+    },
+    "values": {
+      "vente": "Sale",
+      "achat": "Purchase",
+      "encaissement": "Receipt",
+      "decaissement": "Payment",
+      "payee": "Paid",
+      "partielle": "Partly paid",
+      "impayee": "Unpaid",
+      "annulee": "Cancelled by credit note",
+      "nonEchu": "Not yet due",
+      "retard0_30": "1 to 30 days late",
+      "retard31_60": "31 to 60 days late",
+      "retard61_90": "61 to 90 days late",
+      "retardPlus90": "Over 90 days late",
+      "solde": "Settled"
+    },
+    "fields": {
+      "montantHT": "Amount excl. tax",
+      "tva": "VAT",
+      "montantTTC": "Amount incl. tax",
+      "encaisse": "Settled",
+      "resteDu": "Outstanding",
+      "nombre": "Count",
+      "montant": "Amount"
+    },
+    "dimensions": {
+      "mois": "Month",
+      "trimestre": "Quarter",
+      "annee": "Year",
+      "sens": "Direction",
+      "tiers": "Third party",
+      "famille": "Family",
+      "etat": "Payment status",
+      "anciennete": "Age",
+      "mode": "Payment method"
+    },
+    "aggregations": {
+      "somme": "sum",
+      "moyenne": "average",
+      "min": "minimum",
+      "max": "maximum",
+      "nombre": "count"
+    },
+    "sources": {
+      "documents": "Sales and purchase invoices",
+      "paiements": "Payments"
+    },
+    "measureHeader": "{{field}} ({{aggregation}})",
+    "total": "Total",
+    "noData": "No data over this period: widen the period or record your invoices, then preview again.",
+    "catalogueTitle": "Management reports",
+    "catalogueIntro": "Choose a report, its period and its scope. Preview it, adjust it in the builder, or generate it: the generated version is frozen, dated and kept in the history.",
+    "firstTime": "No report has been produced yet: start from a report of the catalogue or a blank model in the builder.",
+    "from": "From",
+    "to": "To",
+    "currency": "Currency",
+    "scope": "Scope",
+    "allCustomers": "All customers",
+    "allSuppliers": "All suppliers",
+    "currencyNote": "Reports are drawn up in the organisation’s currency; foreign-currency invoices appear at their converted value.",
+    "preview": "Preview",
+    "configure": "Configure",
+    "generate": "Generate",
+    "previewed": "Preview computed: nothing was saved.",
+    "generated": "Report generated and added to the history.",
+    "builderTitle": "Report builder",
+    "builderIntro": "Build your report from the proposed indicators: what you measure, how to group and filter it. Only the planned indicators are available.",
+    "versionShort": "v{{version}}",
+    "use": "Use",
+    "deleteModel": "Delete the model",
+    "deleteModelConfirm": "Delete this model? Reports already generated stay in the history.",
+    "deleted": "Model deleted.",
+    "modelName": "Model name",
+    "source": "Data",
+    "measuresTitle": "Indicators",
+    "field": "Indicator",
+    "aggregation": "Calculation",
+    "removeMeasure": "Remove this indicator",
+    "addMeasure": "Add an indicator",
+    "groupsTitle": "Grouping",
+    "groupBy": "Group by",
+    "thenBy": "Then by",
+    "noGroup": "No grouping",
+    "filtersTitle": "Filters and period",
+    "all": "All",
+    "control": "Check",
+    "controlOk": "The model is valid.",
+    "checked": "Check done.",
+    "problems": {
+      "fieldNotAllowed": "Indicator not allowed: {{value}}.",
+      "aggregationNotAllowed": "Calculation not allowed: {{value}}.",
+      "countOnly": "A count is counted, not summed.",
+      "groupingTwice": "The same grouping is chosen twice.",
+      "measureRequired": "Choose at least one indicator.",
+      "unknownSource": "Unknown data."
+    },
+    "saveModel": "Save the model",
+    "saveChanges": "Save the changes",
+    "saved": "Model saved.",
+    "untitled": "Custom report",
+    "historyTitle": "Reports produced and shared",
+    "historyIntro": "Each generated report is a snapshot that no longer changes. Share it through a named link that expires (30 days at most); every opening is traced.",
+    "historyEmpty": "No report produced yet: generate one from the catalogue to be able to download it.",
+    "numberLine": "No. {{number}}",
+    "periodLine": "from {{from}} to {{to}}",
+    "generatedOn": "generated on {{date}}",
+    "partial": "Partial data",
+    "hide": "Hide",
+    "view": "View",
+    "download": "Download",
+    "share": "Share",
+    "audit": "View the audit",
+    "auditTitle": "Audit",
+    "recipient": "Recipient",
+    "recipientPlaceholder": "Bank, accounting firm, partner…",
+    "validity": "Link validity",
+    "createLink": "Create the link",
+    "shared": "Share link created.",
+    "linkOnce": "Copy this link now: for your security, it will not be shown again.",
+    "copy": "Copy",
+    "shareStatuses": {
+      "actif": "Active",
+      "expire": "Expired",
+      "annule": "Sharing cancelled"
+    },
+    "until": "until {{date}}",
+    "unshare": "Cancel the sharing",
+    "unshareConfirm": "Cancel this sharing? The recipient will no longer have access.",
+    "unshared": "Sharing cancelled.",
+    "events": {
+      "generated": "Generated by {{who}}",
+      "downloaded": "Downloaded by {{who}}",
+      "shared": "Shared by {{who}} with {{recipient}}",
+      "unshared": "Sharing with {{recipient}} cancelled by {{who}}",
+      "recipientOpened": "Opened by {{recipient}}",
+      "recipientDownloaded": "Downloaded by {{recipient}}"
+    },
+    "public": {
+      "title": "Shared report",
+      "expired": "This link is no longer valid: it expired or the sharing was cancelled. Ask the organisation for a new link.",
+      "missing": "This report cannot be found.",
+      "meta": "{{organisation}} — report no. {{number}}, version {{version}}, prepared for {{recipient}}; period from {{from}} to {{to}}; link valid until {{until}}."
+    },
+    "catalogue": {
+      "activite": {
+        "title": "Activity summary",
+        "summary": "Invoiced sales and purchases, month by month."
+      },
+      "ventes": {
+        "title": "Sales by customer",
+        "summary": "Revenue, settled and outstanding per customer."
+      },
+      "achats": {
+        "title": "Purchases by family",
+        "summary": "Invoiced purchases by expense family, with VAT."
+      },
+      "creances": {
+        "title": "Receivables by age",
+        "summary": "What customers still owe: not yet due, then by lateness band."
+      },
+      "dettes": {
+        "title": "Payables by age",
+        "summary": "What remains to pay suppliers, by lateness band."
+      },
+      "encaissements": {
+        "title": "Receipts and payments",
+        "summary": "Payments received and made, month by month."
+      }
+    },
+    "sourceLine_one": "Source: {{count}} line ({{source}}), from {{from}} to {{to}}, in {{currency}}; computed on {{date}}.",
+    "sourceLine_other": "Source: {{count}} lines ({{source}}), from {{from}} to {{to}}, in {{currency}}; computed on {{date}}.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "views_one": "{{count}} opening",
+    "views_other": "{{count}} openings",
+    "quality": {
+      "foreignSettlement_one": "{{count}} foreign-currency invoice: its settlement is not counted here.",
+      "foreignSettlement_other": "{{count}} foreign-currency invoices: their settlement is not counted here.",
+      "foreignPayment_one": "{{count}} payment in another currency is not counted.",
+      "foreignPayment_other": "{{count}} payments in another currency are not counted.",
+      "noContact_one": "{{count}} document without third party.",
+      "noContact_other": "{{count}} documents without third party.",
+      "noCategory_one": "{{count}} purchase without expense family.",
+      "noCategory_other": "{{count}} purchases without expense family."
+    }
+  },
+  "customers": {
+    "title": "Customer balances",
+    "export": "Export (CSV)",
+    "intro": "What each customer owes you, computed from your issued sales invoices (payments and credit notes deducted). A credit limit is optional: beyond it, a sale on credit must be approved by the owner or the finance manager.",
+    "empty": "No customer: you can sell without a named customer, or add a customer above.",
+    "totalOwed": "Total outstanding",
+    "totalLate": "Of which late",
+    "concentration": "Concentration",
+    "topShare": "{{name}}: {{share}}% of the outstanding",
+    "top3Share": "Top 3: {{share}}%",
+    "toFollow": "To remind",
+    "onlyOwing": "Only customers who owe",
+    "client": "Customer",
+    "owed": "Outstanding",
+    "late": "Late",
+    "limit": "Limit",
+    "lastReminder": "Last reminder",
+    "actions": "Actions",
+    "noLimit": "No limit",
+    "states": {
+      "ok": "{{usage}}% used",
+      "proche": "Close: {{usage}}%",
+      "depasse": "Exceeded: {{usage}}%"
+    },
+    "nextAction": "next action on {{date}}",
+    "toRemind": "To remind",
+    "open": "Details",
+    "close": "Close",
+    "sheetTitle": "{{name}}",
+    "sheetOwed": "Outstanding: {{amount}}",
+    "available": "available under the limit: {{amount}}",
+    "openInvoices": "Open invoices",
+    "noOpenInvoice": "No open invoice.",
+    "issuedOn": "issued on {{date}}",
+    "dueOn": "due on {{date}}",
+    "payments": "Payments received",
+    "noPayment": "No payment received.",
+    "forInvoice": "invoice {{number}}",
+    "reminders": "Reminder log",
+    "noReminder": "No reminder recorded.",
+    "wholeAccount": "whole balance ({{amount}})",
+    "recordReminder": "Record a reminder",
+    "reminderIntro": "Remind the customer through your own channel, then note it here: FINCLUDIA sends nothing. The amount due on that date is kept with the reminder.",
+    "reminderRecorded": "Reminder recorded.",
+    "cancel": "Cancel",
+    "category": "Category",
+    "categoryOptional": "Category (optional)",
+    "noCategory": "No category",
+    "categories": {
+      "particulier": "Individual",
+      "professionnel": "Business",
+      "revendeur": "Reseller",
+      "administration": "Public body",
+      "autre": "Other"
+    },
+    "limitOptional": "Credit limit",
+    "limitByManager": "The credit limit is set by the owner or the finance manager.",
+    "save": "Save",
+    "saved": "Customer saved.",
+    "approveConfirm": "Limit exceeded: this customer already owes {{owed}} for a limit of {{limit}}; after this sale on credit it would owe {{after}}. Approve this sale? Your approval will be recorded in the log.",
+    "clientsCount_one": "{{count}} customer",
+    "clientsCount_other": "{{count}} customers",
+    "overCount_one": "{{count}} limit exceeded",
+    "overCount_other": "{{count}} limits exceeded",
+    "anonymous_one": "{{count}} invoice without a named customer is still due: {{amount}}.",
+    "anonymous_other": "{{count}} invoices without a named customer are still due: {{amount}}.",
+    "invoicesCount_one": "{{count}} invoice",
+    "invoicesCount_other": "{{count}} invoices",
+    "daysLate_one": "{{count}} day late",
+    "daysLate_other": "{{count}} days late"
+  },
+  "sources": {
+    "title": "Data sources and access",
+    "intro": "Where your figures come from, and who can see them. A source with no new data for more than {{days}} days is flagged as old. Switching a source off stops taking data from it; what was already taken stays, traced.",
+    "empty": "No source: record your documents or import a file.",
+    "origin": "Origin",
+    "lastSync": "Last update",
+    "status": "Status",
+    "incidents": "Incidents",
+    "actions": "Actions",
+    "manual": "Typed in FINCLUDIA",
+    "manualCount": "{{documents}} document(s), {{contacts}} third part(ies)",
+    "keys": {
+      "import_tiers": "Third-party import",
+      "import_articles": "Item import",
+      "import_factures": "Invoice import",
+      "import_ecritures": "Accounting entry import",
+      "releve_banque": "Imported bank statements"
+    },
+    "statuses": {
+      "applique": "Applied",
+      "partiel": "Partly applied",
+      "echoue": "Failed"
+    },
+    "never": "Never used",
+    "stale": "Old",
+    "off": "Switched off on {{date}}",
+    "disable": "Switch off",
+    "enable": "Switch on",
+    "disableIntro": "Switch off “{{source}}”: no more data will be taken from it until it is switched on again. Data already taken stays.",
+    "reason": "Reason (optional)",
+    "confirmDisable": "Switch the source off",
+    "cancel": "Cancel",
+    "disabled": "Source switched off.",
+    "enabled": "Source switched on.",
+    "noPartner": "No automatic connection is active: FINCLUDIA is linked to no bank and no partner software. Your data arrives by typing and by the imports you validate.",
+    "accessTitle": "Access given to your data",
+    "noAccess": "No outside access in progress.",
+    "natures": {
+      "mandat": "Mandate",
+      "cabinet": "Accounting firm",
+      "financeur": "Sharing with a financer"
+    },
+    "scopes": {
+      "finance": "figures",
+      "documents": "documents",
+      "financing": "financing file",
+      "passport": "financial passport",
+      "batch": "financing file"
+    },
+    "since": "since {{date}}",
+    "until": "until {{date}}",
+    "revoke": "Withdraw access",
+    "revokeConfirm": "Withdraw the access of {{who}}? They will no longer see your data.",
+    "revoked": "Access withdrawn.",
+    "unmatched_one": "{{count}} unmatched line",
+    "unmatched_other": "{{count}} unmatched lines",
+    "importIncidents_one": "{{count}} incomplete import in 90 days ({{rows}} rows set aside)",
+    "importIncidents_other": "{{count}} incomplete imports in 90 days ({{rows}} rows set aside)"
+  },
+  "businessJourney": {
+    "title": "Your path",
+    "intro": "The steps to get started, in the order of your activity. Each step opens the part where it is done; tick it once done.",
+    "progress": "{{done}} of {{total}} step(s) done",
+    "markDone": "Done",
+    "open": "Open: {{part}}",
+    "saved": "Path updated.",
+    "finished": "Path completed: all {{total}} steps are done.",
+    "show": "See the steps again",
+    "hide": "Hide the steps",
+    "steps": {
+      "PUB-01": {
+        "fiche": {
+          "title": "Register",
+          "hint": "Profession, title, authorisation and declared regime: complete your practice’s file."
+        },
+        "activite": {
+          "title": "Record your activity",
+          "hint": "Your services, their rate and unit: act, hour, day or file."
+        },
+        "facturer": {
+          "title": "Invoice and collect",
+          "hint": "Quotes, fee invoices, collections and reminders."
+        },
+        "rentabilite": {
+          "title": "Measure profitability",
+          "hint": "Income, professional expenses and the practice’s cash."
+        },
+        "projets": {
+          "title": "Manage your projects",
+          "hint": "Equip or invest: compare and prepare a financing."
+        },
+        "cloturer": {
+          "title": "Check and close",
+          "hint": "Tax and social obligations, and the month’s review."
+        }
+      },
+      "PUB-02": {
+        "fiche": {
+          "title": "Get started",
+          "hint": "Status, activity and settings of your business."
+        },
+        "recettes": {
+          "title": "Track your takings",
+          "hint": "Each payment received, as it comes, in the takings journal."
+        },
+        "facturer": {
+          "title": "Invoice",
+          "hint": "Quotes then invoices, part payments included."
+        },
+        "charges": {
+          "title": "Steer your expenses",
+          "hint": "Spending, margin and cash."
+        },
+        "conforme": {
+          "title": "Stay compliant",
+          "hint": "Thresholds, tax and contributions on time."
+        },
+        "progresser": {
+          "title": "Grow and finance",
+          "hint": "Prepare a financing or the move to another status."
+        }
+      },
+      "PUB-04": {
+        "fiche": {
+          "title": "Set up the company space",
+          "hint": "The company file and the team working in it."
+        },
+        "revenus": {
+          "title": "Measure revenue",
+          "hint": "Sales, invoices and recurring revenue."
+        },
+        "tresorerie": {
+          "title": "Protect your cash",
+          "hint": "Budget, cash and months of runway."
+        },
+        "produit": {
+          "title": "Steer the product",
+          "hint": "Hypotheses, tests and milestones of the product."
+        },
+        "levee": {
+          "title": "Prepare the fundraising",
+          "hint": "Partners, investors and financing file."
+        },
+        "partager": {
+          "title": "Close and share",
+          "hint": "The management reports to share."
+        }
+      },
+      "PUB-05": {
+        "fiche": {
+          "title": "Set up the activity",
+          "hint": "Shop profile and opening cash."
+        },
+        "produits": {
+          "title": "Set up your products",
+          "hint": "Your items, their price and opening stock."
+        },
+        "vendre": {
+          "title": "Sell and invoice",
+          "hint": "Cash or credit sales, invoices and collection."
+        },
+        "marge": {
+          "title": "Track stock and margin",
+          "hint": "Stock, restocking, expenses and margin."
+        },
+        "projet": {
+          "title": "Manage a project",
+          "hint": "A project, its risks and its decisions."
+        },
+        "financer": {
+          "title": "Finance and close",
+          "hint": "Obligations, working capital need and financing."
+        }
+      },
+      "PUB-06": {
+        "fiche": {
+          "title": "Open the company",
+          "hint": "Company file, members and access rights."
+        },
+        "importer": {
+          "title": "Import the accounts",
+          "hint": "Bring in your accounting or ERP data by import."
+        },
+        "analyser": {
+          "title": "Analyse the finances",
+          "hint": "Position, result, ratios and costs."
+        },
+        "financer": {
+          "title": "Plan and finance",
+          "hint": "Budget, cash, working capital need and financing."
+        },
+        "projets": {
+          "title": "Steer the projects",
+          "hint": "Projects, risks and arbitrations."
+        },
+        "cloturer": {
+          "title": "Close and share",
+          "hint": "Management reports and financial passport."
+        }
+      },
+      "PUB-07": {
+        "usine": {
+          "title": "Prepare the plant",
+          "hint": "Sites, workshops and industrial scope."
+        },
+        "nomenclatures": {
+          "title": "Structure the bills of materials",
+          "hint": "Bills of materials and routings of your products."
+        },
+        "capacite": {
+          "title": "Measure capacity",
+          "hint": "Manufacturing orders, consumption, capacity and load."
+        },
+        "rentabilite": {
+          "title": "Calculate profitability",
+          "hint": "Cost prices and margin per item."
+        },
+        "projets": {
+          "title": "Carry out the projects",
+          "hint": "Investment projects, risks and arbitrations."
+        },
+        "cloturer": {
+          "title": "Decide and close",
+          "hint": "Management reports and financing file."
+        }
+      },
+      "PUB-08": {
+        "operation": {
+          "title": "Create an operation",
+          "hint": "A micro-importing operation, with its supplier."
+        },
+        "achat": {
+          "title": "Record the purchase abroad",
+          "hint": "Amount, currency and date of the purchase."
+        },
+        "cout": {
+          "title": "Calculate the landed cost",
+          "hint": "Transport, fees and duties added to the purchase."
+        },
+        "reception": {
+          "title": "Receive the goods",
+          "hint": "The quantities received go into stock."
+        },
+        "prix": {
+          "title": "Set a target price and margin",
+          "hint": "The selling price and the margin aimed at."
+        },
+        "pieces": {
+          "title": "Prepare the documents",
+          "hint": "Invoices, transport documents and declarations."
+        }
+      },
+      "PUB-09": {
+        "operation": {
+          "title": "Qualify an operation",
+          "hint": "Import or export, partner and goods."
+        },
+        "incoterms": {
+          "title": "Compare Incoterms and payments",
+          "hint": "Who pays what, and the right means of payment."
+        },
+        "change": {
+          "title": "Measure the exchange risk",
+          "hint": "Amounts exposed and the effect of an exchange-rate change."
+        },
+        "transport": {
+          "title": "Steer transport and bank",
+          "hint": "Shipping, banking and documentary steps."
+        },
+        "douane": {
+          "title": "Organise the customs documents",
+          "hint": "The documents of each operation, filed and easy to find."
+        },
+        "marge": {
+          "title": "Calculate landed cost and margin",
+          "hint": "The operation’s landed cost and its margin."
+        }
+      },
+      "PUB-10": {
+        "patrimoine": {
+          "title": "Create your multi-country assets",
+          "hint": "Your assets in Algeria and abroad, with their proofs."
+        },
+        "projet": {
+          "title": "Create a remote project",
+          "hint": "The project, its budget and its delivery plan."
+        },
+        "depenses": {
+          "title": "Justify the spending",
+          "hint": "Each expense with its supporting document."
+        },
+        "suivi": {
+          "title": "Compare budget and actual",
+          "hint": "Where the project stands against its budget."
+        },
+        "change": {
+          "title": "Simulate the exchange effect",
+          "hint": "What the project costs if the exchange rate moves."
+        },
+        "partager": {
+          "title": "Share a report",
+          "hint": "A project report for your representatives."
+        }
+      }
+    }
   }
 }

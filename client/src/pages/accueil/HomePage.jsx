@@ -269,7 +269,7 @@ export default function HomePage() {
         <div className="fin-figure-grid">
           <FigureCard label={t('movements.tabs.income')} answer={synthese.revenus}>
             {/* R16: the part of the income that is the starting balance of an account opened in the period. */}
-            {!!synthese.revenuInitial?.montant && <p className="fin-hint">{t('appHome.initialIncomeHint', { amount: formatAmount(i18n.language, synthese.revenuInitial.montant, currency) })}</p>}
+            {!!synthese.revenuInitial?.montant && <p className="fin-hint" title={t('appHome.initialIncomeTitle')}>{t('appHome.initialIncomeHint', { amount: formatAmount(i18n.language, synthese.revenuInitial.montant, currency) })}</p>}
             {/* Audit 2026-12-03: movements in another currency are counted apart, never converted. */}
             {synthese.autresDevises?.length > 0 && <p className="fin-hint">{t('appHome.otherCurrencies', { currencies: synthese.autresDevises.join(', '), currency })}</p>}
             {/* R31: the salary of the end of last month, counted in the month it funds. */}
@@ -280,7 +280,7 @@ export default function HomePage() {
             ))}
             {/* R33: the balance left from the period before — apart from the income of the period. */}
             {carry && carry.affiche && carry.montant !== 0 && (
-              <p className={`fin-hint home-carry${carry.montant < 0 ? ' is-negative' : ''}`}>
+              <p className={`fin-hint home-carry${carry.montant < 0 ? ' is-negative' : ''}`} title={carry.montant > 0 ? t('appHome.carry.leftTitle') : undefined}>
                 {t(carry.montant > 0 ? 'appHome.carry.leftHint' : 'appHome.carry.negativeHint', { amount: formatAmount(i18n.language, Math.abs(carry.montant), currency) })}
                 {carry.montant < 0 && ` ${t(`appHome.carry.choice.${carry.choix}`)}`}
               </p>

@@ -10,6 +10,7 @@ import { useApi } from '../../lib/useApi.js';
 import { ASSISTANT_OPEN_EVENT } from '../../lib/finControls.js';
 import { SETTINGS_LINKS, visibleEntries } from '../../config/appNavigation.js';
 import GlobalSearch from './GlobalSearch.jsx';
+import ScreenSearch from './ScreenSearch.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import { QuickAddLink } from '../fincludia/QuickAdd.jsx';
 import LanguageSwitcher from '../ui/LanguageSwitcher.jsx';
@@ -23,7 +24,7 @@ import '../../layouts/AppLayout.css';
 // `app` is 'budget', 'shared' or 'admin'. `menu` ({ folded, onToggle }) puts
 // the button that folds the sidebar at the head of the bar, where the
 // client's model has it.
-export default function AppTopBar({ app = 'budget', menu = null, space: spaceProp = null }) {
+export default function AppTopBar({ app = 'budget', menu = null, space: spaceProp = null, screens = null }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -83,7 +84,9 @@ export default function AppTopBar({ app = 'budget', menu = null, space: spacePro
 
       <div className="app-topbar-actions">
         {/* The search and the quick add read and write the personal budget. */}
-        {personal && <GlobalSearch />}
+        {/* The budget application (and Gestion commune) search their screens AND the
+            person's data; every other window searches the screens of its own menu (2026-12-08). */}
+        {app === 'budget' || app === 'shared' ? <GlobalSearch /> : screens?.length > 0 && <ScreenSearch screens={screens} />}
         {personal && (
           <QuickAddLink className="app-icon-button" title={t('appNav.quickAdd')}>
             <Plus size={18} aria-hidden="true" />

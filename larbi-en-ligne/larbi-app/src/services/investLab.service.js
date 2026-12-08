@@ -123,12 +123,57 @@ export function stockSheet(ticker) {
   };
 }
 
+// 2026-12-07 (client): « Qualité des données » is internal — the method, the universe decisions, the
+// architecture and the register of sources (sections 1, 2, 13, 14 of the document) are never sent. Nothing on
+// screen names the internal document either: no « Annexe A / B », no section number, no storage field.
+const INTERNAL = /^(1|2|13|14)(\.|\s)/;
+const VIEW_OF = [
+  [/^Annexe A/, 'annexA'],
+  [/^Annexe B|^12(\.|\s)/, 'backtest'],
+  [/^(3|4)(\.|\s)/, 'market'],
+  [/^(5|6)(\.|\s)/, 'debt'],
+  [/^7(\.|\s)/, 'savings'],
+  [/^8(\.|\s)/, 'currencies'],
+  [/^9(\.|\s)/, 'islamic'],
+  [/^(10|11)(\.|\s)/, 'metals'],
+];
+const REWRITES = [
+  [' Les valeurs 2025 et 2026 doivent rester typées par leur nature exacte (clôture / référence / YTD) dans la base. Le tableau est destiné à la lecture annuelle; le moteur de production doit conserver les observations de séance SGBV.', ' Les valeurs 2025 et 2026 sont des clôtures, des références ou des cours depuis le début de l’année, selon le cas. Le tableau se lit année par année.'],
+  ['Le moteur doit donc appliquer les corporate actions avant de calculer le rendement total.', 'Les opérations sur titres sont donc appliquées avant de calculer le rendement total.'],
+  [', dernière grille chiffrée consolidée dans ce référentiel.', ', dernière grille chiffrée disponible.'],
+  [/Architecture FINCLUDIA : chaque ligne stocke [^.]*\. /, ''],
+  ['FINCLUDIA doit l’afficher comme target_profit_rate, jamais comme rendement contractuel garanti.', 'Il s’agit d’un taux de profit visé, jamais d’un rendement contractuel garanti.'],
+];
+const clean = (text) => REWRITES.reduce((t, [from, to]) => t.replace(from, to), text);
+const publicTitle = (title) => title.replace(/^Annexe [A-Z]\s*[—-]\s*/, '').replace(/^\d{1,2}(\.\d{1,2})*\.?\s+/, '').replace(/ du référentiel$/, '').replace(/^./, (c) => c.toUpperCase());
+
+function publicSections() {
+  const out = [];
+  let parentView = null;
+  for (const section of INVESTLAB.sections) {
+    if (!section.title) continue;
+    if (INTERNAL.test(section.title)) {
+      if (section.level === 1) parentView = null;
+      continue;
+    }
+    const view = VIEW_OF.find(([pattern]) => pattern.test(section.title))?.[1] ?? (section.level > 1 ? parentView : null);
+    if (!view) continue;
+    if (section.level === 1) parentView = view;
+    out.push({
+      level: section.level,
+      view,
+      title: publicTitle(section.title),
+      blocks: section.blocks.map((b) => (b.type === 'para' ? { ...b, text: clean(b.text) } : b)).filter((b) => b.type !== 'para' || b.text.trim()),
+    });
+  }
+  return out;
+}
+
 export const investLabOverview = () => ({
-  sections: INVESTLAB.sections,
+  sections: publicSections(),
   actions: Object.entries(INVESTLAB.stocks).map(([ticker, s]) => ({ ticker, name: s.name, sector: s.sector, compartment: s.compartment, price: s.price, currentYield: s.currentYield })),
   indice: INVESTLAB.index,
   inflation: INVESTLAB.inflation,
   metaux: INVESTLAB.metals,
-  sources: INVESTLAB.sources,
   annees: YEARS,
 });

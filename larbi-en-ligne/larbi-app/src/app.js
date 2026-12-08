@@ -61,6 +61,9 @@ export function createApp() {
   // 3 bytes each): the administration accepts 1 MB, everything else keeps the
   // 100 kB default so a public route cannot be fed huge bodies.
   app.use('/api/admin', express.json({ limit: '1mb' }));
+  // ECR-0004 / ECR-0330 (2026-12-07): the rows of an imported file (at most 5 000) and the accounting import's
+  // CSV (2 MB) come back for « Tester » and « Valider » — only these routes take larger bodies.
+  app.use(['/api/fin/entreprise/imports', '/api/fin/entreprise/compta/import'], express.json({ limit: '8mb' }));
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());

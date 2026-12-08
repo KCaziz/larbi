@@ -319,6 +319,7 @@ import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putTax
 import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
 import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
+import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
 import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
@@ -684,6 +685,9 @@ router.put('/entreprise/stock/articles/:id/fiche', validateBody(itemSettingsSche
 router.get('/entreprise/creation', asyncRoute(getCreation));
 router.put('/entreprise/creation/etapes/:key', validateBody(creationStepSchema), asyncRoute(putCreationStep));
 router.post('/entreprise/creation/terminer', once, asyncRoute(postCreationDone));
+// R22-03: the start guide of the organisation's public (tab 09_PARCOURS).
+router.get('/entreprise/parcours', asyncRoute(getBusinessJourney));
+router.put('/entreprise/parcours/etapes/:key', validateBody(creationStepSchema), asyncRoute(putBusinessJourneyStep));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
 router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));

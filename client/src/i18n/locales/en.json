@@ -201,44 +201,6 @@
       "title": "Ready to get started?",
       "body": "Join the platform and access content tailored to your profile."
     },
-    "universes": {
-      "title": "Our main areas",
-      "subtitle": "All your finances in one place: manage, share, compare, simulate and learn.",
-      "items": {
-        "budget": {
-          "title": "Budget management",
-          "body": "Income, spending, budgets and goals: your money made clear."
-        },
-        "shared": {
-          "title": "Shared management",
-          "body": "A budget shared with family or flatmates, everyone chooses what they show."
-        },
-        "business": {
-          "title": "Business space",
-          "body": "Invoices, contacts and activity tracking for freelancers and small businesses."
-        },
-        "paper": {
-          "title": "Practice portfolio",
-          "body": "Learn to invest without risk, with a practice portfolio."
-        },
-        "compare": {
-          "title": "Bank comparators",
-          "body": "Accounts, cards, loans: compare the offers for your profile."
-        },
-        "simulate": {
-          "title": "Simulators",
-          "body": "Loans, savings, inflation… simulate before you decide."
-        },
-        "learn": {
-          "title": "Certified courses",
-          "body": "Online courses, your progress tracked and a certificate at the end."
-        },
-        "glossary": {
-          "title": "Learn",
-          "body": "Glossary and practical guides to understand every notion."
-        }
-      }
-    },
     "audience": {
       "title": "Who is it for?",
       "individuals": "Individuals",
@@ -249,6 +211,50 @@
       "desktop": "The FINCLUDIA app home on a computer (demonstration account)",
       "phone": "The same page on a phone",
       "caption": "The FINCLUDIA app, on a computer and on a phone. The amounts are those of a demonstration account."
+    },
+    "paths": {
+      "title": "Your paths",
+      "subtitle": "Choose where to start: tools open to all, your budget, or the space for your activity.",
+      "items": {
+        "tools": {
+          "title": "Free tools",
+          "body": "Bank comparators and simulators, no account needed: compare and simulate before deciding."
+        },
+        "budget": {
+          "title": "Budget management",
+          "body": "Income, spending, budgets and goals; shared management with your family and a practice portfolio."
+        },
+        "business": {
+          "title": "Professionals",
+          "body": "Liberal profession, self-employed, startup, micro-business, SME, SMI: a space of its own for each activity."
+        },
+        "diaspora": {
+          "title": "Diaspora",
+          "body": "Your projects in Algeria and your assets, followed from abroad, in several currencies."
+        },
+        "trade": {
+          "title": "International trade",
+          "body": "Import-export and micro-importing: operations, cost price, exchange and Incoterms."
+        }
+      }
+    },
+    "learning": {
+      "title": "Learn and stay informed",
+      "subtitle": "Certified training, a lexicon, the regulatory watch and the newsletter.",
+      "items": {
+        "learn": {
+          "title": "Certified training",
+          "body": "Online courses, your progress tracked and a certificate at the end."
+        },
+        "glossary": {
+          "title": "Lexicon and guides",
+          "body": "Understand every notion, with practical guides."
+        },
+        "watch": {
+          "title": "Regulatory watch",
+          "body": "The tax and social rules in force or coming, with their official text."
+        }
+      }
     }
   },
   "about": {
@@ -1398,7 +1404,11 @@
       "staleSources": "Regulatory watch: sources due for a check: {{count}}",
       "rulesToValidate": "Regulatory watch: rules to validate: {{count}}",
       "rulesToPublish": "Regulatory watch: validated rules to publish: {{count}}",
-      "dataRequestsOpen": "Data requests waiting for an answer: {{count}}"
+      "dataRequestsOpen": "Data requests waiting for an answer: {{count}}",
+      "forumHeld_other": "{{count}} forum messages await moderation",
+      "forumHeld_one": "{{count}} forum message awaits moderation",
+      "forumReports_other": "{{count}} forum reports to handle",
+      "forumReports_one": "{{count}} forum report to handle"
     },
     "blocks": {
       "palette": "Add a block",
@@ -1676,7 +1686,8 @@
       "loadError": "Could not load the account types.",
       "deleteTitle": "Delete this category?",
       "deleteConfirm": "Delete",
-      "deleteBody": "\"{{label}}\" will be permanently deleted. Impossible while an account still uses it."
+      "deleteBody": "\"{{label}}\" will be permanently deleted. Impossible while an account still uses it.",
+      "duplicate": "A category already has this name: choose another one."
     },
     "media": {
       "title": "Media library",
@@ -2127,7 +2138,9 @@
       "loadError": "Your certificates could not be loaded.",
       "issuedOn": "Issued on {{date}}",
       "view": "View certificate"
-    }
+    },
+    "revokedOn": "Revoked on {{date}}: this certificate is no longer valid.",
+    "revokedNotice": "This certificate was revoked on {{date}}: it is no longer valid and can no longer be printed."
   },
   "verify": {
     "title": "Verify a certificate",
@@ -2149,7 +2162,9 @@
     "tooMany": "Too many checks in a short time. Try again in a minute.",
     "loadError": "Verification is temporarily unavailable.",
     "another": "Verify another number",
-    "privacy": "Only the holder's name, the course and the date are shown."
+    "privacy": "Only the holder's name, the course and the date are shown.",
+    "revoked": "Certificate revoked",
+    "revokedText": "This certificate was revoked on {{date}}: it is no longer valid."
   },
   "newsletter": {
     "title": "Newsletter",
@@ -5309,6 +5324,10 @@
     }
   },
   "search": {
+    "screensLabel": "Search a screen",
+    "screensPlaceholder": "Search a screen…",
+    "screensNoResultsHint": "Try another word: the name of a menu entry, for example “sales”, “stock” or “payroll”.",
+    "shortcut": "Shortcut: Ctrl + K",
     "label": "Global search",
     "placeholder": "Search a screen, a transaction, a goal…",
     "clear": "Clear",
@@ -9555,7 +9574,8 @@
     "noBudgetForAccount": "No budget is tied to this account this month.",
     "budgetOnTotal": "Total balance",
     "initialIncome": "Initial income (starting balance)",
-    "initialIncomeHint": "Including {{amount}} of initial income: the starting balance of the accounts opened this month.",
+    "initialIncomeHint": "Including initial income: {{amount}}",
+    "initialIncomeTitle": "The starting balance of the accounts opened this month.",
     "noGoalForAccount": "No goal on this account.",
     "reserve": {
       "title": "Safety reserve",
@@ -9599,7 +9619,8 @@
     "carry": {
       "left": "Balance left (previous period)",
       "negative": "Overdraft from the previous period",
-      "leftHint": "Balance left from the previous period: {{amount}}, apart from this period’s income.",
+      "leftHint": "Left from the previous period: {{amount}}",
+      "leftTitle": "Counted apart from this period’s income.",
       "negativeHint": "Overdraft from the previous period: {{amount}}.",
       "question": "The previous period ended with an overdraft of {{amount}}. What do you want to do with it?",
       "settle": "Settle it with my income",
@@ -10432,7 +10453,7 @@
     "USD": "USD — US dollar",
     "GBP": "GBP — pound sterling",
     "CAD": "CAD — Canadian dollar",
-    "counterValue": "Counter-value: {{amount}} at the Bank of Algeria official rate of {{date}} (1 = {{rate}} DA).",
+    "counterValue": "Counter-value: {{amount}} at the Bank of Algeria official rate of {{date}} (1 {{from}} = {{rate}} DA).",
     "counterValueUnknown": "Counter-value in dinars: to follow (official rate not entered yet).",
     "held": "{{amount}} at the official rate of {{date}}"
   },
@@ -13508,5 +13529,252 @@
     "unmatched_other": "{{count}} unmatched lines",
     "importIncidents_one": "{{count}} incomplete import in 90 days ({{rows}} rows set aside)",
     "importIncidents_other": "{{count}} incomplete imports in 90 days ({{rows}} rows set aside)"
+  },
+  "businessJourney": {
+    "title": "Your path",
+    "intro": "The steps to get started, in the order of your activity. Each step opens the part where it is done; tick it once done.",
+    "progress": "{{done}} of {{total}} step(s) done",
+    "markDone": "Done",
+    "open": "Open: {{part}}",
+    "saved": "Path updated.",
+    "finished": "Path completed: all {{total}} steps are done.",
+    "show": "See the steps again",
+    "hide": "Hide the steps",
+    "steps": {
+      "PUB-01": {
+        "fiche": {
+          "title": "Register",
+          "hint": "Profession, title, authorisation and declared regime: complete your practice’s file."
+        },
+        "activite": {
+          "title": "Record your activity",
+          "hint": "Your services, their rate and unit: act, hour, day or file."
+        },
+        "facturer": {
+          "title": "Invoice and collect",
+          "hint": "Quotes, fee invoices, collections and reminders."
+        },
+        "rentabilite": {
+          "title": "Measure profitability",
+          "hint": "Income, professional expenses and the practice’s cash."
+        },
+        "projets": {
+          "title": "Manage your projects",
+          "hint": "Equip or invest: compare and prepare a financing."
+        },
+        "cloturer": {
+          "title": "Check and close",
+          "hint": "Tax and social obligations, and the month’s review."
+        }
+      },
+      "PUB-02": {
+        "fiche": {
+          "title": "Get started",
+          "hint": "Status, activity and settings of your business."
+        },
+        "recettes": {
+          "title": "Track your takings",
+          "hint": "Each payment received, as it comes, in the takings journal."
+        },
+        "facturer": {
+          "title": "Invoice",
+          "hint": "Quotes then invoices, part payments included."
+        },
+        "charges": {
+          "title": "Steer your expenses",
+          "hint": "Spending, margin and cash."
+        },
+        "conforme": {
+          "title": "Stay compliant",
+          "hint": "Thresholds, tax and contributions on time."
+        },
+        "progresser": {
+          "title": "Grow and finance",
+          "hint": "Prepare a financing or the move to another status."
+        }
+      },
+      "PUB-04": {
+        "fiche": {
+          "title": "Set up the company space",
+          "hint": "The company file and the team working in it."
+        },
+        "revenus": {
+          "title": "Measure revenue",
+          "hint": "Sales, invoices and recurring revenue."
+        },
+        "tresorerie": {
+          "title": "Protect your cash",
+          "hint": "Budget, cash and months of runway."
+        },
+        "produit": {
+          "title": "Steer the product",
+          "hint": "Hypotheses, tests and milestones of the product."
+        },
+        "levee": {
+          "title": "Prepare the fundraising",
+          "hint": "Partners, investors and financing file."
+        },
+        "partager": {
+          "title": "Close and share",
+          "hint": "The management reports to share."
+        }
+      },
+      "PUB-05": {
+        "fiche": {
+          "title": "Set up the activity",
+          "hint": "Shop profile and opening cash."
+        },
+        "produits": {
+          "title": "Set up your products",
+          "hint": "Your items, their price and opening stock."
+        },
+        "vendre": {
+          "title": "Sell and invoice",
+          "hint": "Cash or credit sales, invoices and collection."
+        },
+        "marge": {
+          "title": "Track stock and margin",
+          "hint": "Stock, restocking, expenses and margin."
+        },
+        "projet": {
+          "title": "Manage a project",
+          "hint": "A project, its risks and its decisions."
+        },
+        "financer": {
+          "title": "Finance and close",
+          "hint": "Obligations, working capital need and financing."
+        }
+      },
+      "PUB-06": {
+        "fiche": {
+          "title": "Open the company",
+          "hint": "Company file, members and access rights."
+        },
+        "importer": {
+          "title": "Import the accounts",
+          "hint": "Bring in your accounting or ERP data by import."
+        },
+        "analyser": {
+          "title": "Analyse the finances",
+          "hint": "Position, result, ratios and costs."
+        },
+        "financer": {
+          "title": "Plan and finance",
+          "hint": "Budget, cash, working capital need and financing."
+        },
+        "projets": {
+          "title": "Steer the projects",
+          "hint": "Projects, risks and arbitrations."
+        },
+        "cloturer": {
+          "title": "Close and share",
+          "hint": "Management reports and financial passport."
+        }
+      },
+      "PUB-07": {
+        "usine": {
+          "title": "Prepare the plant",
+          "hint": "Sites, workshops and industrial scope."
+        },
+        "nomenclatures": {
+          "title": "Structure the bills of materials",
+          "hint": "Bills of materials and routings of your products."
+        },
+        "capacite": {
+          "title": "Measure capacity",
+          "hint": "Manufacturing orders, consumption, capacity and load."
+        },
+        "rentabilite": {
+          "title": "Calculate profitability",
+          "hint": "Cost prices and margin per item."
+        },
+        "projets": {
+          "title": "Carry out the projects",
+          "hint": "Investment projects, risks and arbitrations."
+        },
+        "cloturer": {
+          "title": "Decide and close",
+          "hint": "Management reports and financing file."
+        }
+      },
+      "PUB-08": {
+        "operation": {
+          "title": "Create an operation",
+          "hint": "A micro-importing operation, with its supplier."
+        },
+        "achat": {
+          "title": "Record the purchase abroad",
+          "hint": "Amount, currency and date of the purchase."
+        },
+        "cout": {
+          "title": "Calculate the landed cost",
+          "hint": "Transport, fees and duties added to the purchase."
+        },
+        "reception": {
+          "title": "Receive the goods",
+          "hint": "The quantities received go into stock."
+        },
+        "prix": {
+          "title": "Set a target price and margin",
+          "hint": "The selling price and the margin aimed at."
+        },
+        "pieces": {
+          "title": "Prepare the documents",
+          "hint": "Invoices, transport documents and declarations."
+        }
+      },
+      "PUB-09": {
+        "operation": {
+          "title": "Qualify an operation",
+          "hint": "Import or export, partner and goods."
+        },
+        "incoterms": {
+          "title": "Compare Incoterms and payments",
+          "hint": "Who pays what, and the right means of payment."
+        },
+        "change": {
+          "title": "Measure the exchange risk",
+          "hint": "Amounts exposed and the effect of an exchange-rate change."
+        },
+        "transport": {
+          "title": "Steer transport and bank",
+          "hint": "Shipping, banking and documentary steps."
+        },
+        "douane": {
+          "title": "Organise the customs documents",
+          "hint": "The documents of each operation, filed and easy to find."
+        },
+        "marge": {
+          "title": "Calculate landed cost and margin",
+          "hint": "The operation’s landed cost and its margin."
+        }
+      },
+      "PUB-10": {
+        "patrimoine": {
+          "title": "Create your multi-country assets",
+          "hint": "Your assets in Algeria and abroad, with their proofs."
+        },
+        "projet": {
+          "title": "Create a remote project",
+          "hint": "The project, its budget and its delivery plan."
+        },
+        "depenses": {
+          "title": "Justify the spending",
+          "hint": "Each expense with its supporting document."
+        },
+        "suivi": {
+          "title": "Compare budget and actual",
+          "hint": "Where the project stands against its budget."
+        },
+        "change": {
+          "title": "Simulate the exchange effect",
+          "hint": "What the project costs if the exchange rate moves."
+        },
+        "partager": {
+          "title": "Share a report",
+          "hint": "A project report for your representatives."
+        }
+      }
+    }
   }
 }

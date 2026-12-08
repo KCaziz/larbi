@@ -54,7 +54,7 @@ export const NOINDEX_PAGES = [
 
 // Private windows (application, shared spaces, administration): served, never
 // indexed, and closed to crawlers in robots.txt.
-export const PRIVATE_PREFIXES = ['/app', '/partage', '/espaces', '/admin'];
+export const PRIVATE_PREFIXES = ['/app', '/partage', '/espaces', '/admin', '/academie', '/pro', '/international', '/mes-espaces'];
 
 // Former addresses of the connected space, redirected by the website to /app
 // (client/src/config/appNavigation.js, LEGACY_REDIRECTS — a consistency test

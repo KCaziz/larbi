@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { assertSourceActive } from '../services/finSources.service.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
@@ -88,6 +89,7 @@ import { copilot, searchBusiness, simulate, simulatorCatalogue } from '../servic
 import { addOperationCost, createOperation, listOperations, operationScenario, receiveOperation, setOperationPiece, tradeReferences, updateOperation } from '../services/finTrade.service.js';
 import {
   businessCashPlan,
+  businessCashPlanCsv,
   businessDashboard,
   createCashPosition,
   createItem,
@@ -204,7 +206,7 @@ export async function getDocuments(req, res) {
 }
 
 export async function postDocument(req, res) {
-  res.status(201).json({ document: await createDocument(prisma, await resolve(req, 'documents.write'), req.body) });
+  res.status(201).json({ document: await createDocument(prisma, await resolve(req, 'documents.write'), req.body, { creditCheck: true }) });
 }
 
 // ---- lot B : le cycle de facturation (19_CYCLE_FACTURE) ---------------------
@@ -363,6 +365,14 @@ export async function putBudget(req, res) {
 
 export async function getCashPlan(req, res) {
   res.json(await businessCashPlan(prisma, await resolve(req, 'finance.read'), req.query));
+}
+
+// ECR-0124 « Exporter ».
+export async function getCashPlanCsv(req, res) {
+  const body = await businessCashPlanCsv(prisma, await resolve(req, 'finance.read'), req.query);
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="tresorerie-13-semaines.csv"');
+  res.send(body);
 }
 
 export async function getCashPositions(req, res) {
@@ -753,7 +763,10 @@ export async function getBank(req, res) {
 }
 
 export async function postBankStatement(req, res) {
-  res.json(await importBankStatement(prisma, await resolve(req, 'ledger.write'), req.body));
+  const ctx = await resolve(req, 'ledger.write');
+  // ECR-0193: bank statements are a data source that can be switched off.
+  await assertSourceActive(prisma, ctx.business.id, 'releve_banque');
+  res.json(await importBankStatement(prisma, ctx, req.body));
 }
 
 export async function postBankAutoMatch(req, res) {

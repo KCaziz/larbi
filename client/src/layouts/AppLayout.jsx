@@ -16,6 +16,7 @@ import QuickAdd from '../components/fincludia/QuickAdd.jsx';
 import AppTopBar from '../components/layout/AppTopBar.jsx';
 import SideNav, { useSidebarFold } from '../components/layout/SideNav.jsx';
 import { ASSISTANT_OPEN_EVENT } from '../lib/finControls.js';
+import { screensFromSections } from '../lib/screenSearch.js';
 import './AppLayout.css';
 
 // The application's own window (P8-02): apart from the showcase site, with
@@ -28,7 +29,7 @@ import './AppLayout.css';
 // collapsible one between 768 and 1 199 px, a bottom bar with a « Plus »
 // sheet below 768 px.
 export default function AppLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useRevealOnAction();
   const { pathname } = useLocation();
   const { user } = useAuth();
@@ -82,6 +83,7 @@ export default function AppLayout() {
 
   const toSide = (entry) => ({
     key: entry.key,
+    labelKey: entry.labelKey,
     id: entry.id,
     to: entry.to,
     end: entry.end,
@@ -119,7 +121,7 @@ export default function AppLayout() {
           ]}
         />
         <div className="app-column">
-          <AppTopBar app={personal ? 'budget' : space} space={space} menu={{ folded, onToggle: toggle }} />
+          <AppTopBar app={personal ? 'budget' : space} space={space} menu={{ folded, onToggle: toggle }} screens={personal ? null : screensFromSections(sections, { keywords: BUSINESS_KEYWORDS, alt: (entry) => (i18n.language === 'fr' || !entry.labelKey ? [] : [i18n.getFixedT('fr')(entry.labelKey)]) })} />
           <main id="app-main" className="app-main">
             <Outlet />
             {personal && <QuickAdd />}
@@ -155,6 +157,37 @@ export default function AppLayout() {
     </div>
   );
 }
+
+// The everyday words that lead to each part of a business space, for the
+// screen search (2026-12-08): what a person types is rarely the menu's name.
+const BUSINESS_KEYWORDS = {
+  home: ['accueil', 'tableau de bord', 'parcours', 'debut'],
+  steer: ['pilotage', 'tresorerie', 'banque', 'caisse', 'bfr', 'prevision', 'indicateur', 'kpi', 'marge'],
+  reports: ['rapport', 'export', 'pdf', 'bilan', 'synthese', 'partage'],
+  risks: ['risque', 'incident', 'arbitrage', 'probleme'],
+  analytics: ['analytique', 'centre de cout', 'rentabilite', 'resultat de gestion'],
+  tools: ['outil', 'simulateur', 'calculateur', 'credit'],
+  watch: ['veille', 'reglementation', 'loi', 'impot', 'echeance fiscale'],
+  sales: ['vente', 'facture', 'devis', 'client', 'avoir', 'encaissement', 'relance', 'commande client'],
+  purchasing: ['achat', 'fournisseur', 'bon de commande', 'reception', 'depense'],
+  stock: ['stock', 'inventaire', 'article', 'produit', 'depot', 'approvisionnement'],
+  production: ['production', 'atelier', 'fabrication', 'ordre de fabrication', 'machine', 'rebut'],
+  trade: ['import', 'export', 'douane', 'conteneur', 'devise', 'transitaire', 'incoterm'],
+  validation: ['idee', 'hypothese', 'marche', 'business model', 'validation'],
+  projects: ['projet', 'investissement', 'jalon'],
+  funding: ['financement', 'banque', 'partenaire', 'credit', 'subvention', 'levee de fonds', 'crowdfunding'],
+  transition: ['statut', 'evolution', 'sarl', 'eurl', 'plafond', 'auto entrepreneur'],
+  hr: ['rh', 'salarie', 'employe', 'conge', 'contrat de travail', 'recrutement'],
+  payroll: ['paie', 'salaire', 'bulletin', 'cnas', 'casnos', 'irg'],
+  accounting: ['comptabilite', 'ecriture', 'journal', 'grand livre', 'balance', 'tva', 'amortissement'],
+  documents: ['document', 'piece', 'archive', 'import', 'justificatif'],
+  company: ['fiche', 'entreprise', 'nif', 'rc', 'identite', 'adresse'],
+  team: ['equipe', 'membre', 'role', 'invitation', 'acces'],
+  forum: ['forum', 'communaute', 'question', 'entraide'],
+  learning: ['formation', 'cours', 'apprendre'],
+  progress: ['progression', 'competence'],
+  certificates: ['certificat', 'attestation'],
+};
 
 // R22: the menu of a business space — the parts of the organisation the
 // person's role reaches (businessTabs.js), the professionals' forum, and the

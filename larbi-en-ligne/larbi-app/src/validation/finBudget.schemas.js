@@ -35,7 +35,10 @@ const methodMappingSchema = z.record(z.string().trim().min(1).max(60), z.enum(PO
 // The optional methods' analysis (P8-09).
 export const methodQuerySchema = z.object({ methode: z.enum(['M-01', 'M-02', 'M-03', 'M-04']) }).strict();
 // 2026-12-05: apply the proposed 50/30/20 (or 80/20) distribution to the envelopes.
-export const methodAllocationSchema = z.object({ methode: z.enum(['M-01', 'M-02']) }).strict();
+// 2026-12-07 (client: « je n'arrive pas à l'utiliser »): without income recorded on the period, the person
+// gives the amount to distribute (`montant`, minor units) — it is not saved, only used for the proposal.
+export const methodAllocationSchema = z.object({ methode: z.enum(['M-01', 'M-02']), montant: z.number().int().positive().max(1e13).optional() }).strict();
+export const methodAllocationQuerySchema = z.object({ methode: z.enum(['M-01', 'M-02', 'M-03', 'M-04']), montant: z.coerce.number().int().positive().max(1e13).optional() }).strict();
 
 const envelopeFields = {
   // A sub-category OR a client category group (« Logement »…, P8-09): one of

@@ -4,7 +4,12 @@
   margin: 0 auto;
   padding: 0 20px 40px;
   display: grid;
+  /* One column that never grows past the page: the rows of tracks scroll inside it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
+}
+.academy-page > section {
+  min-width: 0;
 }
 .academy-page h2 {
   display: flex;
@@ -14,9 +19,20 @@
   margin: 0 0 12px;
 }
 .academy-grid {
+  /* 2026-12-08: the tracks of a group side by side, in one row that scrolls
+     sideways (with snap), instead of a column of cards. */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 300px);
   gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-block-end: 10px;
+  scrollbar-width: thin;
+}
+.academy-grid > .academy-card {
+  scroll-snap-align: start;
 }
 .academy-card {
   display: flex;

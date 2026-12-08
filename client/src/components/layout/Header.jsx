@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/useAuth.js';
 import Navigation from './Navigation.jsx';
@@ -15,6 +15,7 @@ import './Header.css';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const { t } = useTranslation();
   const { status, user, logout } = useAuth();
@@ -83,9 +84,37 @@ export default function Header() {
         </button>
 
         <div id="primary-navigation" className={`nav-panel ${menuOpen ? 'open' : ''}`}>
-          {/* R35 (2026-12-06): signed in, the links stay IN the bar, as for a visitor — the « Plus »
-              button that hid them behind a toggle is gone (« je veux qu'elle reste une vraie top bar »). */}
-          <Navigation links={mainNavLinks} onLinkClick={closeMenu} />
+          {/* R35 (2026-12-06): signed in, the links stay IN the bar, as for a visitor.
+              2026-12-08: except for an ADMINISTRATOR, whose bar also carries « Administration »:
+              the public links (blog, formations…) group behind one « Plus » button. A member
+              and a visitor keep the full bar. */}
+          {user?.role === 'admin' && status === 'authenticated' ? (
+            <div
+              className="nav-explore"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setExploreOpen(false);
+              }}
+            >
+              <button type="button" className="nav-explore-toggle" aria-expanded={exploreOpen} aria-controls="nav-explore-panel" onClick={() => setExploreOpen((v) => !v)}>
+                {t('nav.more')}
+                <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={exploreOpen ? 'nav-explore-chevron open' : 'nav-explore-chevron'} />
+              </button>
+              {exploreOpen && (
+                <div id="nav-explore-panel" className="nav-explore-panel">
+                  <Navigation
+                    links={mainNavLinks}
+                    onLinkClick={() => {
+                      closeMenu();
+                      setExploreOpen(false);
+                    }}
+                    className="nav-explore-list"
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <Navigation links={mainNavLinks} onLinkClick={closeMenu} />
+          )}
           <div className="header-controls">
             <LanguageSwitcher />
             <ThemeToggle />

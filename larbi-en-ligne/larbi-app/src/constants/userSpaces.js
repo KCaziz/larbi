@@ -30,7 +30,7 @@ export const spaceOfPublic = (publicKey) => (PUBLICS_OF_SPACE.international.incl
 // Everything else is the personal budget management: refused by default to an
 // account that has not opened the personal space.
 const BUSINESS_SEGMENTS = new Set(['entreprise', 'forum']);
-const COMMON_SEGMENTS = new Set(['notifications', 'formation', 'passeport', 'missions', 'confiance', 'mes-cohortes', 'partenaire', 'references', 'devises', 'parcours']);
+const COMMON_SEGMENTS = new Set(['notifications', 'formation', 'passeport', 'missions', 'confiance', 'mes-cohortes', 'partenaire', 'references', 'devises', 'parcours', 'academie']);
 // Inside the business routes, what an account reaches before it has the
 // space: its organisations and the invitations it received (accepting one
 // opens the space of that organisation).

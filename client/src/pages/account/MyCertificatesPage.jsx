@@ -48,6 +48,7 @@ export default function MyCertificatesPage() {
                 <p className="certificate-number" dir="ltr">
                   {c.certificateNumber}
                 </p>
+                {c.revoked && <p className="certificate-revoked">{t('certificate.revokedOn', { date: formatDate(i18n.language, c.revokedAt) })}</p>}
                 <Button to={`${learnBase}/formation/${c.formationSlug}/certificat`} variant="secondary">
                   {t('certificate.mine.view')}
                 </Button>

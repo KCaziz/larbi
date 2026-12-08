@@ -38,6 +38,11 @@ export async function getDashboard(req, res) {
     newsletter: { confirmed: subscribers },
     veille: { staleSources: sources.filter((s) => s.active && s.stale).length, toValidate, toPublish },
     dataRequests: { open: await prisma.dataRequest.count({ where: { status: { in: ['received', 'in_progress'] } } }) },
+    // 2026-12-08 (audit of the administration): the forum's moderation queue was told nowhere.
+    forum: {
+      held: (await prisma.forumThread.count({ where: { status: 'held' } })) + (await prisma.forumPost.count({ where: { status: 'held' } })),
+      reports: await prisma.forumReport.count({ where: { status: 'open' } }),
+    },
     recentFormations: formations.map((f) => ({
       id: f.id,
       title: f.title,

@@ -1,0 +1,308 @@
+import { HttpError } from '../utils/httpError.js';
+import { journal } from './finOrganization.service.js';
+import { createNotification } from './finNotification.service.js';
+import { confirmedValue } from './regulatoryParams.service.js';
+import { TAX_OBLIGATIONS, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+
+// ECR-0051 (2026-12-07) « Passage à une structure supérieure » (Auto_Entrepreneurs, Micro_Importation).
+//   Entrées : CA annuel (prérempli autorisé, NULL ≠ 0), projet de développement, effectif, statut actuel
+//   (choix d'une liste versionnée).
+//   Actions : comparer parcours ; lister démarches (événement transitions.mis-a-jour.v1, au journal) ;
+//   simuler coûts (sans écriture).
+//   Résultats : feuille de transition, scénarios, documents à obtenir.
+//   États : pas d'intention déclarée → exploration guidée ; données manquantes ou non confirmées ;
+//   simulation sans règles validées → chiffres bloqués ; modifié ailleurs → 409.
+//   Notification NOT-00051 : « Proche d'un seuil : dossier transition suggéré. »
+// CMP-004 « Transition de structure »: conditions, charges, démarches, trésorerie, activité, coûts
+// administratifs, risques et hypothèses — « sans recommandation ». PAR-0116: « aucune automatisation
+// juridique non validée »: no figure of tax comes from a rule the administrator has not confirmed (DEC-001):
+// the IFU from PARM-002 and its ceiling from PARM-003; the real regime and the social charges are never
+// computed here. The administrative costs are the ones the person enters.
+// DEFAULTS (to validate): the list of statuses and what each allows next; « proche » from 80 % of the
+// ceiling; the steps and documents of each sheet (indicative, to check with a professional); the persons
+// notified (owner and finance managers), once a year.
+
+export const TRANSITION_STATUS_LIST_VERSION = '2026-12';
+// rank: 1 = individual at the IFU, 2 = individual at the real regime, 3 = company.
+export const TRANSITION_STATUSES = [
+  { key: 'auto_entrepreneur', rank: 1, regime: 'ifu', person: 'physique', liability: 'personnelle', sheet: null },
+  { key: 'personne_physique_ifu', rank: 1, regime: 'ifu', person: 'physique', liability: 'personnelle', sheet: null },
+  { key: 'personne_physique_reel', rank: 2, regime: 'reel', person: 'physique', liability: 'personnelle', sheet: 'individual' },
+  { key: 'eurl', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
+  { key: 'sarl', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
+  { key: 'snc', rank: 3, regime: 'reel', person: 'morale', liability: 'indefinie', sheet: 'company' },
+  { key: 'spas', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
+  { key: 'spa', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
+];
+export const TRANSITION_STATUS_KEYS = TRANSITION_STATUSES.map((s) => s.key);
+const statusOf = (key) => TRANSITION_STATUSES.find((s) => s.key === key) ?? null;
+const DEFAULT_STATUS_OF_PUBLIC = { 'PUB-02': 'auto_entrepreneur', 'PUB-08': 'personne_physique_reel' };
+// The ceiling is « near » from this share of it.
+export const NEAR_THRESHOLD = 0.8;
+const NOTIFIED = ['owner', 'finance_manager'];
+
+// The default sheet of each kind of target: label keys (translated by the client), indicative.
+const SHEETS = {
+  individual: {
+    step: ['regimeChange', 'registerUpdate', 'bookkeeping', 'socialUpdate', 'bankUpdate'],
+    document: ['identity', 'premises', 'lastReturns', 'socialCertificate'],
+  },
+  company: {
+    step: ['nameCertificate', 'statutes', 'capitalDeposit', 'publication', 'registration', 'taxId', 'socialAffiliation', 'bankAccount', 'transferAssets', 'closeOld'],
+    document: ['identity', 'birthCertificate', 'criminalRecord', 'premises', 'nameCertificateDoc', 'statutesDoc', 'capitalCertificate', 'lastReturns', 'socialCertificate'],
+  },
+};
+
+/** The structures one can move to from a status: a larger one; between companies, another form. */
+export function targetsOf(current) {
+  const from = statusOf(current);
+  if (!from) return [];
+  return TRANSITION_STATUSES.filter((s) => s.key !== from.key && (s.rank > from.rank || (from.rank === 3 && s.rank === 3))).map((s) => s.key);
+}
+
+const yearBounds = (year) => ({ gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) });
+
+/** The turnover of the year from the issued sale invoices, net of the credit notes (HT); null without any. */
+async function invoicedRevenue(prisma, business, year) {
+  const docs = await prisma.finBusinessDocument.findMany({
+    where: { businessId: business.id, kind: 'sale', docType: { in: ['invoice', 'credit_note'] }, state: 'issued', currency: business.currency, issuedAt: yearBounds(year), archivedAt: null, deletedAt: null },
+    select: { docType: true, amountExcl: true },
+  });
+  if (!docs.length) return null;
+  return docs.reduce((sum, d) => sum + (d.docType === 'credit_note' ? -d.amountExcl : d.amountExcl), 0);
+}
+
+/** The regulatory values this screen may use: null when not confirmed (never the candidate). */
+async function rules() {
+  const [rate, ceiling, forms, social] = await Promise.all([confirmedValue('PARM-002'), confirmedValue('PARM-003'), confirmedValue(TAX_RULE_KEYS.forms), confirmedValue('PARM-005')]);
+  // A value that is not a number (a sentence answered by mistake) is not usable: as if not confirmed.
+  const number = (v) => (v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
+  return {
+    ifuRate: number(rate),
+    // PARM-003 is in dinars; the engine counts in centimes.
+    ceiling: number(ceiling) === null ? null : Math.round(number(ceiling) * 100),
+    formsConfirmed: forms !== null,
+    social,
+  };
+}
+
+function thresholdOf(status, revenue, r) {
+  if (!status || status.regime !== 'ifu') return { statut: 'non_applicable' };
+  if (r.ceiling === null) return { statut: 'non_publie', regle: 'PARM-003' };
+  if (revenue === null) return { statut: 'inconnu', plafond: r.ceiling };
+  const part = r.ceiling > 0 ? revenue / r.ceiling : 1;
+  return {
+    statut: part >= 1 ? 'depasse' : part >= NEAR_THRESHOLD ? 'proche' : 'ok',
+    plafond: r.ceiling,
+    chiffreAffaires: revenue,
+    part: Math.round(part * 1000) / 1000,
+    marge: r.ceiling - revenue,
+    seuilProche: NEAR_THRESHOLD,
+  };
+}
+
+/** One path of the comparison (CMP-004): conditions, charges, obligations, costs, hypotheses. No recommendation. */
+function pathOf(key, { revenue, headcount, items, current }, r) {
+  const s = statusOf(key);
+  const employer = (headcount ?? 0) > 0;
+  const forms = [...new Set(TAX_OBLIGATIONS.filter((o) => o.regimes.includes(s.regime) && (!o.employer || employer)).map((o) => o.form))];
+  const pending = [];
+  let tax;
+  if (s.regime === 'ifu') {
+    if (r.ifuRate === null) pending.push('PARM-002');
+    if (r.ceiling === null) pending.push('PARM-003');
+    if (revenue === null) tax = { statut: 'donnees_manquantes' };
+    else if (r.ceiling !== null && revenue > r.ceiling) tax = { statut: 'hors_plafond' };
+    else if (r.ifuRate === null) tax = { statut: 'bloque', regles: ['PARM-002'] };
+    else tax = { statut: 'estime', montant: Math.round(revenue * r.ifuRate), taux: r.ifuRate };
+  } else {
+    // No rule of the real regime is published on the platform: the figures stay blocked.
+    tax = { statut: 'bloque', regles: ['regimeReel'] };
+    pending.push('regimeReel');
+  }
+  if (!r.formsConfirmed) pending.push(TAX_RULE_KEYS.forms);
+  if (r.social === null) pending.push('PARM-005');
+  const mine = items.filter((i) => i.target === key && i.status !== 'na');
+  const withCost = mine.filter((i) => i.cost !== null);
+  return {
+    statut: key,
+    actuel: key === current,
+    personne: s.person,
+    responsabilite: s.liability,
+    regime: s.regime,
+    chargesFiscales: tax,
+    chargesSociales: r.social === null ? { statut: 'bloque', regles: ['PARM-005'] } : { statut: 'texte', texte: r.social },
+    obligations: { formulaires: forms, aVerifier: !r.formsConfirmed },
+    activite: { effectif: headcount, employeur: employer },
+    // Paid once, out of the cash: what the person entered on the sheet.
+    coutsAdministratifs: key === current ? null : { total: withCost.reduce((n, i) => n + i.cost, 0), renseignes: withCost.length, aRenseigner: mine.length - withCost.length },
+    reglesEnAttente: [...new Set(pending)],
+  };
+}
+
+function itemView(i) {
+  return { id: i.id, cible: i.target, nature: i.kind, libelle: i.label, personnalise: i.custom, statut: i.status, cout: i.cost, faitLe: i.doneAt };
+}
+
+async function load(prisma, ctx) {
+  return prisma.finBusinessTransition.findUnique({ where: { businessId: ctx.business.id }, include: { items: { orderBy: [{ target: 'asc' }, { position: 'asc' }] } } });
+}
+
+async function notifyNear(prisma, ctx, threshold, year) {
+  if (!['proche', 'depasse'].includes(threshold.statut)) return;
+  const members = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', role: { in: NOTIFIED }, userId: { not: null } }, select: { userId: true } });
+  for (const { userId } of members) {
+    // Once a year per organisation: the same fact is not new information.
+    await createNotification(prisma, userId, { type: 'transition_threshold', params: { organisation: ctx.business.name, part: Math.round(threshold.part * 100) }, link: '/entreprise', referenceId: `${ctx.business.id}:transition:${year}` });
+  }
+}
+
+/** « Comparer parcours »: the profile (or the exploration), the ceiling, the paths and the sheet. */
+export async function transitionView(prisma, ctx, now = new Date()) {
+  const year = now.getUTCFullYear();
+  const [profile, invoiced, r] = await Promise.all([load(prisma, ctx), invoicedRevenue(prisma, ctx.business, year), rules()]);
+  const current = profile?.currentStatus ?? DEFAULT_STATUS_OF_PUBLIC[ctx.business.publicKey] ?? null;
+  const revenue = profile ? profile.annualRevenue : invoiced;
+  const status = statusOf(current);
+  const threshold = thresholdOf(status, revenue, r);
+  await notifyNear(prisma, ctx, threshold, year);
+
+  const missing = [];
+  if (!profile) missing.push('profile');
+  if (revenue === null) missing.push('annualRevenue');
+  if (profile && profile.headcount === null) missing.push('headcount');
+  const unconfirmed = [];
+  if (!profile && invoiced !== null) unconfirmed.push('annualRevenue');
+  if (profile && profile.statusListVersion !== TRANSITION_STATUS_LIST_VERSION) unconfirmed.push('currentStatus');
+  if (profile && profile.revenueYear !== year) unconfirmed.push('revenueYear');
+
+  const items = profile?.items ?? [];
+  const targets = targetsOf(current);
+  const inputs = { revenue, headcount: profile?.headcount ?? null, items, current };
+  const target = profile?.targetStatus ?? null;
+  const sheetItems = target ? items.filter((i) => i.target === target).map(itemView) : [];
+  const live = sheetItems.filter((i) => i.statut !== 'na');
+  return {
+    exploration: !profile,
+    profil: profile
+      ? { chiffreAffaires: profile.annualRevenue, source: profile.revenueSource, annee: profile.revenueYear, projet: profile.project, effectif: profile.headcount, statutActuel: profile.currentStatus, versionListe: profile.statusListVersion, version: profile.version }
+      : null,
+    prerempli: { chiffreAffairesFactures: invoiced, annee: year, statutActuel: current },
+    statuts: { version: TRANSITION_STATUS_LIST_VERSION, liste: TRANSITION_STATUSES.map((s) => ({ cle: s.key, rang: s.rank, regime: s.regime })) },
+    manquants: missing,
+    nonConfirmes: unconfirmed,
+    seuil: threshold,
+    cibles: targets,
+    parcours: status ? [current, ...targets].map((key) => pathOf(key, inputs, r)) : [],
+    feuille: target
+      ? {
+          cible: target,
+          demarches: sheetItems.filter((i) => i.nature === 'step'),
+          documents: sheetItems.filter((i) => i.nature === 'document'),
+          avancement: { faits: live.filter((i) => i.statut === 'done').length, total: live.length },
+          couts: { total: live.reduce((n, i) => n + (i.cout ?? 0), 0), aRenseigner: live.filter((i) => i.cout === null).length },
+        }
+      : null,
+    feuillesOuvertes: [...new Set(items.map((i) => i.target))],
+    peutModifier: ctx.permissions.includes('transition.write'),
+  };
+}
+
+const assertStatus = (key) => {
+  if (!statusOf(key)) throw new HttpError(422, 'Unknown status', { reason: 'statusUnknown' });
+};
+
+/** Declare or correct the profile, from the version read (409 if it changed meanwhile). */
+export async function saveTransitionProfile(prisma, ctx, body, now = new Date()) {
+  assertStatus(body.currentStatus);
+  const existing = await load(prisma, ctx);
+  if (existing && body.version !== existing.version) throw new HttpError(409, 'Changed meanwhile', { reason: 'versionConflict' });
+  const data = {
+    annualRevenue: body.annualRevenue,
+    revenueSource: body.revenueSource ?? 'saisi',
+    revenueYear: now.getUTCFullYear(),
+    project: body.project ?? null,
+    headcount: body.headcount ?? null,
+    currentStatus: body.currentStatus,
+    statusListVersion: TRANSITION_STATUS_LIST_VERSION,
+  };
+  // A new current status makes the target of the sheet meaningless when it is no longer above it.
+  if (existing?.targetStatus && !targetsOf(body.currentStatus).includes(existing.targetStatus)) data.targetStatus = null;
+  await prisma.$transaction(async (tx) => {
+    const saved = existing
+      ? await tx.finBusinessTransition.update({ where: { id: existing.id }, data: { ...data, version: { increment: 1 } } })
+      : await tx.finBusinessTransition.create({ data: { ...data, businessId: ctx.business.id, createdById: ctx.member.userId } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'transition.profile', objectType: 'transition', objectId: saved.id, details: { event: 'transitions.mis-a-jour.v1', currentStatus: saved.currentStatus } });
+  });
+  return transitionView(prisma, ctx, now);
+}
+
+async function requireProfile(prisma, ctx) {
+  const profile = await load(prisma, ctx);
+  if (!profile) throw new HttpError(409, 'Declare the situation first', { reason: 'profileRequired' });
+  return profile;
+}
+
+/** « Lister démarches »: the sheet of a target structure, with its default steps and documents the first time. */
+export async function listTransitionSteps(prisma, ctx, { target }) {
+  const profile = await requireProfile(prisma, ctx);
+  if (!targetsOf(profile.currentStatus).includes(target)) throw new HttpError(422, 'Not a structure to move to', { reason: 'targetNotAllowed' });
+  const already = profile.items.some((i) => i.target === target);
+  await prisma.$transaction(async (tx) => {
+    if (!already) {
+      const sheet = SHEETS[statusOf(target).sheet];
+      // From the auto-entrepreneur status, its own register is closed or updated first.
+      const steps = profile.currentStatus === 'auto_entrepreneur' ? ['aeRegister', ...sheet.step] : sheet.step;
+      const rows = [...steps.map((label) => ({ kind: 'step', label })), ...sheet.document.map((label) => ({ kind: 'document', label }))];
+      await tx.finBusinessTransitionItem.createMany({ data: rows.map((row, position) => ({ transitionId: profile.id, target, ...row, position })) });
+    }
+    await tx.finBusinessTransition.update({ where: { id: profile.id }, data: { targetStatus: target, version: { increment: 1 } } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'transition.listed', objectType: 'transition', objectId: profile.id, details: { event: 'transitions.mis-a-jour.v1', target } });
+  });
+  return transitionView(prisma, ctx);
+}
+
+/** A step or a document of one's own on the current sheet. */
+export async function addTransitionItem(prisma, ctx, body) {
+  const profile = await requireProfile(prisma, ctx);
+  if (!profile.targetStatus) throw new HttpError(409, 'List the steps of a structure first', { reason: 'noTarget' });
+  const position = profile.items.filter((i) => i.target === profile.targetStatus).reduce((n, i) => Math.max(n, i.position + 1), 0);
+  await prisma.$transaction(async (tx) => {
+    const item = await tx.finBusinessTransitionItem.create({ data: { transitionId: profile.id, target: profile.targetStatus, kind: body.kind, label: body.label, custom: true, position, cost: body.cost ?? null } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'transition.item.added', objectType: 'transition', objectId: profile.id, details: { event: 'transitions.mis-a-jour.v1', item: item.id } });
+  });
+  return transitionView(prisma, ctx);
+}
+
+/** Done, not applicable or to do again; the indicative cost the person was quoted. */
+export async function updateTransitionItem(prisma, ctx, itemId, body) {
+  const profile = await requireProfile(prisma, ctx);
+  const item = profile.items.find((i) => i.id === itemId);
+  if (!item) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
+  const data = {};
+  if (body.status !== undefined) {
+    data.status = body.status;
+    data.doneAt = body.status === 'done' ? new Date() : null;
+  }
+  if (body.cost !== undefined) data.cost = body.cost;
+  await prisma.$transaction(async (tx) => {
+    await tx.finBusinessTransitionItem.update({ where: { id: item.id }, data });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'transition.item.updated', objectType: 'transition', objectId: profile.id, details: { event: 'transitions.mis-a-jour.v1', item: item.id, status: data.status ?? item.status } });
+  });
+  return transitionView(prisma, ctx);
+}
+
+/** « Simuler coûts »: the paths for another turnover or headcount. Nothing is written, no financial event. */
+export async function simulateTransition(prisma, ctx, body) {
+  const profile = await load(prisma, ctx);
+  const current = body.currentStatus ?? profile?.currentStatus ?? DEFAULT_STATUS_OF_PUBLIC[ctx.business.publicKey] ?? null;
+  assertStatus(current);
+  const r = await rules();
+  const inputs = { revenue: body.annualRevenue, headcount: body.headcount ?? profile?.headcount ?? null, items: profile?.items ?? [], current };
+  return {
+    simulation: true,
+    hypotheses: { chiffreAffaires: body.annualRevenue, effectif: inputs.headcount, statutActuel: current },
+    seuil: thresholdOf(statusOf(current), body.annualRevenue, r),
+    parcours: [current, ...targetsOf(current)].map((key) => pathOf(key, inputs, r)),
+  };
+}

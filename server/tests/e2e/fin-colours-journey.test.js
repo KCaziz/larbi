@@ -15,7 +15,8 @@ describe('colours of the flows and of the categories, and the three suggestions'
   let person;
 
   before(async () => {
-    t = await boot();
+    // A second own account is for subscribers (FREE_OWN_ACCOUNTS = 1): the transfer needs two.
+    t = await boot({ subscribers: true });
     await t.reset();
     site = await startSite(t.baseUrl);
     b = await Browser.launch({ width: 1280 });

@@ -12,35 +12,38 @@
 //   - stock; trade (micro-importation, import-export); projects (the
 //     diaspora's projects and patrimony); funding (partners, crowdfunding);
 //   - hr, payroll; accounting (books and taxes).
-export const BUSINESS_MODULES = ['validation', 'sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'];
+export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
 
 export const PUBLIC_MODULES = {
   // Profession libérale: fees, charges, obligations, financing (no stock, no staff module).
   'PUB-01': ['sales', 'funding', 'accounting'],
   // Auto-entrepreneur: sales, invoices, threshold, tax and social obligations.
-  'PUB-02': ['sales', 'funding', 'accounting'],
+  // ECR-0051 (2026-12-07): the move to a larger structure (Auto_Entrepreneurs, Micro_Importation).
+  'PUB-02': ['sales', 'funding', 'accounting', 'transition'],
   // Start-uppeur (before registration): idea, budget, milestones, financing —
   // no invoices, no books presumed (« pas d'états comptables présumés »).
   // R26: and its validation workshop (hypotheses, tests, milestones).
-  'PUB-03': ['validation', 'funding'],
+  // 2026-12-07: valuation and dilution, data room, investor pack (ECR-0068, ECR-0070, ECR-0218, ECR-0220).
+  'PUB-03': ['validation', 'investors', 'funding'],
   // Startup: sales, team and payroll, books, fund raising.
   // Lot Q, 2nd part: cost centres (ECR-0263: Startups, PME, PMI; ECR-0230: PME).
-  'PUB-04': ['validation', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-04': ['validation', 'investors', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
   // Micro-entreprise: cash, sales, expenses, stock, margins.
   // R27 (le client): « une PME ou PMI dans le cadre de son exercice pourrait
   // bien faire des opérations d'importation et d'exportation » — PUB-06 and
   // PUB-07 have the import-export operations too.
   // Lot Q (2026-12-06): the purchasing chain (ECR-0258 to ECR-0260) of the Micro-entreprise, PME and PMI.
-  'PUB-05': ['sales', 'stock', 'purchasing', 'funding', 'hr', 'payroll', 'accounting'],
+  // ECR-0073 (2026-12-07): the cash register, specific to the Micro-entreprise.
+  'PUB-05': ['cash', 'sales', 'stock', 'purchasing', 'funding', 'hr', 'payroll', 'accounting'],
   'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
   // Lot P (2026-12-06, public_cible 07_PMI): production — sites, BOMs, orders, consumptions, quality.
   'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
   // Micro-importateur: operations, landed cost, documents, stock and sale.
-  'PUB-08': ['trade', 'sales', 'stock'],
+  'PUB-08': ['trade', 'sales', 'stock', 'transition'],
   // Importateur / exportateur: operations, partners, payments, customs, FX.
   'PUB-09': ['trade', 'sales', 'stock', 'funding', 'accounting'],
   // Diaspora entrepreneuriale: projects in Algeria, patrimony, budgets, proofs.
-  'PUB-10': ['projects', 'funding'],
+  'PUB-10': ['projects', 'investors', 'funding'],
 };
 
 /** The modules of an organisation; one without a public (older data) keeps every module. */
@@ -50,6 +53,8 @@ export const modulesOf = (publicKey) => PUBLIC_MODULES[publicKey] ?? BUSINESS_MO
 // Actions that are not listed (org.read, finance.read, documents...) are
 // common to every public.
 export const ACTION_MODULE = {
+  'transition.read': 'transition',
+  'transition.write': 'transition',
   'validation.read': 'validation',
   'validation.write': 'validation',
   'stock.read': 'stock',
@@ -81,6 +86,17 @@ export const ACTION_MODULE = {
   'tax.write': 'accounting',
   'partners.request': 'funding',
   'crowdfunding.manage': 'funding',
+  'captable.read': 'funding',
+  'captable.write': 'funding',
+  'recurring.read': 'sales',
+  'recurring.write': 'sales',
+  'cashbook.read': 'cash',
+  'cashbook.write': 'cash',
+  // ECR-0084 / ECR-0122: the working capital, where there is a stock (Micro, PME, PMI, importers).
+  'workingcap.read': 'stock',
+  'workingcap.write': 'stock',
+  'investors.read': 'investors',
+  'investors.write': 'investors',
 };
 
 /** Is this action open to an organisation of this public? */

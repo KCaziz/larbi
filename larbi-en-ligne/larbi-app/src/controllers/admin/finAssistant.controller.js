@@ -57,6 +57,9 @@ export async function listIntents(req, res) {
   if (missing.length) {
     await prisma.finIntent.createMany({
       data: missing.map((i, index) => ({ code: i.code, label: i.label, exampleQuery: i.exampleQuery, responseTemplate: '<p></p>', position: index })),
+      // Two first openings at once (the page loads twice) both seed: the
+      // second must not fail on the unique code (500 « Impossible de charger »).
+      skipDuplicates: true,
     });
   }
   // The client's 25 intentions (CB01 to CB99), seeded as drafts the same way (P8-24):
@@ -74,6 +77,7 @@ export async function listIntents(req, res) {
         deepLinkPath: FIN_INTENT_LINKS[i.code] ?? null,
         position: 100 + index,
       })),
+      skipDuplicates: true,
     });
   }
   const rows = await prisma.finIntent.findMany({ orderBy: { position: 'asc' } });

@@ -1281,6 +1281,16 @@
 .universe-grid > * {
   display: flex;
 }
+/* R20-13: five paths on one line, then three ways to learn and follow. */
+.universe-grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.universe-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-newsletter .newsletter {
+  margin-block-start: 32px;
+}
 .universe-card {
   position: relative;
   display: flex;

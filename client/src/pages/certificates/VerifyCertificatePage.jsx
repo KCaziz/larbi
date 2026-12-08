@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { SearchX, ShieldCheck } from 'lucide-react';
+import { SearchX, ShieldCheck, ShieldX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../lib/api.js';
 import { formatDate } from '../../lib/format.js';
@@ -76,7 +76,28 @@ export default function VerifyCertificatePage() {
 
           {number && result.status === 'loading' && <LoadingState />}
 
-          {number && result.status === 'ready' && (
+          {/* 2026-12-08 (audit of the administration): a certificate revoked by the
+              administration is no longer « authentique » — said plainly, with its date. */}
+          {number && result.status === 'ready' && result.data.certificate.revoked && (
+            <section className="verify-result is-unknown" aria-live="polite">
+              <h2>
+                <ShieldX size={24} strokeWidth={1.8} aria-hidden="true" />
+                {t('verify.revoked')}
+              </h2>
+              <p>{t('verify.revokedText', { date: formatDate(i18n.language, result.data.certificate.revokedAt) })}</p>
+              <dl className="verify-facts">
+                <dt>{t('verify.holder')}</dt>
+                <dd>{result.data.certificate.holderName}</dd>
+                <dt>{t('verify.number')}</dt>
+                <dd dir="ltr" className="certificate-number">
+                  {result.data.certificate.certificateNumber}
+                </dd>
+              </dl>
+              <Link to="/verification">{t('verify.another')}</Link>
+            </section>
+          )}
+
+          {number && result.status === 'ready' && !result.data.certificate.revoked && (
             <section className="verify-result is-valid" aria-live="polite">
               <h2>
                 <ShieldCheck size={24} strokeWidth={1.8} aria-hidden="true" />

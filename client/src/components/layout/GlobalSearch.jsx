@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { SEARCH_SCREENS } from '../../config/searchScreens.js';
+import { matchScreens, moveInPanel } from '../../lib/screenSearch.js';
 import './GlobalSearch.css';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
@@ -21,6 +22,20 @@ export default function GlobalSearch() {
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const timer = useRef(null);
+  const input = useRef(null);
+  const panel = useRef(null);
+  // Ctrl+K (⌘K): straight to the search, from anywhere in the application.
+  useEffect(() => {
+    const onKey = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        input.current?.focus();
+        setOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   function onChange(value) {
     setQuery(value);
@@ -49,10 +64,15 @@ export default function GlobalSearch() {
   }
 
   const normalisedQuery = query.trim().toLowerCase();
-  const screenMatches =
-    normalisedQuery.length < 2
-      ? []
-      : SEARCH_SCREENS.filter((screen) => t(screen.labelKey).toLowerCase().includes(normalisedQuery) || screen.keywords.some((k) => k.includes(normalisedQuery)));
+  // 2026-12-08: the forgiving matcher (accents, several words, a word begun,
+  // one typo), best first; the French name also finds the screen in English
+  // or Arabic.
+  const fr = i18n.getFixedT('fr');
+  const screenMatches = matchScreens(
+    query,
+    SEARCH_SCREENS.map((screen) => ({ to: screen.to, label: t(screen.labelKey), keywords: screen.keywords, alt: i18n.language === 'fr' ? [] : [fr(screen.labelKey)] })),
+    6,
+  );
 
   const hasAnyResult =
     screenMatches.length > 0 ||
@@ -72,19 +92,30 @@ export default function GlobalSearch() {
   }
 
   return (
-    <div className="global-search">
+    <div
+      className="global-search"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          close();
+          input.current?.blur();
+        } else moveInPanel(event, panel.current, input.current);
+      }}
+    >
       <div className="global-search-box">
         <Search size={16} aria-hidden="true" />
         <label className="sr-only" htmlFor="global-search-input">
           {fieldLabel(t('search.label'))}
         </label>
         <input
+          ref={input}
           id="global-search-input"
           type="search"
           value={query}
           onChange={(event) => onChange(event.target.value)}
           onFocus={() => setOpen(true)}
           placeholder={t('search.placeholder')}
+          title={t('search.shortcut')}
+          autoComplete="off"
         />
         {query && (
           <button type="button" className="global-search-clear" onClick={close} aria-label={t('search.clear')}>
@@ -94,7 +125,7 @@ export default function GlobalSearch() {
       </div>
 
       {open && normalisedQuery.length >= 2 && (
-        <div className="global-search-panel">
+        <div className="global-search-panel" ref={panel}>
           {loading && <p className="global-search-loading">{t('search.loading')}</p>}
 
           {!loading && !hasAnyResult && (
@@ -108,7 +139,7 @@ export default function GlobalSearch() {
             <SearchGroup title={t('search.groups.actions')}>
               {screenMatches.map((screen) => (
                 <Link key={screen.to} to={screen.to} className="global-search-item" onClick={close}>
-                  {t(screen.labelKey)}
+                  {screen.label}
                 </Link>
               ))}
             </SearchGroup>

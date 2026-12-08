@@ -158,12 +158,12 @@ export function CashSection({ business, can, run }) {
       )}
       {invalid && <p className="form-error" role="alert">{t('cash.invalid')}</p>}
 
-      <h3>
-        <AlertTriangle size={16} aria-hidden="true" /> {t('cash.gaps')}
-      </h3>
-      {v.ecarts.length === 0 ? (
-        <p className="business-empty">{t('cash.noGap')}</p>
-      ) : (
+      {/* 2026-12-08: the « Écarts » part shows only when there is a gap to look at. */}
+      {v.ecarts.length > 0 && (
+        <>
+          <h3>
+            <AlertTriangle size={16} aria-hidden="true" /> {t('cash.gaps')}
+          </h3>
         <table className="pilot-table">
           <thead>
             <tr>
@@ -189,6 +189,7 @@ export function CashSection({ business, can, run }) {
             ))}
           </tbody>
         </table>
+        </>
       )}
 
       <ClosedDays days={v.jours.filter((d) => d.statut === 'cloturee')} money={money} write={write} onReverse={reverse} />

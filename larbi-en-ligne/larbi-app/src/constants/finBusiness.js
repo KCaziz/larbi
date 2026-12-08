@@ -19,6 +19,12 @@
 // C'est la seule chose que ce module refuse absolument de produire.
 
 export const BUSINESS_CONTACT_KINDS = ['client', 'supplier'];
+// ECR-0075 (2026-12-07): the categories of a client (a versioned closed list), the share of its
+// credit limit from which it is « proche du plafond », and the delay after which a late client
+// without reminder is « à relancer ».
+export const CLIENT_CATEGORIES = ['particulier', 'professionnel', 'revendeur', 'administration', 'autre'];
+export const CREDIT_WARNING_SHARE = 0.8;
+export const FOLLOW_UP_AFTER_DAYS = 15;
 export const BUSINESS_DOCUMENT_KINDS = ['sale', 'purchase'];
 
 // Le sens d'un document : une vente fait entrer de l'argent, un achat en fait

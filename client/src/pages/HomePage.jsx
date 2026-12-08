@@ -7,12 +7,12 @@ import {
   CircleCheck,
   Globe2,
   GraduationCap,
+  Landmark,
   Languages,
   Layers,
+  Plane,
   Scale,
   ShieldCheck,
-  TrendingUp,
-  UsersRound,
   Wallet,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -21,6 +21,7 @@ import SpacesOrbit from './accueil/SpacesOrbit.jsx';
 import Waves from '../components/ui/Waves.jsx';
 import Section from '../components/ui/Section.jsx';
 import Reveal from '../components/ui/Reveal.jsx';
+import NewsletterForm from '../components/newsletter/NewsletterForm.jsx';
 import desktopFr from '../assets/showcase/app-desktop-fr.webp';
 import desktopEn from '../assets/showcase/app-desktop-en.webp';
 import desktopAr from '../assets/showcase/app-desktop-ar.webp';
@@ -45,21 +46,45 @@ const stats = [
   { key: 'certification', icon: GraduationCap },
 ];
 
-// « Nos grands univers » (refonte 2026-11-16, after the client's model): every
-// card leads to something the platform really offers today.
-// R25 (2026-12-01): a card whose space needs an account opens the sign-in,
-// which then goes on to that space (`from`); /fonctionnalites is for a
-// signed-in person asking for a premium resource.
-const universes = [
+// R20-13 (2026-12-08): the ways in, grouped. First the paths, in this order:
+// the free tools, the budget, the professionals, the diaspora, international
+// trade; then learning and keeping informed: training, lexicon, regulatory
+// watch, newsletter. A path that needs an account opens its own sign-up (as
+// the ring of spaces does), the budget the sign-in that goes on to it.
+const paths = [
+  { key: 'tools', icon: Scale, to: '/outils' },
   { key: 'budget', icon: Wallet, to: '/connexion', from: '/app' },
-  { key: 'shared', icon: UsersRound, to: '/connexion', from: '/partage' },
-  { key: 'business', icon: Briefcase, to: '/connexion', from: '/pro' },
-  { key: 'paper', icon: TrendingUp, to: '/connexion', from: '/app/portefeuille' },
-  { key: 'compare', icon: Scale, to: '/outils/comparateur' },
-  { key: 'simulate', icon: Calculator, to: '/outils/simulateurs' },
+  { key: 'business', icon: Briefcase, to: '/inscription?espace=professionnel' },
+  { key: 'diaspora', icon: Plane, to: '/inscription?type=diaspora' },
+  { key: 'trade', icon: Globe2, to: '/inscription?type=import-export' },
+];
+const learning = [
   { key: 'learn', icon: GraduationCap, to: '/formations' },
   { key: 'glossary', icon: BookOpenText, to: '/apprendre' },
+  { key: 'watch', icon: Landmark, to: '/veille-reglementaire' },
 ];
+
+function CardGrid({ items, prefix }) {
+  const { t } = useTranslation();
+  return (
+    <div className={`universe-grid universe-grid-${items.length}`}>
+      {items.map((item, index) => (
+        <Reveal as="div" key={item.key} delay={index * 40}>
+          <Link to={item.to} state={item.from ? { from: item.from } : undefined} className="universe-card">
+            <span className="universe-icon" aria-hidden="true">
+              <item.icon size={22} strokeWidth={1.75} />
+            </span>
+            <span className="universe-text">
+              <strong>{t(`${prefix}.${item.key}.title`)}</strong>
+              <span>{t(`${prefix}.${item.key}.body`)}</span>
+            </span>
+            <ArrowRight className="universe-arrow icon-dir" size={18} aria-hidden="true" />
+          </Link>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
 
 // The 8 personal journey labels are read from `account.fin.publics`, the
 // exact list the profile form already uses, so the two can never drift apart.
@@ -155,9 +180,13 @@ export default function HomePage() {
         </div>
       </section>
 
+      <Section alt title={t('home.paths.title')} subtitle={t('home.paths.subtitle')}>
+        <CardGrid items={paths} prefix="home.paths.items" />
+      </Section>
+
       <SpacesOrbit />
 
-      <Section alt title={t('home.steps.title')} subtitle={t('home.steps.subtitle')}>
+      <Section title={t('home.steps.title')} subtitle={t('home.steps.subtitle')}>
         <div className="steps">
           {steps.map((step, index) => (
             <Reveal as="div" className="step" key={step.title} delay={index * 100}>
@@ -169,22 +198,10 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section title={t('home.universes.title')} subtitle={t('home.universes.subtitle')}>
-        <div className="universe-grid">
-          {universes.map((universe, index) => (
-            <Reveal as="div" key={universe.key} delay={index * 40}>
-              <Link to={universe.to} state={universe.from ? { from: universe.from } : undefined} className="universe-card">
-                <span className="universe-icon" aria-hidden="true">
-                  <universe.icon size={22} strokeWidth={1.75} />
-                </span>
-                <span className="universe-text">
-                  <strong>{t(`home.universes.items.${universe.key}.title`)}</strong>
-                  <span>{t(`home.universes.items.${universe.key}.body`)}</span>
-                </span>
-                <ArrowRight className="universe-arrow icon-dir" size={18} aria-hidden="true" />
-              </Link>
-            </Reveal>
-          ))}
+      <Section alt title={t('home.learning.title')} subtitle={t('home.learning.subtitle')}>
+        <CardGrid items={learning} prefix="home.learning.items" />
+        <div className="home-newsletter">
+          <NewsletterForm />
         </div>
       </Section>
 

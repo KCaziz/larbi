@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { INTERNATIONAL_SOLUTIONS, spaceByKey, userSolutions } from '../../config/spaces.js';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +43,7 @@ import { ProjectRisksSection } from './ProjectRisks.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
+import { BusinessJourney } from './Journey.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
 import { allowedTabs, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
@@ -90,18 +91,25 @@ export default function BusinessPage({ space = 'professionnel' }) {
   const windowKey = [askedRaw, storedPublic, kept && windowOf(kept), publicOfUser(user, space)].find(inThisSpace) ?? null;
   const askedPublic = windowKey === 'aucun' ? null : windowKey;
   const asking = Boolean(windowKey);
-  if (mine.data && windowKey && windowKey !== storedPublic) setStoredPublic(windowKey);
   // A choice kept from another session that is no longer one of mine: the
   // server would answer « not found »; fall back to my own organisation.
   const known = organisations.some((org) => org.id === organisationId);
-  if (mine.data && organisationId && !known) setOrganisationId(null);
   // R28: the organisation already chosen when it is of the window, else the first one of it.
   const ofWindow = organisations.filter((org) => !windowKey || windowOf(org) === windowKey);
   const ofAsked = asking ? (ofWindow.find((org) => org.id === organisationId) ?? ofWindow[0] ?? null) : null;
   // R27: /diaspora, /micro-importation... for a solution the account has not opened.
   const askedClosed = space === 'international' && INTERNATIONAL_SOLUTIONS.includes(askedPublic) && !userSolutions(user).includes(askedPublic);
-  if (mine.data && ofAsked && organisationId !== ofAsked.id) setOrganisationId(ofAsked.id);
   const current = asking ? (ofAsked?.id ?? null) : known ? organisationId : ((organisations.find((org) => org.role === 'owner') ?? organisations[0])?.id ?? null);
+  // Kept choices brought in line AFTER the render: changing them during it
+  // updated the space switch of the top bar in the middle of this render.
+  const loaded = Boolean(mine.data);
+  const askedId = ofAsked?.id ?? null;
+  useEffect(() => {
+    if (!loaded) return;
+    if (windowKey && windowKey !== storedPublic) setStoredPublic(windowKey);
+    if (askedId && organisationId !== askedId) setOrganisationId(askedId);
+    else if (!askedId && organisationId && !known) setOrganisationId(null);
+  }, [loaded, windowKey, storedPublic, askedId, organisationId, known, setStoredPublic, setOrganisationId]);
   const currentRole = organisations.find((org) => org.id === current)?.role ?? null;
   // R25-01: the space is named after the public of the window (or, before one
   // exists, of the account): « Espace Diaspora », « Espace PME »...
@@ -253,6 +261,10 @@ function BusinessSpace({ space }) {
               management dashboard comes once it is created. */}
           {current === 'home' && entreprise.publicKey === 'PUB-03' && (
             <StartupCreationPath can={can} run={run} tabs={tabs} onOpen={setTab} onCreated={() => window.location.assign(spaceByKey(space).home)} />
+          )}
+          {/* R22-03: the start guide of the public (tab 09_PARCOURS), at the head of its home. */}
+          {current === 'home' && entreprise.publicKey && entreprise.publicKey !== 'PUB-03' && (
+            <BusinessJourney can={can} run={run} tabs={tabs} publicKey={entreprise.publicKey} onOpen={setTab} />
           )}
           {/* ECR-0073 (2026-12-07): the cash register, at the top of the Micro-entreprise's home. */}
           {current === 'home' && can('cashbook.read') && <CashSection business={entreprise} can={can} run={run} />}

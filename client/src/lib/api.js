@@ -114,6 +114,7 @@ async function request(path, { method = 'GET', body, signal, idempotencyKey, ifM
 // different write, or the same one once answered, goes through as usual.
 const inFlight = new Map();
 function once(method, path, body, options) {
+  readsInFlight.clear();
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   if (isForm) return request(path, { ...options, method, body });
   const key = `${method} ${path} ${body === undefined ? '' : JSON.stringify(body)}`;
@@ -123,8 +124,36 @@ function once(method, path, body, options) {
   return pending;
 }
 
+// 2026-12-08 (« Aujourd'hui » read twice at once: by the sidebar for its count
+// and by the page): the SAME reading asked again while the first is still on
+// its way shares that first answer instead of making the server compute it
+// twice. Each caller keeps its own cancellation. Any write forgets what is on
+// its way, so a reading asked after a change is always a fresh one.
+const readsInFlight = new Map();
+const abortError = () => new DOMException('Aborted', 'AbortError');
+function sharedGet(path, options = {}) {
+  const { signal, ...rest } = options;
+  if (Object.keys(rest).length > 0) return request(path, options);
+  const headers = typeof window === 'undefined' ? {} : organisationHeader(path);
+  const key = `${path} ${JSON.stringify(headers)} ${JSON.stringify(languageHeader())}`;
+  let pending = readsInFlight.get(key);
+  if (!pending) {
+    pending = request(path).finally(() => {
+      if (readsInFlight.get(key) === pending) readsInFlight.delete(key);
+    });
+    readsInFlight.set(key, pending);
+  }
+  if (!signal) return pending;
+  if (signal.aborted) return Promise.reject(abortError());
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(abortError());
+    signal.addEventListener('abort', onAbort, { once: true });
+    pending.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
 export const api = {
-  get: (path, options) => request(path, options),
+  get: (path, options) => sharedGet(path, options),
   post: (path, body, options) => once('POST', path, body, options),
   put: (path, body, options) => once('PUT', path, body, options),
   patch: (path, body, options) => once('PATCH', path, body, options),
@@ -135,6 +164,7 @@ export const api = {
     // Text fields go BEFORE the file (multipart readers see them first).
     Object.entries(options?.fields ?? {}).forEach(([key, value]) => form.append(key, value));
     form.append('file', file);
+    readsInFlight.clear();
     return request(path, { ...options, method: 'POST', body: form });
   },
   // GETs a stored file (a receipt, the scan of an invoice) with the headers of the page — the
