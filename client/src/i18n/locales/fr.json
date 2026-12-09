@@ -6066,7 +6066,7 @@
         "sales": "Ventes et achats",
         "stock": "Stock",
         "trade": "Import-export",
-        "projects": "Projets et patrimoine",
+        "projects": "Projets",
         "funding": "Financement et partenaires",
         "hr": "Personnel",
         "tools": "Outils",
@@ -6221,7 +6221,13 @@
         "trade": "Vendre et acheter",
         "funding": "Projets et financement",
         "people": "Personnel et comptes",
-        "organisation": "Organisation"
+        "organisation": "Organisation",
+        "direction": "Direction financière",
+        "performance": "Performance",
+        "treasury": "Trésorerie",
+        "pilotage": "Pilotage",
+        "financing": "Financement",
+        "activity": "Activité et équipe"
       },
       "stepStart": "Solde de départ",
       "stepPlan": "Le plan semaine par semaine",
@@ -6253,6 +6259,19 @@
         "PUB-10": {
           "projects": "Projets en Algérie et patrimoine",
           "funding": "Financement des projets"
+        },
+        "PUB-06": {
+          "home": "Accueil de la direction financière",
+          "accounting": "Résultat et situation financière",
+          "analytics": "Ratios, coûts et marges",
+          "steer": "Trésorerie, 13 semaines, BFR et budget",
+          "sales": "Ventes, créances et relances",
+          "purchasing": "Fournisseurs et achats",
+          "stock": "Stocks et immobilisation",
+          "projects": "Projets financiers",
+          "risks": "Risques, dette et couverture",
+          "tools": "Diagnostic et comparateurs",
+          "funding": "Factures mobilisables, financement et passeport"
         }
       },
       "variantOf": "Variante de",
@@ -6551,7 +6570,8 @@
       "valued": "Nouvelle valeur enregistrée.",
       "rateOptional": "Sans cours, ce bien est gardé dans sa devise et n’entre pas dans le total consolidé.",
       "addHolding": "Ajouter",
-      "holdingCreated": "Ajouté au patrimoine."
+      "holdingCreated": "Ajouté au patrimoine.",
+      "projectsTitleBusiness": "Projets financiers"
     },
     "tools": {
       "years": "{{n}} an(s)",
@@ -9154,6 +9174,52 @@
         "nameCertificateDoc": "Certificat de dénomination",
         "statutesDoc": "Statuts notariés",
         "capitalCertificate": "Attestation de dépôt du capital"
+      }
+    },
+    "debt": {
+      "title": "Dette et couverture",
+      "intro": "Vos emprunts, crédits-bails et découverts, tels que vos contrats les prévoient : ce qui reste dû, les échéances des 12 prochains mois et leur couverture par ce que votre activité a réellement encaissé. FINCLUDIA ne prête rien et ne rembourse rien.",
+      "total": "Dette financière",
+      "due12": "Échéances à 12 mois",
+      "coverage": "Couverture du service de la dette",
+      "coverageHint": "Encaissements moins paiements des 12 derniers mois, rapportés aux échéances des 12 prochains mois. Au-dessous de 1, l’activité ne couvre pas les échéances.",
+      "none": "Aucun emprunt déclaré. Ajoutez le premier à partir de son contrat.",
+      "kind": "Nature",
+      "label": "Intitulé",
+      "lender": "Prêteur",
+      "principal": "Montant emprunté",
+      "outstanding": "Reste dû aujourd’hui",
+      "installment": "Échéance",
+      "frequency": "Rythme",
+      "ratePct": "Taux annuel % (facultatif)",
+      "startAt": "Début",
+      "endAt": "Dernière échéance",
+      "guarantee": "Garantie (facultatif)",
+      "create": "Ajouter l’emprunt",
+      "created": "Emprunt ajouté.",
+      "newOutstanding": "Nouveau reste dû",
+      "update": "Mettre à jour",
+      "updated": "Emprunt mis à jour.",
+      "markRepaid": "Marquer remboursé",
+      "repaidOk": "Emprunt marqué remboursé.",
+      "line": "Reste dû {{outstanding}} sur {{principal}} · échéance {{installment}} {{frequency}} · jusqu’au {{end}}",
+      "rate": "taux {{rate}} %",
+      "next": "{{count}} échéance(s) dans les 12 mois : {{amount}}",
+      "guaranteeLine": "Garantie : {{guarantee}}",
+      "kinds": {
+        "loan": "Emprunt",
+        "leasing": "Crédit-bail",
+        "overdraft": "Découvert",
+        "other": "Autre"
+      },
+      "frequencies": {
+        "monthly": "mensuelle",
+        "quarterly": "trimestrielle",
+        "yearly": "annuelle"
+      },
+      "statuses": {
+        "active": "En cours",
+        "repaid": "Remboursé"
       }
     }
   },
@@ -12780,79 +12846,81 @@
       "LYC": {
         "name": "Avenir — lycéens",
         "contents": "L’argent, le budget, la banque, la sécurité numérique, l’épargne, les études et le premier salaire.",
-        "certificate": "Certificat pédagogique de parcours Avenir"
+        "certificate": "Certification : Passeport Avenir — Bases financières"
       },
       "ETU": {
         "name": "Campus — étudiants",
         "contents": "Budget d’études, autonomie, aides, premier emploi et fiche de paie.",
-        "certificate": "Certificat pédagogique Campus"
+        "certificate": "Certification : Passeport Campus — Autonomie financière"
       },
       "JAC": {
         "name": "Premier Revenu — jeunes actifs",
         "contents": "Premier salaire, réserve de sécurité, dettes, projets et financement.",
-        "certificate": "Certificat Premier Revenu"
+        "certificate": "Certification : Premier Revenu — Pilotage financier"
       },
       "SAL": {
         "name": "Mon Argent — salariés",
         "contents": "Pilotage mensuel, objectifs, dettes, patrimoine et retraite.",
-        "certificate": "Certificat Pilotage financier personnel"
+        "certificate": "Certification : Pilotage financier personnel"
       },
       "EPG": {
         "name": "Épargne & Investissement — épargnants",
         "contents": "Inflation, épargne, risque, diversification et portefeuille fictif.",
-        "certificate": "Certificat pédagogique Épargne"
+        "certificate": "Certification : Épargne & Investissement — Bases"
       },
       "PUB-01": {
         "name": "Profession libérale",
         "contents": "Honoraires, charges, encaissements, obligations fiscales et sociales, financement de l’activité.",
-        "certificate": "Certificat Gestion du cabinet"
+        "certificate": "Certification : Pilotage financier — Profession libérale"
       },
       "PUB-02": {
         "name": "Auto-entrepreneur",
         "contents": "Ventes et factures, seuil du régime, déclarations, trésorerie et protection sociale.",
-        "certificate": "Certificat Gestion de l’auto-entreprise"
+        "certificate": "Certification : Gestion financière Auto-entrepreneur"
       },
       "PUB-03": {
         "name": "Startup en création",
         "contents": "Idée, hypothèses à valider, premiers clients, budget de lancement et jalons.",
-        "certificate": "Certificat Lancer son projet"
+        "certificate": "Certification : Startup Finance & Runway"
       },
       "PUB-04": {
         "name": "Startup en activité",
         "contents": "Modèle économique, trésorerie et autonomie, levée de fonds, capital et dilution.",
-        "certificate": "Certificat Piloter une startup"
+        "certificate": "Certification : Finance & Pilotage Startup"
       },
       "PUB-05": {
         "name": "Micro-entreprise",
         "contents": "Caisse, ventes, dépenses, stock, marges et besoin en fonds de roulement.",
-        "certificate": "Certificat Gestion de la micro-entreprise"
+        "certificate": "Certification : Gestion financière Micro-entreprise"
       },
       "PUB-06": {
         "name": "PME",
         "contents": "Trésorerie à 13 semaines, budgets, achats, ventes, analytique et pilotage.",
-        "certificate": "Certificat Pilotage financier de la PME"
+        "certificate": "Certification : Pilotage financier PME"
       },
       "PUB-07": {
         "name": "PMI",
         "contents": "Production, coûts de revient, stocks, cycle industriel, BFR et investissements.",
-        "certificate": "Certificat Pilotage financier industriel"
+        "certificate": "Certification : Pilotage financier industriel PMI"
       },
       "PUB-08": {
         "name": "Micro-importation",
         "contents": "Opérations d’importation, coût de revient rendu, documents, change et revente.",
-        "certificate": "Certificat Micro-importation"
+        "certificate": "Certification : Micro-Import Finance & Compliance"
       },
       "PUB-09": {
         "name": "Commerce international",
         "contents": "Importation et exportation, partenaires, paiements, douane et risque de change.",
-        "certificate": "Certificat Commerce international"
+        "certificate": "Certification : Commerce international — Finance & opérations"
       },
       "PUB-10": {
         "name": "Diaspora",
         "contents": "Projets en Algérie depuis l’étranger, patrimoine en plusieurs devises, preuves et suivi.",
-        "certificate": "Certificat Projets de la diaspora"
+        "certificate": "Certification : Diaspora Finance & Projet Algérie"
       }
-    }
+    },
+    "level": "Niveau conseillé : {{level}}",
+    "stepsLabel": "Les étapes du parcours"
   },
   "investors": {
     "invalid": "Un montant ou un pourcentage n’est pas valide.",
@@ -13543,237 +13611,421 @@
     "hide": "Masquer les étapes",
     "steps": {
       "PUB-01": {
-        "fiche": {
-          "title": "Se déclarer",
-          "hint": "Profession, titre, autorisation et régime déclaré : complétez la fiche de votre cabinet."
+        "adhesion": {
+          "title": "Adhésion et exercice",
+          "hint": "Profession, ordre ou agrément, cabinet, exercice et régime : la fiche du cabinet et ses obligations."
         },
-        "activite": {
-          "title": "Enregistrer son activité",
-          "hint": "Vos prestations, leur tarif et leur unité : acte, heure, jour ou dossier."
+        "prestations": {
+          "title": "Catalogue des prestations",
+          "hint": "Actes et prestations, prix, durée et coût direct : votre grille d’honoraires."
         },
-        "facturer": {
-          "title": "Facturer et encaisser",
-          "hint": "Devis, factures d’honoraires, encaissements et relances."
+        "devis": {
+          "title": "Prospection et devis",
+          "hint": "Client, mission, lignes et échéancier : un devis enregistré, envoyé ou accepté."
         },
-        "rentabilite": {
-          "title": "Mesurer la rentabilité",
-          "hint": "Revenus, charges professionnelles et trésorerie du cabinet."
+        "dossiers": {
+          "title": "Dossiers et temps",
+          "hint": "Heures productives et coûts par dossier : la rentabilité par dossier et par heure."
         },
-        "projets": {
-          "title": "Gérer ses projets",
-          "hint": "S’équiper ou investir : comparer et préparer un financement."
+        "facture": {
+          "title": "Facture et créance",
+          "hint": "Devis accepté, service rendu, numéro et échéance : la facture et le solde dû."
         },
-        "cloturer": {
-          "title": "Vérifier et clôturer",
-          "hint": "Obligations fiscales et sociales, et revue du mois."
+        "encaissement": {
+          "title": "Encaissement et recouvrement",
+          "hint": "Paiements reçus, avec leur pièce : statut partiel ou total, retards et relances."
+        },
+        "charges": {
+          "title": "Charges professionnelles",
+          "hint": "Vos dépenses justifiées : coûts, marge et trésorerie."
+        },
+        "obligations": {
+          "title": "Obligations fiscales et sociales",
+          "hint": "Régime, dates et assiettes : le calendrier, les provisions indicatives et les documents."
+        },
+        "tresorerie": {
+          "title": "Trésorerie et provisions",
+          "hint": "Solde réel, factures échues et charges à venir : la trésorerie libre, en scénario normal et tendu."
+        },
+        "investir": {
+          "title": "Investir et comparer",
+          "hint": "Un équipement : comptant, crédit ou location, comparés."
+        },
+        "passeport": {
+          "title": "Passeport et revue mensuelle",
+          "hint": "Historique, ratios et pièces : le rapport du mois, les actions et un passeport partageable."
         }
       },
       "PUB-02": {
-        "fiche": {
-          "title": "Démarrer",
-          "hint": "Statut, activité et paramètres de votre entreprise."
+        "profil": {
+          "title": "Profil et statut",
+          "hint": "Activité, lieu, inscription, carte et date de début : votre parcours administratif."
         },
-        "recettes": {
-          "title": "Suivre les recettes",
-          "hint": "Chaque encaissement, au fil de l’eau, dans le journal des recettes."
+        "activites": {
+          "title": "Recherche des activités",
+          "hint": "Retrouver votre activité dans le répertoire autorisé, avec sa source."
+        },
+        "carte": {
+          "title": "Carte et échéances",
+          "hint": "Numéro de carte, justificatifs et dates d’expiration, avec rappel."
         },
         "facturer": {
-          "title": "Facturer",
-          "hint": "Devis puis factures, règlements partiels compris."
+          "title": "Du devis à la facture",
+          "hint": "Client, prestation, coûts directs et échéance : la facture, sa marge et la créance."
         },
-        "charges": {
-          "title": "Piloter les charges",
-          "hint": "Dépenses, marge et trésorerie."
+        "journal": {
+          "title": "Journal des factures",
+          "hint": "Un registre triable, avec ses justificatifs, à exporter."
         },
-        "conforme": {
-          "title": "Rester conforme",
-          "hint": "Seuils, impôt et cotisations à leur échéance."
+        "reglements": {
+          "title": "Règlements partiels",
+          "hint": "Ce qui est reçu, ce qui reste dû, et la prévision revue."
         },
-        "progresser": {
-          "title": "Progresser et financer",
-          "hint": "Préparer un financement ou l’évolution vers un autre statut."
+        "clients": {
+          "title": "Clients et récurrence",
+          "hint": "La dépendance à un client et les relances à faire."
+        },
+        "depenses": {
+          "title": "Dépenses et marge",
+          "hint": "Achats, frais et coût des missions : la marge et son évolution."
+        },
+        "fiscal": {
+          "title": "Impôt et cotisations",
+          "hint": "Chiffre d’affaires, régime et situation sociale : l’assiette, les échéances et les documents."
+        },
+        "seuils": {
+          "title": "Surveillance des seuils",
+          "hint": "Le chiffre d’affaires de l’année face au plafond du régime."
+        },
+        "prevision": {
+          "title": "Prévision et équipement",
+          "hint": "Encaissements, dépenses et projet : les tensions de trésorerie et les options."
+        },
+        "evolution": {
+          "title": "Passeport et évolution",
+          "hint": "Votre passeport, et la liste des démarches pour changer de statut."
         }
       },
       "PUB-04": {
-        "fiche": {
-          "title": "Créer l’espace société",
-          "hint": "La fiche de la société et l’équipe qui y travaille."
+        "active": {
+          "title": "Passer en startup active",
+          "hint": "Date de création, activité, comptes et associés : votre espace d’entreprise."
         },
         "revenus": {
-          "title": "Mesurer les revenus",
-          "hint": "Ventes, factures et revenus récurrents."
+          "title": "Produits et revenus",
+          "hint": "Contrats, abonnements, revenus récurrents ou ponctuels : revenu mensuel récurrent et croissance."
         },
-        "tresorerie": {
-          "title": "Protéger la trésorerie",
-          "hint": "Budget, trésorerie et mois d’autonomie."
+        "acquisition": {
+          "title": "Acquisition et fidélisation",
+          "hint": "Dépenses d’acquisition, nouveaux clients et cohortes : l’économie unitaire."
         },
-        "produit": {
-          "title": "Piloter le produit",
-          "hint": "Hypothèses, tests et jalons du produit."
+        "autonomie": {
+          "title": "Budget, trésorerie et autonomie",
+          "hint": "Trésorerie confirmée et sorties mensuelles : combien de mois devant vous."
         },
         "levee": {
-          "title": "Préparer la levée",
-          "hint": "Partenaires, investisseurs et dossier de financement."
+          "title": "Croissance et levée",
+          "hint": "Besoins, valorisation, montant et associés : le capital nécessaire et l’effet sur les parts."
         },
-        "partager": {
-          "title": "Clôturer et partager",
-          "hint": "Les rapports de gestion à partager."
+        "investisseurs": {
+          "title": "Investisseurs et dossier",
+          "hint": "Preuves produit, traction et autorisations : la salle documentaire et le dossier investisseurs."
+        },
+        "revue": {
+          "title": "Revue et décision",
+          "hint": "Résultats des tests, trésorerie et jalons : poursuivre, réviser ou arrêter."
         }
       },
       "PUB-05": {
-        "fiche": {
-          "title": "Paramétrer l’activité",
-          "hint": "Profil du commerce et caisse de départ."
+        "profil": {
+          "title": "Profil du commerce",
+          "hint": "Statut, secteur, point de vente, caisse et devise."
         },
-        "produits": {
-          "title": "Configurer les produits",
-          "hint": "Vos articles, leur prix et leur stock de départ."
+        "caisse": {
+          "title": "Caisse d’ouverture",
+          "hint": "Solde d’ouverture, moyens de paiement et caissier : le journal de caisse."
         },
-        "vendre": {
-          "title": "Vendre et facturer",
-          "hint": "Ventes au comptant ou à crédit, factures et recouvrement."
+        "comptant": {
+          "title": "Vente au comptant",
+          "hint": "Article, quantité, prix et paiement : le reçu, la marge et le stock."
         },
-        "marge": {
-          "title": "Suivre le stock et la marge",
-          "hint": "Stock, réapprovisionnement, charges et marge."
+        "credit": {
+          "title": "Vente à crédit ou facture",
+          "hint": "Client, conditions et échéance : le journal des clients et des factures."
         },
-        "projet": {
-          "title": "Gérer un projet",
-          "hint": "Un projet, ses risques et ses décisions."
+        "recouvrement": {
+          "title": "Recouvrement",
+          "hint": "Versements des clients : l’ancienneté des créances et les relances."
         },
-        "financer": {
-          "title": "Financer et clôturer",
-          "hint": "Obligations, besoin en fonds de roulement et financement."
+        "achats": {
+          "title": "Achats et fournisseurs",
+          "hint": "Commande, réception, fournisseur et prix : l’échéancier des achats."
+        },
+        "stock": {
+          "title": "Stock simplifié",
+          "hint": "Articles, entrées et sorties : le stock disponible et les ruptures à venir."
+        },
+        "charges": {
+          "title": "Charges et coûts",
+          "hint": "Dépenses et coût des produits : la marge et les articles qui perdent de l’argent."
+        },
+        "seuil": {
+          "title": "Seuil de rentabilité",
+          "hint": "Prix, charges fixes et coûts variables : le point mort et la marge de sécurité."
+        },
+        "bfr": {
+          "title": "Besoin en fonds de roulement",
+          "hint": "Stock, créances et fournisseurs : le besoin et la date de tension."
+        },
+        "reappro": {
+          "title": "Réapprovisionner",
+          "hint": "Stock minimum, délai et demande : la liste d’achats proposée."
+        },
+        "financement": {
+          "title": "Obligations et financement",
+          "hint": "Vos chiffres et vos équipements : le rapport et le passeport financier."
         }
       },
       "PUB-06": {
-        "fiche": {
-          "title": "Ouvrir l’entreprise",
-          "hint": "Fiche de la société, membres et habilitations."
+        "espace": {
+          "title": "Espace et habilitations",
+          "hint": "Forme, établissements, équipes et rôles : le cockpit de direction par entité et période."
         },
-        "importer": {
-          "title": "Importer la comptabilité",
-          "hint": "Reprendre vos données comptables ou de votre ERP par import."
+        "import": {
+          "title": "Import des données comptables",
+          "hint": "Balance, factures et historiques de votre comptabilité ou ERP : lot accepté ou rejeté, tracé."
         },
-        "analyser": {
-          "title": "Analyser les finances",
-          "hint": "Situation, résultat, ratios et coûts."
+        "ventes": {
+          "title": "Ventes et créances",
+          "hint": "Factures, avoirs, relances et règlements : le recouvrement et la concentration des clients."
         },
-        "financer": {
-          "title": "Prévoir et financer",
-          "hint": "Budget, trésorerie, besoin en fonds de roulement et financement."
+        "resultat": {
+          "title": "Situation et résultat",
+          "hint": "Comptes et périodes : les états de gestion comparés, avec leur source."
+        },
+        "ratios": {
+          "title": "Ratios et coûts",
+          "hint": "Résultat, achats, segments et centres : le diagnostic par client, produit et projet."
+        },
+        "tresorerie": {
+          "title": "Position de trésorerie",
+          "hint": "Solde réel, mouvements, créances et dettes à date : les tensions et les actions."
+        },
+        "bfr": {
+          "title": "BFR et cycle",
+          "hint": "Stocks, créances et fournisseurs : ce qui fait évoluer votre besoin en fonds de roulement."
+        },
+        "budget": {
+          "title": "Budget et réalisé",
+          "hint": "Budget, version et réalisé de la période : les écarts et les actions correctrices."
         },
         "projets": {
-          "title": "Piloter les projets",
-          "hint": "Projets, risques et arbitrages."
+          "title": "Projets financiers",
+          "hint": "Investissements, responsables, jalons et coûts réels : le suivi et les alertes de chaque projet."
         },
-        "cloturer": {
-          "title": "Clôturer et partager",
-          "hint": "Rapports de gestion et passeport financier."
+        "risques": {
+          "title": "Risques et dette",
+          "hint": "Contrats, garanties, service de la dette et risques : les décisions de pilotage."
+        },
+        "factures": {
+          "title": "Mobilisation des factures",
+          "hint": "Créances et pièces : les factures candidates à un financement, et le bordereau."
+        },
+        "financement": {
+          "title": "Orientation du financement",
+          "hint": "But, horizon, montant et apport : des scénarios et des options, sans recommandation."
+        },
+        "passeport": {
+          "title": "Passeport et clôture",
+          "hint": "États, documents et consentement : le passeport exportable et les actions."
         }
       },
       "PUB-07": {
-        "usine": {
-          "title": "Préparer l’usine",
-          "hint": "Sites, ateliers et périmètre industriel."
+        "perimetre": {
+          "title": "Périmètre industriel",
+          "hint": "Sites, ateliers, gammes et responsables."
         },
         "nomenclatures": {
-          "title": "Structurer les nomenclatures",
-          "hint": "Nomenclatures et gammes de vos produits."
+          "title": "Nomenclatures et gammes",
+          "hint": "Références, quantités, opérations et coûts standard : la nomenclature validée."
+        },
+        "ordres": {
+          "title": "Ordres de fabrication",
+          "hint": "Produit, lot, quantité, poste et dates : le plan d’exécution et le coût prévu."
+        },
+        "matieres": {
+          "title": "Consommation des matières",
+          "hint": "Sorties de lots, coûts et pertes : la valeur des encours et des consommations."
         },
         "capacite": {
-          "title": "Mesurer la capacité",
-          "hint": "Ordres de fabrication, consommations, capacité et charge."
+          "title": "Capacité et charge",
+          "hint": "Calendrier, machines, cadences et temps : les goulots d’étranglement."
         },
-        "rentabilite": {
-          "title": "Calculer la rentabilité",
-          "hint": "Coûts de revient et marge par référence."
+        "qualite": {
+          "title": "Qualité et rebuts",
+          "hint": "Unités produites, rebuts, causes et coûts : les corrections prioritaires."
         },
-        "projets": {
-          "title": "Exécuter les projets",
-          "hint": "Projets d’investissement, risques et arbitrages."
+        "revient": {
+          "title": "Coûts de revient",
+          "hint": "Matières, main-d’œuvre et frais : la marge industrielle par unité."
         },
-        "cloturer": {
-          "title": "Décider et clôturer",
-          "hint": "Rapports de direction et dossier de financement."
+        "marge": {
+          "title": "Marge par référence",
+          "hint": "Coût, prix net, volume et retours : le classement de rentabilité."
+        },
+        "appro": {
+          "title": "Approvisionnements",
+          "hint": "Besoins des nomenclatures, stock, commandes et délais : le plan d’achat et le risque de rupture."
+        },
+        "bfr": {
+          "title": "BFR industriel",
+          "hint": "Encours, stocks, créances et dettes : la tension liée aux stocks et à la production."
+        },
+        "maintenance": {
+          "title": "Maintenance et énergie",
+          "hint": "Arrêts, consommation et coût de l’énergie : le plan de maintenance et l’efficacité."
+        },
+        "investissement": {
+          "title": "Investissement et arbitrage",
+          "hint": "Machine, durée, coûts, gain de capacité et financement : trois scénarios comparés."
+        },
+        "dossier": {
+          "title": "Dossier de financement et clôture",
+          "hint": "Investissements, carnet de commandes, ratios et preuves : le dossier pour un partenaire."
         }
       },
       "PUB-08": {
+        "situation": {
+          "title": "Vérifier ma situation",
+          "hint": "Statut, carte, autorisation et nature des marchandises : les conditions remplies, manquantes ou à confirmer."
+        },
         "operation": {
           "title": "Créer une opération",
-          "hint": "Une opération de micro-importation, avec son fournisseur."
+          "hint": "Déplacement, pays d’achat, marchandises et quantités : le dossier daté et ses prochaines étapes."
         },
         "achat": {
-          "title": "Enregistrer l’achat extérieur",
-          "hint": "Montant, devise et date de l’achat."
+          "title": "Enregistrer l’achat à l’étranger",
+          "hint": "Facture, fournisseur, prix et devise : le journal des achats et la valeur convertie."
         },
         "cout": {
-          "title": "Calculer le coût rendu",
-          "hint": "Transport, frais et droits ajoutés à l’achat."
+          "title": "Coût rendu",
+          "hint": "Prix, change, transport, assurance, voyage et droits : le coût total et unitaire."
         },
         "reception": {
           "title": "Réceptionner les marchandises",
-          "hint": "Les quantités reçues entrent en stock."
+          "hint": "Quantités déclarées, reçues et abîmées : le stock par lot et son coût."
         },
         "prix": {
-          "title": "Fixer un prix cible et une marge",
-          "hint": "Le prix de vente et la marge visée."
+          "title": "Prix cible et marge",
+          "hint": "Coût rendu, marge visée et frais de vente : le prix plancher et le résultat du lot."
         },
         "pieces": {
-          "title": "Préparer les pièces",
-          "hint": "Factures, documents de transport et déclarations."
+          "title": "Pièces et déclarations",
+          "hint": "Document d’achat, autorisation et déclaration : la liste des pièces et leur statut."
+        },
+        "pilotage": {
+          "title": "Piloter les opérations",
+          "hint": "Valeur des lots, coût rendu, marge, pièces et trésorerie."
+        },
+        "tresorerie": {
+          "title": "Besoin de trésorerie",
+          "hint": "Achats, frais avant vente, stockage et encaissements : le pic de besoin et la réserve nécessaire."
+        },
+        "journal": {
+          "title": "Journal des opérations et limites",
+          "hint": "Par opération : valeur, déplacements et justificatifs, face aux seuils."
         }
       },
       "PUB-09": {
         "operation": {
           "title": "Qualifier une opération",
-          "hint": "Import ou export, partenaire et marchandise."
+          "hint": "Type, pays, partenaire, marchandise, devise et montant : la feuille de route."
+        },
+        "partenaire": {
+          "title": "Vérifier le partenaire",
+          "hint": "Fournisseur ou client à l’étranger : sa fiche et son niveau documentaire."
         },
         "incoterms": {
-          "title": "Comparer Incoterms et paiements",
-          "hint": "Qui paie quoi, et le moyen de paiement adapté."
+          "title": "Comparer les Incoterms",
+          "hint": "Qui organise, paie et supporte le risque à chaque étape."
+        },
+        "paiement": {
+          "title": "Moyens de paiement",
+          "hint": "Virement, remise ou crédit documentaire, comparés."
+        },
+        "exposition": {
+          "title": "Montants exposés au change",
+          "hint": "Devise, montant et échéance : l’exposition et sa contre-valeur."
         },
         "change": {
-          "title": "Mesurer le risque de change",
-          "hint": "Montants exposés et effet d’une variation du change."
+          "title": "Simuler une variation de change",
+          "hint": "L’effet sur le coût, la marge et le besoin de trésorerie."
         },
         "transport": {
-          "title": "Piloter transport et banque",
-          "hint": "Expédition, étapes bancaires et documentaires."
+          "title": "Transport et expédition",
+          "hint": "Transporteur, dates et pièces : l’échéancier logistique."
+        },
+        "banque": {
+          "title": "Étapes bancaires et documentaires",
+          "hint": "Domiciliation, documents et exceptions : le parcours de conformité et ses preuves."
         },
         "douane": {
-          "title": "Organiser les documents douaniers",
-          "hint": "Les pièces de chaque opération, rangées et retrouvables."
+          "title": "Documents douaniers",
+          "hint": "Facture, liste de colisage, déclaration et origine : le dossier et ses anomalies."
         },
         "marge": {
-          "title": "Calculer coût rendu et marge",
-          "hint": "Le coût rendu de l’opération et sa marge."
+          "title": "Coût rendu et marge",
+          "hint": "Marchandise, transport, assurance, douane, banque et change : le coût et la marge de l’opération."
+        },
+        "risques": {
+          "title": "Risques pays, transport et partenaire",
+          "hint": "Probabilité, impact, garantie et revue : le registre des risques et les mesures."
+        },
+        "pilotage": {
+          "title": "Piloter les opérations",
+          "hint": "Exposition, marge, trésorerie, litiges et documents."
         }
       },
       "PUB-10": {
         "patrimoine": {
-          "title": "Créer le patrimoine multi-pays",
-          "hint": "Vos biens en Algérie et à l’étranger, avec leurs justificatifs."
+          "title": "Patrimoine dans plusieurs pays",
+          "hint": "Actifs et dettes par pays et devise : la valeur nette."
+        },
+        "actif": {
+          "title": "Documenter un actif",
+          "hint": "Type, pays, devise, valeur et justificatif."
         },
         "projet": {
           "title": "Créer un projet à distance",
-          "hint": "Le projet, son budget et son plan de réalisation."
+          "hint": "Nature, lieu, responsable, budget et date cible."
+        },
+        "jalons": {
+          "title": "Suivre le plan de réalisation",
+          "hint": "Jalons, responsables et preuves : les retards et l’avancement."
         },
         "depenses": {
           "title": "Justifier les dépenses",
-          "hint": "Chaque dépense avec sa pièce justificative."
+          "hint": "Facture, montant, devise et pièce : le consommé et le reste du budget."
         },
-        "suivi": {
-          "title": "Comparer budget et réalisé",
-          "hint": "Où en est le projet par rapport à son budget."
+        "ecart": {
+          "title": "Budget et réalisé",
+          "hint": "L’écart, le budget restant et la projection."
         },
         "change": {
-          "title": "Simuler l’effet de change",
-          "hint": "Ce que coûte le projet si le change varie."
+          "title": "Effet du change sur un projet",
+          "hint": "Contre-valeur et fourchette de scénarios."
         },
-        "partager": {
+        "demarches": {
+          "title": "Démarches d’investissement",
+          "hint": "Type de projet, région et apport : les démarches, les pièces et les interlocuteurs."
+        },
+        "controle": {
+          "title": "Contrôler ses projets à distance",
+          "hint": "Budget, avancement, décaissements, preuves et alertes."
+        },
+        "rapport": {
           "title": "Partager un rapport",
-          "hint": "Un rapport du projet pour vos mandataires."
+          "hint": "Le rapport du projet pour vos mandataires, et l’historique des accès."
         }
       }
     }

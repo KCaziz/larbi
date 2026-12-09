@@ -1,6 +1,6 @@
 // Académie FINCLUDIA (2026-12-07): a space of its own for learning, reached directly — every public's parcours,
 // the person's own first, with the formations recommended to each public. Reads only what the e-learning writes.
-import { ACADEMY_BUSINESS_TRACKS } from '../constants/finAcademy.js';
+import { ACADEMY_BUSINESS_TRACKS, ACADEMY_PATHS } from '../constants/finAcademy.js';
 import { EDUCATION_PROFILES } from '../constants/finEducation.js';
 import { isCollectivePublic } from '../constants/finPublics.js';
 
@@ -24,23 +24,34 @@ export async function academyView(prisma, user) {
   const state = new Map(enrollments.map((e) => [e.formationId, e.completedAt ? 'termine' : 'en_cours']));
   const card = (f) => ({ slug: f.slug, title: f.title, subtitle: f.subtitle, level: f.level, etat: state.get(f.id) ?? null });
 
+  // 2026-12-09: a parcours is the ordered list of the referential's thematic formations for its public
+  // (ACADEMY_PATHS); a formation written by the client at the parcours' own address comes first. The button
+  // opens the first formation not finished yet.
+  const bySlug = new Map(formations.map((f) => [f.slug, f]));
   const views = tracks.map((track) => {
-    const parcours = formations.find((f) => f.slug === track.slug) ?? null;
-    const recommended = formations.filter((f) => f.slug !== track.slug && (f.educationProfiles ?? []).includes(track.code)).slice(0, PER_TRACK);
+    const path = ACADEMY_PATHS[track.code] ?? { niveau: null, formations: [] };
+    const steps = [track.slug, ...path.formations].map((slug) => bySlug.get(slug)).filter(Boolean).map(card);
+    const inSteps = new Set(steps.map((f) => f.slug));
+    const recommended = formations.filter((f) => !inSteps.has(f.slug) && (f.educationProfiles ?? []).includes(track.code)).slice(0, PER_TRACK);
+    const next = steps.find((f) => f.etat !== 'termine') ?? steps[0] ?? null;
+    const etat = steps.length === 0 ? null : steps.every((f) => f.etat === 'termine') ? 'termine' : steps.some((f) => f.etat) ? 'en_cours' : null;
     return {
       code: track.code,
       groupe: track.group,
+      niveau: path.niveau,
       pourVous: mine.has(track.code),
-      statut: parcours ? 'publie' : 'en_preparation',
-      parcours: parcours ? card(parcours) : null,
+      statut: steps.length > 0 ? 'publie' : 'en_preparation',
+      parcours: next ? { ...next, etat } : null,
+      etapes: steps,
       formations: recommended.map(card),
     };
   });
+  const inSomePath = new Set(views.flatMap((v) => v.etapes.map((f) => f.slug)));
   return {
     mesParcours: views.filter((v) => v.pourVous).map((v) => v.code),
     parcours: [...views.filter((v) => v.pourVous), ...views.filter((v) => !v.pourVous)],
-    // Formations for every public: the open library.
-    pourTous: formations.filter((f) => (f.educationProfiles ?? []).length === 0).slice(0, 12).map(card),
+    // Formations for every public: the open library, without those already in a parcours.
+    pourTous: formations.filter((f) => (f.educationProfiles ?? []).length === 0 && !inSomePath.has(f.slug)).slice(0, 12).map(card),
     totalFormations: formations.length,
   };
 }

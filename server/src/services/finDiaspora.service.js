@@ -1,6 +1,8 @@
 import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { patrimonyView, projectView } from './finDiasporaView.service.js';
+import { PROJECT_NATURES } from '../constants/finDiaspora.js';
+import { projectSpaceOf } from '../constants/finProjects.js';
 
 /**
  * The diaspora (P13-05, lot E, 2026-11-24): projects in Algeria followed from
@@ -79,10 +81,44 @@ export async function listProjects(prisma, ctx) {
   return projects.map((project) => present(project, manage ? 'manage' : shares.find((s) => s.projectId === project.id)?.access ?? 'read', ctx));
 }
 
+// R42 (2026-12-09): the project space of every public — a type of its public, the functions of its public.
+function checkFrame(ctx, body, project = null) {
+  const own = projectSpaceOf(ctx.business.publicKey ?? null);
+  if (body.kind !== undefined && body.kind !== null && !own.types.includes(body.kind)) {
+    throw new HttpError(422, 'This type of project is not one of this public', { reason: 'projectKindNotForPublic', kind: body.kind });
+  }
+  const refuse = (fn, field) => {
+    if (body[field] !== undefined && body[field] !== null && !own.functions.includes(fn)) {
+      throw new HttpError(422, 'This field is not one of the projects of this public', { reason: 'projectFieldNotForPublic', field });
+    }
+  };
+  refuse('client', 'clientName');
+  refuse('client', 'expectedRevenue');
+  refuse('gain', 'annualGain');
+  // A project in another currency than the organisation's: the publics whose projects cross borders.
+  const currency = body.currency ?? project?.currency;
+  if (body.currency && currency !== ctx.business.currency && !own.functions.includes('fx')) {
+    throw new HttpError(422, 'A project of this public is kept in the organisation’s currency', { reason: 'projectCurrencyNotForPublic' });
+  }
+  const start = body.startAt !== undefined ? body.startAt : project?.startAt;
+  const target = body.targetAt !== undefined ? body.targetAt : project?.targetAt;
+  if (start && target && new Date(target) < new Date(start)) throw new HttpError(422, 'The end comes after the start', { reason: 'endBeforeStart' });
+}
+
 export async function createProject(prisma, ctx, body) {
+  checkFrame(ctx, body);
+  const { milestones = [], ...fields } = body;
+  if (milestones.length > 0 && milestones.reduce((total, m) => total + m.weight, 0) > 100) {
+    throw new HttpError(422, 'The weights of the milestones add up to 100 at most', { reason: 'weightsAbove100' });
+  }
+  // The diaspora's type is the nature of its project; the others keep « autre » as their nature.
+  const nature = fields.nature ?? (PROJECT_NATURES.includes(fields.kind) ? fields.kind : 'autre');
   return prisma.$transaction(async (tx) => {
-    const project = await tx.finBusinessProject.create({ data: { businessId: ctx.business.id, ...body } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.created', objectType: 'project', objectId: project.id, details: { name: project.name } });
+    const project = await tx.finBusinessProject.create({ data: { businessId: ctx.business.id, ...fields, nature } });
+    for (const m of milestones) {
+      await tx.finBusinessProjectMilestone.create({ data: { projectId: project.id, label: m.label, weight: m.weight, dueAt: m.dueAt ?? null } });
+    }
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.created', objectType: 'project', objectId: project.id, details: { name: project.name, kind: project.kind, budget: project.budget } });
     return project;
   });
 }
@@ -91,10 +127,30 @@ export async function updateProject(prisma, ctx, id, body, ifMatch) {
   const { project, access } = await accessTo(prisma, ctx, id);
   need(access, 'manage');
   checkVersion(project, ifMatch);
+  checkFrame(ctx, body, project);
+  // ECR-0178: « révisions versionnées » — a new budget is no longer the approved reference.
+  const revised = body.budget !== undefined && body.budget !== project.budget && project.budgetApprovedAt;
+  const data = { ...body, ...(revised ? { budgetApprovedAt: null, budgetApprovedById: null } : {}) };
   return prisma.$transaction(async (tx) => {
-    const updated = await tx.finBusinessProject.update({ where: { id }, data: { ...body, version: { increment: 1 } } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.updated', objectType: 'project', objectId: id, details: { fields: Object.keys(body) } });
+    const updated = await tx.finBusinessProject.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: revised ? 'project.budgetRevised' : 'project.updated', objectType: 'project', objectId: id, details: { fields: Object.keys(body), ...(body.budget !== undefined ? { from: project.budget, to: body.budget } : {}) } });
     return updated;
+  });
+}
+
+/** ECR-0178: the reference budget, approved by a manager — the earned value is measured against it. */
+export async function approveBudget(prisma, ctx, id, ifMatch) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  checkVersion(project, ifMatch);
+  if (project.budgetApprovedAt) throw new HttpError(409, 'This budget is already approved', { reason: 'budgetAlreadyApproved' });
+  if (!(project.budget > 0)) throw new HttpError(422, 'A budget of zero is not a reference', { reason: 'budgetRequired' });
+  if (project.status === 'cancelled') throw new HttpError(409, 'A cancelled project takes no budget', { reason: 'projectCancelled' });
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { budgetApprovedAt: new Date(), budgetApprovedById: ctx.member.userId, version: { increment: 1 } } });
+    if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.budgetApproved', objectType: 'project', objectId: id, details: { budget: project.budget, currency: project.currency } });
+    return tx.finBusinessProject.findUnique({ where: { id } });
   });
 }
 
@@ -157,6 +213,8 @@ export async function addExpense(prisma, ctx, id, body) {
         currency: body.currency,
         ...rate,
         spentAt: body.spentAt,
+        // R42, ECR-0181: an order or a contract is committed; an invoice is the cost itself.
+        stage: body.stage ?? 'invoiced',
         proofRef: body.proofRef ?? null,
         // Without its proof, an expense is « to justify » (CNV-13).
         status: body.proofRef ? 'submitted' : 'to_justify',
@@ -183,10 +241,13 @@ export async function moveExpense(prisma, ctx, id, expenseId, step, body = {}) {
     valider: { from: ['submitted'], need: 'manage' },
     refuser: { from: ['submitted'], need: 'manage' },
     payer: { from: ['validated'], need: 'manage' },
+    // R42, ECR-0181: the invoice of what was committed arrives (« Affecter facture »).
+    facturer: { from: ['to_justify', 'submitted', 'validated'], need: 'contribute' },
   };
   const rule = rules[step];
   need(access, rule.need);
-  if (!rule.from.includes(expense.status) || (step === 'payer' && expense.paidAt)) {
+  const stage = expense.stage ?? 'invoiced';
+  if (!rule.from.includes(expense.status) || (step === 'payer' && (expense.paidAt || stage !== 'invoiced')) || (step === 'facturer' && stage !== 'committed')) {
     throw new HttpError(409, 'This step does not apply now', { reason: 'invalidTransition', state: expense.status });
   }
   if ((step === 'valider' || step === 'refuser') && expense.createdById === ctx.member.userId) {
@@ -198,10 +259,15 @@ export async function moveExpense(prisma, ctx, id, expenseId, step, body = {}) {
     data = { status: 'submitted', proofRef: body.proofRef, rejectionNote: null };
   } else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: new Date() };
   else if (step === 'refuser') data = { status: 'rejected', rejectionNote: body.note ?? null, validatedById: null, validatedAt: null };
+  else if (step === 'facturer') {
+    // The invoice is a new proof: it is checked again by another person before it counts as a cost.
+    if (!body.proofRef) throw new HttpError(422, 'Give the invoice', { reason: 'proofRequired' });
+    data = { stage: 'invoiced', status: 'submitted', proofRef: body.proofRef, validatedById: null, validatedAt: null, rejectionNote: null };
+  }
   else data = { paidAt: body.paidAt ?? new Date() };
 
   return prisma.$transaction(async (tx) => {
-    const { count } = await tx.finBusinessProjectExpense.updateMany({ where: { id: expenseId, status: expense.status, paidAt: expense.paidAt }, data });
+    const { count } = await tx.finBusinessProjectExpense.updateMany({ where: { id: expenseId, status: expense.status, paidAt: expense.paidAt, stage }, data });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'stateChanged' });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: `expense.${step}`, objectType: 'project', objectId: id, details: { label: expense.label } });
     return tx.finBusinessProjectExpense.findUnique({ where: { id: expenseId } });

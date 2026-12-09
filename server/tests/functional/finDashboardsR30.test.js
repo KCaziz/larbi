@@ -44,9 +44,12 @@ describe('R30 — each public, its own dashboards', () => {
     const cockpit = res.body.tableaux.find((board) => board.id === 'TDB-011');
     const ca = cockpit.indicateurs.find((i) => i.cle === 'ca_et_croissance');
     assert.equal(ca.reponse.resultat, 1_000_000);
+    // R41-04 (2026-12-09): the debt coverage is followed now (ECR-0103) — without a loan declared, not computed,
+    // never 0; what the platform still does not follow says so.
     const dscr = cockpit.indicateurs.find((i) => i.cle === 'dscr');
     assert.equal(dscr.reponse.resultat, null);
-    assert.equal(dscr.reponse.nonSuivi, true);
+    assert.ok(!dscr.reponse.nonSuivi);
+    assert.equal(cockpit.indicateurs.find((i) => i.cle === '3_actions').reponse.nonSuivi, true);
     const recouvrement = res.body.tableaux.find((board) => board.id === 'TDB-013');
     assert.ok(recouvrement.indicateurs.some((i) => i.source === 'delaiClients'));
   });

@@ -4,8 +4,9 @@ import { bestNavMatch, navLinkProps } from '../lib/navMatch.js';
 import { useTranslation } from 'react-i18next';
 import { Award, BadgeCheck, GraduationCap, House, LifeBuoy, Menu, MessagesSquare, Settings, X } from 'lucide-react';
 import { useAuth } from '../auth/useAuth.js';
-import { BUSINESS_SPACES, rememberSpace, rememberedSpace, spaceByKey, spaceOfPath, userSpaces } from '../config/spaces.js';
-import { TAB_GROUPS, TAB_ICONS, TAB_SLUGS, tabLabelKey, useBusinessTabs } from '../pages/entreprise/businessTabs.js';
+import { BUSINESS_SPACES, openedSpaces, rememberSpace, rememberedSpace, spaceByKey, spaceOfPath } from '../config/spaces.js';
+import { PROJECT_VIEWS } from '../pages/projets/projectViews.js';
+import { TAB_ICONS, TAB_SLUGS, tabGroupsOf, tabLabelKey, useBusinessTabs } from '../pages/entreprise/businessTabs.js';
 import { useApi } from '../lib/useApi.js';
 import { WRITE_DONE_EVENT } from '../lib/api.js';
 import { useRevealOnAction } from '../lib/useRevealOnAction.js';
@@ -36,10 +37,12 @@ export default function AppLayout() {
   // R22 (2026-11-29): three spaces closed to one another — the page says which
   // one (/app personal, /pro, /international); a page they all share
   // (learning, notifications...) keeps the menu of the last one used.
-  const spaces = userSpaces(user);
+  // R42: and the project space, once a business space is opened.
+  const spaces = openedSpaces(user);
   const pathSpace = spaceOfPath(pathname);
   const space = pathSpace ?? rememberedSpace(user);
   const personal = space === 'particulier';
+  const projects = space === 'projets';
   const businessSpace = BUSINESS_SPACES.includes(space) ? space : null;
   const opened = spaces.join(',');
   useEffect(() => {
@@ -63,7 +66,7 @@ export default function AppLayout() {
     return () => window.removeEventListener(WRITE_DONE_EVENT, stale);
   }, []);
   const badges = { today: today.data?.aujourdhui?.aFaire?.total ?? 0 };
-  const entries = personal ? visibleEntries(APP_NAV, { declaredMinor }) : businessEntries(businessSpace, business);
+  const entries = personal ? visibleEntries(APP_NAV, { declaredMinor }) : projects ? projectEntries() : businessEntries(businessSpace, business);
   const settings = visibleEntries(SETTINGS_LINKS, { declaredMinor }).filter((link) => personal || link.common);
 
   // The sidebar can be folded to its icons and unfolded (recette R4-01).
@@ -93,7 +96,7 @@ export default function AppLayout() {
     badgeLabel: badges[entry.key] > 0 ? t('appNav.toDo', { count: badges[entry.key] }) : undefined,
   });
   // The six sections of the menu (answer D3 and the improvements retained).
-  const sections = (personal ? NAV_SECTIONS : BUSINESS_SECTIONS).map((section) => ({
+  const sections = (personal ? NAV_SECTIONS : projects ? PROJECT_SECTIONS : businessSections(business.publicKey)).map((section) => ({
     key: section.key,
     title: t(section.labelKey),
     entries: entries.filter((entry) => entry.section === section.key).map(toSide),
@@ -192,16 +195,27 @@ const BUSINESS_KEYWORDS = {
 // R22: the menu of a business space — the parts of the organisation the
 // person's role reaches (businessTabs.js), the professionals' forum, and the
 // formations of that space.
-const BUSINESS_SECTIONS = [
-  ...TAB_GROUPS.map((group) => ({ key: group.key, labelKey: `business.pilot.tabGroups.${group.key}` })),
+// R41-04 (2026-12-09): the groups depend on the public (the PME has its own navigation).
+const businessSections = (publicKey) => [
+  ...tabGroupsOf(publicKey).map((group) => ({ key: group.key, labelKey: `business.pilot.tabGroups.${group.key}` })),
   { key: 'community', labelKey: 'workspaces.nav.community' },
   { key: 'learn', labelKey: 'appNav.sections.learn' },
+];
+// R42 (2026-12-09): the project space — the six screens of the project management (ECR-0177 to ECR-0182).
+const PROJECT_SECTIONS = [
+  { key: 'projects', labelKey: 'projectsSpace.nav.section' },
+  { key: 'learn', labelKey: 'appNav.sections.learn' },
+];
+const projectEntries = () => [
+  ...PROJECT_VIEWS.map((view) => ({ key: `project-${view.key}`, id: `project-view-${view.key}`, to: view.slug ? `/projets/${view.slug}` : '/projets', end: !view.slug, labelKey: `projectsSpace.nav.${view.key}`, icon: view.icon, section: 'projects' })),
+  { key: 'learning', to: '/app/formation', labelKey: 'appNav.learning', icon: GraduationCap, section: 'learn' },
+  { key: 'progress', to: '/app/progression', labelKey: 'appNav.progress', icon: Award, section: 'learn' },
 ];
 function businessEntries(space, business) {
   if (!space) return [];
   const home = spaceByKey(space).home;
   const parts = business.hasBusiness
-    ? TAB_GROUPS.flatMap((group) =>
+    ? tabGroupsOf(business.publicKey).flatMap((group) =>
         group.tabs
           .filter((key) => business.tabs.includes(key))
           .map((key) => ({ key, id: `business-tab-${key}`, to: TAB_SLUGS[key] ? `${home}/${TAB_SLUGS[key]}` : home, end: !TAB_SLUGS[key], labelKey: tabLabelKey(key, business.publicKey), icon: TAB_ICONS[key], section: group.key })),

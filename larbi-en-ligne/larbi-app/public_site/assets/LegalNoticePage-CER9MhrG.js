@@ -1,0 +1,1 @@
+import{n as e}from"./createLucideIcon-2v2vvbwy.js";import{at as t}from"./index-CmNvVcuZ.js";import{t as n}from"./LegalDocument-C6cmZTEm.js";var r=e();function i(){return(0,r.jsx)(n,{docKey:`notice`,icon:t,seoId:`legal`})}export{i as default};

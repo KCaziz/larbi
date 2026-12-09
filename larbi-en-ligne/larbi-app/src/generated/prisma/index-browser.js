@@ -3457,6 +3457,27 @@ exports.Prisma.FinInstitutionLogScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FinBusinessLoanScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  lender: 'lender',
+  label: 'label',
+  principal: 'principal',
+  outstanding: 'outstanding',
+  installment: 'installment',
+  frequency: 'frequency',
+  ratePct: 'ratePct',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  guarantee: 'guarantee',
+  status: 'status',
+  version: 'version',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5687,6 +5708,18 @@ exports.Prisma.FinInstitutionLogOrderByRelevanceFieldEnum = {
   objectId: 'objectId'
 };
 
+exports.Prisma.FinBusinessLoanOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  lender: 'lender',
+  label: 'label',
+  frequency: 'frequency',
+  guarantee: 'guarantee',
+  status: 'status',
+  createdById: 'createdById'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -5915,7 +5948,8 @@ exports.Prisma.ModelName = {
   FinInstitutionOffer: 'FinInstitutionOffer',
   FinInstitutionPurchase: 'FinInstitutionPurchase',
   FinInstitutionAllocation: 'FinInstitutionAllocation',
-  FinInstitutionLog: 'FinInstitutionLog'
+  FinInstitutionLog: 'FinInstitutionLog',
+  FinBusinessLoan: 'FinBusinessLoan'
 };
 
 /**

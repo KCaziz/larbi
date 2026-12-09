@@ -8,7 +8,13 @@ import { useEffect, useState } from 'react';
 const BASE_KEY = 'fincludia.organisation';
 const EVENT = 'fincludia:organisation';
 // R22: one choice per business space (the same key as lib/api.js reads).
-const keyOf = () => (typeof window !== 'undefined' && /^\/international(\/|$)/.test(window.location.pathname) ? `${BASE_KEY}.international` : BASE_KEY);
+// R42 (2026-12-09): and one for the project space, which works on the organisations of every space.
+const keyOf = () => {
+  const where = typeof window !== 'undefined' ? window.location.pathname : '';
+  if (/^\/international(\/|$)/.test(where)) return `${BASE_KEY}.international`;
+  if (/^\/projets(\/|$)/.test(where)) return `${BASE_KEY}.projets`;
+  return BASE_KEY;
+};
 
 export function currentOrganisation() {
   try {

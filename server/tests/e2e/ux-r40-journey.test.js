@@ -88,19 +88,45 @@ describe('R40 remarks', { skip: findChrome() ? false : 'no Chrome/Chromium found
     await b.shot('r40-income-card');
   });
 
-  test('Académie: the language switcher stays on /academie, and the tracks of a group sit side by side', async () => {
+  test('Académie: the language switcher stays on /academie, and each track is one horizontal card, one under another', async () => {
+    // The referential's thematic formations (2026-12-09): a parcours lists them as its steps.
+    for (const [slug, title] of [
+      ['academy-finance-dentreprise-pme-pmi', 'FINCLUDIA Academy — Finance d’entreprise, PME & PMI'],
+      ['academy-conomie', 'FINCLUDIA Academy — Économie'],
+      ['academy-banque-inclusion', 'FINCLUDIA Academy — Banque & inclusion'],
+      ['academy-fondamentaux-budget-rsilience', 'FINCLUDIA Academy — Fondamentaux, budget & résilience'],
+    ]) {
+      if (!(await t.prisma.formation.findUnique({ where: { slug } }))) await t.prisma.formation.create({ data: { slug, title, description: '', status: 'published', publishedAt: new Date() } });
+    }
     await signIn(member);
     await page('/academie', 2500);
     assert.ok(await b.waitFor("document.querySelectorAll('.academy-grid').length > 0", 'the tracks', 15_000));
+    assert.ok(await b.waitText('Niveau conseillé : N3-N5'), 'the level of the PME parcours');
+    assert.ok(await b.waitText('Certification : Pilotage financier PME'), 'its certification, as the referential names it');
+    assert.ok(await b.waitText('Finance d’entreprise, PME & PMI'), 'its steps, by theme');
     const layout = await b.ev(`(() => {
       const grid = [...document.querySelectorAll('.academy-grid')].find((g) => g.children.length >= 2);
       if (!grid) return null;
       const [a, c] = grid.children;
-      return { sameRow: Math.abs(a.getBoundingClientRect().top - c.getBoundingClientRect().top) < 2, pageOverflow: document.documentElement.scrollWidth - window.innerWidth };
+      const ra = a.getBoundingClientRect();
+      const rc = c.getBoundingClientRect();
+      const main = a.querySelector('.academy-card-main').getBoundingClientRect();
+      const action = a.querySelector('.academy-card-action').getBoundingClientRect();
+      return {
+        stacked: rc.top >= ra.bottom - 1,
+        fullWidth: Math.abs(ra.width - grid.getBoundingClientRect().width) < 2,
+        wide: ra.width > ra.height,
+        actionBeside: action.left > main.right,
+        gridScrolls: grid.scrollWidth > grid.clientWidth + 1,
+        pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
     })()`);
     assert.ok(layout, 'a group with two tracks or more');
-    assert.ok(layout.sameRow, 'two tracks of a group on the same row');
-    assert.ok(layout.pageOverflow <= 0, 'the row scrolls inside itself, not the page');
+    assert.ok(layout.stacked, `the second track under the first: ${J(layout)}`);
+    assert.ok(layout.fullWidth && layout.wide, `a card the width of the page, wider than tall: ${J(layout)}`);
+    assert.ok(layout.actionBeside, 'the button on the same line as the description');
+    assert.equal(layout.gridScrolls, false, 'no sideways scroller');
+    assert.ok(layout.pageOverflow <= 0, 'nothing wider than the page');
     await b.shot('r40-academy-row');
 
     // The switcher of the bar: Arabic, then English — the address stays /academie.
@@ -173,6 +199,25 @@ describe('R40 remarks', { skip: findChrome() ? false : 'no Chrome/Chromium found
     await page('/app', 2500);
     const hits = await search('echeance');
     assert.ok(hits.some((s) => /calendrier/i.test(s)), `« echeance » → ${J(hits)}`);
+  });
+
+  test('a new screen opens at its top, not at the scroll of the previous one', async () => {
+    await signIn(null);
+    await page('/a-propos', 1500);
+    await b.ev('window.scrollTo(0, document.documentElement.scrollHeight)');
+    await sleep(300);
+    assert.ok((await b.ev('window.scrollY')) > 200, 'scrolled to the bottom first');
+    // A link of the page (the footer), as a visitor would click it.
+    const clicked = await b.ev(`(() => {
+      const link = [...document.querySelectorAll('footer a[href^="/"]')].find((a) => a.getAttribute('href') !== location.pathname && !a.getAttribute('href').includes('#'));
+      if (!link) return null;
+      link.click();
+      return link.getAttribute('href');
+    })()`);
+    assert.ok(clicked, 'a link in the footer');
+    assert.ok(await b.waitFor(`location.pathname === ${J(clicked)}`), 'the next screen');
+    await sleep(800);
+    assert.equal(await b.ev('window.scrollY'), 0, `${clicked} opens at its top`);
   });
 
   test('no JavaScript error', () => {

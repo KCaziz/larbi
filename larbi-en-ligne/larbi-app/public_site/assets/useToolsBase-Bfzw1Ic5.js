@@ -1,1 +1,0 @@
-import{f as e}from"./jsx-runtime-CpKFzYxY.js";function t(){let{pathname:t}=e();return t===`/app`||t.startsWith(`/app/`)?`/app`:``}function n(){let e=r();return e?`${e}/formation`:`/catalogue`}function r(){let{pathname:t}=e();return t===`/academie`||t.startsWith(`/academie/`)?`/academie`:t===`/app`||t.startsWith(`/app/`)?`/app`:``}export{r as n,t as r,n as t};

@@ -1,3 +1,41 @@
+- /academie reste a refaire elle est nul je volais te dire la derniere fois de les faire en card horizontalle sous forme de ligne pas de collones et toi tu a mis des collones puis tu a fais un scroller 
+- le client a remarquer un petit bug quand on navique sur le site il garde notre emplacement sur la page je m'explique imaginons que tu est en bas de page puis tu clique sur un bouttons qui te redirige et biens on se retrouve en bas de page de cette nouvelle ecran il ne faut pas sauvegarder ceci 
+- aussi il a fait une remarque sans me donner des details comme quoi il y'aurais eu une erreur dans le choix des parcours il a jouter a cela que "j'ai consulté un peu la PME j'ai vu que sur le projet etais un peut faibl" peut tu stp verifier les parcours et les ecrans qu'il a envoyer que l'on a bien toutes implementer et que l'on s'est pas tromper dans leurs attributions
 
+===== OÙ J'EN SUIS (Claude, 2026-12-09) — R42 : « erreurs pour chaque public » + « espace dédié gestion de projet » =====
+Décisions : espace « Projets » À PART (sélecteur d'espaces, /projets), pour TOUS les publics.
 
--- /academie reste a refaire elle est nul 
+FAIT (serveur, testé : tests/functional/finProjectSpace.test.js 3/3) :
+- server/src/constants/finPublicModules.js : nouveaux modules par section, selon la colonne « Publics » de 02_ECRANS :
+  recurring, workingcap, factoring, crowdfunding, captable, debt, ledger (+ projects pour tous). ACTION_MODULE mis à jour.
+- finOrganization.js : actions crowdfunding.read, factoring.read, factoring.write ; contrôleurs campagnes / factures à financer les utilisent.
+- finBusinessDashboards.service.js : dette → module debt, compta → ledger, factures candidates → factoring.
+- Migration 20261225120000_project_space (appliquée dev + 12 bases de test, prisma generate fait) : projets kind, code, clientName,
+  expectedRevenue, annualGain, startAt, budgetApprovedAt/ById ; dépenses stage (committed|invoiced).
+- server/src/constants/finProjects.js : types de projet + modèles de jalons par public, fonctions (client, gain, funding, fx, remote).
+- finDiasporaView.projectView : EV, PV, CPI, SPI, EAC, reste engagé, marge, délai de retour (formules E108–E115 dans finBusiness.js).
+- finDiaspora.service : contrôle type/champs par public, approveBudget (POST /entreprise/projets/:id/budget/approuver),
+  étape « facturer » des coûts engagés ; GET /entreprise/projets renvoie aussi cadre + organisation.
+
+FAIT (client, PAS ENCORE TESTÉ NI COMPILÉ) :
+- config/spaces.js (espace projets, openedSpaces), lib/api.js + lib/organisation.js (clé organisation .projets, sans X-Espace),
+  AppTopBar.jsx, AppLayout.jsx (menu de l'espace Projets), router/index.jsx (projectRoutes),
+  pages/projets/projectViews.js + ProjectsSpacePage.jsx (portefeuille, créer, tableau de bord, jalons, coûts, risques),
+  Diaspora.jsx (composants exportés, coûts engagés/facturés).
+
+RESTE À FAIRE :
+1. i18n fr/en/ar : clés projectsSpace.* (title, intro, nav.*, types.*, templates.<type>.<étape>, fields.*, figures.*, costs.*…),
+   workspaces.projets.name/short. Sans elles le build passe mais l'écran affiche les clés.
+2. BusinessPage.jsx : CampaignsSection si can('crowdfunding.read'), ReceivablesFinancingSection si can('factoring.read') ;
+   onglet risks = seulement DebtSection (risques projets → espace Projets), visible si can('debt.read'), libellé « Dette et couverture » ;
+   onglet projects des espaces pro/international → lien vers /projets ; nouvel onglet patrimony (patrimoine) pour PUB-10.
+   Pilot.jsx SteeringSection : masquer bfr/delaiFournisseurs sans workingcap, stock sans module stock.
+   businessTabs.js allowedTabs + client spaces.js PUBLIC_MODULES à aligner sur le serveur. Étapes de parcours qui ouvrent 'projects' → /projets.
+3. Menus par public selon 03_NAVIGATION de chaque classeur public_cible/ (comme la PME) : auto-entrepreneur (Accueil, Démarches,
+   Ventes, Gestion, Obligations, Développement), libérale, micro, PMI, startups, international.
+4. Auto-entrepreneur : écrans manquants « Démarches » (statut et inscription, activité autorisée, carte et documents) — à construire
+   (pas de nomenclature ANAE dans le projet : ne rien inventer).
+5. npm run build ; tests ciblés (consistency, security authorization/crossTenant, finDiaspora, finBusinessJourney, finDashboardsR30,
+   finBusinessDebt, finProjectSpace, unit finBusiness, e2e ux-r40 + navigation) ; passage navigateur de chaque public.
+6. Bloc 20261225120000_project_space dans larbi-en-ligne/mise-a-jour-base.sql (rejouable) + zip ; SUIVI_RECETTE.md R42-xx ; TASKS.md §7.
+Analyse utile (scratchpad, peut disparaître) : ecr_publics.json (écran → publics), publics_walk.txt (ce que chaque public voit).

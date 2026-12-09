@@ -96,6 +96,7 @@ import {
   postProject,
   postProjectShare,
   putProject,
+  postProjectBudgetApproval,
   getOperations,
   getOperationScenario,
   getTradeReferences,
@@ -348,6 +349,8 @@ import {
 import { dataRoomDocSchema, dataRoomUpdateSchema, packPreviewSchema, packSchema, roundSchema, roundSimulationSchema, roundUpdateSchema } from '../validation/finInvestors.schemas.js';
 import { workingCapitalQuerySchema, wcSnapshotSchema } from '../validation/finWorkingCapital.schemas.js';
 import { cashEntrySchema, closeCashSchema, openCashSchema } from '../validation/finCash.schemas.js';
+import { getDebts, postLoan, putLoan } from '../controllers/finBusinessDebt.controller.js';
+import { createLoanSchema, updateLoanSchema } from '../validation/finBusinessDebt.schemas.js';
 import { getProjectRisks, postProjectRisk, postProjectRiskAction, postProjectRiskActionDone, postProjectRiskClose, postProjectRiskDecision, postProjectRiskEscalation, putProjectRisk } from '../controllers/finProjectRisk.controller.js';
 import { createProjectRiskSchema, projectRiskActionSchema, projectRiskDecisionSchema, projectRiskNoteSchema, updateProjectRiskSchema } from '../validation/finProjectRisk.schemas.js';
 import { getSeats, postSeatAllocation, postSeatPurchase } from '../controllers/finInstitutionSeats.controller.js';
@@ -513,10 +516,12 @@ router.post('/entreprise/projets/:id/change/scenarios', validateBody(projectFxSc
 router.get('/entreprise/projets', asyncRoute(getProjects));
 router.post('/entreprise/projets', validateBody(createProjectSchema), once, asyncRoute(postProject));
 router.put('/entreprise/projets/:id', validateBody(updateProjectSchema), asyncRoute(putProject));
+// R42 (2026-12-09), ECR-0178: the reference budget, approved by a manager.
+router.post('/entreprise/projets/:id/budget/approuver', once, asyncRoute(postProjectBudgetApproval));
 router.post('/entreprise/projets/:id/jalons', validateBody(createMilestoneSchema), once, asyncRoute(postMilestone));
 router.post('/entreprise/projets/:id/jalons/:sub/:step(declarer|accepter|refuser)', validateBody(stepBodySchema), once, asyncRoute(postMilestoneStep));
 router.post('/entreprise/projets/:id/depenses', validateBody(createExpenseSchema), once, asyncRoute(postExpense));
-router.post('/entreprise/projets/:id/depenses/:sub/:step(justifier|valider|refuser|payer)', validateBody(stepBodySchema), once, asyncRoute(postExpenseStep));
+router.post('/entreprise/projets/:id/depenses/:sub/:step(justifier|valider|refuser|payer|facturer)', validateBody(stepBodySchema), once, asyncRoute(postExpenseStep));
 router.post('/entreprise/projets/:id/partages', validateBody(projectShareSchema), once, asyncRoute(postProjectShare));
 router.delete('/entreprise/projets/:id/partages/:sub', asyncRoute(deleteProjectShare));
 router.get('/entreprise/patrimoine', asyncRoute(getPatrimony));
@@ -608,6 +613,10 @@ router.get('/entreprise/caisse/jours/:id', asyncRoute(getCashDay));
 router.post('/entreprise/caisse/jours/:id/operations', validateBody(cashEntrySchema), once, asyncRoute(postCashEntry));
 router.post('/entreprise/caisse/jours/:id/cloturer', validateBody(closeCashSchema), asyncRoute(postCashClose));
 // ECR-0182 (2026-12-07): risks, incidents and arbitrations of the projects, every public.
+// ECR-0103 (2026-12-09): the financial debts and their coverage.
+router.get('/entreprise/dettes', asyncRoute(getDebts));
+router.post('/entreprise/dettes', validateBody(createLoanSchema), once, asyncRoute(postLoan));
+router.put('/entreprise/dettes/:id', validateBody(updateLoanSchema), asyncRoute(putLoan));
 router.get('/entreprise/risques-projets', asyncRoute(getProjectRisks));
 router.post('/entreprise/risques-projets', validateBody(createProjectRiskSchema), once, asyncRoute(postProjectRisk));
 router.put('/entreprise/risques-projets/:id', validateBody(updateProjectRiskSchema), asyncRoute(putProjectRisk));

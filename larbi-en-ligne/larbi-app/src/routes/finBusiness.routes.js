@@ -348,6 +348,8 @@ import {
 import { dataRoomDocSchema, dataRoomUpdateSchema, packPreviewSchema, packSchema, roundSchema, roundSimulationSchema, roundUpdateSchema } from '../validation/finInvestors.schemas.js';
 import { workingCapitalQuerySchema, wcSnapshotSchema } from '../validation/finWorkingCapital.schemas.js';
 import { cashEntrySchema, closeCashSchema, openCashSchema } from '../validation/finCash.schemas.js';
+import { getDebts, postLoan, putLoan } from '../controllers/finBusinessDebt.controller.js';
+import { createLoanSchema, updateLoanSchema } from '../validation/finBusinessDebt.schemas.js';
 import { getProjectRisks, postProjectRisk, postProjectRiskAction, postProjectRiskActionDone, postProjectRiskClose, postProjectRiskDecision, postProjectRiskEscalation, putProjectRisk } from '../controllers/finProjectRisk.controller.js';
 import { createProjectRiskSchema, projectRiskActionSchema, projectRiskDecisionSchema, projectRiskNoteSchema, updateProjectRiskSchema } from '../validation/finProjectRisk.schemas.js';
 import { getSeats, postSeatAllocation, postSeatPurchase } from '../controllers/finInstitutionSeats.controller.js';
@@ -608,6 +610,10 @@ router.get('/entreprise/caisse/jours/:id', asyncRoute(getCashDay));
 router.post('/entreprise/caisse/jours/:id/operations', validateBody(cashEntrySchema), once, asyncRoute(postCashEntry));
 router.post('/entreprise/caisse/jours/:id/cloturer', validateBody(closeCashSchema), asyncRoute(postCashClose));
 // ECR-0182 (2026-12-07): risks, incidents and arbitrations of the projects, every public.
+// ECR-0103 (2026-12-09): the financial debts and their coverage.
+router.get('/entreprise/dettes', asyncRoute(getDebts));
+router.post('/entreprise/dettes', validateBody(createLoanSchema), once, asyncRoute(postLoan));
+router.put('/entreprise/dettes/:id', validateBody(updateLoanSchema), asyncRoute(putLoan));
 router.get('/entreprise/risques-projets', asyncRoute(getProjectRisks));
 router.post('/entreprise/risques-projets', validateBody(createProjectRiskSchema), once, asyncRoute(postProjectRisk));
 router.put('/entreprise/risques-projets/:id', validateBody(updateProjectRiskSchema), asyncRoute(putProjectRisk));

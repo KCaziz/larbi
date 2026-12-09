@@ -12,7 +12,7 @@
 //   - stock; trade (micro-importation, import-export); projects (the
 //     diaspora's projects and patrimony); funding (partners, crowdfunding);
 //   - hr, payroll; accounting (books and taxes).
-export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
+export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'patrimony', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
 
 export const PUBLIC_MODULES = {
   // Profession libérale: fees, charges, obligations, financing (no stock, no staff module).
@@ -34,16 +34,18 @@ export const PUBLIC_MODULES = {
   // PUB-07 have the import-export operations too.
   // Lot Q (2026-12-06): the purchasing chain (ECR-0258 to ECR-0260) of the Micro-entreprise, PME and PMI.
   // ECR-0073 (2026-12-07): the cash register, specific to the Micro-entreprise.
-  'PUB-05': ['cash', 'sales', 'stock', 'purchasing', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  // R41-04 (2026-12-09): the projects too (« Projets financiers », ECR-0101; « Gérer un projet » of the
+  // Micro-entreprise's journey) — budget, milestones, proven expenses, shares. The patrimony stays the diaspora's.
+  'PUB-05': ['cash', 'sales', 'stock', 'purchasing', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
   // Lot P (2026-12-06, public_cible 07_PMI): production — sites, BOMs, orders, consumptions, quality.
-  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
   // Micro-importateur: operations, landed cost, documents, stock and sale.
   'PUB-08': ['trade', 'sales', 'stock', 'transition'],
   // Importateur / exportateur: operations, partners, payments, customs, FX.
   'PUB-09': ['trade', 'sales', 'stock', 'funding', 'accounting'],
   // Diaspora entrepreneuriale: projects in Algeria, patrimony, budgets, proofs.
-  'PUB-10': ['projects', 'investors', 'funding'],
+  'PUB-10': ['projects', 'patrimony', 'investors', 'funding'],
 };
 
 /** The modules of an organisation; one without a public (older data) keeps every module. */
@@ -74,8 +76,8 @@ export const ACTION_MODULE = {
   'trade.read': 'trade',
   'project.read': 'projects',
   'project.manage': 'projects',
-  'patrimony.read': 'projects',
-  'patrimony.write': 'projects',
+  'patrimony.read': 'patrimony',
+  'patrimony.write': 'patrimony',
   'hr.read': 'hr',
   'hr.manage': 'hr',
   'payroll.read': 'payroll',

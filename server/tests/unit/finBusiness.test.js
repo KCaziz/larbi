@@ -243,8 +243,12 @@ describe('P7-02 — ce que ce module refuse de produire', () => {
     // le résultat de l'exercice.
     // Sauf E046 : le résultat de la comptabilité simplifiée du lot G, demandé par
     // le client et présenté « simplifié, non certifié » (sa condition le dit).
-    const suspicious = BUSINESS_FORMULAS.filter((f) => /résultat|bilan|TVA/i.test(f.label) && f.id !== 'E046');
+    // R41-04 (2026-12-09): the same for the figures read from the simplified accounting (E096 to E101),
+    // each saying it is not certified.
+    const FROM_LEDGER = ['E046', 'E097'];
+    const suspicious = BUSINESS_FORMULAS.filter((f) => /résultat|bilan|TVA/i.test(f.label) && !FROM_LEDGER.includes(f.id));
     assert.deepEqual(suspicious.map((f) => f.id), []);
+    for (const id of ['E096', 'E097', 'E098', 'E099', 'E100', 'E101']) assert.match(BUSINESS_FORMULAS.find((f) => f.id === id).condition, /non certifiée/);
     assert.match(BUSINESS_FORMULAS.find((f) => f.id === 'E046').condition, /non certifiée/);
   });
 

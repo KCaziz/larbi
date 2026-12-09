@@ -53,23 +53,23 @@ export async function postDispute(req, res) {
 }
 
 export async function getFinancingCandidates(req, res) {
-  res.json(await financingCandidates(prisma, await resolve(req, 'finance.read'), req.query));
+  res.json(await financingCandidates(prisma, await resolve(req, 'factoring.read'), req.query));
 }
 
 export async function getBatches(req, res) {
-  res.json({ lots: await listBatches(prisma, await resolve(req, 'finance.read')) });
+  res.json({ lots: await listBatches(prisma, await resolve(req, 'factoring.read')) });
 }
 
 export async function postBatch(req, res) {
-  res.status(201).json({ lot: await createBatch(prisma, await resolve(req, 'partners.request'), req.body) });
+  res.status(201).json({ lot: await createBatch(prisma, await resolve(req, 'factoring.write'), req.body) });
 }
 
 export async function postBatchStep(req, res) {
-  res.json({ lot: await moveBatch(prisma, await resolve(req, 'partners.request'), req.params.id, req.params.step) });
+  res.json({ lot: await moveBatch(prisma, await resolve(req, 'factoring.write'), req.params.id, req.params.step) });
 }
 
 export async function getBatchCsv(req, res) {
-  const csv = await batchCsv(prisma, await resolve(req, 'finance.read'), req.params.id);
+  const csv = await batchCsv(prisma, await resolve(req, 'factoring.read'), req.params.id);
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Content-Disposition', 'attachment; filename="lot-factures.csv"');
   res.send(csv);

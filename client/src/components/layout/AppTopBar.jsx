@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, GraduationCap, LayoutDashboard, LifeBuoy, Lock, LogOut, Menu, Plus, Users, Wallet } from 'lucide-react';
-import { BUSINESS_SPACES, INTERNATIONAL_SOLUTIONS, SPACES, userSolutions, publicsOfSpace, spaceOfPublicKey, rememberSpace, rememberedSpace, spaceName, userSpaces } from '../../config/spaces.js';
+import { BUSINESS_SPACES, INTERNATIONAL_SOLUTIONS, SPACES, userSolutions, publicsOfSpace, spaceOfPublicKey, rememberSpace, rememberedSpace, spaceName, openedSpaces } from '../../config/spaces.js';
 import { currentPublic, useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import '../../pages/espaces/SpaceChoice.css';
 import { useAuth } from '../../auth/useAuth.js';
@@ -167,7 +167,8 @@ function SpaceSwitch({ space, app }) {
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
   }, [open]);
-  const opened = userSpaces(user);
+  // R42: the project space comes with a business space.
+  const opened = openedSpaces(user);
   const current = SPACES.find((entry) => entry.key === space) ?? SPACES[0];
   // R28 (2026-12-03): each public is a window of its own, as gestion
   // budgétaire and gestion commune are: « la PME seule, la PMI seule, la
@@ -206,6 +207,7 @@ function SpaceSwitch({ space, app }) {
   // gestion commune, and each international solution on its own.
   const solutions = userSolutions(user);
   const notOpened = SPACES.flatMap((entry) => {
+    if (entry.key === 'projets') return [];
     if (entry.key === 'particulier')
       return opened.includes('particulier') ? [] : halves.map((half) => ({ key: half.key, icon: half.icon, label: t(half.labelKey) }));
     if (entry.key === 'international')

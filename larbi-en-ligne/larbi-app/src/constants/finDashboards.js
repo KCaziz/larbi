@@ -6,6 +6,8 @@
 // it; `null` is an indicator the platform does not follow yet — shown
 // « non calculé » with what it needs, never as a zero (NULL ≠ 0).
 // Generated from the référentiel; edit the référentiel's mapping, not by hand.
+// R41-04 (2026-12-09): the PME and PMI indicators « pas encore suivis » are now answered (debts, simplified
+// accounting, risk register, projects, tax calendar, financing file, cost centres): see moreFigures().
 export const PUBLIC_DASHBOARDS = {
   "PUB-01": [
     {
@@ -587,11 +589,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "dio",
-          "source": null
+          "source": "rotationStock"
         },
         {
           "cle": "dscr",
-          "source": null
+          "source": "couvertureDette"
         },
         {
           "cle": "cash_13_semaines",
@@ -616,7 +618,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cout_des_ventes",
-          "source": null
+          "source": "coutDesVentes"
         },
         {
           "cle": "marge_brute",
@@ -624,11 +626,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "resultat_operationnel",
-          "source": null
+          "source": "resultatOperationnel"
         },
         {
           "cle": "resultat_net",
-          "source": null
+          "source": "resultatNet"
         },
         {
           "cle": "marge_client_produit",
@@ -653,7 +655,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "dio",
-          "source": null
+          "source": "rotationStock"
         },
         {
           "cle": "creances_echues",
@@ -665,11 +667,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "ccc",
-          "source": null
+          "source": "cycleTresorerie"
         },
         {
           "cle": "scenario_dso_10j",
-          "source": null
+          "source": "scenarioDso10"
         }
       ]
     },
@@ -690,19 +692,19 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "risque_liquidite",
-          "source": null
+          "source": "semainesEnTension"
         },
         {
           "cle": "risque_clients",
-          "source": null
+          "source": "creances61"
         },
         {
           "cle": "risque_change",
-          "source": null
+          "source": "exposeChange"
         },
         {
           "cle": "plans_suivis",
-          "source": null
+          "source": "plansSuivis"
         }
       ]
     },
@@ -711,15 +713,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "dette_totale",
-          "source": null
+          "source": "detteFinanciere"
         },
         {
           "cle": "echeances_12_mois",
-          "source": null
+          "source": "echeances12Mois"
         },
         {
           "cle": "dscr",
-          "source": null
+          "source": "couvertureDette"
         },
         {
           "cle": "besoin_de_financement",
@@ -727,11 +729,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "factures_candidates",
-          "source": null
+          "source": "facturesCandidates"
         },
         {
           "cle": "completude_dossier",
-          "source": null
+          "source": "completudeDossier"
         }
       ]
     },
@@ -748,7 +750,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -803,7 +805,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -812,11 +814,11 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
@@ -846,7 +848,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "frn",
-          "source": null
+          "source": "fondsDeRoulement"
         },
         {
           "cle": "dso",
@@ -858,7 +860,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "dio",
-          "source": null
+          "source": "rotationStock"
         }
       ]
     },
@@ -867,15 +869,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "liquidite",
-          "source": null
+          "source": "liquidite"
         },
         {
           "cle": "solvabilite",
-          "source": null
+          "source": "solvabilite"
         },
         {
           "cle": "rentabilite",
-          "source": null
+          "source": "rentabiliteNette"
         }
       ]
     },
@@ -893,7 +895,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "ebe",
-          "source": null
+          "source": "ebe"
         },
         {
           "cle": "marge_nette",
@@ -901,11 +903,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "financement",
-          "source": null
+          "source": "detteFinanciere"
         },
         {
           "cle": "risques",
-          "source": null
+          "source": "risquesEleves"
         }
       ]
     },
@@ -914,7 +916,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "cout_par_client_produit_projet",
-          "source": null
+          "source": "coutsCentres"
         }
       ]
     }
@@ -1036,7 +1038,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "dio",
-          "source": null
+          "source": "rotationStock"
         },
         {
           "cle": "ruptures_critiques",
@@ -1077,7 +1079,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "couverture_dette",
-          "source": null
+          "source": "couvertureDette"
         }
       ]
     },
@@ -1094,7 +1096,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -1149,7 +1151,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -1158,11 +1160,11 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
@@ -1192,7 +1194,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "frn",
-          "source": null
+          "source": "fondsDeRoulement"
         },
         {
           "cle": "dso",
@@ -1204,7 +1206,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "dio",
-          "source": null
+          "source": "rotationStock"
         }
       ]
     },
@@ -1213,15 +1215,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "liquidite",
-          "source": null
+          "source": "liquidite"
         },
         {
           "cle": "solvabilite",
-          "source": null
+          "source": "solvabilite"
         },
         {
           "cle": "rentabilite",
-          "source": null
+          "source": "rentabiliteNette"
         }
       ]
     },
@@ -1239,7 +1241,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "ebe",
-          "source": null
+          "source": "ebe"
         },
         {
           "cle": "marge_nette",
@@ -1247,11 +1249,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "financement",
-          "source": null
+          "source": "detteFinanciere"
         },
         {
           "cle": "risques",
-          "source": null
+          "source": "risquesEleves"
         }
       ]
     },
@@ -1260,7 +1262,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "cout_par_client_produit_projet",
-          "source": null
+          "source": "coutsCentres"
         }
       ]
     },

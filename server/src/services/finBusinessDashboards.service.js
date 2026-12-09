@@ -4,6 +4,11 @@ import { computed } from './finance/contract.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { listOperations } from './finTrade.service.js';
 import { listPatrimony, listProjects } from './finDiaspora.service.js';
+import { debtFigures } from './finBusinessDebt.service.js';
+import { ledgerOverview } from './finLedger.service.js';
+import { taxCalendar } from './finTax.service.js';
+import { analyticsOverview } from './finErp.service.js';
+import { financingCandidates } from './finPassport.service.js';
 
 /**
  * R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
@@ -81,6 +86,77 @@ function projectsFigures(projects, currency, now) {
 }
 
 /** The dashboards of the organisation's public, each indicator answered. */
+
+// R41-04 (2026-12-09): the figures of the PME dashboards that come from other parts of the space — the debts
+// (ECR-0103), the simplified accounting, the risk register, the projects, the tax calendar, the financing
+// file, the cost centres. Each is read only when a dashboard of the public asks for it.
+const LEDGER_SOURCES = ['ebe', 'resultatOperationnel', 'resultatNet', 'fondsDeRoulement', 'liquidite', 'solvabilite', 'rentabiliteNette'];
+async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
+  const { business } = ctx;
+  const currency = business.currency;
+  const want = (...keys) => keys.some((k) => needed.has(k));
+  const out = {};
+  if (want('detteFinanciere', 'echeances12Mois', 'couvertureDette') && modules.includes('debt')) Object.assign(out, await debtFigures(prisma, ctx, now));
+  if (want('semainesEnTension')) {
+    const known = plan.semaines?.length > 0;
+    out.semainesEnTension = computed('E090', known ? plan.semaines.filter((w) => w.tension).length : null, { inputs: { devise: currency, semaines: plan.semaines?.length ?? 0 }, currency, now });
+  }
+  if (want('plansSuivis', 'risquesEleves')) {
+    const risks = await prisma.finBusinessProjectRisk.findMany({ where: { businessId: business.id, status: 'open' }, include: { actions: true } });
+    const openActions = risks.reduce((sum, r) => sum + r.actions.filter((a) => !a.doneAt).length, 0);
+    out.plansSuivis = computed('E091', risks.length ? openActions : null, { inputs: { risques_ouverts: risks.length }, currency, now });
+    const registerKept = risks.length > 0 || (await prisma.finBusinessProjectRisk.count({ where: { businessId: business.id } })) > 0;
+    out.risquesEleves = computed('E092', registerKept ? risks.filter((r) => r.probability * r.impact >= 10).length : null, { inputs: { risques_ouverts: risks.length }, currency, now });
+  }
+  if (want(...LEDGER_SOURCES) && modules.includes('ledger')) {
+    const ledger = await ledgerOverview(prisma, ctx);
+    const kept = ledger.compteurs.validees > 0;
+    const r = ledger.etats.resultat;
+    const { actif, passif } = ledger.etats.bilan;
+    const equity = passif.capital + passif.primesReserves + passif.reportNouveau + passif.resultatExercice + passif.autresCapitaux;
+    const fixed = actif.immoIncorporelles + actif.immoCorporelles + actif.immoFinancieres;
+    const current = actif.stocks + actif.clients + actif.autresDebiteurs + actif.impotsActif + actif.tresorerie;
+    const shortTerm = passif.fournisseurs + passif.impotsPassif + passif.autresDettes + passif.tresoreriePassif;
+    const inputs = { ecritures_validees: ledger.compteurs.validees };
+    const warnings = ledger.provisoire ? ['Comptabilité sur des règles provisoires.'] : [];
+    const ratio = (a, b) => (kept && b > 0 ? Math.round((a / b) * 10000) / 10000 : null);
+    out.ebe = computed('E096', kept ? r.ebe : null, { inputs, currency, warnings, now });
+    out.resultatOperationnel = computed('E097', kept ? r.resultatOperationnel : null, { inputs, currency, warnings, now });
+    out.resultatNet = ledger.etats.resultatNet;
+    out.fondsDeRoulement = computed('E098', kept ? equity + passif.emprunts + passif.provisions - fixed : null, { inputs, currency, warnings, now });
+    out.liquidite = computed('E099', ratio(current, shortTerm), { inputs, currency, warnings, now });
+    out.solvabilite = computed('E100', ratio(equity, passif.total), { inputs, currency, warnings, now });
+    out.rentabiliteNette = computed('E101', ratio(r.resultat, r.ventes), { inputs, currency, warnings, now });
+  }
+  if (want('projetsEnRetard') && modules.includes('projects')) {
+    const milestones = await prisma.finBusinessProjectMilestone.findMany({ where: { project: { businessId: business.id }, dueAt: { not: null } }, select: { projectId: true, dueAt: true, status: true } });
+    const late = new Set(milestones.filter((m) => m.status !== 'accepted' && m.status !== 'rejected' && new Date(m.dueAt) < now).map((m) => m.projectId));
+    out.projetsEnRetard = computed('E102', milestones.length ? late.size : null, { inputs: { jalons_dates: milestones.length }, currency, now });
+  }
+  if (want('obligations30', 'obligationsEnRetard')) {
+    const cal = await taxCalendar(prisma, ctx);
+    const soon = new Date(now.getTime() + 30 * 86_400_000);
+    const inputs = { regime: cal.regime, annee: cal.annee };
+    out.obligations30 = computed('E103', cal.regime ? cal.echeances.filter((e) => e.status === 'upcoming' && new Date(e.dueAt) <= soon).length : null, { inputs, currency, now });
+    out.obligationsEnRetard = computed('E104', cal.regime ? cal.enRetard : null, { inputs, currency, now });
+  }
+  if (want('completudeDossier')) {
+    const [invoices, positions, entries] = await Promise.all([
+      prisma.finBusinessDocument.count({ where: { businessId: business.id, kind: 'sale', docType: 'invoice', state: 'issued', deletedAt: null, archivedAt: null } }),
+      prisma.finBusinessCashPosition.count({ where: { businessId: business.id } }),
+      prisma.finLedgerEntry.count({ where: { businessId: business.id, status: 'validated' } }),
+    ]);
+    const present = { nif: Boolean(business.taxId), registre: Boolean(business.tradeRegister), factures: invoices > 0, solde: positions > 0, ecritures: entries > 0 };
+    out.completudeDossier = computed('E105', Object.values(present).filter(Boolean).length / 5, { inputs: present, currency, now });
+  }
+  if (want('facturesCandidates') && modules.includes('factoring')) out.facturesCandidates = (await financingCandidates(prisma, ctx, { now })).montantEligible;
+  if (want('coutsCentres') && modules.includes('analytics')) {
+    const a = await analyticsOverview(prisma, ctx);
+    out.coutsCentres = computed('E107', a.centres.length ? a.centres.reduce((sum, c) => sum + c.coutsDirects, 0) : null, { inputs: { mois: a.mois, centres: a.centres.length }, currency, now });
+  }
+  return out;
+}
+
 export async function publicDashboards(prisma, ctx, { from, to } = {}) {
   const { business } = ctx;
   const boards = dashboardsOf(business.publicKey);
@@ -92,9 +168,11 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
     businessCashPlan(prisma, ctx),
     modules.includes('trade') ? listOperations(prisma, ctx) : [],
     modules.includes('projects') ? listProjects(prisma, ctx) : [],
-    modules.includes('projects') ? listPatrimony(prisma, ctx) : null,
+    modules.includes('patrimony') ? listPatrimony(prisma, ctx) : null,
   ]);
+  const needed = new Set(boards.flatMap((board) => board.indicateurs.map((i) => i.source).filter(Boolean)));
   const bag = {
+    ...(await moreFigures(prisma, ctx, needed, { modules, plan, now })),
     ...dashboard,
     ...dashboard.pilotage,
     besoin13: plan.besoin,

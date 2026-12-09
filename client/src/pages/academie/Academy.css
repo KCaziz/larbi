@@ -4,7 +4,6 @@
   margin: 0 auto;
   padding: 0 20px 40px;
   display: grid;
-  /* One column that never grows past the page: the rows of tracks scroll inside it. */
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
 }
@@ -19,29 +18,51 @@
   margin: 0 0 12px;
 }
 .academy-grid {
-  /* 2026-12-08: the tracks of a group side by side, in one row that scrolls
-     sideways (with snap), instead of a column of cards. */
+  /* 2026-12-09: one track per line — a horizontal card the width of the page
+     (its description, its courses, its button), the cards one under another. */
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(260px, 300px);
-  gap: 14px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  padding-block-end: 10px;
-  scrollbar-width: thin;
-}
-.academy-grid > .academy-card {
-  scroll-snap-align: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 .academy-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
+}
+.academy-card-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.academy-card-courses {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.academy-steps {
+  list-style: decimal;
+}
+.academy-level {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.academy-card-action {
+  justify-self: end;
+}
+@media (max-width: 760px) {
+  .academy-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .academy-card-action {
+    justify-self: start;
+  }
 }
 .academy-card.is-mine {
   border-color: var(--accent);
@@ -68,9 +89,18 @@
   opacity: 0.85;
 }
 .academy-cta {
-  align-self: flex-start;
-  margin-top: 4px;
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.academy-cta:hover,
+.academy-cta:focus-visible {
+  filter: brightness(1.08);
 }
 .academy-preparing {
   font-style: italic;

@@ -138,6 +138,9 @@ export const PERMISSIONS = {
   'customers.credit': ['owner', 'finance_manager'],
   'reports.read': FINANCE_READERS,
   'reports.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // ECR-0103 (2026-12-09): the financial debts — read like the figures, kept by those who keep the books.
+  'debt.read': FINANCE_READERS,
+  'debt.write': ['owner', 'finance_manager', 'accountant_internal'],
   // ECR-0182 (2026-12-07): the risks and incidents of the projects — no amount, read by every member; kept by
   // those who run the projects; arbitrated by the owner and the finance manager (DEFAULT).
   'projectrisk.read': ORGANIZATION_ROLES,
@@ -164,6 +167,7 @@ export const MANDATE_SCOPE_OF = {
   'reports.read': ['finance'],
   'customers.read': ['finance'],
   'projectrisk.read': ['finance', 'documents'],
+  'debt.read': ['finance'],
   'transition.read': ['finance'],
   // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
   'trade.read': ['finance', 'documents'],

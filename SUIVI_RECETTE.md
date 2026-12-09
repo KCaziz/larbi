@@ -425,3 +425,11 @@ Version courte du 2026-12-08 : une ligne par point de recette, avec son statut. 
 - R40-05 — Recherche d'écrans dans toutes les fenêtres, et plus tolérante — `✅ fait le 2026-12-08`
 - R40-06 — Caisse : section « Écarts » masquée quand il n'y en a pas — `✅ fait le 2026-12-08`
 - R40-07 — Tests
+
+### R41 — Retours du 2026-12-09
+- R41-01 — Académie : une carte par parcours, en ligne pleine largeur (description, étapes, bouton), les unes sous les autres, sans défilement horizontal — `✅ fait le 2026-12-09`
+- R41-02 — Changer d'écran gardait la position de défilement de l'écran précédent : un nouvel écran s'ouvre en haut (`client/src/router/ScrollReset.jsx`) ; le retour arrière garde sa position — `✅ corrigé le 2026-12-09`
+- R41-03 — Parcours de l'Académie mal attribués : ils suivent désormais la section 5 du référentiel pédagogique (parcours thématiques par public, niveau conseillé, intitulé de certification). Le contenu déjà importé (12 parcours thématiques) est utilisé, plus rien n'est « en préparation » — `✅ corrigé le 2026-12-09`
+- R41-04 — Espace PME renforcé : 30 indicateurs de plus branchés (dette, échéances à 12 mois, couverture de la dette, résultat et ratios issus de la comptabilité, rotation des stocks, cycle de trésorerie, obligations, complétude du dossier…) ; nouveau registre des dettes (ECR-0103, dans « Risques, dette et couverture ») ; menu PME en Direction financière / Performance / Trésorerie / Pilotage / Financement ; « Projets financiers » ouvert aux PME, PMI et micro-entreprises — `✅ fait le 2026-12-09`
+- R41-05 — Parcours de démarrage des espaces pro : version détaillée du classeur (7 à 13 étapes selon le public), chaque étape ouvre son écran ; les étapes cochées avant ce changement repartent de zéro — `✅ fait le 2026-12-09`
+- R41-06 — Publics du référentiel sans parcours dans l'Académie (demandeur d'emploi, colocataire, couple, famille, artisan, porteur de projet) — `❌ refusé le 2026-12-09, non retenu`

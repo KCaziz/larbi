@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Factory, Globe2, Lightbulb, Package, Plane, Rocket, Scale, Ship, Store, UserRound, Wrench } from 'lucide-react';
+import { Briefcase, Building2, Factory, FolderKanban, Globe2, Lightbulb, Package, Plane, Rocket, Scale, Ship, Store, UserRound, Wrench } from 'lucide-react';
 
 // R22 (2026-11-29): the three spaces of FINCLUDIA, closed to one another
 // (test.txt). Each has its own window and its own menu; the server refuses the
@@ -7,6 +7,9 @@ export const SPACES = [
   { key: 'particulier', home: '/app', icon: UserRound },
   { key: 'professionnel', home: '/pro', icon: Briefcase },
   { key: 'international', home: '/international', icon: Globe2 },
+  // R42 (2026-12-09, the client: « un espace dédié spécialement » to the project management): open with a
+  // business space, on the organisations of every space; each public has its own types and functions there.
+  { key: 'projets', home: '/projets', icon: FolderKanban },
 ];
 export const BUSINESS_SPACES = ['professionnel', 'international'];
 export const spaceByKey = (key) => SPACES.find((space) => space.key === key) ?? SPACES[0];
@@ -19,6 +22,11 @@ export const userSolutions = (user) => (Array.isArray(user?.solutions) ? user.so
 
 /** The spaces an account has opened (the server always says; « particulier » by default). */
 export const userSpaces = (user) => (Array.isArray(user?.spaces) && user.spaces.length > 0 ? user.spaces : ['particulier']);
+/** The spaces a person can work in: those opened, and the project space once a business space is. */
+export const openedSpaces = (user) => {
+  const spaces = userSpaces(user);
+  return spaces.some((key) => BUSINESS_SPACES.includes(key)) ? [...spaces, 'projets'] : spaces;
+};
 
 // The pages of /app every space shares: learning, notifications, the account
 // itself. Everything else under /app is the personal budget management.
@@ -34,6 +42,7 @@ export const isCommonAppPage = (pathname) => COMMON_APP_PAGES.some((pattern) => 
 export function spaceOfPath(pathname) {
   if (/^\/pro(\/|$)/.test(pathname)) return 'professionnel';
   if (/^\/international(\/|$)/.test(pathname)) return 'international';
+  if (/^\/projets(\/|$)/.test(pathname)) return 'projets';
   if (isCommonAppPage(pathname)) return null;
   if (/^\/(app|partage)(\/|$)/.test(pathname)) return 'particulier';
   return null;
@@ -43,7 +52,7 @@ export function spaceOfPath(pathname) {
 // (learning, notifications...) keeps that space's menu around it.
 const KEY = 'fincludia.space';
 export function rememberedSpace(user) {
-  const spaces = userSpaces(user);
+  const spaces = openedSpaces(user);
   try {
     const kept = window.localStorage.getItem(KEY);
     if (spaces.includes(kept)) return kept;
@@ -106,9 +115,9 @@ export const PUBLIC_MODULES = {
   'PUB-02': ['sales', 'funding', 'accounting', 'transition'],
   'PUB-03': ['validation', 'investors', 'funding'],
   'PUB-04': ['validation', 'investors', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-05': ['sales', 'stock', 'purchasing', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-05': ['sales', 'stock', 'purchasing', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
+  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
   'PUB-08': ['trade', 'sales', 'stock', 'transition'],
   'PUB-09': ['trade', 'sales', 'stock', 'funding', 'accounting'],
   'PUB-10': ['projects', 'investors', 'funding'],

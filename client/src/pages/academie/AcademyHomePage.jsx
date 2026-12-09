@@ -77,36 +77,58 @@ export default function AcademyHomePage() {
   );
 }
 
+// The thematic formations are titled « FINCLUDIA Academy — Banque & inclusion »: in a parcours, the theme alone.
+const courseTitle = (title) => title.replace(/^FINCLUDIA Academy\s*[—–-]\s*/, '');
+
 function TrackCard({ track, highlight = false }) {
   const { t } = useTranslation();
   const base = `academyHome.tracks.${track.code}`;
   return (
     <article className={`academy-card${highlight ? ' is-mine' : ''}`}>
-      <header>
-        <h3>{t(`${base}.name`)}</h3>
-        {highlight && <span className="academy-tag is-mine">{t('academyHome.forYou')}</span>}
-      </header>
-      <p>{t(`${base}.contents`)}</p>
-      <p className="academy-cert">
-        <Award size={14} aria-hidden="true" /> {t(`${base}.certificate`)}
-      </p>
-      {track.parcours ? (
-        <Link className="academy-cta" to={`/academie/formation/${track.parcours.slug}`}>
-          {t(track.parcours.etat === 'termine' ? 'academyHome.review' : track.parcours.etat ? 'academyHome.continue' : 'academyHome.start')}
-        </Link>
-      ) : (
-        <p className="academy-preparing">{t('academyHome.preparing')}</p>
+      <div className="academy-card-main">
+        <header>
+          <h3>{t(`${base}.name`)}</h3>
+          {highlight && <span className="academy-tag is-mine">{t('academyHome.forYou')}</span>}
+        </header>
+        <p>{t(`${base}.contents`)}</p>
+        <p className="academy-cert">
+          <Award size={14} aria-hidden="true" /> {t(`${base}.certificate`)}
+        </p>
+        {track.niveau && <p className="academy-level">{t('academyHome.level', { level: track.niveau })}</p>}
+      </div>
+      {(track.etapes?.length > 0 || track.formations.length > 0) && (
+        <div className="academy-card-courses">
+          {track.etapes?.length > 0 && (
+            <ol className="academy-list academy-steps" aria-label={t('academyHome.stepsLabel')}>
+              {track.etapes.map((f) => (
+                <li key={f.slug}>
+                  <Link to={`/academie/formation/${f.slug}`}>{courseTitle(f.title)}</Link>
+                  {f.etat && <span className="academy-tag">{t(`academyHome.states.${f.etat}`)}</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+          {track.formations.length > 0 && (
+            <ul className="academy-list">
+              {track.formations.map((f) => (
+                <li key={f.slug}>
+                  <Link to={`/academie/formation/${f.slug}`}>{f.title}</Link>
+                  {f.etat && <span className="academy-tag">{t(`academyHome.states.${f.etat}`)}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-      {track.formations.length > 0 && (
-        <ul className="academy-list">
-          {track.formations.map((f) => (
-            <li key={f.slug}>
-              <Link to={`/academie/formation/${f.slug}`}>{f.title}</Link>
-              {f.etat && <span className="academy-tag">{t(`academyHome.states.${f.etat}`)}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="academy-card-action">
+        {track.parcours ? (
+          <Link className="academy-cta" to={`/academie/formation/${track.parcours.slug}`}>
+            {t(track.parcours.etat === 'termine' ? 'academyHome.review' : track.parcours.etat ? 'academyHome.continue' : 'academyHome.start')}
+          </Link>
+        ) : (
+          <p className="academy-preparing">{t('academyHome.preparing')}</p>
+        )}
+      </div>
     </article>
   );
 }

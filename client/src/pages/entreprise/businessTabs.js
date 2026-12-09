@@ -12,6 +12,23 @@ export const TAB_GROUPS = [
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
   { key: 'organisation', tabs: ['documents', 'company', 'team'] },
 ];
+// R41-04 (2026-12-09, the client found the PME « un peu faible »): the PME's menu follows its own navigation
+// (03_NAVIGATION of public_cible/06_FINCLUDIA_PME.xlsx) — Direction financière, Performance, Trésorerie,
+// Pilotage, Financement — then its activity and its organisation. Each part says, in its name, the screens of
+// the workbook it holds.
+const TAB_GROUPS_BY_PUBLIC = {
+  'PUB-06': [
+    { key: 'direction', tabs: ['home'] },
+    { key: 'performance', tabs: ['accounting', 'analytics', 'reports'] },
+    { key: 'treasury', tabs: ['steer', 'sales', 'purchasing', 'stock'] },
+    { key: 'pilotage', tabs: ['projects', 'risks', 'tools', 'watch'] },
+    { key: 'financing', tabs: ['funding'] },
+    { key: 'activity', tabs: ['trade', 'hr', 'payroll'] },
+    { key: 'organisation', tabs: ['documents', 'company', 'team'] },
+  ],
+};
+/** The groups of the menu of an organisation of this public. */
+export const tabGroupsOf = (publicKey) => TAB_GROUPS_BY_PUBLIC[publicKey] ?? TAB_GROUPS;
 export const TAB_ICONS = {
   home: House,
   steer: Wallet,
@@ -74,7 +91,8 @@ export const tabOfSlug = (slug) => Object.keys(TAB_SLUGS).find((key) => TAB_SLUG
 // R22: import-export and the diaspora projects belong to the international
 // space; the professional space has the rest.
 // R27: import-export too for the PME and the PMI (their public's modules decide).
-const ONLY_INTERNATIONAL = ['projects'];
+// R41-04 (2026-12-09): the projects too for the Micro-entreprise, the PME and the PMI (their modules decide).
+const ONLY_INTERNATIONAL = [];
 const ONLY_PROFESSIONAL = ['validation'];
 export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => (space === 'international' ? !ONLY_PROFESSIONAL.includes(key) : !ONLY_INTERNATIONAL.includes(key)));
 
@@ -87,6 +105,7 @@ const OWN_LABELS = {
   'PUB-01': ['sales', 'accounting'],
   'PUB-02': ['sales', 'accounting'],
   'PUB-03': ['funding'],
+  'PUB-06': ['home', 'accounting', 'analytics', 'steer', 'sales', 'purchasing', 'stock', 'projects', 'risks', 'tools', 'funding'],
   'PUB-07': ['stock'],
   'PUB-08': ['trade', 'sales'],
   'PUB-09': ['trade'],

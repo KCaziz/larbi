@@ -19,18 +19,25 @@ export function projectView({ project, expenses = [], milestones = [], now = new
   // Each expense into the project's currency, at its own dated rate.
   const lines = expenses.map((e) => ({ ...e, converted: convert(e.amount, e.currency, currency, e.rate) }));
   const live = lines.filter((e) => e.status !== 'rejected');
-  const validated = live.filter((e) => e.status === 'validated');
+  // R42, ECR-0181: committed (an order, a contract) is not yet a cost; the cost is invoiced (older lines: invoiced).
+  const invoicedLive = live.filter((e) => (e.stage ?? 'invoiced') === 'invoiced');
+  const committedLive = live.filter((e) => e.stage === 'committed');
+  const validated = invoicedLive.filter((e) => e.status === 'validated');
   const missingRates = live.filter((e) => e.converted === null).length;
   const computable = (rows) => rows.every((e) => e.converted !== null);
+  const total = (rows) => (computable(rows) ? sum(rows, (e) => e.converted) : null);
 
-  const realised = computable(validated) ? sum(validated, (e) => e.converted) : null;
-  const declared = computable(live) ? sum(live, (e) => e.converted) : null;
+  const realised = total(validated);
+  const declared = total(live);
   const paid = computable(validated) ? sum(validated.filter((e) => e.paidAt), (e) => e.converted) : null;
   const remaining = realised === null ? null : project.budget - realised;
   const justified = declared === null || declared === 0 ? null : realised / declared;
   const toFinance = remaining === null ? null : Math.max(0, remaining - project.fundsConfirmed);
+  const committedOnly = total(committedLive);
+  const invoiced = total(invoicedLive);
 
-  const weights = sum(milestones.filter((m) => m.status !== 'rejected'), (m) => m.weight);
+  const counted = milestones.filter((m) => m.status !== 'rejected');
+  const weights = sum(counted, (m) => m.weight);
   const accepted = sum(milestones.filter((m) => m.status === 'accepted'), (m) => m.weight);
   const progress = weights === 0 ? null : accepted / weights;
 
@@ -38,14 +45,46 @@ export function projectView({ project, expenses = [], milestones = [], now = new
   const late = milestones.filter((m) => m.dueAt && new Date(m.dueAt) < today && m.status !== 'accepted');
   const inputs = { devise: currency, depenses: live.length, validees: validated.length, cours_manquants: missingRates };
 
+  // ECR-0179: the earned value needs an approved reference budget (« Budget de référence approuvé requis pour
+  // calcul de valeur acquise »); it counts only the accepted milestones (« EV uniquement jalons prouvés/acceptés »).
+  const approved = Boolean(project.budgetApprovedAt);
+  const bac = project.budget;
+  const due = sum(counted.filter((m) => m.dueAt && new Date(m.dueAt) <= today), (m) => m.weight);
+  const ev = approved && weights > 0 ? round2((bac * accepted) / weights) : null;
+  const pv = approved && weights > 0 && counted.some((m) => m.dueAt) ? round2((bac * due) / weights) : null;
+  const cpi = ev !== null && realised !== null && realised > 0 ? round2(ev / realised) : null;
+  const spi = ev !== null && pv !== null && pv > 0 ? round2(ev / pv) : null;
+  const eac = cpi !== null && cpi > 0 ? round2(bac / cpi) : null;
+  const evInputs = { budget_reference: approved ? bac : null, poids_acceptes: accepted, poids_echus: due, poids_total: weights };
+  // « EAC signalé non fiable si CPI nul » — and while it rests on one accepted milestone only.
+  const fewMilestones = milestones.filter((m) => m.status === 'accepted').length < 2;
+
+  // The margin of a project done for a client, and the payback of an investment: hypotheses, declared.
+  const revenue = project.expectedRevenue ?? null;
+  const margin = revenue === null ? null : realised === null ? null : round2(revenue - realised);
+  const plannedMargin = revenue === null ? null : round2(revenue - bac);
+  const payback = project.annualGain && project.annualGain > 0 && bac > 0 ? round2((bac / project.annualGain) * 12) : null;
+
   return {
     realise: computed('E030', realised, { inputs, currency, now }),
     reste: computed('E031', remaining, { inputs: { ...inputs, budget: project.budget }, currency, now }),
     justifie: computed('E032', justified, { inputs, currency, now }),
     avancement: computed('E033', progress, { inputs: { jalons: milestones.length, poids_acceptes: accepted, poids_total: weights }, currency, now }),
     aFinancer: computed('E034', toFinance, { inputs: { ...inputs, fonds_confirmes: project.fundsConfirmed }, currency, now }),
-    // Three statuses kept apart (CNV-13): declared, validated, paid.
+    valeurAcquise: computed('E108', ev, { inputs: evInputs, currency, now }),
+    valeurPlanifiee: computed('E109', pv, { inputs: evInputs, currency, now }),
+    cpi: computed('E110', cpi, { inputs: { valeur_acquise: ev, cout_reel: realised }, now }),
+    spi: computed('E111', spi, { inputs: { valeur_acquise: ev, valeur_planifiee: pv }, now }),
+    eac: computed('E112', eac, { inputs: { budget_reference: approved ? bac : null, cpi }, currency, now, warnings: eac !== null && fewMilestones ? ['Estimation fragile : elle repose sur un seul jalon accepté.'] : [] }),
+    resteEngage: computed('E113', committedOnly, { inputs, currency, now }),
+    marge: computed('E114', margin, { inputs: { revenu_attendu: revenue, cout_reel: realised }, currency, now }),
+    margePrevue: computed('E114', plannedMargin, { inputs: { revenu_attendu: revenue, budget_reference: bac }, currency, now }),
+    retour: computed('E115', payback, { inputs: { budget: bac, gain_annuel: project.annualGain ?? null }, now }),
+    budgetApprouve: approved,
+    // Three statuses kept apart (CNV-13): declared, validated, paid — and (ECR-0181) engaged, invoiced, incurred, paid.
     declare: declared,
+    engage: declared,
+    facture: invoiced,
     paye: paid,
     aJustifier: live.filter((e) => e.status === 'to_justify').length,
     enAttente: live.filter((e) => e.status === 'submitted').length,
@@ -53,6 +92,8 @@ export function projectView({ project, expenses = [], milestones = [], now = new
     lignes: lines,
   };
 }
+
+const round2 = (value) => Math.round(value * 100) / 100;
 
 /**
  * The patrimony across countries: the latest valuation of each holding, its

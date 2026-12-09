@@ -1148,6 +1148,11 @@ export type FinInstitutionAllocation = $Result.DefaultSelection<Prisma.$FinInsti
  * 
  */
 export type FinInstitutionLog = $Result.DefaultSelection<Prisma.$FinInstitutionLogPayload>
+/**
+ * Model FinBusinessLoan
+ * 
+ */
+export type FinBusinessLoan = $Result.DefaultSelection<Prisma.$FinBusinessLoanPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -3539,6 +3544,16 @@ export class PrismaClient<
     * ```
     */
   get finInstitutionLog(): Prisma.FinInstitutionLogDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.finBusinessLoan`: Exposes CRUD operations for the **FinBusinessLoan** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FinBusinessLoans
+    * const finBusinessLoans = await prisma.finBusinessLoan.findMany()
+    * ```
+    */
+  get finBusinessLoan(): Prisma.FinBusinessLoanDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -4212,7 +4227,8 @@ export namespace Prisma {
     FinInstitutionOffer: 'FinInstitutionOffer',
     FinInstitutionPurchase: 'FinInstitutionPurchase',
     FinInstitutionAllocation: 'FinInstitutionAllocation',
-    FinInstitutionLog: 'FinInstitutionLog'
+    FinInstitutionLog: 'FinInstitutionLog',
+    FinBusinessLoan: 'FinBusinessLoan'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -4228,7 +4244,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -19214,6 +19230,72 @@ export namespace Prisma {
           }
         }
       }
+      FinBusinessLoan: {
+        payload: Prisma.$FinBusinessLoanPayload<ExtArgs>
+        fields: Prisma.FinBusinessLoanFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FinBusinessLoanFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FinBusinessLoanFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>
+          }
+          findFirst: {
+            args: Prisma.FinBusinessLoanFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FinBusinessLoanFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>
+          }
+          findMany: {
+            args: Prisma.FinBusinessLoanFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>[]
+          }
+          create: {
+            args: Prisma.FinBusinessLoanCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>
+          }
+          createMany: {
+            args: Prisma.FinBusinessLoanCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FinBusinessLoanDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>
+          }
+          update: {
+            args: Prisma.FinBusinessLoanUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>
+          }
+          deleteMany: {
+            args: Prisma.FinBusinessLoanDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FinBusinessLoanUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FinBusinessLoanUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessLoanPayload>
+          }
+          aggregate: {
+            args: Prisma.FinBusinessLoanAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFinBusinessLoan>
+          }
+          groupBy: {
+            args: Prisma.FinBusinessLoanGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessLoanGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FinBusinessLoanCountArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessLoanCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -19564,6 +19646,7 @@ export namespace Prisma {
     finInstitutionPurchase?: FinInstitutionPurchaseOmit
     finInstitutionAllocation?: FinInstitutionAllocationOmit
     finInstitutionLog?: FinInstitutionLogOmit
+    finBusinessLoan?: FinBusinessLoanOmit
   }
 
   /* Types for Logging */
@@ -21471,6 +21554,7 @@ export namespace Prisma {
     shares: number
     risks: number
     projectRisks: number
+    loans: number
     fxScenarios: number
     taxFilings: number
     contacts: number
@@ -21545,6 +21629,7 @@ export namespace Prisma {
     shares?: boolean | FinBusinessCountOutputTypeCountSharesArgs
     risks?: boolean | FinBusinessCountOutputTypeCountRisksArgs
     projectRisks?: boolean | FinBusinessCountOutputTypeCountProjectRisksArgs
+    loans?: boolean | FinBusinessCountOutputTypeCountLoansArgs
     fxScenarios?: boolean | FinBusinessCountOutputTypeCountFxScenariosArgs
     taxFilings?: boolean | FinBusinessCountOutputTypeCountTaxFilingsArgs
     contacts?: boolean | FinBusinessCountOutputTypeCountContactsArgs
@@ -21771,6 +21856,13 @@ export namespace Prisma {
    */
   export type FinBusinessCountOutputTypeCountProjectRisksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FinBusinessProjectRiskWhereInput
+  }
+
+  /**
+   * FinBusinessCountOutputType without action
+   */
+  export type FinBusinessCountOutputTypeCountLoansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessLoanWhereInput
   }
 
   /**
@@ -107109,6 +107201,7 @@ export namespace Prisma {
     shares?: boolean | FinBusiness$sharesArgs<ExtArgs>
     risks?: boolean | FinBusiness$risksArgs<ExtArgs>
     projectRisks?: boolean | FinBusiness$projectRisksArgs<ExtArgs>
+    loans?: boolean | FinBusiness$loansArgs<ExtArgs>
     transition?: boolean | FinBusiness$transitionArgs<ExtArgs>
     fxScenarios?: boolean | FinBusiness$fxScenariosArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -107226,6 +107319,7 @@ export namespace Prisma {
     shares?: boolean | FinBusiness$sharesArgs<ExtArgs>
     risks?: boolean | FinBusiness$risksArgs<ExtArgs>
     projectRisks?: boolean | FinBusiness$projectRisksArgs<ExtArgs>
+    loans?: boolean | FinBusiness$loansArgs<ExtArgs>
     transition?: boolean | FinBusiness$transitionArgs<ExtArgs>
     fxScenarios?: boolean | FinBusiness$fxScenariosArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -107307,6 +107401,7 @@ export namespace Prisma {
       shares: Prisma.$FinBusinessSharePayload<ExtArgs>[]
       risks: Prisma.$FinBusinessRiskPayload<ExtArgs>[]
       projectRisks: Prisma.$FinBusinessProjectRiskPayload<ExtArgs>[]
+      loans: Prisma.$FinBusinessLoanPayload<ExtArgs>[]
       transition: Prisma.$FinBusinessTransitionPayload<ExtArgs> | null
       fxScenarios: Prisma.$FinBusinessFxScenarioPayload<ExtArgs>[]
       user: Prisma.$UserPayload<ExtArgs>
@@ -107756,6 +107851,7 @@ export namespace Prisma {
     shares<T extends FinBusiness$sharesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$sharesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     risks<T extends FinBusiness$risksArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$risksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessRiskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     projectRisks<T extends FinBusiness$projectRisksArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$projectRisksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessProjectRiskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    loans<T extends FinBusiness$loansArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     transition<T extends FinBusiness$transitionArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$transitionArgs<ExtArgs>>): Prisma__FinBusinessTransitionClient<$Result.GetResult<Prisma.$FinBusinessTransitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     fxScenarios<T extends FinBusiness$fxScenariosArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$fxScenariosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessFxScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -108807,6 +108903,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinBusinessProjectRiskScalarFieldEnum | FinBusinessProjectRiskScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusiness.loans
+   */
+  export type FinBusiness$loansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    where?: FinBusinessLoanWhereInput
+    orderBy?: FinBusinessLoanOrderByWithRelationInput | FinBusinessLoanOrderByWithRelationInput[]
+    cursor?: FinBusinessLoanWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FinBusinessLoanScalarFieldEnum | FinBusinessLoanScalarFieldEnum[]
   }
 
   /**
@@ -269691,6 +269811,1133 @@ export namespace Prisma {
 
 
   /**
+   * Model FinBusinessLoan
+   */
+
+  export type AggregateFinBusinessLoan = {
+    _count: FinBusinessLoanCountAggregateOutputType | null
+    _avg: FinBusinessLoanAvgAggregateOutputType | null
+    _sum: FinBusinessLoanSumAggregateOutputType | null
+    _min: FinBusinessLoanMinAggregateOutputType | null
+    _max: FinBusinessLoanMaxAggregateOutputType | null
+  }
+
+  export type FinBusinessLoanAvgAggregateOutputType = {
+    principal: number | null
+    outstanding: number | null
+    installment: number | null
+    ratePct: number | null
+    version: number | null
+  }
+
+  export type FinBusinessLoanSumAggregateOutputType = {
+    principal: number | null
+    outstanding: number | null
+    installment: number | null
+    ratePct: number | null
+    version: number | null
+  }
+
+  export type FinBusinessLoanMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    kind: string | null
+    lender: string | null
+    label: string | null
+    principal: number | null
+    outstanding: number | null
+    installment: number | null
+    frequency: string | null
+    ratePct: number | null
+    startAt: Date | null
+    endAt: Date | null
+    guarantee: string | null
+    status: string | null
+    version: number | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessLoanMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    kind: string | null
+    lender: string | null
+    label: string | null
+    principal: number | null
+    outstanding: number | null
+    installment: number | null
+    frequency: string | null
+    ratePct: number | null
+    startAt: Date | null
+    endAt: Date | null
+    guarantee: string | null
+    status: string | null
+    version: number | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessLoanCountAggregateOutputType = {
+    id: number
+    businessId: number
+    kind: number
+    lender: number
+    label: number
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: number
+    ratePct: number
+    startAt: number
+    endAt: number
+    guarantee: number
+    status: number
+    version: number
+    createdById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FinBusinessLoanAvgAggregateInputType = {
+    principal?: true
+    outstanding?: true
+    installment?: true
+    ratePct?: true
+    version?: true
+  }
+
+  export type FinBusinessLoanSumAggregateInputType = {
+    principal?: true
+    outstanding?: true
+    installment?: true
+    ratePct?: true
+    version?: true
+  }
+
+  export type FinBusinessLoanMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    lender?: true
+    label?: true
+    principal?: true
+    outstanding?: true
+    installment?: true
+    frequency?: true
+    ratePct?: true
+    startAt?: true
+    endAt?: true
+    guarantee?: true
+    status?: true
+    version?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessLoanMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    lender?: true
+    label?: true
+    principal?: true
+    outstanding?: true
+    installment?: true
+    frequency?: true
+    ratePct?: true
+    startAt?: true
+    endAt?: true
+    guarantee?: true
+    status?: true
+    version?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessLoanCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    lender?: true
+    label?: true
+    principal?: true
+    outstanding?: true
+    installment?: true
+    frequency?: true
+    ratePct?: true
+    startAt?: true
+    endAt?: true
+    guarantee?: true
+    status?: true
+    version?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FinBusinessLoanAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessLoan to aggregate.
+     */
+    where?: FinBusinessLoanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessLoans to fetch.
+     */
+    orderBy?: FinBusinessLoanOrderByWithRelationInput | FinBusinessLoanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FinBusinessLoanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessLoans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessLoans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FinBusinessLoans
+    **/
+    _count?: true | FinBusinessLoanCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FinBusinessLoanAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FinBusinessLoanSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FinBusinessLoanMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FinBusinessLoanMaxAggregateInputType
+  }
+
+  export type GetFinBusinessLoanAggregateType<T extends FinBusinessLoanAggregateArgs> = {
+        [P in keyof T & keyof AggregateFinBusinessLoan]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFinBusinessLoan[P]>
+      : GetScalarType<T[P], AggregateFinBusinessLoan[P]>
+  }
+
+
+
+
+  export type FinBusinessLoanGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessLoanWhereInput
+    orderBy?: FinBusinessLoanOrderByWithAggregationInput | FinBusinessLoanOrderByWithAggregationInput[]
+    by: FinBusinessLoanScalarFieldEnum[] | FinBusinessLoanScalarFieldEnum
+    having?: FinBusinessLoanScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FinBusinessLoanCountAggregateInputType | true
+    _avg?: FinBusinessLoanAvgAggregateInputType
+    _sum?: FinBusinessLoanSumAggregateInputType
+    _min?: FinBusinessLoanMinAggregateInputType
+    _max?: FinBusinessLoanMaxAggregateInputType
+  }
+
+  export type FinBusinessLoanGroupByOutputType = {
+    id: string
+    businessId: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct: number | null
+    startAt: Date
+    endAt: Date
+    guarantee: string | null
+    status: string
+    version: number
+    createdById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FinBusinessLoanCountAggregateOutputType | null
+    _avg: FinBusinessLoanAvgAggregateOutputType | null
+    _sum: FinBusinessLoanSumAggregateOutputType | null
+    _min: FinBusinessLoanMinAggregateOutputType | null
+    _max: FinBusinessLoanMaxAggregateOutputType | null
+  }
+
+  type GetFinBusinessLoanGroupByPayload<T extends FinBusinessLoanGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FinBusinessLoanGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FinBusinessLoanGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FinBusinessLoanGroupByOutputType[P]>
+            : GetScalarType<T[P], FinBusinessLoanGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FinBusinessLoanSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    kind?: boolean
+    lender?: boolean
+    label?: boolean
+    principal?: boolean
+    outstanding?: boolean
+    installment?: boolean
+    frequency?: boolean
+    ratePct?: boolean
+    startAt?: boolean
+    endAt?: boolean
+    guarantee?: boolean
+    status?: boolean
+    version?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["finBusinessLoan"]>
+
+
+
+  export type FinBusinessLoanSelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    kind?: boolean
+    lender?: boolean
+    label?: boolean
+    principal?: boolean
+    outstanding?: boolean
+    installment?: boolean
+    frequency?: boolean
+    ratePct?: boolean
+    startAt?: boolean
+    endAt?: boolean
+    guarantee?: boolean
+    status?: boolean
+    version?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FinBusinessLoanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "kind" | "lender" | "label" | "principal" | "outstanding" | "installment" | "frequency" | "ratePct" | "startAt" | "endAt" | "guarantee" | "status" | "version" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessLoan"]>
+  export type FinBusinessLoanInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }
+
+  export type $FinBusinessLoanPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FinBusinessLoan"
+    objects: {
+      business: Prisma.$FinBusinessPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      kind: string
+      lender: string
+      label: string
+      principal: number
+      outstanding: number
+      installment: number
+      frequency: string
+      ratePct: number | null
+      startAt: Date
+      endAt: Date
+      guarantee: string | null
+      status: string
+      version: number
+      createdById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["finBusinessLoan"]>
+    composites: {}
+  }
+
+  type FinBusinessLoanGetPayload<S extends boolean | null | undefined | FinBusinessLoanDefaultArgs> = $Result.GetResult<Prisma.$FinBusinessLoanPayload, S>
+
+  type FinBusinessLoanCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FinBusinessLoanFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FinBusinessLoanCountAggregateInputType | true
+    }
+
+  export interface FinBusinessLoanDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FinBusinessLoan'], meta: { name: 'FinBusinessLoan' } }
+    /**
+     * Find zero or one FinBusinessLoan that matches the filter.
+     * @param {FinBusinessLoanFindUniqueArgs} args - Arguments to find a FinBusinessLoan
+     * @example
+     * // Get one FinBusinessLoan
+     * const finBusinessLoan = await prisma.finBusinessLoan.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FinBusinessLoanFindUniqueArgs>(args: SelectSubset<T, FinBusinessLoanFindUniqueArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FinBusinessLoan that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FinBusinessLoanFindUniqueOrThrowArgs} args - Arguments to find a FinBusinessLoan
+     * @example
+     * // Get one FinBusinessLoan
+     * const finBusinessLoan = await prisma.finBusinessLoan.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FinBusinessLoanFindUniqueOrThrowArgs>(args: SelectSubset<T, FinBusinessLoanFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessLoan that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanFindFirstArgs} args - Arguments to find a FinBusinessLoan
+     * @example
+     * // Get one FinBusinessLoan
+     * const finBusinessLoan = await prisma.finBusinessLoan.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FinBusinessLoanFindFirstArgs>(args?: SelectSubset<T, FinBusinessLoanFindFirstArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessLoan that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanFindFirstOrThrowArgs} args - Arguments to find a FinBusinessLoan
+     * @example
+     * // Get one FinBusinessLoan
+     * const finBusinessLoan = await prisma.finBusinessLoan.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FinBusinessLoanFindFirstOrThrowArgs>(args?: SelectSubset<T, FinBusinessLoanFindFirstOrThrowArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FinBusinessLoans that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FinBusinessLoans
+     * const finBusinessLoans = await prisma.finBusinessLoan.findMany()
+     * 
+     * // Get first 10 FinBusinessLoans
+     * const finBusinessLoans = await prisma.finBusinessLoan.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const finBusinessLoanWithIdOnly = await prisma.finBusinessLoan.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FinBusinessLoanFindManyArgs>(args?: SelectSubset<T, FinBusinessLoanFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FinBusinessLoan.
+     * @param {FinBusinessLoanCreateArgs} args - Arguments to create a FinBusinessLoan.
+     * @example
+     * // Create one FinBusinessLoan
+     * const FinBusinessLoan = await prisma.finBusinessLoan.create({
+     *   data: {
+     *     // ... data to create a FinBusinessLoan
+     *   }
+     * })
+     * 
+     */
+    create<T extends FinBusinessLoanCreateArgs>(args: SelectSubset<T, FinBusinessLoanCreateArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FinBusinessLoans.
+     * @param {FinBusinessLoanCreateManyArgs} args - Arguments to create many FinBusinessLoans.
+     * @example
+     * // Create many FinBusinessLoans
+     * const finBusinessLoan = await prisma.finBusinessLoan.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FinBusinessLoanCreateManyArgs>(args?: SelectSubset<T, FinBusinessLoanCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FinBusinessLoan.
+     * @param {FinBusinessLoanDeleteArgs} args - Arguments to delete one FinBusinessLoan.
+     * @example
+     * // Delete one FinBusinessLoan
+     * const FinBusinessLoan = await prisma.finBusinessLoan.delete({
+     *   where: {
+     *     // ... filter to delete one FinBusinessLoan
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FinBusinessLoanDeleteArgs>(args: SelectSubset<T, FinBusinessLoanDeleteArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FinBusinessLoan.
+     * @param {FinBusinessLoanUpdateArgs} args - Arguments to update one FinBusinessLoan.
+     * @example
+     * // Update one FinBusinessLoan
+     * const finBusinessLoan = await prisma.finBusinessLoan.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FinBusinessLoanUpdateArgs>(args: SelectSubset<T, FinBusinessLoanUpdateArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FinBusinessLoans.
+     * @param {FinBusinessLoanDeleteManyArgs} args - Arguments to filter FinBusinessLoans to delete.
+     * @example
+     * // Delete a few FinBusinessLoans
+     * const { count } = await prisma.finBusinessLoan.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FinBusinessLoanDeleteManyArgs>(args?: SelectSubset<T, FinBusinessLoanDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FinBusinessLoans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FinBusinessLoans
+     * const finBusinessLoan = await prisma.finBusinessLoan.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FinBusinessLoanUpdateManyArgs>(args: SelectSubset<T, FinBusinessLoanUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FinBusinessLoan.
+     * @param {FinBusinessLoanUpsertArgs} args - Arguments to update or create a FinBusinessLoan.
+     * @example
+     * // Update or create a FinBusinessLoan
+     * const finBusinessLoan = await prisma.finBusinessLoan.upsert({
+     *   create: {
+     *     // ... data to create a FinBusinessLoan
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FinBusinessLoan we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FinBusinessLoanUpsertArgs>(args: SelectSubset<T, FinBusinessLoanUpsertArgs<ExtArgs>>): Prisma__FinBusinessLoanClient<$Result.GetResult<Prisma.$FinBusinessLoanPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FinBusinessLoans.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanCountArgs} args - Arguments to filter FinBusinessLoans to count.
+     * @example
+     * // Count the number of FinBusinessLoans
+     * const count = await prisma.finBusinessLoan.count({
+     *   where: {
+     *     // ... the filter for the FinBusinessLoans we want to count
+     *   }
+     * })
+    **/
+    count<T extends FinBusinessLoanCountArgs>(
+      args?: Subset<T, FinBusinessLoanCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FinBusinessLoanCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FinBusinessLoan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FinBusinessLoanAggregateArgs>(args: Subset<T, FinBusinessLoanAggregateArgs>): Prisma.PrismaPromise<GetFinBusinessLoanAggregateType<T>>
+
+    /**
+     * Group by FinBusinessLoan.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessLoanGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FinBusinessLoanGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FinBusinessLoanGroupByArgs['orderBy'] }
+        : { orderBy?: FinBusinessLoanGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FinBusinessLoanGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFinBusinessLoanGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FinBusinessLoan model
+   */
+  readonly fields: FinBusinessLoanFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FinBusinessLoan.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FinBusinessLoanClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    business<T extends FinBusinessDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDefaultArgs<ExtArgs>>): Prisma__FinBusinessClient<$Result.GetResult<Prisma.$FinBusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FinBusinessLoan model
+   */
+  interface FinBusinessLoanFieldRefs {
+    readonly id: FieldRef<"FinBusinessLoan", 'String'>
+    readonly businessId: FieldRef<"FinBusinessLoan", 'String'>
+    readonly kind: FieldRef<"FinBusinessLoan", 'String'>
+    readonly lender: FieldRef<"FinBusinessLoan", 'String'>
+    readonly label: FieldRef<"FinBusinessLoan", 'String'>
+    readonly principal: FieldRef<"FinBusinessLoan", 'Float'>
+    readonly outstanding: FieldRef<"FinBusinessLoan", 'Float'>
+    readonly installment: FieldRef<"FinBusinessLoan", 'Float'>
+    readonly frequency: FieldRef<"FinBusinessLoan", 'String'>
+    readonly ratePct: FieldRef<"FinBusinessLoan", 'Float'>
+    readonly startAt: FieldRef<"FinBusinessLoan", 'DateTime'>
+    readonly endAt: FieldRef<"FinBusinessLoan", 'DateTime'>
+    readonly guarantee: FieldRef<"FinBusinessLoan", 'String'>
+    readonly status: FieldRef<"FinBusinessLoan", 'String'>
+    readonly version: FieldRef<"FinBusinessLoan", 'Int'>
+    readonly createdById: FieldRef<"FinBusinessLoan", 'String'>
+    readonly createdAt: FieldRef<"FinBusinessLoan", 'DateTime'>
+    readonly updatedAt: FieldRef<"FinBusinessLoan", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FinBusinessLoan findUnique
+   */
+  export type FinBusinessLoanFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessLoan to fetch.
+     */
+    where: FinBusinessLoanWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessLoan findUniqueOrThrow
+   */
+  export type FinBusinessLoanFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessLoan to fetch.
+     */
+    where: FinBusinessLoanWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessLoan findFirst
+   */
+  export type FinBusinessLoanFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessLoan to fetch.
+     */
+    where?: FinBusinessLoanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessLoans to fetch.
+     */
+    orderBy?: FinBusinessLoanOrderByWithRelationInput | FinBusinessLoanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessLoans.
+     */
+    cursor?: FinBusinessLoanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessLoans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessLoans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessLoans.
+     */
+    distinct?: FinBusinessLoanScalarFieldEnum | FinBusinessLoanScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessLoan findFirstOrThrow
+   */
+  export type FinBusinessLoanFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessLoan to fetch.
+     */
+    where?: FinBusinessLoanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessLoans to fetch.
+     */
+    orderBy?: FinBusinessLoanOrderByWithRelationInput | FinBusinessLoanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessLoans.
+     */
+    cursor?: FinBusinessLoanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessLoans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessLoans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessLoans.
+     */
+    distinct?: FinBusinessLoanScalarFieldEnum | FinBusinessLoanScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessLoan findMany
+   */
+  export type FinBusinessLoanFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessLoans to fetch.
+     */
+    where?: FinBusinessLoanWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessLoans to fetch.
+     */
+    orderBy?: FinBusinessLoanOrderByWithRelationInput | FinBusinessLoanOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FinBusinessLoans.
+     */
+    cursor?: FinBusinessLoanWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessLoans from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessLoans.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessLoans.
+     */
+    distinct?: FinBusinessLoanScalarFieldEnum | FinBusinessLoanScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessLoan create
+   */
+  export type FinBusinessLoanCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FinBusinessLoan.
+     */
+    data: XOR<FinBusinessLoanCreateInput, FinBusinessLoanUncheckedCreateInput>
+  }
+
+  /**
+   * FinBusinessLoan createMany
+   */
+  export type FinBusinessLoanCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FinBusinessLoans.
+     */
+    data: FinBusinessLoanCreateManyInput | FinBusinessLoanCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FinBusinessLoan update
+   */
+  export type FinBusinessLoanUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FinBusinessLoan.
+     */
+    data: XOR<FinBusinessLoanUpdateInput, FinBusinessLoanUncheckedUpdateInput>
+    /**
+     * Choose, which FinBusinessLoan to update.
+     */
+    where: FinBusinessLoanWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessLoan updateMany
+   */
+  export type FinBusinessLoanUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FinBusinessLoans.
+     */
+    data: XOR<FinBusinessLoanUpdateManyMutationInput, FinBusinessLoanUncheckedUpdateManyInput>
+    /**
+     * Filter which FinBusinessLoans to update
+     */
+    where?: FinBusinessLoanWhereInput
+    /**
+     * Limit how many FinBusinessLoans to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessLoan upsert
+   */
+  export type FinBusinessLoanUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FinBusinessLoan to update in case it exists.
+     */
+    where: FinBusinessLoanWhereUniqueInput
+    /**
+     * In case the FinBusinessLoan found by the `where` argument doesn't exist, create a new FinBusinessLoan with this data.
+     */
+    create: XOR<FinBusinessLoanCreateInput, FinBusinessLoanUncheckedCreateInput>
+    /**
+     * In case the FinBusinessLoan was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FinBusinessLoanUpdateInput, FinBusinessLoanUncheckedUpdateInput>
+  }
+
+  /**
+   * FinBusinessLoan delete
+   */
+  export type FinBusinessLoanDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+    /**
+     * Filter which FinBusinessLoan to delete.
+     */
+    where: FinBusinessLoanWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessLoan deleteMany
+   */
+  export type FinBusinessLoanDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessLoans to delete
+     */
+    where?: FinBusinessLoanWhereInput
+    /**
+     * Limit how many FinBusinessLoans to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessLoan without action
+   */
+  export type FinBusinessLoanDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessLoan
+     */
+    select?: FinBusinessLoanSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessLoan
+     */
+    omit?: FinBusinessLoanOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessLoanInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -273722,6 +274969,30 @@ export namespace Prisma {
   export type FinInstitutionLogScalarFieldEnum = (typeof FinInstitutionLogScalarFieldEnum)[keyof typeof FinInstitutionLogScalarFieldEnum]
 
 
+  export const FinBusinessLoanScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    kind: 'kind',
+    lender: 'lender',
+    label: 'label',
+    principal: 'principal',
+    outstanding: 'outstanding',
+    installment: 'installment',
+    frequency: 'frequency',
+    ratePct: 'ratePct',
+    startAt: 'startAt',
+    endAt: 'endAt',
+    guarantee: 'guarantee',
+    status: 'status',
+    version: 'version',
+    createdById: 'createdById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FinBusinessLoanScalarFieldEnum = (typeof FinBusinessLoanScalarFieldEnum)[keyof typeof FinBusinessLoanScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -276646,6 +277917,21 @@ export namespace Prisma {
   };
 
   export type FinInstitutionLogOrderByRelevanceFieldEnum = (typeof FinInstitutionLogOrderByRelevanceFieldEnum)[keyof typeof FinInstitutionLogOrderByRelevanceFieldEnum]
+
+
+  export const FinBusinessLoanOrderByRelevanceFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    kind: 'kind',
+    lender: 'lender',
+    label: 'label',
+    frequency: 'frequency',
+    guarantee: 'guarantee',
+    status: 'status',
+    createdById: 'createdById'
+  };
+
+  export type FinBusinessLoanOrderByRelevanceFieldEnum = (typeof FinBusinessLoanOrderByRelevanceFieldEnum)[keyof typeof FinBusinessLoanOrderByRelevanceFieldEnum]
 
 
   /**
@@ -284375,6 +285661,7 @@ export namespace Prisma {
     shares?: FinBusinessShareListRelationFilter
     risks?: FinBusinessRiskListRelationFilter
     projectRisks?: FinBusinessProjectRiskListRelationFilter
+    loans?: FinBusinessLoanListRelationFilter
     transition?: XOR<FinBusinessTransitionNullableScalarRelationFilter, FinBusinessTransitionWhereInput> | null
     fxScenarios?: FinBusinessFxScenarioListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -284485,6 +285772,7 @@ export namespace Prisma {
     shares?: FinBusinessShareOrderByRelationAggregateInput
     risks?: FinBusinessRiskOrderByRelationAggregateInput
     projectRisks?: FinBusinessProjectRiskOrderByRelationAggregateInput
+    loans?: FinBusinessLoanOrderByRelationAggregateInput
     transition?: FinBusinessTransitionOrderByWithRelationInput
     fxScenarios?: FinBusinessFxScenarioOrderByRelationAggregateInput
     user?: UserOrderByWithRelationInput
@@ -284599,6 +285887,7 @@ export namespace Prisma {
     shares?: FinBusinessShareListRelationFilter
     risks?: FinBusinessRiskListRelationFilter
     projectRisks?: FinBusinessProjectRiskListRelationFilter
+    loans?: FinBusinessLoanListRelationFilter
     transition?: XOR<FinBusinessTransitionNullableScalarRelationFilter, FinBusinessTransitionWhereInput> | null
     fxScenarios?: FinBusinessFxScenarioListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -298761,6 +300050,129 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"FinInstitutionLog"> | Date | string
   }
 
+  export type FinBusinessLoanWhereInput = {
+    AND?: FinBusinessLoanWhereInput | FinBusinessLoanWhereInput[]
+    OR?: FinBusinessLoanWhereInput[]
+    NOT?: FinBusinessLoanWhereInput | FinBusinessLoanWhereInput[]
+    id?: StringFilter<"FinBusinessLoan"> | string
+    businessId?: StringFilter<"FinBusinessLoan"> | string
+    kind?: StringFilter<"FinBusinessLoan"> | string
+    lender?: StringFilter<"FinBusinessLoan"> | string
+    label?: StringFilter<"FinBusinessLoan"> | string
+    principal?: FloatFilter<"FinBusinessLoan"> | number
+    outstanding?: FloatFilter<"FinBusinessLoan"> | number
+    installment?: FloatFilter<"FinBusinessLoan"> | number
+    frequency?: StringFilter<"FinBusinessLoan"> | string
+    ratePct?: FloatNullableFilter<"FinBusinessLoan"> | number | null
+    startAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    endAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    guarantee?: StringNullableFilter<"FinBusinessLoan"> | string | null
+    status?: StringFilter<"FinBusinessLoan"> | string
+    version?: IntFilter<"FinBusinessLoan"> | number
+    createdById?: StringNullableFilter<"FinBusinessLoan"> | string | null
+    createdAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }
+
+  export type FinBusinessLoanOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    lender?: SortOrder
+    label?: SortOrder
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    frequency?: SortOrder
+    ratePct?: SortOrderInput | SortOrder
+    startAt?: SortOrder
+    endAt?: SortOrder
+    guarantee?: SortOrderInput | SortOrder
+    status?: SortOrder
+    version?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    business?: FinBusinessOrderByWithRelationInput
+    _relevance?: FinBusinessLoanOrderByRelevanceInput
+  }
+
+  export type FinBusinessLoanWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FinBusinessLoanWhereInput | FinBusinessLoanWhereInput[]
+    OR?: FinBusinessLoanWhereInput[]
+    NOT?: FinBusinessLoanWhereInput | FinBusinessLoanWhereInput[]
+    businessId?: StringFilter<"FinBusinessLoan"> | string
+    kind?: StringFilter<"FinBusinessLoan"> | string
+    lender?: StringFilter<"FinBusinessLoan"> | string
+    label?: StringFilter<"FinBusinessLoan"> | string
+    principal?: FloatFilter<"FinBusinessLoan"> | number
+    outstanding?: FloatFilter<"FinBusinessLoan"> | number
+    installment?: FloatFilter<"FinBusinessLoan"> | number
+    frequency?: StringFilter<"FinBusinessLoan"> | string
+    ratePct?: FloatNullableFilter<"FinBusinessLoan"> | number | null
+    startAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    endAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    guarantee?: StringNullableFilter<"FinBusinessLoan"> | string | null
+    status?: StringFilter<"FinBusinessLoan"> | string
+    version?: IntFilter<"FinBusinessLoan"> | number
+    createdById?: StringNullableFilter<"FinBusinessLoan"> | string | null
+    createdAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }, "id">
+
+  export type FinBusinessLoanOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    lender?: SortOrder
+    label?: SortOrder
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    frequency?: SortOrder
+    ratePct?: SortOrderInput | SortOrder
+    startAt?: SortOrder
+    endAt?: SortOrder
+    guarantee?: SortOrderInput | SortOrder
+    status?: SortOrder
+    version?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FinBusinessLoanCountOrderByAggregateInput
+    _avg?: FinBusinessLoanAvgOrderByAggregateInput
+    _max?: FinBusinessLoanMaxOrderByAggregateInput
+    _min?: FinBusinessLoanMinOrderByAggregateInput
+    _sum?: FinBusinessLoanSumOrderByAggregateInput
+  }
+
+  export type FinBusinessLoanScalarWhereWithAggregatesInput = {
+    AND?: FinBusinessLoanScalarWhereWithAggregatesInput | FinBusinessLoanScalarWhereWithAggregatesInput[]
+    OR?: FinBusinessLoanScalarWhereWithAggregatesInput[]
+    NOT?: FinBusinessLoanScalarWhereWithAggregatesInput | FinBusinessLoanScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    businessId?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    kind?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    lender?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    label?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    principal?: FloatWithAggregatesFilter<"FinBusinessLoan"> | number
+    outstanding?: FloatWithAggregatesFilter<"FinBusinessLoan"> | number
+    installment?: FloatWithAggregatesFilter<"FinBusinessLoan"> | number
+    frequency?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    ratePct?: FloatNullableWithAggregatesFilter<"FinBusinessLoan"> | number | null
+    startAt?: DateTimeWithAggregatesFilter<"FinBusinessLoan"> | Date | string
+    endAt?: DateTimeWithAggregatesFilter<"FinBusinessLoan"> | Date | string
+    guarantee?: StringNullableWithAggregatesFilter<"FinBusinessLoan"> | string | null
+    status?: StringWithAggregatesFilter<"FinBusinessLoan"> | string
+    version?: IntWithAggregatesFilter<"FinBusinessLoan"> | number
+    createdById?: StringNullableWithAggregatesFilter<"FinBusinessLoan"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FinBusinessLoan"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessLoan"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -307331,6 +308743,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -307441,6 +308854,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -307547,6 +308961,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -307657,6 +309072,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -323141,6 +324557,152 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FinBusinessLoanCreateInput = {
+    id?: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct?: number | null
+    startAt: Date | string
+    endAt: Date | string
+    guarantee?: string | null
+    status?: string
+    version?: number
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    business: FinBusinessCreateNestedOneWithoutLoansInput
+  }
+
+  export type FinBusinessLoanUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct?: number | null
+    startAt: Date | string
+    endAt: Date | string
+    guarantee?: string | null
+    status?: string
+    version?: number
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessLoanUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    business?: FinBusinessUpdateOneRequiredWithoutLoansNestedInput
+  }
+
+  export type FinBusinessLoanUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessLoanCreateManyInput = {
+    id?: string
+    businessId: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct?: number | null
+    startAt: Date | string
+    endAt: Date | string
+    guarantee?: string | null
+    status?: string
+    version?: number
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessLoanUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessLoanUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -329039,6 +330601,12 @@ export namespace Prisma {
     none?: FinBusinessProjectRiskWhereInput
   }
 
+  export type FinBusinessLoanListRelationFilter = {
+    every?: FinBusinessLoanWhereInput
+    some?: FinBusinessLoanWhereInput
+    none?: FinBusinessLoanWhereInput
+  }
+
   export type FinBusinessTransitionNullableScalarRelationFilter = {
     is?: FinBusinessTransitionWhereInput | null
     isNot?: FinBusinessTransitionWhereInput | null
@@ -329395,6 +330963,10 @@ export namespace Prisma {
   }
 
   export type FinBusinessProjectRiskOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FinBusinessLoanOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -339153,6 +340725,91 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type FinBusinessLoanOrderByRelevanceInput = {
+    fields: FinBusinessLoanOrderByRelevanceFieldEnum | FinBusinessLoanOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type FinBusinessLoanCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    lender?: SortOrder
+    label?: SortOrder
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    frequency?: SortOrder
+    ratePct?: SortOrder
+    startAt?: SortOrder
+    endAt?: SortOrder
+    guarantee?: SortOrder
+    status?: SortOrder
+    version?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessLoanAvgOrderByAggregateInput = {
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    ratePct?: SortOrder
+    version?: SortOrder
+  }
+
+  export type FinBusinessLoanMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    lender?: SortOrder
+    label?: SortOrder
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    frequency?: SortOrder
+    ratePct?: SortOrder
+    startAt?: SortOrder
+    endAt?: SortOrder
+    guarantee?: SortOrder
+    status?: SortOrder
+    version?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessLoanMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    lender?: SortOrder
+    label?: SortOrder
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    frequency?: SortOrder
+    ratePct?: SortOrder
+    startAt?: SortOrder
+    endAt?: SortOrder
+    guarantee?: SortOrder
+    status?: SortOrder
+    version?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessLoanSumOrderByAggregateInput = {
+    principal?: SortOrder
+    outstanding?: SortOrder
+    installment?: SortOrder
+    ratePct?: SortOrder
+    version?: SortOrder
+  }
+
   export type FinCaseRecordCreateNestedManyWithoutUserInput = {
     create?: XOR<FinCaseRecordCreateWithoutUserInput, FinCaseRecordUncheckedCreateWithoutUserInput> | FinCaseRecordCreateWithoutUserInput[] | FinCaseRecordUncheckedCreateWithoutUserInput[]
     connectOrCreate?: FinCaseRecordCreateOrConnectWithoutUserInput | FinCaseRecordCreateOrConnectWithoutUserInput[]
@@ -346783,6 +348440,13 @@ export namespace Prisma {
     connect?: FinBusinessProjectRiskWhereUniqueInput | FinBusinessProjectRiskWhereUniqueInput[]
   }
 
+  export type FinBusinessLoanCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinBusinessLoanCreateWithoutBusinessInput, FinBusinessLoanUncheckedCreateWithoutBusinessInput> | FinBusinessLoanCreateWithoutBusinessInput[] | FinBusinessLoanUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessLoanCreateOrConnectWithoutBusinessInput | FinBusinessLoanCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinBusinessLoanCreateManyBusinessInputEnvelope
+    connect?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+  }
+
   export type FinBusinessTransitionCreateNestedOneWithoutBusinessInput = {
     create?: XOR<FinBusinessTransitionCreateWithoutBusinessInput, FinBusinessTransitionUncheckedCreateWithoutBusinessInput>
     connectOrCreate?: FinBusinessTransitionCreateOrConnectWithoutBusinessInput
@@ -347302,6 +348966,13 @@ export namespace Prisma {
     connectOrCreate?: FinBusinessProjectRiskCreateOrConnectWithoutBusinessInput | FinBusinessProjectRiskCreateOrConnectWithoutBusinessInput[]
     createMany?: FinBusinessProjectRiskCreateManyBusinessInputEnvelope
     connect?: FinBusinessProjectRiskWhereUniqueInput | FinBusinessProjectRiskWhereUniqueInput[]
+  }
+
+  export type FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinBusinessLoanCreateWithoutBusinessInput, FinBusinessLoanUncheckedCreateWithoutBusinessInput> | FinBusinessLoanCreateWithoutBusinessInput[] | FinBusinessLoanUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessLoanCreateOrConnectWithoutBusinessInput | FinBusinessLoanCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinBusinessLoanCreateManyBusinessInputEnvelope
+    connect?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
   }
 
   export type FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput = {
@@ -347983,6 +349654,20 @@ export namespace Prisma {
     update?: FinBusinessProjectRiskUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessProjectRiskUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinBusinessProjectRiskUpdateManyWithWhereWithoutBusinessInput | FinBusinessProjectRiskUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinBusinessProjectRiskScalarWhereInput | FinBusinessProjectRiskScalarWhereInput[]
+  }
+
+  export type FinBusinessLoanUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinBusinessLoanCreateWithoutBusinessInput, FinBusinessLoanUncheckedCreateWithoutBusinessInput> | FinBusinessLoanCreateWithoutBusinessInput[] | FinBusinessLoanUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessLoanCreateOrConnectWithoutBusinessInput | FinBusinessLoanCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinBusinessLoanUpsertWithWhereUniqueWithoutBusinessInput | FinBusinessLoanUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinBusinessLoanCreateManyBusinessInputEnvelope
+    set?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    disconnect?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    delete?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    connect?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    update?: FinBusinessLoanUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessLoanUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinBusinessLoanUpdateManyWithWhereWithoutBusinessInput | FinBusinessLoanUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinBusinessLoanScalarWhereInput | FinBusinessLoanScalarWhereInput[]
   }
 
   export type FinBusinessTransitionUpdateOneWithoutBusinessNestedInput = {
@@ -349015,6 +350700,20 @@ export namespace Prisma {
     update?: FinBusinessProjectRiskUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessProjectRiskUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinBusinessProjectRiskUpdateManyWithWhereWithoutBusinessInput | FinBusinessProjectRiskUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinBusinessProjectRiskScalarWhereInput | FinBusinessProjectRiskScalarWhereInput[]
+  }
+
+  export type FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinBusinessLoanCreateWithoutBusinessInput, FinBusinessLoanUncheckedCreateWithoutBusinessInput> | FinBusinessLoanCreateWithoutBusinessInput[] | FinBusinessLoanUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessLoanCreateOrConnectWithoutBusinessInput | FinBusinessLoanCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinBusinessLoanUpsertWithWhereUniqueWithoutBusinessInput | FinBusinessLoanUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinBusinessLoanCreateManyBusinessInputEnvelope
+    set?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    disconnect?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    delete?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    connect?: FinBusinessLoanWhereUniqueInput | FinBusinessLoanWhereUniqueInput[]
+    update?: FinBusinessLoanUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessLoanUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinBusinessLoanUpdateManyWithWhereWithoutBusinessInput | FinBusinessLoanUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinBusinessLoanScalarWhereInput | FinBusinessLoanScalarWhereInput[]
   }
 
   export type FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput = {
@@ -358335,6 +360034,20 @@ export namespace Prisma {
     update?: XOR<XOR<FinPartnerSpaceUpdateToOneWithWhereWithoutSeatLogsInput, FinPartnerSpaceUpdateWithoutSeatLogsInput>, FinPartnerSpaceUncheckedUpdateWithoutSeatLogsInput>
   }
 
+  export type FinBusinessCreateNestedOneWithoutLoansInput = {
+    create?: XOR<FinBusinessCreateWithoutLoansInput, FinBusinessUncheckedCreateWithoutLoansInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutLoansInput
+    connect?: FinBusinessWhereUniqueInput
+  }
+
+  export type FinBusinessUpdateOneRequiredWithoutLoansNestedInput = {
+    create?: XOR<FinBusinessCreateWithoutLoansInput, FinBusinessUncheckedCreateWithoutLoansInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutLoansInput
+    upsert?: FinBusinessUpsertWithoutLoansInput
+    connect?: FinBusinessWhereUniqueInput
+    update?: XOR<XOR<FinBusinessUpdateToOneWithWhereWithoutLoansInput, FinBusinessUpdateWithoutLoansInput>, FinBusinessUncheckedUpdateWithoutLoansInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -360275,6 +361988,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
@@ -360383,6 +362097,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -367345,6 +369060,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -367453,6 +369169,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -390732,6 +392449,56 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FinBusinessLoanCreateWithoutBusinessInput = {
+    id?: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct?: number | null
+    startAt: Date | string
+    endAt: Date | string
+    guarantee?: string | null
+    status?: string
+    version?: number
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessLoanUncheckedCreateWithoutBusinessInput = {
+    id?: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct?: number | null
+    startAt: Date | string
+    endAt: Date | string
+    guarantee?: string | null
+    status?: string
+    version?: number
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessLoanCreateOrConnectWithoutBusinessInput = {
+    where: FinBusinessLoanWhereUniqueInput
+    create: XOR<FinBusinessLoanCreateWithoutBusinessInput, FinBusinessLoanUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinBusinessLoanCreateManyBusinessInputEnvelope = {
+    data: FinBusinessLoanCreateManyBusinessInput | FinBusinessLoanCreateManyBusinessInput[]
+    skipDuplicates?: boolean
+  }
+
   export type FinBusinessTransitionCreateWithoutBusinessInput = {
     id?: string
     annualRevenue?: number | null
@@ -393882,6 +395649,46 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"FinBusinessProjectRisk"> | Date | string
   }
 
+  export type FinBusinessLoanUpsertWithWhereUniqueWithoutBusinessInput = {
+    where: FinBusinessLoanWhereUniqueInput
+    update: XOR<FinBusinessLoanUpdateWithoutBusinessInput, FinBusinessLoanUncheckedUpdateWithoutBusinessInput>
+    create: XOR<FinBusinessLoanCreateWithoutBusinessInput, FinBusinessLoanUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinBusinessLoanUpdateWithWhereUniqueWithoutBusinessInput = {
+    where: FinBusinessLoanWhereUniqueInput
+    data: XOR<FinBusinessLoanUpdateWithoutBusinessInput, FinBusinessLoanUncheckedUpdateWithoutBusinessInput>
+  }
+
+  export type FinBusinessLoanUpdateManyWithWhereWithoutBusinessInput = {
+    where: FinBusinessLoanScalarWhereInput
+    data: XOR<FinBusinessLoanUpdateManyMutationInput, FinBusinessLoanUncheckedUpdateManyWithoutBusinessInput>
+  }
+
+  export type FinBusinessLoanScalarWhereInput = {
+    AND?: FinBusinessLoanScalarWhereInput | FinBusinessLoanScalarWhereInput[]
+    OR?: FinBusinessLoanScalarWhereInput[]
+    NOT?: FinBusinessLoanScalarWhereInput | FinBusinessLoanScalarWhereInput[]
+    id?: StringFilter<"FinBusinessLoan"> | string
+    businessId?: StringFilter<"FinBusinessLoan"> | string
+    kind?: StringFilter<"FinBusinessLoan"> | string
+    lender?: StringFilter<"FinBusinessLoan"> | string
+    label?: StringFilter<"FinBusinessLoan"> | string
+    principal?: FloatFilter<"FinBusinessLoan"> | number
+    outstanding?: FloatFilter<"FinBusinessLoan"> | number
+    installment?: FloatFilter<"FinBusinessLoan"> | number
+    frequency?: StringFilter<"FinBusinessLoan"> | string
+    ratePct?: FloatNullableFilter<"FinBusinessLoan"> | number | null
+    startAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    endAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    guarantee?: StringNullableFilter<"FinBusinessLoan"> | string | null
+    status?: StringFilter<"FinBusinessLoan"> | string
+    version?: IntFilter<"FinBusinessLoan"> | number
+    createdById?: StringNullableFilter<"FinBusinessLoan"> | string | null
+    createdAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessLoan"> | Date | string
+  }
+
   export type FinBusinessTransitionUpsertWithoutBusinessInput = {
     update: XOR<FinBusinessTransitionUpdateWithoutBusinessInput, FinBusinessTransitionUncheckedUpdateWithoutBusinessInput>
     create: XOR<FinBusinessTransitionCreateWithoutBusinessInput, FinBusinessTransitionUncheckedCreateWithoutBusinessInput>
@@ -395797,6 +397604,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -395906,6 +397714,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -396429,6 +398238,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -396538,6 +398348,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -397039,6 +398850,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -397148,6 +398960,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -397477,6 +399290,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -397586,6 +399400,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -397911,6 +399726,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -398020,6 +399836,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -398310,6 +400127,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -398419,6 +400237,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -399043,6 +400862,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -399152,6 +400972,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -399735,6 +401556,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -399844,6 +401666,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -400099,6 +401922,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -400208,6 +402032,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -401076,6 +402901,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -401185,6 +403011,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -402226,6 +404053,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -402335,6 +404163,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -402993,6 +404822,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -403102,6 +404932,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -403508,6 +405339,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -403617,6 +405449,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -404202,6 +406035,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -404311,6 +406145,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -404954,6 +406789,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -405063,6 +406899,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -405582,6 +407419,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -405691,6 +407529,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -406401,6 +408240,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -406510,6 +408350,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -406783,6 +408624,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -406892,6 +408734,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -407484,6 +409327,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -407593,6 +409437,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -407748,6 +409593,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -407857,6 +409703,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -408214,6 +410061,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -408323,6 +410171,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -408527,6 +410376,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -408636,6 +410486,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -410226,6 +412077,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -410335,6 +412187,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -410825,6 +412678,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -410934,6 +412788,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -411493,6 +413348,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -411602,6 +413458,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -411832,6 +413689,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -411941,6 +413799,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -412267,6 +414126,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -412376,6 +414236,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -412497,6 +414358,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -412606,6 +414468,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -412711,6 +414574,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -412820,6 +414684,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -412941,6 +414806,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -413050,6 +414916,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -413155,6 +415022,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -413264,6 +415132,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -413498,6 +415367,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -413607,6 +415477,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -413830,6 +415701,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -413939,6 +415811,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -414143,6 +416016,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -414252,6 +416126,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -414446,6 +416321,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -414555,6 +416431,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -414676,6 +416553,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -414785,6 +416663,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -414891,6 +416770,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -415000,6 +416880,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -415234,6 +417115,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -415343,6 +417225,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -417789,6 +419672,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -417898,6 +419782,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -418083,6 +419968,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -418192,6 +420078,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -418513,6 +420400,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -418622,6 +420510,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -418743,6 +420632,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -418852,6 +420742,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -418957,6 +420848,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -419066,6 +420958,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -419187,6 +421080,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -419296,6 +421190,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -419401,6 +421296,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -419510,6 +421406,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -419661,6 +421558,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -419770,6 +421668,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -420052,6 +421951,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -420161,6 +422061,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -420282,6 +422183,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -420391,6 +422293,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -420496,6 +422399,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -420605,6 +422509,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -420726,6 +422631,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -420835,6 +422741,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -421180,6 +423087,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -421289,6 +423197,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -421467,6 +423376,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -421576,6 +423486,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -421744,6 +423655,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -421853,6 +423765,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -422002,6 +423915,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -422111,6 +424025,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -422309,6 +424224,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -422418,6 +424334,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -422539,6 +424456,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -422648,6 +424566,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -422753,6 +424672,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -422862,6 +424782,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -422983,6 +424904,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -423092,6 +425014,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -423197,6 +425120,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -423306,6 +425230,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -423452,6 +425377,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -423561,6 +425487,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -428325,6 +430252,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -428434,6 +430362,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -428672,6 +430601,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -428781,6 +430711,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -429242,6 +431173,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
@@ -429351,6 +431283,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
@@ -429521,6 +431454,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
@@ -429630,6 +431564,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
@@ -429789,6 +431724,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -429898,6 +431834,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -430057,6 +431994,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -430166,6 +432104,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -430287,6 +432226,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -430396,6 +432336,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -430577,6 +432518,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -430686,6 +432628,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -431123,6 +433066,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -431232,6 +433176,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -431492,6 +433437,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -431601,6 +433547,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -432468,6 +434415,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -432577,6 +434525,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -432873,6 +434822,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -432982,6 +434932,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -433483,6 +435434,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -433592,6 +435544,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
@@ -433713,6 +435666,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -433822,6 +435776,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
@@ -434497,6 +436452,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -434606,6 +436562,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -434727,6 +436684,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -434836,6 +436794,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -434941,6 +436900,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -435050,6 +437010,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -435171,6 +437132,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -435280,6 +437242,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -435385,6 +437348,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -435494,6 +437458,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -435615,6 +437580,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -435724,6 +437690,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -435829,6 +437796,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -435938,6 +437906,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -436091,6 +438060,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -436200,6 +438170,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -436321,6 +438292,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -436430,6 +438402,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -436572,6 +438545,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -436681,6 +438655,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -436813,6 +438788,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -436922,6 +438898,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -437150,6 +439127,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -437259,6 +439237,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -437560,6 +439539,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -437669,6 +439649,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -437938,6 +439919,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -438047,6 +440029,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -438312,6 +440295,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -438421,6 +440405,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -438576,6 +440561,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -438685,6 +440671,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -438806,6 +440793,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -438915,6 +440903,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -439069,6 +441058,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -439178,6 +441168,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -439323,6 +441314,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -439432,6 +441424,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -439850,6 +441843,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -439959,6 +441953,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -440213,6 +442208,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -440322,6 +442318,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -440592,6 +442589,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -440701,6 +442699,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -441121,6 +443120,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -441230,6 +443230,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -441584,6 +443585,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -441693,6 +443695,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -441995,6 +443998,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -442104,6 +444108,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -442280,6 +444285,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -442389,6 +444395,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -442555,6 +444562,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -442664,6 +444672,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -442832,6 +444841,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -442941,6 +444951,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -443099,6 +445110,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -443208,6 +445220,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -443376,6 +445389,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -443485,6 +445499,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -443643,6 +445658,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -443752,6 +445768,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -443873,6 +445890,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -443982,6 +446000,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -444087,6 +446106,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -444196,6 +446216,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -444364,6 +446385,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -444473,6 +446495,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -444631,6 +446654,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -444740,6 +446764,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -444908,6 +446933,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -445017,6 +447043,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -445175,6 +447202,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -445284,6 +447312,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -445672,6 +447701,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -445781,6 +447811,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -446335,6 +448366,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -446444,6 +448476,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -446650,6 +448683,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -446759,6 +448793,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -447161,6 +449196,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -447270,6 +449306,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -447473,6 +449510,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -447582,6 +449620,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -447719,6 +449758,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -447828,6 +449868,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -448000,6 +450041,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -448109,6 +450151,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -448457,6 +450500,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -448566,6 +450610,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -448958,6 +451003,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -449067,6 +451113,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -449549,6 +451596,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -449658,6 +451706,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -449878,6 +451927,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -449987,6 +452037,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -450163,6 +452214,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -450272,6 +452324,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -450541,6 +452594,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -450650,6 +452704,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -450787,6 +452842,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -450896,6 +452952,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -451046,6 +453103,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -451155,6 +453213,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -451294,6 +453353,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -451403,6 +453463,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -451524,6 +453585,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -451633,6 +453695,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -451738,6 +453801,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -451847,6 +453911,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -451968,6 +454033,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -452077,6 +454143,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -452182,6 +454249,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -452291,6 +454359,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -452487,6 +454556,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -452596,6 +454666,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -452862,6 +454933,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -452971,6 +455043,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -453116,6 +455189,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -453225,6 +455299,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -453441,6 +455516,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -453550,6 +455626,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -453829,6 +455906,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -453938,6 +456016,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -454309,6 +456388,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -454418,6 +456498,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -454539,6 +456620,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -454648,6 +456730,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -454753,6 +456836,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -454862,6 +456946,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -455021,6 +457106,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -455130,6 +457216,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -455251,6 +457338,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -455360,6 +457448,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -455542,6 +457631,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -455651,6 +457741,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -456001,6 +458092,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
@@ -456110,6 +458202,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
@@ -456308,6 +458401,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -456417,6 +458511,7 @@ export namespace Prisma {
     financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -456743,6 +458838,7 @@ export namespace Prisma {
     shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
@@ -456852,6 +458948,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
     risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
     projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
@@ -457011,6 +459108,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
@@ -457120,6 +459218,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
@@ -457837,6 +459936,454 @@ export namespace Prisma {
     offers?: FinPartnerOfferUncheckedUpdateManyWithoutSpaceNestedInput
     programs?: FinPartnerProgramUncheckedUpdateManyWithoutSpaceNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutPlatformSpaceNestedInput
+  }
+
+  export type FinBusinessCreateWithoutLoansInput = {
+    id?: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
+    user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
+    taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessUncheckedCreateWithoutLoansInput = {
+    id?: string
+    userId: string
+    name: string
+    linkedAccountId?: string | null
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateUncheckedCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalUncheckedCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderUncheckedCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueUncheckedCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayUncheckedCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackUncheckedCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocUncheckedCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportUncheckedCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportUncheckedCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderUncheckedCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceUncheckedCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryUncheckedCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportUncheckedCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemUncheckedCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetUncheckedCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionUncheckedCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingUncheckedCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberUncheckedCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateUncheckedCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalUncheckedCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteUncheckedCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomUncheckedCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderUncheckedCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeUncheckedCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostUncheckedCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectUncheckedCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionUncheckedCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotUncheckedCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryUncheckedCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderUncheckedCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessCreateOrConnectWithoutLoansInput = {
+    where: FinBusinessWhereUniqueInput
+    create: XOR<FinBusinessCreateWithoutLoansInput, FinBusinessUncheckedCreateWithoutLoansInput>
+  }
+
+  export type FinBusinessUpsertWithoutLoansInput = {
+    update: XOR<FinBusinessUpdateWithoutLoansInput, FinBusinessUncheckedUpdateWithoutLoansInput>
+    create: XOR<FinBusinessCreateWithoutLoansInput, FinBusinessUncheckedCreateWithoutLoansInput>
+    where?: FinBusinessWhereInput
+  }
+
+  export type FinBusinessUpdateToOneWithWhereWithoutLoansInput = {
+    where?: FinBusinessWhereInput
+    data: XOR<FinBusinessUpdateWithoutLoansInput, FinBusinessUncheckedUpdateWithoutLoansInput>
+  }
+
+  export type FinBusinessUpdateWithoutLoansInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
+    user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
+    taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessUncheckedUpdateWithoutLoansInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUncheckedUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUncheckedUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUncheckedUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUncheckedUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUncheckedUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUncheckedUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUncheckedUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUncheckedUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUncheckedUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUncheckedUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUncheckedUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUncheckedUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUncheckedUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUncheckedUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUncheckedUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUncheckedUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUncheckedUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUncheckedUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUncheckedUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUncheckedUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUncheckedUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUncheckedUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUncheckedUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUncheckedUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
   export type FinCaseRecordCreateManyUserInput = {
@@ -460482,6 +463029,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
@@ -460590,6 +463138,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -462715,6 +465264,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
@@ -462823,6 +465373,7 @@ export namespace Prisma {
     shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
     risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
     projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -467259,6 +469810,26 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type FinBusinessLoanCreateManyBusinessInput = {
+    id?: string
+    kind: string
+    lender: string
+    label: string
+    principal: number
+    outstanding: number
+    installment: number
+    frequency: string
+    ratePct?: number | null
+    startAt: Date | string
+    endAt: Date | string
+    guarantee?: string | null
+    status?: string
+    version?: number
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type FinBusinessFxScenarioCreateManyBusinessInput = {
     id?: string
     projectId: string
@@ -469057,6 +471628,66 @@ export namespace Prisma {
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     closeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessLoanUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessLoanUncheckedUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessLoanUncheckedUpdateManyWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    lender?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    principal?: FloatFieldUpdateOperationsInput | number
+    outstanding?: FloatFieldUpdateOperationsInput | number
+    installment?: FloatFieldUpdateOperationsInput | number
+    frequency?: StringFieldUpdateOperationsInput | string
+    ratePct?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    guarantee?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

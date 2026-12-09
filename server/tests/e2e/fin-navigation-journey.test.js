@@ -171,7 +171,9 @@ describe('P1-12 — the navigation of the application', { skip: findChrome() ? f
       'choosing 90 days did not change the figures the server answered',
     );
     assert.match(await figures(), /4\s?321/, 'the expense of 40 days ago is in the 90 days');
-    assert.doesNotMatch(thisMonth, /4\s?321/, 'and it was not in this month');
+    // A deficit of an earlier period is carried over and named as such: the
+    // expense itself is not counted in this month.
+    assert.doesNotMatch(thisMonth.replace(/Découvert de la période précédente[^\n]*/g, ''), /4\s?321/, 'and it was not in this month');
     assert.equal(await b.ev("document.querySelector('.fin-period input:checked').value"), '90jours');
   });
 

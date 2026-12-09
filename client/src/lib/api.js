@@ -38,6 +38,15 @@ function organisationHeader(path) {
   if (firmContext) return { 'X-Cabinet': firmContext.spaceId, 'X-Organisation': firmContext.businessId };
   const where = typeof window !== 'undefined' ? window.location.pathname : '';
   const space = /^\/international(\/|$)/.test(where) ? 'international' : /^\/pro(\/|$)/.test(where) ? 'professionnel' : null;
+  // R42 (2026-12-09): the project space works on the organisations of every space — no space, no public window.
+  if (/^\/projets(\/|$)/.test(where)) {
+    try {
+      const id = window.localStorage.getItem(`${ORGANISATION_KEY}.projets`);
+      return id ? { 'X-Organisation': id } : {};
+    } catch {
+      return {};
+    }
+  }
   const headers = space ? { 'X-Espace': space } : {};
   try {
     const id = window.localStorage.getItem(`${ORGANISATION_KEY}${space === 'international' ? '.international' : ''}`);

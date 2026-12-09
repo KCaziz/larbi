@@ -176,7 +176,36 @@ export function pilotFigures({ business, documents = [], payments = [], moves = 
   const anyPurchase = periodPurchases.length > 0;
 
   const inputs = { devise: currency, periode_jours: period.days };
+
+  // R41-04 (2026-12-09): the PME indicators that were « pas encore suivis ».
+  // E085: the cost of sales, only where declared (a missing cost is not a zero cost).
+  const costed = periodSales.filter((d) => d.costExcl !== null && d.costExcl !== undefined);
+  const costOfSales = costed.length ? costed.reduce((sum, d) => sum + d.costExcl, 0) : null;
+  // E086: growth against the previous period of the same length.
+  const span = period.end.getTime() - period.start.getTime();
+  const before = { start: new Date(period.start.getTime() - span - 1), end: new Date(period.start.getTime() - 1) };
+  const previousSales = invoices.filter((d) => d.kind === 'sale' && new Date(d.issuedAt) >= before.start && new Date(d.issuedAt) <= before.end);
+  const previousRevenue = previousSales.reduce((sum, d) => sum + netExcl(d, all), 0);
+  const growth = previousSales.length > 0 && previousRevenue > 0 ? Math.round(((revenue - previousRevenue) / previousRevenue) * 10000) / 10000 : null;
+  // E087: stock days = stock / cost of sales × days.
+  const stockDays = stock !== null && costOfSales ? Math.round((stock / costOfSales) * period.days) : null;
+  // E088: cash conversion cycle.
+  const cycle = clientDays !== null && supplierDays !== null && stockDays !== null ? clientDays + stockDays - supplierDays : null;
+  // E089: the cash freed if clients paid 10 days earlier.
+  const dso10 = salesTotal > 0 ? round((salesTotal / period.days) * 10) : null;
+  // E106: what is still owed on invoices in a foreign currency (their equivalent value).
+  const foreignOpen = settled.filter((r) => r.document.foreignCurrency && r.settlement.outstanding > 0);
+  const exposed = foreignOpen.length ? foreignOpen.reduce((sum, r) => sum + r.settlement.outstanding, 0) : null;
+  const more = {
+    coutDesVentes: computed('E085', costOfSales, { inputs: { ...inputs, factures_avec_cout: costed.length, factures_sans_cout: periodSales.length - costed.length }, currency, now }),
+    croissance: computed('E086', growth, { inputs: { ...inputs, ca_periode: revenue, ca_periode_precedente: previousRevenue }, currency, now }),
+    rotationStock: computed('E087', stockDays, { inputs: { ...inputs, stock_connu: stock !== null, cout_des_ventes: costOfSales }, currency, now }),
+    cycleTresorerie: computed('E088', cycle, { inputs: { ...inputs, delai_clients: clientDays, rotation_stock: stockDays, delai_fournisseurs: supplierDays }, currency, now }),
+    scenarioDso10: computed('E089', dso10, { inputs: { ...inputs, ventes_ttc: salesTotal }, currency, hypotheses: { joursGagnes: 10 }, now }),
+    exposeChange: computed('E106', exposed, { inputs: { ...inputs, factures_en_devise: foreignOpen.length }, currency, now }),
+  };
   const extra = {
+    ...more,
     creances0_30: computed('E068', aged(Number.NEGATIVE_INFINITY, 30), { inputs: { ...inputs, tranche: '0-30', factures_ouvertes: openSales.length }, currency, now }),
     creances31_60: computed('E068', aged(31, 60), { inputs: { ...inputs, tranche: '31-60', factures_ouvertes: openSales.length }, currency, now }),
     creances61: computed('E068', aged(61, Number.POSITIVE_INFINITY), { inputs: { ...inputs, tranche: '61+', factures_ouvertes: openSales.length }, currency, now }),

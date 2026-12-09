@@ -6065,7 +6065,7 @@
         "sales": "Sales and purchases",
         "stock": "Stock",
         "trade": "Import-export",
-        "projects": "Projects and patrimony",
+        "projects": "Projects",
         "funding": "Funding and partners",
         "hr": "Staff",
         "tools": "Tools",
@@ -6220,7 +6220,13 @@
         "trade": "Sell and buy",
         "funding": "Projects and funding",
         "people": "Staff and accounts",
-        "organisation": "Organisation"
+        "organisation": "Organisation",
+        "direction": "Financial management",
+        "performance": "Performance",
+        "treasury": "Cash",
+        "pilotage": "Steering",
+        "financing": "Financing",
+        "activity": "Activity and team"
       },
       "stepStart": "Starting balance",
       "stepPlan": "The plan, week by week",
@@ -6252,6 +6258,19 @@
         "PUB-10": {
           "projects": "Projects in Algeria and wealth",
           "funding": "Project funding"
+        },
+        "PUB-06": {
+          "home": "Financial management home",
+          "accounting": "Result and financial position",
+          "analytics": "Ratios, costs and margins",
+          "steer": "Cash, 13 weeks, working capital and budget",
+          "sales": "Sales, receivables and reminders",
+          "purchasing": "Suppliers and purchases",
+          "stock": "Stock and tied-up cash",
+          "projects": "Financial projects",
+          "risks": "Risks, debt and coverage",
+          "tools": "Diagnosis and comparators",
+          "funding": "Invoice financing, funding and passport"
         }
       },
       "variantOf": "Variant of",
@@ -6550,7 +6569,8 @@
       "valued": "New value saved.",
       "rateOptional": "Without a rate, this item stays in its currency and is left out of the consolidated total.",
       "addHolding": "Add",
-      "holdingCreated": "Added to the patrimony."
+      "holdingCreated": "Added to the patrimony.",
+      "projectsTitleBusiness": "Financial projects"
     },
     "tools": {
       "years": "{{n}} year(s)",
@@ -9153,6 +9173,52 @@
         "nameCertificateDoc": "Name certificate",
         "statutesDoc": "Notarised articles",
         "capitalCertificate": "Capital deposit certificate"
+      }
+    },
+    "debt": {
+      "title": "Debt and coverage",
+      "intro": "Your loans, leases and overdrafts, as your contracts set them: what remains owed, the instalments of the next 12 months and their coverage by what your business really collected. FINCLUDIA lends nothing and repays nothing.",
+      "total": "Financial debt",
+      "due12": "Instalments over 12 months",
+      "coverage": "Debt service coverage",
+      "coverageHint": "Receipts minus payments of the last 12 months, divided by the instalments of the next 12 months. Below 1, the business does not cover the instalments.",
+      "none": "No loan declared. Add the first one from its contract.",
+      "kind": "Type",
+      "label": "Name",
+      "lender": "Lender",
+      "principal": "Amount borrowed",
+      "outstanding": "Still owed today",
+      "installment": "Instalment",
+      "frequency": "Frequency",
+      "ratePct": "Annual rate % (optional)",
+      "startAt": "Start",
+      "endAt": "Last instalment",
+      "guarantee": "Guarantee (optional)",
+      "create": "Add the loan",
+      "created": "Loan added.",
+      "newOutstanding": "New amount owed",
+      "update": "Update",
+      "updated": "Loan updated.",
+      "markRepaid": "Mark as repaid",
+      "repaidOk": "Loan marked as repaid.",
+      "line": "Owed {{outstanding}} of {{principal}} · {{frequency}} instalment {{installment}} · until {{end}}",
+      "rate": "rate {{rate}} %",
+      "next": "{{count}} instalment(s) within 12 months: {{amount}}",
+      "guaranteeLine": "Guarantee: {{guarantee}}",
+      "kinds": {
+        "loan": "Loan",
+        "leasing": "Lease",
+        "overdraft": "Overdraft",
+        "other": "Other"
+      },
+      "frequencies": {
+        "monthly": "monthly",
+        "quarterly": "quarterly",
+        "yearly": "yearly"
+      },
+      "statuses": {
+        "active": "Ongoing",
+        "repaid": "Repaid"
       }
     }
   },
@@ -12779,79 +12845,81 @@
       "LYC": {
         "name": "Future — high-school students",
         "contents": "Money, budget, banking, online safety, savings, studies and the first salary.",
-        "certificate": "Future path teaching certificate"
+        "certificate": "Certification: Future Passport — Financial basics"
       },
       "ETU": {
         "name": "Campus — students",
         "contents": "Student budget, independence, grants, first job and payslip.",
-        "certificate": "Campus teaching certificate"
+        "certificate": "Certification: Campus Passport — Financial autonomy"
       },
       "JAC": {
         "name": "First Income — young workers",
         "contents": "First salary, safety reserve, debts, projects and financing.",
-        "certificate": "First Income certificate"
+        "certificate": "Certification: First Income — Financial steering"
       },
       "SAL": {
         "name": "My Money — employees",
         "contents": "Monthly steering, goals, debts, wealth and retirement.",
-        "certificate": "Personal financial steering certificate"
+        "certificate": "Certification: Personal financial steering"
       },
       "EPG": {
         "name": "Savings & Investment — savers",
         "contents": "Inflation, savings, risk, diversification and paper portfolio.",
-        "certificate": "Savings teaching certificate"
+        "certificate": "Certification: Savings & Investment — Basics"
       },
       "PUB-01": {
         "name": "Liberal profession",
         "contents": "Fees, expenses, collections, tax and social obligations, financing the practice.",
-        "certificate": "Practice management certificate"
+        "certificate": "Certification: Financial steering — Liberal profession"
       },
       "PUB-02": {
         "name": "Self-employed",
         "contents": "Sales and invoices, scheme threshold, returns, cash and social protection.",
-        "certificate": "Self-employed management certificate"
+        "certificate": "Certification: Self-employed financial management"
       },
       "PUB-03": {
         "name": "Start-up in creation",
         "contents": "Idea, assumptions to test, first customers, launch budget and milestones.",
-        "certificate": "Launching your project certificate"
+        "certificate": "Certification: Startup Finance & Runway"
       },
       "PUB-04": {
         "name": "Operating start-up",
         "contents": "Business model, cash and runway, fundraising, equity and dilution.",
-        "certificate": "Start-up steering certificate"
+        "certificate": "Certification: Startup Finance & Steering"
       },
       "PUB-05": {
         "name": "Micro-business",
         "contents": "Cash register, sales, expenses, stock, margins and working capital.",
-        "certificate": "Micro-business management certificate"
+        "certificate": "Certification: Micro-business financial management"
       },
       "PUB-06": {
         "name": "SME",
         "contents": "13-week cash plan, budgets, purchasing, sales, cost centres and steering.",
-        "certificate": "SME financial steering certificate"
+        "certificate": "Certification: SME financial steering"
       },
       "PUB-07": {
         "name": "Industrial SME",
         "contents": "Production, cost prices, stock, industrial cycle, working capital and investments.",
-        "certificate": "Industrial financial steering certificate"
+        "certificate": "Certification: Industrial financial steering (SMI)"
       },
       "PUB-08": {
         "name": "Micro-import",
         "contents": "Import operations, landed cost, documents, exchange and resale.",
-        "certificate": "Micro-import certificate"
+        "certificate": "Certification: Micro-Import Finance & Compliance"
       },
       "PUB-09": {
         "name": "International trade",
         "contents": "Import and export, partners, payments, customs and currency risk.",
-        "certificate": "International trade certificate"
+        "certificate": "Certification: International trade — Finance & operations"
       },
       "PUB-10": {
         "name": "Diaspora",
         "contents": "Projects in Algeria from abroad, wealth in several currencies, proofs and follow-up.",
-        "certificate": "Diaspora projects certificate"
+        "certificate": "Certification: Diaspora Finance & Project in Algeria"
       }
-    }
+    },
+    "level": "Recommended level: {{level}}",
+    "stepsLabel": "The steps of the path"
   },
   "investors": {
     "invalid": "An amount or a percentage is not valid.",
@@ -13542,237 +13610,421 @@
     "hide": "Hide the steps",
     "steps": {
       "PUB-01": {
-        "fiche": {
-          "title": "Register",
-          "hint": "Profession, title, authorisation and declared regime: complete your practice’s file."
+        "adhesion": {
+          "title": "Membership and practice",
+          "hint": "Profession, order or approval, practice, financial year and regime: the practice file and its obligations."
         },
-        "activite": {
-          "title": "Record your activity",
-          "hint": "Your services, their rate and unit: act, hour, day or file."
+        "prestations": {
+          "title": "Service catalogue",
+          "hint": "Acts and services, price, duration and direct cost: your fee schedule."
         },
-        "facturer": {
-          "title": "Invoice and collect",
-          "hint": "Quotes, fee invoices, collections and reminders."
+        "devis": {
+          "title": "Prospecting and quotes",
+          "hint": "Client, assignment, lines and schedule: a quote recorded, sent or accepted."
         },
-        "rentabilite": {
-          "title": "Measure profitability",
-          "hint": "Income, professional expenses and the practice’s cash."
+        "dossiers": {
+          "title": "Files and time",
+          "hint": "Productive hours and costs by file: profitability by file and by hour."
         },
-        "projets": {
-          "title": "Manage your projects",
-          "hint": "Equip or invest: compare and prepare a financing."
+        "facture": {
+          "title": "Invoice and receivable",
+          "hint": "Accepted quote, service delivered, number and due date: the invoice and the balance due."
         },
-        "cloturer": {
-          "title": "Check and close",
-          "hint": "Tax and social obligations, and the month’s review."
+        "encaissement": {
+          "title": "Collection and recovery",
+          "hint": "Payments received, with their proof: partial or full status, delays and reminders."
+        },
+        "charges": {
+          "title": "Business expenses",
+          "hint": "Your documented expenses: costs, margin and cash."
+        },
+        "obligations": {
+          "title": "Tax and social obligations",
+          "hint": "Regime, dates and bases: the calendar, indicative provisions and documents."
+        },
+        "tresorerie": {
+          "title": "Cash and provisions",
+          "hint": "Actual balance, overdue invoices and coming costs: free cash, in a normal and a stressed scenario."
+        },
+        "investir": {
+          "title": "Invest and compare",
+          "hint": "A piece of equipment: cash, loan or lease, compared."
+        },
+        "passeport": {
+          "title": "Passport and monthly review",
+          "hint": "History, ratios and documents: the month’s report, actions and a shareable passport."
         }
       },
       "PUB-02": {
-        "fiche": {
-          "title": "Get started",
-          "hint": "Status, activity and settings of your business."
+        "profil": {
+          "title": "Profile and status",
+          "hint": "Activity, place, registration, card and start date: your administrative path."
         },
-        "recettes": {
-          "title": "Track your takings",
-          "hint": "Each payment received, as it comes, in the takings journal."
+        "activites": {
+          "title": "Activity search",
+          "hint": "Find your activity in the authorised list, with its source."
+        },
+        "carte": {
+          "title": "Card and deadlines",
+          "hint": "Card number, supporting documents and expiry dates, with a reminder."
         },
         "facturer": {
-          "title": "Invoice",
-          "hint": "Quotes then invoices, part payments included."
+          "title": "From quote to invoice",
+          "hint": "Client, service, direct costs and due date: the invoice, its margin and the receivable."
         },
-        "charges": {
-          "title": "Steer your expenses",
-          "hint": "Spending, margin and cash."
+        "journal": {
+          "title": "Invoice log",
+          "hint": "A sortable register, with its supporting documents, to export."
         },
-        "conforme": {
-          "title": "Stay compliant",
-          "hint": "Thresholds, tax and contributions on time."
+        "reglements": {
+          "title": "Partial payments",
+          "hint": "What has been received, what is still due, and the revised forecast."
         },
-        "progresser": {
-          "title": "Grow and finance",
-          "hint": "Prepare a financing or the move to another status."
+        "clients": {
+          "title": "Clients and recurrence",
+          "hint": "Dependence on one client and the reminders to send."
+        },
+        "depenses": {
+          "title": "Expenses and margin",
+          "hint": "Purchases, costs and assignment costs: the margin and its trend."
+        },
+        "fiscal": {
+          "title": "Tax and contributions",
+          "hint": "Turnover, regime and social status: the base, deadlines and documents."
+        },
+        "seuils": {
+          "title": "Threshold watch",
+          "hint": "The year’s turnover against the regime’s ceiling."
+        },
+        "prevision": {
+          "title": "Forecast and equipment",
+          "hint": "Receipts, expenses and project: cash tensions and the options."
+        },
+        "evolution": {
+          "title": "Passport and next stage",
+          "hint": "Your passport, and the steps to change status."
         }
       },
       "PUB-04": {
-        "fiche": {
-          "title": "Set up the company space",
-          "hint": "The company file and the team working in it."
+        "active": {
+          "title": "Become an operating startup",
+          "hint": "Creation date, activity, accounts and partners: your company space."
         },
         "revenus": {
-          "title": "Measure revenue",
-          "hint": "Sales, invoices and recurring revenue."
+          "title": "Products and revenue",
+          "hint": "Contracts, subscriptions, recurring or one-off revenue: monthly recurring revenue and growth."
         },
-        "tresorerie": {
-          "title": "Protect your cash",
-          "hint": "Budget, cash and months of runway."
+        "acquisition": {
+          "title": "Acquisition and retention",
+          "hint": "Acquisition spending, new clients and cohorts: unit economics."
         },
-        "produit": {
-          "title": "Steer the product",
-          "hint": "Hypotheses, tests and milestones of the product."
+        "autonomie": {
+          "title": "Budget, cash and runway",
+          "hint": "Confirmed cash and monthly outflows: how many months ahead."
         },
         "levee": {
-          "title": "Prepare the fundraising",
-          "hint": "Partners, investors and financing file."
+          "title": "Growth and fundraising",
+          "hint": "Needs, valuation, amount and partners: the capital needed and its effect on shares."
         },
-        "partager": {
-          "title": "Close and share",
-          "hint": "The management reports to share."
+        "investisseurs": {
+          "title": "Investors and file",
+          "hint": "Product proof, traction and permissions: the data room and the investor file."
+        },
+        "revue": {
+          "title": "Review and decision",
+          "hint": "Test results, cash and milestones: continue, revise or stop."
         }
       },
       "PUB-05": {
-        "fiche": {
-          "title": "Set up the activity",
-          "hint": "Shop profile and opening cash."
+        "profil": {
+          "title": "Shop profile",
+          "hint": "Status, sector, point of sale, till and currency."
         },
-        "produits": {
-          "title": "Set up your products",
-          "hint": "Your items, their price and opening stock."
+        "caisse": {
+          "title": "Opening the till",
+          "hint": "Opening balance, payment methods and cashier: the cash journal."
         },
-        "vendre": {
-          "title": "Sell and invoice",
-          "hint": "Cash or credit sales, invoices and collection."
+        "comptant": {
+          "title": "Cash sale",
+          "hint": "Item, quantity, price and payment: the receipt, the margin and the stock."
         },
-        "marge": {
-          "title": "Track stock and margin",
-          "hint": "Stock, restocking, expenses and margin."
+        "credit": {
+          "title": "Credit sale or invoice",
+          "hint": "Customer, terms and due date: the customer and invoice journal."
         },
-        "projet": {
-          "title": "Manage a project",
-          "hint": "A project, its risks and its decisions."
+        "recouvrement": {
+          "title": "Collection",
+          "hint": "Client payments: the age of receivables and reminders."
         },
-        "financer": {
-          "title": "Finance and close",
-          "hint": "Obligations, working capital need and financing."
+        "achats": {
+          "title": "Purchases and suppliers",
+          "hint": "Order, receipt, supplier and price: the purchase schedule."
+        },
+        "stock": {
+          "title": "Simple stock",
+          "hint": "Items, receipts and issues: available stock and coming shortages."
+        },
+        "charges": {
+          "title": "Costs",
+          "hint": "Expenses and product cost: the margin and the items that lose money."
+        },
+        "seuil": {
+          "title": "Break-even point",
+          "hint": "Price, fixed and variable costs: the break-even point and the safety margin."
+        },
+        "bfr": {
+          "title": "Working capital",
+          "hint": "Stock, receivables and suppliers: the need and the date of strain."
+        },
+        "reappro": {
+          "title": "Restock",
+          "hint": "Minimum stock, lead time and demand: the suggested purchase list."
+        },
+        "financement": {
+          "title": "Obligations and financing",
+          "hint": "Your figures and equipment: the report and the financial passport."
         }
       },
       "PUB-06": {
-        "fiche": {
-          "title": "Open the company",
-          "hint": "Company file, members and access rights."
+        "espace": {
+          "title": "Space and permissions",
+          "hint": "Legal form, sites, teams and roles: the management cockpit by entity and period."
         },
-        "importer": {
-          "title": "Import the accounts",
-          "hint": "Bring in your accounting or ERP data by import."
+        "import": {
+          "title": "Accounting data import",
+          "hint": "Trial balance, invoices and history from your accounts or ERP: batch accepted or rejected, traced."
         },
-        "analyser": {
-          "title": "Analyse the finances",
-          "hint": "Position, result, ratios and costs."
+        "ventes": {
+          "title": "Sales and receivables",
+          "hint": "Invoices, credit notes, reminders and payments: collection and client concentration."
         },
-        "financer": {
-          "title": "Plan and finance",
-          "hint": "Budget, cash, working capital need and financing."
+        "resultat": {
+          "title": "Position and result",
+          "hint": "Accounts and periods: management statements compared, with their source."
+        },
+        "ratios": {
+          "title": "Ratios and costs",
+          "hint": "Result, purchases, segments and centres: the diagnosis by client, product and project."
+        },
+        "tresorerie": {
+          "title": "Cash position",
+          "hint": "Actual balance, movements, receivables and payables to date: strains and actions."
+        },
+        "bfr": {
+          "title": "Working capital and cycle",
+          "hint": "Stock, receivables and suppliers: what drives your working capital need."
+        },
+        "budget": {
+          "title": "Budget and actual",
+          "hint": "Budget, version and actual for the period: variances and corrective actions."
         },
         "projets": {
-          "title": "Steer the projects",
-          "hint": "Projects, risks and arbitrations."
+          "title": "Financial projects",
+          "hint": "Investments, owners, milestones and actual costs: each project’s follow-up and alerts."
         },
-        "cloturer": {
-          "title": "Close and share",
-          "hint": "Management reports and financial passport."
+        "risques": {
+          "title": "Risks and debt",
+          "hint": "Contracts, guarantees, debt service and risks: steering decisions."
+        },
+        "factures": {
+          "title": "Invoice financing",
+          "hint": "Receivables and documents: the invoices eligible for financing, and the schedule."
+        },
+        "financement": {
+          "title": "Financing guidance",
+          "hint": "Purpose, horizon, amount and contribution: scenarios and options, with no recommendation."
+        },
+        "passeport": {
+          "title": "Passport and closing",
+          "hint": "Statements, documents and consent: the exportable passport and actions."
         }
       },
       "PUB-07": {
-        "usine": {
-          "title": "Prepare the plant",
-          "hint": "Sites, workshops and industrial scope."
+        "perimetre": {
+          "title": "Industrial scope",
+          "hint": "Sites, workshops, routings and owners."
         },
         "nomenclatures": {
-          "title": "Structure the bills of materials",
-          "hint": "Bills of materials and routings of your products."
+          "title": "Bills of materials and routings",
+          "hint": "References, quantities, operations and standard costs: the validated bill of materials."
+        },
+        "ordres": {
+          "title": "Manufacturing orders",
+          "hint": "Product, batch, quantity, workstation and dates: the execution plan and the planned cost."
+        },
+        "matieres": {
+          "title": "Material consumption",
+          "hint": "Batch issues, costs and losses: the value of work in progress and consumption."
         },
         "capacite": {
-          "title": "Measure capacity",
-          "hint": "Manufacturing orders, consumption, capacity and load."
+          "title": "Capacity and load",
+          "hint": "Calendar, machines, rates and times: the bottlenecks."
         },
-        "rentabilite": {
-          "title": "Calculate profitability",
-          "hint": "Cost prices and margin per item."
+        "qualite": {
+          "title": "Quality and scrap",
+          "hint": "Units produced, scrap, causes and costs: priority corrections."
         },
-        "projets": {
-          "title": "Carry out the projects",
-          "hint": "Investment projects, risks and arbitrations."
+        "revient": {
+          "title": "Production costs",
+          "hint": "Materials, labour and overheads: the industrial margin per unit."
         },
-        "cloturer": {
-          "title": "Decide and close",
-          "hint": "Management reports and financing file."
+        "marge": {
+          "title": "Margin by product",
+          "hint": "Cost, net price, volume and returns: the profitability ranking."
+        },
+        "appro": {
+          "title": "Supplies",
+          "hint": "Bill-of-materials needs, stock, orders and lead times: the purchase plan and the shortage risk."
+        },
+        "bfr": {
+          "title": "Industrial working capital",
+          "hint": "Work in progress, stock, receivables and payables: the strain from stock and production."
+        },
+        "maintenance": {
+          "title": "Maintenance and energy",
+          "hint": "Stoppages, energy use and cost: the maintenance plan and efficiency."
+        },
+        "investissement": {
+          "title": "Investment and trade-off",
+          "hint": "Machine, life, costs, capacity gain and financing: three scenarios compared."
+        },
+        "dossier": {
+          "title": "Financing file and closing",
+          "hint": "Investments, order book, ratios and proof: the file for a partner."
         }
       },
       "PUB-08": {
+        "situation": {
+          "title": "Check my situation",
+          "hint": "Status, card, authorisation and type of goods: the conditions met, missing or to confirm."
+        },
         "operation": {
           "title": "Create an operation",
-          "hint": "A micro-importing operation, with its supplier."
+          "hint": "Trip, country of purchase, goods and quantities: the dated file and its next steps."
         },
         "achat": {
           "title": "Record the purchase abroad",
-          "hint": "Amount, currency and date of the purchase."
+          "hint": "Invoice, supplier, price and currency: the purchase journal and the converted value."
         },
         "cout": {
-          "title": "Calculate the landed cost",
-          "hint": "Transport, fees and duties added to the purchase."
+          "title": "Landed cost",
+          "hint": "Price, exchange, transport, insurance, travel and duties: total and unit cost."
         },
         "reception": {
           "title": "Receive the goods",
-          "hint": "The quantities received go into stock."
+          "hint": "Quantities declared, received and damaged: stock by batch and its cost."
         },
         "prix": {
-          "title": "Set a target price and margin",
-          "hint": "The selling price and the margin aimed at."
+          "title": "Target price and margin",
+          "hint": "Landed cost, target margin and selling costs: the floor price and the batch result."
         },
         "pieces": {
-          "title": "Prepare the documents",
-          "hint": "Invoices, transport documents and declarations."
+          "title": "Documents and declarations",
+          "hint": "Purchase document, authorisation and declaration: the list of documents and their status."
+        },
+        "pilotage": {
+          "title": "Steer the operations",
+          "hint": "Batch value, landed cost, margin, documents and cash."
+        },
+        "tresorerie": {
+          "title": "Cash need",
+          "hint": "Purchases, pre-sale costs, storage and receipts: the peak need and the reserve required."
+        },
+        "journal": {
+          "title": "Operations log and limits",
+          "hint": "By operation: value, trips and supporting documents, against the thresholds."
         }
       },
       "PUB-09": {
         "operation": {
           "title": "Qualify an operation",
-          "hint": "Import or export, partner and goods."
+          "hint": "Type, country, partner, goods, currency and amount: the roadmap."
+        },
+        "partenaire": {
+          "title": "Check the partner",
+          "hint": "Supplier or client abroad: their file and documentation level."
         },
         "incoterms": {
-          "title": "Compare Incoterms and payments",
-          "hint": "Who pays what, and the right means of payment."
+          "title": "Compare Incoterms",
+          "hint": "Who arranges, pays and bears the risk at each stage."
+        },
+        "paiement": {
+          "title": "Payment methods",
+          "hint": "Transfer, documentary collection or letter of credit, compared."
+        },
+        "exposition": {
+          "title": "Amounts exposed to exchange",
+          "hint": "Currency, amount and due date: the exposure and its equivalent value."
         },
         "change": {
-          "title": "Measure the exchange risk",
-          "hint": "Amounts exposed and the effect of an exchange-rate change."
+          "title": "Simulate an exchange-rate change",
+          "hint": "The effect on cost, margin and cash need."
         },
         "transport": {
-          "title": "Steer transport and bank",
-          "hint": "Shipping, banking and documentary steps."
+          "title": "Transport and shipping",
+          "hint": "Carrier, dates and documents: the logistics schedule."
+        },
+        "banque": {
+          "title": "Banking and documentary steps",
+          "hint": "Domiciliation, documents and exceptions: the compliance path and its proof."
         },
         "douane": {
-          "title": "Organise the customs documents",
-          "hint": "The documents of each operation, filed and easy to find."
+          "title": "Customs documents",
+          "hint": "Invoice, packing list, declaration and origin: the file and its anomalies."
         },
         "marge": {
-          "title": "Calculate landed cost and margin",
-          "hint": "The operation’s landed cost and its margin."
+          "title": "Landed cost and margin",
+          "hint": "Goods, transport, insurance, customs, bank and exchange: the operation’s cost and margin."
+        },
+        "risques": {
+          "title": "Country, transport and partner risks",
+          "hint": "Probability, impact, guarantee and review: the risk register and measures."
+        },
+        "pilotage": {
+          "title": "Steer the operations",
+          "hint": "Exposure, margin, cash, disputes and documents."
         }
       },
       "PUB-10": {
         "patrimoine": {
-          "title": "Create your multi-country assets",
-          "hint": "Your assets in Algeria and abroad, with their proofs."
+          "title": "Assets in several countries",
+          "hint": "Assets and debts by country and currency: the net value."
+        },
+        "actif": {
+          "title": "Document an asset",
+          "hint": "Type, country, currency, value and proof."
         },
         "projet": {
           "title": "Create a remote project",
-          "hint": "The project, its budget and its delivery plan."
+          "hint": "Type, place, manager, budget and target date."
+        },
+        "jalons": {
+          "title": "Follow the delivery plan",
+          "hint": "Milestones, owners and proof: delays and progress."
         },
         "depenses": {
-          "title": "Justify the spending",
-          "hint": "Each expense with its supporting document."
+          "title": "Justify the expenses",
+          "hint": "Invoice, amount, currency and document: what is spent and what is left."
         },
-        "suivi": {
-          "title": "Compare budget and actual",
-          "hint": "Where the project stands against its budget."
+        "ecart": {
+          "title": "Budget and actual",
+          "hint": "The variance, the remaining budget and the projection."
         },
         "change": {
-          "title": "Simulate the exchange effect",
-          "hint": "What the project costs if the exchange rate moves."
+          "title": "Exchange effect on a project",
+          "hint": "Equivalent value and range of scenarios."
         },
-        "partager": {
+        "demarches": {
+          "title": "Investment procedures",
+          "hint": "Project type, region and contribution: procedures, documents and contacts."
+        },
+        "controle": {
+          "title": "Monitor projects remotely",
+          "hint": "Budget, progress, disbursements, proof and alerts."
+        },
+        "rapport": {
           "title": "Share a report",
-          "hint": "A project report for your representatives."
+          "hint": "The project report for your representatives, and the access history."
         }
       }
     }

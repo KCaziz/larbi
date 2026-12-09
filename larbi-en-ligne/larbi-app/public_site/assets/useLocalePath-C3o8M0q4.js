@@ -1,0 +1,1 @@
+import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{S as t,v as n}from"./createLucideIcon-2v2vvbwy.js";import{i as r}from"./localePath-DjMmMejA.js";var i=e(t(),1);function a(){let{i18n:e}=n(),t=e.resolvedLanguage??e.language;return(0,i.useCallback)(e=>r(e,t),[t])}export{a as t};

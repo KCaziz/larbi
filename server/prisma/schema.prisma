@@ -2651,6 +2651,8 @@ model FinBusiness {
   risks                FinBusinessRisk[]
   // ECR-0182 (2026-12-07): risks and incidents of the projects and the activity, every public.
   projectRisks         FinBusinessProjectRisk[]
+  // ECR-0103 (2026-12-09): the financial debts (loans, leasing, overdraft) and their coverage.
+  loans                FinBusinessLoan[]
   // ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation).
   transition           FinBusinessTransition?
   fxScenarios          FinBusinessFxScenario[]
@@ -3159,27 +3161,38 @@ model FinBusinessOperationPiece {
 
 // P13-05, lot E: a project in Algeria followed from abroad (ECR-0374).
 model FinBusinessProject {
-  fxScenarios    FinBusinessFxScenario[]
-  projectRisks   FinBusinessProjectRisk[]
-  id             String                        @id @default(uuid())
-  businessId     String
-  business       FinBusiness                   @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  name           String                        @db.VarChar(160)
-  nature         String                        @db.VarChar(20)
-  location       String?                       @db.VarChar(160)
-  managerName    String?                       @db.VarChar(160)
-  budget         Float
-  currency       String                        @db.Char(3)
-  fundsConfirmed Float                         @default(0)
-  targetAt       DateTime?
-  status         String                        @default("planned") @db.VarChar(12)
-  note           String?                       @db.VarChar(300)
-  version        Int                           @default(1)
-  createdAt      DateTime                      @default(now())
-  updatedAt      DateTime                      @updatedAt
-  milestones     FinBusinessProjectMilestone[]
-  expenses       FinBusinessProjectExpense[]
-  shares         FinBusinessProjectShare[]
+  fxScenarios        FinBusinessFxScenario[]
+  projectRisks       FinBusinessProjectRisk[]
+  id                 String                        @id @default(uuid())
+  businessId         String
+  business           FinBusiness                   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name               String                        @db.VarChar(160)
+  nature             String                        @db.VarChar(20)
+  location           String?                       @db.VarChar(160)
+  managerName        String?                       @db.VarChar(160)
+  budget             Float
+  currency           String                        @db.Char(3)
+  fundsConfirmed     Float                         @default(0)
+  targetAt           DateTime?
+  status             String                        @default("planned") @db.VarChar(12)
+  note               String?                       @db.VarChar(300)
+  // R42 (2026-12-09): the project space of every public (ECR-0177 to ECR-0182) — the type of its public
+  // (constants/finProjects.js), a code, its client and the revenue expected from it, the yearly gain of an
+  // investment, a start, and the reference budget approved by a manager (the earned value needs it).
+  kind               String?                       @db.VarChar(24)
+  code               String?                       @db.VarChar(40)
+  clientName         String?                       @db.VarChar(160)
+  expectedRevenue    Float?
+  annualGain         Float?
+  startAt            DateTime?
+  budgetApprovedAt   DateTime?
+  budgetApprovedById String?
+  version            Int                           @default(1)
+  createdAt          DateTime                      @default(now())
+  updatedAt          DateTime                      @updatedAt
+  milestones         FinBusinessProjectMilestone[]
+  expenses           FinBusinessProjectExpense[]
+  shares             FinBusinessProjectShare[]
 
   @@index([businessId])
   @@map("fin_business_projects")
@@ -3225,6 +3238,8 @@ model FinBusinessProjectExpense {
   validatedAt   DateTime?
   rejectionNote String?            @db.VarChar(300)
   paidAt        DateTime?
+  // R42, ECR-0181: committed (an order, a contract), then invoiced; paid is its date.
+  stage         String             @default("invoiced") @db.VarChar(10)
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
 
@@ -6174,4 +6189,32 @@ model FinInstitutionLog {
 
   @@index([spaceId, createdAt])
   @@map("fin_institution_logs")
+}
+
+// ECR-0103 « Dette et couverture » (2026-12-09, R41-04): the financial debts of an organisation — loans,
+// leasing, overdraft — as the organisation declares them from its contracts: what remains owed, the periodic
+// instalment and its end. FINCLUDIA lends nothing; it adds up and shows the coverage.
+model FinBusinessLoan {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind        String      @db.VarChar(12)
+  lender      String      @db.VarChar(160)
+  label       String      @db.VarChar(160)
+  principal   Float
+  outstanding Float
+  installment Float
+  frequency   String      @db.VarChar(10)
+  ratePct     Float?
+  startAt     DateTime
+  endAt       DateTime
+  guarantee   String?     @db.VarChar(300)
+  status      String      @default("active") @db.VarChar(10)
+  version     Int         @default(1)
+  createdById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId, status])
+  @@map("fin_business_loans")
 }

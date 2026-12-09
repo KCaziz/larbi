@@ -40,6 +40,7 @@ import { InvestorsSection } from './Investors.jsx';
 import { DocumentsSection } from './Documents.jsx';
 import { ReportsSection } from './Reports.jsx';
 import { ProjectRisksSection } from './ProjectRisks.jsx';
+import { DebtSection } from './Debts.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
@@ -291,7 +292,7 @@ function BusinessSpace({ space }) {
                           <FilePlus2 size={18} aria-hidden="true" /> {t('business.quick.operation')}
                         </Button>
                       )}
-                      {tabs.includes('projects') && (
+                      {tabs.includes('projects') && business.data?.entreprise?.publicKey === 'PUB-10' && (
                         <Button to={`${spaceByKey(space).home}/${TAB_SLUGS.projects}`} className="btn-lg">
                           <FilePlus2 size={18} aria-hidden="true" /> {t('business.quick.projects')}
                         </Button>
@@ -455,6 +456,8 @@ function BusinessSpace({ space }) {
           {current === 'reports' && <ReportsSection business={entreprise} can={can} run={run} />}
           {/* ECR-0182 (2026-12-07): risks, incidents and arbitrations. */}
           {current === 'risks' && <ProjectRisksSection can={can} run={run} />}
+          {/* ECR-0103 (2026-12-09): the financial debts and their coverage. */}
+          {current === 'risks' && can('debt.read') && <DebtSection business={entreprise} can={can} run={run} />}
           {/* ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation). */}
           {current === 'transition' && <TransitionSection business={entreprise} can={can} run={run} />}
           {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}

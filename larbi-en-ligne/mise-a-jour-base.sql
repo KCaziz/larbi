@@ -11398,3 +11398,38 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 -- =====================================================================================
 ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `journeySteps` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '66f975b314b9e25b81363acdfdae91718a56339f57298a867eb0dca62368e20d', NOW(3), '20261223120000_business_journey', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261223120000_business_journey');
+
+-- =====================================================================================
+-- 20261224120000_business_loans (Dettes financières et couverture des PME — R41-04)
+-- =====================================================================================
+SET @OLD_FK = @@FOREIGN_KEY_CHECKS;
+SET FOREIGN_KEY_CHECKS = 0;
+CREATE TABLE IF NOT EXISTS `fin_business_loans` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(12) NOT NULL,
+    `lender` VARCHAR(160) NOT NULL,
+    `label` VARCHAR(160) NOT NULL,
+    `principal` DOUBLE NOT NULL,
+    `outstanding` DOUBLE NOT NULL,
+    `installment` DOUBLE NOT NULL,
+    `frequency` VARCHAR(10) NOT NULL,
+    `ratePct` DOUBLE NULL,
+    `startAt` DATETIME(3) NOT NULL,
+    `endAt` DATETIME(3) NOT NULL,
+    `guarantee` VARCHAR(300) NULL,
+    `status` VARCHAR(10) NOT NULL DEFAULT 'active',
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `fin_business_loans_businessId_status_idx`(`businessId`, `status`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_business_loans` DROP FOREIGN KEY IF EXISTS `fin_business_loans_businessId_fkey`;
+ALTER TABLE `fin_business_loans` ADD CONSTRAINT `fin_business_loans_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_business_loans` DROP CONSTRAINT IF EXISTS `chk_business_loan`;
+ALTER TABLE `fin_business_loans` ADD CONSTRAINT `chk_business_loan` CHECK (`kind` IN ('loan', 'leasing', 'overdraft', 'other') AND `frequency` IN ('monthly', 'quarterly', 'yearly') AND `status` IN ('active', 'repaid') AND `principal` > 0 AND `outstanding` >= 0 AND `outstanding` <= `principal` AND `installment` >= 0 AND (`ratePct` IS NULL OR (`ratePct` >= 0 AND `ratePct` <= 100)) AND `endAt` > `startAt`);
+SET FOREIGN_KEY_CHECKS = @OLD_FK;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '07ff4dc1099210d471a02b8767cd747c4eacf03e20410c177e3ee3faa6ba58ce', NOW(3), '20261224120000_business_loans', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261224120000_business_loans');

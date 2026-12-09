@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import ScrollReset from './ScrollReset.jsx';
 import RequireRole from '../components/auth/RequireRole.jsx';
 import RequireAuth from '../components/auth/RequireAuth.jsx';
 import MaintenanceGate from '../components/auth/MaintenanceGate.jsx';
@@ -175,6 +176,27 @@ const businessRoutes = (path, space) => ({
     },
   ],
 });
+
+// R42 (2026-12-09): the project space — its six screens, on the organisations of every space.
+const projectRoutes = {
+  path: '/projets',
+  element: <RequireAuth />,
+  errorElement: <ErrorPage />,
+  children: [
+    {
+      element: <MaintenanceGate />,
+      children: [
+        {
+          lazy: lazyPage(() => import('../layouts/AppLayout.jsx')),
+          children: [
+            { index: true, lazy: lazyPage(() => import('../pages/projets/ProjectsSpacePage.jsx')) },
+            { path: ':vue', lazy: lazyPage(() => import('../pages/projets/ProjectsSpacePage.jsx')) },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 // R22: the choice of the space, after signing in, for an account that has
 // opened several — and where another one is opened (premium).
@@ -436,30 +458,37 @@ const publicPages = () => [
 ];
 
 export const router = createBrowserRouter([
-  appRoutes,
-  businessRoutes('/pro', 'professionnel'),
-  businessRoutes('/international', 'international'),
-  // R26 (2026-12-02): each international solution has its own address — it
-  // opens its organisation in the international space (or its creation).
-  { path: '/diaspora', element: <Navigate to="/international?public=PUB-10" replace /> },
-  { path: '/micro-importation', element: <Navigate to="/international?public=PUB-08" replace /> },
-  { path: '/commerce-international', element: <Navigate to="/international?public=PUB-09" replace /> },
-  spaceChoiceRoute,
-  sharedRoutes,
-  academyRoutes,
-  adminRoutes,
-  { path: '/espaces', element: <Navigate to="/partage" replace /> },
   {
-    path: '/',
-    element: <LocaleScope />,
-    errorElement: <ErrorPage />,
-    children: publicPages(),
+    // Every screen opens at its top (ScrollReset.jsx).
+    element: <ScrollReset />,
+    children: [
+      appRoutes,
+      businessRoutes('/pro', 'professionnel'),
+      businessRoutes('/international', 'international'),
+      projectRoutes,
+      // R26 (2026-12-02): each international solution has its own address — it
+      // opens its organisation in the international space (or its creation).
+      { path: '/diaspora', element: <Navigate to="/international?public=PUB-10" replace /> },
+      { path: '/micro-importation', element: <Navigate to="/international?public=PUB-08" replace /> },
+      { path: '/commerce-international', element: <Navigate to="/international?public=PUB-09" replace /> },
+      spaceChoiceRoute,
+      sharedRoutes,
+      academyRoutes,
+      adminRoutes,
+      { path: '/espaces', element: <Navigate to="/partage" replace /> },
+      {
+        path: '/',
+        element: <LocaleScope />,
+        errorElement: <ErrorPage />,
+        children: publicPages(),
+      },
+      ...PREFIXED_LANGUAGES.map((lang) => ({
+        path: `/${lang}`,
+        element: <LocaleScope lang={lang} />,
+        errorElement: <ErrorPage />,
+        children: publicPages(),
+      })),
+    ],
   },
-  ...PREFIXED_LANGUAGES.map((lang) => ({
-    path: `/${lang}`,
-    element: <LocaleScope lang={lang} />,
-    errorElement: <ErrorPage />,
-    children: publicPages(),
-  })),
 ]);
 

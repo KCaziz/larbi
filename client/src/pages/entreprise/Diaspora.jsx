@@ -67,7 +67,7 @@ export function ProjectsSection({ business, can, run }) {
   return (
     <section aria-labelledby="business-projects">
       <h2 id="business-projects">
-        <FolderKanban size={18} aria-hidden="true" /> {t('business.dia.projectsTitle')}
+        <FolderKanban size={18} aria-hidden="true" /> {t(business.publicKey === 'PUB-10' ? 'business.dia.projectsTitle' : 'business.dia.projectsTitleBusiness')}
       </h2>
       <p className="business-blocked-intro">{t('business.dia.projectsIntro')}</p>
       {can('project.manage') && <NewProject business={business} run={reload} />}
@@ -256,7 +256,7 @@ function ProjectCard({ project, business, members, run }) {
   );
 }
 
-function Milestone({ m, manage, contribute, onStep }) {
+export function Milestone({ m, manage, contribute, onStep }) {
   const { t, i18n } = useTranslation();
   const [proof, setProof] = useState('');
   const late = m.dueAt && new Date(m.dueAt) < new Date(today()) && m.status !== 'accepted';
@@ -294,7 +294,7 @@ function Milestone({ m, manage, contribute, onStep }) {
   );
 }
 
-function NewMilestone({ base, run }) {
+export function NewMilestone({ base, run }) {
   const { t } = useTranslation();
   const [form, setForm] = useState({ label: '', weight: '1', dueAt: '' });
   const [key, setKey] = useState(newIdempotencyKey);
@@ -330,7 +330,7 @@ function NewMilestone({ base, run }) {
   );
 }
 
-function Expense({ e, project, manage, contribute, onStep }) {
+export function Expense({ e, project, manage, contribute, onStep }) {
   const { t, i18n } = useTranslation();
   const [proof, setProof] = useState('');
   const money = (value, currency) => formatAmount(i18n.language, value, currency);
@@ -347,8 +347,18 @@ function Expense({ e, project, manage, contribute, onStep }) {
         {e.paidAt && <span className="inv-muted"> · {t('business.dia.paidOn', { date: formatDate(i18n.language, e.paidAt) })}</span>}
       </span>
       <span className="dia-actions">
+        {/* R42, ECR-0181: committed (an order, a contract) until its invoice arrives. */}
+        {e.stage === 'committed' && <span className="inv-badge">{t('projectsSpace.costs.committedBadge')}</span>}
         <span className="business-document-state">{t(`business.dia.expenseStatuses.${e.status}`)}</span>
-        {contribute && ['to_justify', 'rejected'].includes(e.status) && (
+        {contribute && e.stage === 'committed' && e.status !== 'rejected' && (
+          <>
+            <input aria-label={t('projectsSpace.costs.invoiceRef')} placeholder={t('projectsSpace.costs.invoiceRef')} value={proof} onChange={(ev) => setProof(ev.target.value)} maxLength={160} />
+            <Button type="button" variant="ghost" onClick={() => proof.trim() && onStep('facturer', { proofRef: proof.trim() }, 'projectsSpace.costs.invoiced')}>
+              {t('projectsSpace.costs.invoice')}
+            </Button>
+          </>
+        )}
+        {contribute && e.stage !== 'committed' && ['to_justify', 'rejected'].includes(e.status) && (
           <>
             <input aria-label={t('business.dia.proofRef')} placeholder={t('business.dia.proofRef')} value={proof} onChange={(ev) => setProof(ev.target.value)} maxLength={160} />
             <Button type="button" variant="ghost" onClick={() => proof.trim() && onStep('justifier', { proofRef: proof.trim() }, 'business.dia.justified')}>
@@ -369,7 +379,7 @@ function Expense({ e, project, manage, contribute, onStep }) {
           </>
         )}
         {manage && e.status === 'submitted' && e.declareParMoi && <span className="inv-muted">{t('business.dia.secondPerson')}</span>}
-        {manage && e.status === 'validated' && !e.paidAt && (
+        {manage && e.status === 'validated' && !e.paidAt && e.stage !== 'committed' && (
           <Button type="button" variant="ghost" onClick={() => onStep('payer', {}, 'business.dia.markedPaid')}>
             {t('business.dia.markPaid')}
           </Button>
@@ -379,9 +389,9 @@ function Expense({ e, project, manage, contribute, onStep }) {
   );
 }
 
-function NewExpense({ project, base, run }) {
+export function NewExpense({ project, base, run, fx = true, stages = false }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ label: '', supplier: '', amount: '', currency: project.currency, spentAt: today(), proofRef: '' });
+  const [form, setForm] = useState({ label: '', supplier: '', amount: '', currency: project.currency, spentAt: today(), proofRef: '', stage: 'invoiced' });
   const [rate, setRate] = useState(emptyRate);
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
@@ -398,6 +408,7 @@ function NewExpense({ project, base, run }) {
           spentAt: iso(form.spentAt),
           ...(form.supplier.trim() ? { supplier: form.supplier.trim() } : {}),
           ...(form.proofRef.trim() ? { proofRef: form.proofRef.trim() } : {}),
+          ...(stages ? { stage: form.stage } : {}),
           ...rateBody(rate, currency, project.currency),
         };
         if (await run(() => api.post(`${base}/depenses`, body, { idempotencyKey: key }), 'business.dia.expenseDeclared')) {
@@ -415,10 +426,22 @@ function NewExpense({ project, base, run }) {
           {fieldLabel(t('business.inv.supplier'))}
           <input value={form.supplier} onChange={set('supplier')} maxLength={160} />
         </label>
-        <label>
-          {fieldLabel(t('business.trade.currency'))}
-          <CurrencySelect value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
-        </label>
+        {/* R42: a cost in another currency for the publics whose projects cross borders. */}
+        {fx && (
+          <label>
+            {fieldLabel(t('business.trade.currency'))}
+            <CurrencySelect value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
+          </label>
+        )}
+        {stages && (
+          <label>
+            {fieldLabel(t('projectsSpace.costs.stage'))}
+            <select value={form.stage} onChange={set('stage')}>
+              <option value="committed">{t('projectsSpace.costs.stages.committed')}</option>
+              <option value="invoiced">{t('projectsSpace.costs.stages.invoiced')}</option>
+            </select>
+          </label>
+        )}
         <AmountField id={`expense-amount-${project.id}`} label={t('business.trade.amount')} currency={currency} value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} required />
       </div>
       <div className="business-form-row">
@@ -441,7 +464,7 @@ function NewExpense({ project, base, run }) {
 }
 
 // CNV-14: one project, one member, a purpose, an end date; revocable.
-function Shares({ project, members, base, run }) {
+export function Shares({ project, members, base, run }) {
   const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ memberId: '', access: 'contribute', purpose: '', endsAt: '' });
   const [key, setKey] = useState(newIdempotencyKey);
@@ -518,7 +541,7 @@ function Shares({ project, members, base, run }) {
 }
 
 // ECR-0381: a frozen report of the project, to print or save as PDF and send.
-function ProjectReport({ project, business, onDone }) {
+export function ProjectReport({ project, business, onDone }) {
   const { t, i18n } = useTranslation();
   const [finish] = useState(() => onDone);
   useEffect(() => {

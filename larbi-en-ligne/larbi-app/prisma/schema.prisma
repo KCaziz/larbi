@@ -2651,6 +2651,8 @@ model FinBusiness {
   risks                FinBusinessRisk[]
   // ECR-0182 (2026-12-07): risks and incidents of the projects and the activity, every public.
   projectRisks         FinBusinessProjectRisk[]
+  // ECR-0103 (2026-12-09): the financial debts (loans, leasing, overdraft) and their coverage.
+  loans                FinBusinessLoan[]
   // ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation).
   transition           FinBusinessTransition?
   fxScenarios          FinBusinessFxScenario[]
@@ -6174,4 +6176,32 @@ model FinInstitutionLog {
 
   @@index([spaceId, createdAt])
   @@map("fin_institution_logs")
+}
+
+// ECR-0103 « Dette et couverture » (2026-12-09, R41-04): the financial debts of an organisation — loans,
+// leasing, overdraft — as the organisation declares them from its contracts: what remains owed, the periodic
+// instalment and its end. FINCLUDIA lends nothing; it adds up and shows the coverage.
+model FinBusinessLoan {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind        String      @db.VarChar(12)
+  lender      String      @db.VarChar(160)
+  label       String      @db.VarChar(160)
+  principal   Float
+  outstanding Float
+  installment Float
+  frequency   String      @db.VarChar(10)
+  ratePct     Float?
+  startAt     DateTime
+  endAt       DateTime
+  guarantee   String?     @db.VarChar(300)
+  status      String      @default("active") @db.VarChar(10)
+  version     Int         @default(1)
+  createdById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId, status])
+  @@map("fin_business_loans")
 }

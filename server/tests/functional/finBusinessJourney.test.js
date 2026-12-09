@@ -14,7 +14,7 @@ before(async () => {
 beforeEach(() => t.reset());
 after(() => t.close());
 
-const COMMON_TABS = ['company', 'steer', 'documents', 'reports', 'risks'];
+const COMMON_TABS = ['home', 'company', 'steer', 'documents', 'reports', 'risks', 'tools', 'watch', 'team'];
 
 describe('R22-03 — the journey of each professional public', () => {
   test('every step leads to a part its public has', () => {
@@ -34,16 +34,18 @@ describe('R22-03 — the journey of each professional public', () => {
     const call = (method, path, json, user = owner) => t.request(method, `/fin/entreprise${path}`, { user, headers, json });
 
     const fresh = (await call('GET', '/parcours')).body;
-    assert.deepEqual(fresh.etapes.map((s) => s.key), ['fiche', 'importer', 'analyser', 'financer', 'projets', 'cloturer']);
-    assert.deepEqual([fresh.faites, fresh.total, fresh.termine], [0, 6, false]);
+    // R41-05 (2026-12-09): the detailed journey, PAR-0142 to PAR-0154.
+    assert.deepEqual(fresh.etapes.map((s) => s.key), ['espace', 'import', 'ventes', 'resultat', 'ratios', 'tresorerie', 'bfr', 'budget', 'projets', 'risques', 'factures', 'financement', 'passeport']);
+    assert.equal(fresh.etapes.find((s) => s.key === 'projets').tab, 'projects', 'the financial projects open the projects');
+    assert.deepEqual([fresh.faites, fresh.total, fresh.termine], [0, 13, false]);
 
-    const ticked = await call('PUT', '/parcours/etapes/importer', { done: true });
+    const ticked = await call('PUT', '/parcours/etapes/import', { done: true });
     assert.equal(ticked.status, 200);
-    assert.equal(ticked.body.etapes.find((s) => s.key === 'importer').done, true);
+    assert.equal(ticked.body.etapes.find((s) => s.key === 'import').done, true);
     assert.equal(ticked.body.faites, 1);
-    assert.equal((await call('PUT', '/parcours/etapes/importer', { done: false })).body.faites, 0);
+    assert.equal((await call('PUT', '/parcours/etapes/import', { done: false })).body.faites, 0);
     assert.equal((await call('PUT', '/parcours/etapes/inconnue', { done: true })).status, 404);
-    assert.equal((await call('PUT', '/parcours/etapes/fiche', { done: 'oui' })).status, 400);
+    assert.equal((await call('PUT', '/parcours/etapes/espace', { done: 'oui' })).status, 400);
 
     for (const key of fresh.etapes.map((s) => s.key)) await call('PUT', `/parcours/etapes/${key}`, { done: true });
     assert.equal((await call('GET', '/parcours')).body.termine, true);
@@ -51,7 +53,7 @@ describe('R22-03 — the journey of each professional public', () => {
     const reader = await t.adult();
     await t.prisma.finOrganizationMember.create({ data: { businessId, userId: reader.id, email: reader.email, role: 'reader', status: 'active', acceptedAt: new Date() } });
     assert.equal((await call('GET', '/parcours', undefined, reader)).status, 200);
-    assert.equal((await call('PUT', '/parcours/etapes/fiche', { done: false }, reader)).status, 403);
+    assert.equal((await call('PUT', '/parcours/etapes/espace', { done: false }, reader)).status, 403);
   });
 
   test('a start-upper has no journey here (its creation path is its home)', async () => {
