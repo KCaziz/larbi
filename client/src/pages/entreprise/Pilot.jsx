@@ -63,17 +63,24 @@ export function SpecialisedHome({ publicKey, dashboard }) {
 }
 
 /** The steering figures and where the expenses go. */
-export function SteeringSection({ dashboard, currency }) {
+// R42 (2026-12-09): a figure of a module the public does not have is not shown (the working capital and
+// the suppliers' delay need the working-capital module, the stock the stock module).
+const STEERING_MODULE = { bfr: 'workingcap', delaiFournisseurs: 'workingcap', stock: 'stock' };
+
+export function SteeringSection({ dashboard, currency, modules = null }) {
   const { t, i18n } = useTranslation();
   const pilot = dashboard?.pilotage;
   if (!pilot) return null;
+  const shown = ['bfr', 'delaiClients', 'delaiFournisseurs', 'seuil', 'concentration', 'stock'].filter(
+    (key) => !Array.isArray(modules) || modules.length === 0 || !STEERING_MODULE[key] || modules.includes(STEERING_MODULE[key]),
+  );
   return (
     <section aria-labelledby="business-steering">
       <h2 id="business-steering">
         <Gauge size={18} aria-hidden="true" /> {t('business.pilot.steeringTitle')}
       </h2>
       <div className="fin-figure-grid">
-        {['bfr', 'delaiClients', 'delaiFournisseurs', 'seuil', 'concentration', 'stock'].map((key) => (
+        {shown.map((key) => (
           <FigureCard key={key} label={t(`business.pilot.figures.${key}`)} answer={pilot[key]} />
         ))}
       </div>

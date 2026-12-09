@@ -6081,8 +6081,10 @@
         "analytics": "Cost accounting",
         "documents": "Documents and imports",
         "reports": "Reports",
-        "risks": "Risks and incidents",
-        "transition": "Status change"
+        "risks": "Debt and coverage",
+        "transition": "Status change",
+        "patrimony": "Wealth",
+        "investors": "Investors"
       },
       "homes": {
         "PUB-01": "Liberal profession: fees, receivables, cash",
@@ -6256,7 +6258,7 @@
           "trade": "Import-export operations"
         },
         "PUB-10": {
-          "projects": "Projects in Algeria and wealth",
+          "projects": "Projects in Algeria",
           "funding": "Project funding"
         },
         "PUB-06": {
@@ -6268,7 +6270,7 @@
           "purchasing": "Suppliers and purchases",
           "stock": "Stock and tied-up cash",
           "projects": "Financial projects",
-          "risks": "Risks, debt and coverage",
+          "risks": "Debt and coverage",
           "tools": "Diagnosis and comparators",
           "funding": "Invoice financing, funding and passport"
         }
@@ -11579,6 +11581,13 @@
       "modules": "What this space contains",
       "figures": "What its dashboard follows",
       "start": "Create your organisation below to start this space: it will have its own data, apart from your other spaces."
+    },
+    "projets": {
+      "name": "Projects",
+      "title": "Projects space",
+      "intro": "The portfolio of your projects, from their budget to their risks.",
+      "description": "Portfolio, budgets, milestones, costs and risks of your projects.",
+      "short": "Your projects."
     }
   },
   "firm": {
@@ -14026,6 +14035,281 @@
           "title": "Share a report",
           "hint": "The project report for your representatives, and the access history."
         }
+      }
+    }
+  },
+  "projectsSpace": {
+    "title": "Projects",
+    "intro": "Your projects, whatever your space: reference budget, progress by milestones, costs committed and paid, risks.",
+    "organisation": "Organisation",
+    "project": "Project",
+    "noAccess": "Your role in this organisation does not give access to its projects.",
+    "createForbidden": "Your role in this organisation does not allow creating a project.",
+    "noProject": "No project yet.",
+    "noOrganisation": {
+      "title": "No organisation",
+      "text": "A project belongs to an organisation: first create your business or international trade space.",
+      "open": "Open the business space"
+    },
+    "filter": "Show",
+    "live": "Ongoing and planned",
+    "all": "All",
+    "emptyPortfolio": "No project: create the first one, from the model of its type.",
+    "emptyFilter": "No project with this status.",
+    "late": "Late milestones",
+    "approved": "Budget approved",
+    "fields": {
+      "name": "Project name",
+      "kind": "Type of project",
+      "code": "Code",
+      "budget": "Reference budget",
+      "startAt": "Start",
+      "targetAt": "Planned end",
+      "clientName": "Client",
+      "expectedRevenue": "Expected revenue",
+      "annualGain": "Expected yearly gain",
+      "fundsConfirmed": "Confirmed funding",
+      "manager": "Manager",
+      "managerOnSite": "Manager on site",
+      "note": "Note"
+    },
+    "createIntro": "The reference budget is what actual costs are compared with. The model offers the usual milestones of this type of project, with their weights: keep them or start from scratch.",
+    "model": "Milestones of the model",
+    "useModel": "Create the project with these milestones",
+    "createButton": "Create the project",
+    "budgetLine": "Reference budget: {{budget}}",
+    "fromDate": "starts on {{date}}",
+    "approvedOn": "Reference budget approved on {{date}}.",
+    "notApproved": "The reference budget is not approved yet.",
+    "approve": "Approve the budget",
+    "approvedOk": "Reference budget approved.",
+    "evTitle": "Earned value and indices",
+    "publicTitle": "Profitability and funding",
+    "figures": {
+      "earnedValue": "Earned value",
+      "plannedValue": "Planned value",
+      "actualCost": "Actual cost",
+      "cpi": "Cost performance index",
+      "spi": "Schedule performance index",
+      "eac": "Estimated final cost",
+      "progress": "Progress",
+      "plannedMargin": "Planned margin",
+      "margin": "Margin",
+      "payback": "Payback period",
+      "remainingCommitted": "Still committed"
+    },
+    "milestonesIntro": "The progress of the project is that of its validated milestones, each counted by its weight.",
+    "costsIntro": "Four states kept apart: committed (an order, a contract), invoiced, incurred, paid.",
+    "fourStates": "Committed {{committed}} · invoiced {{invoiced}} · incurred {{incurred}} · paid {{paid}}",
+    "costs": {
+      "stage": "Stage",
+      "stages": {
+        "committed": "Committed: order or contract",
+        "invoiced": "Invoiced"
+      },
+      "committedBadge": "Committed",
+      "invoice": "Mark as invoiced",
+      "invoiceRef": "Invoice reference",
+      "invoiced": "Cost marked as invoiced."
+    },
+    "nav": {
+      "section": "Projects",
+      "portfolio": "Portfolio",
+      "create": "New project",
+      "dashboard": "Dashboard",
+      "milestones": "Milestones and deliverables",
+      "costs": "Costs and commitments",
+      "risks": "Risks and trade-offs"
+    },
+    "types": {
+      "mission": "Client assignment",
+      "equipement": "Equipment purchase",
+      "cabinet": "Setting up the practice",
+      "prestation": "New service",
+      "commande": "Customer order",
+      "prototype": "Prototype",
+      "marche": "Market study",
+      "creation": "Setting up the company",
+      "produit": "Product development",
+      "lancement": "Commercial launch",
+      "levee": "Fundraising",
+      "local": "Shop premises",
+      "gamme": "New product range",
+      "investissement": "Investment",
+      "client": "Client project",
+      "organisation": "Internal organisation",
+      "machine": "Machine or production line",
+      "capacite": "Capacity extension",
+      "qualite": "Quality improvement",
+      "entrepot": "Warehouse",
+      "vehicule": "Vehicle",
+      "export": "Export development",
+      "logistique": "Logistics",
+      "certification": "Certification",
+      "construction": "Construction",
+      "immobilier": "Real estate",
+      "agriculture": "Agriculture",
+      "commerce": "Trade",
+      "industrie": "Industry",
+      "services": "Services",
+      "autre": "Other project"
+    },
+    "templates": {
+      "mission": {
+        "cadrage": "Scoping",
+        "realisation": "Delivery work",
+        "livraison": "Handover",
+        "facturation": "Invoicing"
+      },
+      "equipement": {
+        "devis": "Quote",
+        "financement": "Financing",
+        "achat": "Purchase",
+        "miseEnService": "Commissioning"
+      },
+      "cabinet": {
+        "etude": "Study",
+        "travaux": "Works",
+        "ouverture": "Opening"
+      },
+      "prestation": {
+        "etude": "Study",
+        "lancement": "Launch",
+        "premiersClients": "First clients"
+      },
+      "commande": {
+        "devis": "Quote",
+        "realisation": "Delivery work",
+        "livraison": "Handover"
+      },
+      "prototype": {
+        "cahier": "Specifications",
+        "construction": "Build",
+        "tests": "Tests"
+      },
+      "marche": {
+        "entretiens": "Interviews",
+        "analyse": "Analysis",
+        "decision": "Decision"
+      },
+      "creation": {
+        "statuts": "Articles of association",
+        "formalites": "Formalities",
+        "compte": "Bank account"
+      },
+      "produit": {
+        "specification": "Specification",
+        "developpement": "Development",
+        "lancement": "Launch"
+      },
+      "lancement": {
+        "plan": "Plan",
+        "campagne": "Campaign",
+        "bilan": "Review"
+      },
+      "levee": {
+        "dossier": "File",
+        "rencontres": "Meetings",
+        "closing": "Signing"
+      },
+      "local": {
+        "etude": "Study",
+        "travaux": "Works",
+        "ouverture": "Opening"
+      },
+      "gamme": {
+        "selection": "Selection",
+        "approvisionnement": "Supply",
+        "miseEnVente": "Going on sale"
+      },
+      "investissement": {
+        "etude": "Study",
+        "financement": "Financing",
+        "realisation": "Delivery work",
+        "miseEnService": "Commissioning"
+      },
+      "client": {
+        "cadrage": "Scoping",
+        "realisation": "Delivery work",
+        "livraison": "Handover",
+        "facturation": "Invoicing"
+      },
+      "organisation": {
+        "cadrage": "Scoping",
+        "deploiement": "Roll-out",
+        "bilan": "Review"
+      },
+      "machine": {
+        "etude": "Study",
+        "commande": "Order",
+        "installation": "Installation",
+        "miseEnService": "Commissioning"
+      },
+      "capacite": {
+        "etude": "Study",
+        "travaux": "Works",
+        "montee": "Ramp-up"
+      },
+      "qualite": {
+        "diagnostic": "Diagnosis",
+        "actions": "Actions",
+        "mesure": "Measuring results"
+      },
+      "entrepot": {
+        "etude": "Study",
+        "amenagement": "Fitting out",
+        "ouverture": "Opening"
+      },
+      "vehicule": {
+        "devis": "Quote",
+        "financement": "Financing",
+        "achat": "Purchase"
+      },
+      "export": {
+        "etude": "Study",
+        "partenaires": "Partners",
+        "premiereOperation": "First operation"
+      },
+      "logistique": {
+        "cahier": "Specifications",
+        "prestataire": "Choosing the provider",
+        "miseEnPlace": "Setting up"
+      },
+      "certification": {
+        "diagnostic": "Diagnosis",
+        "miseEnConformite": "Compliance work",
+        "obtention": "Obtaining it"
+      },
+      "construction": {
+        "terrain": "Land",
+        "permis": "Permit",
+        "grosOeuvre": "Structural work",
+        "finitions": "Finishing"
+      },
+      "immobilier": {
+        "recherche": "Search",
+        "acquisition": "Acquisition",
+        "miseEnLocation": "Letting"
+      },
+      "agriculture": {
+        "terrain": "Land",
+        "equipement": "Equipment",
+        "recolte": "Harvest"
+      },
+      "commerce": {
+        "local": "Premises",
+        "stock": "Stock",
+        "ouverture": "Opening"
+      },
+      "industrie": {
+        "etude": "Study",
+        "equipement": "Equipment",
+        "demarrage": "Start-up"
+      },
+      "services": {
+        "etude": "Study",
+        "lancement": "Launch",
+        "premiersClients": "First clients"
       }
     }
   }

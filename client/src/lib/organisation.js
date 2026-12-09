@@ -18,9 +18,21 @@ const keyOf = () => {
 
 export function currentOrganisation() {
   try {
-    return window.localStorage.getItem(keyOf()) || null;
+    const key = keyOf();
+    // R42: the project space, never chosen yet, opens on the organisation of the business space.
+    return window.localStorage.getItem(key) || (key === `${BASE_KEY}.projets` ? window.localStorage.getItem(BASE_KEY) : null) || null;
   } catch {
     return null;
+  }
+}
+
+/** R42 (2026-12-09): the project space opened from a business space works on that space's organisation. */
+export function openProjectsOf(id) {
+  if (!id) return;
+  try {
+    window.localStorage.setItem(`${BASE_KEY}.projets`, id);
+  } catch {
+    // Private browsing: the project space opens on its own choice.
   }
 }
 

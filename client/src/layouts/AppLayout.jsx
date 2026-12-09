@@ -218,6 +218,7 @@ function businessEntries(space, business) {
     ? tabGroupsOf(business.publicKey).flatMap((group) =>
         group.tabs
           .filter((key) => business.tabs.includes(key))
+          // R42 (2026-12-09): « Projets » opens the project space (/projets redirects there from the part's address).
           .map((key) => ({ key, id: `business-tab-${key}`, to: TAB_SLUGS[key] ? `${home}/${TAB_SLUGS[key]}` : home, end: !TAB_SLUGS[key], labelKey: tabLabelKey(key, business.publicKey), icon: TAB_ICONS[key], section: group.key })),
       )
     : [{ key: 'home', to: home, end: true, labelKey: 'business.pilot.tabs.home', icon: House, section: 'steer' }];

@@ -1,6 +1,5 @@
-- /academie reste a refaire elle est nul je volais te dire la derniere fois de les faire en card horizontalle sous forme de ligne pas de collones et toi tu a mis des collones puis tu a fais un scroller 
-- le client a remarquer un petit bug quand on navique sur le site il garde notre emplacement sur la page je m'explique imaginons que tu est en bas de page puis tu clique sur un bouttons qui te redirige et biens on se retrouve en bas de page de cette nouvelle ecran il ne faut pas sauvegarder ceci 
-- aussi il a fait une remarque sans me donner des details comme quoi il y'aurais eu une erreur dans le choix des parcours il a jouter a cela que "j'ai consulté un peu la PME j'ai vu que sur le projet etais un peut faibl" peut tu stp verifier les parcours et les ecrans qu'il a envoyer que l'on a bien toutes implementer et que l'on s'est pas tromper dans leurs attributions
+FAIT le 2026-12-09 (SUIVI R41-01 à R41-05) : Académie en cartes horizontales une par ligne ;
+nouvel écran ouvert en haut de page (ScrollReset.jsx) ; parcours de l'Académie et de démarrage revus ; espace PME renforcé.
 
 ===== OÙ J'EN SUIS (Claude, 2026-12-09) — R42 : « erreurs pour chaque public » + « espace dédié gestion de projet » =====
 Décisions : espace « Projets » À PART (sélecteur d'espaces, /projets), pour TOUS les publics.
@@ -23,19 +22,32 @@ FAIT (client, PAS ENCORE TESTÉ NI COMPILÉ) :
   pages/projets/projectViews.js + ProjectsSpacePage.jsx (portefeuille, créer, tableau de bord, jalons, coûts, risques),
   Diaspora.jsx (composants exportés, coûts engagés/facturés).
 
+FAIT le 2026-12-09 au soir (client compilé, tests ciblés 172/172 verts) :
+- i18n fr/en/ar : projectsSpace.* (31 types, 96 étapes de modèles, onglets, champs, chiffres, coûts) + workspaces.projets.
+- Onglet « Projets » des espaces pro/international → ouvre /projets sur la même organisation (openProjectsOf, lib/organisation.js).
+- Nouvel onglet « Patrimoine » (PUB-10, slug /patrimoine) ; étapes PAR-0190/0191 du parcours diaspora → patrimony.
+- Onglet « risks » = « Dette et couverture » (DebtSection seule, droit debt.read, slug /dette, ancien /risques redirigé) ;
+  les risques des projets sont dans /projets/risques.
+- Financement : affacturage si factoring.read, financement participatif si crowdfunding.read.
+- Pilotage : BFR et délai fournisseurs masqués sans module workingcap, stock sans module stock.
+- client spaces.js PUBLIC_MODULES aligné (aperçu des publics) ; libellés patrimony / investors ajoutés.
+- prisma generate refait (le client généré était en retard) ; 12 bases de test remises à niveau (tests/setup.js).
+- Test rolesAndWindows O3 mis à jour (projets ouverts à tous les publics).
+
 RESTE À FAIRE :
-1. i18n fr/en/ar : clés projectsSpace.* (title, intro, nav.*, types.*, templates.<type>.<étape>, fields.*, figures.*, costs.*…),
-   workspaces.projets.name/short. Sans elles le build passe mais l'écran affiche les clés.
-2. BusinessPage.jsx : CampaignsSection si can('crowdfunding.read'), ReceivablesFinancingSection si can('factoring.read') ;
-   onglet risks = seulement DebtSection (risques projets → espace Projets), visible si can('debt.read'), libellé « Dette et couverture » ;
-   onglet projects des espaces pro/international → lien vers /projets ; nouvel onglet patrimony (patrimoine) pour PUB-10.
-   Pilot.jsx SteeringSection : masquer bfr/delaiFournisseurs sans workingcap, stock sans module stock.
-   businessTabs.js allowedTabs + client spaces.js PUBLIC_MODULES à aligner sur le serveur. Étapes de parcours qui ouvrent 'projects' → /projets.
-3. Menus par public selon 03_NAVIGATION de chaque classeur public_cible/ (comme la PME) : auto-entrepreneur (Accueil, Démarches,
-   Ventes, Gestion, Obligations, Développement), libérale, micro, PMI, startups, international.
-4. Auto-entrepreneur : écrans manquants « Démarches » (statut et inscription, activité autorisée, carte et documents) — à construire
-   (pas de nomenclature ANAE dans le projet : ne rien inventer).
-5. npm run build ; tests ciblés (consistency, security authorization/crossTenant, finDiaspora, finBusinessJourney, finDashboardsR30,
-   finBusinessDebt, finProjectSpace, unit finBusiness, e2e ux-r40 + navigation) ; passage navigateur de chaque public.
-6. Bloc 20261225120000_project_space dans larbi-en-ligne/mise-a-jour-base.sql (rejouable) + zip ; SUIVI_RECETTE.md R42-xx ; TASKS.md §7.
-Analyse utile (scratchpad, peut disparaître) : ecr_publics.json (écran → publics), publics_walk.txt (ce que chaque public voit).
+1. Menus par public selon 03_NAVIGATION de chaque classeur public_cible/ (comme la PME, TAB_GROUPS_BY_PUBLIC
+   dans client/src/pages/entreprise/businessTabs.js) : auto-entrepreneur (Accueil, Démarches, Ventes, Gestion,
+   Obligations, Développement), libérale, micro, PMI, startups, international. Libellés business.pilot.tabGroups.*.
+2. Auto-entrepreneur : écrans manquants « Démarches » (statut et inscription, activité autorisée, carte et documents)
+   — pas de nomenclature ANAE dans le projet : ne rien inventer, valeurs par défaut signalées.
+3. Tests e2e à lancer puis corriger : ux-r40-journey, fin-navigation-journey, fin-project-risks-journey
+   (l'onglet #business-tab-risks est devenu « Dette et couverture » : passer par /projets/risques),
+   fin-diaspora / patrimoine s'il existe ; puis passage navigateur de chaque public (/projets compris).
+4. Bloc 20261225120000_project_space dans larbi-en-ligne/mise-a-jour-base.sql (rejouable, vérifié 2 fois dans
+   larbi_sqlcheck) + mettre à jour la ligne 1 (dernière migration) ; puis refaire larbi-app.zip (sans .env,
+   sans node_modules, avec prisma generate à jour).
+5. SUIVI_RECETTE.md : section R42 (R42-01…) ; TASKS.md §7.
+6. Avant la mise en ligne : suite complète des tests une fois (12 processus / 12 bases).
+
+Rappel : le zip actuel (2026-12-09 19:46) et le SQL en ligne sont à l'état R41, cohérents entre eux :
+ils peuvent être mis en ligne tels quels ; ne pas refaire le zip avant d'avoir fini le point 4.

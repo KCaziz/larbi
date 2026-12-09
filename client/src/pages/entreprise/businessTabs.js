@@ -1,4 +1,4 @@
-import { AlertTriangle, Archive, ArrowUpRight, BadgeCent, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Lightbulb, ReceiptText, ShieldAlert, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { Archive, ArrowUpRight, BadgeCent, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Landmark, Lightbulb, ReceiptText, ShieldAlert, ShieldCheck, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 
@@ -8,7 +8,7 @@ import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 export const TAB_GROUPS = [
   { key: 'steer', tabs: ['home', 'steer', 'reports', 'risks', 'analytics', 'tools', 'watch'] },
   { key: 'trade', tabs: ['sales', 'purchasing', 'stock', 'production', 'trade'] },
-  { key: 'funding', tabs: ['validation', 'projects', 'funding', 'transition'] },
+  { key: 'funding', tabs: ['validation', 'projects', 'patrimony', 'funding', 'transition'] },
   { key: 'people', tabs: ['hr', 'payroll', 'accounting'] },
   { key: 'organisation', tabs: ['documents', 'company', 'team'] },
 ];
@@ -54,8 +54,11 @@ export const TAB_ICONS = {
   documents: Archive,
   // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports.
   reports: FileSpreadsheet,
-  // ECR-0182 (2026-12-07): risks, incidents and arbitrations, common to every public.
-  risks: AlertTriangle,
+  // R42 (2026-12-09): the risks of the projects moved to the project space (/projets/risques); this part is the
+  // debt and its coverage (ECR-0103), for the publics that have the debt module.
+  risks: ShieldCheck,
+  // R42: the diaspora's patrimony, a part of its own (it was under the projects).
+  patrimony: Landmark,
   // ECR-0051 (2026-12-07): the move to a larger structure (PUB-02, PUB-08).
   transition: ArrowUpRight,
   company: FileBadge,
@@ -75,18 +78,23 @@ export const TAB_SLUGS = {
   production: 'production',
   trade: 'import-export',
   projects: 'projets',
+  patrimony: 'patrimoine',
   funding: 'financement',
   hr: 'rh',
   payroll: 'paie',
   accounting: 'comptabilite',
   documents: 'documents',
   reports: 'rapports',
-  risks: 'risques',
+  risks: 'dette',
   transition: 'evolution',
   company: 'fiche',
   team: 'equipe',
 };
-export const tabOfSlug = (slug) => Object.keys(TAB_SLUGS).find((key) => TAB_SLUGS[key] === (slug ?? '')) ?? null;
+// Former addresses still reached from a bookmark.
+const OLD_SLUGS = { risques: 'risks' };
+export const tabOfSlug = (slug) => Object.keys(TAB_SLUGS).find((key) => TAB_SLUGS[key] === (slug ?? '')) ?? OLD_SLUGS[slug] ?? null;
+// R42 (2026-12-09): the projects are a space of their own; the part « Projets » of a business space opens it.
+export const PROJECT_SPACE_HOME = '/projets';
 
 // R22: import-export and the diaspora projects belong to the international
 // space; the professional space has the rest.
@@ -99,7 +107,7 @@ export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => (sp
 // R25-01 (2026-12-02): the parts that are modules of a public
 // (server: constants/finPublicModules.js). The others — home, budget and
 // cash, tools, regulatory watch, file, team — belong to every public.
-export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
+export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'patrimony', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
 // The parts a public names in its own words (business.pilot.tabsByPublic).
 const OWN_LABELS = {
   'PUB-01': ['sales', 'accounting'],
@@ -128,8 +136,10 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
     // Lot P: sites, BOMs, manufacturing orders, consumptions, quality (PUB-07).
     can('production.read') && 'production',
     readsFinance && 'trade',
-    // Lot E: every member reaches the projects shared with them (CNV-14).
+    // Lot E: every member reaches the projects shared with them (CNV-14) — in the project space (R42).
     can('org.read') && 'projects',
+    // R42: the diaspora's patrimony (PUB-10).
+    can('patrimony.read') && 'patrimony',
     // Lot G: partners and crowdfunding; human resources without payroll.
     can('org.read') && 'funding',
     can('hr.read') && 'hr',
@@ -147,8 +157,8 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
     (can('vault.read') || can('imports.read')) && 'documents',
     // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07).
     hasBusiness && can('reports.read') && 'reports',
-    // ECR-0182 (2026-12-07): every member reads the risks of the projects.
-    hasBusiness && can('projectrisk.read') && 'risks',
+    // ECR-0103 (2026-12-09): the debt and its coverage (the risks of the projects are in the project space, R42).
+    hasBusiness && can('debt.read') && 'risks',
     // ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation).
     hasBusiness && can('transition.read') && 'transition',
     // R20: the company file (NIF, RC, NIS), read by every member, changed by the holder.

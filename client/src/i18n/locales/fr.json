@@ -6082,8 +6082,10 @@
         "analytics": "Analytique",
         "documents": "Documents et imports",
         "reports": "Rapports",
-        "risks": "Risques et incidents",
-        "transition": "Évolution du statut"
+        "risks": "Dette et couverture",
+        "transition": "Évolution du statut",
+        "patrimony": "Patrimoine",
+        "investors": "Investisseurs"
       },
       "homes": {
         "PUB-01": "Profession libérale : honoraires, créances, trésorerie",
@@ -6257,7 +6259,7 @@
           "trade": "Opérations d’import-export"
         },
         "PUB-10": {
-          "projects": "Projets en Algérie et patrimoine",
+          "projects": "Projets en Algérie",
           "funding": "Financement des projets"
         },
         "PUB-06": {
@@ -6269,7 +6271,7 @@
           "purchasing": "Fournisseurs et achats",
           "stock": "Stocks et immobilisation",
           "projects": "Projets financiers",
-          "risks": "Risques, dette et couverture",
+          "risks": "Dette et couverture",
           "tools": "Diagnostic et comparateurs",
           "funding": "Factures mobilisables, financement et passeport"
         }
@@ -11580,6 +11582,13 @@
       "modules": "Ce que contient cet espace",
       "figures": "Ce que suit son tableau de bord",
       "start": "Créez votre organisation ci-dessous pour démarrer cet espace : il aura ses propres données, à part de vos autres espaces."
+    },
+    "projets": {
+      "name": "Projets",
+      "title": "Espace Projets",
+      "intro": "Le portefeuille de vos projets, de leur budget à leurs risques.",
+      "description": "Portefeuille, budgets, jalons, coûts et risques de vos projets.",
+      "short": "Vos projets."
     }
   },
   "firm": {
@@ -14027,6 +14036,281 @@
           "title": "Partager un rapport",
           "hint": "Le rapport du projet pour vos mandataires, et l’historique des accès."
         }
+      }
+    }
+  },
+  "projectsSpace": {
+    "title": "Projets",
+    "intro": "Vos projets, quel que soit votre espace : budget de référence, avancement par jalons, coûts engagés et payés, risques.",
+    "organisation": "Organisation",
+    "project": "Projet",
+    "noAccess": "Votre rôle dans cette organisation ne donne pas accès à ses projets.",
+    "createForbidden": "Votre rôle dans cette organisation ne permet pas de créer un projet.",
+    "noProject": "Aucun projet pour le moment.",
+    "noOrganisation": {
+      "title": "Aucune organisation",
+      "text": "Un projet appartient à une organisation : créez d’abord votre espace entreprise ou commerce international.",
+      "open": "Ouvrir l’espace entreprise"
+    },
+    "filter": "Afficher",
+    "live": "En cours et prévus",
+    "all": "Tous",
+    "emptyPortfolio": "Aucun projet : créez le premier, à partir du modèle de son type.",
+    "emptyFilter": "Aucun projet avec ce statut.",
+    "late": "Jalons en retard",
+    "approved": "Budget approuvé",
+    "fields": {
+      "name": "Nom du projet",
+      "kind": "Type de projet",
+      "code": "Code",
+      "budget": "Budget de référence",
+      "startAt": "Début",
+      "targetAt": "Fin prévue",
+      "clientName": "Client",
+      "expectedRevenue": "Chiffre d’affaires attendu",
+      "annualGain": "Gain annuel attendu",
+      "fundsConfirmed": "Financement confirmé",
+      "manager": "Responsable",
+      "managerOnSite": "Responsable sur place",
+      "note": "Note"
+    },
+    "createIntro": "Le budget de référence est celui auquel le réalisé est comparé. Le modèle propose les jalons habituels de ce type de projet, avec leur poids : gardez-les ou partez de zéro.",
+    "model": "Jalons du modèle",
+    "useModel": "Créer le projet avec ces jalons",
+    "createButton": "Créer le projet",
+    "budgetLine": "Budget de référence : {{budget}}",
+    "fromDate": "début le {{date}}",
+    "approvedOn": "Budget de référence approuvé le {{date}}.",
+    "notApproved": "Le budget de référence n’est pas encore approuvé.",
+    "approve": "Approuver le budget",
+    "approvedOk": "Budget de référence approuvé.",
+    "evTitle": "Valeur acquise et indices",
+    "publicTitle": "Rentabilité et financement",
+    "figures": {
+      "earnedValue": "Valeur acquise",
+      "plannedValue": "Valeur planifiée",
+      "actualCost": "Coût réel",
+      "cpi": "Indice de performance des coûts",
+      "spi": "Indice de performance des délais",
+      "eac": "Coût final estimé",
+      "progress": "Avancement",
+      "plannedMargin": "Marge prévue",
+      "margin": "Marge",
+      "payback": "Délai de retour",
+      "remainingCommitted": "Reste engagé"
+    },
+    "milestonesIntro": "L’avancement du projet est celui de ses jalons validés, chacun compté selon son poids.",
+    "costsIntro": "Quatre états tenus à part : engagé (une commande, un contrat), facturé, réalisé, payé.",
+    "fourStates": "Engagé {{committed}} · facturé {{invoiced}} · réalisé {{incurred}} · payé {{paid}}",
+    "costs": {
+      "stage": "Étape",
+      "stages": {
+        "committed": "Engagé : commande ou contrat",
+        "invoiced": "Facturé"
+      },
+      "committedBadge": "Engagé",
+      "invoice": "Marquer comme facturé",
+      "invoiceRef": "Référence de la facture",
+      "invoiced": "Coût marqué comme facturé."
+    },
+    "nav": {
+      "section": "Projets",
+      "portfolio": "Portefeuille",
+      "create": "Nouveau projet",
+      "dashboard": "Tableau de bord",
+      "milestones": "Jalons et livrables",
+      "costs": "Coûts et engagements",
+      "risks": "Risques et arbitrages"
+    },
+    "types": {
+      "mission": "Mission client",
+      "equipement": "Achat d’équipement",
+      "cabinet": "Installation du cabinet",
+      "prestation": "Nouvelle prestation",
+      "commande": "Commande client",
+      "prototype": "Prototype",
+      "marche": "Étude de marché",
+      "creation": "Création de l’entreprise",
+      "produit": "Développement produit",
+      "lancement": "Lancement commercial",
+      "levee": "Levée de fonds",
+      "local": "Local commercial",
+      "gamme": "Nouvelle gamme",
+      "investissement": "Investissement",
+      "client": "Projet client",
+      "organisation": "Organisation interne",
+      "machine": "Machine ou ligne de production",
+      "capacite": "Extension de capacité",
+      "qualite": "Amélioration de la qualité",
+      "entrepot": "Entrepôt",
+      "vehicule": "Véhicule",
+      "export": "Développement à l’export",
+      "logistique": "Logistique",
+      "certification": "Certification",
+      "construction": "Construction",
+      "immobilier": "Immobilier",
+      "agriculture": "Agriculture",
+      "commerce": "Commerce",
+      "industrie": "Industrie",
+      "services": "Services",
+      "autre": "Autre projet"
+    },
+    "templates": {
+      "mission": {
+        "cadrage": "Cadrage",
+        "realisation": "Réalisation",
+        "livraison": "Livraison",
+        "facturation": "Facturation"
+      },
+      "equipement": {
+        "devis": "Devis",
+        "financement": "Financement",
+        "achat": "Achat",
+        "miseEnService": "Mise en service"
+      },
+      "cabinet": {
+        "etude": "Étude",
+        "travaux": "Travaux",
+        "ouverture": "Ouverture"
+      },
+      "prestation": {
+        "etude": "Étude",
+        "lancement": "Lancement",
+        "premiersClients": "Premiers clients"
+      },
+      "commande": {
+        "devis": "Devis",
+        "realisation": "Réalisation",
+        "livraison": "Livraison"
+      },
+      "prototype": {
+        "cahier": "Cahier des charges",
+        "construction": "Construction",
+        "tests": "Tests"
+      },
+      "marche": {
+        "entretiens": "Entretiens",
+        "analyse": "Analyse",
+        "decision": "Décision"
+      },
+      "creation": {
+        "statuts": "Statuts",
+        "formalites": "Formalités",
+        "compte": "Compte bancaire"
+      },
+      "produit": {
+        "specification": "Spécification",
+        "developpement": "Développement",
+        "lancement": "Lancement"
+      },
+      "lancement": {
+        "plan": "Plan",
+        "campagne": "Campagne",
+        "bilan": "Bilan"
+      },
+      "levee": {
+        "dossier": "Dossier",
+        "rencontres": "Rencontres",
+        "closing": "Signature"
+      },
+      "local": {
+        "etude": "Étude",
+        "travaux": "Travaux",
+        "ouverture": "Ouverture"
+      },
+      "gamme": {
+        "selection": "Sélection",
+        "approvisionnement": "Approvisionnement",
+        "miseEnVente": "Mise en vente"
+      },
+      "investissement": {
+        "etude": "Étude",
+        "financement": "Financement",
+        "realisation": "Réalisation",
+        "miseEnService": "Mise en service"
+      },
+      "client": {
+        "cadrage": "Cadrage",
+        "realisation": "Réalisation",
+        "livraison": "Livraison",
+        "facturation": "Facturation"
+      },
+      "organisation": {
+        "cadrage": "Cadrage",
+        "deploiement": "Déploiement",
+        "bilan": "Bilan"
+      },
+      "machine": {
+        "etude": "Étude",
+        "commande": "Commande",
+        "installation": "Installation",
+        "miseEnService": "Mise en service"
+      },
+      "capacite": {
+        "etude": "Étude",
+        "travaux": "Travaux",
+        "montee": "Montée en charge"
+      },
+      "qualite": {
+        "diagnostic": "Diagnostic",
+        "actions": "Actions",
+        "mesure": "Mesure des résultats"
+      },
+      "entrepot": {
+        "etude": "Étude",
+        "amenagement": "Aménagement",
+        "ouverture": "Ouverture"
+      },
+      "vehicule": {
+        "devis": "Devis",
+        "financement": "Financement",
+        "achat": "Achat"
+      },
+      "export": {
+        "etude": "Étude",
+        "partenaires": "Partenaires",
+        "premiereOperation": "Première opération"
+      },
+      "logistique": {
+        "cahier": "Cahier des charges",
+        "prestataire": "Choix du prestataire",
+        "miseEnPlace": "Mise en place"
+      },
+      "certification": {
+        "diagnostic": "Diagnostic",
+        "miseEnConformite": "Mise en conformité",
+        "obtention": "Obtention"
+      },
+      "construction": {
+        "terrain": "Terrain",
+        "permis": "Permis",
+        "grosOeuvre": "Gros œuvre",
+        "finitions": "Finitions"
+      },
+      "immobilier": {
+        "recherche": "Recherche",
+        "acquisition": "Acquisition",
+        "miseEnLocation": "Mise en location"
+      },
+      "agriculture": {
+        "terrain": "Terrain",
+        "equipement": "Équipement",
+        "recolte": "Récolte"
+      },
+      "commerce": {
+        "local": "Local",
+        "stock": "Stock",
+        "ouverture": "Ouverture"
+      },
+      "industrie": {
+        "etude": "Étude",
+        "equipement": "Équipement",
+        "demarrage": "Démarrage"
+      },
+      "services": {
+        "etude": "Étude",
+        "lancement": "Lancement",
+        "premiersClients": "Premiers clients"
       }
     }
   }

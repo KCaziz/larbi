@@ -111,16 +111,18 @@ export const PUBLIC_ICONS = {
   'PUB-10': Plane,
 };
 export const PUBLIC_MODULES = {
-  'PUB-01': ['sales', 'funding', 'accounting'],
-  'PUB-02': ['sales', 'funding', 'accounting', 'transition'],
-  'PUB-03': ['validation', 'investors', 'funding'],
-  'PUB-04': ['validation', 'investors', 'sales', 'analytics', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-05': ['sales', 'stock', 'purchasing', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'hr', 'payroll', 'accounting'],
-  'PUB-08': ['trade', 'sales', 'stock', 'transition'],
-  'PUB-09': ['trade', 'sales', 'stock', 'funding', 'accounting'],
-  'PUB-10': ['projects', 'investors', 'funding'],
+  // R42 (2026-12-09): the parts of each public, as the server's modules give them (projects for every public,
+  // the patrimony for the diaspora, the debt and its coverage where the public has the debt module).
+  'PUB-01': ['sales', 'projects', 'funding', 'accounting'],
+  'PUB-02': ['sales', 'projects', 'funding', 'accounting', 'transition'],
+  'PUB-03': ['validation', 'investors', 'projects', 'funding'],
+  'PUB-04': ['validation', 'investors', 'sales', 'analytics', 'projects', 'funding', 'risks', 'hr', 'payroll', 'accounting'],
+  'PUB-05': ['sales', 'stock', 'purchasing', 'projects', 'funding', 'risks', 'hr', 'payroll', 'accounting'],
+  'PUB-06': ['sales', 'stock', 'purchasing', 'analytics', 'trade', 'projects', 'funding', 'risks', 'hr', 'payroll', 'accounting'],
+  'PUB-07': ['sales', 'stock', 'purchasing', 'analytics', 'production', 'trade', 'projects', 'funding', 'risks', 'hr', 'payroll', 'accounting'],
+  'PUB-08': ['trade', 'sales', 'stock', 'projects', 'transition'],
+  'PUB-09': ['trade', 'sales', 'stock', 'projects', 'funding', 'accounting'],
+  'PUB-10': ['projects', 'patrimony', 'investors', 'funding'],
 };
 
 // R28 (2026-12-03): « Tu vois comment la gestion budgétaire et la gestion commune

@@ -15,14 +15,14 @@ import Notice from '../../components/ui/Notice.jsx';
 import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
-import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
+import { openProjectsOf, useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import { CreateOrganisation, IdentitySection, LinkedAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
 import { TradeSection } from './Trade.jsx';
 import { ProductionSection } from './Production.jsx';
 import { AnalyticsSection, ErpTab } from './Erp.jsx';
-import { PatrimonySection, ProjectsSection } from './Diaspora.jsx';
+import { PatrimonySection } from './Diaspora.jsx';
 import { ToolsSection } from './Tools.jsx';
 import { CampaignsSection, HrSection, PartnersSection } from './LotG.jsx';
 import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
@@ -39,7 +39,6 @@ import { WorkingCapitalSection } from './WorkingCapital.jsx';
 import { InvestorsSection } from './Investors.jsx';
 import { DocumentsSection } from './Documents.jsx';
 import { ReportsSection } from './Reports.jsx';
-import { ProjectRisksSection } from './ProjectRisks.jsx';
 import { DebtSection } from './Debts.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
@@ -47,7 +46,7 @@ import { StartupCreationPath } from './StartupCreation.jsx';
 import { BusinessJourney } from './Journey.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
-import { allowedTabs, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
+import { allowedTabs, PROJECT_SPACE_HOME, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
 import { PUBLIC_ICONS, publicOfUser, spaceOfPublicKey } from '../../config/spaces.js';
 import '../../components/fincludia/Fincludia.css';
 import './Business.css';
@@ -198,6 +197,12 @@ function BusinessSpace({ space }) {
   const navigate = useNavigate();
   const setTab = (key) => {
     setMessage(null);
+    // R42 (2026-12-09): the projects are their own space, opened on this organisation.
+    if (key === 'projects') {
+      openProjectsOf(business.data?.entreprise?.id);
+      navigate(PROJECT_SPACE_HOME);
+      return;
+    }
     navigate(TAB_SLUGS[key] ? `${spaceByKey(space).home}/${TAB_SLUGS[key]}` : spaceByKey(space).home);
   };
   const business = useApi('/fin/entreprise');
@@ -374,21 +379,19 @@ function BusinessSpace({ space }) {
           {/* P13-05, lot D: micro-import and international trade. */}
           {current === 'trade' && <TradeSection business={entreprise} can={can} run={run} />}
 
-          {/* P13-05, lot E: projects followed from abroad, and the patrimony. */}
-          {current === 'projects' && (
-            <>
-              <ProjectsSection business={entreprise} can={can} run={run} />
-              {can('patrimony.read') && <PatrimonySection business={entreprise} canWrite={can('patrimony.write')} run={run} />}
-            </>
-          )}
+          {/* R42 (2026-12-09): the projects are a space of their own (/projets); the former address leads there. */}
+          {current === 'projects' && <ToProjectSpace id={entreprise.id} />}
+          {/* P13-05, lot E: the diaspora's patrimony — a part of its own since R42. */}
+          {current === 'patrimony' && <PatrimonySection business={entreprise} canWrite={can('patrimony.write')} run={run} />}
 
           {current === 'funding' && (
             <>
               <PartnersSection business={entreprise} can={can} run={run} />
               {/* Lot F bis: the financial passport (FAC-010) and the receivables to finance (FAC-011). */}
               {can('finance.read') && <PassportSection can={can} run={run} />}
-              {can('finance.read') && <ReceivablesFinancingSection business={entreprise} can={can} run={run} />}
-              {can('finance.read') && <CampaignsSection business={entreprise} can={can} run={run} />}
+              {/* R42: the receivables to finance and crowdfunding, for the publics that have them. */}
+              {can('factoring.read') && <ReceivablesFinancingSection business={entreprise} can={can} run={run} />}
+              {can('crowdfunding.read') && <CampaignsSection business={entreprise} can={can} run={run} />}
               {/* Lot S (2026-12-07): ECR-0069, the shareholders' register. */}
               {can('captable.read') && <CapTableSection business={entreprise} can={can} run={run} />}
               {/* 2026-12-07: valuation and dilution, data room, investor pack (ECR-0068, ECR-0218, ECR-0220, ECR-0070). */}
@@ -430,7 +433,7 @@ function BusinessSpace({ space }) {
               <CashPlanSection currency={entreprise.currency} canWrite={can('cash.write')} run={run} industrial={entreprise.publicKey === 'PUB-07'} />
               {/* ECR-0084 / ECR-0122 (2026-12-07): the working capital. */}
               {can('workingcap.read') && <WorkingCapitalSection business={entreprise} can={can} run={run} />}
-              <SteeringSection dashboard={dashboard.data} currency={entreprise.currency} />
+              <SteeringSection dashboard={dashboard.data} currency={entreprise.currency} modules={business.data?.modules ?? null} />
               <BudgetSection currency={entreprise.currency} canWrite={can('budget.write')} run={run} />
 
               {/* Les états que le contrat annonce et que nous ne produisons pas,
@@ -454,10 +457,9 @@ function BusinessSpace({ space }) {
 
           {/* ECR-0006 / ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07). */}
           {current === 'reports' && <ReportsSection business={entreprise} can={can} run={run} />}
-          {/* ECR-0182 (2026-12-07): risks, incidents and arbitrations. */}
-          {current === 'risks' && <ProjectRisksSection can={can} run={run} />}
-          {/* ECR-0103 (2026-12-09): the financial debts and their coverage. */}
-          {current === 'risks' && can('debt.read') && <DebtSection business={entreprise} can={can} run={run} />}
+          {/* ECR-0103 (2026-12-09): the financial debts and their coverage. The risks of the projects
+              (ECR-0182) are in the project space since R42. */}
+          {current === 'risks' && <DebtSection business={entreprise} can={can} run={run} />}
           {/* ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation). */}
           {current === 'transition' && <TransitionSection business={entreprise} can={can} run={run} />}
           {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}
@@ -478,4 +480,14 @@ function BusinessSpace({ space }) {
       )}
     </>
   );
+}
+
+// R42 (2026-12-09): /pro/projets (a bookmark, a former link) opens the project space on this organisation.
+function ToProjectSpace({ id }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    openProjectsOf(id);
+    navigate(PROJECT_SPACE_HOME, { replace: true });
+  }, [id, navigate]);
+  return <LoadingState />;
 }

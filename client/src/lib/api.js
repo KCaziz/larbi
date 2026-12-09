@@ -41,7 +41,7 @@ function organisationHeader(path) {
   // R42 (2026-12-09): the project space works on the organisations of every space — no space, no public window.
   if (/^\/projets(\/|$)/.test(where)) {
     try {
-      const id = window.localStorage.getItem(`${ORGANISATION_KEY}.projets`);
+      const id = window.localStorage.getItem(`${ORGANISATION_KEY}.projets`) || window.localStorage.getItem(ORGANISATION_KEY);
       return id ? { 'X-Organisation': id } : {};
     } catch {
       return {};

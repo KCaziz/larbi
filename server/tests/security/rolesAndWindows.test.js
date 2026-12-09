@@ -139,7 +139,8 @@ describe('Espaces professionnels — rôles, publics, fenêtres', () => {
   test('O3 — une profession libérale n’ouvre aucun module hors de son public', async () => {
     // Not in the list: « lots-factures » (invoice financing, the funding module a liberal
     // profession has) and « commerce/references » (fixed reference lists, no data of anybody).
-    const closed = /^\/api\/fin\/entreprise\/(stock|rh|personnel|paie|operations|commerce\/(?!references)|projets|patrimoine|validation)(\/|$)/;
+    // R42 (2026-12-09): the projects are open to every public (their own space) — no longer closed here.
+    const closed = /^\/api\/fin\/entreprise\/(stock|rh|personnel|paie|operations|commerce\/(?!references)|patrimoine|validation)(\/|$)/;
     const problems = [];
     for (const route of routes.filter((r) => closed.test(r.path))) {
       const res = await t.request(route.method, fill(route.path).replace(/^\/api/, ''), { user: owner, headers: { 'X-Organisation': liberal.id }, json: route.method === 'GET' ? undefined : junk });

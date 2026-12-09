@@ -6301,8 +6301,10 @@
         "analytics": "المحاسبة التحليلية",
         "documents": "الوثائق والاستيراد",
         "reports": "التقارير",
-        "risks": "المخاطر والحوادث",
-        "transition": "تطور الوضع القانوني"
+        "risks": "الديون والتغطية",
+        "transition": "تطور الوضع القانوني",
+        "patrimony": "الممتلكات",
+        "investors": "المستثمرون"
       },
       "homes": {
         "PUB-01": "مهنة حرة: الأتعاب، الديون، الخزينة",
@@ -6476,7 +6478,7 @@
           "trade": "عمليات الاستيراد والتصدير"
         },
         "PUB-10": {
-          "projects": "المشاريع في الجزائر والممتلكات",
+          "projects": "المشاريع في الجزائر",
           "funding": "تمويل المشاريع"
         },
         "PUB-06": {
@@ -6488,7 +6490,7 @@
           "purchasing": "الموردون والمشتريات",
           "stock": "المخزون والأموال المجمدة",
           "projects": "المشاريع المالية",
-          "risks": "المخاطر والديون والتغطية",
+          "risks": "الديون والتغطية",
           "tools": "التشخيص والمقارنات",
           "funding": "الفواتير القابلة للتعبئة والتمويل والجواز"
         }
@@ -11975,6 +11977,13 @@
       "modules": "ما يحتويه هذا الفضاء",
       "figures": "ما تتابعه لوحة قيادته",
       "start": "أنشئوا مؤسستكم أدناه لبدء هذا الفضاء: ستكون له بياناته الخاصة، منفصلة عن فضاءاتكم الأخرى."
+    },
+    "projets": {
+      "name": "المشاريع",
+      "title": "فضاء المشاريع",
+      "intro": "محفظة مشاريعك، من ميزانيتها إلى مخاطرها.",
+      "description": "المحفظة والميزانيات والمراحل والتكاليف ومخاطر مشاريعك.",
+      "short": "مشاريعك."
     }
   },
   "firm": {
@@ -14498,6 +14507,281 @@
           "title": "مشاركة تقرير",
           "hint": "تقرير المشروع لوكلائك وسجل الدخول."
         }
+      }
+    }
+  },
+  "projectsSpace": {
+    "title": "المشاريع",
+    "intro": "مشاريعك، مهما كان فضاؤك: الميزانية المرجعية، التقدم حسب المراحل، التكاليف الملتزم بها والمدفوعة، والمخاطر.",
+    "organisation": "المؤسسة",
+    "project": "المشروع",
+    "noAccess": "دورك في هذه المؤسسة لا يمنحك الوصول إلى مشاريعها.",
+    "createForbidden": "دورك في هذه المؤسسة لا يسمح بإنشاء مشروع.",
+    "noProject": "لا يوجد أي مشروع حاليًا.",
+    "noOrganisation": {
+      "title": "لا توجد مؤسسة",
+      "text": "كل مشروع تابع لمؤسسة: أنشئ أولًا فضاء المؤسسة أو فضاء التجارة الدولية.",
+      "open": "فتح فضاء المؤسسة"
+    },
+    "filter": "عرض",
+    "live": "الجارية والمبرمجة",
+    "all": "الكل",
+    "emptyPortfolio": "لا يوجد أي مشروع: أنشئ أول مشروع انطلاقًا من نموذج نوعه.",
+    "emptyFilter": "لا يوجد مشروع بهذه الحالة.",
+    "late": "مراحل متأخرة",
+    "approved": "الميزانية معتمدة",
+    "fields": {
+      "name": "اسم المشروع",
+      "kind": "نوع المشروع",
+      "code": "الرمز",
+      "budget": "الميزانية المرجعية",
+      "startAt": "البداية",
+      "targetAt": "النهاية المتوقعة",
+      "clientName": "الزبون",
+      "expectedRevenue": "رقم الأعمال المتوقع",
+      "annualGain": "الربح السنوي المتوقع",
+      "fundsConfirmed": "التمويل المؤكد",
+      "manager": "المسؤول",
+      "managerOnSite": "المسؤول في عين المكان",
+      "note": "ملاحظة"
+    },
+    "createIntro": "الميزانية المرجعية هي التي يُقارن بها المُنجز. يقترح النموذج المراحل المعتادة لهذا النوع من المشاريع مع أوزانها: احتفظ بها أو ابدأ من الصفر.",
+    "model": "مراحل النموذج",
+    "useModel": "إنشاء المشروع بهذه المراحل",
+    "createButton": "إنشاء المشروع",
+    "budgetLine": "الميزانية المرجعية: {{budget}}",
+    "fromDate": "يبدأ في {{date}}",
+    "approvedOn": "اعتُمدت الميزانية المرجعية في {{date}}.",
+    "notApproved": "لم تُعتمد الميزانية المرجعية بعد.",
+    "approve": "اعتماد الميزانية",
+    "approvedOk": "اعتُمدت الميزانية المرجعية.",
+    "evTitle": "القيمة المكتسبة والمؤشرات",
+    "publicTitle": "المردودية والتمويل",
+    "figures": {
+      "earnedValue": "القيمة المكتسبة",
+      "plannedValue": "القيمة المخططة",
+      "actualCost": "التكلفة الفعلية",
+      "cpi": "مؤشر أداء التكاليف",
+      "spi": "مؤشر أداء الآجال",
+      "eac": "التكلفة النهائية المقدّرة",
+      "progress": "نسبة التقدم",
+      "plannedMargin": "الهامش المتوقع",
+      "margin": "الهامش",
+      "payback": "مدة الاسترداد",
+      "remainingCommitted": "المتبقي الملتزم به"
+    },
+    "milestonesIntro": "تقدّم المشروع هو تقدّم مراحله المصادق عليها، كل مرحلة تُحتسب حسب وزنها.",
+    "costsIntro": "أربع حالات منفصلة: ملتزم به (طلبية أو عقد)، مفوتر، منجز، مدفوع.",
+    "fourStates": "ملتزم به {{committed}} · مفوتر {{invoiced}} · منجز {{incurred}} · مدفوع {{paid}}",
+    "costs": {
+      "stage": "المرحلة",
+      "stages": {
+        "committed": "ملتزم به: طلبية أو عقد",
+        "invoiced": "مفوتر"
+      },
+      "committedBadge": "ملتزم به",
+      "invoice": "وضع علامة مفوتر",
+      "invoiceRef": "مرجع الفاتورة",
+      "invoiced": "سُجّلت التكلفة كمفوترة."
+    },
+    "nav": {
+      "section": "المشاريع",
+      "portfolio": "المحفظة",
+      "create": "مشروع جديد",
+      "dashboard": "لوحة القيادة",
+      "milestones": "المراحل والمخرجات",
+      "costs": "التكاليف والالتزامات",
+      "risks": "المخاطر والتحكيم"
+    },
+    "types": {
+      "mission": "مهمة لزبون",
+      "equipement": "شراء تجهيزات",
+      "cabinet": "تجهيز المكتب",
+      "prestation": "خدمة جديدة",
+      "commande": "طلبية زبون",
+      "prototype": "نموذج أولي",
+      "marche": "دراسة السوق",
+      "creation": "إنشاء المؤسسة",
+      "produit": "تطوير منتج",
+      "lancement": "إطلاق تجاري",
+      "levee": "جمع الأموال",
+      "local": "محل تجاري",
+      "gamme": "تشكيلة جديدة",
+      "investissement": "استثمار",
+      "client": "مشروع لزبون",
+      "organisation": "تنظيم داخلي",
+      "machine": "آلة أو خط إنتاج",
+      "capacite": "توسيع القدرة",
+      "qualite": "تحسين الجودة",
+      "entrepot": "مستودع",
+      "vehicule": "مركبة",
+      "export": "التطوير نحو التصدير",
+      "logistique": "اللوجستيك",
+      "certification": "الإشهاد",
+      "construction": "البناء",
+      "immobilier": "العقار",
+      "agriculture": "الفلاحة",
+      "commerce": "التجارة",
+      "industrie": "الصناعة",
+      "services": "الخدمات",
+      "autre": "مشروع آخر"
+    },
+    "templates": {
+      "mission": {
+        "cadrage": "التأطير",
+        "realisation": "الإنجاز",
+        "livraison": "التسليم",
+        "facturation": "الفوترة"
+      },
+      "equipement": {
+        "devis": "عرض السعر",
+        "financement": "التمويل",
+        "achat": "الشراء",
+        "miseEnService": "التشغيل"
+      },
+      "cabinet": {
+        "etude": "الدراسة",
+        "travaux": "الأشغال",
+        "ouverture": "الافتتاح"
+      },
+      "prestation": {
+        "etude": "الدراسة",
+        "lancement": "الإطلاق",
+        "premiersClients": "الزبائن الأوائل"
+      },
+      "commande": {
+        "devis": "عرض السعر",
+        "realisation": "الإنجاز",
+        "livraison": "التسليم"
+      },
+      "prototype": {
+        "cahier": "دفتر الشروط",
+        "construction": "البناء",
+        "tests": "الاختبارات"
+      },
+      "marche": {
+        "entretiens": "المقابلات",
+        "analyse": "التحليل",
+        "decision": "القرار"
+      },
+      "creation": {
+        "statuts": "القانون الأساسي",
+        "formalites": "الإجراءات",
+        "compte": "الحساب البنكي"
+      },
+      "produit": {
+        "specification": "المواصفات",
+        "developpement": "التطوير",
+        "lancement": "الإطلاق"
+      },
+      "lancement": {
+        "plan": "الخطة",
+        "campagne": "الحملة",
+        "bilan": "الحصيلة"
+      },
+      "levee": {
+        "dossier": "الملف",
+        "rencontres": "اللقاءات",
+        "closing": "التوقيع"
+      },
+      "local": {
+        "etude": "الدراسة",
+        "travaux": "الأشغال",
+        "ouverture": "الافتتاح"
+      },
+      "gamme": {
+        "selection": "الاختيار",
+        "approvisionnement": "التموين",
+        "miseEnVente": "العرض للبيع"
+      },
+      "investissement": {
+        "etude": "الدراسة",
+        "financement": "التمويل",
+        "realisation": "الإنجاز",
+        "miseEnService": "التشغيل"
+      },
+      "client": {
+        "cadrage": "التأطير",
+        "realisation": "الإنجاز",
+        "livraison": "التسليم",
+        "facturation": "الفوترة"
+      },
+      "organisation": {
+        "cadrage": "التأطير",
+        "deploiement": "النشر",
+        "bilan": "الحصيلة"
+      },
+      "machine": {
+        "etude": "الدراسة",
+        "commande": "الطلبية",
+        "installation": "التركيب",
+        "miseEnService": "التشغيل"
+      },
+      "capacite": {
+        "etude": "الدراسة",
+        "travaux": "الأشغال",
+        "montee": "رفع القدرة"
+      },
+      "qualite": {
+        "diagnostic": "التشخيص",
+        "actions": "الإجراءات التصحيحية",
+        "mesure": "قياس النتائج"
+      },
+      "entrepot": {
+        "etude": "الدراسة",
+        "amenagement": "التهيئة",
+        "ouverture": "الافتتاح"
+      },
+      "vehicule": {
+        "devis": "عرض السعر",
+        "financement": "التمويل",
+        "achat": "الشراء"
+      },
+      "export": {
+        "etude": "الدراسة",
+        "partenaires": "الشركاء",
+        "premiereOperation": "العملية الأولى"
+      },
+      "logistique": {
+        "cahier": "دفتر الشروط",
+        "prestataire": "اختيار مقدم الخدمة",
+        "miseEnPlace": "الوضع حيز العمل"
+      },
+      "certification": {
+        "diagnostic": "التشخيص",
+        "miseEnConformite": "المطابقة",
+        "obtention": "الحصول عليها"
+      },
+      "construction": {
+        "terrain": "الأرض",
+        "permis": "الرخصة",
+        "grosOeuvre": "الأشغال الكبرى",
+        "finitions": "التشطيبات"
+      },
+      "immobilier": {
+        "recherche": "البحث",
+        "acquisition": "الاقتناء",
+        "miseEnLocation": "التأجير"
+      },
+      "agriculture": {
+        "terrain": "الأرض",
+        "equipement": "التجهيز",
+        "recolte": "الحصاد"
+      },
+      "commerce": {
+        "local": "المحل",
+        "stock": "المخزون",
+        "ouverture": "الافتتاح"
+      },
+      "industrie": {
+        "etude": "الدراسة",
+        "equipement": "التجهيز",
+        "demarrage": "الانطلاق"
+      },
+      "services": {
+        "etude": "الدراسة",
+        "lancement": "الإطلاق",
+        "premiersClients": "الزبائن الأوائل"
       }
     }
   }
