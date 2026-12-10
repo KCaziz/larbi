@@ -106,6 +106,8 @@ describe('the seventh pass, end to end', { skip: findChrome() ? false : 'no Chro
     await b.waitFor("!!document.querySelector('#entry-amount')", 'the form', 20_000);
     await b.type('#entry-amount', '15000');
     // R14: the account is chosen, never defaulted — the rent's own account.
+    // The accounts arrive with their own request, after the form itself.
+    assert.ok(await b.waitFor(`!!document.querySelector('#entry-accountId option[value=${JSON.stringify(courant.id)}]')`, 'the accounts in the list', 10_000));
     await b.ev(`(() => { const el = document.querySelector('#entry-accountId'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${JSON.stringify(courant.id)}); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     // The category picker is a button: choose the rent in it.
     assert.ok(await b.clickWhere('e => e.id === "entry-categoryId"'));

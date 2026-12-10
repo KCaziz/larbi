@@ -93,7 +93,8 @@
       "platform": "Plateforme",
       "company": "Entreprise",
       "info": "Informations"
-    }
+    },
+    "madeBy": "Site réalisé par"
   },
   "theme": {
     "toggleToLight": "Passer au mode clair",

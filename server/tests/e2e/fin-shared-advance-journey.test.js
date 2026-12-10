@@ -69,6 +69,8 @@ describe('a shared expense paid with one’s own money, end to end', { skip: fin
     await b.waitFor("!!document.querySelector('#shared-expense-label')", 'the form', 10_000);
     await b.type('#shared-expense-label', 'Courses');
     await b.type('#shared-expense-value', '9000');
+    // The personal accounts arrive with their own request, after the form itself.
+    assert.ok(await b.waitFor("!!document.querySelector('#shared-expense-account')", 'the personal account field', 10_000));
     assert.ok(await setField('#shared-expense-account', account.id, 'HTMLSelectElement'));
     assert.ok(await b.clickWhere('e => e.type === "submit" && e.closest("form") && !!e.closest("form").querySelector("#shared-expense-label")'));
     await b.waitFor('true', 'sent', 1000);

@@ -175,6 +175,8 @@ describe('the simulation workshop, end to end', { skip: findChrome() ? false : '
     await login('nadia@example.com');
     await b.goto(`${site.url}/outils/atelier`);
     assert.ok(await b.waitText(w.myScenarios));
+    // The heading shows before the list has arrived.
+    assert.ok(await b.waitFor("document.querySelectorAll('.scenario').length >= 1", 'the saved scenarios'));
     const before = await b.ev("document.querySelectorAll('.scenario').length");
     assert.ok(before >= 1);
     assert.ok(await b.clickContaining(w.deleteScenario));

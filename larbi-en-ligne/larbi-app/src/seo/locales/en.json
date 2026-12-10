@@ -93,7 +93,8 @@
       "platform": "Platform",
       "company": "Company",
       "info": "Information"
-    }
+    },
+    "madeBy": "Website by"
   },
   "theme": {
     "toggleToLight": "Switch to light mode",

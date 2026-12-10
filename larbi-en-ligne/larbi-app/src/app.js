@@ -70,8 +70,8 @@ export function createApp() {
   app.use(cookieParser());
   if (env.logRequests) app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 
-  // 2026-12-10: every API answer gets a reference; the slow ones are kept for the administration.
-  app.use('/api', watchRequests);
+  // 2026-12-10: every answer (API and pages) gets a reference; the slow ones are kept for the administration.
+  app.use(watchRequests);
   app.use(maintenanceGate);
   // Never kept by a cache (recette R11-16): the host's nginx stored GET answers
   // of the API and served them again after a change — a movement pointed, an

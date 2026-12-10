@@ -69,8 +69,10 @@ export function watchRequests(req, res, next) {
   res.set('X-Reference', req.reference);
   res.on('finish', () => {
     const durationMs = Number(process.hrtime.bigint() - started) / 1e6;
-    if (durationMs < SLOW_REQUEST_MS || req.path.startsWith('/health') || req.path.startsWith('/incidents')) return;
-    recordIncident({ kind: 'slow', method: req.method, route: req.baseUrl + req.path, status: res.statusCode, durationMs, reference: req.reference, userId: req.user?.id });
+    // Mounted for the whole site: a slow page (its HTML) is journaled as well as a slow API answer (2026-12-10).
+    const route = req.originalUrl.split('?')[0];
+    if (durationMs < SLOW_REQUEST_MS || /^\/api\/(health|incidents)(\/|$)/.test(route)) return;
+    recordIncident({ kind: 'slow', method: req.method, route, status: res.statusCode, durationMs, reference: req.reference, userId: req.user?.id });
   });
   next();
 }

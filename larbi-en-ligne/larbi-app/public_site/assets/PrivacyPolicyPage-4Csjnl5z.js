@@ -1,0 +1,1 @@
+import{n as e}from"./createLucideIcon-2v2vvbwy.js";import{nt as t}from"./index-DXjGb43_.js";import{t as n}from"./LegalDocument-DoLfBeG9.js";var r=e();function i(){return(0,r.jsx)(n,{docKey:`privacy`,icon:t,seoId:`privacy`})}export{i as default};

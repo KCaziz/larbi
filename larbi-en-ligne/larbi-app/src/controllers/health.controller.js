@@ -1,4 +1,5 @@
 import { checkDatabaseConnection } from '../config/prisma.js';
+import { APP_VERSION, RELEASED_AT } from '../config/version.js';
 
 // Why the database cannot be reached, as a category — never the driver's
 // message itself (it names the user and the host). Enough to tell a wrong
@@ -30,6 +31,8 @@ function failureReason(error) {
 export async function getHealth(req, res) {
   const health = {
     status: 'ok',
+    version: APP_VERSION,
+    releasedAt: RELEASED_AT,
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
     database: 'unknown',
