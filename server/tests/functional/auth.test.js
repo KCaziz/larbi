@@ -21,6 +21,9 @@ describe('service', () => {
     const res = await t.request('GET', '/health');
     assert.equal(res.status, 200);
     assert.equal(res.body.database, 'connected');
+    // The release online, readable from one link.
+    assert.match(res.body.version, /^0\.5\.\d+$/);
+    assert.match(res.body.releasedAt, /^\d{4}-\d{2}-\d{2}$/);
   });
 
   test('the account types are served by the API (single source of truth)', async () => {

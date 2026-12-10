@@ -128,8 +128,8 @@ export const PUBLIC_JOURNEYS = {
   ],
   // Diaspora: PAR-0190 to PAR-0199.
   'PUB-10': [
-    { key: 'patrimoine', tab: 'projects' }, // PAR-0190 Patrimoine dans plusieurs pays
-    { key: 'actif', tab: 'projects' }, // PAR-0191 Documenter un actif
+    { key: 'patrimoine', tab: 'patrimony' }, // PAR-0190 Patrimoine dans plusieurs pays
+    { key: 'actif', tab: 'patrimony' }, // PAR-0191 Documenter un actif
     { key: 'projet', tab: 'projects' }, // PAR-0192 Créer un projet à distance
     { key: 'jalons', tab: 'projects' }, // PAR-0193 Suivre le plan de réalisation
     { key: 'depenses', tab: 'projects' }, // PAR-0194 Justifier les dépenses

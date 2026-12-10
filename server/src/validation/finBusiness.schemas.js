@@ -19,6 +19,7 @@ import { SPACE_KINDS } from '../services/finPartnerPortal.service.js';
 import { CANDIDATE_STAGES, TRAINING_STATUSES, VACANCY_STATUSES } from '../services/finStaff.service.js';
 import { HOLDING_CATEGORIES, HOLDING_KINDS, PROJECT_NATURES, PROJECT_STATUSES, SHARE_ACCESS, VALUATION_MODES } from '../constants/finDiaspora.js';
 import { EXPENSE_STAGES, PROJECT_TYPE_KEYS } from '../constants/finProjects.js';
+import { AE_RESIDENCES } from '../constants/finAeFormalities.js';
 import { RISK_CATEGORIES } from '../services/finRisk.service.js';
 import { PASSPORT_ITEMS } from '../services/finPassport.service.js';
 import { optionalNif, optionalNis, optionalPhone, optionalTradeRegister } from './fieldRules.js';
@@ -861,4 +862,16 @@ export const depositSchema = z
     dueAt: z.coerce.date().optional().nullable(),
   })
   .strict();
+
+// R42-04 (2026-12-10): the auto-entrepreneur's formalities (ECR-0036 to ECR-0038, ECR-0201).
+export const aeFormalitiesSchema = z
+  .object({
+    residence: z.enum(AE_RESIDENCES).optional().nullable(),
+    debutLe: isoDate.optional().nullable(),
+    activite: z.object({ code: optionalText(20), intitule: shortText(200), domaine: optionalText(120) }).strict().optional().nullable(),
+    carte: z.object({ delivreeLe: isoDate.optional().nullable(), expireLe: isoDate.optional().nullable() }).strict().optional().nullable(),
+  })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+export const aeStepSchema = z.object({ done: z.boolean() }).strict();
 

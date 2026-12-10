@@ -38,7 +38,7 @@ describe('risks, incidents and arbitrations, end to end', { skip: findChrome() ?
     site = await startSite(t.baseUrl);
     b = await Browser.launch({ width: 1200, height: 1100 });
     await b.goto(`${site.url}/a-propos`);
-    await b.ev(`localStorage.setItem('lang', 'fr'); localStorage.setItem('fincludia.organisation', ${JSON.stringify(ids.org)}); true`);
+    await b.ev(`localStorage.setItem('lang', 'fr'); localStorage.setItem('fincludia.organisation', ${JSON.stringify(ids.org)}); localStorage.setItem('fincludia.organisation.projets', ${JSON.stringify(ids.org)}); true`);
     await b.clearCookies();
     await b.send('Network.setCookie', { name: 'session', value: t.signSession(owner.id), url: site.url, httpOnly: true });
   });
@@ -50,9 +50,10 @@ describe('risks, incidents and arbitrations, end to end', { skip: findChrome() ?
   });
 
   test('a high risk recorded without mitigation, escalated and arbitrated', async () => {
-    await b.goto(`${site.url}/app/entreprise?public=PUB-02`);
-    assert.ok(await b.waitFor("!!document.querySelector('#business-tab-risks')", 'the risks tab', 20_000));
-    await b.ev("document.querySelector('#business-tab-risks').click(); true");
+    // R42 (2026-12-09): the risks of the projects live in the project space, open to every public.
+    await b.goto(`${site.url}/projets`);
+    assert.ok(await b.waitFor("!!document.querySelector('#project-view-risks')", 'the risks of the project space', 20_000));
+    await b.ev("document.querySelector('#project-view-risks').click(); true");
     assert.ok(await b.waitText(R.empty, 15_000));
 
     await b.ev("document.querySelector('.trade-details summary').click(); true");

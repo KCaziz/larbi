@@ -25,6 +25,7 @@ const ADMIN_KEYWORDS = {
   '/admin/veille': ['veille', 'reglementation', 'loi', 'regle'],
   '/admin/users': ['utilisateur', 'compte', 'membre', 'role', 'suspendre', 'premium', 'type de compte'],
   '/admin/donnees': ['donnees', 'rgpd', 'demande', 'suppression', 'export'],
+  '/admin/incidents': ['incident', 'erreur', 'lenteur', 'lent', 'panne', 'bug'],
   '/admin/settings': ['reglage', 'parametre', 'contact', 'maintenance', 'analytics', 'mesure d audience'],
 };
 import AdminTour from '../components/cms/AdminTour.jsx';

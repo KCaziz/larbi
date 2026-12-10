@@ -372,6 +372,10 @@ const adminRoutes = {
                   lazy: lazyPage(() => import('../pages/admin/platform/UsersPage.jsx')),
                 },
                 {
+                  path: 'incidents',
+                  lazy: lazyPage(() => import('../pages/admin/platform/IncidentsAdminPage.jsx')),
+                },
+                {
                   path: 'settings',
                   lazy: lazyPage(() => import('../pages/admin/platform/SettingsPage.jsx')),
                 },

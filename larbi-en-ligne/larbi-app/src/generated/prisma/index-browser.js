@@ -1293,6 +1293,7 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   taxRegime: 'taxRegime',
   creationSteps: 'creationSteps',
   journeySteps: 'journeySteps',
+  aeFormalities: 'aeFormalities',
   createdAsStartupAt: 'createdAsStartupAt',
   scope: 'scope',
   source: 'source',
@@ -1549,6 +1550,14 @@ exports.Prisma.FinBusinessProjectScalarFieldEnum = {
   targetAt: 'targetAt',
   status: 'status',
   note: 'note',
+  kind: 'kind',
+  code: 'code',
+  clientName: 'clientName',
+  expectedRevenue: 'expectedRevenue',
+  annualGain: 'annualGain',
+  startAt: 'startAt',
+  budgetApprovedAt: 'budgetApprovedAt',
+  budgetApprovedById: 'budgetApprovedById',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1587,6 +1596,7 @@ exports.Prisma.FinBusinessProjectExpenseScalarFieldEnum = {
   validatedAt: 'validatedAt',
   rejectionNote: 'rejectionNote',
   paidAt: 'paidAt',
+  stage: 'stage',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -3478,6 +3488,20 @@ exports.Prisma.FinBusinessLoanScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.TechIncidentScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  method: 'method',
+  route: 'route',
+  status: 'status',
+  durationMs: 'durationMs',
+  message: 'message',
+  reference: 'reference',
+  page: 'page',
+  userId: 'userId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4456,7 +4480,11 @@ exports.Prisma.FinBusinessProjectOrderByRelevanceFieldEnum = {
   managerName: 'managerName',
   currency: 'currency',
   status: 'status',
-  note: 'note'
+  note: 'note',
+  kind: 'kind',
+  code: 'code',
+  clientName: 'clientName',
+  budgetApprovedById: 'budgetApprovedById'
 };
 
 exports.Prisma.FinBusinessProjectMilestoneOrderByRelevanceFieldEnum = {
@@ -4480,7 +4508,8 @@ exports.Prisma.FinBusinessProjectExpenseOrderByRelevanceFieldEnum = {
   status: 'status',
   createdById: 'createdById',
   validatedById: 'validatedById',
-  rejectionNote: 'rejectionNote'
+  rejectionNote: 'rejectionNote',
+  stage: 'stage'
 };
 
 exports.Prisma.FinBusinessProjectShareOrderByRelevanceFieldEnum = {
@@ -5720,6 +5749,17 @@ exports.Prisma.FinBusinessLoanOrderByRelevanceFieldEnum = {
   createdById: 'createdById'
 };
 
+exports.Prisma.TechIncidentOrderByRelevanceFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  method: 'method',
+  route: 'route',
+  message: 'message',
+  reference: 'reference',
+  page: 'page',
+  userId: 'userId'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -5949,7 +5989,8 @@ exports.Prisma.ModelName = {
   FinInstitutionPurchase: 'FinInstitutionPurchase',
   FinInstitutionAllocation: 'FinInstitutionAllocation',
   FinInstitutionLog: 'FinInstitutionLog',
-  FinBusinessLoan: 'FinBusinessLoan'
+  FinBusinessLoan: 'FinBusinessLoan',
+  TechIncident: 'TechIncident'
 };
 
 /**

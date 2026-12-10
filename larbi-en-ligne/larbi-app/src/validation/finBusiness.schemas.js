@@ -18,6 +18,8 @@ import { ASSET_CATEGORIES, LEDGER_JOURNALS } from '../constants/finEmployerRules
 import { SPACE_KINDS } from '../services/finPartnerPortal.service.js';
 import { CANDIDATE_STAGES, TRAINING_STATUSES, VACANCY_STATUSES } from '../services/finStaff.service.js';
 import { HOLDING_CATEGORIES, HOLDING_KINDS, PROJECT_NATURES, PROJECT_STATUSES, SHARE_ACCESS, VALUATION_MODES } from '../constants/finDiaspora.js';
+import { EXPENSE_STAGES, PROJECT_TYPE_KEYS } from '../constants/finProjects.js';
+import { AE_RESIDENCES } from '../constants/finAeFormalities.js';
 import { RISK_CATEGORIES } from '../services/finRisk.service.js';
 import { PASSPORT_ITEMS } from '../services/finPassport.service.js';
 import { optionalNif, optionalNis, optionalPhone, optionalTradeRegister } from './fieldRules.js';
@@ -418,10 +420,23 @@ export const operationScenarioSchema = z
 
 const rateFields = { rate: z.number().positive().max(1_000_000).optional().nullable(), rateDate: isoDate.optional().nullable(), rateSource: optionalText(120) };
 
+// R42 (2026-12-09): the project space of every public — its type, code, client, revenue or gain expected, start.
+const projectSpaceFields = {
+  kind: z.enum(PROJECT_TYPE_KEYS).optional().nullable(),
+  code: optionalText(40),
+  clientName: optionalText(160),
+  expectedRevenue: amount.optional().nullable(),
+  annualGain: amount.optional().nullable(),
+  startAt: isoDate.optional().nullable(),
+};
+
 export const createProjectSchema = z
   .object({
     name: shortText(160),
-    nature: z.enum(PROJECT_NATURES),
+    nature: z.enum(PROJECT_NATURES).optional(),
+    ...projectSpaceFields,
+    // « Aucun projet : créer depuis modèle »: the milestones of the type's model, created with the project.
+    milestones: z.array(z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: isoDate.optional().nullable() }).strict()).max(12).optional(),
     location: optionalText(160),
     managerName: optionalText(160),
     budget: amount,
@@ -436,6 +451,7 @@ export const updateProjectSchema = z
   .object({
     name: shortText(160).optional(),
     nature: z.enum(PROJECT_NATURES).optional(),
+    ...projectSpaceFields,
     location: optionalText(160),
     managerName: optionalText(160),
     budget: amount.optional(),
@@ -452,7 +468,7 @@ export const createMilestoneSchema = z.object({ label: shortText(200), weight: z
 // The body of a step: a proof, a note, a payment date — each step reads what it needs.
 export const stepBodySchema = z.object({ proofRef: optionalText(160), note: optionalText(300), paidAt: isoDate.optional() }).strict();
 
-export const createExpenseSchema = z.object({ label: shortText(200), supplier: optionalText(160), amount, currency, ...rateFields, spentAt: isoDate, proofRef: optionalText(160) }).strict();
+export const createExpenseSchema = z.object({ label: shortText(200), supplier: optionalText(160), amount, currency, ...rateFields, spentAt: isoDate, proofRef: optionalText(160), stage: z.enum(EXPENSE_STAGES).optional() }).strict();
 
 export const projectShareSchema = z.object({ memberId: z.string().uuid(), access: z.enum(SHARE_ACCESS), purpose: shortText(200), endsAt: futureDate.optional().nullable() }).strict();
 
@@ -846,4 +862,16 @@ export const depositSchema = z
     dueAt: z.coerce.date().optional().nullable(),
   })
   .strict();
+
+// R42-04 (2026-12-10): the auto-entrepreneur's formalities (ECR-0036 to ECR-0038, ECR-0201).
+export const aeFormalitiesSchema = z
+  .object({
+    residence: z.enum(AE_RESIDENCES).optional().nullable(),
+    debutLe: isoDate.optional().nullable(),
+    activite: z.object({ code: optionalText(20), intitule: shortText(200), domaine: optionalText(120) }).strict().optional().nullable(),
+    carte: z.object({ delivreeLe: isoDate.optional().nullable(), expireLe: isoDate.optional().nullable() }).strict().optional().nullable(),
+  })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+export const aeStepSchema = z.object({ done: z.boolean() }).strict();
 

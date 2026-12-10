@@ -209,6 +209,7 @@ import { createFlowSchema, createIntentSchema, createStepSchema, updateIntentSch
 import { bankSchema, conditionsQuerySchema, createConditionSchema, updateConditionSchema } from '../validation/comparator.schemas.js';
 import { getCurrencies, postRate } from '../controllers/finExchange.controller.js';
 import { exchangeRateSchema } from '../validation/finAccount.schemas.js';
+import { listIncidents } from '../services/techIncidents.service.js';
 
 // CMS administration API. EVERY route below requires an authenticated admin,
 // checked here on the server (the React admin area is only a convenience).
@@ -326,6 +327,8 @@ router.put('/regulatory-params/:key', validateBody(confirmRegulatorySchema), asy
 // R25 (2026-12-01): la veille réglementaire — sources, rules reviewed by two
 // administrators who are not the author, publication, bulletin.
 // R25-06: les demandes sur ses données (loi 18-07).
+// 2026-12-10: the technical incidents of the last days (server errors, slow answers, errors met by browsers).
+router.get('/incidents', asyncRoute(async (req, res) => res.json(await listIncidents({ days: Number(req.query.jours) || 7, kind: req.query.type }))));
 router.get('/donnees/demandes', validateQuery(dataRequestsQuerySchema), asyncRoute(getDataRequests));
 router.patch('/donnees/demandes/:id', validateBody(dataRequestAnswerSchema), asyncRoute(patchDataRequest));
 router.get('/veille/sources', asyncRoute(getRegSources));

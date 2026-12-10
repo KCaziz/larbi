@@ -928,7 +928,8 @@
       "partners": "Partners",
       "forum": "Forum",
       "regWatch": "Regulatory watch",
-      "dataRequests": "Data requests"
+      "dataRequests": "Data requests",
+      "incidents": "Technical incidents"
     },
     "shell": {
       "title": "Administration",
@@ -3410,7 +3411,11 @@
       "businessPassport": "complete the tax identity, payments and books of your organisation",
       "businessFinancing": "issue invoices with an identified client (tax ID) and a due date",
       "partnerTraining": "record the attendance and assign the course to the cohort",
-      "subscriptions": "add your subscriptions (phone, internet…) as regular expenses"
+      "subscriptions": "add your subscriptions (phone, internet…) as regular expenses",
+      "projectApprove": "approve the reference budget and accept a milestone",
+      "projectMilestoneDates": "give the project milestones a due date",
+      "projectCommitted": "record the committed orders and contracts",
+      "projectGain": "give the expected yearly gain"
     },
     "days_one": "{{count, number}} day",
     "days_other": "{{count, number}} days"
@@ -6010,7 +6015,8 @@
         "profileRequired": "Describe your situation first.",
         "targetNotAllowed": "This status is not a possible path from your current status.",
         "noTarget": "List the steps of a status first.",
-        "statusUnknown": "This status is not in the list."
+        "statusUnknown": "This status is not in the list.",
+        "cardEndsBeforeIssue": "The card's end date must come after its issue date."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -6081,8 +6087,10 @@
         "analytics": "Cost accounting",
         "documents": "Documents and imports",
         "reports": "Reports",
-        "risks": "Risks and incidents",
-        "transition": "Status change"
+        "risks": "Debt and coverage",
+        "transition": "Status change",
+        "patrimony": "Wealth",
+        "investors": "Investors"
       },
       "homes": {
         "PUB-01": "Liberal profession: fees, receivables, cash",
@@ -6226,7 +6234,28 @@
         "treasury": "Cash",
         "pilotage": "Steering",
         "financing": "Financing",
-        "activity": "Activity and team"
+        "activity": "Activity and team",
+        "welcome": "Home",
+        "fees": "Fees",
+        "obligations": "Obligations",
+        "practice": "My practice",
+        "formalities": "Formalities",
+        "selling": "Selling",
+        "management": "Management",
+        "growth": "Growing",
+        "buying": "Buying",
+        "managing": "Managing",
+        "forecasting": "Forecasting",
+        "industrial": "Industrial management",
+        "production": "Production and quality",
+        "costs": "Costs",
+        "stocks": "Stocks",
+        "finances": "Finances",
+        "investments": "Investments",
+        "microImport": "Micro-importing",
+        "internationalTrade": "International trade",
+        "diaspora": "Projects and assets",
+        "validation": "Validating the project"
       },
       "stepStart": "Starting balance",
       "stepPlan": "The plan, week by week",
@@ -6236,17 +6265,26 @@
       "tabsByPublic": {
         "PUB-01": {
           "sales": "Fees and invoices",
-          "accounting": "Obligations and accounting"
+          "accounting": "Tax and social calendar",
+          "steer": "Cash and forecast",
+          "funding": "Financing and professional passport"
         },
         "PUB-02": {
           "sales": "Sales and invoices",
-          "accounting": "Tax and social obligations"
+          "accounting": "Tax and social obligations",
+          "company": "Registration, status and card",
+          "steer": "Expenses and cash forecast",
+          "funding": "Financing and passport",
+          "transition": "Moving to a larger structure"
         },
         "PUB-03": {
           "funding": "Project funding"
         },
         "PUB-07": {
-          "stock": "Stock and materials"
+          "stock": "Stock and materials",
+          "home": "Industrial management home",
+          "analytics": "Cost price and margins",
+          "steer": "Industrial cash forecast"
         },
         "PUB-08": {
           "trade": "Micro-importing operations",
@@ -6256,8 +6294,9 @@
           "trade": "Import-export operations"
         },
         "PUB-10": {
-          "projects": "Projects in Algeria and wealth",
-          "funding": "Project funding"
+          "projects": "Projects in Algeria",
+          "funding": "Project funding",
+          "patrimony": "Multi-country assets"
         },
         "PUB-06": {
           "home": "Financial management home",
@@ -6268,9 +6307,14 @@
           "purchasing": "Suppliers and purchases",
           "stock": "Stock and tied-up cash",
           "projects": "Financial projects",
-          "risks": "Risks, debt and coverage",
+          "risks": "Debt and coverage",
           "tools": "Diagnosis and comparators",
           "funding": "Invoice financing, funding and passport"
+        },
+        "PUB-05": {
+          "home": "Shop cockpit and till",
+          "steer": "Working capital and cash forecast",
+          "accounting": "Obligations of the business"
         }
       },
       "variantOf": "Variant of",
@@ -11579,6 +11623,13 @@
       "modules": "What this space contains",
       "figures": "What its dashboard follows",
       "start": "Create your organisation below to start this space: it will have its own data, apart from your other spaces."
+    },
+    "projets": {
+      "name": "Projects",
+      "title": "Projects space",
+      "intro": "The portfolio of your projects, from their budget to their risks.",
+      "description": "Portfolio, budgets, milestones, costs and risks of your projects.",
+      "short": "Your projects."
     }
   },
   "firm": {
@@ -14027,6 +14078,373 @@
           "hint": "The project report for your representatives, and the access history."
         }
       }
+    }
+  },
+  "projectsSpace": {
+    "title": "Projects",
+    "intro": "Your projects, whatever your space: reference budget, progress by milestones, costs committed and paid, risks.",
+    "organisation": "Organisation",
+    "project": "Project",
+    "noAccess": "Your role in this organisation does not give access to its projects.",
+    "createForbidden": "Your role in this organisation does not allow creating a project.",
+    "noProject": "No project yet.",
+    "noOrganisation": {
+      "title": "No organisation",
+      "text": "A project belongs to an organisation: first create your business or international trade space.",
+      "open": "Open the business space"
+    },
+    "filter": "Show",
+    "live": "Ongoing and planned",
+    "all": "All",
+    "emptyPortfolio": "No project: create the first one, from the model of its type.",
+    "emptyFilter": "No project with this status.",
+    "late": "Late milestones",
+    "approved": "Budget approved",
+    "fields": {
+      "name": "Project name",
+      "kind": "Type of project",
+      "code": "Code",
+      "budget": "Reference budget",
+      "startAt": "Start",
+      "targetAt": "Planned end",
+      "clientName": "Client",
+      "expectedRevenue": "Expected revenue",
+      "annualGain": "Expected yearly gain",
+      "fundsConfirmed": "Confirmed funding",
+      "manager": "Manager",
+      "managerOnSite": "Manager on site",
+      "note": "Note"
+    },
+    "createIntro": "The reference budget is what actual costs are compared with. The model offers the usual milestones of this type of project, with their weights: keep them or start from scratch.",
+    "model": "Milestones of the model",
+    "useModel": "Create the project with these milestones",
+    "createButton": "Create the project",
+    "budgetLine": "Reference budget: {{budget}}",
+    "fromDate": "starts on {{date}}",
+    "approvedOn": "Reference budget approved on {{date}}.",
+    "notApproved": "The reference budget is not approved yet.",
+    "approve": "Approve the budget",
+    "approvedOk": "Reference budget approved.",
+    "evTitle": "Earned value and indices",
+    "publicTitle": "Profitability and funding",
+    "figures": {
+      "earnedValue": "Earned value",
+      "plannedValue": "Planned value",
+      "actualCost": "Actual cost",
+      "cpi": "Cost performance index",
+      "spi": "Schedule performance index",
+      "eac": "Estimated final cost",
+      "progress": "Progress",
+      "plannedMargin": "Planned margin",
+      "margin": "Margin",
+      "payback": "Payback period",
+      "remainingCommitted": "Still committed"
+    },
+    "milestonesIntro": "The progress of the project is that of its validated milestones, each counted by its weight.",
+    "costsIntro": "Four states kept apart: committed (an order, a contract), invoiced, incurred, paid.",
+    "fourStates": "Committed {{committed}} · invoiced {{invoiced}} · incurred {{incurred}} · paid {{paid}}",
+    "costs": {
+      "stage": "Stage",
+      "stages": {
+        "committed": "Committed: order or contract",
+        "invoiced": "Invoiced"
+      },
+      "committedBadge": "Committed",
+      "invoice": "Mark as invoiced",
+      "invoiceRef": "Invoice reference",
+      "invoiced": "Cost marked as invoiced."
+    },
+    "nav": {
+      "section": "Projects",
+      "portfolio": "Portfolio",
+      "create": "New project",
+      "dashboard": "Dashboard",
+      "milestones": "Milestones and deliverables",
+      "costs": "Costs and commitments",
+      "risks": "Risks and trade-offs"
+    },
+    "types": {
+      "mission": "Client assignment",
+      "equipement": "Equipment purchase",
+      "cabinet": "Setting up the practice",
+      "prestation": "New service",
+      "commande": "Customer order",
+      "prototype": "Prototype",
+      "marche": "Market study",
+      "creation": "Setting up the company",
+      "produit": "Product development",
+      "lancement": "Commercial launch",
+      "levee": "Fundraising",
+      "local": "Shop premises",
+      "gamme": "New product range",
+      "investissement": "Investment",
+      "client": "Client project",
+      "organisation": "Internal organisation",
+      "machine": "Machine or production line",
+      "capacite": "Capacity extension",
+      "qualite": "Quality improvement",
+      "entrepot": "Warehouse",
+      "vehicule": "Vehicle",
+      "export": "Export development",
+      "logistique": "Logistics",
+      "certification": "Certification",
+      "construction": "Construction",
+      "immobilier": "Real estate",
+      "agriculture": "Agriculture",
+      "commerce": "Trade",
+      "industrie": "Industry",
+      "services": "Services",
+      "autre": "Other project"
+    },
+    "templates": {
+      "mission": {
+        "cadrage": "Scoping",
+        "realisation": "Delivery work",
+        "livraison": "Handover",
+        "facturation": "Invoicing"
+      },
+      "equipement": {
+        "devis": "Quote",
+        "financement": "Financing",
+        "achat": "Purchase",
+        "miseEnService": "Commissioning"
+      },
+      "cabinet": {
+        "etude": "Study",
+        "travaux": "Works",
+        "ouverture": "Opening"
+      },
+      "prestation": {
+        "etude": "Study",
+        "lancement": "Launch",
+        "premiersClients": "First clients"
+      },
+      "commande": {
+        "devis": "Quote",
+        "realisation": "Delivery work",
+        "livraison": "Handover"
+      },
+      "prototype": {
+        "cahier": "Specifications",
+        "construction": "Build",
+        "tests": "Tests"
+      },
+      "marche": {
+        "entretiens": "Interviews",
+        "analyse": "Analysis",
+        "decision": "Decision"
+      },
+      "creation": {
+        "statuts": "Articles of association",
+        "formalites": "Formalities",
+        "compte": "Bank account"
+      },
+      "produit": {
+        "specification": "Specification",
+        "developpement": "Development",
+        "lancement": "Launch"
+      },
+      "lancement": {
+        "plan": "Plan",
+        "campagne": "Campaign",
+        "bilan": "Review"
+      },
+      "levee": {
+        "dossier": "File",
+        "rencontres": "Meetings",
+        "closing": "Signing"
+      },
+      "local": {
+        "etude": "Study",
+        "travaux": "Works",
+        "ouverture": "Opening"
+      },
+      "gamme": {
+        "selection": "Selection",
+        "approvisionnement": "Supply",
+        "miseEnVente": "Going on sale"
+      },
+      "investissement": {
+        "etude": "Study",
+        "financement": "Financing",
+        "realisation": "Delivery work",
+        "miseEnService": "Commissioning"
+      },
+      "client": {
+        "cadrage": "Scoping",
+        "realisation": "Delivery work",
+        "livraison": "Handover",
+        "facturation": "Invoicing"
+      },
+      "organisation": {
+        "cadrage": "Scoping",
+        "deploiement": "Roll-out",
+        "bilan": "Review"
+      },
+      "machine": {
+        "etude": "Study",
+        "commande": "Order",
+        "installation": "Installation",
+        "miseEnService": "Commissioning"
+      },
+      "capacite": {
+        "etude": "Study",
+        "travaux": "Works",
+        "montee": "Ramp-up"
+      },
+      "qualite": {
+        "diagnostic": "Diagnosis",
+        "actions": "Actions",
+        "mesure": "Measuring results"
+      },
+      "entrepot": {
+        "etude": "Study",
+        "amenagement": "Fitting out",
+        "ouverture": "Opening"
+      },
+      "vehicule": {
+        "devis": "Quote",
+        "financement": "Financing",
+        "achat": "Purchase"
+      },
+      "export": {
+        "etude": "Study",
+        "partenaires": "Partners",
+        "premiereOperation": "First operation"
+      },
+      "logistique": {
+        "cahier": "Specifications",
+        "prestataire": "Choosing the provider",
+        "miseEnPlace": "Setting up"
+      },
+      "certification": {
+        "diagnostic": "Diagnosis",
+        "miseEnConformite": "Compliance work",
+        "obtention": "Obtaining it"
+      },
+      "construction": {
+        "terrain": "Land",
+        "permis": "Permit",
+        "grosOeuvre": "Structural work",
+        "finitions": "Finishing"
+      },
+      "immobilier": {
+        "recherche": "Search",
+        "acquisition": "Acquisition",
+        "miseEnLocation": "Letting"
+      },
+      "agriculture": {
+        "terrain": "Land",
+        "equipement": "Equipment",
+        "recolte": "Harvest"
+      },
+      "commerce": {
+        "local": "Premises",
+        "stock": "Stock",
+        "ouverture": "Opening"
+      },
+      "industrie": {
+        "etude": "Study",
+        "equipement": "Equipment",
+        "demarrage": "Start-up"
+      },
+      "services": {
+        "etude": "Study",
+        "lancement": "Launch",
+        "premiersClients": "First clients"
+      }
+    }
+  },
+  "aeFormalities": {
+    "title": "My auto-entrepreneur formalities",
+    "intro": "FINCLUDIA does not register you: tick each step once it is done, and its date is kept. Your papers go in your documents.",
+    "stepsTitle": "Registration and status",
+    "progress": "{{done}} of {{total}} step(s) done",
+    "markDone": "Done",
+    "doneOn": "Done on {{date}}",
+    "openDocuments": "Open my documents",
+    "steps": {
+      "activite": {
+        "title": "Check that my activity is allowed under this status",
+        "hint": "Look for your activity in the official list of auto-entrepreneur activities (ANAE) and note its code."
+      },
+      "pieces": {
+        "title": "Gather the requested papers",
+        "hint": "Keep them in your documents, with their date: you will find them again for the application and for your file."
+      },
+      "depot": {
+        "title": "Apply for registration",
+        "hint": "With the body in charge of the status (ANAE). FINCLUDIA does not do this for you."
+      },
+      "carte": {
+        "title": "Receive my auto-entrepreneur card",
+        "hint": "Enter its issue date and end date below: a reminder shows before it expires."
+      },
+      "casnos": {
+        "title": "Join the social security for the self-employed (CASNOS)",
+        "hint": "Keep the certificate of affiliation in your documents."
+      },
+      "compte": {
+        "title": "Keep the activity's money apart",
+        "hint": "An account or a cash box kept for the activity makes your takings easier to follow."
+      }
+    },
+    "profileTitle": "My activity and my card",
+    "residence": "Residence",
+    "notSaid": "Not given",
+    "residences": {
+      "resident": "I live in Algeria",
+      "non_resident": "I live abroad"
+    },
+    "startDate": "Start of the activity",
+    "activityNotice": "The official list of activities is not loaded in FINCLUDIA yet: enter the activity as it appears on your card or on the official list.",
+    "activity": "Activity",
+    "activityCode": "Activity code",
+    "activityDomain": "Field",
+    "declared": "Activity declared by you: FINCLUDIA does not check it.",
+    "cardIssued": "Card issued on",
+    "cardExpires": "Card valid until",
+    "cardReminder": "A reminder shows {{count}} days before the card stops being valid.",
+    "save": "Save",
+    "saved": "Formalities saved.",
+    "card": {
+      "expired": "Your card has not been valid since {{date}}: remember to renew it.",
+      "soon_one": "Your card expires in {{count}} day, on {{date}}: remember to renew it.",
+      "soon_other": "Your card expires in {{count}} days, on {{date}}: remember to renew it.",
+      "valid": "Card valid until {{date}}."
+    }
+  },
+  "adminIncidents": {
+    "title": "Technical incidents",
+    "intro": "What went wrong online: server errors, slow answers (2 seconds or more) and errors met in browsers. Kept 30 days, with no personal data.",
+    "kind": "Type",
+    "all": "All",
+    "period": "Period",
+    "days_one": "Last day",
+    "days_other": "Last {{count}} days",
+    "none": "No incident over this period.",
+    "byRoute": "Most affected addresses",
+    "latest": "Latest incidents",
+    "seconds": "{{value}} s",
+    "kinds": {
+      "server": "Server error",
+      "slow": "Slow answer",
+      "client": "Error seen by the user",
+      "network": "No answer (network)"
+    },
+    "cols": {
+      "kind": "Type",
+      "route": "Address",
+      "count": "Count",
+      "avg": "Average time",
+      "max": "Longest time",
+      "last": "Last time",
+      "at": "When",
+      "status": "Code",
+      "duration": "Time",
+      "page": "Screen",
+      "message": "Technical message",
+      "reference": "Reference"
     }
   }
 }

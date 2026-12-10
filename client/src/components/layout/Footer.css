@@ -123,6 +123,20 @@
   font-size: 0.85rem;
 }
 
+/* Who built the site: a discreet line, last of the page. */
+.footer-bottom .footer-credit {
+  padding-top: 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.footer-credit a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* "Cookies": reopens the audience-measurement choice (P12-06). */
 .footer-cookies {
   display: block;

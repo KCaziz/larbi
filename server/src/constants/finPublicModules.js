@@ -12,7 +12,7 @@
 //   - stock; trade (micro-importation, import-export); projects (the
 //     diaspora's projects and patrimony); funding (partners, crowdfunding);
 //   - hr, payroll; accounting (books and taxes).
-export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'recurring', 'stock', 'purchasing', 'workingcap', 'analytics', 'production', 'trade', 'projects', 'patrimony', 'funding', 'factoring', 'crowdfunding', 'captable', 'debt', 'hr', 'payroll', 'accounting', 'ledger', 'transition'];
+export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'recurring', 'stock', 'purchasing', 'workingcap', 'analytics', 'production', 'trade', 'projects', 'patrimony', 'funding', 'factoring', 'crowdfunding', 'captable', 'debt', 'hr', 'payroll', 'accounting', 'ledger', 'transition', 'formalities'];
 
 // R42 (2026-12-09, the client: « il y a bien des erreurs pour chaque public cible … pour les auto-entrepreneurs
 // le circuit dépasse largement celui de l'auto-entrepreneur »): a part of a screen is a module too, given to
@@ -33,7 +33,7 @@ export const PUBLIC_MODULES = {
   'PUB-01': ['sales', 'recurring', 'projects', 'funding', 'accounting'],
   // Auto-entrepreneur: sales, invoices, threshold, tax and social obligations.
   // ECR-0051 (2026-12-07): the move to a larger structure (Auto_Entrepreneurs, Micro_Importation).
-  'PUB-02': ['sales', 'recurring', 'projects', 'funding', 'accounting', 'transition'],
+  'PUB-02': ['formalities', 'sales', 'recurring', 'projects', 'funding', 'accounting', 'transition'],
   // Start-uppeur (before registration): idea, budget, milestones, financing —
   // no invoices, no books presumed (« pas d'états comptables présumés »).
   // R26: and its validation workshop (hypotheses, tests, milestones).
@@ -108,6 +108,9 @@ export const ACTION_MODULE = {
   'captable.write': 'captable',
   'debt.read': 'debt',
   'debt.write': 'debt',
+  // R42-04: ECR-0036 to ECR-0038 « Démarches » — the Auto-entrepreneur's alone.
+  'formalities.read': 'formalities',
+  'formalities.write': 'formalities',
   'recurring.read': 'recurring',
   'recurring.write': 'recurring',
   'cashbook.read': 'cash',
@@ -128,6 +131,13 @@ export const actionOpenTo = (action, publicKey) => {
   const module = ACTION_MODULE[action];
   return !module || modulesOf(publicKey).includes(module);
 };
+
+// R42 (2026-12-10): the books (ECR-0243 to ECR-0249) are the screens of the « Comptable », the PME, the PMI and the
+// Startup. A liberal profession, an auto-entrepreneur or a micro-enterprise does not keep them itself, but the
+// accounting firm it gave a mandate to (ECR-0251) keeps them for it — its G13 or its return comes from them.
+export const BOOKS_KEPT_BY_FIRM = ['PUB-01', 'PUB-02', 'PUB-05'];
+export const actionOpenToRole = (action, publicKey, role) =>
+  actionOpenTo(action, publicKey) || (role === 'accountant_external' && ACTION_MODULE[action] === 'ledger' && BOOKS_KEPT_BY_FIRM.includes(publicKey));
 
 // The account type a person registers with names their public (tab 01).
 export const PUBLIC_OF_ACCOUNT_TYPE = {

@@ -116,6 +116,12 @@ export default function Footer() {
           ))}
         </nav>
         <AnalyticsSettingsLink className="footer-cookies" />
+        <p className="footer-credit">
+          {t('footer.madeBy')}{' '}
+          <a href="https://ay-web.com/" target="_blank" rel="noopener">
+            AYWEB
+          </a>
+        </p>
       </div>
     </footer>
   );

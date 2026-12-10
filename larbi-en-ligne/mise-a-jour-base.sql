@@ -1,7 +1,8 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-08 (dernière migration : 20261223120000_business_journey).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-10 (dernière migration : 20261227120000_tech_incidents).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
+-- 2026-12-10 : chaque contrainte qui change d'une migration à l'autre est posée d'emblée dans sa dernière version, pour qu'un second import ne bute pas sur les données déjà là.
 -- FINCLUDIA — mise à jour de la base en ligne (2026-11-13).
 -- À importer dans phpMyAdmin : choisir la base, onglet « SQL » (ou « Importer »), exécuter.
 -- Rien n'est supprimé. Le fichier peut être rejoué sans risque : chaque instruction vérifie
@@ -274,7 +275,7 @@ ALTER TABLE `fin_business_documents` DROP FOREIGN KEY IF EXISTS `fin_business_do
 ALTER TABLE `fin_business_documents` ADD CONSTRAINT `fin_business_documents_relatedId_fkey` FOREIGN KEY (`relatedId`) REFERENCES `fin_business_documents`(`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 ALTER TABLE `fin_business_documents` DROP CONSTRAINT IF EXISTS `chk_document_type`;
-ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_type` CHECK (`docType` IN ('quote', 'invoice', 'credit_note'));
+ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_type` CHECK (`docType` IN ('quote', 'proforma', 'invoice', 'credit_note'));
 ALTER TABLE `fin_business_documents` DROP CONSTRAINT IF EXISTS `chk_document_state`;
 ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_state` CHECK (
     (`docType` = 'quote' AND `state` IN ('draft', 'sent', 'accepted', 'refused', 'invoiced'))
@@ -282,7 +283,7 @@ ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_state` CHECK (
     OR (`docType` = 'credit_note' AND `state` = 'issued'));
 -- A quote is something one sends to a client.
 ALTER TABLE `fin_business_documents` DROP CONSTRAINT IF EXISTS `chk_document_quote_sale`;
-ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_quote_sale` CHECK (`docType` <> 'quote' OR `kind` = 'sale');
+ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_quote_sale` CHECK (`docType` NOT IN ('quote', 'proforma') OR `kind` = 'sale');
 -- Only a draft invoice may wait for its number.
 ALTER TABLE `fin_business_documents` DROP CONSTRAINT IF EXISTS `chk_document_number`;
 ALTER TABLE `fin_business_documents` ADD CONSTRAINT `chk_document_number` CHECK (`number` IS NOT NULL OR (`docType` = 'invoice' AND `state` = 'draft'));
@@ -408,7 +409,7 @@ ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `fin_business_stock_moves_
 ALTER TABLE `fin_business_stock_moves` DROP FOREIGN KEY IF EXISTS `fin_business_stock_moves_documentId_fkey`;
 ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `fin_business_stock_moves_documentId_fkey` FOREIGN KEY (`documentId`) REFERENCES `fin_business_documents`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE `fin_business_stock_moves` DROP CONSTRAINT IF EXISTS `chk_stock_kind`;
-ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `chk_stock_kind` CHECK (`kind` IN ('in', 'out', 'loss'));
+ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `chk_stock_kind` CHECK (`kind` IN ('in', 'out', 'loss', 'return', 'transfer'));
 ALTER TABLE `fin_business_stock_moves` DROP CONSTRAINT IF EXISTS `chk_stock_quantity`;
 ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `chk_stock_quantity` CHECK (`quantity` > 0);
 ALTER TABLE `fin_business_stock_moves` DROP CONSTRAINT IF EXISTS `chk_stock_cost`;
@@ -1445,7 +1446,7 @@ CREATE TABLE IF NOT EXISTS `fin_partner_spaces` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ALTER TABLE `fin_partner_spaces` DROP CONSTRAINT IF EXISTS `chk_partner_space_kind`;
-ALTER TABLE `fin_partner_spaces` ADD CONSTRAINT `chk_partner_space_kind` CHECK (`kind` IN ('financer', 'institution', 'cip'));
+ALTER TABLE `fin_partner_spaces` ADD CONSTRAINT `chk_partner_space_kind` CHECK (`kind` IN ('financer', 'institution', 'cip', 'accounting'));
 ALTER TABLE `fin_partner_spaces` DROP CONSTRAINT IF EXISTS `chk_partner_space_numbers`;
 ALTER TABLE `fin_partner_spaces` ADD CONSTRAINT `chk_partner_space_numbers` CHECK (`licences` >= 0 AND `anonymityThreshold` >= 1);
 
@@ -9894,7 +9895,7 @@ ALTER TABLE `fin_business_quality_checks` DROP FOREIGN KEY IF EXISTS `fin_busine
 ALTER TABLE `fin_business_quality_checks` ADD CONSTRAINT `fin_business_quality_checks_workOrderId_fkey` FOREIGN KEY (`workOrderId`) REFERENCES `fin_business_work_orders`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE `fin_business_stock_moves` DROP CONSTRAINT IF EXISTS `chk_stock_kind`;
 ALTER TABLE `fin_business_stock_moves` DROP CONSTRAINT IF EXISTS `chk_stock_kind`;
-ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `chk_stock_kind` CHECK (`kind` IN ('in', 'out', 'loss', 'return'));
+ALTER TABLE `fin_business_stock_moves` ADD CONSTRAINT `chk_stock_kind` CHECK (`kind` IN ('in', 'out', 'loss', 'return', 'transfer'));
 ALTER TABLE `fin_business_production_sites` DROP CONSTRAINT IF EXISTS `chk_production_site_kind`;
 ALTER TABLE `fin_business_production_sites` ADD CONSTRAINT `chk_production_site_kind` CHECK (`kind` IN ('site', 'workshop', 'line'));
 ALTER TABLE `fin_business_production_sites` DROP CONSTRAINT IF EXISTS `chk_production_site_capacity`;
@@ -11433,3 +11434,53 @@ ALTER TABLE `fin_business_loans` DROP CONSTRAINT IF EXISTS `chk_business_loan`;
 ALTER TABLE `fin_business_loans` ADD CONSTRAINT `chk_business_loan` CHECK (`kind` IN ('loan', 'leasing', 'overdraft', 'other') AND `frequency` IN ('monthly', 'quarterly', 'yearly') AND `status` IN ('active', 'repaid') AND `principal` > 0 AND `outstanding` >= 0 AND `outstanding` <= `principal` AND `installment` >= 0 AND (`ratePct` IS NULL OR (`ratePct` >= 0 AND `ratePct` <= 100)) AND `endAt` > `startAt`);
 SET FOREIGN_KEY_CHECKS = @OLD_FK;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '07ff4dc1099210d471a02b8767cd747c4eacf03e20410c177e3ee3faa6ba58ce', NOW(3), '20261224120000_business_loans', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261224120000_business_loans');
+
+-- =====================================================================================
+-- 20261225120000_project_space (Espace Projets pour chaque public professionnel — R42)
+-- =====================================================================================
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `kind` VARCHAR(24) NULL,
+    ADD COLUMN IF NOT EXISTS `code` VARCHAR(40) NULL,
+    ADD COLUMN IF NOT EXISTS `clientName` VARCHAR(160) NULL,
+    ADD COLUMN IF NOT EXISTS `expectedRevenue` DOUBLE NULL,
+    ADD COLUMN IF NOT EXISTS `annualGain` DOUBLE NULL,
+    ADD COLUMN IF NOT EXISTS `startAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `budgetApprovedAt` DATETIME(3) NULL,
+    ADD COLUMN IF NOT EXISTS `budgetApprovedById` VARCHAR(191) NULL;
+ALTER TABLE `fin_business_project_expenses` ADD COLUMN IF NOT EXISTS `stage` VARCHAR(10) NOT NULL DEFAULT 'invoiced';
+ALTER TABLE `fin_business_projects` DROP CONSTRAINT IF EXISTS `chk_business_project_space`;
+ALTER TABLE `fin_business_projects` ADD CONSTRAINT `chk_business_project_space` CHECK ((`expectedRevenue` IS NULL OR `expectedRevenue` >= 0) AND (`annualGain` IS NULL OR `annualGain` >= 0) AND (`budgetApprovedAt` IS NULL) = (`budgetApprovedById` IS NULL) AND (`startAt` IS NULL OR `targetAt` IS NULL OR `targetAt` >= `startAt`));
+ALTER TABLE `fin_business_project_expenses` DROP CONSTRAINT IF EXISTS `chk_business_project_expense_stage`;
+ALTER TABLE `fin_business_project_expenses` ADD CONSTRAINT `chk_business_project_expense_stage` CHECK (`stage` IN ('committed', 'invoiced') AND (`stage` = 'invoiced' OR `paidAt` IS NULL));
+ALTER TABLE `fin_business_projects` DROP CONSTRAINT IF EXISTS `chk_business_project_kind`;
+ALTER TABLE `fin_business_projects` ADD CONSTRAINT `chk_business_project_kind` CHECK (`kind` IS NULL OR `kind` IN ('mission', 'equipement', 'cabinet', 'prestation', 'commande', 'prototype', 'marche', 'creation', 'produit', 'lancement', 'levee', 'local', 'gamme', 'investissement', 'client', 'organisation', 'machine', 'capacite', 'qualite', 'entrepot', 'vehicule', 'export', 'logistique', 'certification', 'construction', 'immobilier', 'agriculture', 'commerce', 'industrie', 'services', 'autre'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '3ae92fcbbd6b593ca0a66bef543dc6632563618b4324d031442f5297fa3b048b', NOW(3), '20261225120000_project_space', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261225120000_project_space');
+
+-- =====================================================================================
+-- 20261226120000_ae_formalities (Démarches de l'auto-entrepreneur — R42-04)
+-- =====================================================================================
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `aeFormalities` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '043d2503c17fe19755a525470f31d99dc9f82c2cf6a58abc37369ab048c3df98', NOW(3), '20261226120000_ae_formalities', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261226120000_ae_formalities');
+
+-- =====================================================================================
+-- 20261227120000_tech_incidents (Journal des incidents techniques : erreurs et lenteurs en ligne)
+-- =====================================================================================
+CREATE TABLE IF NOT EXISTS `tech_incidents` (
+    `id` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(12) NOT NULL,
+    `method` VARCHAR(8) NOT NULL,
+    `route` VARCHAR(191) NOT NULL,
+    `status` INTEGER NULL,
+    `durationMs` INTEGER NULL,
+    `message` VARCHAR(300) NULL,
+    `reference` VARCHAR(16) NULL,
+    `page` VARCHAR(191) NULL,
+    `userId` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `tech_incidents_createdAt_idx`(`createdAt`),
+    INDEX `tech_incidents_kind_createdAt_idx`(`kind`, `createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `tech_incidents` DROP CONSTRAINT IF EXISTS `chk_tech_incident_kind`;
+ALTER TABLE `tech_incidents` ADD CONSTRAINT `chk_tech_incident_kind` CHECK (`kind` IN ('server', 'slow', 'client', 'network'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'cd579478c097540237d1a971cad8d406973216a7134b075521cd34ac7a85408f', NOW(3), '20261227120000_tech_incidents', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261227120000_tech_incidents');

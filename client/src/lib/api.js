@@ -61,13 +61,32 @@ function organisationHeader(path) {
 }
 
 export class ApiError extends Error {
-  constructor(status, message, details) {
+  constructor(status, message, details, reference = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.details = details;
+    // 2026-12-10: the reference the server gave its answer (X-Reference), to find it in its journal.
+    this.reference = reference;
   }
 }
+
+// 2026-12-10 (the client: « une erreur est survenue », lenteurs et bugs en ligne): what the person met is told to
+// the server's journal of incidents (administration), at most once a minute for one address and one status. Never
+// the reports themselves, never a refusal that says what to do (4xx): only what nobody would otherwise see.
+const reported = new Map();
+function reportIncident(kind, method, path, status, durationMs, reference) {
+  if (typeof window === 'undefined' || path.startsWith('/incidents')) return;
+  const key = `${method} ${path.split('?')[0]} ${status}`;
+  if (Date.now() - (reported.get(key) ?? 0) < 60_000) return;
+  reported.set(key, Date.now());
+  const body = { kind, method, route: path, status, durationMs: Math.round(durationMs), reference, page: window.location.pathname };
+  fetch(`${BASE_URL}/incidents`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+}
+// A host that restarts the application, or a network that drops for a moment, answers 502 / 503 / 504 or nothing:
+// a reading is simply asked again once, a little later, before anything is shown.
+const TRANSIENT = [0, 502, 503, 504];
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Said after every successful write, for what only needs to know that
 // something changed (the count beside « Aujourd'hui », 2026-11-17). Unlike
@@ -75,7 +94,24 @@ export class ApiError extends Error {
 export const WRITE_DONE_EVENT = 'fincludia:write-done';
 
 // `idempotencyKey` and `ifMatch` (P13-05, DEC-005): sent as the headers of the same names.
-async function request(path, { method = 'GET', body, signal, idempotencyKey, ifMatch } = {}) {
+async function request(path, options = {}) {
+  const method = options.method ?? 'GET';
+  const started = typeof performance === 'undefined' ? Date.now() : performance.now();
+  const elapsed = () => (typeof performance === 'undefined' ? Date.now() : performance.now()) - started;
+  try {
+    return await send(path, options);
+  } catch (err) {
+    if (!(err instanceof ApiError)) throw err;
+    if (method === 'GET' && TRANSIENT.includes(err.status) && !options.signal?.aborted && !options.retried) {
+      await wait(800);
+      if (!options.signal?.aborted) return request(path, { ...options, retried: true });
+    }
+    if (err.status === 0 || err.status >= 500) reportIncident(err.status === 0 ? 'network' : 'client', method, path, err.status, elapsed(), err.reference);
+    throw err;
+  }
+}
+
+async function send(path, { method = 'GET', body, signal, idempotencyKey, ifMatch } = {}) {
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   let response;
   try {
@@ -112,7 +148,7 @@ async function request(path, { method = 'GET', body, signal, idempotencyKey, ifM
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, data?.error?.message ?? response.statusText, data?.error?.details);
+    throw new ApiError(response.status, data?.error?.message ?? response.statusText, data?.error?.details, data?.error?.reference ?? response.headers.get('X-Reference'));
   }
   return data;
 }

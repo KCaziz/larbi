@@ -1,5 +1,5 @@
 import { execSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -88,7 +88,8 @@ export class Browser {
     const exe = findChrome();
     if (!exe) throw new Error('No Chrome/Chromium found (set CHROME_PATH)');
     const port = await freePort();
-    const child = spawn(exe, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--lang=${lang}`, `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(path.join(tmpdir(), 'fincludia-e2e-'))}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
+    const profile = mkdtempSync(path.join(tmpdir(), 'fincludia-e2e-'));
+    const child = spawn(exe, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', `--lang=${lang}`, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
     let wsUrl;
     for (let i = 0; i < 100 && !wsUrl; i += 1) {
       try {
@@ -102,6 +103,7 @@ export class Browser {
     const ws = new WebSocket(wsUrl);
     await new Promise((resolve) => ws.addEventListener('open', resolve, { once: true }));
     const b = new Browser(child, ws, port);
+    b.profile = profile;
     ws.addEventListener('message', (m) => b.onMessage(JSON.parse(m.data)));
     for (const domain of ['Page', 'Runtime', 'Network', 'DOM']) await b.send(`${domain}.enable`);
     mkdirSync(SHOTS_DIR, { recursive: true });
@@ -241,5 +243,13 @@ export class Browser {
       /* ignore */
     }
     killTree(this.chrome);
+    // Each run left its Chrome profile (40-90 MB) in the temp folder: 19 GB had piled up and filled the disk (2026-12-10).
+    for (let i = 0; i < 10 && this.profile && existsSync(this.profile); i += 1) {
+      try {
+        rmSync(this.profile, { recursive: true, force: true });
+      } catch {
+        await new Promise((r) => setTimeout(r, 300)); // Chrome still holds its files for a moment
+      }
+    }
   }
 }

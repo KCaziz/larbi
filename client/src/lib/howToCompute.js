@@ -30,6 +30,23 @@ const BY_FORMULA = {
   F003: ['movements', '/app/mouvements/nouveau'],
 };
 
+// R42 (2026-12-09): the figures of the project space say what to do there, on their own screen.
+const PROJECTS = {
+  E030: ['businessProjectExpense', '/projets/couts'],
+  E031: ['businessProjectExpense', '/projets/couts'],
+  E032: ['businessProjectExpense', '/projets/couts'],
+  E033: ['businessProjectMilestone', '/projets/jalons'],
+  E034: ['businessProjectExpense', '/projets/couts'],
+  E108: ['projectApprove', '/projets/tableau-de-bord'],
+  E109: ['projectMilestoneDates', '/projets/jalons'],
+  E110: ['businessProjectExpense', '/projets/couts'],
+  E111: ['projectMilestoneDates', '/projets/jalons'],
+  E112: ['businessProjectExpense', '/projets/couts'],
+  E113: ['projectCommitted', '/projets/couts'],
+  E114: ['businessProjectExpense', '/projets/couts'],
+  E115: ['projectGain', '/projets/nouveau'],
+};
+
 const BUSINESS = {
   ...Object.fromEntries(['E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'E007', 'E008', 'E009', 'E010', 'E011', 'E014'].map((id) => [id, 'businessDocuments'])),
   E012: 'businessCost',
@@ -119,6 +136,8 @@ export function howToCompute(answer) {
   if (answer?.entrees_snapshot && 'abonnements' in answer.entrees_snapshot) return { key: 'subscriptions', to: '/app/calendrier/regulier' };
   // P13-05, lot B: a business figure is computed from the business's own
   // documents, never from personal movements.
+  const project = PROJECTS[answer?.formule_id];
+  if (project) return { key: project[0], to: project[1] };
   const business = BUSINESS[answer?.formule_id];
   if (business) return { key: business, to: business.startsWith('partner') ? '/app/partenaire' : business === 'investLab' ? '/app/investlab' : business === 'academyModule' ? '/app/progression' : '/pro' };
   const known = BY_FORMULA[answer?.formule_id];

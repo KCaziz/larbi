@@ -1153,6 +1153,11 @@ export type FinInstitutionLog = $Result.DefaultSelection<Prisma.$FinInstitutionL
  * 
  */
 export type FinBusinessLoan = $Result.DefaultSelection<Prisma.$FinBusinessLoanPayload>
+/**
+ * Model TechIncident
+ * 
+ */
+export type TechIncident = $Result.DefaultSelection<Prisma.$TechIncidentPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -3554,6 +3559,16 @@ export class PrismaClient<
     * ```
     */
   get finBusinessLoan(): Prisma.FinBusinessLoanDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.techIncident`: Exposes CRUD operations for the **TechIncident** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more TechIncidents
+    * const techIncidents = await prisma.techIncident.findMany()
+    * ```
+    */
+  get techIncident(): Prisma.TechIncidentDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -4228,7 +4243,8 @@ export namespace Prisma {
     FinInstitutionPurchase: 'FinInstitutionPurchase',
     FinInstitutionAllocation: 'FinInstitutionAllocation',
     FinInstitutionLog: 'FinInstitutionLog',
-    FinBusinessLoan: 'FinBusinessLoan'
+    FinBusinessLoan: 'FinBusinessLoan',
+    TechIncident: 'TechIncident'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -4244,7 +4260,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -19296,6 +19312,72 @@ export namespace Prisma {
           }
         }
       }
+      TechIncident: {
+        payload: Prisma.$TechIncidentPayload<ExtArgs>
+        fields: Prisma.TechIncidentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.TechIncidentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.TechIncidentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>
+          }
+          findFirst: {
+            args: Prisma.TechIncidentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.TechIncidentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>
+          }
+          findMany: {
+            args: Prisma.TechIncidentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>[]
+          }
+          create: {
+            args: Prisma.TechIncidentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>
+          }
+          createMany: {
+            args: Prisma.TechIncidentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.TechIncidentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>
+          }
+          update: {
+            args: Prisma.TechIncidentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>
+          }
+          deleteMany: {
+            args: Prisma.TechIncidentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.TechIncidentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.TechIncidentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$TechIncidentPayload>
+          }
+          aggregate: {
+            args: Prisma.TechIncidentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateTechIncident>
+          }
+          groupBy: {
+            args: Prisma.TechIncidentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<TechIncidentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.TechIncidentCountArgs<ExtArgs>
+            result: $Utils.Optional<TechIncidentCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -19647,6 +19729,7 @@ export namespace Prisma {
     finInstitutionAllocation?: FinInstitutionAllocationOmit
     finInstitutionLog?: FinInstitutionLogOmit
     finBusinessLoan?: FinBusinessLoanOmit
+    techIncident?: TechIncidentOmit
   }
 
   /* Types for Logging */
@@ -106876,6 +106959,7 @@ export namespace Prisma {
     taxRegime: number
     creationSteps: number
     journeySteps: number
+    aeFormalities: number
     createdAsStartupAt: number
     scope: number
     source: number
@@ -106987,6 +107071,7 @@ export namespace Prisma {
     taxRegime?: true
     creationSteps?: true
     journeySteps?: true
+    aeFormalities?: true
     createdAsStartupAt?: true
     scope?: true
     source?: true
@@ -107109,6 +107194,7 @@ export namespace Prisma {
     taxRegime: string | null
     creationSteps: JsonValue | null
     journeySteps: JsonValue | null
+    aeFormalities: JsonValue | null
     createdAsStartupAt: Date | null
     scope: string
     source: string
@@ -107163,6 +107249,7 @@ export namespace Prisma {
     taxRegime?: boolean
     creationSteps?: boolean
     journeySteps?: boolean
+    aeFormalities?: boolean
     createdAsStartupAt?: boolean
     scope?: boolean
     source?: boolean
@@ -107277,6 +107364,7 @@ export namespace Prisma {
     taxRegime?: boolean
     creationSteps?: boolean
     journeySteps?: boolean
+    aeFormalities?: boolean
     createdAsStartupAt?: boolean
     scope?: boolean
     source?: boolean
@@ -107292,7 +107380,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "journeySteps" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
+  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "journeySteps" | "aeFormalities" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
   export type FinBusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmMandates?: boolean | FinBusiness$firmMandatesArgs<ExtArgs>
     valuePropositions?: boolean | FinBusiness$valuePropositionsArgs<ExtArgs>
@@ -107473,6 +107561,7 @@ export namespace Prisma {
       taxRegime: string | null
       creationSteps: Prisma.JsonValue | null
       journeySteps: Prisma.JsonValue | null
+      aeFormalities: Prisma.JsonValue | null
       createdAsStartupAt: Date | null
       scope: string
       source: string
@@ -107950,6 +108039,7 @@ export namespace Prisma {
     readonly taxRegime: FieldRef<"FinBusiness", 'String'>
     readonly creationSteps: FieldRef<"FinBusiness", 'Json'>
     readonly journeySteps: FieldRef<"FinBusiness", 'Json'>
+    readonly aeFormalities: FieldRef<"FinBusiness", 'Json'>
     readonly createdAsStartupAt: FieldRef<"FinBusiness", 'DateTime'>
     readonly scope: FieldRef<"FinBusiness", 'String'>
     readonly source: FieldRef<"FinBusiness", 'String'>
@@ -124609,12 +124699,16 @@ export namespace Prisma {
   export type FinBusinessProjectAvgAggregateOutputType = {
     budget: number | null
     fundsConfirmed: number | null
+    expectedRevenue: number | null
+    annualGain: number | null
     version: number | null
   }
 
   export type FinBusinessProjectSumAggregateOutputType = {
     budget: number | null
     fundsConfirmed: number | null
+    expectedRevenue: number | null
+    annualGain: number | null
     version: number | null
   }
 
@@ -124631,6 +124725,14 @@ export namespace Prisma {
     targetAt: Date | null
     status: string | null
     note: string | null
+    kind: string | null
+    code: string | null
+    clientName: string | null
+    expectedRevenue: number | null
+    annualGain: number | null
+    startAt: Date | null
+    budgetApprovedAt: Date | null
+    budgetApprovedById: string | null
     version: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -124649,6 +124751,14 @@ export namespace Prisma {
     targetAt: Date | null
     status: string | null
     note: string | null
+    kind: string | null
+    code: string | null
+    clientName: string | null
+    expectedRevenue: number | null
+    annualGain: number | null
+    startAt: Date | null
+    budgetApprovedAt: Date | null
+    budgetApprovedById: string | null
     version: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -124667,6 +124777,14 @@ export namespace Prisma {
     targetAt: number
     status: number
     note: number
+    kind: number
+    code: number
+    clientName: number
+    expectedRevenue: number
+    annualGain: number
+    startAt: number
+    budgetApprovedAt: number
+    budgetApprovedById: number
     version: number
     createdAt: number
     updatedAt: number
@@ -124677,12 +124795,16 @@ export namespace Prisma {
   export type FinBusinessProjectAvgAggregateInputType = {
     budget?: true
     fundsConfirmed?: true
+    expectedRevenue?: true
+    annualGain?: true
     version?: true
   }
 
   export type FinBusinessProjectSumAggregateInputType = {
     budget?: true
     fundsConfirmed?: true
+    expectedRevenue?: true
+    annualGain?: true
     version?: true
   }
 
@@ -124699,6 +124821,14 @@ export namespace Prisma {
     targetAt?: true
     status?: true
     note?: true
+    kind?: true
+    code?: true
+    clientName?: true
+    expectedRevenue?: true
+    annualGain?: true
+    startAt?: true
+    budgetApprovedAt?: true
+    budgetApprovedById?: true
     version?: true
     createdAt?: true
     updatedAt?: true
@@ -124717,6 +124847,14 @@ export namespace Prisma {
     targetAt?: true
     status?: true
     note?: true
+    kind?: true
+    code?: true
+    clientName?: true
+    expectedRevenue?: true
+    annualGain?: true
+    startAt?: true
+    budgetApprovedAt?: true
+    budgetApprovedById?: true
     version?: true
     createdAt?: true
     updatedAt?: true
@@ -124735,6 +124873,14 @@ export namespace Prisma {
     targetAt?: true
     status?: true
     note?: true
+    kind?: true
+    code?: true
+    clientName?: true
+    expectedRevenue?: true
+    annualGain?: true
+    startAt?: true
+    budgetApprovedAt?: true
+    budgetApprovedById?: true
     version?: true
     createdAt?: true
     updatedAt?: true
@@ -124840,6 +124986,14 @@ export namespace Prisma {
     targetAt: Date | null
     status: string
     note: string | null
+    kind: string | null
+    code: string | null
+    clientName: string | null
+    expectedRevenue: number | null
+    annualGain: number | null
+    startAt: Date | null
+    budgetApprovedAt: Date | null
+    budgetApprovedById: string | null
     version: number
     createdAt: Date
     updatedAt: Date
@@ -124877,6 +125031,14 @@ export namespace Prisma {
     targetAt?: boolean
     status?: boolean
     note?: boolean
+    kind?: boolean
+    code?: boolean
+    clientName?: boolean
+    expectedRevenue?: boolean
+    annualGain?: boolean
+    startAt?: boolean
+    budgetApprovedAt?: boolean
+    budgetApprovedById?: boolean
     version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -124904,12 +125066,20 @@ export namespace Prisma {
     targetAt?: boolean
     status?: boolean
     note?: boolean
+    kind?: boolean
+    code?: boolean
+    clientName?: boolean
+    expectedRevenue?: boolean
+    annualGain?: boolean
+    startAt?: boolean
+    budgetApprovedAt?: boolean
+    budgetApprovedById?: boolean
     version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FinBusinessProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "name" | "nature" | "location" | "managerName" | "budget" | "currency" | "fundsConfirmed" | "targetAt" | "status" | "note" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessProject"]>
+  export type FinBusinessProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "name" | "nature" | "location" | "managerName" | "budget" | "currency" | "fundsConfirmed" | "targetAt" | "status" | "note" | "kind" | "code" | "clientName" | "expectedRevenue" | "annualGain" | "startAt" | "budgetApprovedAt" | "budgetApprovedById" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessProject"]>
   export type FinBusinessProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     fxScenarios?: boolean | FinBusinessProject$fxScenariosArgs<ExtArgs>
     projectRisks?: boolean | FinBusinessProject$projectRisksArgs<ExtArgs>
@@ -124943,6 +125113,14 @@ export namespace Prisma {
       targetAt: Date | null
       status: string
       note: string | null
+      kind: string | null
+      code: string | null
+      clientName: string | null
+      expectedRevenue: number | null
+      annualGain: number | null
+      startAt: Date | null
+      budgetApprovedAt: Date | null
+      budgetApprovedById: string | null
       version: number
       createdAt: Date
       updatedAt: Date
@@ -125333,6 +125511,14 @@ export namespace Prisma {
     readonly targetAt: FieldRef<"FinBusinessProject", 'DateTime'>
     readonly status: FieldRef<"FinBusinessProject", 'String'>
     readonly note: FieldRef<"FinBusinessProject", 'String'>
+    readonly kind: FieldRef<"FinBusinessProject", 'String'>
+    readonly code: FieldRef<"FinBusinessProject", 'String'>
+    readonly clientName: FieldRef<"FinBusinessProject", 'String'>
+    readonly expectedRevenue: FieldRef<"FinBusinessProject", 'Float'>
+    readonly annualGain: FieldRef<"FinBusinessProject", 'Float'>
+    readonly startAt: FieldRef<"FinBusinessProject", 'DateTime'>
+    readonly budgetApprovedAt: FieldRef<"FinBusinessProject", 'DateTime'>
+    readonly budgetApprovedById: FieldRef<"FinBusinessProject", 'String'>
     readonly version: FieldRef<"FinBusinessProject", 'Int'>
     readonly createdAt: FieldRef<"FinBusinessProject", 'DateTime'>
     readonly updatedAt: FieldRef<"FinBusinessProject", 'DateTime'>
@@ -126907,6 +127093,7 @@ export namespace Prisma {
     validatedAt: Date | null
     rejectionNote: string | null
     paidAt: Date | null
+    stage: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -126929,6 +127116,7 @@ export namespace Prisma {
     validatedAt: Date | null
     rejectionNote: string | null
     paidAt: Date | null
+    stage: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -126951,6 +127139,7 @@ export namespace Prisma {
     validatedAt: number
     rejectionNote: number
     paidAt: number
+    stage: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -126985,6 +127174,7 @@ export namespace Prisma {
     validatedAt?: true
     rejectionNote?: true
     paidAt?: true
+    stage?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -127007,6 +127197,7 @@ export namespace Prisma {
     validatedAt?: true
     rejectionNote?: true
     paidAt?: true
+    stage?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -127029,6 +127220,7 @@ export namespace Prisma {
     validatedAt?: true
     rejectionNote?: true
     paidAt?: true
+    stage?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -127138,6 +127330,7 @@ export namespace Prisma {
     validatedAt: Date | null
     rejectionNote: string | null
     paidAt: Date | null
+    stage: string
     createdAt: Date
     updatedAt: Date
     _count: FinBusinessProjectExpenseCountAggregateOutputType | null
@@ -127179,6 +127372,7 @@ export namespace Prisma {
     validatedAt?: boolean
     rejectionNote?: boolean
     paidAt?: boolean
+    stage?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     project?: boolean | FinBusinessProjectDefaultArgs<ExtArgs>
@@ -127204,11 +127398,12 @@ export namespace Prisma {
     validatedAt?: boolean
     rejectionNote?: boolean
     paidAt?: boolean
+    stage?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FinBusinessProjectExpenseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "label" | "supplier" | "amount" | "currency" | "rate" | "rateDate" | "rateSource" | "spentAt" | "proofRef" | "status" | "createdById" | "validatedById" | "validatedAt" | "rejectionNote" | "paidAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessProjectExpense"]>
+  export type FinBusinessProjectExpenseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "label" | "supplier" | "amount" | "currency" | "rate" | "rateDate" | "rateSource" | "spentAt" | "proofRef" | "status" | "createdById" | "validatedById" | "validatedAt" | "rejectionNote" | "paidAt" | "stage" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessProjectExpense"]>
   export type FinBusinessProjectExpenseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | FinBusinessProjectDefaultArgs<ExtArgs>
   }
@@ -127236,6 +127431,7 @@ export namespace Prisma {
       validatedAt: Date | null
       rejectionNote: string | null
       paidAt: Date | null
+      stage: string
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["finBusinessProjectExpense"]>
@@ -127625,6 +127821,7 @@ export namespace Prisma {
     readonly validatedAt: FieldRef<"FinBusinessProjectExpense", 'DateTime'>
     readonly rejectionNote: FieldRef<"FinBusinessProjectExpense", 'String'>
     readonly paidAt: FieldRef<"FinBusinessProjectExpense", 'DateTime'>
+    readonly stage: FieldRef<"FinBusinessProjectExpense", 'String'>
     readonly createdAt: FieldRef<"FinBusinessProjectExpense", 'DateTime'>
     readonly updatedAt: FieldRef<"FinBusinessProjectExpense", 'DateTime'>
   }
@@ -270938,6 +271135,997 @@ export namespace Prisma {
 
 
   /**
+   * Model TechIncident
+   */
+
+  export type AggregateTechIncident = {
+    _count: TechIncidentCountAggregateOutputType | null
+    _avg: TechIncidentAvgAggregateOutputType | null
+    _sum: TechIncidentSumAggregateOutputType | null
+    _min: TechIncidentMinAggregateOutputType | null
+    _max: TechIncidentMaxAggregateOutputType | null
+  }
+
+  export type TechIncidentAvgAggregateOutputType = {
+    status: number | null
+    durationMs: number | null
+  }
+
+  export type TechIncidentSumAggregateOutputType = {
+    status: number | null
+    durationMs: number | null
+  }
+
+  export type TechIncidentMinAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    method: string | null
+    route: string | null
+    status: number | null
+    durationMs: number | null
+    message: string | null
+    reference: string | null
+    page: string | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type TechIncidentMaxAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    method: string | null
+    route: string | null
+    status: number | null
+    durationMs: number | null
+    message: string | null
+    reference: string | null
+    page: string | null
+    userId: string | null
+    createdAt: Date | null
+  }
+
+  export type TechIncidentCountAggregateOutputType = {
+    id: number
+    kind: number
+    method: number
+    route: number
+    status: number
+    durationMs: number
+    message: number
+    reference: number
+    page: number
+    userId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type TechIncidentAvgAggregateInputType = {
+    status?: true
+    durationMs?: true
+  }
+
+  export type TechIncidentSumAggregateInputType = {
+    status?: true
+    durationMs?: true
+  }
+
+  export type TechIncidentMinAggregateInputType = {
+    id?: true
+    kind?: true
+    method?: true
+    route?: true
+    status?: true
+    durationMs?: true
+    message?: true
+    reference?: true
+    page?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type TechIncidentMaxAggregateInputType = {
+    id?: true
+    kind?: true
+    method?: true
+    route?: true
+    status?: true
+    durationMs?: true
+    message?: true
+    reference?: true
+    page?: true
+    userId?: true
+    createdAt?: true
+  }
+
+  export type TechIncidentCountAggregateInputType = {
+    id?: true
+    kind?: true
+    method?: true
+    route?: true
+    status?: true
+    durationMs?: true
+    message?: true
+    reference?: true
+    page?: true
+    userId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type TechIncidentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TechIncident to aggregate.
+     */
+    where?: TechIncidentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TechIncidents to fetch.
+     */
+    orderBy?: TechIncidentOrderByWithRelationInput | TechIncidentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: TechIncidentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TechIncidents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TechIncidents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned TechIncidents
+    **/
+    _count?: true | TechIncidentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: TechIncidentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: TechIncidentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: TechIncidentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: TechIncidentMaxAggregateInputType
+  }
+
+  export type GetTechIncidentAggregateType<T extends TechIncidentAggregateArgs> = {
+        [P in keyof T & keyof AggregateTechIncident]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateTechIncident[P]>
+      : GetScalarType<T[P], AggregateTechIncident[P]>
+  }
+
+
+
+
+  export type TechIncidentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TechIncidentWhereInput
+    orderBy?: TechIncidentOrderByWithAggregationInput | TechIncidentOrderByWithAggregationInput[]
+    by: TechIncidentScalarFieldEnum[] | TechIncidentScalarFieldEnum
+    having?: TechIncidentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TechIncidentCountAggregateInputType | true
+    _avg?: TechIncidentAvgAggregateInputType
+    _sum?: TechIncidentSumAggregateInputType
+    _min?: TechIncidentMinAggregateInputType
+    _max?: TechIncidentMaxAggregateInputType
+  }
+
+  export type TechIncidentGroupByOutputType = {
+    id: string
+    kind: string
+    method: string
+    route: string
+    status: number | null
+    durationMs: number | null
+    message: string | null
+    reference: string | null
+    page: string | null
+    userId: string | null
+    createdAt: Date
+    _count: TechIncidentCountAggregateOutputType | null
+    _avg: TechIncidentAvgAggregateOutputType | null
+    _sum: TechIncidentSumAggregateOutputType | null
+    _min: TechIncidentMinAggregateOutputType | null
+    _max: TechIncidentMaxAggregateOutputType | null
+  }
+
+  type GetTechIncidentGroupByPayload<T extends TechIncidentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<TechIncidentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TechIncidentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TechIncidentGroupByOutputType[P]>
+            : GetScalarType<T[P], TechIncidentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type TechIncidentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    method?: boolean
+    route?: boolean
+    status?: boolean
+    durationMs?: boolean
+    message?: boolean
+    reference?: boolean
+    page?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["techIncident"]>
+
+
+
+  export type TechIncidentSelectScalar = {
+    id?: boolean
+    kind?: boolean
+    method?: boolean
+    route?: boolean
+    status?: boolean
+    durationMs?: boolean
+    message?: boolean
+    reference?: boolean
+    page?: boolean
+    userId?: boolean
+    createdAt?: boolean
+  }
+
+  export type TechIncidentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "method" | "route" | "status" | "durationMs" | "message" | "reference" | "page" | "userId" | "createdAt", ExtArgs["result"]["techIncident"]>
+
+  export type $TechIncidentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "TechIncident"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kind: string
+      method: string
+      route: string
+      status: number | null
+      durationMs: number | null
+      message: string | null
+      reference: string | null
+      page: string | null
+      userId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["techIncident"]>
+    composites: {}
+  }
+
+  type TechIncidentGetPayload<S extends boolean | null | undefined | TechIncidentDefaultArgs> = $Result.GetResult<Prisma.$TechIncidentPayload, S>
+
+  type TechIncidentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TechIncidentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TechIncidentCountAggregateInputType | true
+    }
+
+  export interface TechIncidentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['TechIncident'], meta: { name: 'TechIncident' } }
+    /**
+     * Find zero or one TechIncident that matches the filter.
+     * @param {TechIncidentFindUniqueArgs} args - Arguments to find a TechIncident
+     * @example
+     * // Get one TechIncident
+     * const techIncident = await prisma.techIncident.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends TechIncidentFindUniqueArgs>(args: SelectSubset<T, TechIncidentFindUniqueArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one TechIncident that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {TechIncidentFindUniqueOrThrowArgs} args - Arguments to find a TechIncident
+     * @example
+     * // Get one TechIncident
+     * const techIncident = await prisma.techIncident.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends TechIncidentFindUniqueOrThrowArgs>(args: SelectSubset<T, TechIncidentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TechIncident that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentFindFirstArgs} args - Arguments to find a TechIncident
+     * @example
+     * // Get one TechIncident
+     * const techIncident = await prisma.techIncident.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends TechIncidentFindFirstArgs>(args?: SelectSubset<T, TechIncidentFindFirstArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first TechIncident that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentFindFirstOrThrowArgs} args - Arguments to find a TechIncident
+     * @example
+     * // Get one TechIncident
+     * const techIncident = await prisma.techIncident.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends TechIncidentFindFirstOrThrowArgs>(args?: SelectSubset<T, TechIncidentFindFirstOrThrowArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more TechIncidents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all TechIncidents
+     * const techIncidents = await prisma.techIncident.findMany()
+     * 
+     * // Get first 10 TechIncidents
+     * const techIncidents = await prisma.techIncident.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const techIncidentWithIdOnly = await prisma.techIncident.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends TechIncidentFindManyArgs>(args?: SelectSubset<T, TechIncidentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a TechIncident.
+     * @param {TechIncidentCreateArgs} args - Arguments to create a TechIncident.
+     * @example
+     * // Create one TechIncident
+     * const TechIncident = await prisma.techIncident.create({
+     *   data: {
+     *     // ... data to create a TechIncident
+     *   }
+     * })
+     * 
+     */
+    create<T extends TechIncidentCreateArgs>(args: SelectSubset<T, TechIncidentCreateArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many TechIncidents.
+     * @param {TechIncidentCreateManyArgs} args - Arguments to create many TechIncidents.
+     * @example
+     * // Create many TechIncidents
+     * const techIncident = await prisma.techIncident.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends TechIncidentCreateManyArgs>(args?: SelectSubset<T, TechIncidentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a TechIncident.
+     * @param {TechIncidentDeleteArgs} args - Arguments to delete one TechIncident.
+     * @example
+     * // Delete one TechIncident
+     * const TechIncident = await prisma.techIncident.delete({
+     *   where: {
+     *     // ... filter to delete one TechIncident
+     *   }
+     * })
+     * 
+     */
+    delete<T extends TechIncidentDeleteArgs>(args: SelectSubset<T, TechIncidentDeleteArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one TechIncident.
+     * @param {TechIncidentUpdateArgs} args - Arguments to update one TechIncident.
+     * @example
+     * // Update one TechIncident
+     * const techIncident = await prisma.techIncident.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends TechIncidentUpdateArgs>(args: SelectSubset<T, TechIncidentUpdateArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more TechIncidents.
+     * @param {TechIncidentDeleteManyArgs} args - Arguments to filter TechIncidents to delete.
+     * @example
+     * // Delete a few TechIncidents
+     * const { count } = await prisma.techIncident.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends TechIncidentDeleteManyArgs>(args?: SelectSubset<T, TechIncidentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more TechIncidents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many TechIncidents
+     * const techIncident = await prisma.techIncident.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends TechIncidentUpdateManyArgs>(args: SelectSubset<T, TechIncidentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one TechIncident.
+     * @param {TechIncidentUpsertArgs} args - Arguments to update or create a TechIncident.
+     * @example
+     * // Update or create a TechIncident
+     * const techIncident = await prisma.techIncident.upsert({
+     *   create: {
+     *     // ... data to create a TechIncident
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the TechIncident we want to update
+     *   }
+     * })
+     */
+    upsert<T extends TechIncidentUpsertArgs>(args: SelectSubset<T, TechIncidentUpsertArgs<ExtArgs>>): Prisma__TechIncidentClient<$Result.GetResult<Prisma.$TechIncidentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of TechIncidents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentCountArgs} args - Arguments to filter TechIncidents to count.
+     * @example
+     * // Count the number of TechIncidents
+     * const count = await prisma.techIncident.count({
+     *   where: {
+     *     // ... the filter for the TechIncidents we want to count
+     *   }
+     * })
+    **/
+    count<T extends TechIncidentCountArgs>(
+      args?: Subset<T, TechIncidentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], TechIncidentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a TechIncident.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends TechIncidentAggregateArgs>(args: Subset<T, TechIncidentAggregateArgs>): Prisma.PrismaPromise<GetTechIncidentAggregateType<T>>
+
+    /**
+     * Group by TechIncident.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {TechIncidentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends TechIncidentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: TechIncidentGroupByArgs['orderBy'] }
+        : { orderBy?: TechIncidentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TechIncidentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTechIncidentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the TechIncident model
+   */
+  readonly fields: TechIncidentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for TechIncident.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__TechIncidentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the TechIncident model
+   */
+  interface TechIncidentFieldRefs {
+    readonly id: FieldRef<"TechIncident", 'String'>
+    readonly kind: FieldRef<"TechIncident", 'String'>
+    readonly method: FieldRef<"TechIncident", 'String'>
+    readonly route: FieldRef<"TechIncident", 'String'>
+    readonly status: FieldRef<"TechIncident", 'Int'>
+    readonly durationMs: FieldRef<"TechIncident", 'Int'>
+    readonly message: FieldRef<"TechIncident", 'String'>
+    readonly reference: FieldRef<"TechIncident", 'String'>
+    readonly page: FieldRef<"TechIncident", 'String'>
+    readonly userId: FieldRef<"TechIncident", 'String'>
+    readonly createdAt: FieldRef<"TechIncident", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * TechIncident findUnique
+   */
+  export type TechIncidentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * Filter, which TechIncident to fetch.
+     */
+    where: TechIncidentWhereUniqueInput
+  }
+
+  /**
+   * TechIncident findUniqueOrThrow
+   */
+  export type TechIncidentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * Filter, which TechIncident to fetch.
+     */
+    where: TechIncidentWhereUniqueInput
+  }
+
+  /**
+   * TechIncident findFirst
+   */
+  export type TechIncidentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * Filter, which TechIncident to fetch.
+     */
+    where?: TechIncidentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TechIncidents to fetch.
+     */
+    orderBy?: TechIncidentOrderByWithRelationInput | TechIncidentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TechIncidents.
+     */
+    cursor?: TechIncidentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TechIncidents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TechIncidents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TechIncidents.
+     */
+    distinct?: TechIncidentScalarFieldEnum | TechIncidentScalarFieldEnum[]
+  }
+
+  /**
+   * TechIncident findFirstOrThrow
+   */
+  export type TechIncidentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * Filter, which TechIncident to fetch.
+     */
+    where?: TechIncidentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TechIncidents to fetch.
+     */
+    orderBy?: TechIncidentOrderByWithRelationInput | TechIncidentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for TechIncidents.
+     */
+    cursor?: TechIncidentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TechIncidents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TechIncidents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TechIncidents.
+     */
+    distinct?: TechIncidentScalarFieldEnum | TechIncidentScalarFieldEnum[]
+  }
+
+  /**
+   * TechIncident findMany
+   */
+  export type TechIncidentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * Filter, which TechIncidents to fetch.
+     */
+    where?: TechIncidentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of TechIncidents to fetch.
+     */
+    orderBy?: TechIncidentOrderByWithRelationInput | TechIncidentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing TechIncidents.
+     */
+    cursor?: TechIncidentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` TechIncidents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` TechIncidents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of TechIncidents.
+     */
+    distinct?: TechIncidentScalarFieldEnum | TechIncidentScalarFieldEnum[]
+  }
+
+  /**
+   * TechIncident create
+   */
+  export type TechIncidentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * The data needed to create a TechIncident.
+     */
+    data: XOR<TechIncidentCreateInput, TechIncidentUncheckedCreateInput>
+  }
+
+  /**
+   * TechIncident createMany
+   */
+  export type TechIncidentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many TechIncidents.
+     */
+    data: TechIncidentCreateManyInput | TechIncidentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * TechIncident update
+   */
+  export type TechIncidentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * The data needed to update a TechIncident.
+     */
+    data: XOR<TechIncidentUpdateInput, TechIncidentUncheckedUpdateInput>
+    /**
+     * Choose, which TechIncident to update.
+     */
+    where: TechIncidentWhereUniqueInput
+  }
+
+  /**
+   * TechIncident updateMany
+   */
+  export type TechIncidentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update TechIncidents.
+     */
+    data: XOR<TechIncidentUpdateManyMutationInput, TechIncidentUncheckedUpdateManyInput>
+    /**
+     * Filter which TechIncidents to update
+     */
+    where?: TechIncidentWhereInput
+    /**
+     * Limit how many TechIncidents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * TechIncident upsert
+   */
+  export type TechIncidentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * The filter to search for the TechIncident to update in case it exists.
+     */
+    where: TechIncidentWhereUniqueInput
+    /**
+     * In case the TechIncident found by the `where` argument doesn't exist, create a new TechIncident with this data.
+     */
+    create: XOR<TechIncidentCreateInput, TechIncidentUncheckedCreateInput>
+    /**
+     * In case the TechIncident was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<TechIncidentUpdateInput, TechIncidentUncheckedUpdateInput>
+  }
+
+  /**
+   * TechIncident delete
+   */
+  export type TechIncidentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+    /**
+     * Filter which TechIncident to delete.
+     */
+    where: TechIncidentWhereUniqueInput
+  }
+
+  /**
+   * TechIncident deleteMany
+   */
+  export type TechIncidentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which TechIncidents to delete
+     */
+    where?: TechIncidentWhereInput
+    /**
+     * Limit how many TechIncidents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * TechIncident without action
+   */
+  export type TechIncidentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TechIncident
+     */
+    select?: TechIncidentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TechIncident
+     */
+    omit?: TechIncidentOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -272349,6 +273537,7 @@ export namespace Prisma {
     taxRegime: 'taxRegime',
     creationSteps: 'creationSteps',
     journeySteps: 'journeySteps',
+    aeFormalities: 'aeFormalities',
     createdAsStartupAt: 'createdAsStartupAt',
     scope: 'scope',
     source: 'source',
@@ -272644,6 +273833,14 @@ export namespace Prisma {
     targetAt: 'targetAt',
     status: 'status',
     note: 'note',
+    kind: 'kind',
+    code: 'code',
+    clientName: 'clientName',
+    expectedRevenue: 'expectedRevenue',
+    annualGain: 'annualGain',
+    startAt: 'startAt',
+    budgetApprovedAt: 'budgetApprovedAt',
+    budgetApprovedById: 'budgetApprovedById',
     version: 'version',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -272688,6 +273885,7 @@ export namespace Prisma {
     validatedAt: 'validatedAt',
     rejectionNote: 'rejectionNote',
     paidAt: 'paidAt',
+    stage: 'stage',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -274993,6 +276191,23 @@ export namespace Prisma {
   export type FinBusinessLoanScalarFieldEnum = (typeof FinBusinessLoanScalarFieldEnum)[keyof typeof FinBusinessLoanScalarFieldEnum]
 
 
+  export const TechIncidentScalarFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    method: 'method',
+    route: 'route',
+    status: 'status',
+    durationMs: 'durationMs',
+    message: 'message',
+    reference: 'reference',
+    page: 'page',
+    userId: 'userId',
+    createdAt: 'createdAt'
+  };
+
+  export type TechIncidentScalarFieldEnum = (typeof TechIncidentScalarFieldEnum)[keyof typeof TechIncidentScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -276250,7 +277465,11 @@ export namespace Prisma {
     managerName: 'managerName',
     currency: 'currency',
     status: 'status',
-    note: 'note'
+    note: 'note',
+    kind: 'kind',
+    code: 'code',
+    clientName: 'clientName',
+    budgetApprovedById: 'budgetApprovedById'
   };
 
   export type FinBusinessProjectOrderByRelevanceFieldEnum = (typeof FinBusinessProjectOrderByRelevanceFieldEnum)[keyof typeof FinBusinessProjectOrderByRelevanceFieldEnum]
@@ -276280,7 +277499,8 @@ export namespace Prisma {
     status: 'status',
     createdById: 'createdById',
     validatedById: 'validatedById',
-    rejectionNote: 'rejectionNote'
+    rejectionNote: 'rejectionNote',
+    stage: 'stage'
   };
 
   export type FinBusinessProjectExpenseOrderByRelevanceFieldEnum = (typeof FinBusinessProjectExpenseOrderByRelevanceFieldEnum)[keyof typeof FinBusinessProjectExpenseOrderByRelevanceFieldEnum]
@@ -277932,6 +279152,20 @@ export namespace Prisma {
   };
 
   export type FinBusinessLoanOrderByRelevanceFieldEnum = (typeof FinBusinessLoanOrderByRelevanceFieldEnum)[keyof typeof FinBusinessLoanOrderByRelevanceFieldEnum]
+
+
+  export const TechIncidentOrderByRelevanceFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    method: 'method',
+    route: 'route',
+    message: 'message',
+    reference: 'reference',
+    page: 'page',
+    userId: 'userId'
+  };
+
+  export type TechIncidentOrderByRelevanceFieldEnum = (typeof TechIncidentOrderByRelevanceFieldEnum)[keyof typeof TechIncidentOrderByRelevanceFieldEnum]
 
 
   /**
@@ -285623,6 +286857,7 @@ export namespace Prisma {
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
+    aeFormalities?: JsonNullableFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
@@ -285734,6 +286969,7 @@ export namespace Prisma {
     taxRegime?: SortOrderInput | SortOrder
     creationSteps?: SortOrderInput | SortOrder
     journeySteps?: SortOrderInput | SortOrder
+    aeFormalities?: SortOrderInput | SortOrder
     createdAsStartupAt?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -285849,6 +287085,7 @@ export namespace Prisma {
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
+    aeFormalities?: JsonNullableFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
@@ -285960,6 +287197,7 @@ export namespace Prisma {
     taxRegime?: SortOrderInput | SortOrder
     creationSteps?: SortOrderInput | SortOrder
     journeySteps?: SortOrderInput | SortOrder
+    aeFormalities?: SortOrderInput | SortOrder
     createdAsStartupAt?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -286003,6 +287241,7 @@ export namespace Prisma {
     taxRegime?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
     journeySteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
+    aeFormalities?: JsonNullableWithAggregatesFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
     scope?: StringWithAggregatesFilter<"FinBusiness"> | string
     source?: StringWithAggregatesFilter<"FinBusiness"> | string
@@ -287561,6 +288800,14 @@ export namespace Prisma {
     targetAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
     status?: StringFilter<"FinBusinessProject"> | string
     note?: StringNullableFilter<"FinBusinessProject"> | string | null
+    kind?: StringNullableFilter<"FinBusinessProject"> | string | null
+    code?: StringNullableFilter<"FinBusinessProject"> | string | null
+    clientName?: StringNullableFilter<"FinBusinessProject"> | string | null
+    expectedRevenue?: FloatNullableFilter<"FinBusinessProject"> | number | null
+    annualGain?: FloatNullableFilter<"FinBusinessProject"> | number | null
+    startAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedById?: StringNullableFilter<"FinBusinessProject"> | string | null
     version?: IntFilter<"FinBusinessProject"> | number
     createdAt?: DateTimeFilter<"FinBusinessProject"> | Date | string
     updatedAt?: DateTimeFilter<"FinBusinessProject"> | Date | string
@@ -287585,6 +288832,14 @@ export namespace Prisma {
     targetAt?: SortOrderInput | SortOrder
     status?: SortOrder
     note?: SortOrderInput | SortOrder
+    kind?: SortOrderInput | SortOrder
+    code?: SortOrderInput | SortOrder
+    clientName?: SortOrderInput | SortOrder
+    expectedRevenue?: SortOrderInput | SortOrder
+    annualGain?: SortOrderInput | SortOrder
+    startAt?: SortOrderInput | SortOrder
+    budgetApprovedAt?: SortOrderInput | SortOrder
+    budgetApprovedById?: SortOrderInput | SortOrder
     version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -287613,6 +288868,14 @@ export namespace Prisma {
     targetAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
     status?: StringFilter<"FinBusinessProject"> | string
     note?: StringNullableFilter<"FinBusinessProject"> | string | null
+    kind?: StringNullableFilter<"FinBusinessProject"> | string | null
+    code?: StringNullableFilter<"FinBusinessProject"> | string | null
+    clientName?: StringNullableFilter<"FinBusinessProject"> | string | null
+    expectedRevenue?: FloatNullableFilter<"FinBusinessProject"> | number | null
+    annualGain?: FloatNullableFilter<"FinBusinessProject"> | number | null
+    startAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedById?: StringNullableFilter<"FinBusinessProject"> | string | null
     version?: IntFilter<"FinBusinessProject"> | number
     createdAt?: DateTimeFilter<"FinBusinessProject"> | Date | string
     updatedAt?: DateTimeFilter<"FinBusinessProject"> | Date | string
@@ -287637,6 +288900,14 @@ export namespace Prisma {
     targetAt?: SortOrderInput | SortOrder
     status?: SortOrder
     note?: SortOrderInput | SortOrder
+    kind?: SortOrderInput | SortOrder
+    code?: SortOrderInput | SortOrder
+    clientName?: SortOrderInput | SortOrder
+    expectedRevenue?: SortOrderInput | SortOrder
+    annualGain?: SortOrderInput | SortOrder
+    startAt?: SortOrderInput | SortOrder
+    budgetApprovedAt?: SortOrderInput | SortOrder
+    budgetApprovedById?: SortOrderInput | SortOrder
     version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -287663,6 +288934,14 @@ export namespace Prisma {
     targetAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessProject"> | Date | string | null
     status?: StringWithAggregatesFilter<"FinBusinessProject"> | string
     note?: StringNullableWithAggregatesFilter<"FinBusinessProject"> | string | null
+    kind?: StringNullableWithAggregatesFilter<"FinBusinessProject"> | string | null
+    code?: StringNullableWithAggregatesFilter<"FinBusinessProject"> | string | null
+    clientName?: StringNullableWithAggregatesFilter<"FinBusinessProject"> | string | null
+    expectedRevenue?: FloatNullableWithAggregatesFilter<"FinBusinessProject"> | number | null
+    annualGain?: FloatNullableWithAggregatesFilter<"FinBusinessProject"> | number | null
+    startAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedById?: StringNullableWithAggregatesFilter<"FinBusinessProject"> | string | null
     version?: IntWithAggregatesFilter<"FinBusinessProject"> | number
     createdAt?: DateTimeWithAggregatesFilter<"FinBusinessProject"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessProject"> | Date | string
@@ -287782,6 +289061,7 @@ export namespace Prisma {
     validatedAt?: DateTimeNullableFilter<"FinBusinessProjectExpense"> | Date | string | null
     rejectionNote?: StringNullableFilter<"FinBusinessProjectExpense"> | string | null
     paidAt?: DateTimeNullableFilter<"FinBusinessProjectExpense"> | Date | string | null
+    stage?: StringFilter<"FinBusinessProjectExpense"> | string
     createdAt?: DateTimeFilter<"FinBusinessProjectExpense"> | Date | string
     updatedAt?: DateTimeFilter<"FinBusinessProjectExpense"> | Date | string
     project?: XOR<FinBusinessProjectScalarRelationFilter, FinBusinessProjectWhereInput>
@@ -287805,6 +289085,7 @@ export namespace Prisma {
     validatedAt?: SortOrderInput | SortOrder
     rejectionNote?: SortOrderInput | SortOrder
     paidAt?: SortOrderInput | SortOrder
+    stage?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     project?: FinBusinessProjectOrderByWithRelationInput
@@ -287832,6 +289113,7 @@ export namespace Prisma {
     validatedAt?: DateTimeNullableFilter<"FinBusinessProjectExpense"> | Date | string | null
     rejectionNote?: StringNullableFilter<"FinBusinessProjectExpense"> | string | null
     paidAt?: DateTimeNullableFilter<"FinBusinessProjectExpense"> | Date | string | null
+    stage?: StringFilter<"FinBusinessProjectExpense"> | string
     createdAt?: DateTimeFilter<"FinBusinessProjectExpense"> | Date | string
     updatedAt?: DateTimeFilter<"FinBusinessProjectExpense"> | Date | string
     project?: XOR<FinBusinessProjectScalarRelationFilter, FinBusinessProjectWhereInput>
@@ -287855,6 +289137,7 @@ export namespace Prisma {
     validatedAt?: SortOrderInput | SortOrder
     rejectionNote?: SortOrderInput | SortOrder
     paidAt?: SortOrderInput | SortOrder
+    stage?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: FinBusinessProjectExpenseCountOrderByAggregateInput
@@ -287885,6 +289168,7 @@ export namespace Prisma {
     validatedAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessProjectExpense"> | Date | string | null
     rejectionNote?: StringNullableWithAggregatesFilter<"FinBusinessProjectExpense"> | string | null
     paidAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessProjectExpense"> | Date | string | null
+    stage?: StringWithAggregatesFilter<"FinBusinessProjectExpense"> | string
     createdAt?: DateTimeWithAggregatesFilter<"FinBusinessProjectExpense"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessProjectExpense"> | Date | string
   }
@@ -300173,6 +301457,91 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessLoan"> | Date | string
   }
 
+  export type TechIncidentWhereInput = {
+    AND?: TechIncidentWhereInput | TechIncidentWhereInput[]
+    OR?: TechIncidentWhereInput[]
+    NOT?: TechIncidentWhereInput | TechIncidentWhereInput[]
+    id?: StringFilter<"TechIncident"> | string
+    kind?: StringFilter<"TechIncident"> | string
+    method?: StringFilter<"TechIncident"> | string
+    route?: StringFilter<"TechIncident"> | string
+    status?: IntNullableFilter<"TechIncident"> | number | null
+    durationMs?: IntNullableFilter<"TechIncident"> | number | null
+    message?: StringNullableFilter<"TechIncident"> | string | null
+    reference?: StringNullableFilter<"TechIncident"> | string | null
+    page?: StringNullableFilter<"TechIncident"> | string | null
+    userId?: StringNullableFilter<"TechIncident"> | string | null
+    createdAt?: DateTimeFilter<"TechIncident"> | Date | string
+  }
+
+  export type TechIncidentOrderByWithRelationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    method?: SortOrder
+    route?: SortOrder
+    status?: SortOrderInput | SortOrder
+    durationMs?: SortOrderInput | SortOrder
+    message?: SortOrderInput | SortOrder
+    reference?: SortOrderInput | SortOrder
+    page?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _relevance?: TechIncidentOrderByRelevanceInput
+  }
+
+  export type TechIncidentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: TechIncidentWhereInput | TechIncidentWhereInput[]
+    OR?: TechIncidentWhereInput[]
+    NOT?: TechIncidentWhereInput | TechIncidentWhereInput[]
+    kind?: StringFilter<"TechIncident"> | string
+    method?: StringFilter<"TechIncident"> | string
+    route?: StringFilter<"TechIncident"> | string
+    status?: IntNullableFilter<"TechIncident"> | number | null
+    durationMs?: IntNullableFilter<"TechIncident"> | number | null
+    message?: StringNullableFilter<"TechIncident"> | string | null
+    reference?: StringNullableFilter<"TechIncident"> | string | null
+    page?: StringNullableFilter<"TechIncident"> | string | null
+    userId?: StringNullableFilter<"TechIncident"> | string | null
+    createdAt?: DateTimeFilter<"TechIncident"> | Date | string
+  }, "id">
+
+  export type TechIncidentOrderByWithAggregationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    method?: SortOrder
+    route?: SortOrder
+    status?: SortOrderInput | SortOrder
+    durationMs?: SortOrderInput | SortOrder
+    message?: SortOrderInput | SortOrder
+    reference?: SortOrderInput | SortOrder
+    page?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: TechIncidentCountOrderByAggregateInput
+    _avg?: TechIncidentAvgOrderByAggregateInput
+    _max?: TechIncidentMaxOrderByAggregateInput
+    _min?: TechIncidentMinOrderByAggregateInput
+    _sum?: TechIncidentSumOrderByAggregateInput
+  }
+
+  export type TechIncidentScalarWhereWithAggregatesInput = {
+    AND?: TechIncidentScalarWhereWithAggregatesInput | TechIncidentScalarWhereWithAggregatesInput[]
+    OR?: TechIncidentScalarWhereWithAggregatesInput[]
+    NOT?: TechIncidentScalarWhereWithAggregatesInput | TechIncidentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"TechIncident"> | string
+    kind?: StringWithAggregatesFilter<"TechIncident"> | string
+    method?: StringWithAggregatesFilter<"TechIncident"> | string
+    route?: StringWithAggregatesFilter<"TechIncident"> | string
+    status?: IntNullableWithAggregatesFilter<"TechIncident"> | number | null
+    durationMs?: IntNullableWithAggregatesFilter<"TechIncident"> | number | null
+    message?: StringNullableWithAggregatesFilter<"TechIncident"> | string | null
+    reference?: StringNullableWithAggregatesFilter<"TechIncident"> | string | null
+    page?: StringNullableWithAggregatesFilter<"TechIncident"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"TechIncident"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"TechIncident"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -308705,6 +310074,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -308816,6 +310186,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -308923,6 +310294,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -309034,6 +310406,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -309143,6 +310516,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -309176,6 +310550,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -309211,6 +310586,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -310940,6 +312316,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -310964,6 +312348,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -310986,6 +312378,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -311010,6 +312410,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -311033,6 +312441,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -311050,6 +312466,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -311068,6 +312492,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -311194,6 +312626,7 @@ export namespace Prisma {
     validatedAt?: Date | string | null
     rejectionNote?: string | null
     paidAt?: Date | string | null
+    stage?: string
     createdAt?: Date | string
     updatedAt?: Date | string
     project: FinBusinessProjectCreateNestedOneWithoutExpensesInput
@@ -311217,6 +312650,7 @@ export namespace Prisma {
     validatedAt?: Date | string | null
     rejectionNote?: string | null
     paidAt?: Date | string | null
+    stage?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -311238,6 +312672,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: FinBusinessProjectUpdateOneRequiredWithoutExpensesNestedInput
@@ -311261,6 +312696,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -311283,6 +312719,7 @@ export namespace Prisma {
     validatedAt?: Date | string | null
     rejectionNote?: string | null
     paidAt?: Date | string | null
+    stage?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -311304,6 +312741,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -311326,6 +312764,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -324703,6 +326142,104 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type TechIncidentCreateInput = {
+    id?: string
+    kind: string
+    method: string
+    route: string
+    status?: number | null
+    durationMs?: number | null
+    message?: string | null
+    reference?: string | null
+    page?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type TechIncidentUncheckedCreateInput = {
+    id?: string
+    kind: string
+    method: string
+    route: string
+    status?: number | null
+    durationMs?: number | null
+    message?: string | null
+    reference?: string | null
+    page?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type TechIncidentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    method?: StringFieldUpdateOperationsInput | string
+    route?: StringFieldUpdateOperationsInput | string
+    status?: NullableIntFieldUpdateOperationsInput | number | null
+    durationMs?: NullableIntFieldUpdateOperationsInput | number | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TechIncidentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    method?: StringFieldUpdateOperationsInput | string
+    route?: StringFieldUpdateOperationsInput | string
+    status?: NullableIntFieldUpdateOperationsInput | number | null
+    durationMs?: NullableIntFieldUpdateOperationsInput | number | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TechIncidentCreateManyInput = {
+    id?: string
+    kind: string
+    method: string
+    route: string
+    status?: number | null
+    durationMs?: number | null
+    message?: string | null
+    reference?: string | null
+    page?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type TechIncidentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    method?: StringFieldUpdateOperationsInput | string
+    route?: StringFieldUpdateOperationsInput | string
+    status?: NullableIntFieldUpdateOperationsInput | number | null
+    durationMs?: NullableIntFieldUpdateOperationsInput | number | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TechIncidentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    method?: StringFieldUpdateOperationsInput | string
+    route?: StringFieldUpdateOperationsInput | string
+    status?: NullableIntFieldUpdateOperationsInput | number | null
+    durationMs?: NullableIntFieldUpdateOperationsInput | number | null
+    message?: NullableStringFieldUpdateOperationsInput | string | null
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -331168,6 +332705,7 @@ export namespace Prisma {
     taxRegime?: SortOrder
     creationSteps?: SortOrder
     journeySteps?: SortOrder
+    aeFormalities?: SortOrder
     createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -332358,6 +333896,14 @@ export namespace Prisma {
     targetAt?: SortOrder
     status?: SortOrder
     note?: SortOrder
+    kind?: SortOrder
+    code?: SortOrder
+    clientName?: SortOrder
+    expectedRevenue?: SortOrder
+    annualGain?: SortOrder
+    startAt?: SortOrder
+    budgetApprovedAt?: SortOrder
+    budgetApprovedById?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -332366,6 +333912,8 @@ export namespace Prisma {
   export type FinBusinessProjectAvgOrderByAggregateInput = {
     budget?: SortOrder
     fundsConfirmed?: SortOrder
+    expectedRevenue?: SortOrder
+    annualGain?: SortOrder
     version?: SortOrder
   }
 
@@ -332382,6 +333930,14 @@ export namespace Prisma {
     targetAt?: SortOrder
     status?: SortOrder
     note?: SortOrder
+    kind?: SortOrder
+    code?: SortOrder
+    clientName?: SortOrder
+    expectedRevenue?: SortOrder
+    annualGain?: SortOrder
+    startAt?: SortOrder
+    budgetApprovedAt?: SortOrder
+    budgetApprovedById?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -332400,6 +333956,14 @@ export namespace Prisma {
     targetAt?: SortOrder
     status?: SortOrder
     note?: SortOrder
+    kind?: SortOrder
+    code?: SortOrder
+    clientName?: SortOrder
+    expectedRevenue?: SortOrder
+    annualGain?: SortOrder
+    startAt?: SortOrder
+    budgetApprovedAt?: SortOrder
+    budgetApprovedById?: SortOrder
     version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -332408,6 +333972,8 @@ export namespace Prisma {
   export type FinBusinessProjectSumOrderByAggregateInput = {
     budget?: SortOrder
     fundsConfirmed?: SortOrder
+    expectedRevenue?: SortOrder
+    annualGain?: SortOrder
     version?: SortOrder
   }
 
@@ -332499,6 +334065,7 @@ export namespace Prisma {
     validatedAt?: SortOrder
     rejectionNote?: SortOrder
     paidAt?: SortOrder
+    stage?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -332526,6 +334093,7 @@ export namespace Prisma {
     validatedAt?: SortOrder
     rejectionNote?: SortOrder
     paidAt?: SortOrder
+    stage?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -332548,6 +334116,7 @@ export namespace Prisma {
     validatedAt?: SortOrder
     rejectionNote?: SortOrder
     paidAt?: SortOrder
+    stage?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -340808,6 +342377,64 @@ export namespace Prisma {
     installment?: SortOrder
     ratePct?: SortOrder
     version?: SortOrder
+  }
+
+  export type TechIncidentOrderByRelevanceInput = {
+    fields: TechIncidentOrderByRelevanceFieldEnum | TechIncidentOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type TechIncidentCountOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    method?: SortOrder
+    route?: SortOrder
+    status?: SortOrder
+    durationMs?: SortOrder
+    message?: SortOrder
+    reference?: SortOrder
+    page?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TechIncidentAvgOrderByAggregateInput = {
+    status?: SortOrder
+    durationMs?: SortOrder
+  }
+
+  export type TechIncidentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    method?: SortOrder
+    route?: SortOrder
+    status?: SortOrder
+    durationMs?: SortOrder
+    message?: SortOrder
+    reference?: SortOrder
+    page?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TechIncidentMinOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    method?: SortOrder
+    route?: SortOrder
+    status?: SortOrder
+    durationMs?: SortOrder
+    message?: SortOrder
+    reference?: SortOrder
+    page?: SortOrder
+    userId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type TechIncidentSumOrderByAggregateInput = {
+    status?: SortOrder
+    durationMs?: SortOrder
   }
 
   export type FinCaseRecordCreateNestedManyWithoutUserInput = {
@@ -361950,6 +363577,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -362059,6 +363687,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -364212,6 +365841,7 @@ export namespace Prisma {
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
+    aeFormalities?: JsonNullableFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
@@ -369022,6 +370652,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -369131,6 +370762,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -393402,6 +395034,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -393424,6 +395064,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -396459,6 +398107,14 @@ export namespace Prisma {
     targetAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
     status?: StringFilter<"FinBusinessProject"> | string
     note?: StringNullableFilter<"FinBusinessProject"> | string | null
+    kind?: StringNullableFilter<"FinBusinessProject"> | string | null
+    code?: StringNullableFilter<"FinBusinessProject"> | string | null
+    clientName?: StringNullableFilter<"FinBusinessProject"> | string | null
+    expectedRevenue?: FloatNullableFilter<"FinBusinessProject"> | number | null
+    annualGain?: FloatNullableFilter<"FinBusinessProject"> | number | null
+    startAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedAt?: DateTimeNullableFilter<"FinBusinessProject"> | Date | string | null
+    budgetApprovedById?: StringNullableFilter<"FinBusinessProject"> | string | null
     version?: IntFilter<"FinBusinessProject"> | number
     createdAt?: DateTimeFilter<"FinBusinessProject"> | Date | string
     updatedAt?: DateTimeFilter<"FinBusinessProject"> | Date | string
@@ -397566,6 +399222,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -397676,6 +399333,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -398200,6 +399858,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -398310,6 +399969,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -398812,6 +400472,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -398922,6 +400583,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -399252,6 +400914,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -399362,6 +401025,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -399688,6 +401352,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -399798,6 +401463,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -400089,6 +401755,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -400199,6 +401866,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -400824,6 +402492,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -400934,6 +402603,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -401518,6 +403188,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -401628,6 +403299,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -401884,6 +403556,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -401994,6 +403667,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -402863,6 +404537,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -402973,6 +404648,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -404015,6 +405691,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -404125,6 +405802,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -404784,6 +406462,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -404894,6 +406573,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -405301,6 +406981,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -405411,6 +407092,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -405997,6 +407679,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -406107,6 +407790,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -406751,6 +408435,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -406861,6 +408546,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -407381,6 +409067,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -407491,6 +409178,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -408202,6 +409890,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -408312,6 +410001,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -408460,6 +410150,7 @@ export namespace Prisma {
     validatedAt?: Date | string | null
     rejectionNote?: string | null
     paidAt?: Date | string | null
+    stage?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -408481,6 +410172,7 @@ export namespace Prisma {
     validatedAt?: Date | string | null
     rejectionNote?: string | null
     paidAt?: Date | string | null
+    stage?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -408586,6 +410278,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -408696,6 +410389,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -408855,6 +410549,7 @@ export namespace Prisma {
     validatedAt?: DateTimeNullableFilter<"FinBusinessProjectExpense"> | Date | string | null
     rejectionNote?: StringNullableFilter<"FinBusinessProjectExpense"> | string | null
     paidAt?: DateTimeNullableFilter<"FinBusinessProjectExpense"> | Date | string | null
+    stage?: StringFilter<"FinBusinessProjectExpense"> | string
     createdAt?: DateTimeFilter<"FinBusinessProjectExpense"> | Date | string
     updatedAt?: DateTimeFilter<"FinBusinessProjectExpense"> | Date | string
   }
@@ -408887,6 +410582,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -408910,6 +410613,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -408947,6 +410658,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -408970,6 +410689,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -408991,6 +410718,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -409014,6 +410749,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -409051,6 +410794,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -409074,6 +410825,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -409095,6 +410854,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -409118,6 +410885,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -409194,6 +410969,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -409217,6 +411000,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -409289,6 +411080,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -409399,6 +411191,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -409555,6 +411348,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -409665,6 +411459,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -410023,6 +411818,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -410133,6 +411929,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -410338,6 +412135,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -410448,6 +412246,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -412039,6 +413838,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -412149,6 +413949,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -412640,6 +414441,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -412750,6 +414552,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -413310,6 +415113,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -413420,6 +415224,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -413651,6 +415456,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -413761,6 +415567,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414088,6 +415895,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -414198,6 +416006,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -414320,6 +416129,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414430,6 +416240,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414536,6 +416347,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -414646,6 +416458,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -414768,6 +416581,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414878,6 +416692,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414984,6 +416799,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -415094,6 +416910,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -415329,6 +417146,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -415439,6 +417257,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -415664,6 +417483,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -415774,6 +417594,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -415979,6 +417800,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416089,6 +417911,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416284,6 +418107,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416394,6 +418218,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416516,6 +418341,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416626,6 +418452,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416732,6 +418559,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416842,6 +418670,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -417077,6 +418906,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -417187,6 +419017,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -419634,6 +421465,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -419744,6 +421576,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -419930,6 +421763,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -420040,6 +421874,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -420362,6 +422197,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -420472,6 +422308,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -420594,6 +422431,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -420704,6 +422542,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -420810,6 +422649,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -420920,6 +422760,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -421042,6 +422883,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -421152,6 +422994,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -421258,6 +423101,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -421368,6 +423212,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -421520,6 +423365,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -421630,6 +423476,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -421913,6 +423760,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422023,6 +423871,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422145,6 +423994,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422255,6 +424105,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422361,6 +424212,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422471,6 +424323,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422593,6 +424446,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422703,6 +424557,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423049,6 +424904,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423159,6 +425015,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423338,6 +425195,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423448,6 +425306,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423617,6 +425476,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423727,6 +425587,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423877,6 +425738,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423987,6 +425849,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424186,6 +426049,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -424296,6 +426160,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -424418,6 +426283,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424528,6 +426394,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424634,6 +426501,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -424744,6 +426612,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -424866,6 +426735,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424976,6 +426846,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -425082,6 +426953,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -425192,6 +427064,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -425339,6 +427212,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -425449,6 +427323,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -430215,6 +432090,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -430325,6 +432201,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -430564,6 +432441,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -430674,6 +432552,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -431135,6 +433014,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -431245,6 +433125,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -431350,6 +433231,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -431373,6 +433262,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -431416,6 +433313,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -431526,6 +433424,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -431637,6 +433536,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -431660,6 +433567,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -431687,6 +433602,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -431797,6 +433713,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -431957,6 +433874,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -432067,6 +433985,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -432189,6 +434108,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -432299,6 +434219,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -432481,6 +434402,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -432591,6 +434513,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -433029,6 +434952,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -433139,6 +435063,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -433400,6 +435325,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -433510,6 +435436,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -434378,6 +436305,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -434488,6 +436416,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -434785,6 +436714,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -434895,6 +436825,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -435396,6 +437327,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -435506,6 +437438,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -435628,6 +437561,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -435738,6 +437672,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -436415,6 +438350,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -436525,6 +438461,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -436647,6 +438584,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -436757,6 +438695,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -436863,6 +438802,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -436973,6 +438913,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -437095,6 +439036,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -437205,6 +439147,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -437311,6 +439254,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -437421,6 +439365,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -437543,6 +439488,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -437653,6 +439599,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -437759,6 +439706,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -437869,6 +439817,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438023,6 +439972,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438133,6 +440083,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438255,6 +440206,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438365,6 +440317,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438508,6 +440461,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438618,6 +440572,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438751,6 +440706,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438861,6 +440817,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439090,6 +441047,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439200,6 +441158,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439502,6 +441461,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439612,6 +441572,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439882,6 +441843,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439992,6 +441954,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440258,6 +442221,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -440368,6 +442332,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -440524,6 +442489,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440634,6 +442600,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440756,6 +442723,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -440866,6 +442834,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -441021,6 +442990,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -441131,6 +443101,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -441276,6 +443247,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -441386,6 +443358,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -441805,6 +443778,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -441915,6 +443889,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -442170,6 +444145,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -442280,6 +444256,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -442551,6 +444528,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -442661,6 +444639,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -443082,6 +445061,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -443192,6 +445172,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -443547,6 +445528,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -443657,6 +445639,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -443960,6 +445943,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -444070,6 +446054,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -444247,6 +446232,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -444357,6 +446343,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -444524,6 +446511,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -444634,6 +446622,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -444803,6 +446792,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -444913,6 +446903,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445072,6 +447063,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -445182,6 +447174,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -445351,6 +447344,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445461,6 +447455,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445620,6 +447615,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -445730,6 +447726,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -445852,6 +447849,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445962,6 +447960,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -446068,6 +448067,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446178,6 +448178,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446347,6 +448348,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -446457,6 +448459,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -446616,6 +448619,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446726,6 +448730,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446895,6 +448900,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447005,6 +449011,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447164,6 +449171,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -447274,6 +449282,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -447663,6 +449672,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447773,6 +449783,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -448328,6 +450339,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -448438,6 +450450,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -448645,6 +450658,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -448755,6 +450769,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -449158,6 +451173,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -449268,6 +451284,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -449472,6 +451489,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -449582,6 +451600,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -449720,6 +451739,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -449830,6 +451850,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -450003,6 +452024,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -450113,6 +452135,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -450462,6 +452485,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -450572,6 +452596,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -450965,6 +452990,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -451075,6 +453101,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -451558,6 +453585,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -451668,6 +453696,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -451889,6 +453918,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -451999,6 +454029,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -452176,6 +454207,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -452286,6 +454318,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -452556,6 +454589,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -452666,6 +454700,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -452804,6 +454839,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -452914,6 +454950,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453065,6 +455102,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -453175,6 +455213,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -453316,6 +455355,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453426,6 +455466,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453548,6 +455589,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -453658,6 +455700,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -453764,6 +455807,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453874,6 +455918,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453996,6 +456041,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454106,6 +456152,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454212,6 +456259,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -454322,6 +456370,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -454519,6 +456568,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454629,6 +456679,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454896,6 +456947,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455006,6 +457058,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455152,6 +457205,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455262,6 +457316,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455479,6 +457534,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455589,6 +457645,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455869,6 +457926,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455979,6 +458037,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456351,6 +458410,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -456461,6 +458521,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -456583,6 +458644,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456693,6 +458755,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456799,6 +458862,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -456909,6 +458973,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457069,6 +459134,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -457179,6 +459245,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -457301,6 +459368,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457411,6 +459479,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457594,6 +459663,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -457704,6 +459774,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458055,6 +460126,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -458165,6 +460237,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -458270,6 +460343,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -458293,6 +460374,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -458364,6 +460453,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458474,6 +460564,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458585,6 +460676,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -458608,6 +460707,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -458800,6 +460907,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -458910,6 +461018,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -459070,6 +461179,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -459180,6 +461290,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -459956,6 +462067,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -460066,6 +462178,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -460188,6 +462301,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -460298,6 +462412,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -460968,6 +463083,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -462991,6 +465107,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -463100,6 +465217,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -463208,6 +465326,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -465007,6 +467126,7 @@ export namespace Prisma {
     taxRegime?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -465226,6 +467346,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -465335,6 +467456,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -465443,6 +467565,7 @@ export namespace Prisma {
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -470057,6 +472180,14 @@ export namespace Prisma {
     targetAt?: Date | string | null
     status?: string
     note?: string | null
+    kind?: string | null
+    code?: string | null
+    clientName?: string | null
+    expectedRevenue?: number | null
+    annualGain?: number | null
+    startAt?: Date | string | null
+    budgetApprovedAt?: Date | string | null
+    budgetApprovedById?: string | null
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -472417,6 +474548,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -472439,6 +474578,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -472461,6 +474608,14 @@ export namespace Prisma {
     targetAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    kind?: NullableStringFieldUpdateOperationsInput | string | null
+    code?: NullableStringFieldUpdateOperationsInput | string | null
+    clientName?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedRevenue?: NullableFloatFieldUpdateOperationsInput | number | null
+    annualGain?: NullableFloatFieldUpdateOperationsInput | number | null
+    startAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    budgetApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -476505,6 +478660,7 @@ export namespace Prisma {
     validatedAt?: Date | string | null
     rejectionNote?: string | null
     paidAt?: Date | string | null
+    stage?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -476712,6 +478868,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -476733,6 +478890,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -476754,6 +478912,7 @@ export namespace Prisma {
     validatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectionNote?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stage?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

@@ -1,1 +1,0 @@
-import{t as e}from"./organisation-CMqnwzdR.js";async function t(t,n){let r=e(),i=await fetch(`/api${t}`,{credentials:`include`,cache:`no-store`,headers:r?{"X-Organisation":r}:{}});if(!i.ok)return!1;let a=document.createElement(`a`);return a.href=URL.createObjectURL(await i.blob()),a.download=n,a.click(),URL.revokeObjectURL(a.href),!0}export{t};

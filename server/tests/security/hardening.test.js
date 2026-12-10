@@ -123,7 +123,8 @@ describe('errors reveal nothing', () => {
     try {
       const res = await t.request('POST', '/contact', { json: { name: 'A', email: 'a@example.com', message: 'Bonjour' } });
       assert.equal(res.status, 500);
-      assert.deepEqual(res.body, { error: { message: 'Internal server error' } });
+      assert.match(res.body.error.reference, /^[0-9a-f]{8}$/, 'a short reference to quote to support');
+      assert.deepEqual(res.body, { error: { message: 'Internal server error', reference: res.body.error.reference } });
       assert.doesNotMatch(res.text, /contact_messages|relation|prisma|SQL|does not exist/i);
       assert.ok(errors.lines.some((l) => /contact_messages/.test(l)), 'the real cause is in the server log');
     } finally {

@@ -96,6 +96,7 @@ import {
   postProject,
   postProjectShare,
   putProject,
+  postProjectBudgetApproval,
   getOperations,
   getOperationScenario,
   getTradeReferences,
@@ -320,6 +321,8 @@ import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWat
 import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
 import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
+import { getAeFormalities, putAeFormalities, putAeStep } from '../controllers/finAeFormalities.controller.js';
+import { aeFormalitiesSchema, aeStepSchema } from '../validation/finBusiness.schemas.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
 import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
@@ -515,10 +518,12 @@ router.post('/entreprise/projets/:id/change/scenarios', validateBody(projectFxSc
 router.get('/entreprise/projets', asyncRoute(getProjects));
 router.post('/entreprise/projets', validateBody(createProjectSchema), once, asyncRoute(postProject));
 router.put('/entreprise/projets/:id', validateBody(updateProjectSchema), asyncRoute(putProject));
+// R42 (2026-12-09), ECR-0178: the reference budget, approved by a manager.
+router.post('/entreprise/projets/:id/budget/approuver', once, asyncRoute(postProjectBudgetApproval));
 router.post('/entreprise/projets/:id/jalons', validateBody(createMilestoneSchema), once, asyncRoute(postMilestone));
 router.post('/entreprise/projets/:id/jalons/:sub/:step(declarer|accepter|refuser)', validateBody(stepBodySchema), once, asyncRoute(postMilestoneStep));
 router.post('/entreprise/projets/:id/depenses', validateBody(createExpenseSchema), once, asyncRoute(postExpense));
-router.post('/entreprise/projets/:id/depenses/:sub/:step(justifier|valider|refuser|payer)', validateBody(stepBodySchema), once, asyncRoute(postExpenseStep));
+router.post('/entreprise/projets/:id/depenses/:sub/:step(justifier|valider|refuser|payer|facturer)', validateBody(stepBodySchema), once, asyncRoute(postExpenseStep));
 router.post('/entreprise/projets/:id/partages', validateBody(projectShareSchema), once, asyncRoute(postProjectShare));
 router.delete('/entreprise/projets/:id/partages/:sub', asyncRoute(deleteProjectShare));
 router.get('/entreprise/patrimoine', asyncRoute(getPatrimony));
@@ -694,6 +699,10 @@ router.post('/entreprise/creation/terminer', once, asyncRoute(postCreationDone))
 // R22-03: the start guide of the organisation's public (tab 09_PARCOURS).
 router.get('/entreprise/parcours', asyncRoute(getBusinessJourney));
 router.put('/entreprise/parcours/etapes/:key', validateBody(creationStepSchema), asyncRoute(putBusinessJourneyStep));
+// R42-04: the auto-entrepreneur's formalities.
+router.get('/entreprise/demarches', asyncRoute(getAeFormalities));
+router.put('/entreprise/demarches', validateBody(aeFormalitiesSchema), asyncRoute(putAeFormalities));
+router.put('/entreprise/demarches/etapes/:key', validateBody(aeStepSchema), asyncRoute(putAeStep));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
 router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));

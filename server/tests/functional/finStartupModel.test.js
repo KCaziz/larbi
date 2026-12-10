@@ -213,7 +213,8 @@ describe('ECR-0069 — shareholders register', () => {
     assert.equal(line.details.reason, 'Saisie en double');
   });
 
-  test('who reads and who keeps the register; the diaspora has it', async () => {
+  // R42 (2026-12-10): ECR-0069 is the Start-uppeur's and the Startup's alone (02_ECRANS « Publics »).
+  test('who reads and who keeps the register; only the start-ups have it', async () => {
     const { call, ok, member } = await setUp();
     await ok('PUT', '/associes/capital', { partsAutorisees: 10 });
     const collaborator = await member('collaborator');
@@ -223,9 +224,9 @@ describe('ECR-0069 — shareholders register', () => {
     assert.equal((await call('PUT', '/associes/capital', { partsAutorisees: 20 }, accountant)).status, 403);
 
     const diaspora = await setUp('PUB-10');
-    assert.equal((await diaspora.call('GET', '/associes')).status, 200);
+    assert.equal((await diaspora.call('GET', '/associes')).body.error.details.reason, 'moduleNotForPublic');
     const pme = await setUp('PUB-06');
-    assert.equal((await pme.call('GET', '/associes')).status, 200, 'the PME has the funding module too');
+    assert.equal((await pme.call('GET', '/associes')).body.error.details.reason, 'moduleNotForPublic', 'the funding module does not bring the register');
     const other = await setUp();
     assert.equal((await other.call('GET', '/associes')).body.partsEmises, 0, 'each organisation its own register');
   });

@@ -18,7 +18,8 @@ import {
   REMINDER_CHANNELS,
 } from '../constants/finBusiness.js';
 import { MANDATE_SCOPES, ORGANIZATION_PUBLICS, ORGANIZATION_ROLES } from '../constants/finOrganization.js';
-import { addExpense, addHoldingValue, addMilestone, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, revokeShare, shareProject, updateProject } from '../services/finDiaspora.service.js';
+import { projectFrame } from '../constants/finProjects.js';
+import { addExpense, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, revokeShare, shareProject, updateProject } from '../services/finDiaspora.service.js';
 import {
   addCommitment,
   createAbsence,
@@ -423,7 +424,13 @@ export async function getOperationScenario(req, res) {
 // project: its managers, or a share in force (CNV-14).
 
 export async function getProjects(req, res) {
-  res.json({ projets: await listProjects(prisma, await resolve(req, 'project.read')) });
+  const ctx = await resolve(req, 'project.read');
+  // R42: the frame of the project space of this public — its types, their models, its functions.
+  res.json({ projets: await listProjects(prisma, ctx), cadre: projectFrame(ctx.business.publicKey ?? null), organisation: { id: ctx.business.id, name: ctx.business.name, publicKey: ctx.business.publicKey ?? null, currency: ctx.business.currency } });
+}
+
+export async function postProjectBudgetApproval(req, res) {
+  res.json({ projet: await approveBudget(prisma, await resolve(req, 'project.read'), req.params.id, req.get('if-match')) });
 }
 
 export async function postProject(req, res) {
@@ -532,7 +539,7 @@ export async function postAbsenceStep(req, res) {
 }
 
 export async function getCampaigns(req, res) {
-  res.json({ campagnes: await listCampaigns(prisma, await resolve(req, 'finance.read')) });
+  res.json({ campagnes: await listCampaigns(prisma, await resolve(req, 'crowdfunding.read')) });
 }
 
 export async function postCampaign(req, res) {
@@ -794,7 +801,7 @@ export async function putCampaignPlatform(req, res) {
 }
 
 export async function getCampaignReports(req, res) {
-  res.json({ rapports: await listReports(prisma, await resolve(req, 'finance.read'), req.params.id) });
+  res.json({ rapports: await listReports(prisma, await resolve(req, 'crowdfunding.read'), req.params.id) });
 }
 
 export async function postCampaignReport(req, res) {
@@ -806,7 +813,7 @@ export async function postCampaignReportValidation(req, res) {
 }
 
 export async function getCampaignReportCsv(req, res) {
-  sendCsv(res, 'fincludia-rapport-campagne.csv', await ownReportCsv(prisma, await resolve(req, 'finance.read'), req.params.id, req.params.sub));
+  sendCsv(res, 'fincludia-rapport-campagne.csv', await ownReportCsv(prisma, await resolve(req, 'crowdfunding.read'), req.params.id, req.params.sub));
 }
 
 export async function getRequestMessages(req, res) {

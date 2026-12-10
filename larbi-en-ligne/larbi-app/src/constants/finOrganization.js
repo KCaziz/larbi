@@ -72,6 +72,11 @@ export const PERMISSIONS = {
   // A request to a partner shares the organisation's data: its managers decide (ECR-0161).
   'partners.request': ['owner', 'finance_manager'],
   'crowdfunding.manage': ['owner', 'finance_manager'],
+  // R42 (2026-12-09): reading the campaigns and the receivables to finance, as finance.read did; preparing a
+  // batch of receivables, as partners.request did. Their own actions so they follow their public (finPublicModules).
+  'crowdfunding.read': FINANCE_READERS,
+  'factoring.read': FINANCE_READERS,
+  'factoring.write': ['owner', 'finance_manager'],
   // Lot G, second part. Payroll: amounts, so not every HR reader; a run is
   // validated by another person than the one who prepared it.
   'payroll.read': ['owner', 'hr_manager', 'finance_manager', 'accountant_internal'],
@@ -141,6 +146,9 @@ export const PERMISSIONS = {
   // ECR-0103 (2026-12-09): the financial debts — read like the figures, kept by those who keep the books.
   'debt.read': FINANCE_READERS,
   'debt.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // R42-04 (2026-12-10): the auto-entrepreneur's formalities — read by its members, kept by those who run it.
+  'formalities.read': FINANCE_READERS,
+  'formalities.write': ['owner', 'finance_manager'],
   // ECR-0182 (2026-12-07): the risks and incidents of the projects — no amount, read by every member; kept by
   // those who run the projects; arbitrated by the owner and the finance manager (DEFAULT).
   'projectrisk.read': ORGANIZATION_ROLES,
@@ -168,6 +176,9 @@ export const MANDATE_SCOPE_OF = {
   'customers.read': ['finance'],
   'projectrisk.read': ['finance', 'documents'],
   'debt.read': ['finance'],
+  'formalities.read': ['documents'],
+  'crowdfunding.read': ['finance', 'documents'],
+  'factoring.read': ['finance', 'documents'],
   'transition.read': ['finance'],
   // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
   'trade.read': ['finance', 'documents'],

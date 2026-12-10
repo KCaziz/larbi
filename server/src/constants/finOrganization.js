@@ -146,6 +146,9 @@ export const PERMISSIONS = {
   // ECR-0103 (2026-12-09): the financial debts — read like the figures, kept by those who keep the books.
   'debt.read': FINANCE_READERS,
   'debt.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // R42-04 (2026-12-10): the auto-entrepreneur's formalities — read by its members, kept by those who run it.
+  'formalities.read': FINANCE_READERS,
+  'formalities.write': ['owner', 'finance_manager'],
   // ECR-0182 (2026-12-07): the risks and incidents of the projects — no amount, read by every member; kept by
   // those who run the projects; arbitrated by the owner and the finance manager (DEFAULT).
   'projectrisk.read': ORGANIZATION_ROLES,
@@ -173,6 +176,7 @@ export const MANDATE_SCOPE_OF = {
   'customers.read': ['finance'],
   'projectrisk.read': ['finance', 'documents'],
   'debt.read': ['finance'],
+  'formalities.read': ['documents'],
   'crowdfunding.read': ['finance', 'documents'],
   'factoring.read': ['finance', 'documents'],
   'transition.read': ['finance'],

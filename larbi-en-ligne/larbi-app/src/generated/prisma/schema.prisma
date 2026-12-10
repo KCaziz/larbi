@@ -2693,6 +2693,8 @@ model FinBusiness {
   creationSteps        Json?
   // R22-03 (2026-12-08): the steps of the public's journey that were ticked.
   journeySteps         Json?
+  // R42-04 (2026-12-10): an auto-entrepreneur's formalities — registration steps, declared activity, card dates.
+  aeFormalities        Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
   scope                String                         @default("business") @db.VarChar(20)
@@ -3161,27 +3163,38 @@ model FinBusinessOperationPiece {
 
 // P13-05, lot E: a project in Algeria followed from abroad (ECR-0374).
 model FinBusinessProject {
-  fxScenarios    FinBusinessFxScenario[]
-  projectRisks   FinBusinessProjectRisk[]
-  id             String                        @id @default(uuid())
-  businessId     String
-  business       FinBusiness                   @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  name           String                        @db.VarChar(160)
-  nature         String                        @db.VarChar(20)
-  location       String?                       @db.VarChar(160)
-  managerName    String?                       @db.VarChar(160)
-  budget         Float
-  currency       String                        @db.Char(3)
-  fundsConfirmed Float                         @default(0)
-  targetAt       DateTime?
-  status         String                        @default("planned") @db.VarChar(12)
-  note           String?                       @db.VarChar(300)
-  version        Int                           @default(1)
-  createdAt      DateTime                      @default(now())
-  updatedAt      DateTime                      @updatedAt
-  milestones     FinBusinessProjectMilestone[]
-  expenses       FinBusinessProjectExpense[]
-  shares         FinBusinessProjectShare[]
+  fxScenarios        FinBusinessFxScenario[]
+  projectRisks       FinBusinessProjectRisk[]
+  id                 String                        @id @default(uuid())
+  businessId         String
+  business           FinBusiness                   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name               String                        @db.VarChar(160)
+  nature             String                        @db.VarChar(20)
+  location           String?                       @db.VarChar(160)
+  managerName        String?                       @db.VarChar(160)
+  budget             Float
+  currency           String                        @db.Char(3)
+  fundsConfirmed     Float                         @default(0)
+  targetAt           DateTime?
+  status             String                        @default("planned") @db.VarChar(12)
+  note               String?                       @db.VarChar(300)
+  // R42 (2026-12-09): the project space of every public (ECR-0177 to ECR-0182) — the type of its public
+  // (constants/finProjects.js), a code, its client and the revenue expected from it, the yearly gain of an
+  // investment, a start, and the reference budget approved by a manager (the earned value needs it).
+  kind               String?                       @db.VarChar(24)
+  code               String?                       @db.VarChar(40)
+  clientName         String?                       @db.VarChar(160)
+  expectedRevenue    Float?
+  annualGain         Float?
+  startAt            DateTime?
+  budgetApprovedAt   DateTime?
+  budgetApprovedById String?
+  version            Int                           @default(1)
+  createdAt          DateTime                      @default(now())
+  updatedAt          DateTime                      @updatedAt
+  milestones         FinBusinessProjectMilestone[]
+  expenses           FinBusinessProjectExpense[]
+  shares             FinBusinessProjectShare[]
 
   @@index([businessId])
   @@map("fin_business_projects")
@@ -3227,6 +3240,8 @@ model FinBusinessProjectExpense {
   validatedAt   DateTime?
   rejectionNote String?            @db.VarChar(300)
   paidAt        DateTime?
+  // R42, ECR-0181: committed (an order, a contract), then invoiced; paid is its date.
+  stage         String             @default("invoiced") @db.VarChar(10)
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
 
@@ -6204,4 +6219,23 @@ model FinBusinessLoan {
 
   @@index([businessId, status])
   @@map("fin_business_loans")
+}
+
+// 2026-12-10: the technical incidents (server errors, slow answers, errors met by a browser), kept 30 days.
+model TechIncident {
+  id         String   @id @default(cuid())
+  kind       String   @db.VarChar(12)
+  method     String   @db.VarChar(8)
+  route      String   @db.VarChar(191)
+  status     Int?
+  durationMs Int?
+  message    String?  @db.VarChar(300)
+  reference  String?  @db.VarChar(16)
+  page       String?  @db.VarChar(191)
+  userId     String?  @db.VarChar(191)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+  @@map("tech_incidents")
 }

@@ -151,11 +151,19 @@ describe('R24 — the tax calendar and the annual return, by category', () => {
     assert.match(csv.headers.get('content-type'), /text\/csv/);
     assert.ok(csv.text.includes('compteResultat;ventes;100000.00'));
 
+    // R42 (2026-12-10): a liberal profession does not keep the books itself (ECR-0243 to ECR-0249); the accounting
+    // firm it gave a mandate to (ECR-0251) keeps them for it.
     const liberal = await company('PUB-01');
-    const fee = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: liberal.owner, headers: { ...liberal.as, 'Idempotency-Key': 'r24-bnc-1' }, json: entry('Honoraires', [{ account: '512', debit: 5000000 }, { account: '706', credit: 5000000 }]) });
-    await t.request('POST', `/fin/entreprise/compta/ecritures/${fee.body.ecriture.id}/valider`, { user: liberal.owner, headers: liberal.as, json: {} });
-    const rent = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: liberal.owner, headers: { ...liberal.as, 'Idempotency-Key': 'r24-bnc-2' }, json: entry('Loyer', [{ account: '613', debit: 1200000 }, { account: '512', credit: 1200000 }]) });
-    await t.request('POST', `/fin/entreprise/compta/ecritures/${rent.body.ecriture.id}/valider`, { user: liberal.owner, headers: liberal.as, json: {} });
+    assert.equal((await t.request('POST', '/fin/entreprise/compta/ecritures', { user: liberal.owner, headers: { ...liberal.as, 'Idempotency-Key': 'r24-bnc-0' }, json: sale })).body.error.details.reason, 'moduleNotForPublic');
+    const f = await firm();
+    const granted = await t.request('POST', '/fin/entreprise/cabinets/mandats', { user: liberal.owner, headers: liberal.as, json: { spaceId: f.space.id, documents: true, finance: true, financing: false, purpose: 'Tenue des comptes', consent: true } });
+    assert.equal(granted.status, 201, JSON.stringify(granted.body).slice(0, 200));
+    const books = { 'X-Cabinet': f.space.id, 'X-Organisation': liberal.org.id };
+    const fee = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: f.manager, headers: { ...books, 'Idempotency-Key': 'r24-bnc-1' }, json: entry('Honoraires', [{ account: '512', debit: 5000000 }, { account: '706', credit: 5000000 }]) });
+    assert.equal(fee.status, 201, JSON.stringify(fee.body).slice(0, 200));
+    await t.request('POST', `/fin/entreprise/compta/ecritures/${fee.body.ecriture.id}/valider`, { user: f.manager, headers: books, json: {} });
+    const rent = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: f.manager, headers: { ...books, 'Idempotency-Key': 'r24-bnc-2' }, json: entry('Loyer', [{ account: '613', debit: 1200000 }, { account: '512', credit: 1200000 }]) });
+    await t.request('POST', `/fin/entreprise/compta/ecritures/${rent.body.ecriture.id}/valider`, { user: f.manager, headers: books, json: {} });
     const g13 = (await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}`, { user: liberal.owner, headers: liberal.as })).body;
     assert.equal(g13.modele, 'g13');
     assert.equal(g13.tableaux.recettes.total, 5000000);

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import healthRoutes from './health.routes.js';
+import incidentsRoutes from './incidents.routes.js';
 import authRoutes from './auth.routes.js';
 import learnRoutes from './learn.routes.js';
 import adminRoutes from './admin.routes.js';
@@ -54,6 +55,7 @@ import finInvestorsPublicRoutes from './finInvestorsPublic.routes.js';
 const router = Router();
 
 router.use('/health', healthRoutes);
+router.use('/incidents', incidentsRoutes);
 router.use('/auth', authRoutes);
 router.use('/admin', adminRoutes);
 router.use('/learn', learnRoutes);

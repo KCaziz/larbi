@@ -20,6 +20,7 @@ const PUBLIC = new Set([
   'POST /api/auth/reinitialiser',
   'POST /api/auth/logout',
   'POST /api/contact',
+  'POST /api/incidents',
   // R26-05: the law 18-07 form, signed in or not; R26-08: the public regulatory watch.
   'POST /api/donnees/demandes',
   'GET /api/veille',

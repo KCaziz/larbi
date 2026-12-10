@@ -114,7 +114,7 @@ export const PUBLIC_MODULES = {
   // R42 (2026-12-09): the parts of each public, as the server's modules give them (projects for every public,
   // the patrimony for the diaspora, the debt and its coverage where the public has the debt module).
   'PUB-01': ['sales', 'projects', 'funding', 'accounting'],
-  'PUB-02': ['sales', 'projects', 'funding', 'accounting', 'transition'],
+  'PUB-02': ['formalities', 'sales', 'projects', 'funding', 'accounting', 'transition'],
   'PUB-03': ['validation', 'investors', 'projects', 'funding'],
   'PUB-04': ['validation', 'investors', 'sales', 'analytics', 'projects', 'funding', 'risks', 'hr', 'payroll', 'accounting'],
   'PUB-05': ['sales', 'stock', 'purchasing', 'projects', 'funding', 'risks', 'hr', 'payroll', 'accounting'],

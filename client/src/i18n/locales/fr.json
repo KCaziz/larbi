@@ -93,7 +93,8 @@
       "platform": "Plateforme",
       "company": "Entreprise",
       "info": "Informations"
-    }
+    },
+    "madeBy": "Site réalisé par"
   },
   "theme": {
     "toggleToLight": "Passer au mode clair",
@@ -928,7 +929,8 @@
       "partners": "Partenaires",
       "forum": "Forum",
       "regWatch": "Veille réglementaire",
-      "dataRequests": "Demandes sur les données"
+      "dataRequests": "Demandes sur les données",
+      "incidents": "Incidents techniques"
     },
     "shell": {
       "title": "Administration",
@@ -3411,7 +3413,11 @@
       "businessPassport": "complétez l’identité fiscale, les règlements et les comptes de votre organisation",
       "businessFinancing": "émettez des factures avec un client identifié (NIF) et une échéance",
       "partnerTraining": "notez la présence et affectez la formation à la cohorte",
-      "subscriptions": "ajoutez vos abonnements (téléphone, internet…) comme dépenses régulières"
+      "subscriptions": "ajoutez vos abonnements (téléphone, internet…) comme dépenses régulières",
+      "projectApprove": "approuvez le budget de référence et acceptez un jalon",
+      "projectMilestoneDates": "datez les jalons du projet",
+      "projectCommitted": "enregistrez les commandes et contrats engagés",
+      "projectGain": "indiquez le gain annuel attendu"
     },
     "days_one": "{{count, number}} jour",
     "days_other": "{{count, number}} jours"
@@ -6011,7 +6017,8 @@
         "profileRequired": "Décrivez d'abord votre situation.",
         "targetNotAllowed": "Ce statut n'est pas un parcours possible depuis votre statut actuel.",
         "noTarget": "Listez d'abord les démarches d'un statut.",
-        "statusUnknown": "Ce statut n'est pas dans la liste."
+        "statusUnknown": "Ce statut n'est pas dans la liste.",
+        "cardEndsBeforeIssue": "La date de fin de la carte doit venir après sa date de délivrance."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6229,7 +6236,28 @@
         "treasury": "Trésorerie",
         "pilotage": "Pilotage",
         "financing": "Financement",
-        "activity": "Activité et équipe"
+        "activity": "Activité et équipe",
+        "welcome": "Accueil",
+        "fees": "Honoraires",
+        "obligations": "Obligations",
+        "practice": "Mon cabinet",
+        "formalities": "Démarches",
+        "selling": "Vendre",
+        "management": "Gestion",
+        "growth": "Se développer",
+        "buying": "Acheter",
+        "managing": "Gérer",
+        "forecasting": "Prévoir",
+        "industrial": "Direction industrielle",
+        "production": "Production et qualité",
+        "costs": "Coûts",
+        "stocks": "Stocks",
+        "finances": "Finances",
+        "investments": "Investissements",
+        "microImport": "Micro-importation",
+        "internationalTrade": "Commerce international",
+        "diaspora": "Projets et patrimoine",
+        "validation": "Valider le projet"
       },
       "stepStart": "Solde de départ",
       "stepPlan": "Le plan semaine par semaine",
@@ -6239,17 +6267,26 @@
       "tabsByPublic": {
         "PUB-01": {
           "sales": "Honoraires et factures",
-          "accounting": "Obligations et comptabilité"
+          "accounting": "Échéancier fiscal et social",
+          "steer": "Trésorerie et prévision",
+          "funding": "Financement et passeport professionnel"
         },
         "PUB-02": {
           "sales": "Ventes et factures",
-          "accounting": "Obligations fiscales et sociales"
+          "accounting": "Obligations fiscales et sociales",
+          "company": "Inscription, statut et carte",
+          "steer": "Dépenses et prévision de trésorerie",
+          "funding": "Financement et passeport",
+          "transition": "Passage à une structure supérieure"
         },
         "PUB-03": {
           "funding": "Financement du projet"
         },
         "PUB-07": {
-          "stock": "Stocks et matières"
+          "stock": "Stocks et matières",
+          "home": "Accueil de la direction industrielle",
+          "analytics": "Coût de revient et marges",
+          "steer": "Prévision de trésorerie industrielle"
         },
         "PUB-08": {
           "trade": "Opérations de micro-importation",
@@ -6260,7 +6297,8 @@
         },
         "PUB-10": {
           "projects": "Projets en Algérie",
-          "funding": "Financement des projets"
+          "funding": "Financement des projets",
+          "patrimony": "Patrimoine multi-pays"
         },
         "PUB-06": {
           "home": "Accueil de la direction financière",
@@ -6274,6 +6312,11 @@
           "risks": "Dette et couverture",
           "tools": "Diagnostic et comparateurs",
           "funding": "Factures mobilisables, financement et passeport"
+        },
+        "PUB-05": {
+          "home": "Cockpit du commerce et caisse",
+          "steer": "BFR et prévision de caisse",
+          "accounting": "Obligations de l’entreprise"
         }
       },
       "variantOf": "Variante de",
@@ -14312,6 +14355,98 @@
         "lancement": "Lancement",
         "premiersClients": "Premiers clients"
       }
+    }
+  },
+  "aeFormalities": {
+    "title": "Mes démarches d'auto-entrepreneur",
+    "intro": "FINCLUDIA ne fait pas l'inscription à votre place : cochez chaque étape quand elle est faite, la date est gardée. Les pièces se rangent dans vos documents.",
+    "stepsTitle": "Inscription et statut",
+    "progress": "{{done}} étape(s) faite(s) sur {{total}}",
+    "markDone": "Fait",
+    "doneOn": "Fait le {{date}}",
+    "openDocuments": "Ouvrir mes documents",
+    "steps": {
+      "activite": {
+        "title": "Vérifier que mon activité peut s'exercer sous ce statut",
+        "hint": "Cherchez votre activité dans la liste officielle des activités de l'auto-entrepreneur (ANAE) et notez son code."
+      },
+      "pieces": {
+        "title": "Réunir les pièces demandées",
+        "hint": "Rangez-les dans vos documents, avec leur date : vous les retrouverez pour la demande et pour votre dossier."
+      },
+      "depot": {
+        "title": "Faire ma demande d'inscription",
+        "hint": "Auprès de l'organisme chargé du statut (ANAE). FINCLUDIA ne fait pas cette démarche à votre place."
+      },
+      "carte": {
+        "title": "Recevoir ma carte d'auto-entrepreneur",
+        "hint": "Indiquez plus bas sa date de délivrance et sa date de fin : un rappel s'affiche avant qu'elle expire."
+      },
+      "casnos": {
+        "title": "M'affilier à la sécurité sociale des non-salariés (CASNOS)",
+        "hint": "Gardez l'attestation d'affiliation dans vos documents."
+      },
+      "compte": {
+        "title": "Séparer l'argent de l'activité",
+        "hint": "Un compte ou une caisse réservés à l'activité rendent le suivi des recettes plus simple."
+      }
+    },
+    "profileTitle": "Mon activité et ma carte",
+    "residence": "Résidence",
+    "notSaid": "Non indiquée",
+    "residences": {
+      "resident": "Je réside en Algérie",
+      "non_resident": "Je réside à l'étranger"
+    },
+    "startDate": "Début de l'activité",
+    "activityNotice": "La liste officielle des activités n'est pas encore chargée dans FINCLUDIA : indiquez l'activité telle qu'elle figure sur votre carte ou sur la liste officielle.",
+    "activity": "Activité",
+    "activityCode": "Code de l'activité",
+    "activityDomain": "Domaine",
+    "declared": "Activité déclarée par vous : FINCLUDIA ne la vérifie pas.",
+    "cardIssued": "Carte délivrée le",
+    "cardExpires": "Carte valable jusqu'au",
+    "cardReminder": "Un rappel s'affiche {{count}} jours avant la fin de validité de la carte.",
+    "save": "Enregistrer",
+    "saved": "Démarches enregistrées.",
+    "card": {
+      "expired": "Votre carte n'est plus valable depuis le {{date}} : pensez à la renouveler.",
+      "soon_one": "Votre carte expire dans {{count}} jour, le {{date}} : pensez à la renouveler.",
+      "soon_other": "Votre carte expire dans {{count}} jours, le {{date}} : pensez à la renouveler.",
+      "valid": "Carte valable jusqu'au {{date}}."
+    }
+  },
+  "adminIncidents": {
+    "title": "Incidents techniques",
+    "intro": "Ce qui s'est mal passé en ligne : erreurs du serveur, réponses lentes (2 secondes ou plus) et erreurs rencontrées dans les navigateurs. Gardés 30 jours, sans donnée personnelle.",
+    "kind": "Type",
+    "all": "Tous",
+    "period": "Période",
+    "days_one": "Dernier jour",
+    "days_other": "{{count}} derniers jours",
+    "none": "Aucun incident sur cette période.",
+    "byRoute": "Adresses les plus touchées",
+    "latest": "Derniers incidents",
+    "seconds": "{{value}} s",
+    "kinds": {
+      "server": "Erreur du serveur",
+      "slow": "Réponse lente",
+      "client": "Erreur vue par l'utilisateur",
+      "network": "Pas de réponse (réseau)"
+    },
+    "cols": {
+      "kind": "Type",
+      "route": "Adresse",
+      "count": "Nombre",
+      "avg": "Durée moyenne",
+      "max": "Durée maximale",
+      "last": "Dernière fois",
+      "at": "Quand",
+      "status": "Code",
+      "duration": "Durée",
+      "page": "Écran",
+      "message": "Message technique",
+      "reference": "Référence"
     }
   }
 }

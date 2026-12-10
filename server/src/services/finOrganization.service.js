@@ -10,7 +10,7 @@ import { HttpError } from '../utils/httpError.js';
 import { BUSINESS_SPACES, PUBLICS_OF_SPACE, spaceOfPublic } from '../constants/userSpaces.js';
 import { openSolution, openSpace, reachesPublic, solutionsOf, spacesOf } from './userSpaces.service.js';
 import { INTERNATIONAL_SOLUTIONS } from '../constants/userSpaces.js';
-import { ACTION_MODULE, PUBLIC_OF_ACCOUNT_TYPE, actionOpenTo, modulesOf } from '../constants/finPublicModules.js';
+import { ACTION_MODULE, PUBLIC_OF_ACCOUNT_TYPE, actionOpenTo, actionOpenToRole, modulesOf } from '../constants/finPublicModules.js';
 
 // R22 (2026-11-29): the business space a request is made from — header
 // `X-Espace`, « professionnel » or « international ». Each space has its own
@@ -100,10 +100,10 @@ export async function resolveOrganization(prisma, req, action, options = {}) {
   const ctx = await resolveMember(prisma, req, action, options);
   if (!ctx) return ctx;
   const publicKey = ctx.business.publicKey ?? null;
-  if (!actionOpenTo(action, publicKey)) {
+  if (!actionOpenToRole(action, publicKey, ctx.role)) {
     throw new HttpError(403, 'This module is not part of this public', { reason: 'moduleNotForPublic', module: ACTION_MODULE[action], publicKey });
   }
-  return { ...ctx, permissions: ctx.permissions.filter((name) => actionOpenTo(name, publicKey)), modules: modulesOf(publicKey) };
+  return { ...ctx, permissions: ctx.permissions.filter((name) => actionOpenToRole(name, publicKey, ctx.role)), modules: modulesOf(publicKey) };
 }
 
 async function resolveMember(prisma, req, action, { optional = false } = {}) {

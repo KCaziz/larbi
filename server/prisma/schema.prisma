@@ -2693,6 +2693,8 @@ model FinBusiness {
   creationSteps        Json?
   // R22-03 (2026-12-08): the steps of the public's journey that were ticked.
   journeySteps         Json?
+  // R42-04 (2026-12-10): an auto-entrepreneur's formalities — registration steps, declared activity, card dates.
+  aeFormalities        Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
   scope                String                         @default("business") @db.VarChar(20)
@@ -6217,4 +6219,23 @@ model FinBusinessLoan {
 
   @@index([businessId, status])
   @@map("fin_business_loans")
+}
+
+// 2026-12-10: the technical incidents (server errors, slow answers, errors met by a browser), kept 30 days.
+model TechIncident {
+  id         String   @id @default(cuid())
+  kind       String   @db.VarChar(12)
+  method     String   @db.VarChar(8)
+  route      String   @db.VarChar(191)
+  status     Int?
+  durationMs Int?
+  message    String?  @db.VarChar(300)
+  reference  String?  @db.VarChar(16)
+  page       String?  @db.VarChar(191)
+  userId     String?  @db.VarChar(191)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+  @@map("tech_incidents")
 }

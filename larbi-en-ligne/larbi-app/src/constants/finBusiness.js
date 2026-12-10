@@ -308,6 +308,15 @@ export const BUSINESS_FORMULAS = [
   { id: 'E105', fn: 'fileCompleteness', unit: 'ratio', version: 1, label: 'Complétude du dossier de financement', rule: 'éléments présents / 5 : NIF, registre du commerce, factures émises, solde de trésorerie constaté, écritures validées', condition: '—' },
   { id: 'E106', fn: 'fxExposed', unit: 'money', version: 1, label: 'Montants exposés au change', rule: 'Σ reste dû (contre-valeur) des factures en devise non soldées', condition: 'Au moins une facture en devise non soldée' },
   { id: 'E107', fn: 'costCentresCost', unit: 'money', version: 1, label: 'Coûts imputés aux centres', rule: 'Σ achats hors taxe nets des avoirs imputés à un centre de coût, sur le mois', condition: 'Au moins un centre de coût' },
+  // R42 (2026-12-09): the project space (ECR-0179 tableau de bord d'un projet, ECR-0181 coûts et engagements).
+  { id: 'E108', fn: 'earnedValue', unit: 'money', version: 1, label: 'Valeur acquise (EV)', rule: 'budget de référence × Σ poids des jalons acceptés / Σ poids des jalons', condition: 'Budget de référence approuvé et au moins un jalon ; seuls les jalons acceptés comptent' },
+  { id: 'E109', fn: 'plannedValue', unit: 'money', version: 1, label: 'Valeur planifiée (PV)', rule: 'budget de référence × Σ poids des jalons dont l’échéance est passée / Σ poids des jalons', condition: 'Budget de référence approuvé et des jalons datés' },
+  { id: 'E110', fn: 'costPerformanceIndex', unit: 'points', version: 1, label: 'Indice de performance des coûts (CPI)', rule: 'valeur acquise / coût réel (dépenses facturées validées)', condition: 'Une valeur acquise et un coût réel positif' },
+  { id: 'E111', fn: 'schedulePerformanceIndex', unit: 'points', version: 1, label: 'Indice de performance des délais (SPI)', rule: 'valeur acquise / valeur planifiée', condition: 'Une valeur planifiée positive' },
+  { id: 'E112', fn: 'estimateAtCompletion', unit: 'money', version: 1, label: 'Estimation du coût à terminaison (EAC)', rule: 'budget de référence / CPI', condition: 'Un CPI positif ; signalé non fiable tant qu’il repose sur peu de jalons' },
+  { id: 'E113', fn: 'remainingCommitted', unit: 'money', version: 1, label: 'Reste engagé', rule: 'Σ coûts engagés non encore facturés (hors refusés)', condition: 'Dans la devise du projet ; cours daté pour chaque coût en devise' },
+  { id: 'E114', fn: 'projectMargin', unit: 'money', version: 1, label: 'Marge du projet', rule: 'revenu attendu du client - coût réel (prévue : - budget de référence)', condition: 'Un revenu attendu déclaré ; indicative, ce n’est pas un résultat comptable' },
+  { id: 'E115', fn: 'paybackMonths', unit: 'months', version: 1, label: 'Délai de retour', rule: 'budget du projet / gain annuel attendu × 12', condition: 'Un gain annuel attendu positif ; hypothèse déclarée, non un fait' },
   { id: 'E010', fn: 'averageSettlementDays', unit: 'days', version: 1, label: 'Délai moyen de règlement', rule: 'moyenne(date_règlement - date_émission) pondérée par le montant réglé', condition: 'Documents soldés uniquement : un document en cours n’a pas de délai' },
 ];
 

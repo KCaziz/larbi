@@ -278,6 +278,7 @@ const REASONS = [
   'keysNot100',
   'centerTwice',
   'documentNotFound',
+  'cardEndsBeforeIssue',
 ];
 
 export function invoicingError(t, err) {

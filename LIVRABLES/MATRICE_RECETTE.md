@@ -1,6 +1,6 @@
 # Matrice des livrables et recette
 
-> Généré le 2026-12-08 par `node server/scripts/generate-deliverables.js` depuis `TASKS.md` et `server/tests/`. Ne pas modifier à la main.
+> Généré le 2026-12-10 par `node server/scripts/generate-deliverables.js` depuis `TASKS.md` et `server/tests/`. Ne pas modifier à la main.
 
 Livrable de l'**annexe 2** du contrat, dont le tableau est fourni vide (livrable / prévu / livré / test / réserve).
 
@@ -8,7 +8,7 @@ La colonne « Test / résultat » renvoie à la suite automatisée : `npm test` 
 
 **136 livrables sur 147** sont terminés et vérifiés. **2** sont bloqués par une décision ou une donnée du client.
 
-Suite de tests : 289 fichiers (consistency : 5, e2e : 60, functional : 131, security : 50, unit : 43).
+Suite de tests : 293 fichiers (consistency : 5, e2e : 61, functional : 134, security : 50, unit : 43).
 
 | Livrable | Prévu | Livré | Test / résultat | Réserve / correction |
 | --- | --- | --- | --- | --- |

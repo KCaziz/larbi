@@ -4,8 +4,9 @@ Version courte du 2026-12-08 : une ligne par point de recette, avec son statut. 
 
 ## Encore ouvert
 
-- R25-05 — Lenteur du site en ligne — `⏳ à analyser` (R25 — Retours du client du 2026-12-01 (`test.txt`))
+- R25-05 — Lenteur du site en ligne — `🟡 en cours` : tâche cron de réveil en place (confirmé le 2026-12-10) ; journal des incidents livré (R43-01), à lire quelques jours après la mise en ligne pour cibler les écrans lents (R25 — Retours du client du 2026-12-01 (`test.txt`))
 - R26-07 — Lenteur en ligne : premières actions — `🟡 en partie` (R26 — Retours du client du 2026-12-02 (`test.txt`))
+- R43-03 — Accélérer les écrans lents relevés par le journal des incidents — `⏳ après la mise en ligne` (R43 — Retours du 2026-12-10)
 - R35-01 — « La newsletter n'est pas encore disponible » (en ligne) — `⏳ réglage hébergeur` (R35 — Retours du 2026-12-06 (`test.txt`))
 - R36-02 — Newsletter et mot de passe oublié en ligne : boîte mail à brancher — `⏳ réglage hébergeur` (R36 — Retours du 2026-12-06 (suite))
 - P-03 — Mise en ligne — `⏳ à faire` (Lot P — Production PMI (2026-12-06, `public_cible/`))
@@ -433,3 +434,17 @@ Version courte du 2026-12-08 : une ligne par point de recette, avec son statut. 
 - R41-04 — Espace PME renforcé : 30 indicateurs de plus branchés (dette, échéances à 12 mois, couverture de la dette, résultat et ratios issus de la comptabilité, rotation des stocks, cycle de trésorerie, obligations, complétude du dossier…) ; nouveau registre des dettes (ECR-0103, dans « Risques, dette et couverture ») ; menu PME en Direction financière / Performance / Trésorerie / Pilotage / Financement ; « Projets financiers » ouvert aux PME, PMI et micro-entreprises — `✅ fait le 2026-12-09`
 - R41-05 — Parcours de démarrage des espaces pro : version détaillée du classeur (7 à 13 étapes selon le public), chaque étape ouvre son écran ; les étapes cochées avant ce changement repartent de zéro — `✅ fait le 2026-12-09`
 - R41-06 — Publics du référentiel sans parcours dans l'Académie (demandeur d'emploi, colocataire, couple, famille, artisan, porteur de projet) — `❌ refusé le 2026-12-09, non retenu`
+
+### R42 — Retours du 2026-12-09 (circuit par public, gestion de projet)
+- R42-01 — Chaque public ne voit que les sections prévues pour lui dans le référentiel ; le serveur refuse les autres (ex. l'auto-entrepreneur n'a plus associés, financement participatif, factures à financer, dettes ni écritures comptables) — `✅ fait le 2026-12-10`
+- R42-02 — Espace « Projets » à part (/projets), pour tous les publics : portefeuille, création avec budget de référence, tableau de bord (valeur acquise, indices de coût et de délai), jalons, coûts engagé / facturé / payé, risques. Types de projet et champs propres à chaque public — `✅ fait le 2026-12-10`
+- R42-03 — Menu de l'espace pro rangé selon la navigation de chaque public (10 menus) — `✅ fait le 2026-12-10`
+- R42-04 — Auto-entrepreneur : bloc « Mes démarches » dans « Inscription, statut et carte » — 6 étapes cochées à la main avec leur date (FINCLUDIA ne fait pas l'inscription), activité déclarée (la liste officielle n'est pas chargée : jamais « confirmée »), dates de la carte avec rappel 60 jours avant la fin ; les pièces restent dans Documents. Réservé à l'auto-entrepreneur (403 pour les autres). Migration `20261226120000_ae_formalities` — `✅ fait le 2026-12-10`
+- R42-05 — `mise-a-jour-base.sql` : un second import échouait sur des contraintes anciennes (espaces partenaires, proformas, retours et transferts de stock) ; chaque contrainte est posée dans sa dernière version. Migration `20261225120000_project_space` ajoutée, fichier rejoué deux fois sans erreur ; zip refait — `✅ corrigé le 2026-12-10`
+- R42-06 — Suite complète du 2026-12-10 : 10 échecs. 7 venaient de la charge (base de test à court de connexions avec 12 tests en parallèle) et passent seuls. 3 venaient de R42 : le registre des associés est réservé aux start-ups (ECR-0069), l'import d'écritures est réservé aux publics qui tiennent la comptabilité, et le cabinet mandaté (ECR-0251) peut de nouveau tenir les écritures de la profession libérale, de l'auto-entrepreneur et de la micro-entreprise, dont le G13 vient de ces écritures (le titulaire n'a toujours pas la comptabilité dans son menu) — `✅ corrigé le 2026-12-10`
+
+### R43 — Retours du 2026-12-10 (« une erreur est survenue », lenteurs et bugs en ligne)
+- R43-01 — Journal des incidents techniques (administration → Plateforme → « Incidents techniques ») : erreurs du serveur, réponses de 2 s ou plus, erreurs et coupures vues dans les navigateurs, avec l'écran, la durée et une référence. Gardé 30 jours, sans donnée personnelle (identifiants masqués), au plus 120 écritures par minute. Migration `20261227120000_tech_incidents` — `✅ fait le 2026-12-10`
+- R43-02 — Une lecture qui échoue sur un redémarrage de l'hébergeur ou une coupure brève (502, 503, 504, pas de réponse) est relancée une fois après 0,8 s avant d'afficher une erreur ; les enregistrements ne sont jamais relancés seuls — `✅ fait le 2026-12-10`
+- R43-04 — Suite complète du 2026-12-10 : partie serveur 2 610/2 613. Les 3 écarts venaient du journal des incidents (route publique /api/incidents non déclarée dans l'audit, référence d'erreur non prévue par le test de durcissement, test unitaire bloqué par une écriture en base) ; tests mis à jour et journal limité aux vraies requêtes de l'application — `✅ fait le 2026-12-10`
+- R43-03 — Accélérer les écrans qui ressortent du journal en ligne — `⏳ après la mise en ligne`

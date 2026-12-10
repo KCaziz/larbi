@@ -43,6 +43,7 @@ import { DebtSection } from './Debts.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
+import { AeFormalitiesSection } from './AeFormalities.jsx';
 import { BusinessJourney } from './Journey.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
@@ -405,7 +406,8 @@ function BusinessSpace({ space }) {
             </>
           )}
           {current === 'payroll' && <PayrollSection business={entreprise} can={can} run={run} />}
-          {current === 'accounting' && <LedgerSection business={entreprise} can={can} run={run} />}
+          {/* R42: the books for the publics that keep them (ledger module); the tax obligations for every one. */}
+          {current === 'accounting' && can('ledger.read') && <LedgerSection business={entreprise} can={can} run={run} />}
           {/* R24: the tax calendar and the annual return, under the books. */}
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
 
@@ -464,6 +466,7 @@ function BusinessSpace({ space }) {
           {current === 'transition' && <TransitionSection business={entreprise} can={can} run={run} />}
           {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}
 
+          {current === 'company' && can('formalities.read') && <AeFormalitiesSection can={can} run={run} tabs={tabs} onOpen={setTab} />}
           {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}
 

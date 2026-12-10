@@ -1149,7 +1149,7 @@ Règle ajoutée le 2026-10-26 (Phase 8, retour du client) : un écran n'est term
 
 Règle ajoutée le 2026-09-18 (voir P1-10) : toute nouvelle page ou tout nouveau composant texte, à partir de maintenant, doit utiliser `useTranslation()`/`t()` (i18next) dès sa création — jamais de texte en dur. Les traductions français/anglais/arabe correspondantes doivent être ajoutées dans le même changement (le tamazight reste volontairement en repli vers le français). Les couleurs doivent utiliser les tokens CSS existants (`index.css`), pas de couleurs codées en dur, pour rester compatibles avec le mode clair/sombre. Les icônes sont des composants `lucide-react` (jamais d'emoji ni de caractère décoratif) ; les flèches directionnelles utilisent la classe `icon-dir` pour s'inverser en RTL.
 
-# 7. État actuel (2026-12-09)
+# 7. État actuel (2026-12-10)
 
 ## Où en est le projet
 - Les phases 1 à 13 sont faites, sauf les points bloqués ci-dessous. Paiement en ligne Chargily (`P3-08`, `P3-10`), messagerie (`P6-01`) et e-mails (`P7-01`) sont faits. `P1-01`, `P2-01`, `P4-01`, `P5-01`, `P6-02` et `P7-02` sont aussi faits.
@@ -1167,11 +1167,18 @@ Règle ajoutée le 2026-09-18 (voir P1-10) : toute nouvelle page ou tout nouveau
   - espace PME : registre des dettes, 30 indicateurs de plus, menu par grandes fonctions, « Projets financiers » ouverts aux PME, PMI et micro-entreprises ;
   - parcours de démarrage détaillés (7 à 13 étapes) ;
   - publics de l'Académie absents du référentiel : non retenus.
-- Migration `20261224120000_business_loans` ajoutée à `mise-a-jour-base.sql` ; zip refait le 2026-12-09.
+- Remarques R42 traitées (2026-12-10) :
+  - sections limitées à chaque public, côté serveur et côté écran ;
+  - espace « Projets » à part pour tous les publics (/projets) ;
+  - un menu par public dans l'espace pro ;
+  - démarches de l'auto-entrepreneur (étapes d'inscription, activité déclarée, carte et rappel).
+- Remarques R43 (2026-12-10) : journal des incidents techniques dans l'administration ; lectures relancées une fois après un redémarrage ou une coupure brève. Reste à lire le journal en ligne pour accélérer les écrans lents.
+- Migrations `20261224120000_business_loans`, `20261225120000_project_space`, `20261226120000_ae_formalities` et `20261227120000_tech_incidents` dans `mise-a-jour-base.sql`, qui se rejoue sans erreur ; zip refait le 2026-12-10.
 
 ## Ce qui bloque encore
 - `P7-04` : `⛔ blocked`, en attente d'une décision.
 - R39-03 : le contenu des 15 parcours de l'Académie n'a pas encore été reçu.
+- Liste officielle des activités de l'auto-entrepreneur (ANAE) : pas encore reçue ; l'activité reste « déclarée ».
 - Indicateurs PME encore non suivis : 3 actions, évolution de la prévision, pièces manquantes, indice de progression, 5 dimensions ; indicateurs de production PMI.
 
 ## Avant la mise en ligne
@@ -1185,7 +1192,8 @@ Règle ajoutée le 2026-09-18 (voir P1-10) : toute nouvelle page ou tout nouveau
 3. Importer `mise-a-jour-base.sql` dans phpMyAdmin.
 4. Vérifier les valeurs SMTP et Chargily dans le `.env` du serveur.
 5. Dans « Setup Node.js App » : Run NPM Install, puis Restart.
-6. Ajouter la tâche cron `*/5 * * * * curl -fsS https://fincludia.com/api/health > /dev/null`.
+6. Tâche cron `*/5 * * * * curl -fsS https://fincludia.com/api/health > /dev/null` : en place (confirmé le 2026-12-10).
+7. Après quelques jours : ouvrir Administration → Incidents techniques et noter les écrans lents ou en erreur.
 
 ## Rappels de travail
 - `npm run reprise` : où reprendre. `npm run deliverables` : régénère les livrables depuis ce fichier.

@@ -148,13 +148,17 @@ describe('ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 — imports', () => {
     assert.equal(sale.contact.name, 'Atlas');
     assert.equal(sale.dueAt.toISOString().slice(0, 10), '2026-02-14');
 
-    // Accounting entries: an unbalanced piece is refused, nothing is half imported.
+    // Accounting entries: an unbalanced piece is refused, nothing is half imported. R42 (2026-12-10): the
+    // double-entry books (ECR-0243 to ECR-0249) are the Startup's, the PME's and the PMI's — a micro-enterprise
+    // does not import entries.
     const entries = 'journal;piece;date;compte;libelle;debit;credit\nVT;1;2026-01-15;411;Vente;119;0\nVT;1;2026-01-15;701;Vente;0;100\n';
-    const er = await ok('POST', '/imports/lire?type=ecritures', undefined, csvForm(entries));
+    assert.equal((await call('POST', '/imports/lire?type=ecritures', undefined, csvForm(entries))).body.error.details.reason, 'importTypeNotAllowed');
+    const pme = await setUp('PUB-06');
+    const er = await pme.ok('POST', '/imports/lire?type=ecritures', undefined, csvForm(entries));
     const eb = { type: 'ecritures', correspondance: er.correspondance, lignes: er.lignes };
-    const check = (await ok('POST', '/imports/verifier', eb)).rapport;
+    const check = (await pme.ok('POST', '/imports/verifier', eb)).rapport;
     assert.equal(check.rejets[0].raison, 'unbalanced');
-    assert.equal((await call('POST', '/imports', { ...eb, fichier: { nom: 'e.csv', empreinte: er.fichier.empreinte, format: 'csv' }, seulementAcceptees: true })).body.error.details.reason, 'importInvalid');
+    assert.equal((await pme.call('POST', '/imports', { ...eb, fichier: { nom: 'e.csv', empreinte: er.fichier.empreinte, format: 'csv' }, seulementAcceptees: true })).body.error.details.reason, 'importInvalid');
 
     // A public without stock does not import items.
     const startup = await setUp('PUB-03');

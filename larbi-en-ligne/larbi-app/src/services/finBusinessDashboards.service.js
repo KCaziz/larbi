@@ -96,7 +96,7 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
   const currency = business.currency;
   const want = (...keys) => keys.some((k) => needed.has(k));
   const out = {};
-  if (want('detteFinanciere', 'echeances12Mois', 'couvertureDette')) Object.assign(out, await debtFigures(prisma, ctx, now));
+  if (want('detteFinanciere', 'echeances12Mois', 'couvertureDette') && modules.includes('debt')) Object.assign(out, await debtFigures(prisma, ctx, now));
   if (want('semainesEnTension')) {
     const known = plan.semaines?.length > 0;
     out.semainesEnTension = computed('E090', known ? plan.semaines.filter((w) => w.tension).length : null, { inputs: { devise: currency, semaines: plan.semaines?.length ?? 0 }, currency, now });
@@ -108,7 +108,7 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
     const registerKept = risks.length > 0 || (await prisma.finBusinessProjectRisk.count({ where: { businessId: business.id } })) > 0;
     out.risquesEleves = computed('E092', registerKept ? risks.filter((r) => r.probability * r.impact >= 10).length : null, { inputs: { risques_ouverts: risks.length }, currency, now });
   }
-  if (want(...LEDGER_SOURCES) && modules.includes('accounting')) {
+  if (want(...LEDGER_SOURCES) && modules.includes('ledger')) {
     const ledger = await ledgerOverview(prisma, ctx);
     const kept = ledger.compteurs.validees > 0;
     const r = ledger.etats.resultat;
@@ -149,7 +149,7 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
     const present = { nif: Boolean(business.taxId), registre: Boolean(business.tradeRegister), factures: invoices > 0, solde: positions > 0, ecritures: entries > 0 };
     out.completudeDossier = computed('E105', Object.values(present).filter(Boolean).length / 5, { inputs: present, currency, now });
   }
-  if (want('facturesCandidates') && modules.includes('funding')) out.facturesCandidates = (await financingCandidates(prisma, ctx, { now })).montantEligible;
+  if (want('facturesCandidates') && modules.includes('factoring')) out.facturesCandidates = (await financingCandidates(prisma, ctx, { now })).montantEligible;
   if (want('coutsCentres') && modules.includes('analytics')) {
     const a = await analyticsOverview(prisma, ctx);
     out.coutsCentres = computed('E107', a.centres.length ? a.centres.reduce((sum, c) => sum + c.coutsDirects, 0) : null, { inputs: { mois: a.mois, centres: a.centres.length }, currency, now });
