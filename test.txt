@@ -1,53 +1,21 @@
-FAIT le 2026-12-09 (SUIVI R41-01 à R41-05) : Académie en cartes horizontales une par ligne ;
-nouvel écran ouvert en haut de page (ScrollReset.jsx) ; parcours de l'Académie et de démarrage revus ; espace PME renforcé.
+Le test de charge en lecture seule sur fincludia.com montre que le site décroche dès 3 utilisateurs simultanés. J'ai donc arrêté au premier palier, comme convenu, sans aller plus haut. Le test a tourné entre 21h46 et 21h56 (heure d'Algérie), avec 3 conteneurs Docker k6 jouant les utilisateurs : uniquement des pages publiques et des API publiques en lecture (GET), sans connexion ni écriture.
 
-===== OÙ J'EN SUIS (Claude, 2026-12-09) — R42 : « erreurs pour chaque public » + « espace dédié gestion de projet » =====
-Décisions : espace « Projets » À PART (sélecteur d'espaces, /projets), pour TOUS les publics.
+Charge	HTML (médiane / p95)	API (médiane / p95)	Erreurs
+1 utilisateur	0,26 s / 3,5 s	0,21 s / 0,42 s	0 %
+3 utilisateurs	0,6 s / 5 à 8 s	0,3 s / jusqu'à 24 s	timeout de 30 s sur /api/tools/simulations → arrêt automatique
+Le problème vient de l'hébergement, pas du code :
 
-FAIT (serveur, testé : tests/functional/finProjectSpace.test.js 3/3) :
-- server/src/constants/finPublicModules.js : nouveaux modules par section, selon la colonne « Publics » de 02_ECRANS :
-  recurring, workingcap, factoring, crowdfunding, captable, debt, ledger (+ projects pour tous). ACTION_MODULE mis à jour.
-- finOrganization.js : actions crowdfunding.read, factoring.read, factoring.write ; contrôleurs campagnes / factures à financer les utilisent.
-- finBusinessDashboards.service.js : dette → module debt, compta → ledger, factures candidates → factoring.
-- Migration 20261225120000_project_space (appliquée dev + 12 bases de test, prisma generate fait) : projets kind, code, clientName,
-  expectedRevenue, annualGain, startAt, budgetApprovedAt/ById ; dépenses stage (committed|invoiced).
-- server/src/constants/finProjects.js : types de projet + modèles de jalons par public, fonctions (client, gain, funding, fx, remote).
-- finDiasporaView.projectView : EV, PV, CPI, SPI, EAC, reste engagé, marge, délai de retour (formules E108–E115 dans finBusiness.js).
-- finDiaspora.service : contrôle type/champs par public, approveBudget (POST /entreprise/projets/:id/budget/approuver),
-  étape « facturer » des coûts engagés ; GET /entreprise/projets renvoie aussi cadre + organisation.
+Code hors de cause. Sur le serveur de dev, /api/tools/simulations répond en 7 ms ; c'est un calcul en mémoire, sans base de données. En production, la même route met 3,5 s à renvoyer son premier octet pour une réponse de 4 Ko.
+Lent même sans charge. /api/health, qui ne fait rien, met 1 à 4,5 s en production. Le serveur est déjà lent au repos.
+Plafond de ressources probable. Le site tourne sous Phusion Passenger 6.2.2 sur un hébergement mutualisé cPanel. Ces hébergements limitent le processeur et le nombre de processus simultanés. Quand 3 requêtes arrivent ensemble, elles font la queue, et une a dépassé 30 s.
+Ce qui va bien. La compression gzip est active, les fichiers statiques sont mis en cache un an, et le limiteur de requêtes (600/min) n'a pas été déclenché.
+À faire :
 
-FAIT (client, PAS ENCORE TESTÉ NI COMPILÉ) :
-- config/spaces.js (espace projets, openedSpaces), lib/api.js + lib/organisation.js (clé organisation .projets, sans X-Espace),
-  AppTopBar.jsx, AppLayout.jsx (menu de l'espace Projets), router/index.jsx (projectRoutes),
-  pages/projets/projectViews.js + ProjectsSpacePage.jsx (portefeuille, créer, tableau de bord, jalons, coûts, risques),
-  Diaspora.jsx (composants exportés, coûts engagés/facturés).
+Côté hébergeur (le point principal). Dans cPanel → « Resource Usage », regardez s'il y a des dépassements vers 21h50, surtout sur le processeur et les processus simultanés. Demandez ensuite à l'hébergeur ses limites (processeur, nombre de processus, nombre d'instances Passenger). Si elles sont basses, il faudra passer à une offre supérieure ou à un petit serveur dédié (VPS). Un VPS d'entrée de gamme tiendrait sans difficulté des dizaines d'utilisateurs simultanés avec ce code.
+Petites optimisations de code (gains modestes, elles ne corrigent pas le fond) :
+mettre en cache quelques secondes la vérification du mode maintenance, aujourd'hui faite par une requête SQL à chaque appel d'API ;
+autoriser le cache navigateur sur la liste des simulateurs, qui ne change jamais selon l'utilisateur.
+Bundle JavaScript lourd. Le fichier principal du site fait 950 Ko (300 Ko compressé). Ma connexion a mis 8 à 54 s à le télécharger. Sur mobile en Algérie, le découper en plusieurs morceaux accélérerait nettement le premier chargement.
+Je n'ai pas pu mesurer le débit réseau du serveur, car ma propre connexion (environ 77 Ko/s) limitait les gros téléchargements ; les fichiers statiques sont donc exclus des chiffres ci-dessus. Les requêtes lentes de ce test apparaîtront dans le journal des incidents vers 21h46–21h56 : ce sont les miennes, vous pouvez les ignorer.
 
-FAIT le 2026-12-09 au soir (client compilé, tests ciblés 172/172 verts) :
-- i18n fr/en/ar : projectsSpace.* (31 types, 96 étapes de modèles, onglets, champs, chiffres, coûts) + workspaces.projets.
-- Onglet « Projets » des espaces pro/international → ouvre /projets sur la même organisation (openProjectsOf, lib/organisation.js).
-- Nouvel onglet « Patrimoine » (PUB-10, slug /patrimoine) ; étapes PAR-0190/0191 du parcours diaspora → patrimony.
-- Onglet « risks » = « Dette et couverture » (DebtSection seule, droit debt.read, slug /dette, ancien /risques redirigé) ;
-  les risques des projets sont dans /projets/risques.
-- Financement : affacturage si factoring.read, financement participatif si crowdfunding.read.
-- Pilotage : BFR et délai fournisseurs masqués sans module workingcap, stock sans module stock.
-- client spaces.js PUBLIC_MODULES aligné (aperçu des publics) ; libellés patrimony / investors ajoutés.
-- prisma generate refait (le client généré était en retard) ; 12 bases de test remises à niveau (tests/setup.js).
-- Test rolesAndWindows O3 mis à jour (projets ouverts à tous les publics).
-
-RESTE À FAIRE :
-1. Menus par public selon 03_NAVIGATION de chaque classeur public_cible/ (comme la PME, TAB_GROUPS_BY_PUBLIC
-   dans client/src/pages/entreprise/businessTabs.js) : auto-entrepreneur (Accueil, Démarches, Ventes, Gestion,
-   Obligations, Développement), libérale, micro, PMI, startups, international. Libellés business.pilot.tabGroups.*.
-2. Auto-entrepreneur : écrans manquants « Démarches » (statut et inscription, activité autorisée, carte et documents)
-   — pas de nomenclature ANAE dans le projet : ne rien inventer, valeurs par défaut signalées.
-3. Tests e2e à lancer puis corriger : ux-r40-journey, fin-navigation-journey, fin-project-risks-journey
-   (l'onglet #business-tab-risks est devenu « Dette et couverture » : passer par /projets/risques),
-   fin-diaspora / patrimoine s'il existe ; puis passage navigateur de chaque public (/projets compris).
-4. Bloc 20261225120000_project_space dans larbi-en-ligne/mise-a-jour-base.sql (rejouable, vérifié 2 fois dans
-   larbi_sqlcheck) + mettre à jour la ligne 1 (dernière migration) ; puis refaire larbi-app.zip (sans .env,
-   sans node_modules, avec prisma generate à jour).
-5. SUIVI_RECETTE.md : section R42 (R42-01…) ; TASKS.md §7.
-6. Avant la mise en ligne : suite complète des tests une fois (12 processus / 12 bases).
-
-Rappel : le zip actuel (2026-12-09 19:46) et le SQL en ligne sont à l'état R41, cohérents entre eux :
-ils peuvent être mis en ligne tels quels ; ne pas refaire le zip avant d'avoir fini le point 4.
+Je peux faire les deux optimisations du point 2 si vous voulez. Les conteneurs sont supprimés, et le script reste réutilisable après un changement d'hébergement : C:\Users\AZIZ\AppData\Local\Temp\claude\36d0702180f7931f\c5afedb3-ec35-4503-977b-97f058419c8f\scratchpad\load\script.js.
