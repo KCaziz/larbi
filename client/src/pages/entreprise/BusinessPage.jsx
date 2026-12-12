@@ -44,6 +44,7 @@ import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
 import { AeFormalitiesSection } from './AeFormalities.jsx';
+import { ReferentielChecklistSection } from './ReferentielChecklist.jsx';
 import { BusinessJourney } from './Journey.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
@@ -469,6 +470,8 @@ function BusinessSpace({ space }) {
           {current === 'company' && can('formalities.read') && <AeFormalitiesSection can={can} run={run} tabs={tabs} onOpen={setTab} />}
           {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}
+          {/* R44-07: the checklists of the « Référentiel Algérie 2026 », after the file they rely on. */}
+          {current === 'company' && <ReferentielChecklistSection canWrite={can('org.update')} />}
 
           {/* P13-05, lot A: who works here, with which rights, and what was done. */}
           {current === 'team' && (

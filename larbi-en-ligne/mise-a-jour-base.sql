@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-10 (dernière migration : 20261227120000_tech_incidents).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-12 (dernière migration : 20261229120000_referentiel_checklist).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11513,3 +11513,9 @@ ALTER TABLE `user_pro_identities` ADD CONSTRAINT `user_pro_identities_userId_fke
 INSERT IGNORE INTO `account_types` (`id`, `slug`, `label`, `isActive`, `order`, `space`, `createdAt`, `updatedAt`) VALUES
   ('a0000000-0000-4000-8000-000000000201', 'comptable', 'Comptable / expert-comptable', true, 30, 'cabinet', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '13ceae22ddbfb6d0ffe3d2b52553d3ca1abad817d6a7c80213e30686117614c1', NOW(3), '20261228120000_identity_cabinet', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261228120000_identity_cabinet');
+
+-- =====================================================================================
+-- 20261229120000_referentiel_checklist (Checklists du référentiel Algérie 2026 — R44-07)
+-- =====================================================================================
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `checklist` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '6eb7ad38cc730f356bb849ab57a7c575f857ed8285f80539e75ac013ec110e2f', NOW(3), '20261229120000_referentiel_checklist', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261229120000_referentiel_checklist');

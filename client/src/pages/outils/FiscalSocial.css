@@ -119,3 +119,104 @@
   color: var(--text);
   font-size: 0.88rem;
 }
+
+/* Le référentiel Algérie 2026 : formes, publics et checklists, circuits internationaux (R44-07). */
+.referentiel-card:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-bg, transparent);
+}
+
+.referentiel-name {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.referentiel-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px 16px;
+  margin: 10px 0 0;
+}
+
+.referentiel-facts dt {
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.referentiel-facts dd {
+  margin: 2px 0 0;
+  color: var(--text-h);
+}
+
+.referentiel-checklist {
+  margin-block-start: 12px;
+}
+
+.referentiel-checklist summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.referentiel-actions {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.referentiel-area {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+/* Le suivi, dans la fiche de l'organisation. */
+.referentiel-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 6px 16px;
+}
+
+.referentiel-public-block {
+  margin-block-start: 20px;
+}
+
+.referentiel-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.referentiel-action.is-fait {
+  border-inline-start: 4px solid var(--success, #2e7d32);
+}
+
+.referentiel-action.is-na {
+  border-inline-start: 4px solid var(--border);
+  opacity: 0.85;
+}
+
+.referentiel-action-text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.referentiel-action-state {
+  display: grid;
+  gap: 8px;
+  flex: 0 1 260px;
+}
+
+.referentiel-na {
+  display: grid;
+  gap: 6px;
+}

@@ -447,6 +447,10 @@
     "activities": {
       "title": "Activités ANAE et CNRC",
       "body": "Vérifiez si une activité est ouverte à l’auto-entrepreneur, ou son statut au registre du commerce."
+    },
+    "referentiel": {
+      "title": "Référentiel Algérie 2026",
+      "body": "Les 22 formes juridiques, les 21 publics avec leurs checklists d’actions, et les circuits du commerce extérieur et de l’investissement."
     }
   },
   "blogList": {
@@ -10059,7 +10063,10 @@
       "OUT-IFU": "Simulateur IFU",
       "OUT-CNAS": "Simulateur CNAS",
       "OUT-CASNOS": "Simulateur CASNOS",
-      "OUT-ACTIVITES": "Activités ANAE et CNRC"
+      "OUT-ACTIVITES": "Activités ANAE et CNRC",
+      "OUT-FORMES": "Formes juridiques",
+      "OUT-PUBLICS": "Publics et checklists",
+      "OUT-INTERNATIONAL": "Circuits internationaux"
     },
     "myFavorites": "Mes favoris",
     "favorite": "Ajouter « {{name}} » à mes favoris",
@@ -10127,7 +10134,10 @@
       "OUT-IFU": "L’impôt forfaitaire unique de l’année, son échéancier et ses déclarations.",
       "OUT-CNAS": "Les cotisations d’un salaire, le net et le coût pour l’employeur.",
       "OUT-CASNOS": "La cotisation annuelle d’un non-salarié ou d’un auto-entrepreneur.",
-      "OUT-ACTIVITES": "Les activités ouvertes à l’auto-entrepreneur et les codes du registre du commerce."
+      "OUT-ACTIVITES": "Les activités ouvertes à l’auto-entrepreneur et les codes du registre du commerce.",
+      "OUT-FORMES": "Les 22 formes et structures : associés, capital, responsabilité, fiscalité, social et création.",
+      "OUT-PUBLICS": "Les 21 publics, leurs régimes et leurs checklists d’actions (198 actions).",
+      "OUT-INTERNATIONAL": "Investissement étranger, change, import, export et fiscalité des non-résidents."
     }
   },
   "compare": {
@@ -10797,6 +10807,18 @@
       "activities": {
         "title": "Activités auto-entrepreneur (ANAE) et codes CNRC",
         "description": "Recherchez parmi les 1 564 activités ouvertes à l’auto-entrepreneur et les 2 132 codes CNRC, avec leur statut et leur autorité de tutelle."
+      },
+      "referentielForms": {
+        "title": "Formes juridiques en Algérie : EI, EURL, SARL, SPA, SAS…",
+        "description": "Les 22 formes et structures du référentiel Algérie 2026 : associés, capital, responsabilité, direction, fiscalité, protection sociale et création."
+      },
+      "referentielPublics": {
+        "title": "Publics et checklists : auto-entrepreneur, PME, startup, exportateur…",
+        "description": "Les 21 publics du référentiel Algérie 2026 avec leur régime fiscal, leur protection sociale et leur checklist d’actions, échéances et justificatifs."
+      },
+      "referentielInternational": {
+        "title": "Commerce extérieur et investissement en Algérie",
+        "description": "Investissement étranger, garantie de transfert, AAPI, dividendes, prix de transfert, import, export et micro-importation : règles et dossiers."
       }
     },
     "templates": {
@@ -14520,7 +14542,10 @@
       "ifu": "IFU",
       "cnas": "CNAS (salariés)",
       "casnos": "CASNOS (non-salariés)",
-      "activites": "Activités ANAE / CNRC"
+      "activites": "Activités ANAE / CNRC",
+      "formes": "Formes juridiques",
+      "publics": "Publics et checklists",
+      "international": "International"
     },
     "disclaimer": "Estimation indicative d’après le référentiel Algérie 2026 : taux ordinaires, sans exonération ni régime particulier. Elle ne remplace ni l’avis de l’administration fiscale ou de la caisse, ni celui d’un comptable.",
     "provisional": "Valeurs provisoires : certaines règles utilisées n’ont pas encore été confirmées par l’administration de FINCLUDIA. Le résultat reste à vérifier.",
@@ -14763,5 +14788,104 @@
       "J21": "EPE (entreprise publique économique)",
       "J22": "EPIC"
     }
+  },
+  "referentiel": {
+    "disclaimer": "Repères du référentiel Algérie 2026, à vérifier avec l’administration, la banque ou un professionnel : ils ne remplacent pas les textes officiels.",
+    "search": "Rechercher",
+    "count_one": "{{count}} résultat",
+    "count_other": "{{count}} résultats",
+    "formes": {
+      "title": "Formes juridiques et structures",
+      "intro": "Les 22 formes du référentiel Algérie 2026, de l’entreprise individuelle à l’EPIC.",
+      "note": "Ne pas confondre statut fiscal et forme juridique : l’IFU ou le réel est un régime, pas une forme.",
+      "placeholder": "SARL, auto-entrepreneur, IBS…"
+    },
+    "publics": {
+      "title": "Publics et checklists",
+      "intro": "Les 21 publics du référentiel : régime, protection sociale, création, engagements comptables, tableau de bord et checklist d’actions.",
+      "note": "Une entreprise peut cumuler une forme, une taille, un label et une activité internationale : les parcours compatibles se cumulent. Les codes J renvoient aux formes juridiques.",
+      "placeholder": "startup, exportateur, CASNOS…"
+    },
+    "international": {
+      "title": "Commerce extérieur et investissement",
+      "intro": "Les circuits de l’investissement étranger, du change, de l’importation, de l’exportation et de la fiscalité étrangère.",
+      "note": "La résidence fiscale, la nationalité et la résidence au sens des changes sont trois choses distinctes. À valider avec la banque, la douane, la convention fiscale et les autorisations.",
+      "placeholder": "AAPI, dividendes, domiciliation…"
+    },
+    "fields": {
+      "formes": {
+        "nature": "Nature",
+        "partners": "Associés",
+        "capital": "Capital",
+        "liability": "Responsabilité",
+        "management": "Direction",
+        "tax": "Fiscalité",
+        "social": "Social",
+        "creation": "Création et contrôle"
+      },
+      "publics": {
+        "definition": "Définition",
+        "forms": "Formes possibles",
+        "tax": "Régime fiscal",
+        "social": "Protection sociale",
+        "creation": "Création",
+        "accounting": "Engagements comptables",
+        "dashboard": "Tableau de bord"
+      },
+      "international": {
+        "public": "Public",
+        "rule": "Règle / condition",
+        "file": "Dossier et contrôle"
+      }
+    },
+    "checklist": {
+      "summary_one": "Checklist : {{count}} action",
+      "summary_other": "Checklist : {{count}} actions",
+      "due": "Échéance :",
+      "proof": "Justificatif :",
+      "contact": "Interlocuteur :",
+      "trackHint": "Les actions conditionnelles se marquent « N/A » avec leur motif. Suivez cette checklist pour votre organisation dans sa fiche (espace professionnel)."
+    },
+    "areas": {
+      "creation": "Création",
+      "tax": "Fiscal",
+      "social": "Social",
+      "administration": "Administration",
+      "accounting": "Comptabilité",
+      "steering": "Pilotage",
+      "bank": "Banque",
+      "customs": "Douane",
+      "governance": "Gouvernance",
+      "project": "Projet",
+      "financing": "Financement",
+      "compliance": "Conformité",
+      "label": "Label",
+      "investment": "Investissement"
+    }
+  },
+  "referentielChecklist": {
+    "title": "Checklists du référentiel Algérie 2026",
+    "intro": "Les actions à mener pour les publics de l’organisation, avec leur échéance, leur justificatif et l’interlocuteur. Une action conditionnelle se marque « N/A » avec son motif.",
+    "openReferentiel": "Voir le référentiel",
+    "publics": "Publics retenus",
+    "none": "aucun",
+    "defaultHint": "Choisis d’après le public de l’organisation : à ajuster si elle cumule une taille, un label ou une activité internationale.",
+    "choose": "Choisir les publics",
+    "chooseLegend": "Publics du référentiel (jusqu’à {{count}})",
+    "savePublics": "Enregistrer les publics",
+    "cancel": "Annuler",
+    "publicsSaved": "Publics enregistrés.",
+    "saved": "Checklist mise à jour.",
+    "naNeedsReason": "Indiquez le motif pour marquer une action « N/A ».",
+    "progress": "Faites : {{faites}} sur {{applicables}} applicables ({{avancement}} %) · N/A : {{na}} · {{total}} actions au total",
+    "states": {
+      "a_faire": "À faire",
+      "fait": "Fait",
+      "na": "N/A"
+    },
+    "reason": "motif :",
+    "stateOf": "État de l’action {{id}}",
+    "reasonLabel": "Motif du N/A",
+    "saveNa": "Marquer N/A"
   }
 }

@@ -107,6 +107,10 @@ const appRoutes = {
             { path: 'outils/cnas', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'cnas' }) },
             { path: 'outils/casnos', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'casnos' }) },
             { path: 'outils/activites', lazy: lazyPage(() => import('../pages/outils/ActivitiesPage.jsx')) },
+            // R44-07: the « Référentiel Algérie 2026 » — legal forms, publics and checklists, international circuits.
+            { path: 'outils/formes', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'formes' }) },
+            { path: 'outils/publics', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'publics' }) },
+            { path: 'outils/international', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'international' }) },
             { path: 'outils/credit', lazy: lazyPage(() => import('../pages/outils/CreditSimulatorPage.jsx')) },
             { path: 'outils/fiche-de-paie', lazy: lazyPage(() => import('../pages/outils/PayslipPage.jsx')) },
             { path: 'outils/comparer', lazy: lazyPage(() => import('../pages/outils/ComparePage.jsx')) },
@@ -485,6 +489,10 @@ const publicPages = () => [
           { path: 'outils/cnas', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'cnas' }) },
           { path: 'outils/casnos', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'casnos' }) },
           { path: 'outils/activites', lazy: lazyPage(() => import('../pages/outils/ActivitiesPage.jsx')) },
+          // R44-07: the « Référentiel Algérie 2026 » — legal forms, publics and checklists, international circuits.
+          { path: 'outils/formes', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'formes' }) },
+          { path: 'outils/publics', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'publics' }) },
+          { path: 'outils/international', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'international' }) },
         ],
       },
       {

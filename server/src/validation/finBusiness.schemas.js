@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CHECKLIST_STATES, MAX_CHECKLIST_PUBLICS, REFERENTIEL_PUBLICS } from '../constants/finReferentiel.js';
 import { MAX_STORED_AMOUNT } from './finData.schemas.js';
 import {
   BUSINESS_CONTACT_KINDS,
@@ -875,4 +876,7 @@ export const aeFormalitiesSchema = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 export const aeStepSchema = z.object({ done: z.boolean() }).strict();
+// R44-07: the publics of the référentiel retained, and the state of one action of its checklists.
+export const checklistPublicsSchema = z.object({ publics: z.array(z.enum(REFERENTIEL_PUBLICS)).min(1).max(MAX_CHECKLIST_PUBLICS) }).strict();
+export const checklistActionSchema = z.object({ etat: z.enum(CHECKLIST_STATES), note: optionalText(300) }).strict();
 

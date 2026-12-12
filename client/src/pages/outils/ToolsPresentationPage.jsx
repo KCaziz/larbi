@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { BookSearch, Briefcase, Calculator, Compass, CreditCard, FlaskConical, Landmark, Receipt, Wrench } from 'lucide-react';
+import { BookSearch, Briefcase, Calculator, Compass, CreditCard, FlaskConical, Landmark, Receipt, Scale, Wrench } from 'lucide-react';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
@@ -19,6 +19,8 @@ const tools = [
   // 2026-12-12: IFU, CNAS, CASNOS and the official activity lists.
   { key: 'fiscalSocial', icon: Landmark, tone: 'tone-blue', to: '/outils/ifu', available: true },
   { key: 'activities', icon: BookSearch, tone: 'tone-brass', to: '/outils/activites', available: true },
+  // R44-07: the « Référentiel Algérie 2026 » — legal forms, publics and checklists, international circuits.
+  { key: 'referentiel', icon: Scale, tone: 'tone-green', to: '/outils/formes', available: true },
 ];
 
 // The showcase's presentation of the Tools (`/outils`). Inside the

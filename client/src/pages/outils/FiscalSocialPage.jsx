@@ -39,7 +39,8 @@ export function FiscalSocialTabs({ current }) {
   const base = useLocation().pathname.startsWith('/app') ? '/app/outils' : '/outils';
   return (
     <nav className="fiscal-tabs" aria-label={t('fiscalSocial.nav.label')}>
-      {[...FISCAL_SOCIAL_SCREENS, 'activites'].map((key) => (
+      {/* R44-07: the référentiel's forms, publics and international circuits follow the activity lists. */}
+      {[...FISCAL_SOCIAL_SCREENS, 'activites', 'formes', 'publics', 'international'].map((key) => (
         <NavLink key={key} to={`${base}/${key}`} className="fiscal-tab" aria-current={current === key ? 'page' : undefined}>
           {t(`fiscalSocial.nav.${key}`)}
         </NavLink>

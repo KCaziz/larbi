@@ -2700,6 +2700,8 @@ model FinBusiness {
   journeySteps         Json?
   // R42-04 (2026-12-10): an auto-entrepreneur's formalities — registration steps, declared activity, card dates.
   aeFormalities        Json?
+  // R44-07 (2026-12-12): the checklists of the « Référentiel Algérie 2026 » — the publics retained and each action's state.
+  checklist            Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
   scope                String                         @default("business") @db.VarChar(20)

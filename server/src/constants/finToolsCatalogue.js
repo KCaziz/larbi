@@ -103,6 +103,10 @@ export const TOOLS_CATALOGUE = [
   { code: 'OUT-CNAS', label: 'Simulateur CNAS', family: 'taxSocial', formulas: 'FS-F06-FS-F11,FS-F15', to: '/outils/cnas' },
   { code: 'OUT-CASNOS', label: 'Simulateur CASNOS', family: 'taxSocial', formulas: 'FS-F12-FS-F14', to: '/outils/casnos' },
   { code: 'OUT-ACTIVITES', label: 'Activités ANAE et CNRC', family: 'taxSocial', to: '/outils/activites' },
+  // R44-07: the client's « Référentiel Algérie 2026 », second lot.
+  { code: 'OUT-FORMES', label: 'Formes juridiques', family: 'taxSocial', to: '/outils/formes' },
+  { code: 'OUT-PUBLICS', label: 'Publics et checklists', family: 'taxSocial', to: '/outils/publics' },
+  { code: 'OUT-INTERNATIONAL', label: 'Circuits internationaux', family: 'taxSocial', to: '/outils/international' },
 ];
 
 /** The catalogue as the screen reads it: every entry with where it opens. */

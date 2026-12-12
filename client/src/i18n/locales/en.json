@@ -447,6 +447,10 @@
     "activities": {
       "title": "ANAE and CNRC activities",
       "body": "Check whether an activity is open to auto-entrepreneurs, or its status in the trade register."
+    },
+    "referentiel": {
+      "title": "Algeria 2026 reference",
+      "body": "The 22 legal forms, the 21 publics with their action checklists, and the foreign trade and investment procedures."
     }
   },
   "blogList": {
@@ -10058,7 +10062,10 @@
       "OUT-IFU": "IFU simulator",
       "OUT-CNAS": "CNAS simulator",
       "OUT-CASNOS": "CASNOS simulator",
-      "OUT-ACTIVITES": "ANAE and CNRC activities"
+      "OUT-ACTIVITES": "ANAE and CNRC activities",
+      "OUT-FORMES": "Legal forms",
+      "OUT-PUBLICS": "Publics and checklists",
+      "OUT-INTERNATIONAL": "International procedures"
     },
     "myFavorites": "My favourites",
     "favorite": "Add “{{name}}” to my favourites",
@@ -10126,7 +10133,10 @@
       "OUT-IFU": "The year’s single flat-rate tax, its schedule and its returns.",
       "OUT-CNAS": "The contributions on a salary, the net and the cost to the employer.",
       "OUT-CASNOS": "The annual contribution of a self-employed person or an auto-entrepreneur.",
-      "OUT-ACTIVITES": "Activities open to auto-entrepreneurs and trade register codes."
+      "OUT-ACTIVITES": "Activities open to auto-entrepreneurs and trade register codes.",
+      "OUT-FORMES": "The 22 forms and structures: partners, capital, liability, tax, social security and set-up.",
+      "OUT-PUBLICS": "The 21 publics, their regimes and their action checklists (198 actions).",
+      "OUT-INTERNATIONAL": "Foreign investment, exchange, import, export and taxation of non-residents."
     }
   },
   "compare": {
@@ -10796,6 +10806,18 @@
       "activities": {
         "title": "Auto-entrepreneur activities (ANAE) and CNRC codes",
         "description": "Search the 1,564 activities open to auto-entrepreneurs and the 2,132 CNRC codes, with their status and supervising authority."
+      },
+      "referentielForms": {
+        "title": "Legal forms in Algeria: EI, EURL, SARL, SPA, SAS…",
+        "description": "The 22 forms and structures of the Algeria 2026 reference: partners, capital, liability, management, tax, social security and set-up."
+      },
+      "referentielPublics": {
+        "title": "Publics and checklists: auto-entrepreneur, SME, start-up, exporter…",
+        "description": "The 21 publics of the Algeria 2026 reference with their tax regime, social security and action checklist, deadlines and supporting documents."
+      },
+      "referentielInternational": {
+        "title": "Foreign trade and investment in Algeria",
+        "description": "Foreign investment, transfer guarantee, AAPI, dividends, transfer pricing, import, export and micro-import: rules and files."
       }
     },
     "templates": {
@@ -14519,7 +14541,10 @@
       "ifu": "IFU",
       "cnas": "CNAS (employees)",
       "casnos": "CASNOS (self-employed)",
-      "activites": "ANAE / CNRC activities"
+      "activites": "ANAE / CNRC activities",
+      "formes": "Legal forms",
+      "publics": "Publics and checklists",
+      "international": "International"
     },
     "disclaimer": "An indicative estimate based on the Algeria 2026 reference: standard rates, no exemption or special scheme. It replaces neither the tax office’s or the fund’s opinion, nor an accountant’s.",
     "provisional": "Provisional values: some of the rules used have not yet been confirmed by FINCLUDIA’s administration. The result still needs checking.",
@@ -14762,5 +14787,104 @@
       "J21": "EPE (public economic enterprise)",
       "J22": "EPIC (public industrial and commercial body)"
     }
+  },
+  "referentiel": {
+    "disclaimer": "Guidance from the Algeria 2026 reference, to be checked with the administration, the bank or a professional: it does not replace the official texts.",
+    "search": "Search",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "formes": {
+      "title": "Legal forms and structures",
+      "intro": "The 22 forms of the Algeria 2026 reference, from sole proprietorship to EPIC.",
+      "note": "Do not confuse tax status and legal form: IFU or the actual regime is a regime, not a form.",
+      "placeholder": "SARL, auto-entrepreneur, IBS…"
+    },
+    "publics": {
+      "title": "Publics and checklists",
+      "intro": "The 21 publics of the reference: regime, social security, set-up, accounting commitments, dashboard and action checklist.",
+      "note": "A company can combine a form, a size, a label and an international activity: compatible paths add up. The J codes refer to the legal forms.",
+      "placeholder": "start-up, exporter, CASNOS…"
+    },
+    "international": {
+      "title": "Foreign trade and investment",
+      "intro": "The procedures for foreign investment, exchange, import, export and foreign taxation.",
+      "note": "Tax residence, nationality and residence for exchange-control purposes are three different things. To be validated with the bank, customs, the tax treaty and the authorisations.",
+      "placeholder": "AAPI, dividends, domiciliation…"
+    },
+    "fields": {
+      "formes": {
+        "nature": "Nature",
+        "partners": "Partners",
+        "capital": "Capital",
+        "liability": "Liability",
+        "management": "Management",
+        "tax": "Tax",
+        "social": "Social security",
+        "creation": "Set-up and control"
+      },
+      "publics": {
+        "definition": "Definition",
+        "forms": "Possible forms",
+        "tax": "Tax regime",
+        "social": "Social security",
+        "creation": "Set-up",
+        "accounting": "Accounting commitments",
+        "dashboard": "Dashboard"
+      },
+      "international": {
+        "public": "Public",
+        "rule": "Rule / condition",
+        "file": "File and control"
+      }
+    },
+    "checklist": {
+      "summary_one": "Checklist: {{count}} action",
+      "summary_other": "Checklist: {{count}} actions",
+      "due": "Deadline:",
+      "proof": "Evidence:",
+      "contact": "Contact:",
+      "trackHint": "Conditional actions are marked “N/A” with their reason. Track this checklist for your organisation on its company file (professional space)."
+    },
+    "areas": {
+      "creation": "Set-up",
+      "tax": "Tax",
+      "social": "Social",
+      "administration": "Administration",
+      "accounting": "Accounting",
+      "steering": "Steering",
+      "bank": "Bank",
+      "customs": "Customs",
+      "governance": "Governance",
+      "project": "Project",
+      "financing": "Financing",
+      "compliance": "Compliance",
+      "label": "Label",
+      "investment": "Investment"
+    }
+  },
+  "referentielChecklist": {
+    "title": "Algeria 2026 reference checklists",
+    "intro": "The actions to carry out for the organisation’s publics, with their deadline, evidence and contact. A conditional action is marked “N/A” with its reason.",
+    "openReferentiel": "See the reference",
+    "publics": "Publics retained",
+    "none": "none",
+    "defaultHint": "Chosen from the organisation’s public: adjust it if it combines a size, a label or an international activity.",
+    "choose": "Choose the publics",
+    "chooseLegend": "Publics of the reference (up to {{count}})",
+    "savePublics": "Save the publics",
+    "cancel": "Cancel",
+    "publicsSaved": "Publics saved.",
+    "saved": "Checklist updated.",
+    "naNeedsReason": "Give the reason to mark an action “N/A”.",
+    "progress": "Done: {{faites}} of {{applicables}} applicable ({{avancement}} %) · N/A: {{na}} · {{total}} actions in all",
+    "states": {
+      "a_faire": "To do",
+      "fait": "Done",
+      "na": "N/A"
+    },
+    "reason": "reason:",
+    "stateOf": "State of action {{id}}",
+    "reasonLabel": "Reason for N/A",
+    "saveNa": "Mark N/A"
   }
 }

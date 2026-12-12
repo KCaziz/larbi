@@ -326,6 +326,8 @@ import { getCreation, getValidation, postCreationDone, postHypothesis, putCreati
 import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
 import { getAeFormalities, putAeFormalities, putAeStep } from '../controllers/finAeFormalities.controller.js';
 import { aeFormalitiesSchema, aeStepSchema } from '../validation/finBusiness.schemas.js';
+import { getChecklist, putChecklistAction, putChecklistPublics } from '../controllers/finReferentiel.controller.js';
+import { checklistActionSchema, checklistPublicsSchema } from '../validation/finBusiness.schemas.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
 import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
@@ -706,6 +708,10 @@ router.put('/entreprise/parcours/etapes/:key', validateBody(creationStepSchema),
 router.get('/entreprise/demarches', asyncRoute(getAeFormalities));
 router.put('/entreprise/demarches', validateBody(aeFormalitiesSchema), asyncRoute(putAeFormalities));
 router.put('/entreprise/demarches/etapes/:key', validateBody(aeStepSchema), asyncRoute(putAeStep));
+// R44-07: the checklists of the « Référentiel Algérie 2026 ».
+router.get('/entreprise/checklist', asyncRoute(getChecklist));
+router.put('/entreprise/checklist/publics', validateBody(checklistPublicsSchema), asyncRoute(putChecklistPublics));
+router.put('/entreprise/checklist/actions/:action', validateBody(checklistActionSchema), asyncRoute(putChecklistAction));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
 router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));
