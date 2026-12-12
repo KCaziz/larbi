@@ -1,4 +1,3 @@
-import ExcelJS from 'exceljs';
 import { prisma } from '../config/prisma.js';
 import { buildMonthlyReport, compareMonths, reportRows } from '../services/finReport.service.js';
 import { wealthFromAccounts } from './finWealth.controller.js';
@@ -35,6 +34,7 @@ export async function exportReport(req, res) {
   res.set('Cache-Control', 'private, no-store');
 
   if (req.query.format === 'xlsx') {
+    const { default: ExcelJS } = await import('exceljs'); // loaded when used, not at startup (2026-12-12)
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet(`Rapport ${month}`);
     sheet.addRow([`Rapport mensuel ${month}`, `version ${report.version}`, `généré le ${report.genereLe}`, `montants en centimes (${report.currency})`]);

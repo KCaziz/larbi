@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 // Trust and data centre (P6-19): inventory, consents, export, deletion,
 // completeness. Reuses FINANCIAL_TABLES (P6-02) as the single registry of
 // what "this account's financial data" means, rather than a second list that
@@ -150,8 +151,52 @@ export async function exportAccountData(prisma, userId) {
 // retention period). Files have no foreign key, so they are removed BEFORE
 // the row that references them goes — afterwards there is nothing left to
 // find them by. Everything else cascades from the User row itself.
+//
+// 2026-12-12 — what is NOT only this person's is handed to an anonymous
+// « Ancien membre » account created for this deletion, never erased with it:
+//   - their place in a shared space that has other members: deleting it
+//     erased the space's common expenses, and the others lost their history
+//     and what they were owed;
+//   - their payment orders: kept for the accounting (and their foreign key
+//     refused the deletion of anyone who had paid);
+//   - their forum messages: deleting a thread erased the others' answers.
+// That account holds no personal data (no e-mail of the person, no password,
+// suspended), so nothing links what remains to the person.
+export const FORMER_MEMBER_DOMAIN = 'fincludia.invalid';
+
 export async function deleteAccount(prisma, userId) {
   await eraseAccountReceipts(prisma, userId);
-  await prisma.user.delete({ where: { id: userId } });
+  await prisma.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { accountType: true, finCurrency: true } });
+    if (!user) return;
+    const others = { some: { userId: { not: userId } } };
+    const [sharedPlaces, payments, threads, posts] = await Promise.all([
+      tx.finSpaceMember.findMany({ where: { userId, space: { members: others } }, select: { id: true } }),
+      tx.paymentOrder.count({ where: { userId } }),
+      tx.forumThread.count({ where: { authorId: userId } }),
+      tx.forumPost.count({ where: { authorId: userId } }),
+    ]);
+    if (sharedPlaces.length || payments || threads || posts) {
+      const successor = await tx.user.create({
+        data: {
+          email: `ancien-membre-${randomUUID()}@${FORMER_MEMBER_DOMAIN}`,
+          passwordHash: '!', // never a bcrypt hash: no password opens it
+          name: 'Ancien membre',
+          accountType: user.accountType,
+          finCurrency: user.finCurrency,
+          status: 'suspended',
+        },
+      });
+      const ids = sharedPlaces.map((row) => row.id);
+      if (ids.length) await tx.finSpaceMember.updateMany({ where: { id: { in: ids } }, data: { userId: successor.id, displayName: null, sharing: {} } });
+      await tx.paymentOrder.updateMany({ where: { userId }, data: { userId: successor.id } });
+      await tx.forumThread.updateMany({ where: { authorId: userId }, data: { authorId: successor.id } });
+      await tx.forumPost.updateMany({ where: { authorId: userId }, data: { authorId: successor.id } });
+    }
+    // A space where this person was alone goes with them: left behind, it
+    // would keep their expenses with nobody able to see or delete them.
+    await tx.finSpace.deleteMany({ where: { members: { some: { userId }, every: { userId } } } });
+    await tx.user.delete({ where: { id: userId } });
+  });
   return { deleted: true, ...DELETION_POLICY };
 }

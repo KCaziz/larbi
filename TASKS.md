@@ -447,7 +447,7 @@ FINCLUDIA : plateforme d'éducation et de gestion financière (particuliers, pro
 - Statut : `❌ todo`
 - Priorité : `🔴 high`
 - Dépendances : `P5-04`
-- À faire : Décisions de `P3-16`) : il n'existe pas de suppression réelle (« droit à l'effacement ») d'un compte utilisateur, seulement la suspension ; à ajouter si le client le demande explicitement, avec ses propres tests.
+- À faire : Décisions de `P3-16`) : il n'existe pas de suppression réelle (« droit à l'effacement ») d'un compte utilisateur, seulement la suspension ; à ajouter si le client le demande explicitement, avec ses propres tests. — Mise à jour 2026-12-12 : la suppression existe (Confiance → suppression, `deleteAccount`, P6-01 point 9). Corrigée ce jour : la place dans un espace partagé, les paiements et les messages du forum passent à un « Ancien membre » anonyme au lieu d'être effacés ou de bloquer la suppression (tests/security/accountDeletion.test.js).
 
 ### P5-06 — Préparation production et livraison
 - Statut : `❌ todo`

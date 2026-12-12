@@ -1,4 +1,3 @@
-import ExcelJS from 'exceljs';
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
@@ -66,6 +65,7 @@ router.post(
     const name = `fincludia-espace-${period}`;
     res.set('Cache-Control', 'private, no-store');
     if (req.body.format === 'xlsx') {
+      const { default: ExcelJS } = await import('exceljs'); // loaded when used, not at startup (2026-12-12)
       const book = new ExcelJS.Workbook();
       const sheet = book.addWorksheet(`Espace ${period}`);
       sheet.addRow([`Rapport de l’espace ${report.space.label}`, period, `version ${report.version}`, `montants en centimes (${report.currency})`]);

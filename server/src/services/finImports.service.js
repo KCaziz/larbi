@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import ExcelJS from 'exceljs';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
@@ -149,6 +148,7 @@ const cellText = (value) => {
 };
 
 export async function parseXlsx(buffer) {
+  const { default: ExcelJS } = await import('exceljs'); // loaded when used, not at startup (2026-12-12)
   const workbook = new ExcelJS.Workbook();
   try {
     await workbook.xlsx.load(buffer);

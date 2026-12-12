@@ -1,4 +1,3 @@
-import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
 // Outgoing e-mail. Three drivers:
@@ -20,7 +19,9 @@ const OUTBOX_LIMIT = 100;
 export const outbox = [];
 
 let transport = null;
-function smtpTransport() {
+// Loaded when first used, not at startup: on the host the application restarts after ~10 s idle and every library loaded at startup delays the visitor who wakes it (2026-12-12).
+async function smtpTransport() {
+  const { default: nodemailer } = await import('nodemailer');
   transport ??= nodemailer.createTransport({
     host: env.smtpHost,
     port: env.smtpPort,
@@ -32,7 +33,7 @@ function smtpTransport() {
 
 const drivers = {
   async smtp(mail) {
-    await smtpTransport().sendMail({
+    await (await smtpTransport()).sendMail({
       from: env.mailFrom,
       to: mail.to,
       replyTo: mail.replyTo,
@@ -62,7 +63,7 @@ export function sendMail(mail) {
 
 // Checks the SMTP connection and login without sending anything
 // (`npm run mail:check`).
-export function verifyMailTransport() {
-  if (env.mailDriver !== 'smtp') return Promise.resolve(false);
-  return smtpTransport().verify();
+export async function verifyMailTransport() {
+  if (env.mailDriver !== 'smtp') return false;
+  return (await smtpTransport()).verify();
 }

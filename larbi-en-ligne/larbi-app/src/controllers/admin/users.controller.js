@@ -1,5 +1,6 @@
 import { prisma } from '../../config/prisma.js';
 import { isSelectableAccountType, listAllAccountTypes } from '../../services/accountTypes.service.js';
+import { FORMER_MEMBER_DOMAIN } from '../../services/finTrust.service.js';
 import { HttpError } from '../../utils/httpError.js';
 
 // Administration of user accounts (P3-16): search, view, change account type /
@@ -10,6 +11,8 @@ const escapeLike = (text) => text.replace(/[\\%_]/g, '\\$&');
 
 function where({ query, role, accessLevel, status, accountType }) {
   return {
+    // The anonymous « Ancien membre » accounts left by a deletion are nobody to administer (finTrust.service.js).
+    NOT: { email: { endsWith: `@${FORMER_MEMBER_DOMAIN}` } },
     ...(role ? { role } : {}),
     ...(accessLevel ? { accessLevel } : {}),
     ...(status ? { status } : {}),

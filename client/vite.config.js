@@ -1,8 +1,30 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { LOCALE_PART_PREFIX, splitLocale } from './src/i18n/localeParts.js'
+
+// 2026-12-12: each language's texts in two parts, `core` and `extra` (the
+// administration and the professional spaces, ~45 % of the texts). A visitor
+// of the public site downloads only the core: `import 'locale-part:fr/core'`.
+function localeParts() {
+  return {
+    name: 'fincludia-locale-parts',
+    resolveId: (id) => (id.startsWith(LOCALE_PART_PREFIX) ? `\0${id}` : null),
+    load(id) {
+      if (!id.startsWith(`\0${LOCALE_PART_PREFIX}`)) return null;
+      const [lang, part] = id.slice(LOCALE_PART_PREFIX.length + 1).split('/')
+      const file = new URL(`./src/i18n/locales/${lang}.json`, import.meta.url)
+      this.addWatchFile(fileURLToPath(file))
+      const texts = splitLocale(JSON.parse(readFileSync(file, 'utf8')))[part]
+      // JSON.parse of a string is read faster by browsers than a large object literal.
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(texts))})`
+    },
+  }
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), localeParts()],
   server: {
     // 1. Correction de l'extension ngrok (.app au lieu de .dev)
     allowedHosts: ['.loca.lt', '.ngrok-free.app', '.ngrok-free.dev'], 

@@ -32,10 +32,10 @@
     "push:keys": "node -e \"const w=require('web-push');const k=w.generateVAPIDKeys();console.log('VAPID_PUBLIC_KEY='+k.publicKey);console.log('VAPID_PRIVATE_KEY='+k.privateKey);console.log('VAPID_SUBJECT=mailto:contact@example.com')\""
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "7.10.0",
-    "@prisma/client": "^7.10.0",
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
-    "compression": "1.8.1",
+    "compression": "1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -53,7 +53,11 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "mariadb": "^3.5.4",
+    "mariadb": "^3.5.5",
     "prisma": "^7.10.0"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "mariadb": "$mariadb"
   }
 }

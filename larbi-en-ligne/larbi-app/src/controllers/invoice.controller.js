@@ -1,4 +1,3 @@
-import ExcelJS from 'exceljs';
 import { INVOICE_LABELS } from '../constants/invoice.js';
 import { computeInvoice } from '../services/invoice.service.js';
 import { HttpError } from '../utils/httpError.js';
@@ -37,6 +36,7 @@ export async function invoiceExcel(req, res) {
   const money = (minor) => minor / scale;
   const moneyFormat = invoice.fractionDigits > 0 ? `#,##0.${'0'.repeat(invoice.fractionDigits)}` : '#,##0';
 
+  const { default: ExcelJS } = await import('exceljs'); // loaded when used, not at startup (2026-12-12)
   const workbook = new ExcelJS.Workbook();
   workbook.created = new Date();
   const sheet = workbook.addWorksheet(L.sheet, { views: [{ rightToLeft: invoice.language === 'ar' }] });

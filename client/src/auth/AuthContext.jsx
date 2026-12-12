@@ -2,10 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { ApiError, api } from '../lib/api.js';
 import { AuthContext } from './auth-context.js';
 import { track } from '../lib/analytics.js';
+import { loadExtraTexts } from '../i18n/index.js';
 
 // The frontend never decides who the user is: it only mirrors what the server
 // says (GET /auth/me, backed by the httpOnly session cookie). Hiding a page
 // here is a UX convenience — every real check happens on the API.
+// Never blocks a sign-in: if the download fails, the texts come at their first need.
+const withExtraTexts = () => loadExtraTexts().catch(() => null);
+
 export function AuthProvider({ children }) {
   const [state, setState] = useState({ status: 'loading', user: null });
 
@@ -16,7 +20,13 @@ export function AuthProvider({ children }) {
     const controller = new AbortController();
     api
       .get('/auth/me', { signal: controller.signal })
-      .then(({ user }) => setState({ status: 'authenticated', user }))
+      // 2026-12-12: a signed-in person's screens (the applications, the
+      // administration, the professional spaces) use the « extra » texts: they
+      // are there before any of those screens is drawn (i18n/index.js).
+      .then(async ({ user }) => {
+        await withExtraTexts();
+        setState({ status: 'authenticated', user });
+      })
       .catch((err) => {
         if (err.name === 'AbortError') return;
         setState({
@@ -36,11 +46,13 @@ export function AuthProvider({ children }) {
       },
       async login(credentials) {
         const { user } = await api.post('/auth/login', credentials);
+        await withExtraTexts();
         setState({ status: 'authenticated', user });
         return user;
       },
       async register(data) {
         const { user } = await api.post('/auth/register', data);
+        await withExtraTexts();
         setState({ status: 'authenticated', user });
         track('sign_up', { method: 'email' });
         return user;
