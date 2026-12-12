@@ -207,7 +207,8 @@ function SpaceSwitch({ space, app }) {
   // gestion commune, and each international solution on its own.
   const solutions = userSolutions(user);
   const notOpened = SPACES.flatMap((entry) => {
-    if (entry.key === 'projets') return [];
+    // The firms' space opens at registration only (an accountant's account), never from here.
+    if (entry.key === 'projets' || entry.key === 'cabinet') return [];
     if (entry.key === 'particulier')
       return opened.includes('particulier') ? [] : halves.map((half) => ({ key: half.key, icon: half.icon, label: t(half.labelKey) }));
     if (entry.key === 'international')

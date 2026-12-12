@@ -1,5 +1,5 @@
 import { IRG_MONTHLY_SCALE, IRG_RULES, LEDGER_DEFAULTS, PAYROLL_CALENDAR, PAYROLL_DEFAULTS } from '../constants/finEmployerRules.js';
-import { confirmedValue } from './regulatoryParams.service.js';
+import { confirmedValues } from './regulatoryParams.service.js';
 
 /**
  * P13-05, lot G, second part — the payroll engine (ECR-0266, 0267, 0270, 0271).
@@ -13,6 +13,10 @@ const round = (value) => Math.round(value);
 /** The rules in force on `at`: the confirmed value of each, else its default. */
 export async function employerRules(at = new Date()) {
   const provisional = [];
+  const rulesRead = [PAYROLL_DEFAULTS.snmg, PAYROLL_DEFAULTS.employeeRate, PAYROLL_DEFAULTS.employerRate, PAYROLL_DEFAULTS.socialWorksRate, PAYROLL_DEFAULTS.irgScale, PAYROLL_DEFAULTS.calendar, LEDGER_DEFAULTS.chart, LEDGER_DEFAULTS.presentation];
+  // One read of the decisions for every rule (2026-12-12).
+  const decided = await confirmedValues(rulesRead.map((rule) => rule.key), at);
+  const confirmedValue = async (key) => decided[key];
   const read = async (rule, parse) => {
     const confirmed = await confirmedValue(rule.key, at);
     const parsed = confirmed === null ? null : parse(confirmed);

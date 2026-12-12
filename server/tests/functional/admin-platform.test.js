@@ -38,7 +38,7 @@ describe('account types (P3-15)', () => {
 
     // Single source of truth: usable at registration with no code change.
     const reg = await t.request('POST', '/auth/register', {
-      json: { name: 'R', email: `retraite-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'retraite' },
+      json: { firstName: 'R', lastName: 'Test', identity: { companyCreated: false }, email: `retraite-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'retraite' },
     });
     assert.equal(reg.status, 201);
 
@@ -63,7 +63,7 @@ describe('account types (P3-15)', () => {
 
   test('an unknown account type is refused at registration and at self-service update', async () => {
     const reg = await t.request('POST', '/auth/register', {
-      json: { name: 'X', email: `unknown-type-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'does-not-exist' },
+      json: { firstName: 'X', lastName: 'Test', identity: { companyCreated: false }, email: `unknown-type-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'does-not-exist' },
     });
     assert.equal(reg.status, 400);
     const upd = await t.request('PATCH', '/auth/me', { user: learner, json: { accountType: 'does-not-exist' } });
@@ -120,7 +120,7 @@ describe('users administration (P3-16)', () => {
   test('a suspended account cannot log in, even with the right password', async () => {
     const password = 'motdepasse-solide';
     const email = `suspended-${Date.now()}@example.com`;
-    const reg = await t.request('POST', '/auth/register', { json: { name: 'S', email, password, accountType: 'pme' } });
+    const reg = await t.request('POST', '/auth/register', { json: { firstName: 'S', lastName: 'Test', identity: { companyCreated: false }, email, password, accountType: 'pme' } });
     await t.prisma.user.update({ where: { id: reg.body.user.id }, data: { status: 'suspended' } });
     const login = await t.request('POST', '/auth/login', { json: { email, password } });
     assert.equal(login.status, 403);
@@ -200,7 +200,7 @@ describe('platform settings (P3-16)', () => {
       assert.equal((await t.request('GET', '/auth/me', { user: learner })).status, 200);
       assert.equal((await t.request('POST', '/auth/login', { json: { email: 'nobody@example.com', password: 'whatever12' } })).status, 401, 'reaches the controller (a real outage would too)');
       assert.equal((await t.request('POST', '/auth/logout')).status, 204);
-      assert.equal((await t.request('POST', '/auth/register', { json: { name: 'X', email: `blocked-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'pme' } })).status, 503);
+      assert.equal((await t.request('POST', '/auth/register', { json: { firstName: 'X', lastName: 'Test', identity: { companyCreated: false }, email: `blocked-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'pme' } })).status, 503);
       assert.equal((await t.request('PATCH', '/auth/me', { user: learner, json: { name: 'Changed' } })).status, 503);
       assert.equal((await t.request('POST', '/auth/password', { user: learner, json: { currentPassword: 'x', newPassword: 'motdepasse-solide' } })).status, 503);
     } finally {

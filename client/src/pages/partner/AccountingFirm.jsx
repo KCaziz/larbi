@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, BookOpenCheck, Briefcase, Calculator, FileCheck2, FileSearch, History, Landmark, Users } from 'lucide-react';
+import { BookOpenCheck, UserMinus, UserPlus } from 'lucide-react';
 import { api, clearFirmContext, errorKey, setFirmContext } from '../../lib/api.js';
 import { LedgerSection } from '../entreprise/Ledger.jsx';
 import { TaxSection } from '../entreprise/Tax.jsx';
@@ -10,32 +10,25 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { FIRM_TABS } from './firmTabs.js';
 
 // R23 (2026-11-30): the accounting firm's space — « Partenaire comptable » of
 // the professionals' referential (ECR-0129 to 0133). Everything goes through
 // the mandates the client companies gave; the server checks each one on every
 // request, and a collaborator sees only the clients assigned to them.
 
-const TABS = [
-  { key: 'portfolio', icon: Briefcase },
-  { key: 'pieces', icon: FileCheck2 },
-  { key: 'anomalies', icon: AlertTriangle },
-  { key: 'review', icon: FileSearch },
-  // R24: the client's SCF books and its taxes, kept from the firm's space.
-  { key: 'books', icon: Calculator },
-  { key: 'financing', icon: Landmark },
-  { key: 'journal', icon: History },
-  { key: 'team', icon: Users },
-];
+const TABS = FIRM_TABS;
 const DOSSIER = ['to_start', 'in_progress', 'review', 'done'];
 const PIECE_KINDS = ['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other'];
 const ROLES = ['manager', 'controller', 'member'];
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const nameOf = (business) => business?.tradeName || business?.name || '';
 
-export default function AccountingFirm({ spaceId, run }) {
+/** `view`: the tab chosen by the address (the cabinet space's sidebar); without it, the tabs are shown here. */
+export default function AccountingFirm({ spaceId, run, view = null }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState('portfolio');
+  const [ownTab, setTab] = useState('portfolio');
+  const tab = view ?? ownTab;
   const [client, setClient] = useState('');
   const base = `/fin/partenaire/espaces/${spaceId}/cabinet`;
   const data = useApi(base);
@@ -58,13 +51,16 @@ export default function AccountingFirm({ spaceId, run }) {
       </h2>
       <p className="business-blocked-intro">{t('firm.intro')}</p>
       <p className="inv-muted inv-note">{t('firm.myRole', { role: t(`firm.roles.${p.moi.role}`) })}</p>
-      <div className="business-tabs" role="tablist" aria-label={t('firm.tabsLabel')}>
-        {TABS.map(({ key, icon: Icon }) => (
-          <button key={key} id={`firm-tab-${key}`} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'business-tab is-on' : 'business-tab'} onClick={() => setTab(key)}>
-            <Icon size={16} aria-hidden="true" /> {t(`firm.tabs.${key}`)}
-          </button>
-        ))}
-      </div>
+      {!view && (
+        <div className="business-tabs" role="tablist" aria-label={t('firm.tabsLabel')}>
+          {TABS.map(({ key, icon: Icon }) => (
+            <button key={key} id={`firm-tab-${key}`} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'business-tab is-on' : 'business-tab'} onClick={() => setTab(key)}>
+              <Icon size={16} aria-hidden="true" /> {t(`firm.tabs.${key}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {view && <h3 className="firm-view-title">{t(`firm.tabs.${tab}`)}</h3>}
       {tab === 'portfolio' && <Portfolio {...shared} />}
       {tab === 'pieces' && <Pieces {...shared} />}
       {tab === 'anomalies' && <Anomalies {...shared} />}
@@ -528,12 +524,51 @@ function Journal({ base, clients, client, setClient }) {
 }
 
 // ---- DRT-021: the firm's people ----
+// 2026-12-12: the manager adds a collaborator by the e-mail of their FINCLUDIA
+// account (the cabinet space opens for them) and removes one; the firm always
+// keeps a manager (the server says so).
 function Team({ base, p, act }) {
   const { t } = useTranslation();
   const isManager = p.moi.role === 'manager';
+  const [form, setForm] = useState({ email: '', role: 'member' });
+  const add = async (event) => {
+    event.preventDefault();
+    if (!form.email.trim()) return;
+    const done = await act(() => api.post(`${base}/membres`, { email: form.email.trim(), role: form.role }), 'firm.memberAdded');
+    if (done) setForm({ email: '', role: 'member' });
+  };
+  const remove = (m) => {
+    if (!window.confirm(t('firm.removeConfirm', { name: m.nom || m.email }))) return;
+    act(() => api.delete(`${base}/membres/${m.id}`), 'firm.memberRemoved');
+  };
   return (
     <>
       <p className="inv-muted inv-note">{t('firm.teamIntro')}</p>
+      {isManager && (
+        <form className="business-form" onSubmit={add} aria-labelledby="firm-add-member">
+          <h4 id="firm-add-member">{t('firm.addMember')}</h4>
+          <p className="inv-muted">{t('firm.addMemberHint')}</p>
+          <div className="business-form-row">
+            <label>
+              {fieldLabel(t('firm.memberEmail'))}
+              <input id="firm-member-email" type="email" autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            </label>
+            <label>
+              {t('firm.memberRole')}
+              <select id="firm-member-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {t(`firm.roles.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <Button type="submit" variant="primary" disabled={!form.email.trim()}>
+            <UserPlus size={16} aria-hidden="true" /> {t('firm.addMemberSubmit')}
+          </Button>
+        </form>
+      )}
       <ul className="business-documents">
         {p.membres.map((m) => (
           <li key={m.id} className="business-document">
@@ -541,13 +576,20 @@ function Team({ base, p, act }) {
               <strong>{m.nom || m.email}</strong>
               <span className="inv-muted">{m.email}</span>
               {isManager ? (
-                <select aria-label={t('firm.roleOf', { name: m.nom || m.email })} value={m.role} onChange={(e) => act(() => api.put(`${base}/membres/${m.id}`, { role: e.target.value }), 'firm.saved')}>
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {t(`firm.roles.${r}`)}
-                    </option>
-                  ))}
-                </select>
+                <>
+                  <select aria-label={t('firm.roleOf', { name: m.nom || m.email })} value={m.role} onChange={(e) => act(() => api.put(`${base}/membres/${m.id}`, { role: e.target.value }), 'firm.saved')}>
+                    {ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {t(`firm.roles.${r}`)}
+                      </option>
+                    ))}
+                  </select>
+                  {m.id !== p.moi.id && (
+                    <Button variant="ghost" onClick={() => remove(m)} aria-label={t('firm.removeMember', { name: m.nom || m.email })}>
+                      <UserMinus size={16} aria-hidden="true" />
+                    </Button>
+                  )}
+                </>
               ) : (
                 <span className="business-document-state">{t(`firm.roles.${m.role}`)}</span>
               )}

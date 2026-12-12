@@ -68,6 +68,8 @@ export const FIELD_RULES = {
   nif: { pattern: '[0-9]{15}|[0-9]{20}', keep: /\D/g, inputMode: 'numeric', maxLength: 20 },
   nis: { pattern: '[0-9]{15}', keep: /\D/g, inputMode: 'numeric', maxLength: 15 },
   rc: { pattern: '[0-9A-Za-z][0-9A-Za-z /\\-]{4,29}', keep: /[^0-9A-Za-z /-]/g, inputMode: 'text', maxLength: 30 },
+  // 2026-12-12: a social security number (CNAS employer number, CASNOS affiliation).
+  ss: { pattern: '[0-9A-Za-z][0-9A-Za-z /\\-]{5,24}', keep: /[^0-9A-Za-z /-]/g, inputMode: 'text', maxLength: 25 },
 };
 
 /** Keeps only what the field may contain. */

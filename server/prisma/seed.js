@@ -107,13 +107,13 @@ async function main() {
   const adminHash = await bcrypt.hash(ADMIN_PASSWORD, 10);
   const learnerHash = await bcrypt.hash(LEARNER_PASSWORD, 10);
   const admin = await prisma.user.create({
-    data: { email: `admin${DEMO_DOMAIN}`, passwordHash: adminHash, name: 'Admin Démo', accountType: 'pme', accessLevel: 'premium', role: 'admin' },
+    data: { email: `admin${DEMO_DOMAIN}`, passwordHash: adminHash, name: 'Admin Démo', firstName: 'Admin', lastName: 'Démo', accountType: 'pme', accessLevel: 'premium', role: 'admin' },
   });
   const standard = await prisma.user.create({
-    data: { email: `standard${DEMO_DOMAIN}`, passwordHash: learnerHash, name: 'Sofia Standard', accountType: 'pmi', accessLevel: 'standard' },
+    data: { email: `standard${DEMO_DOMAIN}`, passwordHash: learnerHash, name: 'Sofia Standard', firstName: 'Sofia', lastName: 'Standard', accountType: 'pmi', accessLevel: 'standard' },
   });
   const premium = await prisma.user.create({
-    data: { email: `premium${DEMO_DOMAIN}`, passwordHash: learnerHash, name: 'Karim Premium', accountType: 'pme', accessLevel: 'premium' },
+    data: { email: `premium${DEMO_DOMAIN}`, passwordHash: learnerHash, name: 'Karim Premium', firstName: 'Karim', lastName: 'Premium', accountType: 'pme', accessLevel: 'premium' },
   });
 
   // ------------------------------------------------------------- formations

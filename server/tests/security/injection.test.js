@@ -119,9 +119,9 @@ describe('SQL injection', () => {
       const login2 = await t.request('POST', '/auth/login', { json: { email: 'valide@example.com', password: p } });
       assert.equal(login2.status, 401);
     }
-    const reg = await t.request('POST', '/auth/register', { json: { name: "Robert'); DROP TABLE users;--", email: `${t.unique('r')}@example.com`, password: 'motdepasse-long', accountType: 'pme' } });
+    const reg = await t.request('POST', '/auth/register', { json: { firstName: "Robert'); DROP TABLE users;--", lastName: "O'Brien", identity: { companyCreated: false }, email: `${t.unique('r')}@example.com`, password: 'motdepasse-long', accountType: 'pme' } });
     assert.equal(reg.status, 201, 'a quote in a name is legitimate');
-    assert.equal((await t.prisma.user.findUnique({ where: { id: reg.body.user.id } })).name, "Robert'); DROP TABLE users;--");
+    assert.equal((await t.prisma.user.findUnique({ where: { id: reg.body.user.id } })).name, "Robert'); DROP TABLE users;-- O'Brien");
     assert.ok(await t.prisma.user.count() > 0);
   });
 

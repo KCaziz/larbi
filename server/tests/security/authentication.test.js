@@ -89,7 +89,7 @@ describe('sessions follow the database, not the token', () => {
 });
 
 describe('privilege escalation attempts', () => {
-  const register = (extra = {}) => t.request('POST', '/auth/register', { json: { name: 'Pirate', email: `${t.unique('p')}@example.com`, password: 'motdepasse-long', accountType: 'pme', ...extra } });
+  const register = (extra = {}) => t.request('POST', '/auth/register', { json: { firstName: 'Pirate', lastName: 'Test', identity: { companyCreated: false }, email: `${t.unique('p')}@example.com`, password: 'motdepasse-long', accountType: 'pme', ...extra } });
 
   test('role and access level cannot be chosen at registration, in any spelling', async () => {
     const before = await t.prisma.user.count();
@@ -123,7 +123,7 @@ describe('privilege escalation attempts', () => {
 describe('login does not reveal which accounts exist', () => {
   test('an unknown e-mail costs as much time as a wrong password (a hash is always computed)', async () => {
     const email = `${t.unique('timing')}@example.com`;
-    await t.request('POST', '/auth/register', { json: { name: 'T', email, password: 'le-bon-mot-de-passe', accountType: 'pme' } });
+    await t.request('POST', '/auth/register', { json: { firstName: 'T', lastName: 'Test', identity: { companyCreated: false }, email, password: 'le-bon-mot-de-passe', accountType: 'pme' } });
     const time = async (json) => {
       const start = process.hrtime.bigint();
       const res = await t.request('POST', '/auth/login', { json });
@@ -139,9 +139,9 @@ describe('login does not reveal which accounts exist', () => {
 
   test('registering an e-mail that exists answers 409 (a known trade-off), never leaks the other account', async () => {
     const email = `${t.unique('dup')}@example.com`;
-    const body = { name: 'D', email, password: 'motdepasse-long', accountType: 'pme' };
+    const body = { firstName: 'D', lastName: 'Test', identity: { companyCreated: false }, email, password: 'motdepasse-long', accountType: 'pme' };
     await t.request('POST', '/auth/register', { json: body });
-    const again = await t.request('POST', '/auth/register', { json: { ...body, name: 'Autre' } });
+    const again = await t.request('POST', '/auth/register', { json: { ...body, firstName: 'Autre' } });
     assert.equal(again.status, 409);
     assert.doesNotMatch(again.text, /passwordHash|"id"|"name"/);
   });

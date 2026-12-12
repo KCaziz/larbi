@@ -6,6 +6,7 @@ import { Award, BadgeCheck, GraduationCap, House, LifeBuoy, Menu, MessagesSquare
 import { useAuth } from '../auth/useAuth.js';
 import { BUSINESS_SPACES, openedSpaces, rememberSpace, rememberedSpace, spaceByKey, spaceOfPath } from '../config/spaces.js';
 import { PROJECT_VIEWS } from '../pages/projets/projectViews.js';
+import { CABINET_VIEWS } from '../pages/cabinet/cabinetViews.js';
 import { TAB_ICONS, TAB_SLUGS, tabGroupsOf, tabLabelKey, useBusinessTabs } from '../pages/entreprise/businessTabs.js';
 import { useApi } from '../lib/useApi.js';
 import { WRITE_DONE_EVENT } from '../lib/api.js';
@@ -43,6 +44,7 @@ export default function AppLayout() {
   const space = pathSpace ?? rememberedSpace(user);
   const personal = space === 'particulier';
   const projects = space === 'projets';
+  const cabinet = space === 'cabinet';
   const businessSpace = BUSINESS_SPACES.includes(space) ? space : null;
   const opened = spaces.join(',');
   useEffect(() => {
@@ -66,7 +68,7 @@ export default function AppLayout() {
     return () => window.removeEventListener(WRITE_DONE_EVENT, stale);
   }, []);
   const badges = { today: today.data?.aujourdhui?.aFaire?.total ?? 0 };
-  const entries = personal ? visibleEntries(APP_NAV, { declaredMinor }) : projects ? projectEntries() : businessEntries(businessSpace, business);
+  const entries = personal ? visibleEntries(APP_NAV, { declaredMinor }) : projects ? projectEntries() : cabinet ? cabinetEntries() : businessEntries(businessSpace, business);
   const settings = visibleEntries(SETTINGS_LINKS, { declaredMinor }).filter((link) => personal || link.common);
 
   // The sidebar can be folded to its icons and unfolded (recette R4-01).
@@ -96,12 +98,15 @@ export default function AppLayout() {
     badgeLabel: badges[entry.key] > 0 ? t('appNav.toDo', { count: badges[entry.key] }) : undefined,
   });
   // The six sections of the menu (answer D3 and the improvements retained).
-  const sections = (personal ? NAV_SECTIONS : projects ? PROJECT_SECTIONS : businessSections(business.publicKey)).map((section) => ({
+  const sections = (personal ? NAV_SECTIONS : projects ? PROJECT_SECTIONS : cabinet ? CABINET_SECTIONS : businessSections(business.publicKey)).map((section) => ({
     key: section.key,
     title: t(section.labelKey),
     entries: entries.filter((entry) => entry.section === section.key).map(toSide),
   })).filter((section) => section.entries.length > 0);
 
+  // 2026-12-12 (the client): the identity first — names for every account, the
+  // professional identity for a professional space — then the space.
+  if ((user?.identityMissing ?? []).length > 0) return <Navigate to="/identite" replace />;
   // A space this account has not opened: never shown (the server refuses its
   // data anyway) — back to the space it has, or to the choice.
   if (pathSpace && !spaces.includes(pathSpace)) return <Navigate to={spaces.length > 1 ? '/mes-espaces' : spaceByKey(spaces[0]).home} replace />;
@@ -210,6 +215,19 @@ const projectEntries = () => [
   ...PROJECT_VIEWS.map((view) => ({ key: `project-${view.key}`, id: `project-view-${view.key}`, to: view.slug ? `/projets/${view.slug}` : '/projets', end: !view.slug, labelKey: `projectsSpace.nav.${view.key}`, icon: view.icon, section: 'projects' })),
   { key: 'learning', to: '/app/formation', labelKey: 'appNav.learning', icon: GraduationCap, section: 'learn' },
   { key: 'progress', to: '/app/progression', labelKey: 'appNav.progress', icon: Award, section: 'learn' },
+];
+// 2026-12-12: the accounting firms' space — the firm's screens, its forum and the learning.
+const CABINET_SECTIONS = [
+  { key: 'firm', labelKey: 'workspaces.cabinet.nav' },
+  { key: 'community', labelKey: 'workspaces.nav.community' },
+  { key: 'learn', labelKey: 'appNav.sections.learn' },
+];
+const cabinetEntries = () => [
+  ...CABINET_VIEWS.map((view) => ({ key: `cabinet-${view.key}`, id: `cabinet-view-${view.key}`, to: view.slug ? `/cabinet/${view.slug}` : '/cabinet', end: !view.slug, labelKey: view.key === 'watch' ? 'workspaces.cabinet.watch' : `firm.tabs.${view.key}`, icon: view.icon, section: 'firm' })),
+  { key: 'forum', to: '/cabinet/forum', labelKey: 'appNav.forum', icon: MessagesSquare, section: 'community' },
+  { key: 'learning', to: '/app/formation', labelKey: 'appNav.learning', icon: GraduationCap, section: 'learn' },
+  { key: 'progress', to: '/app/progression', labelKey: 'appNav.progress', icon: Award, section: 'learn' },
+  { key: 'certificates', to: '/app/certificats', labelKey: 'appNav.certificates', icon: BadgeCheck, section: 'learn' },
 ];
 function businessEntries(space, business) {
   if (!space) return [];

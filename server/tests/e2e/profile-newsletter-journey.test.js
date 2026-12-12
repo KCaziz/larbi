@@ -264,14 +264,14 @@ describe('profiles and newsletter, end to end', { skip: findChrome() ? false : '
 
       await b.goto(`${site.url}/compte/profil`);
       assert.ok(await b.waitText(fr.account.profile.edit.title));
-      assert.ok(!(await visible('#p-name')), 'the profile form is collapsed at first');
+      assert.ok(!(await visible('#p-firstName')), 'the profile form is collapsed at first');
       assert.ok(!(await visible('#pw-current')), 'the password form is collapsed at first');
 
       await b.ev(`(() => {
         const s = [...document.querySelectorAll('.account-toggle summary')].find((e) => e.textContent.includes(${JSON.stringify(fr.account.profile.edit.title)}));
         s.click();
       })()`);
-      assert.ok(await b.waitFor("document.querySelector('#p-name')?.checkVisibility()"), 'expands on click');
+      assert.ok(await b.waitFor("document.querySelector('#p-firstName')?.checkVisibility()"), 'expands on click');
       assert.ok(!(await visible('#pw-current')), 'the password section stays collapsed on its own');
 
       await b.ev(`(() => {

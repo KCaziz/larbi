@@ -1,0 +1,217 @@
+import {
+  CASNOS,
+  CNAS_BRANCHES,
+  CNAS_TOTALS,
+  FISCAL_SOCIAL_FORMULAS,
+  IFU_AE,
+  IFU_CALENDAR,
+  IFU_GENERAL,
+  SIMULATOR_RULE_KEYS,
+  lateFilingRate,
+  latePaymentRate,
+} from '../constants/finFiscalSocialRules.js';
+import { computed } from './finance/contract.js';
+import { describeFormula } from './finance/describe.js';
+import { employerRules, payslip } from './finPayrollEngine.js';
+import { confirmedValues } from './regulatoryParams.service.js';
+
+/**
+ * Simulateurs IFU, CNAS et CASNOS (2026-12-12). Ils ne lisent aucune donnée de
+ * la personne et ne gardent rien : seules les règles en vigueur sont lues (la
+ * valeur confirmée par l'administration, sinon celle du référentiel, marquée
+ * provisoire). Chaque chiffre porte sa formule (contrat P4-09), pour le
+ * « Pourquoi ? ».
+ */
+
+const round = (value) => Math.round(value);
+const iso = (year, { month, day }) => `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+const number = (text) => {
+  if (text === null || text === undefined || String(text).trim() === '') return null;
+  const n = Number(String(text).replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+/** The rules in force on `at`, and the keys still provisional for each simulator. */
+export async function fiscalSocialRules(at = new Date()) {
+  const keys = [...new Set(Object.values(SIMULATOR_RULE_KEYS).flat())];
+  const confirmed = await confirmedValues(keys, at);
+
+  // PARM-002 (taux) and PARM-003 (plafond, en dinars) are numbers the
+  // administration may correct; anything unreadable keeps the référentiel's value.
+  const aeRate = number(confirmed['PARM-002']);
+  const aeCeiling = number(confirmed['PARM-003']);
+  const payroll = await employerRules(at);
+  const provisional = new Set(payroll.provisoires);
+  if (aeRate === null || aeRate > 1) provisional.add('PARM-002');
+  if (aeCeiling === null || aeCeiling === 0) provisional.add('PARM-003');
+  for (const key of keys) if (confirmed[key] === null) provisional.add(key);
+
+  const provisoires = Object.fromEntries(Object.entries(SIMULATOR_RULE_KEYS).map(([name, list]) => [name, list.filter((key) => provisional.has(key))]));
+  return {
+    ifu: {
+      general: IFU_GENERAL,
+      ae: {
+        ...IFU_AE,
+        rate: aeRate !== null && aeRate <= 1 ? aeRate : IFU_AE.rate,
+        ceiling: aeCeiling ? round(aeCeiling * 100) : IFU_AE.ceiling,
+      },
+      calendar: IFU_CALENDAR,
+    },
+    payroll,
+    casnos: CASNOS,
+    provisoires,
+  };
+}
+
+const ctx = { currency: 'DZD' };
+
+/** IFU (F01, F02, F09, F16, F17). */
+export function simulateIfu(input, rules) {
+  const { regime, year, firstYear = false, latePaymentMonths = 0, lateFilingMonths = 0 } = input;
+  const general = regime === 'general';
+  const sales = general ? (input.salesTurnover ?? 0) : 0;
+  const other = general ? (input.otherTurnover ?? 0) : 0;
+  const turnover = general ? sales + other : input.turnover;
+  const scale = general ? rules.ifu.general : rules.ifu.ae;
+  const eligible = turnover <= scale.ceiling;
+
+  let tax = null;
+  let formula = general ? 'FS-F01' : 'FS-F02';
+  let beforeMinimum = null;
+  if (eligible) {
+    beforeMinimum = general ? round(sales * scale.salesRate + other * scale.otherRate) : round(turnover * scale.rate);
+    tax = Math.max(beforeMinimum, scale.minimum);
+  }
+  const inputs = general
+    ? { salesTurnover: sales, otherTurnover: other, salesRate: scale.salesRate, otherRate: scale.otherRate, minimum: scale.minimum, ceiling: scale.ceiling }
+    : { turnover, rate: scale.rate, minimum: scale.minimum, ceiling: scale.ceiling };
+  const warnings = eligible ? [] : ['overCeiling'];
+
+  const resultats = {
+    impot: computed(formula, tax, { inputs: { ...inputs, beforeMinimum }, ...ctx }),
+  };
+
+  // F09: the instalments of the year, except the first year (G12 bis only).
+  let echeancier = null;
+  if (tax !== null && !firstYear) {
+    const [first, second] = rules.ifu.calendar.instalments.map((step) => round(tax * step.share));
+    const amounts = [first, second, tax - first - second];
+    echeancier = {
+      integral: { amount: tax, due: iso(year, rules.ifu.calendar.g12) },
+      fractionne: rules.ifu.calendar.instalments.map((step, index) => ({ share: step.share, amount: amounts[index], from: iso(year, step.from), to: iso(year, step.to) })),
+    };
+    resultats.premierVersement = computed('FS-F03', amounts[0], { inputs: { impot: tax, share: rules.ifu.calendar.instalments[0].share }, ...ctx });
+  }
+  if (tax !== null && latePaymentMonths > 0) {
+    const rate = latePaymentRate(latePaymentMonths);
+    resultats.majorationPaiement = computed('FS-F04', round(tax * rate), { inputs: { impot: tax, mois: latePaymentMonths, taux: rate }, ...ctx });
+  }
+  if (tax !== null && lateFilingMonths > 0) {
+    const rate = lateFilingRate(lateFilingMonths);
+    resultats.majorationDepot = computed('FS-F05', round(tax * rate), { inputs: { impot: tax, mois: lateFilingMonths, taux: rate }, ...ctx });
+  }
+
+  return {
+    simulateur: 'ifu',
+    regime,
+    eligible,
+    minimumApplique: tax !== null && beforeMinimum < scale.minimum,
+    tauxEffectif: tax !== null && turnover > 0 ? tax / turnover : null,
+    resultats,
+    echeancier,
+    declarations: firstYear
+      ? [{ form: 'G12bis', due: iso(year + 1, rules.ifu.calendar.g12bis) }]
+      : [
+          { form: 'G12', due: iso(year, rules.ifu.calendar.g12) },
+          { form: 'G12bis', due: iso(year + 1, rules.ifu.calendar.g12bis) },
+        ],
+    avertissements: warnings,
+    provisoires: rules.provisoires.ifu,
+  };
+}
+
+/** CNAS (S03 to S08), with the payroll engine's own rates and IRG scale. */
+export function simulateCnas(input, rules) {
+  const { grossSalary, employees = 1 } = input;
+  const r = rules.payroll;
+  const slip = payslip({ baseSalary: grossSalary }, r);
+  const irg = slip.irg;
+  const total = slip.employeeContrib + slip.employerContrib + slip.socialWorks;
+  const inputs = { grossSalary };
+  const resultats = {
+    salariale: computed('FS-F06', slip.employeeContrib, { inputs: { ...inputs, taux: r.employeeRate }, ...ctx }),
+    patronale: computed('FS-F07', slip.employerContrib, { inputs: { ...inputs, taux: r.employerRate }, ...ctx }),
+    oeuvresSociales: computed('FS-F08', slip.socialWorks, { inputs: { ...inputs, taux: r.socialWorksRate }, ...ctx }),
+    totalCotisations: computed('FS-F09', total, { inputs: { salariale: slip.employeeContrib, patronale: slip.employerContrib, oeuvresSociales: slip.socialWorks }, ...ctx }),
+    irg: computed('FS-F15', irg, { inputs: { imposable: slip.taxable }, ...ctx }),
+    salaireNet: computed('FS-F11', slip.net, { inputs: { grossSalary, salariale: slip.employeeContrib, irg }, ...ctx }),
+    coutEmployeur: computed('FS-F10', slip.employerCost, { inputs: { grossSalary, patronale: slip.employerContrib, oeuvresSociales: slip.socialWorks }, ...ctx }),
+  };
+  const ordinary = r.employerRate === CNAS_TOTALS.employer && r.employeeRate === CNAS_TOTALS.employee && r.socialWorksRate === CNAS_TOTALS.socialWorks;
+  const quarterly = employees < r.calendar.quarterlyBelow;
+  return {
+    simulateur: 'cnas',
+    employes: employees,
+    resultats,
+    // The same figures for every employee of the same salary, by month and by year.
+    totaux: {
+      mensuel: { cotisations: total * employees, coutEmployeur: slip.employerCost * employees, irg: irg * employees },
+      annuel: { cotisations: total * employees * 12, coutEmployeur: slip.employerCost * employees * 12, irg: irg * employees * 12 },
+    },
+    branches: ordinary
+      ? CNAS_BRANCHES.map((branch) => ({
+          key: branch.key,
+          code: branch.code,
+          employer: round(grossSalary * branch.employer),
+          employee: round(grossSalary * branch.employee),
+          socialWorks: round(grossSalary * branch.socialWorks),
+          rates: { employer: branch.employer, employee: branch.employee, socialWorks: branch.socialWorks },
+        }))
+      : null,
+    taux: { employer: r.employerRate, employee: r.employeeRate, socialWorks: r.socialWorksRate },
+    declaration: { periodicite: quarterly ? 'trimestrielle' : 'mensuelle', jours: r.calendar.socialDays, irgJour: r.calendar.irgDay },
+    avertissements: grossSalary < r.snmg ? ['belowMinimumWage'] : [],
+    snmg: r.snmg,
+    provisoires: rules.provisoires.cnas,
+  };
+}
+
+/** CASNOS (S01, S02). */
+export function simulateCasnos(input, rules) {
+  const { regime, annualIncome, year, agriculture = false } = input;
+  const c = rules.casnos;
+  const floor = rules.payroll.snmg * 12;
+  const ceiling = floor * c.ceilingMultiple;
+  const base = Math.min(Math.max(annualIncome, floor), ceiling);
+  const contribution = round(base * c.rate);
+  const resultats = {
+    assiette: computed('FS-F12', base, { inputs: { annualIncome, plancher: floor, plafond: ceiling }, ...ctx }),
+    cotisation: computed('FS-F13', contribution, { inputs: { assiette: base, taux: c.rate }, ...ctx }),
+  };
+  if (regime === 'auto_entrepreneur') resultats.forfait = computed('FS-F14', c.aeFlat, { inputs: {}, ...ctx });
+  return {
+    simulateur: 'casnos',
+    regime,
+    resultats,
+    repartition: { assurances: round(base * c.insuranceRate), retraite: contribution - round(base * c.insuranceRate) },
+    bornes: { plancher: floor, plafond: ceiling, cotisationMin: round(floor * c.rate), cotisationMax: round(ceiling * c.rate) },
+    ramene: annualIncome < floor ? 'plancher' : annualIncome > ceiling ? 'plafond' : null,
+    // S02: the flat rate is an option, never imposed — both are shown, the cheaper one named.
+    moinsCher: regime === 'auto_entrepreneur' ? (c.aeFlat <= contribution ? 'forfait' : 'ordinaire') : null,
+    echeance: iso(year, agriculture ? c.dueAgriculture : c.due),
+    provisoires: rules.provisoires.casnos,
+  };
+}
+
+/** What the page needs before anything is typed: the rules in force and the formulas. */
+export async function fiscalSocialOverview(at = new Date()) {
+  const rules = await fiscalSocialRules(at);
+  return {
+    ifu: { general: rules.ifu.general, ae: rules.ifu.ae, calendar: rules.ifu.calendar },
+    cnas: { taux: { employer: rules.payroll.employerRate, employee: rules.payroll.employeeRate, socialWorks: rules.payroll.socialWorksRate }, snmg: rules.payroll.snmg, branches: CNAS_BRANCHES },
+    casnos: { ...rules.casnos, snmg: rules.payroll.snmg },
+    formules: FISCAL_SOCIAL_FORMULAS.map((formula) => describeFormula(formula.id)),
+    provisoires: rules.provisoires,
+  };
+}

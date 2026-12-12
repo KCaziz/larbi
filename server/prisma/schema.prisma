@@ -27,6 +27,11 @@ model User {
   email                String                @unique @db.VarChar(254)
   passwordHash         String
   name                 String
+  // 2026-12-12: first and last name, asked of every account (`name` is « Prénom Nom »).
+  firstName            String?               @db.VarChar(60)
+  lastName             String?               @db.VarChar(60)
+  // 2026-12-12: the professional identity, asked before a professional space opens.
+  proIdentity          UserProIdentity?
   // Free-form string, not a DB enum: the cahier des charges explicitly
   // allows adding new account categories later ("autres catégories
   // pouvant être ajoutées"), and a Postgres enum would need a migration
@@ -6238,4 +6243,25 @@ model TechIncident {
   @@index([createdAt])
   @@index([kind, createdAt])
   @@map("tech_incidents")
+}
+
+// 2026-12-12 (the client): the identity a professional account gives before it
+// reaches its space — its company if created, its legal form (J01 to J22 of the
+// « Référentiel Algérie 2026 »), NIF, NIS, social security number and trade
+// register. One row per account, erased with it.
+model UserProIdentity {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyCreated       Boolean  @default(false)
+  companyName          String?  @db.VarChar(160)
+  legalForm            String?  @db.VarChar(4)
+  taxId                String?  @db.VarChar(40)
+  statisticalId        String?  @db.VarChar(40)
+  socialSecurityNumber String?  @db.VarChar(40)
+  tradeRegister        String?  @db.VarChar(40)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@map("user_pro_identities")
 }

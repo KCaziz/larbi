@@ -24,6 +24,8 @@ import {
   putAnomalyClose,
   putDossier,
   putFirmMember,
+  postFirmMember,
+  deleteFirmMember,
   putPiece,
 } from '../controllers/finAccountingFirm.controller.js';
 import {
@@ -32,6 +34,7 @@ import {
   firmDossierSchema,
   firmMandateSchema,
   firmMemberRoleSchema,
+  firmMemberAddSchema,
   firmPieceAnswerSchema,
   firmPieceDecisionSchema,
   firmPieceSchema,
@@ -828,6 +831,9 @@ router.post('/entreprise/cabinets/pieces/:id/reponse', validateBody(firmPieceAns
 router.get('/partenaire/espaces/:id/cabinet', asyncRoute(getPortfolio));
 router.put('/partenaire/espaces/:id/cabinet/clients/:sub', validateBody(firmDossierSchema), asyncRoute(putDossier));
 router.put('/partenaire/espaces/:id/cabinet/membres/:sub', validateBody(firmMemberRoleSchema), asyncRoute(putFirmMember));
+// 2026-12-12: a firm made at registration manages its own team.
+router.post('/partenaire/espaces/:id/cabinet/membres', validateBody(firmMemberAddSchema), asyncRoute(postFirmMember));
+router.delete('/partenaire/espaces/:id/cabinet/membres/:sub', asyncRoute(deleteFirmMember));
 router.get('/partenaire/espaces/:id/cabinet/pieces', asyncRoute(getPieces));
 router.post('/partenaire/espaces/:id/cabinet/pieces', validateBody(firmPieceSchema), once, asyncRoute(postPiece));
 router.put('/partenaire/espaces/:id/cabinet/pieces/:sub', validateBody(firmPieceDecisionSchema), asyncRoute(putPiece));

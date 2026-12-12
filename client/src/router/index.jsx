@@ -102,6 +102,11 @@ const appRoutes = {
             { path: 'outils/offres-emploi', lazy: lazyPage(() => import('../pages/outils/JobOffersPage.jsx')) },
             { path: 'outils/atelier', lazy: lazyPage(() => import('../pages/outils/WorkshopPage.jsx')) },
             { path: 'outils/postal', lazy: lazyPage(() => import('../pages/outils/PostalReferencePage.jsx')) },
+            // IFU, CNAS, CASNOS and the official activity lists (2026-12-12).
+            { path: 'outils/ifu', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'ifu' }) },
+            { path: 'outils/cnas', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'cnas' }) },
+            { path: 'outils/casnos', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'casnos' }) },
+            { path: 'outils/activites', lazy: lazyPage(() => import('../pages/outils/ActivitiesPage.jsx')) },
             { path: 'outils/credit', lazy: lazyPage(() => import('../pages/outils/CreditSimulatorPage.jsx')) },
             { path: 'outils/fiche-de-paie', lazy: lazyPage(() => import('../pages/outils/PayslipPage.jsx')) },
             { path: 'outils/comparer', lazy: lazyPage(() => import('../pages/outils/ComparePage.jsx')) },
@@ -196,6 +201,36 @@ const projectRoutes = {
       ],
     },
   ],
+};
+
+// 2026-12-12 (the client): the accounting firms' space — the firm's screens, one address each.
+const cabinetRoutes = {
+  path: '/cabinet',
+  element: <RequireAuth />,
+  errorElement: <ErrorPage />,
+  children: [
+    {
+      element: <MaintenanceGate />,
+      children: [
+        {
+          lazy: lazyPage(() => import('../layouts/AppLayout.jsx')),
+          children: [
+            { index: true, lazy: lazyPage(() => import('../pages/cabinet/CabinetSpacePage.jsx')) },
+            { path: 'forum', lazy: lazyPage(() => import('../pages/forum/ForumPage.jsx')) },
+            { path: ':vue', lazy: lazyPage(() => import('../pages/cabinet/CabinetSpacePage.jsx')) },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+// 2026-12-12: the identity an account gives once before entering its space (AppLayout sends it here).
+const identityRoute = {
+  path: '/identite',
+  element: <RequireAuth />,
+  errorElement: <ErrorPage />,
+  children: [{ element: <MaintenanceGate />, children: [{ index: true, lazy: lazyPage(() => import('../pages/account/IdentityPage.jsx')) }] }],
 };
 
 // R22: the choice of the space, after signing in, for an account that has
@@ -445,6 +480,11 @@ const publicPages = () => [
           { path: 'outils/offres-emploi', lazy: lazyPage(() => import('../pages/outils/JobOffersPage.jsx')) },
           { path: 'outils/atelier', lazy: lazyPage(() => import('../pages/outils/WorkshopPage.jsx')) },
           { path: 'outils/postal', lazy: lazyPage(() => import('../pages/outils/PostalReferencePage.jsx')) },
+          // IFU, CNAS, CASNOS and the official activity lists (2026-12-12).
+          { path: 'outils/ifu', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'ifu' }) },
+          { path: 'outils/cnas', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'cnas' }) },
+          { path: 'outils/casnos', lazy: lazyScreen(() => import('../pages/outils/FiscalSocialPage.jsx'), { screen: 'casnos' }) },
+          { path: 'outils/activites', lazy: lazyPage(() => import('../pages/outils/ActivitiesPage.jsx')) },
         ],
       },
       {
@@ -470,6 +510,8 @@ export const router = createBrowserRouter([
       businessRoutes('/pro', 'professionnel'),
       businessRoutes('/international', 'international'),
       projectRoutes,
+      cabinetRoutes,
+      identityRoute,
       // R26 (2026-12-02): each international solution has its own address — it
       // opens its organisation in the international space (or its creation).
       { path: '/diaspora', element: <Navigate to="/international?public=PUB-10" replace /> },

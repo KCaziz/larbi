@@ -1,0 +1,121 @@
+/* Simulateurs IFU, CNAS, CASNOS et recherche d'activités (2026-12-12).
+   Propriétés logiques : la mise en page se retourne seule en arabe. */
+
+.fiscal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 20px;
+}
+
+.fiscal-tab {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-h);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.fiscal-tab[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--accent-bg, var(--surface));
+  font-weight: 600;
+}
+
+.fiscal-check label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 100%;
+}
+
+.fiscal-span {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.fiscal-details {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 24px;
+}
+
+.fiscal-details h3 {
+  margin-block: 0 8px;
+  font-size: 1.05rem;
+}
+
+.fiscal-details p {
+  margin: 0;
+}
+
+.fiscal-list {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+/* La recherche d'activités. */
+.activities-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+
+.activities-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activities-item {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.activities-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.activities-code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.activities-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.activities-badge-L,
+.activities-badge-ae {
+  border-color: var(--success, #2e7d32);
+  color: var(--success, #2e7d32);
+}
+
+.activities-badge-R {
+  border-color: var(--warning, #b26a00);
+  color: var(--warning, #b26a00);
+}
+
+.activities-badge-B {
+  border-color: var(--danger, #c62828);
+  color: var(--danger, #c62828);
+}
+
+.activities-meta {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-size: 0.88rem;
+}

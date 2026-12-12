@@ -11,8 +11,10 @@ import Button from '../../components/ui/Button.jsx';
 import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import ProIdentityFields from '../../components/account/ProIdentityFields.jsx';
+import { PRO_IDENTITY_SPACES, emptyIdentity, identityBody, missingIdentityFields } from '../../components/account/proIdentity.js';
 
-const initialForm = { name: '', email: '', password: '', accountType: '' };
+const initialForm = { firstName: '', lastName: '', email: '', password: '', accountType: '' };
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -23,6 +25,7 @@ export default function RegisterPage() {
   const accountTypes = useAccountTypes();
   const [params] = useSearchParams();
   const [form, setForm] = useState(initialForm);
+  const [identity, setIdentity] = useState(emptyIdentity);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,6 +44,9 @@ export default function RegisterPage() {
     (wanted && accountTypes.types.find((type) => (type.space ?? 'particulier') === wanted.key)) ??
     SPACES.map((space) => accountTypes.types.find((type) => (type.space ?? 'particulier') === space.key)).find(Boolean);
   const accountType = form.accountType || firstShown?.value || '';
+  // 2026-12-12: a professional space asks the professional identity at registration.
+  const typeSpace = accountTypes.types.find((type) => type.value === accountType)?.space ?? 'particulier';
+  const proIdentity = PRO_IDENTITY_SPACES.includes(typeSpace);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -50,8 +56,12 @@ export default function RegisterPage() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!form.name.trim() || !form.email || !form.password || !accountType) {
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.email || !form.password || !accountType) {
       setError(t('auth.register.errorRequired'));
+      return;
+    }
+    if (proIdentity && missingIdentityFields(identity).length > 0) {
+      setError(t('identity.errorIncomplete'));
       return;
     }
     if (form.password.length < 8) {
@@ -63,7 +73,9 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const created = await register({
-        name: form.name,
+        firstName: form.firstName,
+        lastName: form.lastName,
+        ...(proIdentity ? { identity: identityBody(identity) } : {}),
         email: form.email,
         password: form.password,
         accountType,
@@ -83,7 +95,7 @@ export default function RegisterPage() {
           // Not the same password, or still unreachable: the original error stands.
         }
       }
-      setError(t(errorKey(err, { 409: 'auth.register.emailTaken' })));
+      setError(err instanceof ApiError && err.status === 422 ? t('identity.errorIncomplete') : t(errorKey(err, { 409: 'auth.register.emailTaken' })));
       setSubmitting(false);
     }
   };
@@ -98,16 +110,15 @@ export default function RegisterPage() {
           <p>{t('auth.register.intro')}</p>
 
           <form className="form-stack" onSubmit={handleSubmit} noValidate>
-            <div className="form-field">
-              <label htmlFor="name">{fieldLabel(t('auth.register.nameLabel'))}</label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                value={form.name}
-                onChange={handleChange}
-              />
+            <div className="form-row-2">
+              <div className="form-field">
+                <label htmlFor="firstName">{fieldLabel(t('auth.register.firstNameLabel'))}</label>
+                <input id="firstName" name="firstName" type="text" maxLength={60} autoComplete="given-name" value={form.firstName} onChange={handleChange} />
+              </div>
+              <div className="form-field">
+                <label htmlFor="lastName">{fieldLabel(t('auth.register.lastNameLabel'))}</label>
+                <input id="lastName" name="lastName" type="text" maxLength={60} autoComplete="family-name" value={form.lastName} onChange={handleChange} />
+              </div>
             </div>
             <div className="form-field">
               <label htmlFor="email">{fieldLabel(t('auth.register.emailLabel'))}</label>
@@ -179,6 +190,8 @@ export default function RegisterPage() {
                 <small>{t('auth.register.solutionNote')}</small>
               </div>
             )}
+
+            {proIdentity && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={typeSpace === 'cabinet'} />}
 
             {error && (
               <p className="form-status form-status-error" role="alert">

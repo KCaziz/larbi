@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Factory, FolderKanban, Globe2, Lightbulb, Package, Plane, Rocket, Scale, Ship, Store, UserRound, Wrench } from 'lucide-react';
+import { BookOpenCheck, Briefcase, Building2, Factory, FolderKanban, Globe2, Lightbulb, Package, Plane, Rocket, Scale, Ship, Store, UserRound, Wrench } from 'lucide-react';
 
 // R22 (2026-11-29): the three spaces of FINCLUDIA, closed to one another
 // (test.txt). Each has its own window and its own menu; the server refuses the
@@ -10,6 +10,8 @@ export const SPACES = [
   // R42 (2026-12-09, the client: « un espace dédié spécialement » to the project management): open with a
   // business space, on the organisations of every space; each public has its own types and functions there.
   { key: 'projets', home: '/projets', icon: FolderKanban },
+  // 2026-12-12 (the client): the accounting firms' space, « un espace à part », opened at registration.
+  { key: 'cabinet', home: '/cabinet', icon: BookOpenCheck },
 ];
 export const BUSINESS_SPACES = ['professionnel', 'international'];
 export const spaceByKey = (key) => SPACES.find((space) => space.key === key) ?? SPACES[0];
@@ -43,6 +45,7 @@ export function spaceOfPath(pathname) {
   if (/^\/pro(\/|$)/.test(pathname)) return 'professionnel';
   if (/^\/international(\/|$)/.test(pathname)) return 'international';
   if (/^\/projets(\/|$)/.test(pathname)) return 'projets';
+  if (/^\/cabinet(\/|$)/.test(pathname)) return 'cabinet';
   if (isCommonAppPage(pathname)) return null;
   if (/^\/(app|partage)(\/|$)/.test(pathname)) return 'particulier';
   return null;

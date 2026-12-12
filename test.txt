@@ -1,0 +1,17 @@
+je vais te rajouter aussi un espace dédié pour les comptables et les experts comptables pour traiter leurs clients c'est un espace à part.
+Il ya aussi il remarque avant d'accéder à l'espace dédié l'utilisateur doit renseigner son nom prénom sa société s'il elle est créé son nif son nis assurance sociale numéro du registre de commerce le statut juridique de la société
+C'est des informations à intégrer au préalable lors de la création du compte
+
+--- Reste à faire (lot 2 du référentiel FINCLUDIA_PRO_Referentiel_Formes_Publics_Fiscal_Social_2026.xlsx, R44-07) ---
+- Formes juridiques J01–J22 : reprendre leurs fiches détaillées (déjà utilisées comme liste du statut juridique à l'inscription).
+- Publics P01–P21 du référentiel.
+- Checklists : les 197 actions.
+- Onglet International du référentiel.
+- Question au client (R44-06) : délai de déclaration CNAS, 15 jours (référentiel) ou 30 jours (paie actuelle) ? Les écrans affichent 30 jours en attendant.
+
+--- À lancer dans une autre session : suite e2e de la 0.7.0 (avant le paquet) ---
+- Commande (dans server/) : npm run test:e2e
+  (prépare les bases de test puis lance tous les tests navigateur, un par un ; compter 30 à 40 min ; Chrome nécessaire)
+- Nouveaux tests e2e de cette version : tests/e2e/identity-cabinet-journey.test.js et tests/e2e/fiscal-social-journey.test.js (déjà verts seuls).
+- Tests e2e modifiés : formation-journey (champs prénom/nom à l'inscription) et profile-newsletter-journey (#p-firstName).
+- Si tout est vert : reconstruire le site (client/ : npm run build) puis faire le paquet 0.7.0 (larbi-app.zip à plat, sans .env, + mise-a-jour-base.sql qui contient déjà la migration 20261228120000_identity_cabinet).

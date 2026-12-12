@@ -20,7 +20,7 @@
 // application's menu, so a family reads like the place the person already
 // knows.
 
-export const TOOL_FAMILIES = ['budget', 'savings', 'debt', 'wealth', 'income', 'analysis', 'practical'];
+export const TOOL_FAMILIES = ['budget', 'savings', 'debt', 'wealth', 'income', 'analysis', 'taxSocial', 'practical'];
 
 // Excluded on purpose, with the reason, so a consistency check can tell a
 // deliberate absence from a forgotten one.
@@ -97,6 +97,12 @@ export const TOOLS_CATALOGUE = [
   { code: 'OUT-PAIE', label: 'Décodeur de fiche de paie', family: 'income', to: '/outils/fiche-de-paie', appOnly: true },
   { code: 'OUT-FACTURE', label: 'Générateur de facture', family: 'practical', to: '/outils/facture' },
   { code: 'OUT-EXPLORATEUR', label: 'Explorateur', family: 'practical', to: '/outils/explorateur' },
+  // Asked by the client on 2026-12-12 (« un simulateur IFU, CNAS et CASNOS »), with the
+  // official lists of activities (ANAE, CNRC) he joined.
+  { code: 'OUT-IFU', label: 'Simulateur IFU', family: 'taxSocial', formulas: 'FS-F01-FS-F05', to: '/outils/ifu' },
+  { code: 'OUT-CNAS', label: 'Simulateur CNAS', family: 'taxSocial', formulas: 'FS-F06-FS-F11,FS-F15', to: '/outils/cnas' },
+  { code: 'OUT-CASNOS', label: 'Simulateur CASNOS', family: 'taxSocial', formulas: 'FS-F12-FS-F14', to: '/outils/casnos' },
+  { code: 'OUT-ACTIVITES', label: 'Activités ANAE et CNRC', family: 'taxSocial', to: '/outils/activites' },
 ];
 
 /** The catalogue as the screen reads it: every entry with where it opens. */

@@ -7,6 +7,7 @@ import { isSubscriber } from '../services/subscription.service.js';
 import { requestReset, resetPassword } from '../services/passwordReset.service.js';
 import { isSelectableAccountType } from '../services/accountTypes.service.js';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
+import { ensureOwnFirm, fullName, identityOf, needsProIdentity, saveProIdentity, assertIdentity } from '../services/userIdentity.service.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
 
 const BCRYPT_COST = 12;
@@ -20,6 +21,8 @@ export function toPublicUser(user) {
     id: user.id,
     email: user.email,
     name: user.name,
+    firstName: user.firstName ?? null,
+    lastName: user.lastName ?? null,
     accountType: user.accountType,
     accessLevel: user.accessLevel,
     role: user.role,
@@ -31,21 +34,36 @@ export function toPublicUser(user) {
 // R27: and, inside the international space, the solutions it has opened.
 const publicUser = async (user) => {
   const spaces = await spacesOf(prisma, user);
-  return { ...toPublicUser(user), spaces, solutions: await solutionsOf(prisma, user, spaces) };
+  // 2026-12-12: the identity given, and what is still missing before entering.
+  return { ...toPublicUser(user), spaces, solutions: await solutionsOf(prisma, user, spaces), ...(await identityOf(prisma, user, spaces)) };
 };
 
 export async function register(req, res, next) {
   try {
-    const { name, email, password, accountType } = req.body;
+    const { firstName, lastName, identity, email, password, accountType } = req.body;
     if (!(await isSelectableAccountType(accountType))) throw new HttpError(400, 'Unknown account type');
+    const space = await spaceOfAccountType(prisma, accountType);
+    // 2026-12-12: a professional account gives its identity at registration,
+    // complete for its situation; a personal account gives none.
+    const pro = needsProIdentity([space]);
+    if (pro && !identity) throw new HttpError(422, 'The professional identity is required', { reason: 'identityIncomplete', fields: ['companyCreated'] });
+    if (pro) assertIdentity(identity);
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+    const name = fullName(firstName, lastName);
 
     let user;
     try {
       // role / accessLevel are deliberately NOT taken from the request.
       // R22: the account type says which space opens (Particuliers,
-      // Professionnels, Diaspora & commerce international).
-      user = await prisma.user.create({ data: { name, email, passwordHash, accountType, spaces: [await spaceOfAccountType(prisma, accountType)], solutions: solutionsOfAccountType(accountType) } });
+      // Professionnels, Diaspora & commerce international, and since
+      // 2026-12-12 the accounting firms' space).
+      user = await prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({ data: { name, firstName, lastName, email, passwordHash, accountType, spaces: [space], solutions: solutionsOfAccountType(accountType) } });
+        if (pro) await saveProIdentity(tx, created.id, identity);
+        // An accountant's firm is created with the account, the account its manager.
+        if (space === 'cabinet') await ensureOwnFirm(tx, created, (identity.companyCreated && identity.companyName) || `Cabinet ${name}`);
+        return created;
+      });
     } catch (err) {
       if (err.code === 'P2002') throw new HttpError(409, 'Email already registered');
       throw err;
@@ -94,7 +112,7 @@ export async function login(req, res, next) {
 
 export async function updateMe(req, res, next) {
   try {
-    const { name, email, accountType, currentPassword } = req.body;
+    const { name, firstName, lastName, email, accountType, currentPassword } = req.body;
     if (accountType !== undefined && !(await isSelectableAccountType(accountType))) {
       throw new HttpError(400, 'Unknown account type');
     }
@@ -125,6 +143,12 @@ export async function updateMe(req, res, next) {
     }
     const data = {};
     if (name !== undefined) data.name = name;
+    // 2026-12-12: first and last name; the name shown follows them.
+    if (firstName !== undefined) data.firstName = firstName;
+    if (lastName !== undefined) data.lastName = lastName;
+    const first = firstName ?? req.user.firstName;
+    const last = lastName ?? req.user.lastName;
+    if ((firstName !== undefined || lastName !== undefined) && first && last) data.name = fullName(first, last);
     if (email !== undefined) data.email = email;
     if (accountType !== undefined) data.accountType = accountType;
 
@@ -214,6 +238,27 @@ export async function postSpace(req, res, next) {
     else if (req.body.space === 'international') throw new HttpError(422, 'Choose the solution to open', { reason: 'solutionRequired' });
     else await openSpace(prisma, req.user, req.body.space);
     res.status(201).json({ user: await publicUser(req.user) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// 2026-12-12: an account made before the identity was asked completes it —
+// first and last name always, the professional identity when one of its
+// spaces asks for it.
+export async function putIdentity(req, res, next) {
+  try {
+    const { firstName, lastName, identity } = req.body;
+    const spaces = await spacesOf(prisma, req.user);
+    const pro = needsProIdentity(spaces);
+    if (pro && !identity) throw new HttpError(422, 'The professional identity is required', { reason: 'identityIncomplete', fields: ['companyCreated'] });
+    if (pro) assertIdentity(identity);
+    const user = await prisma.$transaction(async (tx) => {
+      const updated = await tx.user.update({ where: { id: req.user.id }, data: { firstName, lastName, name: fullName(firstName, lastName) } });
+      if (pro) await saveProIdentity(tx, req.user.id, identity);
+      return updated;
+    });
+    res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
   }

@@ -11484,3 +11484,32 @@ CREATE TABLE IF NOT EXISTS `tech_incidents` (
 ALTER TABLE `tech_incidents` DROP CONSTRAINT IF EXISTS `chk_tech_incident_kind`;
 ALTER TABLE `tech_incidents` ADD CONSTRAINT `chk_tech_incident_kind` CHECK (`kind` IN ('server', 'slow', 'client', 'network'));
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'cd579478c097540237d1a971cad8d406973216a7134b075521cd34ac7a85408f', NOW(3), '20261227120000_tech_incidents', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261227120000_tech_incidents');
+
+-- =====================================================================================
+-- 20261228120000_identity_cabinet (Nom, prénom, identité professionnelle, espace Cabinet comptable — R44-08 à R44-10)
+-- =====================================================================================
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `firstName` VARCHAR(60) NULL;
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `lastName` VARCHAR(60) NULL;
+
+CREATE TABLE IF NOT EXISTS `user_pro_identities` (
+    `id` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `companyCreated` BOOLEAN NOT NULL DEFAULT false,
+    `companyName` VARCHAR(160) NULL,
+    `legalForm` VARCHAR(4) NULL,
+    `taxId` VARCHAR(40) NULL,
+    `statisticalId` VARCHAR(40) NULL,
+    `socialSecurityNumber` VARCHAR(40) NULL,
+    `tradeRegister` VARCHAR(40) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `user_pro_identities_userId_key`(`userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `user_pro_identities` DROP FOREIGN KEY IF EXISTS `user_pro_identities_userId_fkey`;
+ALTER TABLE `user_pro_identities` ADD CONSTRAINT `user_pro_identities_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+INSERT IGNORE INTO `account_types` (`id`, `slug`, `label`, `isActive`, `order`, `space`, `createdAt`, `updatedAt`) VALUES
+  ('a0000000-0000-4000-8000-000000000201', 'comptable', 'Comptable / expert-comptable', true, 30, 'cabinet', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '13ceae22ddbfb6d0ffe3d2b52553d3ca1abad817d6a7c80213e30686117614c1', NOW(3), '20261228120000_identity_cabinet', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261228120000_identity_cabinet');

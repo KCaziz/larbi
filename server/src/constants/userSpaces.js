@@ -7,7 +7,12 @@
 //                    (publics PUB-08 to PUB-10).
 // An account opens one space at registration (its account type says which);
 // opening another one is reserved to premium accounts.
-export const USER_SPACES = ['particulier', 'professionnel', 'international'];
+// 2026-12-12 (the client): « un espace dédié pour les comptables et les experts
+// comptables pour traiter leurs clients, c'est un espace à part » — the
+// accounting firms' space, opened at registration by the « comptable » type.
+// Its data are the firm's (services/finAccountingFirm.service.js), reached
+// through the partners' routes, always under a client's mandate.
+export const USER_SPACES = ['particulier', 'professionnel', 'international', 'cabinet'];
 export const BUSINESS_SPACES = ['professionnel', 'international'];
 
 export const PUBLICS_OF_SPACE = {

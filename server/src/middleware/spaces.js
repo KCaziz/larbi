@@ -28,7 +28,9 @@ export function spaceGate(req, res, next) {
     try {
       const spaces = await spacesOf(prisma, req.user);
       req.userSpaces = spaces;
-      const allowed = needed === 'business' ? spaces.some((space) => BUSINESS_SPACES.includes(space)) : spaces.includes(needed);
+      // 2026-12-12: the accounting firms are professionals too — the professionals' forum is theirs.
+      const firmForum = spaces.includes('cabinet') && /^\/forum(\/|$)/.test(req.path);
+      const allowed = needed === 'business' ? firmForum || spaces.some((space) => BUSINESS_SPACES.includes(space)) : spaces.includes(needed);
       if (allowed) return next();
       return next(new HttpError(403, 'This space is not open for this account', { reason: 'spaceClosed', space: needed }));
     } catch (err) {

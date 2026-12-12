@@ -845,6 +845,7 @@ export const firmDossierSchema = z
   .strict()
   .refine((body) => body.dossierStatus !== undefined || body.assignedMemberId !== undefined, { message: 'Nothing to change' });
 export const firmMemberRoleSchema = z.object({ role: z.enum(['manager', 'controller', 'member']) }).strict();
+export const firmMemberAddSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), role: z.enum(['manager', 'controller', 'member']) }).strict();
 export const firmPieceSchema = z
   .object({ mandateId: z.string().uuid(), period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), dueAt: isoDay.nullable().optional() })
   .strict();

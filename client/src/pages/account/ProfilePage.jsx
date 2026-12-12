@@ -8,6 +8,7 @@ import { accountTypeLabel, typeReached, useAccountTypes } from '../../lib/accoun
 import Button from '../../components/ui/Button.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import '../Pages.css';
+import '../../components/account/ProIdentity.css';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const fields = [
@@ -40,21 +41,22 @@ function EditProfile() {
   const accountTypes = useAccountTypes();
   // R29: the windows the person already works in (their organisations' publics).
   const windows = useApi('/fin/entreprise/organisations?toutes=1');
-  const [form, setForm] = useState({ name: user.name, email: user.email, accountType: user.accountType, currentPassword: '' });
+  const [form, setForm] = useState({ firstName: user.firstName ?? '', lastName: user.lastName ?? '', email: user.email, accountType: user.accountType, currentPassword: '' });
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
   const emailChanged = form.email.trim().toLowerCase() !== user.email;
-  const changed = form.name.trim() !== user.name || emailChanged || form.accountType !== user.accountType;
+  const changed = form.firstName.trim() !== (user.firstName ?? '') || form.lastName.trim() !== (user.lastName ?? '') || emailChanged || form.accountType !== user.accountType;
   const set = (event) => setForm((f) => ({ ...f, [event.target.name]: event.target.value }));
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.email.trim()) return setStatus({ type: 'error', text: t('account.profile.edit.required') });
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.email.trim()) return setStatus({ type: 'error', text: t('account.profile.edit.required') });
     if (emailChanged && !form.currentPassword) return setStatus({ type: 'error', text: t('account.profile.edit.passwordNeeded') });
     setStatus(null);
     setSaving(true);
     try {
-      const payload = { name: form.name.trim(), accountType: form.accountType };
+      // 2026-12-12: first and last name (the server keeps the full name in step).
+      const payload = { firstName: form.firstName.trim(), lastName: form.lastName.trim(), accountType: form.accountType };
       if (emailChanged) Object.assign(payload, { email: form.email.trim(), currentPassword: form.currentPassword });
       await updateProfile(payload);
       setForm((f) => ({ ...f, currentPassword: '' }));
@@ -73,9 +75,15 @@ function EditProfile() {
         <ChevronDown className="account-toggle-chevron" size={18} strokeWidth={1.9} aria-hidden="true" />
       </summary>
       <form className="form-stack" onSubmit={submit} noValidate>
-        <div className="form-field">
-          <label htmlFor="p-name">{fieldLabel(t('account.profile.fields.name'))}</label>
-          <input id="p-name" name="name" maxLength={100} value={form.name} onChange={set} autoComplete="name" />
+        <div className="form-row-2">
+          <div className="form-field">
+            <label htmlFor="p-firstName">{fieldLabel(t('auth.register.firstNameLabel'))}</label>
+            <input id="p-firstName" name="firstName" maxLength={60} value={form.firstName} onChange={set} autoComplete="given-name" />
+          </div>
+          <div className="form-field">
+            <label htmlFor="p-lastName">{fieldLabel(t('auth.register.lastNameLabel'))}</label>
+            <input id="p-lastName" name="lastName" maxLength={60} value={form.lastName} onChange={set} autoComplete="family-name" />
+          </div>
         </div>
         <div className="form-field">
           <label htmlFor="p-email">{fieldLabel(t('account.profile.fields.email'))}</label>

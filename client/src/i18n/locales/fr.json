@@ -439,6 +439,14 @@
     "postal": {
       "title": "Référentiel Algérie Poste / CCP",
       "body": "Les services CCP, EDAHABIA, BaridiMob et postaux expliqués simplement : à quoi ils servent et comment les utiliser."
+    },
+    "fiscalSocial": {
+      "title": "IFU, CNAS et CASNOS",
+      "body": "Estimez votre impôt forfaitaire unique, les cotisations d’un salarié ou votre cotisation de non-salarié, avec les échéances."
+    },
+    "activities": {
+      "title": "Activités ANAE et CNRC",
+      "body": "Vérifiez si une activité est ouverte à l’auto-entrepreneur, ou son statut au registre du commerce."
     }
   },
   "blogList": {
@@ -552,7 +560,9 @@
       "accountTypesError": "Impossible de charger les types de compte.",
       "solutionTitle": "Vous créez : {{name}}",
       "solutionNote": "Cet espace a ses propres rubriques, adaptées à votre activité. Vous pourrez ouvrir un autre espace plus tard.",
-      "spaceNote": "Votre type de compte ouvre votre espace. Ouvrir d’autres espaces ou d’autres solutions est réservé aux comptes Premium, depuis « Mes espaces »."
+      "spaceNote": "Votre type de compte ouvre votre espace. Ouvrir d’autres espaces ou d’autres solutions est réservé aux comptes Premium, depuis « Mes espaces ».",
+      "firstNameLabel": "Prénom",
+      "lastNameLabel": "Nom"
     },
     "forgot": {
       "title": "Mot de passe oublié",
@@ -905,6 +915,12 @@
         },
         "FISC-002": {
           "name": "Déclarations et liasse selon le régime fiscal"
+        },
+        "FISC-003": {
+          "name": "Barème, minimum et paiement de l’IFU"
+        },
+        "FISC-004": {
+          "name": "Majorations de retard de l’IFU"
         }
       },
       "proposedBelow": "Valeur proposée dans votre référentiel : préremplie ci-dessous, à vérifier."
@@ -9973,7 +9989,8 @@
       "wealth": "Patrimoine et placements",
       "income": "Revenus et travail",
       "analysis": "Analyse et santé",
-      "practical": "Outils pratiques"
+      "practical": "Outils pratiques",
+      "taxSocial": "Impôts et cotisations"
     },
     "count_one": "{{count}} outil",
     "count_other": "{{count}} outils",
@@ -10038,7 +10055,11 @@
       "OUT-PAIE": "Décodeur de fiche de paie",
       "OUT-FACTURE": "Générateur de facture",
       "OUT-EXPLORATEUR": "Explorateur",
-      "OUT-COMPARER": "Comparer des options"
+      "OUT-COMPARER": "Comparer des options",
+      "OUT-IFU": "Simulateur IFU",
+      "OUT-CNAS": "Simulateur CNAS",
+      "OUT-CASNOS": "Simulateur CASNOS",
+      "OUT-ACTIVITES": "Activités ANAE et CNRC"
     },
     "myFavorites": "Mes favoris",
     "favorite": "Ajouter « {{name}} » à mes favoris",
@@ -10102,7 +10123,11 @@
       "OUT-ATELIER": "Essayer des scénarios sur vos chiffres sans rien changer.",
       "OUT-PAIE": "Comprendre chaque ligne de votre fiche de paie.",
       "OUT-FACTURE": "Créer une facture et la télécharger en PDF.",
-      "OUT-EXPLORATEUR": "Chercher dans vos données : mouvements, catégories, périodes."
+      "OUT-EXPLORATEUR": "Chercher dans vos données : mouvements, catégories, périodes.",
+      "OUT-IFU": "L’impôt forfaitaire unique de l’année, son échéancier et ses déclarations.",
+      "OUT-CNAS": "Les cotisations d’un salaire, le net et le coût pour l’employeur.",
+      "OUT-CASNOS": "La cotisation annuelle d’un non-salarié ou d’un auto-entrepreneur.",
+      "OUT-ACTIVITES": "Les activités ouvertes à l’auto-entrepreneur et les codes du registre du commerce."
     }
   },
   "compare": {
@@ -10756,6 +10781,22 @@
       "cookies": {
         "title": "Paramètres des cookies",
         "description": "Les cookies utilisés par FINCLUDIA, leur durée, et vos choix : tout accepter, tout refuser ou choisir."
+      },
+      "fiscalIfu": {
+        "title": "Simulateur IFU 2026 : régime général et auto-entrepreneur",
+        "description": "Calculez votre IFU (5 %, 12 % ou 0,5 % auto-entrepreneur), le minimum, l’échéancier de paiement et les dates des déclarations G12 et G12 bis."
+      },
+      "fiscalCnas": {
+        "title": "Simulateur CNAS : cotisations, salaire net et coût employeur",
+        "description": "Cotisations CNAS d’un salaire (9 % salarié, 25 % employeur, 0,5 % œuvres sociales), IRG, salaire net et coût total, branche par branche."
+      },
+      "fiscalCasnos": {
+        "title": "Simulateur CASNOS : non-salariés et auto-entrepreneurs",
+        "description": "Estimez votre cotisation CASNOS de 15 %, ses minimum et maximum, le forfait auto-entrepreneur de 24 000 DA et la date limite."
+      },
+      "activities": {
+        "title": "Activités auto-entrepreneur (ANAE) et codes CNRC",
+        "description": "Recherchez parmi les 1 564 activités ouvertes à l’auto-entrepreneur et les 2 132 codes CNRC, avec leur statut et leur autorité de tutelle."
       }
     },
     "templates": {
@@ -11118,7 +11159,9 @@
       "quotaReached_one": "Quota atteint : il reste {{count}} place sur cet achat. Demandez une extension.",
       "quotaReached_other": "Quota atteint : il reste {{count}} places sur cet achat. Demandez une extension.",
       "placesTaken_one": "{{count}} bénéficiaire occupe déjà une place dans cette cohorte : impossible de descendre en dessous.",
-      "placesTaken_other": "{{count}} bénéficiaires occupent déjà une place dans cette cohorte : impossible de descendre en dessous."
+      "placesTaken_other": "{{count}} bénéficiaires occupent déjà une place dans cette cohorte : impossible de descendre en dessous.",
+      "accountNotFound": "Aucun compte FINCLUDIA avec cette adresse e-mail.",
+      "alreadyMember": "Ce compte fait déjà partie du cabinet."
     },
     "noneWhat": "L’espace partenaire sert aux organismes qui travaillent avec FINCLUDIA :",
     "noneHow": "Pour y accéder, l’administration de FINCLUDIA crée l’espace de votre organisme, puis vous y ajoute avec l’adresse e-mail de votre compte. L’espace apparaît alors ici.",
@@ -11506,7 +11549,8 @@
       "phone": "Chiffres uniquement, avec espaces, points ou tirets si vous voulez, et « + » devant un indicatif (6 à 15 chiffres).",
       "nif": "Le NIF compte 15 chiffres (ou 20 pour le nouveau format), sans lettres ni espaces.",
       "nis": "Le NIS compte 15 chiffres, sans lettres ni espaces.",
-      "rc": "Le numéro du registre du commerce, tel qu’il figure sur l’extrait (lettres, chiffres, « / » et « - »), par exemple 16/00-0123456 B 12."
+      "rc": "Le numéro du registre du commerce, tel qu’il figure sur l’extrait (lettres, chiffres, « / » et « - »), par exemple 16/00-0123456 B 12.",
+      "ss": "De 6 à 25 caractères : chiffres (au moins 6), lettres, espaces, « / » ou « - »."
     }
   },
   "workspaces": {
@@ -11632,6 +11676,18 @@
       "intro": "Le portefeuille de vos projets, de leur budget à leurs risques.",
       "description": "Portefeuille, budgets, jalons, coûts et risques de vos projets.",
       "short": "Vos projets."
+    },
+    "cabinet": {
+      "name": "Cabinet comptable",
+      "title": "Espace Cabinet comptable",
+      "intro": "Vos clients, leurs pièces, leurs anomalies et leurs dossiers comptables, sous mandat.",
+      "description": "L’espace des comptables et experts-comptables : portefeuille clients, pièces, revue et équipe.",
+      "short": "Votre cabinet.",
+      "nav": "Cabinet",
+      "watch": "Veille réglementaire",
+      "none": "Aucun cabinet pour ce compte",
+      "noneHow": "Le responsable de votre cabinet peut vous ajouter à son équipe avec l’adresse e-mail de votre compte.",
+      "firms": "Vos cabinets"
     }
   },
   "firm": {
@@ -11839,7 +11895,16 @@
       "firmNotFound": "Ce cabinet n'existe plus.",
       "invalidTransition": "Cette demande a déjà une réponse.",
       "ageUnknown": "Indiquez votre tranche d’âge dans Paramètres pour ouvrir la comptabilité d’un client."
-    }
+    },
+    "addMember": "Ajouter un collaborateur",
+    "addMemberHint": "Le collaborateur doit déjà avoir un compte FINCLUDIA ; l’espace Cabinet s’ouvre pour lui.",
+    "memberEmail": "Adresse e-mail de son compte",
+    "memberRole": "Rôle",
+    "addMemberSubmit": "Ajouter",
+    "memberAdded": "Collaborateur ajouté.",
+    "memberRemoved": "Collaborateur retiré.",
+    "removeMember": "Retirer {{name}}",
+    "removeConfirm": "Retirer {{name}} du cabinet ? Ses clients redeviendront non affectés."
   },
   "tax": {
     "title": "Fiscalité",
@@ -14447,6 +14512,256 @@
       "page": "Écran",
       "message": "Message technique",
       "reference": "Référence"
+    }
+  },
+  "fiscalSocial": {
+    "nav": {
+      "label": "Simulateurs fiscaux et sociaux",
+      "ifu": "IFU",
+      "cnas": "CNAS (salariés)",
+      "casnos": "CASNOS (non-salariés)",
+      "activites": "Activités ANAE / CNRC"
+    },
+    "disclaimer": "Estimation indicative d’après le référentiel Algérie 2026 : taux ordinaires, sans exonération ni régime particulier. Elle ne remplace ni l’avis de l’administration fiscale ou de la caisse, ni celui d’un comptable.",
+    "provisional": "Valeurs provisoires : certaines règles utilisées n’ont pas encore été confirmées par l’administration de FINCLUDIA. Le résultat reste à vérifier.",
+    "fields": {
+      "regime": "Régime",
+      "salesTurnover": "Chiffre d’affaires annuel — production et vente de biens",
+      "otherTurnover": "Chiffre d’affaires annuel — autres activités (services, professions libérales)",
+      "turnover": "Chiffre d’affaires annuel",
+      "year": "Année",
+      "firstYear": "Première année d’activité",
+      "latePaymentMonths": "Retard de paiement (mois commencés)",
+      "lateFilingMonths": "Retard de dépôt de la déclaration (mois commencés)",
+      "grossSalary": "Salaire brut mensuel cotisable",
+      "employees": "Nombre de salariés à ce salaire",
+      "annualIncome": "Revenu annuel de l’activité",
+      "agriculture": "Activité agricole exclusive"
+    },
+    "choices": {
+      "general": "IFU général",
+      "auto_entrepreneur": "Auto-entrepreneur",
+      "ordinaire": "Non-salarié (régime ordinaire)"
+    },
+    "results": {
+      "impot": "IFU dû pour l’année",
+      "premierVersement": "Premier versement (si paiement fractionné)",
+      "majorationPaiement": "Majoration pour paiement tardif",
+      "majorationDepot": "Majoration pour dépôt tardif",
+      "salariale": "Cotisations salariales (9 %)",
+      "patronale": "Cotisations patronales (25 %)",
+      "oeuvresSociales": "Œuvres sociales (0,5 %)",
+      "totalCotisations": "Total des cotisations CNAS",
+      "irg": "IRG retenu sur le salaire",
+      "salaireNet": "Salaire net estimé",
+      "coutEmployeur": "Coût total pour l’employeur",
+      "assiette": "Assiette retenue",
+      "cotisation": "Cotisation annuelle (15 %)",
+      "forfait": "Forfait auto-entrepreneur (option)"
+    },
+    "why": {
+      "FS-F01": "IFU général : 5 % du chiffre d’affaires de production et de vente, 12 % des autres activités, avec un minimum de 30 000 DA, tant que le chiffre d’affaires total ne dépasse pas 8 millions de DA.",
+      "FS-F02": "IFU auto-entrepreneur : 0,5 % du chiffre d’affaires, avec un minimum de 10 000 DA, jusqu’à 5 millions de DA de chiffre d’affaires par an.",
+      "FS-F03": "Le paiement fractionné : la moitié au 30 juin, puis un quart du 1er au 15 septembre et le dernier quart du 1er au 15 décembre.",
+      "FS-F04": "Paiement en retard : 10 %, puis 3 % de plus par mois commencé après le premier, sans dépasser 25 % de l’impôt.",
+      "FS-F05": "Déclaration déposée en retard : 10 % jusqu’à un mois, 20 % jusqu’à deux mois, 25 % au-delà.",
+      "FS-F06": "La part du salarié : 9 % du salaire cotisable, retenue sur la paie.",
+      "FS-F07": "La part de l’employeur : 25 % du salaire cotisable, en plus du salaire.",
+      "FS-F08": "La quote-part des œuvres sociales : 0,5 % du salaire cotisable, à la charge de l’employeur.",
+      "FS-F09": "Le total versé à la CNAS : 34,5 % du salaire cotisable (25 % + 9 % + 0,5 %).",
+      "FS-F10": "Ce que le salarié coûte à l’employeur : le salaire brut, plus les cotisations patronales et les œuvres sociales.",
+      "FS-F11": "Le net : le brut moins les cotisations salariales et l’IRG.",
+      "FS-F12": "Le revenu déclaré est ramené entre le SNMG annuel et 20 fois ce montant.",
+      "FS-F13": "La cotisation CASNOS : 15 % de l’assiette retenue, moitié assurances sociales, moitié retraite.",
+      "FS-F14": "L’auto-entrepreneur peut choisir un forfait de 24 000 DA par an au lieu des 15 %.",
+      "FS-F15": "L’IRG du salaire, selon le barème mensuel, sur le brut diminué des cotisations salariales."
+    },
+    "ifu": {
+      "title": "Simulateur IFU",
+      "intro": "Estimez l’impôt forfaitaire unique de l’année, son échéancier et ses déclarations, au régime général ou auto-entrepreneur.",
+      "salesHint": "Taux de 5 %.",
+      "otherHint": "Taux de 12 %.",
+      "ceilingHint": "Plafond de ce régime : {{ceiling}} de chiffre d’affaires annuel.",
+      "overCeiling": {
+        "general": "Chiffre d’affaires au-delà de 8 millions de DA : l’IFU ne s’applique plus, c’est le régime réel. Faites valider par l’administration fiscale la date à laquelle le changement prend effet.",
+        "auto_entrepreneur": "Chiffre d’affaires au-delà du plafond du statut d’auto-entrepreneur : l’IFU auto-entrepreneur ne s’applique plus. Faites valider la suite auprès de l’administration fiscale."
+      },
+      "minimumApplied": "Le calcul donnait moins que le minimum : c’est le minimum qui est dû.",
+      "effectiveRate": "Soit {{rate}} du chiffre d’affaires.",
+      "scheduleTitle": "Échéancier de paiement",
+      "option": "Option",
+      "period": "Échéance",
+      "amount": "Montant",
+      "integral": "Paiement en une fois",
+      "instalment": "Versement {{number}} ({{share}})",
+      "dueOn": "au plus tard le {{date}}",
+      "window": "du {{from}} au {{to}}",
+      "splitLost": "Le paiement fractionné est perdu si la déclaration G12 est déposée en retard. Régularisation éventuelle avec la G12 bis.",
+      "declarationsTitle": "Déclarations à déposer",
+      "forms": {
+        "G12": "G12 (déclaration prévisionnelle) : au plus tard le {{date}}",
+        "G12bis": "G12 bis (déclaration définitive) : au plus tard le {{date}}"
+      },
+      "firstYearNote": "Première année : seule la G12 bis est déposée, et l’impôt est payé avec elle.",
+      "penaltiesNote": "Les deux majorations sont calculées séparément ; leur cumul se vérifie auprès de l’administration fiscale.",
+      "exclusionsNote": "Certaines activités sont exclues de l’IFU même sous le plafond (importation pour revente, commerce de gros, promotion immobilière, BTPH…). Vérifiez votre code d’activité.",
+      "aeNote": "Il faut la carte d’auto-entrepreneur (ANAE) et une activité de la liste officielle. Aucune TVA n’est facturée.",
+      "checkActivity": "Vérifier mon activité"
+    },
+    "cnas": {
+      "title": "Simulateur CNAS",
+      "intro": "Calculez les cotisations sociales d’un salaire, le net estimé et le coût pour l’employeur, branche par branche.",
+      "grossHint": "Salaire soumis à cotisation, primes comprises.",
+      "totalsTitle_one": "Pour {{count}} salarié",
+      "totalsTitle_other": "Pour {{count}} salariés",
+      "period": "Période",
+      "mensuel": "Par mois",
+      "annuel": "Par an",
+      "branchesTitle": "Répartition par branche",
+      "branch": "Branche",
+      "employer": "Employeur",
+      "employee": "Salarié",
+      "socialWorks": "Œuvres sociales",
+      "branches": {
+        "assurancesSociales": "Assurances sociales",
+        "accidentsTravail": "Accidents du travail",
+        "retraite": "Retraite",
+        "chomage": "Assurance chômage",
+        "retraiteAnticipee": "Retraite anticipée"
+      },
+      "declaration": {
+        "trimestrielle": "Moins de 10 salariés : cotisations déclarées et versées chaque trimestre, dans les {{days}} jours qui suivent. L’IRG retenu est versé avant le {{day}} du mois suivant.",
+        "mensuelle": "10 salariés ou plus : cotisations déclarées et versées chaque mois, dans les {{days}} jours qui suivent. L’IRG retenu est versé avant le {{day}} du mois suivant."
+      },
+      "belowMinimumWage": "Ce salaire est inférieur au SNMG ({{snmg}} par mois) pour un temps plein.",
+      "extrasNote": "Non compris : CACOBATPH (BTPH), taxes de formation et d’apprentissage, régimes réduits et exonérations. Déclaration annuelle des salaires (DAS) dans les 30 jours après la fin de l’année."
+    },
+    "casnos": {
+      "title": "Simulateur CASNOS",
+      "intro": "Estimez la cotisation annuelle d’un non-salarié (commerçant, artisan, profession libérale, auto-entrepreneur).",
+      "incomeHint": "Revenu annuel déclaré de l’activité.",
+      "split": "Dont {{insurance}} pour les assurances sociales et {{pension}} pour la retraite.",
+      "bounds": "L’assiette est comprise entre {{floor}} et {{ceiling}} par an : la cotisation va donc de {{min}} à {{max}}.",
+      "ramene": {
+        "plancher": "Revenu inférieur au SNMG annuel : la cotisation est calculée sur le minimum.",
+        "plafond": "Revenu supérieur au plafond : la cotisation est calculée sur le plafond."
+      },
+      "cheaper": {
+        "forfait": "Ici, le forfait de 24 000 DA est le moins cher. C’est une option, pas une obligation.",
+        "ordinaire": "Ici, le régime ordinaire à 15 % est le moins cher."
+      },
+      "dueOn": "À verser au plus tard le {{date}}.",
+      "aeNote": "Auto-entrepreneur : le forfait annuel de 24 000 DA est facultatif ; le régime ordinaire à 15 % reste possible."
+    }
+  },
+  "activities": {
+    "title": "Activités autorisées : ANAE et CNRC",
+    "intro": "Retrouvez si une activité est ouverte au statut d’auto-entrepreneur, ou son code au registre du commerce, son statut et son autorité de tutelle.",
+    "source": "Liste",
+    "sources": {
+      "anae": "Auto-entrepreneur (ANAE) — 1 564 activités",
+      "cnrc": "Registre du commerce (CNRC) — 2 132 codes"
+    },
+    "group": {
+      "anae": "Domaine",
+      "cnrc": "Secteur"
+    },
+    "all": "Tous",
+    "search": "Rechercher",
+    "placeholder": "Un mot, un métier ou un code…",
+    "count_one": "{{count}} activité",
+    "count_other": "{{count}} activités",
+    "refine": "— seules les {{count}} premières sont affichées, précisez la recherche.",
+    "aeEligible": "Ouverte à l’auto-entrepreneur",
+    "tutelle": "Autorité de tutelle :",
+    "status": {
+      "L": "Libre",
+      "R": "Réglementée",
+      "B": "Bloquée"
+    },
+    "statusHelp": {
+      "L": "Inscription au registre du commerce sans autorisation préalable.",
+      "R": "Une autorisation ou un agrément de l’autorité de tutelle est nécessaire.",
+      "B": "Inscription actuellement impossible pour cette activité."
+    },
+    "note": {
+      "anae": "Liste des activités éligibles au statut d’auto-entrepreneur. Source officielle : activities.anae.dz — vérifiez-y votre activité avant de vous inscrire.",
+      "cnrc": "Nomenclature des activités économiques soumises à inscription au registre du commerce. Source officielle : sidjilcom.cnrc.dz. Libellés officiels en français."
+    },
+    "groups": {
+      "anae": {
+        "01": "Conseil, expertise et formation",
+        "02": "Services numériques",
+        "03": "Services à la personne",
+        "04": "Prestations à domicile",
+        "05": "Loisirs",
+        "06": "Services aux entreprises",
+        "07": "Culture, communication et audiovisuel",
+        "08": "Micro-importation"
+      },
+      "cnrc": {
+        "1": "Production de biens",
+        "2": "Production artisanale",
+        "3": "Commerce de gros",
+        "4": "Importation pour revente en l’état",
+        "5": "Commerce de détail",
+        "6": "Services",
+        "7": "Exportation"
+      }
+    }
+  },
+  "identity": {
+    "errorIncomplete": "Complétez les champs obligatoires de votre identité.",
+    "page": {
+      "title": "Complétez votre identité",
+      "intro": "Avant d’entrer dans votre espace, indiquez votre prénom et votre nom.",
+      "introPro": "Avant d’entrer dans votre espace professionnel, indiquez votre prénom, votre nom et l’identité de votre activité. Ces informations ne sont demandées qu’une fois.",
+      "submit": "Enregistrer et continuer"
+    },
+    "pro": {
+      "legend": "Identité professionnelle",
+      "legendCabinet": "Identité du cabinet",
+      "intro": "Demandée pour les espaces professionnels. Si votre société n’est pas encore créée, vous pourrez compléter ces informations plus tard.",
+      "createdQuestion": "Votre société est-elle déjà créée ?",
+      "createdQuestionCabinet": "Votre cabinet est-il déjà constitué ?",
+      "createdYes": "Oui",
+      "createdNo": "Pas encore",
+      "notCreatedNote": "Aucune autre information n’est demandée pour le moment.",
+      "companyName": "Nom de la société",
+      "cabinetName": "Nom du cabinet",
+      "legalForm": "Statut juridique",
+      "chooseForm": "Choisissez un statut",
+      "taxId": "NIF (numéro d’identification fiscale)",
+      "statisticalId": "NIS (numéro d’identification statistique)",
+      "socialSecurityNumber": "Numéro d’assurance sociale",
+      "socialSecurityHint": "Numéro d’affiliation CNAS ou CASNOS.",
+      "tradeRegister": "Numéro du registre du commerce (RC)",
+      "optional": "facultatif",
+      "noTradeRegister": "Ce statut n’a pas de registre du commerce."
+    },
+    "legalForms": {
+      "J01": "Entreprise individuelle (EI)",
+      "J02": "Auto-entrepreneur (AE)",
+      "J03": "Artisan",
+      "J04": "Profession libérale individuelle",
+      "J05": "EURL",
+      "J06": "SARL",
+      "J07": "SNC (société en nom collectif)",
+      "J08": "SCS (société en commandite simple)",
+      "J09": "SPA (société par actions)",
+      "J10": "SCA (société en commandite par actions)",
+      "J11": "SPAS / SAS (société par actions simplifiée)",
+      "J12": "SPASU / SASU (unipersonnelle)",
+      "J13": "GIE (groupement d’intérêt économique)",
+      "J14": "Société en participation (SEP)",
+      "J15": "Société civile professionnelle",
+      "J16": "Association",
+      "J17": "Coopérative",
+      "J18": "Filiale à participation étrangère",
+      "J19": "Succursale de société étrangère",
+      "J20": "Bureau de liaison",
+      "J21": "EPE (entreprise publique économique)",
+      "J22": "EPIC"
     }
   }
 }

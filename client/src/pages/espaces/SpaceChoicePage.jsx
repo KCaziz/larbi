@@ -101,6 +101,8 @@ export default function SpaceChoicePage() {
     // Académie FINCLUDIA (2026-12-07): every account has it.
     { id: 'academy', space: null, to: '/academie', icon: GraduationCap, name: t('academyHome.switchLabel'), text: t('academyHome.switchIntro') },
     ...['professionnel', 'international'].filter((space) => opened.includes(space)).flatMap((space) => publicsOfSpace(user, space, orgs).map((key) => publicWindow(space, key))),
+    // 2026-12-12: the accounting firm's space.
+    ...(opened.includes('cabinet') ? [{ id: 'cabinet', space: 'cabinet', to: '/cabinet', icon: spaceByKey('cabinet').icon, name: t('workspaces.cabinet.name'), text: t('workspaces.cabinet.description') }] : []),
   ];
   const mineIds = new Set(mineWindows.map((window) => window.id));
   const others = [

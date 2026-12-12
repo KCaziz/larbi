@@ -439,6 +439,14 @@
     "postal": {
       "title": "Algérie Poste / CCP reference",
       "body": "CCP, EDAHABIA, BaridiMob and postal services explained simply: what they are for and how to use them."
+    },
+    "fiscalSocial": {
+      "title": "IFU, CNAS and CASNOS",
+      "body": "Estimate your single flat-rate tax, an employee’s contributions or your self-employed contribution, with the due dates."
+    },
+    "activities": {
+      "title": "ANAE and CNRC activities",
+      "body": "Check whether an activity is open to auto-entrepreneurs, or its status in the trade register."
     }
   },
   "blogList": {
@@ -552,7 +560,9 @@
       "accountTypesError": "Unable to load the account types.",
       "solutionTitle": "You are creating: {{name}}",
       "solutionNote": "This space has its own sections, fitted to your activity. You can open another space later.",
-      "spaceNote": "Your account type opens your space. Opening other spaces or solutions is reserved to Premium accounts, from « My spaces »."
+      "spaceNote": "Your account type opens your space. Opening other spaces or solutions is reserved to Premium accounts, from « My spaces ».",
+      "firstNameLabel": "First name",
+      "lastNameLabel": "Last name"
     },
     "forgot": {
       "title": "Forgot password",
@@ -905,6 +915,12 @@
         },
         "FISC-002": {
           "name": "Returns and annual tax file by tax regime"
+        },
+        "FISC-003": {
+          "name": "IFU rates, minimum and payment"
+        },
+        "FISC-004": {
+          "name": "IFU late surcharges"
         }
       },
       "proposedBelow": "Value proposed in your reference document: filled in below, to check."
@@ -9972,7 +9988,8 @@
       "wealth": "Wealth and investments",
       "income": "Income and work",
       "analysis": "Analysis and health",
-      "practical": "Practical tools"
+      "practical": "Practical tools",
+      "taxSocial": "Taxes and contributions"
     },
     "count_one": "{{count}} tool",
     "count_other": "{{count}} tools",
@@ -10037,7 +10054,11 @@
       "OUT-PAIE": "Payslip decoder",
       "OUT-FACTURE": "Invoice generator",
       "OUT-EXPLORATEUR": "Explorer",
-      "OUT-COMPARER": "Compare options"
+      "OUT-COMPARER": "Compare options",
+      "OUT-IFU": "IFU simulator",
+      "OUT-CNAS": "CNAS simulator",
+      "OUT-CASNOS": "CASNOS simulator",
+      "OUT-ACTIVITES": "ANAE and CNRC activities"
     },
     "myFavorites": "My favourites",
     "favorite": "Add “{{name}}” to my favourites",
@@ -10101,7 +10122,11 @@
       "OUT-ATELIER": "Try scenarios on your figures without changing anything.",
       "OUT-PAIE": "Understand each line of your payslip.",
       "OUT-FACTURE": "Create an invoice and download it as a PDF.",
-      "OUT-EXPLORATEUR": "Search your data: movements, categories, periods."
+      "OUT-EXPLORATEUR": "Search your data: movements, categories, periods.",
+      "OUT-IFU": "The year’s single flat-rate tax, its schedule and its returns.",
+      "OUT-CNAS": "The contributions on a salary, the net and the cost to the employer.",
+      "OUT-CASNOS": "The annual contribution of a self-employed person or an auto-entrepreneur.",
+      "OUT-ACTIVITES": "Activities open to auto-entrepreneurs and trade register codes."
     }
   },
   "compare": {
@@ -10755,6 +10780,22 @@
       "cookies": {
         "title": "Cookie settings",
         "description": "The cookies FINCLUDIA uses, how long they last, and your choices: accept all, refuse all or choose."
+      },
+      "fiscalIfu": {
+        "title": "IFU simulator 2026: general scheme and auto-entrepreneur",
+        "description": "Compute your IFU (5%, 12% or 0.5% for auto-entrepreneurs), the minimum, the payment schedule and the G12 and G12 bis filing dates."
+      },
+      "fiscalCnas": {
+        "title": "CNAS simulator: contributions, net salary and employer cost",
+        "description": "CNAS contributions on a salary (9% employee, 25% employer, 0.5% social works), income tax, net salary and total cost, branch by branch."
+      },
+      "fiscalCasnos": {
+        "title": "CASNOS simulator: self-employed and auto-entrepreneurs",
+        "description": "Estimate your 15% CASNOS contribution, its minimum and maximum, the DZD 24,000 auto-entrepreneur flat rate and the deadline."
+      },
+      "activities": {
+        "title": "Auto-entrepreneur activities (ANAE) and CNRC codes",
+        "description": "Search the 1,564 activities open to auto-entrepreneurs and the 2,132 CNRC codes, with their status and supervising authority."
       }
     },
     "templates": {
@@ -11117,7 +11158,9 @@
       "quotaReached_one": "Quota reached: {{count}} place is left on this purchase. Request an extension.",
       "quotaReached_other": "Quota reached: {{count}} places are left on this purchase. Request an extension.",
       "placesTaken_one": "{{count}} beneficiary already holds a place in this cohort: you cannot go below.",
-      "placesTaken_other": "{{count}} beneficiaries already hold a place in this cohort: you cannot go below."
+      "placesTaken_other": "{{count}} beneficiaries already hold a place in this cohort: you cannot go below.",
+      "accountNotFound": "No FINCLUDIA account with this e-mail address.",
+      "alreadyMember": "This account is already in the firm."
     },
     "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
     "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
@@ -11505,7 +11548,8 @@
       "phone": "Digits only, with spaces, dots or dashes if you like, and « + » before a country code (6 to 15 digits).",
       "nif": "The tax ID (NIF) has 15 digits (or 20 in the new format), no letters or spaces.",
       "nis": "The statistical ID (NIS) has 15 digits, no letters or spaces.",
-      "rc": "The trade register number as it appears on the extract (letters, digits, « / » and « - »), for example 16/00-0123456 B 12."
+      "rc": "The trade register number as it appears on the extract (letters, digits, « / » and « - »), for example 16/00-0123456 B 12.",
+      "ss": "6 to 25 characters: digits (at least 6), letters, spaces, “/” or “-”."
     }
   },
   "workspaces": {
@@ -11631,6 +11675,18 @@
       "intro": "The portfolio of your projects, from their budget to their risks.",
       "description": "Portfolio, budgets, milestones, costs and risks of your projects.",
       "short": "Your projects."
+    },
+    "cabinet": {
+      "name": "Accounting firm",
+      "title": "Accounting firm space",
+      "intro": "Your clients, their documents, anomalies and accounting files, under mandate.",
+      "description": "The space of accountants and chartered accountants: client portfolio, documents, review and team.",
+      "short": "Your firm.",
+      "nav": "Firm",
+      "watch": "Regulatory watch",
+      "none": "No firm for this account",
+      "noneHow": "Your firm’s manager can add you to the team with your account’s e-mail address.",
+      "firms": "Your firms"
     }
   },
   "firm": {
@@ -11838,7 +11894,16 @@
       "firmNotFound": "This firm no longer exists.",
       "invalidTransition": "This request already has an answer.",
       "ageUnknown": "Give your age range in Settings to open a client’s accounting."
-    }
+    },
+    "addMember": "Add a team member",
+    "addMemberHint": "They must already have a FINCLUDIA account; the firm space opens for them.",
+    "memberEmail": "E-mail address of their account",
+    "memberRole": "Role",
+    "addMemberSubmit": "Add",
+    "memberAdded": "Team member added.",
+    "memberRemoved": "Team member removed.",
+    "removeMember": "Remove {{name}}",
+    "removeConfirm": "Remove {{name}} from the firm? Their clients will become unassigned."
   },
   "tax": {
     "title": "Taxes",
@@ -14446,6 +14511,256 @@
       "page": "Screen",
       "message": "Technical message",
       "reference": "Reference"
+    }
+  },
+  "fiscalSocial": {
+    "nav": {
+      "label": "Tax and social security simulators",
+      "ifu": "IFU",
+      "cnas": "CNAS (employees)",
+      "casnos": "CASNOS (self-employed)",
+      "activites": "ANAE / CNRC activities"
+    },
+    "disclaimer": "An indicative estimate based on the Algeria 2026 reference: standard rates, no exemption or special scheme. It replaces neither the tax office’s or the fund’s opinion, nor an accountant’s.",
+    "provisional": "Provisional values: some of the rules used have not yet been confirmed by FINCLUDIA’s administration. The result still needs checking.",
+    "fields": {
+      "regime": "Scheme",
+      "salesTurnover": "Annual turnover — production and sale of goods",
+      "otherTurnover": "Annual turnover — other activities (services, liberal professions)",
+      "turnover": "Annual turnover",
+      "year": "Year",
+      "firstYear": "First year of activity",
+      "latePaymentMonths": "Late payment (months started)",
+      "lateFilingMonths": "Late filing of the return (months started)",
+      "grossSalary": "Monthly gross salary subject to contributions",
+      "employees": "Number of employees on this salary",
+      "annualIncome": "Annual income from the activity",
+      "agriculture": "Exclusively agricultural activity"
+    },
+    "choices": {
+      "general": "General IFU",
+      "auto_entrepreneur": "Auto-entrepreneur",
+      "ordinaire": "Self-employed (standard scheme)"
+    },
+    "results": {
+      "impot": "IFU due for the year",
+      "premierVersement": "First instalment (if paid in instalments)",
+      "majorationPaiement": "Late payment surcharge",
+      "majorationDepot": "Late filing surcharge",
+      "salariale": "Employee contributions (9%)",
+      "patronale": "Employer contributions (25%)",
+      "oeuvresSociales": "Social works (0.5%)",
+      "totalCotisations": "Total CNAS contributions",
+      "irg": "Income tax withheld from the salary",
+      "salaireNet": "Estimated net salary",
+      "coutEmployeur": "Total cost to the employer",
+      "assiette": "Contribution base used",
+      "cotisation": "Annual contribution (15%)",
+      "forfait": "Auto-entrepreneur flat rate (option)"
+    },
+    "why": {
+      "FS-F01": "General IFU: 5% of production and sales turnover, 12% of other activities, with a minimum of DZD 30,000, as long as total turnover does not exceed DZD 8 million.",
+      "FS-F02": "Auto-entrepreneur IFU: 0.5% of turnover, with a minimum of DZD 10,000, up to DZD 5 million of turnover a year.",
+      "FS-F03": "Payment in instalments: half by 30 June, then a quarter from 1 to 15 September and the last quarter from 1 to 15 December.",
+      "FS-F04": "Late payment: 10%, then 3% more per month started after the first, capped at 25% of the tax.",
+      "FS-F05": "Return filed late: 10% up to one month, 20% up to two months, 25% beyond.",
+      "FS-F06": "The employee’s share: 9% of the salary subject to contributions, withheld from pay.",
+      "FS-F07": "The employer’s share: 25% of the salary subject to contributions, on top of the salary.",
+      "FS-F08": "The social works share: 0.5% of the salary subject to contributions, paid by the employer.",
+      "FS-F09": "The total paid to CNAS: 34.5% of the salary subject to contributions (25% + 9% + 0.5%).",
+      "FS-F10": "What the employee costs the employer: the gross salary, plus employer contributions and social works.",
+      "FS-F11": "Net: gross minus employee contributions and income tax.",
+      "FS-F12": "The declared income is brought between the yearly minimum wage and 20 times that amount.",
+      "FS-F13": "The CASNOS contribution: 15% of the base used, half social insurance, half pension.",
+      "FS-F14": "An auto-entrepreneur may choose a flat rate of DZD 24,000 a year instead of the 15%.",
+      "FS-F15": "Income tax on the salary, by the monthly scale, on gross minus employee contributions."
+    },
+    "ifu": {
+      "title": "IFU simulator",
+      "intro": "Estimate the year’s single flat-rate tax, its payment schedule and its returns, under the general or the auto-entrepreneur scheme.",
+      "salesHint": "Rate of 5%.",
+      "otherHint": "Rate of 12%.",
+      "ceilingHint": "Ceiling of this scheme: {{ceiling}} of annual turnover.",
+      "overCeiling": {
+        "general": "Turnover above DZD 8 million: the IFU no longer applies; the actual-profit scheme does. Have the tax office confirm the date the change takes effect.",
+        "auto_entrepreneur": "Turnover above the auto-entrepreneur ceiling: the auto-entrepreneur IFU no longer applies. Check what follows with the tax office."
+      },
+      "minimumApplied": "The calculation gave less than the minimum: the minimum is due.",
+      "effectiveRate": "That is {{rate}} of turnover.",
+      "scheduleTitle": "Payment schedule",
+      "option": "Option",
+      "period": "Due",
+      "amount": "Amount",
+      "integral": "Single payment",
+      "instalment": "Instalment {{number}} ({{share}})",
+      "dueOn": "by {{date}}",
+      "window": "from {{from}} to {{to}}",
+      "splitLost": "Payment in instalments is lost if the G12 return is filed late. Any adjustment is made with the G12 bis.",
+      "declarationsTitle": "Returns to file",
+      "forms": {
+        "G12": "G12 (provisional return): by {{date}}",
+        "G12bis": "G12 bis (final return): by {{date}}"
+      },
+      "firstYearNote": "First year: only the G12 bis is filed, and the tax is paid with it.",
+      "penaltiesNote": "The two surcharges are computed separately; whether they add up is checked with the tax office.",
+      "exclusionsNote": "Some activities are excluded from the IFU even below the ceiling (import for resale, wholesale, property development, construction…). Check your activity code.",
+      "aeNote": "You need the auto-entrepreneur card (ANAE) and an activity on the official list. No VAT is invoiced.",
+      "checkActivity": "Check my activity"
+    },
+    "cnas": {
+      "title": "CNAS simulator",
+      "intro": "Compute the social contributions on a salary, the estimated net and the cost to the employer, branch by branch.",
+      "grossHint": "Salary subject to contributions, bonuses included.",
+      "totalsTitle_one": "For {{count}} employee",
+      "totalsTitle_other": "For {{count}} employees",
+      "period": "Period",
+      "mensuel": "Per month",
+      "annuel": "Per year",
+      "branchesTitle": "Breakdown by branch",
+      "branch": "Branch",
+      "employer": "Employer",
+      "employee": "Employee",
+      "socialWorks": "Social works",
+      "branches": {
+        "assurancesSociales": "Social insurance",
+        "accidentsTravail": "Work accidents",
+        "retraite": "Pension",
+        "chomage": "Unemployment insurance",
+        "retraiteAnticipee": "Early retirement"
+      },
+      "declaration": {
+        "trimestrielle": "Fewer than 10 employees: contributions are declared and paid every quarter, within {{days}} days after it. Income tax withheld is paid before the {{day}}th of the following month.",
+        "mensuelle": "10 employees or more: contributions are declared and paid every month, within {{days}} days after it. Income tax withheld is paid before the {{day}}th of the following month."
+      },
+      "belowMinimumWage": "This salary is below the minimum wage ({{snmg}} a month) for full time.",
+      "extrasNote": "Not included: CACOBATPH (construction), training and apprenticeship taxes, reduced schemes and exemptions. Annual salary return (DAS) within 30 days after the end of the year."
+    },
+    "casnos": {
+      "title": "CASNOS simulator",
+      "intro": "Estimate the annual contribution of a self-employed person (trader, craftsperson, liberal profession, auto-entrepreneur).",
+      "incomeHint": "Declared annual income from the activity.",
+      "split": "Of which {{insurance}} for social insurance and {{pension}} for the pension.",
+      "bounds": "The base lies between {{floor}} and {{ceiling}} a year, so the contribution ranges from {{min}} to {{max}}.",
+      "ramene": {
+        "plancher": "Income below the yearly minimum wage: the contribution is computed on the minimum.",
+        "plafond": "Income above the ceiling: the contribution is computed on the ceiling."
+      },
+      "cheaper": {
+        "forfait": "Here, the DZD 24,000 flat rate is the cheaper one. It is an option, not an obligation.",
+        "ordinaire": "Here, the standard 15% scheme is the cheaper one."
+      },
+      "dueOn": "To be paid by {{date}}.",
+      "aeNote": "Auto-entrepreneur: the DZD 24,000 yearly flat rate is optional; the standard 15% scheme remains possible."
+    }
+  },
+  "activities": {
+    "title": "Authorised activities: ANAE and CNRC",
+    "intro": "Find out whether an activity is open to the auto-entrepreneur status, or its trade register code, status and supervising authority.",
+    "source": "List",
+    "sources": {
+      "anae": "Auto-entrepreneur (ANAE) — 1,564 activities",
+      "cnrc": "Trade register (CNRC) — 2,132 codes"
+    },
+    "group": {
+      "anae": "Field",
+      "cnrc": "Sector"
+    },
+    "all": "All",
+    "search": "Search",
+    "placeholder": "A word, a trade or a code…",
+    "count_one": "{{count}} activity",
+    "count_other": "{{count}} activities",
+    "refine": "— only the first {{count}} are shown; narrow the search.",
+    "aeEligible": "Open to auto-entrepreneurs",
+    "tutelle": "Supervising authority:",
+    "status": {
+      "L": "Free",
+      "R": "Regulated",
+      "B": "Blocked"
+    },
+    "statusHelp": {
+      "L": "Registration in the trade register without prior authorisation.",
+      "R": "An authorisation or approval from the supervising authority is required.",
+      "B": "Registration is currently impossible for this activity."
+    },
+    "note": {
+      "anae": "List of activities eligible for the auto-entrepreneur status. Official source: activities.anae.dz — check your activity there before registering. Official labels in French and Arabic.",
+      "cnrc": "Classification of economic activities subject to registration in the trade register. Official source: sidjilcom.cnrc.dz. Official labels in French."
+    },
+    "groups": {
+      "anae": {
+        "01": "Consulting, expertise and training",
+        "02": "Digital services",
+        "03": "Personal services",
+        "04": "Home services",
+        "05": "Leisure",
+        "06": "Business services",
+        "07": "Culture, communication and audiovisual",
+        "08": "Micro-import"
+      },
+      "cnrc": {
+        "1": "Production of goods",
+        "2": "Craft production",
+        "3": "Wholesale trade",
+        "4": "Import for resale as is",
+        "5": "Retail trade",
+        "6": "Services",
+        "7": "Export"
+      }
+    }
+  },
+  "identity": {
+    "errorIncomplete": "Please fill in the required fields of your identity.",
+    "page": {
+      "title": "Complete your identity",
+      "intro": "Before entering your space, please give your first and last name.",
+      "introPro": "Before entering your professional space, please give your first name, last name and the identity of your business. This is asked only once.",
+      "submit": "Save and continue"
+    },
+    "pro": {
+      "legend": "Professional identity",
+      "legendCabinet": "Firm identity",
+      "intro": "Required for the professional spaces. If your company is not created yet, you can complete this later.",
+      "createdQuestion": "Is your company already created?",
+      "createdQuestionCabinet": "Is your firm already set up?",
+      "createdYes": "Yes",
+      "createdNo": "Not yet",
+      "notCreatedNote": "Nothing else is asked for now.",
+      "companyName": "Company name",
+      "cabinetName": "Firm name",
+      "legalForm": "Legal form",
+      "chooseForm": "Choose a legal form",
+      "taxId": "NIF (tax identification number)",
+      "statisticalId": "NIS (statistical identification number)",
+      "socialSecurityNumber": "Social security number",
+      "socialSecurityHint": "CNAS or CASNOS affiliation number.",
+      "tradeRegister": "Trade register number (RC)",
+      "optional": "optional",
+      "noTradeRegister": "This legal form has no trade register."
+    },
+    "legalForms": {
+      "J01": "Sole proprietorship (EI)",
+      "J02": "Auto-entrepreneur (AE)",
+      "J03": "Craftsperson",
+      "J04": "Individual liberal profession",
+      "J05": "EURL (single-member LLC)",
+      "J06": "SARL (LLC)",
+      "J07": "SNC (general partnership)",
+      "J08": "SCS (limited partnership)",
+      "J09": "SPA (joint-stock company)",
+      "J10": "SCA (partnership limited by shares)",
+      "J11": "SPAS / SAS (simplified joint-stock company)",
+      "J12": "SPASU / SASU (single-member SAS)",
+      "J13": "GIE (economic interest group)",
+      "J14": "Joint venture (SEP)",
+      "J15": "Professional civil company",
+      "J16": "Association",
+      "J17": "Cooperative",
+      "J18": "Foreign-owned subsidiary",
+      "J19": "Branch of a foreign company",
+      "J20": "Liaison office",
+      "J21": "EPE (public economic enterprise)",
+      "J22": "EPIC (public industrial and commercial body)"
     }
   }
 }

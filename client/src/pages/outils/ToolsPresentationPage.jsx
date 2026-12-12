@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Briefcase, Calculator, Compass, CreditCard, FlaskConical, Landmark, Receipt, Wrench } from 'lucide-react';
+import { BookSearch, Briefcase, Calculator, Compass, CreditCard, FlaskConical, Landmark, Receipt, Wrench } from 'lucide-react';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
@@ -16,6 +16,9 @@ const tools = [
   { key: 'postal', icon: Landmark, tone: 'tone-green', to: '/outils/postal', available: true },
   { key: 'credit', icon: CreditCard, tone: 'tone-brass', to: '/outils/credit', available: true },
   { key: 'invoice', icon: Receipt, tone: 'tone-clay', to: '/outils/facture', available: true },
+  // 2026-12-12: IFU, CNAS, CASNOS and the official activity lists.
+  { key: 'fiscalSocial', icon: Landmark, tone: 'tone-blue', to: '/outils/ifu', available: true },
+  { key: 'activities', icon: BookSearch, tone: 'tone-brass', to: '/outils/activites', available: true },
 ];
 
 // The showcase's presentation of the Tools (`/outils`). Inside the

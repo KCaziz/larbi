@@ -11,7 +11,7 @@ before(async () => {
 });
 after(() => t.close());
 
-const valid = (over = {}) => ({ name: 'Léa Martin', email: `lea-${Math.random().toString(36).slice(2)}@example.com`, password: 'motdepasse-solide', accountType: 'pme', ...over });
+const valid = (over = {}) => ({ firstName: 'Léa', lastName: 'Martin', identity: { companyCreated: false }, email: `lea-${Math.random().toString(36).slice(2)}@example.com`, password: 'motdepasse-solide', accountType: 'pme', ...over });
 // The value of the "session" cookie a response sets (what a browser would send back).
 const sessionOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith('session='))?.split(';')[0].slice('session='.length);
 const register = (json) => t.request('POST', '/auth/register', { json });
@@ -22,7 +22,7 @@ describe('service', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.database, 'connected');
     // The release online, readable from one link.
-    assert.match(res.body.version, /^0\.5\.\d+$/);
+    assert.match(res.body.version, /^\d+\.\d+\.\d+$/);
     assert.match(res.body.releasedAt, /^\d{4}-\d{2}-\d{2}$/);
   });
 
@@ -30,8 +30,8 @@ describe('service', () => {
     const res = await t.request('GET', '/account-types');
     assert.equal(res.status, 200);
     // R22: the publics of the professionals' referential, each with its space.
-    assert.deepEqual(res.body.map((a) => a.value), ['auto-entrepreneur', 'pme', 'pmi', 'etudiant', 'lyceen', 'salarie', 'profession-liberale', 'startup-creation', 'startup', 'micro-entreprise', 'micro-importateur', 'import-export', 'diaspora']);
-    assert.deepEqual([...new Set(res.body.map((a) => a.space))].sort(), ['international', 'particulier', 'professionnel']);
+    assert.deepEqual(res.body.map((a) => a.value), ['auto-entrepreneur', 'pme', 'pmi', 'etudiant', 'lyceen', 'salarie', 'profession-liberale', 'startup-creation', 'startup', 'micro-entreprise', 'micro-importateur', 'import-export', 'diaspora', 'comptable']);
+    assert.deepEqual([...new Set(res.body.map((a) => a.space))].sort(), ['cabinet', 'international', 'particulier', 'professionnel']);
   });
 
   test('an unknown API path answers a JSON 404', async () => {
@@ -46,7 +46,7 @@ describe('registration', () => {
     const body = valid();
     const res = await register(body);
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'id', 'name', 'role', 'solutions', 'spaces']);
+    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'firstName', 'id', 'identity', 'identityMissing', 'lastName', 'name', 'proIdentityRequired', 'role', 'solutions', 'spaces']);
     assert.equal(res.body.user.role, 'user');
     assert.equal(res.body.user.accessLevel, 'standard');
     assert.ok(!res.text.includes('passwordHash'));
@@ -65,11 +65,12 @@ describe('registration', () => {
     assert.ok(!row.passwordHash.includes(body.password));
   });
 
-  test('the e-mail is normalised (case, spaces) and the name trimmed', async () => {
-    const res = await register(valid({ email: '  Casse.Mixte@Example.COM ', name: '  Nom  ' }));
+  test('the e-mail is normalised (case, spaces) and the names trimmed', async () => {
+    const res = await register(valid({ email: '  Casse.Mixte@Example.COM ', firstName: '  Prénom ', lastName: ' Nom  ' }));
     assert.equal(res.status, 201);
     assert.equal(res.body.user.email, 'casse.mixte@example.com');
-    assert.equal(res.body.user.name, 'Nom');
+    assert.equal(res.body.user.name, 'Prénom Nom', 'the name shown is « Prénom Nom »');
+    assert.equal(res.body.user.firstName, 'Prénom');
   });
 
   test('the same e-mail cannot register twice (whatever its case)', async () => {
@@ -81,11 +82,11 @@ describe('registration', () => {
   test('invalid input is refused with 400 and creates nothing', async () => {
     const before = await t.prisma.user.count();
     const bad = [
-      { name: '' }, { name: 'x'.repeat(101) }, { email: 'pas-un-email' }, { email: `${'a'.repeat(250)}@x.com` },
+      { firstName: '' }, { lastName: '' }, { firstName: 'x'.repeat(61) }, { name: 'Ancien champ' }, { email: 'pas-un-email' }, { email: `${'a'.repeat(250)}@x.com` },
       { password: 'court' }, { password: 'x'.repeat(73) }, { accountType: 'admin' }, { accountType: '' },
     ];
     for (const over of bad) assert.equal((await register(valid(over))).status, 400, JSON.stringify(over).slice(0, 50));
-    for (const missing of ['name', 'email', 'password', 'accountType']) {
+    for (const missing of ['firstName', 'lastName', 'email', 'password', 'accountType']) {
       const body = valid();
       delete body[missing];
       assert.equal((await register(body)).status, 400, `missing ${missing}`);

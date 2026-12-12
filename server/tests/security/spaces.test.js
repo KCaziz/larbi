@@ -140,7 +140,7 @@ describe('registration opens the space of the account type', () => {
     ['micro-importateur', 'international'],
   ]) {
     test(`${accountType} → ${space}`, async () => {
-      const res = await t.request('POST', '/auth/register', { json: { name: 'Nouvelle personne', email: `${accountType}-${Date.now()}@test.local`, password: 'Mot-de-passe-solide-2026', accountType } });
+      const res = await t.request('POST', '/auth/register', { json: { firstName: 'Nouvelle personne', lastName: 'Test', identity: { companyCreated: false }, email: `${accountType}-${Date.now()}@test.local`, password: 'Mot-de-passe-solide-2026', accountType } });
       assert.equal(res.status, 201, JSON.stringify(res.body).slice(0, 200));
       assert.deepEqual(res.body.user.spaces, [space]);
     });

@@ -59,8 +59,11 @@ describe('formation: from the client to a certified learner', { skip: findChrome
   };
   const register = async (name, email) => {
     await b.goto(`${site.url}/inscription`);
-    await b.waitFor("!!document.querySelector('#name') && document.querySelector('#accountType').options.length > 0");
-    await b.type('#name', name);
+    await b.waitFor("!!document.querySelector('#firstName') && document.querySelector('#accountType').options.length > 0");
+    // 2026-12-12: first and last name (the full name is their join).
+    const [first, ...rest] = name.split(' ');
+    await b.type('#firstName', first);
+    await b.type('#lastName', rest.join(' ') || 'Test');
     await b.type('#email', email);
     await b.type('#password', PASSWORD);
     await b.click(fr.auth.register.submit);

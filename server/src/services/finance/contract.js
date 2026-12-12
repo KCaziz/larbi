@@ -33,6 +33,8 @@ import { budgetFormulaById } from '../../constants/finBudgetFormulas.js';
 import { collectiveAlgorithmById, collectiveFormulaById } from '../../constants/finCollectiveFormulas.js';
 // L'intérêt simple et composé (INT-F, réponse du client du 2026-11-02) : un cinquième catalogue.
 import { interestFormulaById } from '../../constants/finInterestFormulas.js';
+// IFU, CNAS et CASNOS (FS-F, référentiel 2026 du client) : un sixième catalogue.
+import { fiscalSocialFormulaById } from '../../constants/finFiscalSocialRules.js';
 
 // `unite` as the client wants it: a money result carries the currency actually
 // used, a rate says it is a decimal to be shown as a percentage.
@@ -62,7 +64,7 @@ function resolveUnit(unit, currency) {
  * can say WHY instead of showing a zero.
  */
 export function computed(id, result, { inputs = {}, currency, hypotheses = null, warnings = [], sources = null, now = new Date() } = {}) {
-  const formula = formulaById(id) ?? budgetFormulaById(id) ?? businessFormulaById(id) ?? collectiveFormulaById(id) ?? interestFormulaById(id);
+  const formula = formulaById(id) ?? budgetFormulaById(id) ?? businessFormulaById(id) ?? collectiveFormulaById(id) ?? interestFormulaById(id) ?? fiscalSocialFormulaById(id);
   const algorithm = formula ? null : (algorithmById(id) ?? collectiveAlgorithmById(id));
   if (!formula && !algorithm) throw new Error(`Unknown formula or algorithm: ${id}`);
 
