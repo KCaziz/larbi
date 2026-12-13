@@ -260,7 +260,8 @@ describe('FINCLUDIA money, end to end', { skip: findChrome() ? false : 'no Chrom
     assert.ok(await b.waitText(fr.movements.corrected), 'back on the movement, which says so');
     const moved = await t.prisma.finTransaction.findFirst({ where: { userId: user.id, note: 'Courses de la semaine' } });
     assert.equal(moved.categoryId, categoryId);
-    assert.equal(await b.ev('location.pathname'), `/app/mouvements/${moved.id}`, 'the correction returns to its detail');
+    // The message is set before the page moves back to the detail: wait for it, as a person would.
+    assert.ok(await b.waitFor(`location.pathname === ${JSON.stringify(`/app/mouvements/${moved.id}`)}`, 'the correction returns to its detail'));
 
     await openMovements();
     await fill('#filter-text', 'Courses');

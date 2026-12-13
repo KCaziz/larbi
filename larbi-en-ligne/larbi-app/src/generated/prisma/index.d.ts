@@ -1158,6 +1158,11 @@ export type FinBusinessLoan = $Result.DefaultSelection<Prisma.$FinBusinessLoanPa
  * 
  */
 export type TechIncident = $Result.DefaultSelection<Prisma.$TechIncidentPayload>
+/**
+ * Model UserProIdentity
+ * 
+ */
+export type UserProIdentity = $Result.DefaultSelection<Prisma.$UserProIdentityPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -3569,6 +3574,16 @@ export class PrismaClient<
     * ```
     */
   get techIncident(): Prisma.TechIncidentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userProIdentity`: Exposes CRUD operations for the **UserProIdentity** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserProIdentities
+    * const userProIdentities = await prisma.userProIdentity.findMany()
+    * ```
+    */
+  get userProIdentity(): Prisma.UserProIdentityDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -4244,7 +4259,8 @@ export namespace Prisma {
     FinInstitutionAllocation: 'FinInstitutionAllocation',
     FinInstitutionLog: 'FinInstitutionLog',
     FinBusinessLoan: 'FinBusinessLoan',
-    TechIncident: 'TechIncident'
+    TechIncident: 'TechIncident',
+    UserProIdentity: 'UserProIdentity'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -4260,7 +4276,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -19378,6 +19394,72 @@ export namespace Prisma {
           }
         }
       }
+      UserProIdentity: {
+        payload: Prisma.$UserProIdentityPayload<ExtArgs>
+        fields: Prisma.UserProIdentityFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserProIdentityFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserProIdentityFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>
+          }
+          findFirst: {
+            args: Prisma.UserProIdentityFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserProIdentityFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>
+          }
+          findMany: {
+            args: Prisma.UserProIdentityFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>[]
+          }
+          create: {
+            args: Prisma.UserProIdentityCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>
+          }
+          createMany: {
+            args: Prisma.UserProIdentityCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.UserProIdentityDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>
+          }
+          update: {
+            args: Prisma.UserProIdentityUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserProIdentityDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserProIdentityUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.UserProIdentityUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserProIdentityPayload>
+          }
+          aggregate: {
+            args: Prisma.UserProIdentityAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserProIdentity>
+          }
+          groupBy: {
+            args: Prisma.UserProIdentityGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserProIdentityGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserProIdentityCountArgs<ExtArgs>
+            result: $Utils.Optional<UserProIdentityCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -19730,6 +19812,7 @@ export namespace Prisma {
     finInstitutionLog?: FinInstitutionLogOmit
     finBusinessLoan?: FinBusinessLoanOmit
     techIncident?: TechIncidentOmit
+    userProIdentity?: UserProIdentityOmit
   }
 
   /* Types for Logging */
@@ -24677,6 +24760,8 @@ export namespace Prisma {
     email: string | null
     passwordHash: string | null
     name: string | null
+    firstName: string | null
+    lastName: string | null
     accountType: string | null
     accessLevel: string | null
     role: string | null
@@ -24701,6 +24786,8 @@ export namespace Prisma {
     email: string | null
     passwordHash: string | null
     name: string | null
+    firstName: string | null
+    lastName: string | null
     accountType: string | null
     accessLevel: string | null
     role: string | null
@@ -24725,6 +24812,8 @@ export namespace Prisma {
     email: number
     passwordHash: number
     name: number
+    firstName: number
+    lastName: number
     accountType: number
     spaces: number
     solutions: number
@@ -24765,6 +24854,8 @@ export namespace Prisma {
     email?: true
     passwordHash?: true
     name?: true
+    firstName?: true
+    lastName?: true
     accountType?: true
     accessLevel?: true
     role?: true
@@ -24789,6 +24880,8 @@ export namespace Prisma {
     email?: true
     passwordHash?: true
     name?: true
+    firstName?: true
+    lastName?: true
     accountType?: true
     accessLevel?: true
     role?: true
@@ -24813,6 +24906,8 @@ export namespace Prisma {
     email?: true
     passwordHash?: true
     name?: true
+    firstName?: true
+    lastName?: true
     accountType?: true
     spaces?: true
     solutions?: true
@@ -24930,6 +25025,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName: string | null
+    lastName: string | null
     accountType: string
     spaces: JsonValue | null
     solutions: JsonValue | null
@@ -24979,6 +25076,8 @@ export namespace Prisma {
     email?: boolean
     passwordHash?: boolean
     name?: boolean
+    firstName?: boolean
+    lastName?: boolean
     accountType?: boolean
     spaces?: boolean
     solutions?: boolean
@@ -25008,6 +25107,7 @@ export namespace Prisma {
     finPushSubscriptions?: boolean | User$finPushSubscriptionsArgs<ExtArgs>
     finMissionAttempts?: boolean | User$finMissionAttemptsArgs<ExtArgs>
     finSnapshots?: boolean | User$finSnapshotsArgs<ExtArgs>
+    proIdentity?: boolean | User$proIdentityArgs<ExtArgs>
     finProfileTransitions?: boolean | User$finProfileTransitionsArgs<ExtArgs>
     finConsents?: boolean | User$finConsentsArgs<ExtArgs>
     finAuditLogs?: boolean | User$finAuditLogsArgs<ExtArgs>
@@ -25065,6 +25165,8 @@ export namespace Prisma {
     email?: boolean
     passwordHash?: boolean
     name?: boolean
+    firstName?: boolean
+    lastName?: boolean
     accountType?: boolean
     spaces?: boolean
     solutions?: boolean
@@ -25090,7 +25192,7 @@ export namespace Prisma {
     finNotificationSettings?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finReserveMethod" | "finCarryChoices" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "firstName" | "lastName" | "accountType" | "spaces" | "solutions" | "accessLevel" | "role" | "status" | "createdAt" | "updatedAt" | "finPublic" | "finSecondaryPublics" | "finAgeRange" | "finCountry" | "finCurrency" | "finSituation" | "finMainIntention" | "finHorizon" | "finOnboardedAt" | "finReserveTargetMonths" | "finReserveMethod" | "finCarryChoices" | "finIncomeRegularity" | "finFirstSteps" | "finNotificationSettings", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     caseRecords?: boolean | User$caseRecordsArgs<ExtArgs>
     pretests?: boolean | User$pretestsArgs<ExtArgs>
@@ -25098,6 +25200,7 @@ export namespace Prisma {
     finPushSubscriptions?: boolean | User$finPushSubscriptionsArgs<ExtArgs>
     finMissionAttempts?: boolean | User$finMissionAttemptsArgs<ExtArgs>
     finSnapshots?: boolean | User$finSnapshotsArgs<ExtArgs>
+    proIdentity?: boolean | User$proIdentityArgs<ExtArgs>
     finProfileTransitions?: boolean | User$finProfileTransitionsArgs<ExtArgs>
     finConsents?: boolean | User$finConsentsArgs<ExtArgs>
     finAuditLogs?: boolean | User$finAuditLogsArgs<ExtArgs>
@@ -25157,6 +25260,7 @@ export namespace Prisma {
       finPushSubscriptions: Prisma.$FinPushSubscriptionPayload<ExtArgs>[]
       finMissionAttempts: Prisma.$FinMissionAttemptPayload<ExtArgs>[]
       finSnapshots: Prisma.$FinSnapshotPayload<ExtArgs>[]
+      proIdentity: Prisma.$UserProIdentityPayload<ExtArgs> | null
       finProfileTransitions: Prisma.$FinProfileTransitionPayload<ExtArgs>[]
       finConsents: Prisma.$FinConsentPayload<ExtArgs>[]
       finAuditLogs: Prisma.$FinAuditLogPayload<ExtArgs>[]
@@ -25210,6 +25314,8 @@ export namespace Prisma {
       email: string
       passwordHash: string
       name: string
+      firstName: string | null
+      lastName: string | null
       accountType: string
       spaces: Prisma.JsonValue | null
       solutions: Prisma.JsonValue | null
@@ -25579,6 +25685,7 @@ export namespace Prisma {
     finPushSubscriptions<T extends User$finPushSubscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, User$finPushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinPushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     finMissionAttempts<T extends User$finMissionAttemptsArgs<ExtArgs> = {}>(args?: Subset<T, User$finMissionAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinMissionAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     finSnapshots<T extends User$finSnapshotsArgs<ExtArgs> = {}>(args?: Subset<T, User$finSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    proIdentity<T extends User$proIdentityArgs<ExtArgs> = {}>(args?: Subset<T, User$proIdentityArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     finProfileTransitions<T extends User$finProfileTransitionsArgs<ExtArgs> = {}>(args?: Subset<T, User$finProfileTransitionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinProfileTransitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     finConsents<T extends User$finConsentsArgs<ExtArgs> = {}>(args?: Subset<T, User$finConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     finAuditLogs<T extends User$finAuditLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$finAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -25659,6 +25766,8 @@ export namespace Prisma {
     readonly email: FieldRef<"User", 'String'>
     readonly passwordHash: FieldRef<"User", 'String'>
     readonly name: FieldRef<"User", 'String'>
+    readonly firstName: FieldRef<"User", 'String'>
+    readonly lastName: FieldRef<"User", 'String'>
     readonly accountType: FieldRef<"User", 'String'>
     readonly spaces: FieldRef<"User", 'Json'>
     readonly solutions: FieldRef<"User", 'Json'>
@@ -26171,6 +26280,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinSnapshotScalarFieldEnum | FinSnapshotScalarFieldEnum[]
+  }
+
+  /**
+   * User.proIdentity
+   */
+  export type User$proIdentityArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    where?: UserProIdentityWhereInput
   }
 
   /**
@@ -106960,6 +107088,7 @@ export namespace Prisma {
     creationSteps: number
     journeySteps: number
     aeFormalities: number
+    checklist: number
     createdAsStartupAt: number
     scope: number
     source: number
@@ -107072,6 +107201,7 @@ export namespace Prisma {
     creationSteps?: true
     journeySteps?: true
     aeFormalities?: true
+    checklist?: true
     createdAsStartupAt?: true
     scope?: true
     source?: true
@@ -107195,6 +107325,7 @@ export namespace Prisma {
     creationSteps: JsonValue | null
     journeySteps: JsonValue | null
     aeFormalities: JsonValue | null
+    checklist: JsonValue | null
     createdAsStartupAt: Date | null
     scope: string
     source: string
@@ -107250,6 +107381,7 @@ export namespace Prisma {
     creationSteps?: boolean
     journeySteps?: boolean
     aeFormalities?: boolean
+    checklist?: boolean
     createdAsStartupAt?: boolean
     scope?: boolean
     source?: boolean
@@ -107365,6 +107497,7 @@ export namespace Prisma {
     creationSteps?: boolean
     journeySteps?: boolean
     aeFormalities?: boolean
+    checklist?: boolean
     createdAsStartupAt?: boolean
     scope?: boolean
     source?: boolean
@@ -107380,7 +107513,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "journeySteps" | "aeFormalities" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
+  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "creationSteps" | "journeySteps" | "aeFormalities" | "checklist" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
   export type FinBusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmMandates?: boolean | FinBusiness$firmMandatesArgs<ExtArgs>
     valuePropositions?: boolean | FinBusiness$valuePropositionsArgs<ExtArgs>
@@ -107562,6 +107695,7 @@ export namespace Prisma {
       creationSteps: Prisma.JsonValue | null
       journeySteps: Prisma.JsonValue | null
       aeFormalities: Prisma.JsonValue | null
+      checklist: Prisma.JsonValue | null
       createdAsStartupAt: Date | null
       scope: string
       source: string
@@ -108040,6 +108174,7 @@ export namespace Prisma {
     readonly creationSteps: FieldRef<"FinBusiness", 'Json'>
     readonly journeySteps: FieldRef<"FinBusiness", 'Json'>
     readonly aeFormalities: FieldRef<"FinBusiness", 'Json'>
+    readonly checklist: FieldRef<"FinBusiness", 'Json'>
     readonly createdAsStartupAt: FieldRef<"FinBusiness", 'DateTime'>
     readonly scope: FieldRef<"FinBusiness", 'String'>
     readonly source: FieldRef<"FinBusiness", 'String'>
@@ -272126,6 +272261,1006 @@ export namespace Prisma {
 
 
   /**
+   * Model UserProIdentity
+   */
+
+  export type AggregateUserProIdentity = {
+    _count: UserProIdentityCountAggregateOutputType | null
+    _min: UserProIdentityMinAggregateOutputType | null
+    _max: UserProIdentityMaxAggregateOutputType | null
+  }
+
+  export type UserProIdentityMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    companyCreated: boolean | null
+    companyName: string | null
+    legalForm: string | null
+    taxId: string | null
+    statisticalId: string | null
+    socialSecurityNumber: string | null
+    tradeRegister: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type UserProIdentityMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    companyCreated: boolean | null
+    companyName: string | null
+    legalForm: string | null
+    taxId: string | null
+    statisticalId: string | null
+    socialSecurityNumber: string | null
+    tradeRegister: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type UserProIdentityCountAggregateOutputType = {
+    id: number
+    userId: number
+    companyCreated: number
+    companyName: number
+    legalForm: number
+    taxId: number
+    statisticalId: number
+    socialSecurityNumber: number
+    tradeRegister: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type UserProIdentityMinAggregateInputType = {
+    id?: true
+    userId?: true
+    companyCreated?: true
+    companyName?: true
+    legalForm?: true
+    taxId?: true
+    statisticalId?: true
+    socialSecurityNumber?: true
+    tradeRegister?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type UserProIdentityMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    companyCreated?: true
+    companyName?: true
+    legalForm?: true
+    taxId?: true
+    statisticalId?: true
+    socialSecurityNumber?: true
+    tradeRegister?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type UserProIdentityCountAggregateInputType = {
+    id?: true
+    userId?: true
+    companyCreated?: true
+    companyName?: true
+    legalForm?: true
+    taxId?: true
+    statisticalId?: true
+    socialSecurityNumber?: true
+    tradeRegister?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type UserProIdentityAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserProIdentity to aggregate.
+     */
+    where?: UserProIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserProIdentities to fetch.
+     */
+    orderBy?: UserProIdentityOrderByWithRelationInput | UserProIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserProIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserProIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserProIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserProIdentities
+    **/
+    _count?: true | UserProIdentityCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserProIdentityMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserProIdentityMaxAggregateInputType
+  }
+
+  export type GetUserProIdentityAggregateType<T extends UserProIdentityAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserProIdentity]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserProIdentity[P]>
+      : GetScalarType<T[P], AggregateUserProIdentity[P]>
+  }
+
+
+
+
+  export type UserProIdentityGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserProIdentityWhereInput
+    orderBy?: UserProIdentityOrderByWithAggregationInput | UserProIdentityOrderByWithAggregationInput[]
+    by: UserProIdentityScalarFieldEnum[] | UserProIdentityScalarFieldEnum
+    having?: UserProIdentityScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserProIdentityCountAggregateInputType | true
+    _min?: UserProIdentityMinAggregateInputType
+    _max?: UserProIdentityMaxAggregateInputType
+  }
+
+  export type UserProIdentityGroupByOutputType = {
+    id: string
+    userId: string
+    companyCreated: boolean
+    companyName: string | null
+    legalForm: string | null
+    taxId: string | null
+    statisticalId: string | null
+    socialSecurityNumber: string | null
+    tradeRegister: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: UserProIdentityCountAggregateOutputType | null
+    _min: UserProIdentityMinAggregateOutputType | null
+    _max: UserProIdentityMaxAggregateOutputType | null
+  }
+
+  type GetUserProIdentityGroupByPayload<T extends UserProIdentityGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserProIdentityGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserProIdentityGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserProIdentityGroupByOutputType[P]>
+            : GetScalarType<T[P], UserProIdentityGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserProIdentitySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    companyCreated?: boolean
+    companyName?: boolean
+    legalForm?: boolean
+    taxId?: boolean
+    statisticalId?: boolean
+    socialSecurityNumber?: boolean
+    tradeRegister?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userProIdentity"]>
+
+
+
+  export type UserProIdentitySelectScalar = {
+    id?: boolean
+    userId?: boolean
+    companyCreated?: boolean
+    companyName?: boolean
+    legalForm?: boolean
+    taxId?: boolean
+    statisticalId?: boolean
+    socialSecurityNumber?: boolean
+    tradeRegister?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type UserProIdentityOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "companyCreated" | "companyName" | "legalForm" | "taxId" | "statisticalId" | "socialSecurityNumber" | "tradeRegister" | "createdAt" | "updatedAt", ExtArgs["result"]["userProIdentity"]>
+  export type UserProIdentityInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UserProIdentityPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserProIdentity"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      companyCreated: boolean
+      companyName: string | null
+      legalForm: string | null
+      taxId: string | null
+      statisticalId: string | null
+      socialSecurityNumber: string | null
+      tradeRegister: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["userProIdentity"]>
+    composites: {}
+  }
+
+  type UserProIdentityGetPayload<S extends boolean | null | undefined | UserProIdentityDefaultArgs> = $Result.GetResult<Prisma.$UserProIdentityPayload, S>
+
+  type UserProIdentityCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserProIdentityFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserProIdentityCountAggregateInputType | true
+    }
+
+  export interface UserProIdentityDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserProIdentity'], meta: { name: 'UserProIdentity' } }
+    /**
+     * Find zero or one UserProIdentity that matches the filter.
+     * @param {UserProIdentityFindUniqueArgs} args - Arguments to find a UserProIdentity
+     * @example
+     * // Get one UserProIdentity
+     * const userProIdentity = await prisma.userProIdentity.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserProIdentityFindUniqueArgs>(args: SelectSubset<T, UserProIdentityFindUniqueArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserProIdentity that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserProIdentityFindUniqueOrThrowArgs} args - Arguments to find a UserProIdentity
+     * @example
+     * // Get one UserProIdentity
+     * const userProIdentity = await prisma.userProIdentity.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserProIdentityFindUniqueOrThrowArgs>(args: SelectSubset<T, UserProIdentityFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserProIdentity that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityFindFirstArgs} args - Arguments to find a UserProIdentity
+     * @example
+     * // Get one UserProIdentity
+     * const userProIdentity = await prisma.userProIdentity.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserProIdentityFindFirstArgs>(args?: SelectSubset<T, UserProIdentityFindFirstArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserProIdentity that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityFindFirstOrThrowArgs} args - Arguments to find a UserProIdentity
+     * @example
+     * // Get one UserProIdentity
+     * const userProIdentity = await prisma.userProIdentity.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserProIdentityFindFirstOrThrowArgs>(args?: SelectSubset<T, UserProIdentityFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserProIdentities that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserProIdentities
+     * const userProIdentities = await prisma.userProIdentity.findMany()
+     * 
+     * // Get first 10 UserProIdentities
+     * const userProIdentities = await prisma.userProIdentity.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userProIdentityWithIdOnly = await prisma.userProIdentity.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserProIdentityFindManyArgs>(args?: SelectSubset<T, UserProIdentityFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserProIdentity.
+     * @param {UserProIdentityCreateArgs} args - Arguments to create a UserProIdentity.
+     * @example
+     * // Create one UserProIdentity
+     * const UserProIdentity = await prisma.userProIdentity.create({
+     *   data: {
+     *     // ... data to create a UserProIdentity
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserProIdentityCreateArgs>(args: SelectSubset<T, UserProIdentityCreateArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserProIdentities.
+     * @param {UserProIdentityCreateManyArgs} args - Arguments to create many UserProIdentities.
+     * @example
+     * // Create many UserProIdentities
+     * const userProIdentity = await prisma.userProIdentity.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserProIdentityCreateManyArgs>(args?: SelectSubset<T, UserProIdentityCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a UserProIdentity.
+     * @param {UserProIdentityDeleteArgs} args - Arguments to delete one UserProIdentity.
+     * @example
+     * // Delete one UserProIdentity
+     * const UserProIdentity = await prisma.userProIdentity.delete({
+     *   where: {
+     *     // ... filter to delete one UserProIdentity
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserProIdentityDeleteArgs>(args: SelectSubset<T, UserProIdentityDeleteArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserProIdentity.
+     * @param {UserProIdentityUpdateArgs} args - Arguments to update one UserProIdentity.
+     * @example
+     * // Update one UserProIdentity
+     * const userProIdentity = await prisma.userProIdentity.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserProIdentityUpdateArgs>(args: SelectSubset<T, UserProIdentityUpdateArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserProIdentities.
+     * @param {UserProIdentityDeleteManyArgs} args - Arguments to filter UserProIdentities to delete.
+     * @example
+     * // Delete a few UserProIdentities
+     * const { count } = await prisma.userProIdentity.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserProIdentityDeleteManyArgs>(args?: SelectSubset<T, UserProIdentityDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserProIdentities.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserProIdentities
+     * const userProIdentity = await prisma.userProIdentity.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserProIdentityUpdateManyArgs>(args: SelectSubset<T, UserProIdentityUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one UserProIdentity.
+     * @param {UserProIdentityUpsertArgs} args - Arguments to update or create a UserProIdentity.
+     * @example
+     * // Update or create a UserProIdentity
+     * const userProIdentity = await prisma.userProIdentity.upsert({
+     *   create: {
+     *     // ... data to create a UserProIdentity
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserProIdentity we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserProIdentityUpsertArgs>(args: SelectSubset<T, UserProIdentityUpsertArgs<ExtArgs>>): Prisma__UserProIdentityClient<$Result.GetResult<Prisma.$UserProIdentityPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserProIdentities.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityCountArgs} args - Arguments to filter UserProIdentities to count.
+     * @example
+     * // Count the number of UserProIdentities
+     * const count = await prisma.userProIdentity.count({
+     *   where: {
+     *     // ... the filter for the UserProIdentities we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserProIdentityCountArgs>(
+      args?: Subset<T, UserProIdentityCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserProIdentityCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserProIdentity.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserProIdentityAggregateArgs>(args: Subset<T, UserProIdentityAggregateArgs>): Prisma.PrismaPromise<GetUserProIdentityAggregateType<T>>
+
+    /**
+     * Group by UserProIdentity.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserProIdentityGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserProIdentityGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserProIdentityGroupByArgs['orderBy'] }
+        : { orderBy?: UserProIdentityGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserProIdentityGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserProIdentityGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserProIdentity model
+   */
+  readonly fields: UserProIdentityFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserProIdentity.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserProIdentityClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserProIdentity model
+   */
+  interface UserProIdentityFieldRefs {
+    readonly id: FieldRef<"UserProIdentity", 'String'>
+    readonly userId: FieldRef<"UserProIdentity", 'String'>
+    readonly companyCreated: FieldRef<"UserProIdentity", 'Boolean'>
+    readonly companyName: FieldRef<"UserProIdentity", 'String'>
+    readonly legalForm: FieldRef<"UserProIdentity", 'String'>
+    readonly taxId: FieldRef<"UserProIdentity", 'String'>
+    readonly statisticalId: FieldRef<"UserProIdentity", 'String'>
+    readonly socialSecurityNumber: FieldRef<"UserProIdentity", 'String'>
+    readonly tradeRegister: FieldRef<"UserProIdentity", 'String'>
+    readonly createdAt: FieldRef<"UserProIdentity", 'DateTime'>
+    readonly updatedAt: FieldRef<"UserProIdentity", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserProIdentity findUnique
+   */
+  export type UserProIdentityFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserProIdentity to fetch.
+     */
+    where: UserProIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserProIdentity findUniqueOrThrow
+   */
+  export type UserProIdentityFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserProIdentity to fetch.
+     */
+    where: UserProIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserProIdentity findFirst
+   */
+  export type UserProIdentityFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserProIdentity to fetch.
+     */
+    where?: UserProIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserProIdentities to fetch.
+     */
+    orderBy?: UserProIdentityOrderByWithRelationInput | UserProIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserProIdentities.
+     */
+    cursor?: UserProIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserProIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserProIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserProIdentities.
+     */
+    distinct?: UserProIdentityScalarFieldEnum | UserProIdentityScalarFieldEnum[]
+  }
+
+  /**
+   * UserProIdentity findFirstOrThrow
+   */
+  export type UserProIdentityFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserProIdentity to fetch.
+     */
+    where?: UserProIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserProIdentities to fetch.
+     */
+    orderBy?: UserProIdentityOrderByWithRelationInput | UserProIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserProIdentities.
+     */
+    cursor?: UserProIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserProIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserProIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserProIdentities.
+     */
+    distinct?: UserProIdentityScalarFieldEnum | UserProIdentityScalarFieldEnum[]
+  }
+
+  /**
+   * UserProIdentity findMany
+   */
+  export type UserProIdentityFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserProIdentities to fetch.
+     */
+    where?: UserProIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserProIdentities to fetch.
+     */
+    orderBy?: UserProIdentityOrderByWithRelationInput | UserProIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserProIdentities.
+     */
+    cursor?: UserProIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserProIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserProIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserProIdentities.
+     */
+    distinct?: UserProIdentityScalarFieldEnum | UserProIdentityScalarFieldEnum[]
+  }
+
+  /**
+   * UserProIdentity create
+   */
+  export type UserProIdentityCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserProIdentity.
+     */
+    data: XOR<UserProIdentityCreateInput, UserProIdentityUncheckedCreateInput>
+  }
+
+  /**
+   * UserProIdentity createMany
+   */
+  export type UserProIdentityCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserProIdentities.
+     */
+    data: UserProIdentityCreateManyInput | UserProIdentityCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserProIdentity update
+   */
+  export type UserProIdentityUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserProIdentity.
+     */
+    data: XOR<UserProIdentityUpdateInput, UserProIdentityUncheckedUpdateInput>
+    /**
+     * Choose, which UserProIdentity to update.
+     */
+    where: UserProIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserProIdentity updateMany
+   */
+  export type UserProIdentityUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserProIdentities.
+     */
+    data: XOR<UserProIdentityUpdateManyMutationInput, UserProIdentityUncheckedUpdateManyInput>
+    /**
+     * Filter which UserProIdentities to update
+     */
+    where?: UserProIdentityWhereInput
+    /**
+     * Limit how many UserProIdentities to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserProIdentity upsert
+   */
+  export type UserProIdentityUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserProIdentity to update in case it exists.
+     */
+    where: UserProIdentityWhereUniqueInput
+    /**
+     * In case the UserProIdentity found by the `where` argument doesn't exist, create a new UserProIdentity with this data.
+     */
+    create: XOR<UserProIdentityCreateInput, UserProIdentityUncheckedCreateInput>
+    /**
+     * In case the UserProIdentity was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserProIdentityUpdateInput, UserProIdentityUncheckedUpdateInput>
+  }
+
+  /**
+   * UserProIdentity delete
+   */
+  export type UserProIdentityDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+    /**
+     * Filter which UserProIdentity to delete.
+     */
+    where: UserProIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserProIdentity deleteMany
+   */
+  export type UserProIdentityDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserProIdentities to delete
+     */
+    where?: UserProIdentityWhereInput
+    /**
+     * Limit how many UserProIdentities to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserProIdentity without action
+   */
+  export type UserProIdentityDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserProIdentity
+     */
+    select?: UserProIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserProIdentity
+     */
+    omit?: UserProIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserProIdentityInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -272144,6 +273279,8 @@ export namespace Prisma {
     email: 'email',
     passwordHash: 'passwordHash',
     name: 'name',
+    firstName: 'firstName',
+    lastName: 'lastName',
     accountType: 'accountType',
     spaces: 'spaces',
     solutions: 'solutions',
@@ -273538,6 +274675,7 @@ export namespace Prisma {
     creationSteps: 'creationSteps',
     journeySteps: 'journeySteps',
     aeFormalities: 'aeFormalities',
+    checklist: 'checklist',
     createdAsStartupAt: 'createdAsStartupAt',
     scope: 'scope',
     source: 'source',
@@ -276208,6 +277346,23 @@ export namespace Prisma {
   export type TechIncidentScalarFieldEnum = (typeof TechIncidentScalarFieldEnum)[keyof typeof TechIncidentScalarFieldEnum]
 
 
+  export const UserProIdentityScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    companyCreated: 'companyCreated',
+    companyName: 'companyName',
+    legalForm: 'legalForm',
+    taxId: 'taxId',
+    statisticalId: 'statisticalId',
+    socialSecurityNumber: 'socialSecurityNumber',
+    tradeRegister: 'tradeRegister',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type UserProIdentityScalarFieldEnum = (typeof UserProIdentityScalarFieldEnum)[keyof typeof UserProIdentityScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -276261,6 +277416,8 @@ export namespace Prisma {
     email: 'email',
     passwordHash: 'passwordHash',
     name: 'name',
+    firstName: 'firstName',
+    lastName: 'lastName',
     accountType: 'accountType',
     accessLevel: 'accessLevel',
     role: 'role',
@@ -279168,6 +280325,20 @@ export namespace Prisma {
   export type TechIncidentOrderByRelevanceFieldEnum = (typeof TechIncidentOrderByRelevanceFieldEnum)[keyof typeof TechIncidentOrderByRelevanceFieldEnum]
 
 
+  export const UserProIdentityOrderByRelevanceFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    companyName: 'companyName',
+    legalForm: 'legalForm',
+    taxId: 'taxId',
+    statisticalId: 'statisticalId',
+    socialSecurityNumber: 'socialSecurityNumber',
+    tradeRegister: 'tradeRegister'
+  };
+
+  export type UserProIdentityOrderByRelevanceFieldEnum = (typeof UserProIdentityOrderByRelevanceFieldEnum)[keyof typeof UserProIdentityOrderByRelevanceFieldEnum]
+
+
   /**
    * Field references
    */
@@ -279233,6 +280404,8 @@ export namespace Prisma {
     email?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
     name?: StringFilter<"User"> | string
+    firstName?: StringNullableFilter<"User"> | string | null
+    lastName?: StringNullableFilter<"User"> | string | null
     accountType?: StringFilter<"User"> | string
     spaces?: JsonNullableFilter<"User">
     solutions?: JsonNullableFilter<"User">
@@ -279262,6 +280435,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionListRelationFilter
     finMissionAttempts?: FinMissionAttemptListRelationFilter
     finSnapshots?: FinSnapshotListRelationFilter
+    proIdentity?: XOR<UserProIdentityNullableScalarRelationFilter, UserProIdentityWhereInput> | null
     finProfileTransitions?: FinProfileTransitionListRelationFilter
     finConsents?: FinConsentListRelationFilter
     finAuditLogs?: FinAuditLogListRelationFilter
@@ -279316,6 +280490,8 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    firstName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
     accountType?: SortOrder
     spaces?: SortOrderInput | SortOrder
     solutions?: SortOrderInput | SortOrder
@@ -279345,6 +280521,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionOrderByRelationAggregateInput
     finMissionAttempts?: FinMissionAttemptOrderByRelationAggregateInput
     finSnapshots?: FinSnapshotOrderByRelationAggregateInput
+    proIdentity?: UserProIdentityOrderByWithRelationInput
     finProfileTransitions?: FinProfileTransitionOrderByRelationAggregateInput
     finConsents?: FinConsentOrderByRelationAggregateInput
     finAuditLogs?: FinAuditLogOrderByRelationAggregateInput
@@ -279403,6 +280580,8 @@ export namespace Prisma {
     NOT?: UserWhereInput | UserWhereInput[]
     passwordHash?: StringFilter<"User"> | string
     name?: StringFilter<"User"> | string
+    firstName?: StringNullableFilter<"User"> | string | null
+    lastName?: StringNullableFilter<"User"> | string | null
     accountType?: StringFilter<"User"> | string
     spaces?: JsonNullableFilter<"User">
     solutions?: JsonNullableFilter<"User">
@@ -279432,6 +280611,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionListRelationFilter
     finMissionAttempts?: FinMissionAttemptListRelationFilter
     finSnapshots?: FinSnapshotListRelationFilter
+    proIdentity?: XOR<UserProIdentityNullableScalarRelationFilter, UserProIdentityWhereInput> | null
     finProfileTransitions?: FinProfileTransitionListRelationFilter
     finConsents?: FinConsentListRelationFilter
     finAuditLogs?: FinAuditLogListRelationFilter
@@ -279486,6 +280666,8 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    firstName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
     accountType?: SortOrder
     spaces?: SortOrderInput | SortOrder
     solutions?: SortOrderInput | SortOrder
@@ -279524,6 +280706,8 @@ export namespace Prisma {
     email?: StringWithAggregatesFilter<"User"> | string
     passwordHash?: StringWithAggregatesFilter<"User"> | string
     name?: StringWithAggregatesFilter<"User"> | string
+    firstName?: StringNullableWithAggregatesFilter<"User"> | string | null
+    lastName?: StringNullableWithAggregatesFilter<"User"> | string | null
     accountType?: StringWithAggregatesFilter<"User"> | string
     spaces?: JsonNullableWithAggregatesFilter<"User">
     solutions?: JsonNullableWithAggregatesFilter<"User">
@@ -286858,6 +288042,7 @@ export namespace Prisma {
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
     aeFormalities?: JsonNullableFilter<"FinBusiness">
+    checklist?: JsonNullableFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
@@ -286970,6 +288155,7 @@ export namespace Prisma {
     creationSteps?: SortOrderInput | SortOrder
     journeySteps?: SortOrderInput | SortOrder
     aeFormalities?: SortOrderInput | SortOrder
+    checklist?: SortOrderInput | SortOrder
     createdAsStartupAt?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -287086,6 +288272,7 @@ export namespace Prisma {
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
     aeFormalities?: JsonNullableFilter<"FinBusiness">
+    checklist?: JsonNullableFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
@@ -287198,6 +288385,7 @@ export namespace Prisma {
     creationSteps?: SortOrderInput | SortOrder
     journeySteps?: SortOrderInput | SortOrder
     aeFormalities?: SortOrderInput | SortOrder
+    checklist?: SortOrderInput | SortOrder
     createdAsStartupAt?: SortOrderInput | SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -287242,6 +288430,7 @@ export namespace Prisma {
     creationSteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
     journeySteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
     aeFormalities?: JsonNullableWithAggregatesFilter<"FinBusiness">
+    checklist?: JsonNullableWithAggregatesFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
     scope?: StringWithAggregatesFilter<"FinBusiness"> | string
     source?: StringWithAggregatesFilter<"FinBusiness"> | string
@@ -301542,11 +302731,99 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"TechIncident"> | Date | string
   }
 
+  export type UserProIdentityWhereInput = {
+    AND?: UserProIdentityWhereInput | UserProIdentityWhereInput[]
+    OR?: UserProIdentityWhereInput[]
+    NOT?: UserProIdentityWhereInput | UserProIdentityWhereInput[]
+    id?: StringFilter<"UserProIdentity"> | string
+    userId?: StringFilter<"UserProIdentity"> | string
+    companyCreated?: BoolFilter<"UserProIdentity"> | boolean
+    companyName?: StringNullableFilter<"UserProIdentity"> | string | null
+    legalForm?: StringNullableFilter<"UserProIdentity"> | string | null
+    taxId?: StringNullableFilter<"UserProIdentity"> | string | null
+    statisticalId?: StringNullableFilter<"UserProIdentity"> | string | null
+    socialSecurityNumber?: StringNullableFilter<"UserProIdentity"> | string | null
+    tradeRegister?: StringNullableFilter<"UserProIdentity"> | string | null
+    createdAt?: DateTimeFilter<"UserProIdentity"> | Date | string
+    updatedAt?: DateTimeFilter<"UserProIdentity"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UserProIdentityOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    companyCreated?: SortOrder
+    companyName?: SortOrderInput | SortOrder
+    legalForm?: SortOrderInput | SortOrder
+    taxId?: SortOrderInput | SortOrder
+    statisticalId?: SortOrderInput | SortOrder
+    socialSecurityNumber?: SortOrderInput | SortOrder
+    tradeRegister?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    _relevance?: UserProIdentityOrderByRelevanceInput
+  }
+
+  export type UserProIdentityWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId?: string
+    AND?: UserProIdentityWhereInput | UserProIdentityWhereInput[]
+    OR?: UserProIdentityWhereInput[]
+    NOT?: UserProIdentityWhereInput | UserProIdentityWhereInput[]
+    companyCreated?: BoolFilter<"UserProIdentity"> | boolean
+    companyName?: StringNullableFilter<"UserProIdentity"> | string | null
+    legalForm?: StringNullableFilter<"UserProIdentity"> | string | null
+    taxId?: StringNullableFilter<"UserProIdentity"> | string | null
+    statisticalId?: StringNullableFilter<"UserProIdentity"> | string | null
+    socialSecurityNumber?: StringNullableFilter<"UserProIdentity"> | string | null
+    tradeRegister?: StringNullableFilter<"UserProIdentity"> | string | null
+    createdAt?: DateTimeFilter<"UserProIdentity"> | Date | string
+    updatedAt?: DateTimeFilter<"UserProIdentity"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId">
+
+  export type UserProIdentityOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    companyCreated?: SortOrder
+    companyName?: SortOrderInput | SortOrder
+    legalForm?: SortOrderInput | SortOrder
+    taxId?: SortOrderInput | SortOrder
+    statisticalId?: SortOrderInput | SortOrder
+    socialSecurityNumber?: SortOrderInput | SortOrder
+    tradeRegister?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: UserProIdentityCountOrderByAggregateInput
+    _max?: UserProIdentityMaxOrderByAggregateInput
+    _min?: UserProIdentityMinOrderByAggregateInput
+  }
+
+  export type UserProIdentityScalarWhereWithAggregatesInput = {
+    AND?: UserProIdentityScalarWhereWithAggregatesInput | UserProIdentityScalarWhereWithAggregatesInput[]
+    OR?: UserProIdentityScalarWhereWithAggregatesInput[]
+    NOT?: UserProIdentityScalarWhereWithAggregatesInput | UserProIdentityScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"UserProIdentity"> | string
+    userId?: StringWithAggregatesFilter<"UserProIdentity"> | string
+    companyCreated?: BoolWithAggregatesFilter<"UserProIdentity"> | boolean
+    companyName?: StringNullableWithAggregatesFilter<"UserProIdentity"> | string | null
+    legalForm?: StringNullableWithAggregatesFilter<"UserProIdentity"> | string | null
+    taxId?: StringNullableWithAggregatesFilter<"UserProIdentity"> | string | null
+    statisticalId?: StringNullableWithAggregatesFilter<"UserProIdentity"> | string | null
+    socialSecurityNumber?: StringNullableWithAggregatesFilter<"UserProIdentity"> | string | null
+    tradeRegister?: StringNullableWithAggregatesFilter<"UserProIdentity"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"UserProIdentity"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"UserProIdentity"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -301576,6 +302853,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -301630,6 +302908,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -301659,6 +302939,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -301713,6 +302994,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -301742,6 +303025,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -301796,6 +303080,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -301825,6 +303111,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -301879,6 +303166,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -301909,6 +303198,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -301939,6 +303230,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -310075,6 +311368,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -310187,6 +311481,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -310295,6 +311590,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -310407,6 +311703,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -310517,6 +311814,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -310551,6 +311849,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -310587,6 +311886,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -326240,6 +327540,103 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserProIdentityCreateInput = {
+    id?: string
+    companyCreated?: boolean
+    companyName?: string | null
+    legalForm?: string | null
+    taxId?: string | null
+    statisticalId?: string | null
+    socialSecurityNumber?: string | null
+    tradeRegister?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutProIdentityInput
+  }
+
+  export type UserProIdentityUncheckedCreateInput = {
+    id?: string
+    userId: string
+    companyCreated?: boolean
+    companyName?: string | null
+    legalForm?: string | null
+    taxId?: string | null
+    statisticalId?: string | null
+    socialSecurityNumber?: string | null
+    tradeRegister?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserProIdentityUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyCreated?: BoolFieldUpdateOperationsInput | boolean
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    socialSecurityNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutProIdentityNestedInput
+  }
+
+  export type UserProIdentityUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    companyCreated?: BoolFieldUpdateOperationsInput | boolean
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    socialSecurityNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserProIdentityCreateManyInput = {
+    id?: string
+    userId: string
+    companyCreated?: boolean
+    companyName?: string | null
+    legalForm?: string | null
+    taxId?: string | null
+    statisticalId?: string | null
+    socialSecurityNumber?: string | null
+    tradeRegister?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserProIdentityUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyCreated?: BoolFieldUpdateOperationsInput | boolean
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    socialSecurityNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserProIdentityUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    companyCreated?: BoolFieldUpdateOperationsInput | boolean
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    socialSecurityNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -326253,6 +327650,21 @@ export namespace Prisma {
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     search?: string
     not?: NestedStringFilter<$PrismaModel> | string
+  }
+
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -326287,21 +327699,6 @@ export namespace Prisma {
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
-  }
-
-  export type StringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -326383,6 +327780,11 @@ export namespace Prisma {
     every?: FinSnapshotWhereInput
     some?: FinSnapshotWhereInput
     none?: FinSnapshotWhereInput
+  }
+
+  export type UserProIdentityNullableScalarRelationFilter = {
+    is?: UserProIdentityWhereInput | null
+    isNot?: UserProIdentityWhereInput | null
   }
 
   export type FinProfileTransitionListRelationFilter = {
@@ -326865,6 +328267,8 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    firstName?: SortOrder
+    lastName?: SortOrder
     accountType?: SortOrder
     spaces?: SortOrder
     solutions?: SortOrder
@@ -326899,6 +328303,8 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    firstName?: SortOrder
+    lastName?: SortOrder
     accountType?: SortOrder
     accessLevel?: SortOrder
     role?: SortOrder
@@ -326923,6 +328329,8 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    firstName?: SortOrder
+    lastName?: SortOrder
     accountType?: SortOrder
     accessLevel?: SortOrder
     role?: SortOrder
@@ -326963,6 +328371,24 @@ export namespace Prisma {
     _min?: NestedStringFilter<$PrismaModel>
     _max?: NestedStringFilter<$PrismaModel>
   }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
@@ -327002,24 +328428,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
   }
   export type JsonWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -332706,6 +334114,7 @@ export namespace Prisma {
     creationSteps?: SortOrder
     journeySteps?: SortOrder
     aeFormalities?: SortOrder
+    checklist?: SortOrder
     createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -342437,6 +343846,54 @@ export namespace Prisma {
     durationMs?: SortOrder
   }
 
+  export type UserProIdentityOrderByRelevanceInput = {
+    fields: UserProIdentityOrderByRelevanceFieldEnum | UserProIdentityOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type UserProIdentityCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    companyCreated?: SortOrder
+    companyName?: SortOrder
+    legalForm?: SortOrder
+    taxId?: SortOrder
+    statisticalId?: SortOrder
+    socialSecurityNumber?: SortOrder
+    tradeRegister?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserProIdentityMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    companyCreated?: SortOrder
+    companyName?: SortOrder
+    legalForm?: SortOrder
+    taxId?: SortOrder
+    statisticalId?: SortOrder
+    socialSecurityNumber?: SortOrder
+    tradeRegister?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserProIdentityMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    companyCreated?: SortOrder
+    companyName?: SortOrder
+    legalForm?: SortOrder
+    taxId?: SortOrder
+    statisticalId?: SortOrder
+    socialSecurityNumber?: SortOrder
+    tradeRegister?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
   export type FinCaseRecordCreateNestedManyWithoutUserInput = {
     create?: XOR<FinCaseRecordCreateWithoutUserInput, FinCaseRecordUncheckedCreateWithoutUserInput> | FinCaseRecordCreateWithoutUserInput[] | FinCaseRecordUncheckedCreateWithoutUserInput[]
     connectOrCreate?: FinCaseRecordCreateOrConnectWithoutUserInput | FinCaseRecordCreateOrConnectWithoutUserInput[]
@@ -342477,6 +343934,12 @@ export namespace Prisma {
     connectOrCreate?: FinSnapshotCreateOrConnectWithoutUserInput | FinSnapshotCreateOrConnectWithoutUserInput[]
     createMany?: FinSnapshotCreateManyUserInputEnvelope
     connect?: FinSnapshotWhereUniqueInput | FinSnapshotWhereUniqueInput[]
+  }
+
+  export type UserProIdentityCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserProIdentityCreateWithoutUserInput, UserProIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserProIdentityCreateOrConnectWithoutUserInput
+    connect?: UserProIdentityWhereUniqueInput
   }
 
   export type FinProfileTransitionCreateNestedManyWithoutUserInput = {
@@ -342848,6 +344311,12 @@ export namespace Prisma {
     connect?: FinSnapshotWhereUniqueInput | FinSnapshotWhereUniqueInput[]
   }
 
+  export type UserProIdentityUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserProIdentityCreateWithoutUserInput, UserProIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserProIdentityCreateOrConnectWithoutUserInput
+    connect?: UserProIdentityWhereUniqueInput
+  }
+
   export type FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<FinProfileTransitionCreateWithoutUserInput, FinProfileTransitionUncheckedCreateWithoutUserInput> | FinProfileTransitionCreateWithoutUserInput[] | FinProfileTransitionUncheckedCreateWithoutUserInput[]
     connectOrCreate?: FinProfileTransitionCreateOrConnectWithoutUserInput | FinProfileTransitionCreateOrConnectWithoutUserInput[]
@@ -343179,12 +344648,12 @@ export namespace Prisma {
     set?: string
   }
 
-  export type DateTimeFieldUpdateOperationsInput = {
-    set?: Date | string
-  }
-
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
+  }
+
+  export type DateTimeFieldUpdateOperationsInput = {
+    set?: Date | string
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -343281,6 +344750,16 @@ export namespace Prisma {
     update?: FinSnapshotUpdateWithWhereUniqueWithoutUserInput | FinSnapshotUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: FinSnapshotUpdateManyWithWhereWithoutUserInput | FinSnapshotUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: FinSnapshotScalarWhereInput | FinSnapshotScalarWhereInput[]
+  }
+
+  export type UserProIdentityUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserProIdentityCreateWithoutUserInput, UserProIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserProIdentityCreateOrConnectWithoutUserInput
+    upsert?: UserProIdentityUpsertWithoutUserInput
+    disconnect?: UserProIdentityWhereInput | boolean
+    delete?: UserProIdentityWhereInput | boolean
+    connect?: UserProIdentityWhereUniqueInput
+    update?: XOR<XOR<UserProIdentityUpdateToOneWithWhereWithoutUserInput, UserProIdentityUpdateWithoutUserInput>, UserProIdentityUncheckedUpdateWithoutUserInput>
   }
 
   export type FinProfileTransitionUpdateManyWithoutUserNestedInput = {
@@ -344015,6 +345494,16 @@ export namespace Prisma {
     update?: FinSnapshotUpdateWithWhereUniqueWithoutUserInput | FinSnapshotUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: FinSnapshotUpdateManyWithWhereWithoutUserInput | FinSnapshotUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: FinSnapshotScalarWhereInput | FinSnapshotScalarWhereInput[]
+  }
+
+  export type UserProIdentityUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserProIdentityCreateWithoutUserInput, UserProIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserProIdentityCreateOrConnectWithoutUserInput
+    upsert?: UserProIdentityUpsertWithoutUserInput
+    disconnect?: UserProIdentityWhereInput | boolean
+    delete?: UserProIdentityWhereInput | boolean
+    connect?: UserProIdentityWhereUniqueInput
+    update?: XOR<XOR<UserProIdentityUpdateToOneWithWhereWithoutUserInput, UserProIdentityUpdateWithoutUserInput>, UserProIdentityUncheckedUpdateWithoutUserInput>
   }
 
   export type FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput = {
@@ -361675,6 +363164,20 @@ export namespace Prisma {
     update?: XOR<XOR<FinBusinessUpdateToOneWithWhereWithoutLoansInput, FinBusinessUpdateWithoutLoansInput>, FinBusinessUncheckedUpdateWithoutLoansInput>
   }
 
+  export type UserCreateNestedOneWithoutProIdentityInput = {
+    create?: XOR<UserCreateWithoutProIdentityInput, UserUncheckedCreateWithoutProIdentityInput>
+    connectOrCreate?: UserCreateOrConnectWithoutProIdentityInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutProIdentityNestedInput = {
+    create?: XOR<UserCreateWithoutProIdentityInput, UserUncheckedCreateWithoutProIdentityInput>
+    connectOrCreate?: UserCreateOrConnectWithoutProIdentityInput
+    upsert?: UserUpsertWithoutProIdentityInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutProIdentityInput, UserUpdateWithoutProIdentityInput>, UserUncheckedUpdateWithoutProIdentityInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -361690,17 +363193,6 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
-  export type NestedDateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[]
-    notIn?: Date[] | string[]
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
-  }
-
   export type NestedStringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | null
@@ -361714,6 +363206,17 @@ export namespace Prisma {
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     search?: string
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedDateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[]
+    notIn?: Date[] | string[]
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
@@ -361766,6 +363269,24 @@ export namespace Prisma {
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntFilter<$PrismaModel> | number
   }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -361802,24 +363323,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    search?: string
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -362173,6 +363676,37 @@ export namespace Prisma {
   export type FinSnapshotCreateManyUserInputEnvelope = {
     data: FinSnapshotCreateManyUserInput | FinSnapshotCreateManyUserInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserProIdentityCreateWithoutUserInput = {
+    id?: string
+    companyCreated?: boolean
+    companyName?: string | null
+    legalForm?: string | null
+    taxId?: string | null
+    statisticalId?: string | null
+    socialSecurityNumber?: string | null
+    tradeRegister?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserProIdentityUncheckedCreateWithoutUserInput = {
+    id?: string
+    companyCreated?: boolean
+    companyName?: string | null
+    legalForm?: string | null
+    taxId?: string | null
+    statisticalId?: string | null
+    socialSecurityNumber?: string | null
+    tradeRegister?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserProIdentityCreateOrConnectWithoutUserInput = {
+    where: UserProIdentityWhereUniqueInput
+    create: XOR<UserProIdentityCreateWithoutUserInput, UserProIdentityUncheckedCreateWithoutUserInput>
   }
 
   export type FinProfileTransitionCreateWithoutUserInput = {
@@ -363578,6 +365112,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -363688,6 +365223,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -364709,6 +366245,43 @@ export namespace Prisma {
     payload?: JsonFilter<"FinSnapshot">
     version?: IntFilter<"FinSnapshot"> | number
     capturedAt?: DateTimeFilter<"FinSnapshot"> | Date | string
+  }
+
+  export type UserProIdentityUpsertWithoutUserInput = {
+    update: XOR<UserProIdentityUpdateWithoutUserInput, UserProIdentityUncheckedUpdateWithoutUserInput>
+    create: XOR<UserProIdentityCreateWithoutUserInput, UserProIdentityUncheckedCreateWithoutUserInput>
+    where?: UserProIdentityWhereInput
+  }
+
+  export type UserProIdentityUpdateToOneWithWhereWithoutUserInput = {
+    where?: UserProIdentityWhereInput
+    data: XOR<UserProIdentityUpdateWithoutUserInput, UserProIdentityUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserProIdentityUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyCreated?: BoolFieldUpdateOperationsInput | boolean
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    socialSecurityNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserProIdentityUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyCreated?: BoolFieldUpdateOperationsInput | boolean
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    socialSecurityNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FinProfileTransitionUpsertWithWhereUniqueWithoutUserInput = {
@@ -365842,6 +367415,7 @@ export namespace Prisma {
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
     aeFormalities?: JsonNullableFilter<"FinBusiness">
+    checklist?: JsonNullableFilter<"FinBusiness">
     createdAsStartupAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     scope?: StringFilter<"FinBusiness"> | string
     source?: StringFilter<"FinBusiness"> | string
@@ -366446,6 +368020,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -366475,6 +368051,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -366528,6 +368105,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -366557,6 +368136,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -366626,6 +368206,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -366655,6 +368237,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -366708,6 +368291,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -366737,6 +368322,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -366848,6 +368434,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -366877,6 +368465,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -366930,6 +368519,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -366959,6 +368550,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -367087,6 +368679,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367116,6 +368710,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -367169,6 +368764,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367198,6 +368795,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -367397,6 +368995,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367426,6 +369026,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
     learningFavorites?: LearningFavoriteCreateNestedManyWithoutUserInput
@@ -367479,6 +369080,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367508,6 +369111,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
     learningFavorites?: LearningFavoriteUncheckedCreateNestedManyWithoutUserInput
@@ -367577,6 +369181,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367606,6 +369212,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
     learningFavorites?: LearningFavoriteUpdateManyWithoutUserNestedInput
@@ -367659,6 +369266,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367688,6 +369297,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
     learningFavorites?: LearningFavoriteUncheckedUpdateManyWithoutUserNestedInput
@@ -367741,6 +369351,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367770,6 +369382,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
     learningFavorites?: LearningFavoriteCreateNestedManyWithoutUserInput
@@ -367823,6 +369436,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367852,6 +369467,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
     learningFavorites?: LearningFavoriteUncheckedCreateNestedManyWithoutUserInput
@@ -367921,6 +369537,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -367950,6 +369568,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
     learningFavorites?: LearningFavoriteUpdateManyWithoutUserNestedInput
@@ -368003,6 +369622,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368032,6 +369653,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
     learningFavorites?: LearningFavoriteUncheckedUpdateManyWithoutUserNestedInput
@@ -368085,6 +369707,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368114,6 +369738,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -368167,6 +369792,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368196,6 +369823,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -368265,6 +369893,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368294,6 +369924,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -368347,6 +369978,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368376,6 +370009,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -368429,6 +370063,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368458,6 +370094,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -368511,6 +370148,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368540,6 +370179,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -368609,6 +370249,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368638,6 +370280,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -368691,6 +370334,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368720,6 +370365,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -368773,6 +370419,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368802,6 +370450,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -368855,6 +370504,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -368884,6 +370535,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -369475,6 +371127,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -369504,6 +371158,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -369557,6 +371212,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -369586,6 +371243,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -369799,6 +371457,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -369828,6 +371488,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -369881,6 +371542,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -369910,6 +371573,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -369979,6 +371643,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370008,6 +371674,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -370061,6 +371728,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370090,6 +371759,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -370143,6 +371813,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370172,6 +371844,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -370225,6 +371898,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370254,6 +371929,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -370396,6 +372072,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370425,6 +372103,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -370478,6 +372157,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370507,6 +372188,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -370653,6 +372335,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -370763,6 +372446,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -370867,6 +372551,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370896,6 +372582,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -370949,6 +372636,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -370978,6 +372667,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -371505,6 +373195,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -371534,6 +373226,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -371587,6 +373280,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -371616,6 +373311,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -371765,6 +373461,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -371794,6 +373492,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -371847,6 +373546,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -371876,6 +373577,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -372018,6 +373720,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372047,6 +373751,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -372100,6 +373805,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372129,6 +373836,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -372261,6 +373969,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372290,6 +374000,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -372343,6 +374054,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372372,6 +374085,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -372594,6 +374308,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372623,6 +374339,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -372676,6 +374393,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372705,6 +374424,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -372918,6 +374638,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -372947,6 +374669,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -373000,6 +374723,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -373029,6 +374754,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -373409,6 +375135,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -373438,6 +375166,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -373491,6 +375220,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -373520,6 +375251,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -373837,6 +375569,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -373866,6 +375600,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -373919,6 +375654,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -373948,6 +375685,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -374017,6 +375755,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374046,6 +375786,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -374099,6 +375840,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374128,6 +375871,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -374181,6 +375925,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374210,6 +375956,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -374263,6 +376010,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374292,6 +376041,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -374502,6 +376252,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374531,6 +376283,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -374584,6 +376337,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374613,6 +376368,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -374765,6 +376521,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374794,6 +376552,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -374847,6 +376606,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -374876,6 +376637,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -375162,6 +376924,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -375191,6 +376955,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -375244,6 +377009,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -375273,6 +377040,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -375561,6 +377329,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -375590,6 +377360,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -375643,6 +377414,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -375672,6 +377445,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -375818,6 +377592,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -375847,6 +377623,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -375900,6 +377677,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -375929,6 +377708,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -376065,6 +377845,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376094,6 +377876,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -376147,6 +377930,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376176,6 +377961,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -376354,6 +378140,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376383,6 +378171,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -376436,6 +378225,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376465,6 +378256,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -376617,6 +378409,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376646,6 +378440,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -376699,6 +378494,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376728,6 +378525,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -376868,6 +378666,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376897,6 +378697,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -376950,6 +378751,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -376979,6 +378782,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -377109,6 +378913,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -377138,6 +378944,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -377191,6 +378998,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -377220,6 +379029,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -377487,6 +379297,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -377516,6 +379328,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -377569,6 +379382,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -377598,6 +379413,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -377829,6 +379645,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -377858,6 +379676,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -377911,6 +379730,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -377940,6 +379761,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -378082,6 +379904,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -378111,6 +379935,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -378164,6 +379989,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -378193,6 +380020,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -378325,6 +380153,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -378354,6 +380184,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -378407,6 +380238,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -378436,6 +380269,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -378578,6 +380412,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -378607,6 +380443,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -378660,6 +380497,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -378689,6 +380528,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -379620,6 +381460,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -379649,6 +381491,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -379702,6 +381545,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -379731,6 +381576,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -380211,6 +382057,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -380240,6 +382088,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -380293,6 +382142,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -380322,6 +382173,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -380599,6 +382451,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -380628,6 +382482,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -380681,6 +382536,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -380710,6 +382567,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -380768,6 +382626,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -380797,6 +382657,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -380850,6 +382711,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -380879,6 +382742,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -381013,6 +382877,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381042,6 +382908,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -381095,6 +382962,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381124,6 +382993,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -381188,6 +383058,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381217,6 +383089,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -381270,6 +383143,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381299,6 +383174,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -381352,6 +383228,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381381,6 +383259,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -381434,6 +383313,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381463,6 +383344,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -381602,6 +383484,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381631,6 +383515,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -381684,6 +383569,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -381713,6 +383600,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -384336,6 +386224,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -384365,6 +386255,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -384418,6 +386309,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -384447,6 +386340,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -384516,6 +386410,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -384545,6 +386441,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -384598,6 +386495,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -384627,6 +386526,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -384923,6 +386823,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -384952,6 +386854,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     learningFavorites?: LearningFavoriteCreateNestedManyWithoutUserInput
@@ -385005,6 +386908,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -385034,6 +386939,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     learningFavorites?: LearningFavoriteUncheckedCreateNestedManyWithoutUserInput
@@ -385103,6 +387009,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -385132,6 +387040,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     learningFavorites?: LearningFavoriteUpdateManyWithoutUserNestedInput
@@ -385185,6 +387094,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -385214,6 +387125,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     learningFavorites?: LearningFavoriteUncheckedUpdateManyWithoutUserNestedInput
@@ -385619,6 +387531,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -385648,6 +387562,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -385701,6 +387616,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -385730,6 +387647,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -386290,6 +388208,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -386319,6 +388239,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -386372,6 +388293,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -386401,6 +388324,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -387365,6 +389289,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -387394,6 +389320,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -387447,6 +389374,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -387476,6 +389405,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -388145,6 +390075,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -388174,6 +390106,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -388227,6 +390160,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -388256,6 +390191,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -388893,6 +390829,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -388922,6 +390860,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -388975,6 +390914,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -389004,6 +390945,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -389243,6 +391185,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -389272,6 +391216,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -389325,6 +391270,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -389354,6 +391301,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -389970,6 +391918,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -389999,6 +391949,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -390052,6 +392003,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -390081,6 +392034,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -390332,6 +392286,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -390361,6 +392317,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -390414,6 +392371,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -390443,6 +392402,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -391365,6 +393325,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -391394,6 +393356,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -391447,6 +393410,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -391476,6 +393441,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -391596,6 +393562,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -391625,6 +393593,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -391678,6 +393647,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -391707,6 +393678,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -394215,6 +396187,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -394244,6 +396218,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -394297,6 +396272,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -394326,6 +396303,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -397433,6 +399411,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -397462,6 +399442,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -397515,6 +399496,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -397544,6 +399527,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -399223,6 +401207,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -399334,6 +401319,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -399432,6 +401418,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -399461,6 +401449,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -399514,6 +401503,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -399543,6 +401534,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -399601,6 +401593,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -399630,6 +401624,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -399683,6 +401678,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -399712,6 +401709,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -399859,6 +401857,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -399970,6 +401969,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -400074,6 +402074,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -400103,6 +402105,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -400156,6 +402159,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -400185,6 +402190,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -400249,6 +402255,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -400278,6 +402286,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -400331,6 +402340,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -400360,6 +402371,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -400473,6 +402485,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -400584,6 +402597,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -400721,6 +402735,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -400750,6 +402766,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -400803,6 +402820,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -400832,6 +402851,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -400915,6 +402935,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -401026,6 +403047,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -401175,6 +403197,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -401204,6 +403228,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -401257,6 +403282,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -401286,6 +403313,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -401353,6 +403381,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -401464,6 +403493,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -401562,6 +403592,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -401591,6 +403623,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -401644,6 +403677,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -401673,6 +403708,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -401756,6 +403792,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -401867,6 +403904,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -401971,6 +404009,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -402000,6 +404040,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -402053,6 +404094,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -402082,6 +404125,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -402135,6 +404179,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -402164,6 +404210,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -402217,6 +404264,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -402246,6 +404295,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -402315,6 +404365,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -402344,6 +404396,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -402397,6 +404450,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -402426,6 +404481,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -402493,6 +404549,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -402604,6 +404661,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -403189,6 +405247,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -403300,6 +405359,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -403557,6 +405617,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -403668,6 +405729,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -404538,6 +406600,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -404649,6 +406712,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -405692,6 +407756,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -405803,6 +407868,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -406463,6 +408529,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -406574,6 +408641,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -406982,6 +409050,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -407093,6 +409162,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -407680,6 +409750,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -407791,6 +409862,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -408436,6 +410508,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -408547,6 +410620,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -409068,6 +411142,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -409179,6 +411254,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -409891,6 +411967,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -410002,6 +412079,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -410279,6 +412357,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -410390,6 +412469,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -411081,6 +413161,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -411192,6 +413273,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -411349,6 +413431,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -411460,6 +413543,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -411819,6 +413903,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -411930,6 +414015,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -412136,6 +414222,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -412247,6 +414334,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -412425,6 +414513,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -412454,6 +414544,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -412507,6 +414598,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -412536,6 +414629,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -412675,6 +414769,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -412704,6 +414800,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -412757,6 +414854,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -412786,6 +414885,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -412906,6 +415006,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -412935,6 +415037,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -412988,6 +415091,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413017,6 +415122,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -413165,6 +415271,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413194,6 +415302,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -413247,6 +415356,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413276,6 +415387,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -413407,6 +415519,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413436,6 +415550,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -413489,6 +415604,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413518,6 +415635,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -413661,6 +415779,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413690,6 +415810,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -413743,6 +415864,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -413772,6 +415895,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -413839,6 +415963,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -413950,6 +416075,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -414112,6 +416238,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -414141,6 +416269,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -414194,6 +416323,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -414223,6 +416354,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -414442,6 +416574,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414553,6 +416686,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -414704,6 +416838,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -414733,6 +416869,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -414786,6 +416923,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -414815,6 +416954,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -415114,6 +417254,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -415225,6 +417366,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -415457,6 +417599,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -415568,6 +417711,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -415896,6 +418040,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416007,6 +418152,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416130,6 +418276,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416241,6 +418388,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416348,6 +418496,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416459,6 +418608,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416582,6 +418732,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416693,6 +418844,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -416800,6 +418952,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -416911,6 +419064,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -417147,6 +419301,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -417258,6 +419413,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -417484,6 +419640,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -417595,6 +419752,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -417801,6 +419959,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -417912,6 +420071,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -418108,6 +420268,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -418219,6 +420380,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -418342,6 +420504,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -418453,6 +420616,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -418560,6 +420724,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -418671,6 +420836,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -418907,6 +421073,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -419018,6 +421185,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -419230,6 +421398,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419259,6 +421429,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -419312,6 +421483,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419341,6 +421514,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -419410,6 +421584,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419439,6 +421615,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -419492,6 +421669,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419521,6 +421700,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -419574,6 +421754,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419603,6 +421785,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -419656,6 +421839,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419685,6 +421870,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -419754,6 +421940,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419783,6 +421971,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -419836,6 +422025,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -419865,6 +422056,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -420290,6 +422482,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420318,6 +422512,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordCreateNestedManyWithoutUserInput
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -420372,6 +422567,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420400,6 +422597,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUncheckedCreateNestedManyWithoutUserInput
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -420470,6 +422668,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420498,6 +422698,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUpdateManyWithoutUserNestedInput
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -420552,6 +422753,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420580,6 +422783,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUncheckedUpdateManyWithoutUserNestedInput
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -420676,6 +422880,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420704,6 +422910,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordCreateNestedManyWithoutUserInput
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -420758,6 +422965,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420786,6 +422995,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUncheckedCreateNestedManyWithoutUserInput
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -420897,6 +423107,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -420925,6 +423137,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUpdateManyWithoutUserNestedInput
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -420979,6 +423192,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -421007,6 +423222,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUncheckedUpdateManyWithoutUserNestedInput
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -421108,6 +423324,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -421136,6 +423354,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -421190,6 +423409,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -421218,6 +423439,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -421288,6 +423510,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -421316,6 +423540,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -421370,6 +423595,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -421398,6 +423625,7 @@ export namespace Prisma {
     skillRecords?: FinSkillRecordUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -421466,6 +423694,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -421577,6 +423806,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -421764,6 +423994,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -421875,6 +424106,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422198,6 +424430,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422309,6 +424542,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422432,6 +424666,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422543,6 +424778,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422650,6 +424886,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422761,6 +424998,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -422884,6 +425122,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -422995,6 +425234,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423102,6 +425342,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423213,6 +425454,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423366,6 +425608,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423477,6 +425720,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -423761,6 +426005,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423872,6 +426117,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -423995,6 +426241,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424106,6 +426353,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424213,6 +426461,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -424324,6 +426573,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -424447,6 +426697,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424558,6 +426809,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -424905,6 +427157,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -425016,6 +427269,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -425196,6 +427450,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -425307,6 +427562,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -425477,6 +427733,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -425588,6 +427845,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -425739,6 +427997,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -425850,6 +428109,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -426050,6 +428310,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -426161,6 +428422,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -426284,6 +428546,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -426395,6 +428658,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -426502,6 +428766,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -426613,6 +428878,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -426736,6 +429002,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -426847,6 +429114,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -426954,6 +429222,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -427065,6 +429334,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -427213,6 +429483,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -427324,6 +429595,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -428207,6 +430479,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -428236,6 +430510,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -428289,6 +430564,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -428318,6 +430595,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -428438,6 +430716,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -428467,6 +430747,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -428520,6 +430801,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -428549,6 +430832,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -429493,6 +431777,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -429522,6 +431808,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -429575,6 +431862,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -429604,6 +431893,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -429731,6 +432021,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -429760,6 +432052,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -429813,6 +432106,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -429842,6 +432137,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -430431,6 +432727,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -430459,6 +432757,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -430513,6 +432812,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -430541,6 +432842,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -430654,6 +432956,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -430682,6 +432986,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -430736,6 +433041,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -430764,6 +433071,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -431169,6 +433477,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431197,6 +433507,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -431251,6 +433562,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431279,6 +433592,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -431378,6 +433692,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431406,6 +433722,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -431460,6 +433777,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431488,6 +433807,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -431577,6 +433897,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431605,6 +433927,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
     finConsents?: FinConsentCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
@@ -431659,6 +433982,8 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string
+    firstName?: string | null
+    lastName?: string | null
     accountType: string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431687,6 +434012,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
     finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
     finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    proIdentity?: UserProIdentityUncheckedCreateNestedOneWithoutUserInput
     finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
     finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
     finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -431832,6 +434158,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431860,6 +434188,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
@@ -431914,6 +434243,8 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
     spaces?: NullableJsonNullValueInput | InputJsonValue
     solutions?: NullableJsonNullValueInput | InputJsonValue
@@ -431942,6 +434273,7 @@ export namespace Prisma {
     finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
     finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
     finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    proIdentity?: UserProIdentityUncheckedUpdateOneWithoutUserNestedInput
     finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
     finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
     finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -432091,6 +434423,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -432202,6 +434535,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -432442,6 +434776,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -432553,6 +434888,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -433015,6 +435351,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -433126,6 +435463,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -433314,6 +435652,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -433425,6 +435764,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -433603,6 +435943,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -433714,6 +436055,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -433875,6 +436217,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -433986,6 +436329,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -434109,6 +436453,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -434220,6 +436565,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -434403,6 +436749,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -434514,6 +436861,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -434953,6 +437301,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -435064,6 +437413,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -435326,6 +437676,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -435437,6 +437788,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -436306,6 +438658,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -436417,6 +438770,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -436715,6 +439069,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -436826,6 +439181,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -437328,6 +439684,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -437439,6 +439796,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -437562,6 +439920,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -437673,6 +440032,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438351,6 +440711,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438462,6 +440823,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438585,6 +440947,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438696,6 +441059,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -438803,6 +441167,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -438914,6 +441279,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439037,6 +441403,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439148,6 +441515,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439255,6 +441623,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439366,6 +441735,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439489,6 +441859,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439600,6 +441971,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -439707,6 +442079,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439818,6 +442191,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -439973,6 +442347,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440084,6 +442459,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440207,6 +442583,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -440318,6 +442695,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -440462,6 +442840,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440573,6 +442952,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -440707,6 +443087,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -440818,6 +443199,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -441048,6 +443430,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -441159,6 +443542,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -441462,6 +443846,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -441573,6 +443958,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -441844,6 +444230,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -441955,6 +444342,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -442222,6 +444610,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -442333,6 +444722,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -442490,6 +444880,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -442601,6 +444992,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -442724,6 +445116,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -442835,6 +445228,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -442991,6 +445385,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -443102,6 +445497,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -443248,6 +445644,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -443359,6 +445756,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -443779,6 +446177,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -443890,6 +446289,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -444146,6 +446546,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -444257,6 +446658,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -444529,6 +446931,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -444640,6 +447043,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445062,6 +447466,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -445173,6 +447578,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -445529,6 +447935,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445640,6 +448047,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -445944,6 +448352,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446055,6 +448464,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446233,6 +448643,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -446344,6 +448755,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -446512,6 +448924,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446623,6 +449036,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -446793,6 +449207,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -446904,6 +449319,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447064,6 +449480,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -447175,6 +449592,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -447345,6 +449763,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447456,6 +449875,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447616,6 +450036,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -447727,6 +450148,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -447850,6 +450272,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -447961,6 +450384,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -448068,6 +450492,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -448179,6 +450604,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -448349,6 +450775,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -448460,6 +450887,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -448620,6 +451048,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -448731,6 +451160,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -448901,6 +451331,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -449012,6 +451443,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -449172,6 +451604,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -449283,6 +451716,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -449673,6 +452107,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -449784,6 +452219,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -450340,6 +452776,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -450451,6 +452888,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -450659,6 +453097,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -450770,6 +453209,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -451174,6 +453614,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -451285,6 +453726,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -451490,6 +453932,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -451601,6 +454044,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -451740,6 +454184,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -451851,6 +454296,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -452025,6 +454471,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -452136,6 +454583,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -452486,6 +454934,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -452597,6 +455046,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -452991,6 +455441,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -453102,6 +455553,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -453586,6 +456038,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453697,6 +456150,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -453919,6 +456373,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454030,6 +456485,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454208,6 +456664,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -454319,6 +456776,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -454590,6 +457048,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454701,6 +457160,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -454840,6 +457300,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -454951,6 +457412,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455103,6 +457565,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455214,6 +457677,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455356,6 +457820,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455467,6 +457932,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455590,6 +458056,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455701,6 +458168,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -455808,6 +458276,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -455919,6 +458388,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -456042,6 +458512,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456153,6 +458624,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456260,6 +458732,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -456371,6 +458844,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -456569,6 +459043,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456680,6 +459155,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -456948,6 +459424,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457059,6 +459536,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457206,6 +459684,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -457317,6 +459796,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -457535,6 +460015,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457646,6 +460127,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -457927,6 +460409,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458038,6 +460521,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458411,6 +460895,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -458522,6 +461007,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -458645,6 +461131,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458756,6 +461243,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -458863,6 +461351,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -458974,6 +461463,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -459135,6 +461625,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -459246,6 +461737,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -459369,6 +461861,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -459480,6 +461973,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -459664,6 +462158,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -459775,6 +462270,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -460127,6 +462623,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -460238,6 +462735,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -460454,6 +462952,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -460565,6 +463064,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -460908,6 +463408,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -461019,6 +463520,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -461180,6 +463682,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -461291,6 +463794,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -462068,6 +464572,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -462179,6 +464684,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -462302,6 +464808,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -462413,6 +464920,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -462499,6 +465007,362 @@ export namespace Prisma {
     salesDeliveries?: FinBusinessSalesDeliveryUncheckedUpdateManyWithoutBusinessNestedInput
     costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type UserCreateWithoutProIdentityInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name: string
+    firstName?: string | null
+    lastName?: string | null
+    accountType: string
+    spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
+    accessLevel?: string
+    role?: string
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    finPublic?: string | null
+    finSecondaryPublics?: JsonNullValueInput | InputJsonValue
+    finAgeRange?: string | null
+    finCountry?: string | null
+    finCurrency?: string
+    finSituation?: string | null
+    finMainIntention?: string | null
+    finHorizon?: string | null
+    finOnboardedAt?: Date | string | null
+    finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
+    finIncomeRegularity?: string
+    finFirstSteps?: JsonNullValueInput | InputJsonValue
+    finNotificationSettings?: JsonNullValueInput | InputJsonValue
+    caseRecords?: FinCaseRecordCreateNestedManyWithoutUserInput
+    pretests?: FinPretestCreateNestedManyWithoutUserInput
+    skillRecords?: FinSkillRecordCreateNestedManyWithoutUserInput
+    finPushSubscriptions?: FinPushSubscriptionCreateNestedManyWithoutUserInput
+    finMissionAttempts?: FinMissionAttemptCreateNestedManyWithoutUserInput
+    finSnapshots?: FinSnapshotCreateNestedManyWithoutUserInput
+    finProfileTransitions?: FinProfileTransitionCreateNestedManyWithoutUserInput
+    finConsents?: FinConsentCreateNestedManyWithoutUserInput
+    finAuditLogs?: FinAuditLogCreateNestedManyWithoutUserInput
+    learningFavorites?: LearningFavoriteCreateNestedManyWithoutUserInput
+    finCategories?: FinCategoryCreateNestedManyWithoutUserInput
+    finChanges?: FinChangeCreateNestedManyWithoutUserInput
+    finIncomes?: FinIncomeCreateNestedManyWithoutUserInput
+    finTransactions?: FinTransactionCreateNestedManyWithoutUserInput
+    finAccounts?: FinAccountCreateNestedManyWithoutUserInput
+    finOccurrences?: FinOccurrenceCreateNestedManyWithoutUserInput
+    finPayslips?: FinPayslipCreateNestedManyWithoutUserInput
+    toolFavorites?: ToolFavoriteCreateNestedManyWithoutUserInput
+    finTags?: FinTagCreateNestedManyWithoutUserInput
+    sessions?: UserSessionCreateNestedManyWithoutUserInput
+    finOnboarding?: FinOnboardingCreateNestedOneWithoutUserInput
+    finBudgets?: FinBudgetCreateNestedManyWithoutUserInput
+    finEnvelopes?: FinEnvelopeCreateNestedManyWithoutUserInput
+    finRecurrences?: FinRecurrenceCreateNestedManyWithoutUserInput
+    finProvisions?: FinProvisionCreateNestedManyWithoutUserInput
+    finAssets?: FinAssetCreateNestedManyWithoutUserInput
+    finSpaceMemberships?: FinSpaceMemberCreateNestedManyWithoutUserInput
+    finPaperPortfolio?: FinPaperPortfolioCreateNestedOneWithoutUserInput
+    finSpaceInvitesSent?: FinSpaceInviteCreateNestedManyWithoutInvitedByInput
+    finSpaceInvitesTaken?: FinSpaceInviteCreateNestedManyWithoutAcceptedByInput
+    finGoals?: FinGoalCreateNestedManyWithoutUserInput
+    finDebts?: FinDebtCreateNestedManyWithoutUserInput
+    finDebtPayments?: FinDebtPaymentCreateNestedManyWithoutUserInput
+    finNotifications?: FinNotificationCreateNestedManyWithoutUserInput
+    finBusinesses?: FinBusinessCreateNestedManyWithoutUserInput
+    finOrgMemberships?: FinOrganizationMemberCreateNestedManyWithoutUserInput
+    finOrgInvitationsSent?: FinOrganizationMemberCreateNestedManyWithoutInvitedByInput
+    finOrgMandatesGranted?: FinOrganizationMandateCreateNestedManyWithoutGrantedByInput
+    finOrgJournal?: FinOrganizationJournalCreateNestedManyWithoutActorInput
+    forumThreads?: ForumThreadCreateNestedManyWithoutAuthorInput
+    forumPosts?: ForumPostCreateNestedManyWithoutAuthorInput
+    forumReports?: ForumReportCreateNestedManyWithoutReporterInput
+    employeeRecords?: FinBusinessEmployeeCreateNestedManyWithoutUserInput
+    finIdempotencyKeys?: FinIdempotencyKeyCreateNestedManyWithoutUserInput
+    formationsCreated?: FormationCreateNestedManyWithoutCreatedByInput
+    mediaUploaded?: MediaCreateNestedManyWithoutUploadedByInput
+    enrollments?: EnrollmentCreateNestedManyWithoutUserInput
+    articlesAuthored?: ArticleCreateNestedManyWithoutAuthorInput
+    lessonRevisions?: LessonRevisionCreateNestedManyWithoutCreatedByInput
+    simulationScenarios?: SimulationScenarioCreateNestedManyWithoutUserInput
+    paymentOrders?: PaymentOrderCreateNestedManyWithoutUserInput
+    partnerSpaces?: FinPartnerSpaceMemberCreateNestedManyWithoutUserInput
+    cohortMemberships?: FinPartnerCohortMemberCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutProIdentityInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name: string
+    firstName?: string | null
+    lastName?: string | null
+    accountType: string
+    spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
+    accessLevel?: string
+    role?: string
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    finPublic?: string | null
+    finSecondaryPublics?: JsonNullValueInput | InputJsonValue
+    finAgeRange?: string | null
+    finCountry?: string | null
+    finCurrency?: string
+    finSituation?: string | null
+    finMainIntention?: string | null
+    finHorizon?: string | null
+    finOnboardedAt?: Date | string | null
+    finReserveTargetMonths?: number | null
+    finReserveMethod?: string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
+    finIncomeRegularity?: string
+    finFirstSteps?: JsonNullValueInput | InputJsonValue
+    finNotificationSettings?: JsonNullValueInput | InputJsonValue
+    caseRecords?: FinCaseRecordUncheckedCreateNestedManyWithoutUserInput
+    pretests?: FinPretestUncheckedCreateNestedManyWithoutUserInput
+    skillRecords?: FinSkillRecordUncheckedCreateNestedManyWithoutUserInput
+    finPushSubscriptions?: FinPushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    finMissionAttempts?: FinMissionAttemptUncheckedCreateNestedManyWithoutUserInput
+    finSnapshots?: FinSnapshotUncheckedCreateNestedManyWithoutUserInput
+    finProfileTransitions?: FinProfileTransitionUncheckedCreateNestedManyWithoutUserInput
+    finConsents?: FinConsentUncheckedCreateNestedManyWithoutUserInput
+    finAuditLogs?: FinAuditLogUncheckedCreateNestedManyWithoutUserInput
+    learningFavorites?: LearningFavoriteUncheckedCreateNestedManyWithoutUserInput
+    finCategories?: FinCategoryUncheckedCreateNestedManyWithoutUserInput
+    finChanges?: FinChangeUncheckedCreateNestedManyWithoutUserInput
+    finIncomes?: FinIncomeUncheckedCreateNestedManyWithoutUserInput
+    finTransactions?: FinTransactionUncheckedCreateNestedManyWithoutUserInput
+    finAccounts?: FinAccountUncheckedCreateNestedManyWithoutUserInput
+    finOccurrences?: FinOccurrenceUncheckedCreateNestedManyWithoutUserInput
+    finPayslips?: FinPayslipUncheckedCreateNestedManyWithoutUserInput
+    toolFavorites?: ToolFavoriteUncheckedCreateNestedManyWithoutUserInput
+    finTags?: FinTagUncheckedCreateNestedManyWithoutUserInput
+    sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
+    finOnboarding?: FinOnboardingUncheckedCreateNestedOneWithoutUserInput
+    finBudgets?: FinBudgetUncheckedCreateNestedManyWithoutUserInput
+    finEnvelopes?: FinEnvelopeUncheckedCreateNestedManyWithoutUserInput
+    finRecurrences?: FinRecurrenceUncheckedCreateNestedManyWithoutUserInput
+    finProvisions?: FinProvisionUncheckedCreateNestedManyWithoutUserInput
+    finAssets?: FinAssetUncheckedCreateNestedManyWithoutUserInput
+    finSpaceMemberships?: FinSpaceMemberUncheckedCreateNestedManyWithoutUserInput
+    finPaperPortfolio?: FinPaperPortfolioUncheckedCreateNestedOneWithoutUserInput
+    finSpaceInvitesSent?: FinSpaceInviteUncheckedCreateNestedManyWithoutInvitedByInput
+    finSpaceInvitesTaken?: FinSpaceInviteUncheckedCreateNestedManyWithoutAcceptedByInput
+    finGoals?: FinGoalUncheckedCreateNestedManyWithoutUserInput
+    finDebts?: FinDebtUncheckedCreateNestedManyWithoutUserInput
+    finDebtPayments?: FinDebtPaymentUncheckedCreateNestedManyWithoutUserInput
+    finNotifications?: FinNotificationUncheckedCreateNestedManyWithoutUserInput
+    finBusinesses?: FinBusinessUncheckedCreateNestedManyWithoutUserInput
+    finOrgMemberships?: FinOrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+    finOrgInvitationsSent?: FinOrganizationMemberUncheckedCreateNestedManyWithoutInvitedByInput
+    finOrgMandatesGranted?: FinOrganizationMandateUncheckedCreateNestedManyWithoutGrantedByInput
+    finOrgJournal?: FinOrganizationJournalUncheckedCreateNestedManyWithoutActorInput
+    forumThreads?: ForumThreadUncheckedCreateNestedManyWithoutAuthorInput
+    forumPosts?: ForumPostUncheckedCreateNestedManyWithoutAuthorInput
+    forumReports?: ForumReportUncheckedCreateNestedManyWithoutReporterInput
+    employeeRecords?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutUserInput
+    finIdempotencyKeys?: FinIdempotencyKeyUncheckedCreateNestedManyWithoutUserInput
+    formationsCreated?: FormationUncheckedCreateNestedManyWithoutCreatedByInput
+    mediaUploaded?: MediaUncheckedCreateNestedManyWithoutUploadedByInput
+    enrollments?: EnrollmentUncheckedCreateNestedManyWithoutUserInput
+    articlesAuthored?: ArticleUncheckedCreateNestedManyWithoutAuthorInput
+    lessonRevisions?: LessonRevisionUncheckedCreateNestedManyWithoutCreatedByInput
+    simulationScenarios?: SimulationScenarioUncheckedCreateNestedManyWithoutUserInput
+    paymentOrders?: PaymentOrderUncheckedCreateNestedManyWithoutUserInput
+    partnerSpaces?: FinPartnerSpaceMemberUncheckedCreateNestedManyWithoutUserInput
+    cohortMemberships?: FinPartnerCohortMemberUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutProIdentityInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutProIdentityInput, UserUncheckedCreateWithoutProIdentityInput>
+  }
+
+  export type UserUpsertWithoutProIdentityInput = {
+    update: XOR<UserUpdateWithoutProIdentityInput, UserUncheckedUpdateWithoutProIdentityInput>
+    create: XOR<UserCreateWithoutProIdentityInput, UserUncheckedCreateWithoutProIdentityInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutProIdentityInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutProIdentityInput, UserUncheckedUpdateWithoutProIdentityInput>
+  }
+
+  export type UserUpdateWithoutProIdentityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    accountType?: StringFieldUpdateOperationsInput | string
+    spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
+    accessLevel?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finPublic?: NullableStringFieldUpdateOperationsInput | string | null
+    finSecondaryPublics?: JsonNullValueInput | InputJsonValue
+    finAgeRange?: NullableStringFieldUpdateOperationsInput | string | null
+    finCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    finCurrency?: StringFieldUpdateOperationsInput | string
+    finSituation?: NullableStringFieldUpdateOperationsInput | string | null
+    finMainIntention?: NullableStringFieldUpdateOperationsInput | string | null
+    finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
+    finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
+    finIncomeRegularity?: StringFieldUpdateOperationsInput | string
+    finFirstSteps?: JsonNullValueInput | InputJsonValue
+    finNotificationSettings?: JsonNullValueInput | InputJsonValue
+    caseRecords?: FinCaseRecordUpdateManyWithoutUserNestedInput
+    pretests?: FinPretestUpdateManyWithoutUserNestedInput
+    skillRecords?: FinSkillRecordUpdateManyWithoutUserNestedInput
+    finPushSubscriptions?: FinPushSubscriptionUpdateManyWithoutUserNestedInput
+    finMissionAttempts?: FinMissionAttemptUpdateManyWithoutUserNestedInput
+    finSnapshots?: FinSnapshotUpdateManyWithoutUserNestedInput
+    finProfileTransitions?: FinProfileTransitionUpdateManyWithoutUserNestedInput
+    finConsents?: FinConsentUpdateManyWithoutUserNestedInput
+    finAuditLogs?: FinAuditLogUpdateManyWithoutUserNestedInput
+    learningFavorites?: LearningFavoriteUpdateManyWithoutUserNestedInput
+    finCategories?: FinCategoryUpdateManyWithoutUserNestedInput
+    finChanges?: FinChangeUpdateManyWithoutUserNestedInput
+    finIncomes?: FinIncomeUpdateManyWithoutUserNestedInput
+    finTransactions?: FinTransactionUpdateManyWithoutUserNestedInput
+    finAccounts?: FinAccountUpdateManyWithoutUserNestedInput
+    finOccurrences?: FinOccurrenceUpdateManyWithoutUserNestedInput
+    finPayslips?: FinPayslipUpdateManyWithoutUserNestedInput
+    toolFavorites?: ToolFavoriteUpdateManyWithoutUserNestedInput
+    finTags?: FinTagUpdateManyWithoutUserNestedInput
+    sessions?: UserSessionUpdateManyWithoutUserNestedInput
+    finOnboarding?: FinOnboardingUpdateOneWithoutUserNestedInput
+    finBudgets?: FinBudgetUpdateManyWithoutUserNestedInput
+    finEnvelopes?: FinEnvelopeUpdateManyWithoutUserNestedInput
+    finRecurrences?: FinRecurrenceUpdateManyWithoutUserNestedInput
+    finProvisions?: FinProvisionUpdateManyWithoutUserNestedInput
+    finAssets?: FinAssetUpdateManyWithoutUserNestedInput
+    finSpaceMemberships?: FinSpaceMemberUpdateManyWithoutUserNestedInput
+    finPaperPortfolio?: FinPaperPortfolioUpdateOneWithoutUserNestedInput
+    finSpaceInvitesSent?: FinSpaceInviteUpdateManyWithoutInvitedByNestedInput
+    finSpaceInvitesTaken?: FinSpaceInviteUpdateManyWithoutAcceptedByNestedInput
+    finGoals?: FinGoalUpdateManyWithoutUserNestedInput
+    finDebts?: FinDebtUpdateManyWithoutUserNestedInput
+    finDebtPayments?: FinDebtPaymentUpdateManyWithoutUserNestedInput
+    finNotifications?: FinNotificationUpdateManyWithoutUserNestedInput
+    finBusinesses?: FinBusinessUpdateManyWithoutUserNestedInput
+    finOrgMemberships?: FinOrganizationMemberUpdateManyWithoutUserNestedInput
+    finOrgInvitationsSent?: FinOrganizationMemberUpdateManyWithoutInvitedByNestedInput
+    finOrgMandatesGranted?: FinOrganizationMandateUpdateManyWithoutGrantedByNestedInput
+    finOrgJournal?: FinOrganizationJournalUpdateManyWithoutActorNestedInput
+    forumThreads?: ForumThreadUpdateManyWithoutAuthorNestedInput
+    forumPosts?: ForumPostUpdateManyWithoutAuthorNestedInput
+    forumReports?: ForumReportUpdateManyWithoutReporterNestedInput
+    employeeRecords?: FinBusinessEmployeeUpdateManyWithoutUserNestedInput
+    finIdempotencyKeys?: FinIdempotencyKeyUpdateManyWithoutUserNestedInput
+    formationsCreated?: FormationUpdateManyWithoutCreatedByNestedInput
+    mediaUploaded?: MediaUpdateManyWithoutUploadedByNestedInput
+    enrollments?: EnrollmentUpdateManyWithoutUserNestedInput
+    articlesAuthored?: ArticleUpdateManyWithoutAuthorNestedInput
+    lessonRevisions?: LessonRevisionUpdateManyWithoutCreatedByNestedInput
+    simulationScenarios?: SimulationScenarioUpdateManyWithoutUserNestedInput
+    paymentOrders?: PaymentOrderUpdateManyWithoutUserNestedInput
+    partnerSpaces?: FinPartnerSpaceMemberUpdateManyWithoutUserNestedInput
+    cohortMemberships?: FinPartnerCohortMemberUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutProIdentityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    accountType?: StringFieldUpdateOperationsInput | string
+    spaces?: NullableJsonNullValueInput | InputJsonValue
+    solutions?: NullableJsonNullValueInput | InputJsonValue
+    accessLevel?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finPublic?: NullableStringFieldUpdateOperationsInput | string | null
+    finSecondaryPublics?: JsonNullValueInput | InputJsonValue
+    finAgeRange?: NullableStringFieldUpdateOperationsInput | string | null
+    finCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    finCurrency?: StringFieldUpdateOperationsInput | string
+    finSituation?: NullableStringFieldUpdateOperationsInput | string | null
+    finMainIntention?: NullableStringFieldUpdateOperationsInput | string | null
+    finHorizon?: NullableStringFieldUpdateOperationsInput | string | null
+    finOnboardedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finReserveTargetMonths?: NullableIntFieldUpdateOperationsInput | number | null
+    finReserveMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    finCarryChoices?: JsonNullValueInput | InputJsonValue
+    finIncomeRegularity?: StringFieldUpdateOperationsInput | string
+    finFirstSteps?: JsonNullValueInput | InputJsonValue
+    finNotificationSettings?: JsonNullValueInput | InputJsonValue
+    caseRecords?: FinCaseRecordUncheckedUpdateManyWithoutUserNestedInput
+    pretests?: FinPretestUncheckedUpdateManyWithoutUserNestedInput
+    skillRecords?: FinSkillRecordUncheckedUpdateManyWithoutUserNestedInput
+    finPushSubscriptions?: FinPushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    finMissionAttempts?: FinMissionAttemptUncheckedUpdateManyWithoutUserNestedInput
+    finSnapshots?: FinSnapshotUncheckedUpdateManyWithoutUserNestedInput
+    finProfileTransitions?: FinProfileTransitionUncheckedUpdateManyWithoutUserNestedInput
+    finConsents?: FinConsentUncheckedUpdateManyWithoutUserNestedInput
+    finAuditLogs?: FinAuditLogUncheckedUpdateManyWithoutUserNestedInput
+    learningFavorites?: LearningFavoriteUncheckedUpdateManyWithoutUserNestedInput
+    finCategories?: FinCategoryUncheckedUpdateManyWithoutUserNestedInput
+    finChanges?: FinChangeUncheckedUpdateManyWithoutUserNestedInput
+    finIncomes?: FinIncomeUncheckedUpdateManyWithoutUserNestedInput
+    finTransactions?: FinTransactionUncheckedUpdateManyWithoutUserNestedInput
+    finAccounts?: FinAccountUncheckedUpdateManyWithoutUserNestedInput
+    finOccurrences?: FinOccurrenceUncheckedUpdateManyWithoutUserNestedInput
+    finPayslips?: FinPayslipUncheckedUpdateManyWithoutUserNestedInput
+    toolFavorites?: ToolFavoriteUncheckedUpdateManyWithoutUserNestedInput
+    finTags?: FinTagUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
+    finOnboarding?: FinOnboardingUncheckedUpdateOneWithoutUserNestedInput
+    finBudgets?: FinBudgetUncheckedUpdateManyWithoutUserNestedInput
+    finEnvelopes?: FinEnvelopeUncheckedUpdateManyWithoutUserNestedInput
+    finRecurrences?: FinRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+    finProvisions?: FinProvisionUncheckedUpdateManyWithoutUserNestedInput
+    finAssets?: FinAssetUncheckedUpdateManyWithoutUserNestedInput
+    finSpaceMemberships?: FinSpaceMemberUncheckedUpdateManyWithoutUserNestedInput
+    finPaperPortfolio?: FinPaperPortfolioUncheckedUpdateOneWithoutUserNestedInput
+    finSpaceInvitesSent?: FinSpaceInviteUncheckedUpdateManyWithoutInvitedByNestedInput
+    finSpaceInvitesTaken?: FinSpaceInviteUncheckedUpdateManyWithoutAcceptedByNestedInput
+    finGoals?: FinGoalUncheckedUpdateManyWithoutUserNestedInput
+    finDebts?: FinDebtUncheckedUpdateManyWithoutUserNestedInput
+    finDebtPayments?: FinDebtPaymentUncheckedUpdateManyWithoutUserNestedInput
+    finNotifications?: FinNotificationUncheckedUpdateManyWithoutUserNestedInput
+    finBusinesses?: FinBusinessUncheckedUpdateManyWithoutUserNestedInput
+    finOrgMemberships?: FinOrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+    finOrgInvitationsSent?: FinOrganizationMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+    finOrgMandatesGranted?: FinOrganizationMandateUncheckedUpdateManyWithoutGrantedByNestedInput
+    finOrgJournal?: FinOrganizationJournalUncheckedUpdateManyWithoutActorNestedInput
+    forumThreads?: ForumThreadUncheckedUpdateManyWithoutAuthorNestedInput
+    forumPosts?: ForumPostUncheckedUpdateManyWithoutAuthorNestedInput
+    forumReports?: ForumReportUncheckedUpdateManyWithoutReporterNestedInput
+    employeeRecords?: FinBusinessEmployeeUncheckedUpdateManyWithoutUserNestedInput
+    finIdempotencyKeys?: FinIdempotencyKeyUncheckedUpdateManyWithoutUserNestedInput
+    formationsCreated?: FormationUncheckedUpdateManyWithoutCreatedByNestedInput
+    mediaUploaded?: MediaUncheckedUpdateManyWithoutUploadedByNestedInput
+    enrollments?: EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+    articlesAuthored?: ArticleUncheckedUpdateManyWithoutAuthorNestedInput
+    lessonRevisions?: LessonRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+    simulationScenarios?: SimulationScenarioUncheckedUpdateManyWithoutUserNestedInput
+    paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutUserNestedInput
+    partnerSpaces?: FinPartnerSpaceMemberUncheckedUpdateManyWithoutUserNestedInput
+    cohortMemberships?: FinPartnerCohortMemberUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type FinCaseRecordCreateManyUserInput = {
@@ -463084,6 +465948,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -465108,6 +467973,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -465218,6 +468084,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -465327,6 +468194,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -467127,6 +469995,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: Date | string | null
     scope?: string
     source: string
@@ -467347,6 +470216,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -467457,6 +470327,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
@@ -467566,6 +470437,7 @@ export namespace Prisma {
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
     createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     scope?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string

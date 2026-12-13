@@ -113,7 +113,20 @@ export async function buildCompleteness(prisma, userId) {
 export async function exportAccountData(prisma, userId) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, name: true, email: true, finPublic: true, finCurrency: true, finAgeRange: true, finCountry: true, finOnboardedAt: true },
+    // 2026-12-12: first and last name, and the professional identity given at registration.
+    select: {
+      id: true,
+      name: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      finPublic: true,
+      finCurrency: true,
+      finAgeRange: true,
+      finCountry: true,
+      finOnboardedAt: true,
+      proIdentity: { select: { companyCreated: true, companyName: true, legalForm: true, taxId: true, statisticalId: true, socialSecurityNumber: true, tradeRegister: true, updatedAt: true } },
+    },
   });
   const tables = await Promise.all(
     FINANCIAL_TABLES.map(async (table) => ({

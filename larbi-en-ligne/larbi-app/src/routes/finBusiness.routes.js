@@ -24,6 +24,8 @@ import {
   putAnomalyClose,
   putDossier,
   putFirmMember,
+  postFirmMember,
+  deleteFirmMember,
   putPiece,
 } from '../controllers/finAccountingFirm.controller.js';
 import {
@@ -32,6 +34,7 @@ import {
   firmDossierSchema,
   firmMandateSchema,
   firmMemberRoleSchema,
+  firmMemberAddSchema,
   firmPieceAnswerSchema,
   firmPieceDecisionSchema,
   firmPieceSchema,
@@ -323,6 +326,8 @@ import { getCreation, getValidation, postCreationDone, postHypothesis, putCreati
 import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
 import { getAeFormalities, putAeFormalities, putAeStep } from '../controllers/finAeFormalities.controller.js';
 import { aeFormalitiesSchema, aeStepSchema } from '../validation/finBusiness.schemas.js';
+import { getChecklist, putChecklistAction, putChecklistPublics } from '../controllers/finReferentiel.controller.js';
+import { checklistActionSchema, checklistPublicsSchema } from '../validation/finBusiness.schemas.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
 import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
@@ -703,6 +708,10 @@ router.put('/entreprise/parcours/etapes/:key', validateBody(creationStepSchema),
 router.get('/entreprise/demarches', asyncRoute(getAeFormalities));
 router.put('/entreprise/demarches', validateBody(aeFormalitiesSchema), asyncRoute(putAeFormalities));
 router.put('/entreprise/demarches/etapes/:key', validateBody(aeStepSchema), asyncRoute(putAeStep));
+// R44-07: the checklists of the « Référentiel Algérie 2026 ».
+router.get('/entreprise/checklist', asyncRoute(getChecklist));
+router.put('/entreprise/checklist/publics', validateBody(checklistPublicsSchema), asyncRoute(putChecklistPublics));
+router.put('/entreprise/checklist/actions/:action', validateBody(checklistActionSchema), asyncRoute(putChecklistAction));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
 router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));
@@ -828,6 +837,9 @@ router.post('/entreprise/cabinets/pieces/:id/reponse', validateBody(firmPieceAns
 router.get('/partenaire/espaces/:id/cabinet', asyncRoute(getPortfolio));
 router.put('/partenaire/espaces/:id/cabinet/clients/:sub', validateBody(firmDossierSchema), asyncRoute(putDossier));
 router.put('/partenaire/espaces/:id/cabinet/membres/:sub', validateBody(firmMemberRoleSchema), asyncRoute(putFirmMember));
+// 2026-12-12: a firm made at registration manages its own team.
+router.post('/partenaire/espaces/:id/cabinet/membres', validateBody(firmMemberAddSchema), asyncRoute(postFirmMember));
+router.delete('/partenaire/espaces/:id/cabinet/membres/:sub', asyncRoute(deleteFirmMember));
 router.get('/partenaire/espaces/:id/cabinet/pieces', asyncRoute(getPieces));
 router.post('/partenaire/espaces/:id/cabinet/pieces', validateBody(firmPieceSchema), once, asyncRoute(postPiece));
 router.put('/partenaire/espaces/:id/cabinet/pieces/:sub', validateBody(firmPieceDecisionSchema), asyncRoute(putPiece));

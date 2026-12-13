@@ -125,6 +125,8 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   passwordHash: 'passwordHash',
   name: 'name',
+  firstName: 'firstName',
+  lastName: 'lastName',
   accountType: 'accountType',
   spaces: 'spaces',
   solutions: 'solutions',
@@ -1294,6 +1296,7 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   creationSteps: 'creationSteps',
   journeySteps: 'journeySteps',
   aeFormalities: 'aeFormalities',
+  checklist: 'checklist',
   createdAsStartupAt: 'createdAsStartupAt',
   scope: 'scope',
   source: 'source',
@@ -3502,6 +3505,20 @@ exports.Prisma.TechIncidentScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.UserProIdentityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  companyCreated: 'companyCreated',
+  companyName: 'companyName',
+  legalForm: 'legalForm',
+  taxId: 'taxId',
+  statisticalId: 'statisticalId',
+  socialSecurityNumber: 'socialSecurityNumber',
+  tradeRegister: 'tradeRegister',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3537,6 +3554,8 @@ exports.Prisma.UserOrderByRelevanceFieldEnum = {
   email: 'email',
   passwordHash: 'passwordHash',
   name: 'name',
+  firstName: 'firstName',
+  lastName: 'lastName',
   accountType: 'accountType',
   accessLevel: 'accessLevel',
   role: 'role',
@@ -5760,6 +5779,17 @@ exports.Prisma.TechIncidentOrderByRelevanceFieldEnum = {
   userId: 'userId'
 };
 
+exports.Prisma.UserProIdentityOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  companyName: 'companyName',
+  legalForm: 'legalForm',
+  taxId: 'taxId',
+  statisticalId: 'statisticalId',
+  socialSecurityNumber: 'socialSecurityNumber',
+  tradeRegister: 'tradeRegister'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -5990,7 +6020,8 @@ exports.Prisma.ModelName = {
   FinInstitutionAllocation: 'FinInstitutionAllocation',
   FinInstitutionLog: 'FinInstitutionLog',
   FinBusinessLoan: 'FinBusinessLoan',
-  TechIncident: 'TechIncident'
+  TechIncident: 'TechIncident',
+  UserProIdentity: 'UserProIdentity'
 };
 
 /**

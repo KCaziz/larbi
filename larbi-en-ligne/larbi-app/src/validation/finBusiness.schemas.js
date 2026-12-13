@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CHECKLIST_STATES, MAX_CHECKLIST_PUBLICS, REFERENTIEL_PUBLICS } from '../constants/finReferentiel.js';
 import { MAX_STORED_AMOUNT } from './finData.schemas.js';
 import {
   BUSINESS_CONTACT_KINDS,
@@ -845,6 +846,7 @@ export const firmDossierSchema = z
   .strict()
   .refine((body) => body.dossierStatus !== undefined || body.assignedMemberId !== undefined, { message: 'Nothing to change' });
 export const firmMemberRoleSchema = z.object({ role: z.enum(['manager', 'controller', 'member']) }).strict();
+export const firmMemberAddSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), role: z.enum(['manager', 'controller', 'member']) }).strict();
 export const firmPieceSchema = z
   .object({ mandateId: z.string().uuid(), period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), dueAt: isoDay.nullable().optional() })
   .strict();
@@ -874,4 +876,7 @@ export const aeFormalitiesSchema = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 export const aeStepSchema = z.object({ done: z.boolean() }).strict();
+// R44-07: the publics of the référentiel retained, and the state of one action of its checklists.
+export const checklistPublicsSchema = z.object({ publics: z.array(z.enum(REFERENTIEL_PUBLICS)).min(1).max(MAX_CHECKLIST_PUBLICS) }).strict();
+export const checklistActionSchema = z.object({ etat: z.enum(CHECKLIST_STATES), note: optionalText(300) }).strict();
 

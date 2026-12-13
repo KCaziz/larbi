@@ -56,3 +56,15 @@ export async function confirmedValue(key, at = new Date()) {
   if (!decision || new Date(decision.effectiveFrom) > at) return null;
   return decision.value;
 }
+
+// The same, for several keys in ONE read of the decisions (a simulator needs a
+// dozen rules per request): `{ key: value | null }`.
+export async function confirmedValues(keys, at = new Date()) {
+  const decisions = await readDecisions();
+  return Object.fromEntries(
+    keys.map((key) => {
+      const decision = decisions[key];
+      return [key, !decision || new Date(decision.effectiveFrom) > at ? null : decision.value];
+    }),
+  );
+}

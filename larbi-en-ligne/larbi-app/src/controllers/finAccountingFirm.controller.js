@@ -20,6 +20,8 @@ import {
   revokeMandate,
   runControls,
   setMemberRole,
+  addFirmMember,
+  removeFirmMember,
   updateDossier,
   validateReview,
 } from '../services/finAccountingFirm.service.js';
@@ -45,6 +47,8 @@ export async function postOrgPieceAnswer(req, res) {
 const space = (req) => req.params.id;
 export const getPortfolio = async (req, res) => res.json(await portfolio(prisma, req.user, space(req), { status: req.query.status, memberId: req.query.memberId }));
 export const putDossier = async (req, res) => res.json({ mandat: await updateDossier(prisma, req.user, space(req), req.params.sub, req.body) });
+export const postFirmMember = async (req, res) => res.status(201).json({ membre: await addFirmMember(prisma, req.user, space(req), req.body) });
+export const deleteFirmMember = async (req, res) => res.json(await removeFirmMember(prisma, req.user, space(req), req.params.sub));
 export const putFirmMember = async (req, res) => res.json({ membre: await setMemberRole(prisma, req.user, space(req), req.params.sub, req.body) });
 export const getPieces = async (req, res) => res.json({ pieces: await listPieces(prisma, req.user, space(req), req.query) });
 export const postPiece = async (req, res) => res.status(201).json({ piece: await requestPiece(prisma, req.user, space(req), req.body) });

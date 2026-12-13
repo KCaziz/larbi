@@ -14,8 +14,23 @@ export const REGULATORY_PARAMS = [
   { key: 'PARM-002', group: 'tax', kind: 'rate', candidate: '0.005', source: 'https://www.mfdgi.gov.dz/fr/professionnels/services-pro/regime-forfaitaire-unique/ifu' },
   { key: 'PARM-003', group: 'tax', kind: 'amount', candidate: '5000000', source: 'https://www.mfdgi.gov.dz/fr/professionnels/services-pro/regime-forfaitaire-unique/ifu' },
   { key: 'PARM-004', group: 'tax', kind: 'text', candidate: null, source: 'https://www.mfdgi.gov.dz/' },
-  { key: 'PARM-005', group: 'social', kind: 'text', candidate: null, source: 'https://www.casnos.dz/' },
-  { key: 'PARM-006', group: 'social', kind: 'text', candidate: null, source: 'https://cnas.dz/' },
+  // 2026-12-12: candidates from the client's « Référentiel Algérie 2026 », tab Social (S01, S02, S03 to S08).
+  {
+    key: 'PARM-005',
+    group: 'social',
+    kind: 'text',
+    candidate:
+      'CASNOS ordinaire : 15 % (7,5 % assurances + 7,5 % retraite) d’une assiette comprise entre le SNMG annuel et 20 fois ce montant, à verser avant le 1er juillet (activité agricole exclusive : avant le 1er octobre). Auto-entrepreneur : forfait optionnel de 24 000 DA par an, ou régime ordinaire à 15 %.',
+    source: 'https://www.casnos.dz/',
+  },
+  {
+    key: 'PARM-006',
+    group: 'social',
+    kind: 'text',
+    candidate:
+      'CNAS : 34,5 % de l’assiette cotisable, soit 25 % employeur + 9 % salarié + 0,5 % œuvres sociales. Assurances sociales 13 % (11,5 + 1,5), accidents du travail 1,25 % (employeur), retraite 18,25 % (11 + 6,75 + 0,5 œuvres sociales), chômage 1,5 % (1 + 0,5), retraite anticipée 0,5 % (0,25 + 0,25).',
+    source: 'https://cnas.dz/',
+  },
   { key: 'PARM-007', group: 'tax', kind: 'text', candidate: null, source: 'https://www.mfdgi.gov.dz/' },
   { key: 'PARM-026', group: 'import', kind: 'text', candidate: null, source: 'https://www.joradp.dz/FTP/jo-francais/2025/F2025040.pdf' },
   { key: 'PARM-027', group: 'import', kind: 'text', candidate: null, source: 'https://www.joradp.dz/FTP/jo-francais/2025/F2025040.pdf' },
@@ -61,6 +76,24 @@ export const REGULATORY_PARAMS = [
     group: 'tax',
     kind: 'text',
     candidate: 'IFU : G12 et G12 bis. Professions libérales (régime simplifié BNC) : G50, G13 et G1. Régime réel (startups, micro-entreprises au réel, PME, PMI) : G50, acomptes et solde IBS, déclaration annuelle (G4 ou G11) avec la liasse fiscale SCF.',
+    source: 'https://www.mfdgi.gov.dz/',
+  },
+  // 2026-12-12: the IFU simulator (constants/finFiscalSocialRules.js), from the client's
+  // « Référentiel Algérie 2026 », tab Fiscalité (F01, F02, F09, F16, F17). Approved as written.
+  {
+    key: 'FISC-003',
+    group: 'tax',
+    kind: 'text',
+    candidate:
+      'IFU général : CA annuel jusqu’à 8 000 000 DA ; 5 % pour la production et la vente de biens, 12 % pour les autres activités ; minimum 30 000 DA. IFU auto-entrepreneur : minimum 10 000 DA. Paiement : 100 % au 30 juin, ou 50 % au 30 juin, 25 % du 1er au 15 septembre et 25 % du 1er au 15 décembre ; régularisation au 20 janvier suivant (G12 bis). Première année : G12 bis seule.',
+    source: 'https://www.mfdgi.gov.dz/fr/professionnels/services-pro/regime-forfaitaire-unique/ifu',
+  },
+  {
+    key: 'FISC-004',
+    group: 'tax',
+    kind: 'text',
+    candidate:
+      'IFU, paiement tardif : 10 %, puis 3 % de plus par mois ou fraction de mois après le premier mois, plafond 25 %. Dépôt tardif : 10 % jusqu’à un mois, 20 % de plus d’un mois à deux mois, 25 % au-delà.',
     source: 'https://www.mfdgi.gov.dz/',
   },
 ];

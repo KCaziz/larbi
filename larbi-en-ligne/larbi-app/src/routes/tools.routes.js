@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { getSegment, getSummary, getTheme, listTools, postUsageFit } from '../controllers/comparator.controller.js';
 import { getExplorer } from '../controllers/explorer.controller.js';
 import { getSimulator, listSimulators, runSimulation } from '../controllers/simulations.controller.js';
+import { getFiscalSocial, postFiscalSocial } from '../controllers/fiscalSocial.controller.js';
+import { FISCAL_SOCIAL_SCHEMAS } from '../validation/fiscalSocial.schemas.js';
 import { getComparisonMeta, runComparison, runJobOfferComparison } from '../controllers/comparisons.controller.js';
 import {
   compareScenarios,
@@ -106,6 +108,13 @@ simulations.get('/:key', getSimulator);
 // to the interface and refused by the server.
 simulations.post('/:key', (req, res, next) => validateBody(SIMULATION_SCHEMAS[req.params.key])(req, res, next), runSimulation);
 router.use('/simulations', ...toolAccess('simulateurs'), simulations);
+
+// IFU, CNAS et CASNOS (2026-12-12): simulators too, in the same free access.
+// They read the regulatory rules in force (confirmed, else provisional), nothing else.
+const fiscalSocial = Router();
+fiscalSocial.get('/', asyncRoute(getFiscalSocial));
+fiscalSocial.post('/:kind(ifu|cnas|casnos)', (req, res, next) => validateBody(FISCAL_SOCIAL_SCHEMAS[req.params.kind])(req, res, next), asyncRoute(postFiscalSocial));
+router.use('/fiscal-social', ...toolAccess('simulateurs'), fiscalSocial);
 
 // Multi-criteria comparison and job-offer comparator (P4-12). Pure compute as
 // well: the table is built from the body, nothing is stored.

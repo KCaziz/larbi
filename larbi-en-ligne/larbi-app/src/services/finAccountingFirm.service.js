@@ -259,6 +259,42 @@ export async function setMemberRole(prisma, user, spaceId, memberId, { role }) {
   return prisma.finPartnerSpaceMember.update({ where: { id: memberId }, data: { role } });
 }
 
+/**
+ * 2026-12-12: a firm made at registration has no administrator behind it, so
+ * its manager adds its collaborators: an existing FINCLUDIA account, by its
+ * e-mail. The firms' space opens for that account (it was added by its firm,
+ * it did not choose a space).
+ */
+export async function addFirmMember(prisma, user, spaceId, { email, role }) {
+  const member = await firmMember(prisma, user, spaceId);
+  if (member.role !== 'manager') throw new HttpError(403, 'Only the firm manager adds members', { reason: 'roleForbidden', role: member.role });
+  const account = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  if (!account) throw new HttpError(404, 'No account with this e-mail', { reason: 'accountNotFound' });
+  if (await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: account.id } })) throw new HttpError(409, 'Already a member of the firm', { reason: 'alreadyMember' });
+  return prisma.$transaction(async (tx) => {
+    const created = await tx.finPartnerSpaceMember.create({ data: { spaceId, userId: account.id, role } });
+    const spaces = Array.isArray(account.spaces) ? account.spaces : [];
+    if (!spaces.includes('cabinet')) await tx.user.update({ where: { id: account.id }, data: { spaces: [...(spaces.length > 0 ? spaces : ['particulier']), 'cabinet'] } });
+    return created;
+  });
+}
+
+/** The manager removes a member; the clients it was given go back to « non affecté ». */
+export async function removeFirmMember(prisma, user, spaceId, memberId) {
+  const member = await firmMember(prisma, user, spaceId);
+  if (member.role !== 'manager') throw new HttpError(403, 'Only the firm manager removes members', { reason: 'roleForbidden', role: member.role });
+  const target = await prisma.finPartnerSpaceMember.findFirst({ where: { id: memberId, spaceId } });
+  if (!target) throw new HttpError(404, 'Member not found', { reason: 'memberNotFound' });
+  if (target.role === 'manager' && (await prisma.finPartnerSpaceMember.count({ where: { spaceId, role: 'manager' } })) <= 1) {
+    throw new HttpError(409, 'The firm keeps at least one manager', { reason: 'lastManager' });
+  }
+  return prisma.$transaction(async (tx) => {
+    await tx.finFirmMandate.updateMany({ where: { spaceId, assignedMemberId: memberId }, data: { assignedMemberId: null } });
+    await tx.finPartnerSpaceMember.delete({ where: { id: memberId } });
+    return { id: memberId };
+  });
+}
+
 // ---- ECR-0130: supporting documents -----------------------------------------------------------
 
 export async function listPieces(prisma, user, spaceId, { mandateId, status, period } = {}) {

@@ -27,6 +27,14 @@ export const STATIC_PAGES = [
   { path: '/outils/offres-emploi', id: 'jobOffers', priority: '0.6', changefreq: 'monthly' },
   { path: '/outils/atelier', id: 'workshop', priority: '0.6', changefreq: 'monthly' },
   { path: '/outils/postal', id: 'postal', priority: '0.6', changefreq: 'monthly' },
+  { path: '/outils/ifu', id: 'fiscalIfu', priority: '0.8', changefreq: 'monthly' },
+  { path: '/outils/cnas', id: 'fiscalCnas', priority: '0.8', changefreq: 'monthly' },
+  { path: '/outils/casnos', id: 'fiscalCasnos', priority: '0.8', changefreq: 'monthly' },
+  { path: '/outils/activites', id: 'activities', priority: '0.7', changefreq: 'monthly' },
+  // R44-07: the « Référentiel Algérie 2026 ».
+  { path: '/outils/formes', id: 'referentielForms', priority: '0.7', changefreq: 'monthly' },
+  { path: '/outils/publics', id: 'referentielPublics', priority: '0.7', changefreq: 'monthly' },
+  { path: '/outils/international', id: 'referentielInternational', priority: '0.7', changefreq: 'monthly' },
   { path: '/apprendre', id: 'apprendre', priority: '0.8', changefreq: 'weekly' },
   { path: '/blog', id: 'blog', priority: '0.8', changefreq: 'daily' },
   { path: '/services', id: 'services', priority: '0.7', changefreq: 'monthly' },
@@ -54,7 +62,7 @@ export const NOINDEX_PAGES = [
 
 // Private windows (application, shared spaces, administration): served, never
 // indexed, and closed to crawlers in robots.txt.
-export const PRIVATE_PREFIXES = ['/app', '/partage', '/espaces', '/admin', '/academie', '/pro', '/international', '/mes-espaces'];
+export const PRIVATE_PREFIXES = ['/app', '/partage', '/espaces', '/admin', '/academie', '/pro', '/international', '/mes-espaces', '/projets', '/cabinet', '/identite'];
 
 // Former addresses of the connected space, redirected by the website to /app
 // (client/src/config/appNavigation.js, LEGACY_REDIRECTS — a consistency test

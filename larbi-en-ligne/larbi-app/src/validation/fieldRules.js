@@ -30,7 +30,17 @@ export const tradeRegisterSchema = z
   .regex(/^[0-9A-Za-z][0-9A-Za-z /-]{4,29}$/, { message: 'Invalid trade register number' })
   .refine((value) => /\d/.test(value), { message: 'Invalid trade register number' });
 
+// 2026-12-12: a social security number (CNAS employer number, CASNOS
+// affiliation): letters, digits, spaces, « / » and « - », 6 to 25 characters,
+// at least 6 digits. No official format was given: only what cannot be one is refused.
+export const socialSecuritySchema = z
+  .string()
+  .trim()
+  .regex(/^[0-9A-Za-z][0-9A-Za-z /-]{5,24}$/, { message: 'Invalid social security number' })
+  .refine((value) => value.replace(/\D/g, '').length >= 6, { message: 'Invalid social security number' });
+
 export const optionalPhone = optional(phoneSchema);
+export const optionalSocialSecurity = optional(socialSecuritySchema);
 export const optionalNif = optional(nifSchema);
 export const optionalNis = optional(nisSchema);
 export const optionalTradeRegister = optional(tradeRegisterSchema);
