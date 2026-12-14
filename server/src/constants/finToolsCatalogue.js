@@ -107,6 +107,8 @@ export const TOOLS_CATALOGUE = [
   { code: 'OUT-FORMES', label: 'Formes juridiques', family: 'taxSocial', to: '/outils/formes' },
   { code: 'OUT-PUBLICS', label: 'Publics et checklists', family: 'taxSocial', to: '/outils/publics' },
   { code: 'OUT-INTERNATIONAL', label: 'Circuits internationaux', family: 'taxSocial', to: '/outils/international' },
+  { code: 'OUT-PAYS', label: 'Pays à risque et accords commerciaux', family: 'taxSocial', to: '/outils/pays' },
+  { code: 'OUT-SCF', label: 'Nomenclature SCF', family: 'taxSocial', to: '/outils/scf' },
 ];
 
 /** The catalogue as the screen reads it: every entry with where it opens. */

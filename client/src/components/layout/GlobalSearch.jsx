@@ -6,6 +6,8 @@ import { api } from '../../lib/api.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { SEARCH_SCREENS } from '../../config/searchScreens.js';
 import { matchScreens, moveInPanel } from '../../lib/screenSearch.js';
+import ReferenceResults from './ReferenceResults.jsx';
+import { useReferenceSearch } from '../../lib/referenceSearch.js';
 import './GlobalSearch.css';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
@@ -74,8 +76,10 @@ export default function GlobalSearch() {
     6,
   );
 
+  const references = useReferenceSearch(query);
   const hasAnyResult =
     screenMatches.length > 0 ||
+    references.length > 0 ||
     (results &&
       (results.mesDonnees?.transactions?.length > 0 ||
         results.mesDonnees?.budgets?.length > 0 ||
@@ -204,6 +208,9 @@ export default function GlobalSearch() {
               ))}
             </SearchGroup>
           )}
+
+          {/* R45-A: the SCF, CNRC, ANAE (micro-importation included) codes, forms, publics and countries. */}
+          <ReferenceResults query={query} base="/app/outils" onPick={close} />
 
           <SearchGroup title={t('search.groups.explorer')}>
             <p className="fin-hint">{t('search.explorerHint')}</p>

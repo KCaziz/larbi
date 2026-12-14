@@ -101,3 +101,13 @@
   color: var(--text);
   opacity: 0.7;
 }
+
+/* R45-A: the references found (SCF, CNRC, ANAE, forms, publics, countries), by list. */
+.global-search-subgroup + .global-search-subgroup {
+  margin-block-start: 6px;
+}
+
+.global-search-more {
+  font-size: 0.85rem;
+  color: var(--accent);
+}

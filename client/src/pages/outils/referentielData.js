@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// R44-07 (2026-12-12): the client's « Référentiel Algérie 2026 », second lot — legal forms (J01–J22), publics
+// R45-0 (2026-12-14): forms J01–J21, publics P01–P17 (« Référentiel juridique, fiscal et comptable 2026 »), C-BASE,
+// sources S01–S24. R44-07 (2026-12-12): the client’s « Référentiel Algérie 2026 », second lot — legal forms, publics
 // (P01–P21), international circuits (I01–I13) and checklists (198 actions). Generated from the client's workbook
 // (complement/FINCLUDIA_PRO_Referentiel_Formes_Publics_Fiscal_Social_2026.xlsx), one static file per language,
 // loaded on demand: no request to the server, and the identifiers are those of the workbook.

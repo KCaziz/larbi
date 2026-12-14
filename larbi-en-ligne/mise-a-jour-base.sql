@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-12 (dernière migration : 20261229120000_referentiel_checklist).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-14 (dernière migration : 20261231120000_trade_countries).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11519,3 +11519,61 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 -- =====================================================================================
 ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `checklist` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '6eb7ad38cc730f356bb849ab57a7c575f857ed8285f80539e75ac013ec110e2f', NOW(3), '20261229120000_referentiel_checklist', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261229120000_referentiel_checklist');
+
+-- =====================================================================================
+-- 20261230120000_referentiel_renumbering (Formes juridiques J01–J21 du nouveau référentiel — R45-0)
+-- =====================================================================================
+-- Exécuté une seule fois : tant que la migration n'est pas notée ci-dessous.
+UPDATE `user_pro_identities` SET `legalForm` = CASE `legalForm`
+    WHEN 'J02' THEN 'J12' WHEN 'J03' THEN 'J13' WHEN 'J04' THEN 'J14' WHEN 'J05' THEN 'J02'
+    WHEN 'J06' THEN 'J03' WHEN 'J07' THEN 'J04' WHEN 'J08' THEN 'J05' WHEN 'J09' THEN 'J06'
+    WHEN 'J10' THEN 'J07' WHEN 'J11' THEN 'J08' WHEN 'J12' THEN 'J09' WHEN 'J13' THEN 'J10'
+    WHEN 'J14' THEN 'J11' WHEN 'J22' THEN 'J21' ELSE `legalForm` END
+WHERE `legalForm` IN ('J02', 'J03', 'J04', 'J05', 'J06', 'J07', 'J08', 'J09', 'J10', 'J11', 'J12', 'J13', 'J14', 'J22')
+  AND NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261230120000_referentiel_renumbering');
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '6f917cca3e9635b7b9eef565fb5f8fcf9edca909d8c0f16c2c8ca44e34b92a8c', NOW(3), '20261230120000_referentiel_renumbering', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261230120000_referentiel_renumbering');
+
+-- =====================================================================================
+-- 20261231120000_trade_countries (Pays : GAFI, liste UE, accords de l'Algérie — R45-A)
+-- =====================================================================================
+-- Les pays sont remplis par l'application à la première consultation de la page Pays.
+CREATE TABLE IF NOT EXISTS `trade_countries` (
+    `iso` CHAR(2) NOT NULL,
+    `nameFr` VARCHAR(120) NULL,
+    `nameEn` VARCHAR(120) NULL,
+    `nameAr` VARCHAR(120) NULL,
+    `fatf` VARCHAR(12) NOT NULL DEFAULT 'none',
+    `fatfMeasure` VARCHAR(16) NULL,
+    `euListed` BOOLEAN NOT NULL DEFAULT false,
+    `euSection` VARCHAR(4) NULL,
+    `euChange` VARCHAR(10) NOT NULL DEFAULT 'none',
+    `euAgreement` BOOLEAN NOT NULL DEFAULT false,
+    `gzale` BOOLEAN NOT NULL DEFAULT false,
+    `bilateral` BOOLEAN NOT NULL DEFAULT false,
+    `zlecafSigned` DATE NULL,
+    `zlecafRatified` DATE NULL,
+    `zlecafDgd` VARCHAR(12) NULL,
+    `note` VARCHAR(500) NULL,
+    `source` VARCHAR(300) NULL,
+    `verifiedAt` DATE NULL,
+    `updatedById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`iso`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `trade_country_changes` (
+    `id` VARCHAR(191) NOT NULL,
+    `iso` CHAR(2) NOT NULL,
+    `action` VARCHAR(10) NOT NULL,
+    `before` JSON NULL,
+    `after` JSON NULL,
+    `decision` VARCHAR(300) NULL,
+    `changedById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `trade_country_changes_iso_createdAt_idx`(`iso`, `createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '7082c4d89c452dd3add3b4cc6ea5cae820006a9d0804abc383a270c14638d93f', NOW(3), '20261231120000_trade_countries', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261231120000_trade_countries');

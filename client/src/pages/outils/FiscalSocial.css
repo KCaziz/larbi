@@ -220,3 +220,65 @@
   display: grid;
   gap: 6px;
 }
+
+/* R45-0: the description, the long fields, the common creation steps and the reading keys of the référentiel. */
+.referentiel-desc {
+  margin: 6px 0 0;
+  color: var(--text);
+}
+
+.referentiel-wide {
+  grid-column: 1 / -1;
+}
+
+.referentiel-cbase,
+.referentiel-keys {
+  margin-block: 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.referentiel-subtitle {
+  margin: 14px 0 6px;
+  font-size: 0.92rem;
+}
+
+.referentiel-sources {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+/* R45-A: the FATF status of a country. */
+.country-fatf-call_action {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.country-fatf-grey {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* R45-A: the SCF nomenclature — the two-digit accounts and their subdivisions. */
+.scf-list {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.scf-frame {
+  margin-block-start: 8px;
+  font-weight: 600;
+}
+
+.scf-sub {
+  padding-inline-start: 24px;
+}

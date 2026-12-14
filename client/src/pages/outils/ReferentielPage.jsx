@@ -13,17 +13,72 @@ import { FiscalSocialTabs } from './FiscalSocialPage.jsx';
 import { matches, useReferentiel } from './referentielData.js';
 import './FiscalSocial.css';
 
-// R44-07 (2026-12-12): the « Référentiel Algérie 2026 » of the client, read-only — the legal forms (tab Formes),
-// the publics with their checklists (tabs Publics and Checklists) and the international circuits (tab
-// International). The checklists are kept per organisation on its company file (ReferentielChecklist.jsx).
+// R44-07 (2026-12-12): the client's référentiel, read-only — the legal forms, the publics with their checklists and
+// the international circuits. The checklists are kept per organisation on its company file (ReferentielChecklist.jsx).
+// R45-0 (2026-12-14): forms J01–J21 and publics P01–P17 of the « Référentiel juridique, fiscal et comptable 2026 » —
+// each form with its decision table, its six creation steps and its obligations after creation; the common steps
+// (C-BASE); each public with its qualification, creation path, obligations, dashboard and controls; the reading
+// keys (F, C, V, G) and the official sources S01–S24.
 const ICONS = { formes: Building2, publics: Users, international: Globe2 };
 const FIELDS = {
-  formes: ['nature', 'partners', 'capital', 'liability', 'management', 'tax', 'social', 'creation'],
-  publics: ['definition', 'forms', 'tax', 'social', 'creation', 'accounting', 'dashboard'],
+  formes: ['partners', 'liability', 'nature', 'tax', 'after'],
+  publics: ['qualification', 'creation', 'obligations', 'dashboard', 'controls'],
   international: ['public', 'rule', 'file'],
 };
+const KEYS = ['F01', 'F02', 'F03', 'F04', 'C01', 'C02', 'C03', 'V', 'G'];
 const LIST = { formes: 'forms', publics: 'publics', international: 'international' };
 const TITLE = { formes: 'name', publics: 'name', international: 'circuit' };
+
+/** The six (or nine) steps of a creation checklist: what to do and the proof or the body to see. */
+function Steps({ steps }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="referentiel-actions">
+      {steps.map((step) => (
+        <li key={step.n}>
+          <span className="activities-code">{step.n}</span> <strong>{step.action}</strong>
+          <p className="activities-meta">
+            {t('referentiel.steps.proof')} {step.proof}
+          </p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** The codes the texts use (F01 IFU, C03 SCF complet, V to validate…) and the official sources. */
+function ReadingKeys({ sources }) {
+  const { t } = useTranslation();
+  return (
+    <details className="referentiel-checklist referentiel-keys">
+      <summary>{t('referentiel.keys.title')}</summary>
+      <dl className="referentiel-facts">
+        {KEYS.map((key) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{t(`referentiel.keys.items.${key}`)}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="referentiel-subtitle">{t('referentiel.keys.sources')}</h3>
+      <ul className="referentiel-sources">
+        {sources.map((source) => (
+          <li key={source.id} id={source.id}>
+            <span className="activities-code">{source.id}</span> {source.label}
+            {source.urls.map((url) => (
+              <span key={url}>
+                {' · '}
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {new URL(url).hostname.replace(/^www\./, '')}
+                </a>
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 /** One action of a checklist: its area, what to do, when, the proof and who to see. */
 export function ChecklistActionText({ action }) {
@@ -51,6 +106,7 @@ export default function ReferentielPage({ screen }) {
     if (!rows) return [];
     return rows.filter((row) => {
       const texts = [row.id, ...Object.values(row).filter((value) => typeof value === 'string')];
+      if (screen === 'formes') for (const step of row.steps) texts.push(step.action, step.proof);
       if (screen === 'publics') for (const action of data.checklists[row.id] ?? []) texts.push(action.action);
       return matches(query, texts);
     });
@@ -82,6 +138,16 @@ export default function ReferentielPage({ screen }) {
           </div>
         </div>
 
+        {screen === 'formes' && data && (
+          <details className="referentiel-checklist referentiel-cbase" id="C-BASE">
+            <summary>{t('referentiel.cbase.title', { count: data.cbase.steps.length })}</summary>
+            <p className="activities-meta">{t('referentiel.cbase.intro')}</p>
+            <Steps steps={data.cbase.steps} />
+            <p className="activities-meta">{data.cbase.note}</p>
+          </details>
+        )}
+        {screen !== 'international' && data && <ReadingKeys sources={data.sources} />}
+
         {failed && <ErrorState message={t('state.loadError')} onRetry={() => window.location.reload()} />}
         {!failed && !rows && <LoadingState />}
         {rows && (
@@ -95,31 +161,42 @@ export default function ReferentielPage({ screen }) {
                   <div className="activities-item-head">
                     <span className="activities-code">{row.id}</span>
                     <h2 className="referentiel-name">{row[TITLE[screen]]}</h2>
-                    {screen === 'formes' && <span className="activities-badge">{row.nature}</span>}
                   </div>
+                  {row.desc && <p className="referentiel-desc">{row.desc}</p>}
                   <dl className="referentiel-facts">
                     {FIELDS[screen]
-                      .filter((field) => !(screen === 'formes' && field === 'nature'))
+                      .filter((field) => row[field])
                       .map((field) => (
-                        <div key={field}>
+                        <div key={field} className={field === 'after' ? 'referentiel-wide' : undefined}>
                           <dt>{t(`referentiel.fields.${screen}.${field}`)}</dt>
-                          <dd>
-                            {field === 'forms' && row.formIds.length > 0
-                              ? row.formIds.map((id, index) => (
-                                  <span key={id}>
-                                    {index > 0 && ', '}
-                                    <Link to={{ pathname: `${base}/formes`, hash: id }} title={formName(id)}>
-                                      {id}
-                                    </Link>
-                                  </span>
-                                ))
-                              : row[field]}
-                            {/* « Projet, puis J05/J06 ou autre »: the words around the codes are kept. */}
-                            {field === 'forms' && row.formIds.length > 0 && row.forms.replace(/J\d\d|[\s/–,-]/g, '') && <span className="activities-meta"> ({row.forms})</span>}
-                          </dd>
+                          <dd>{row[field]}</dd>
                         </div>
                       ))}
+                    {screen === 'publics' && row.formIds.length > 0 && (
+                      <div>
+                        <dt>{t('referentiel.fields.publics.forms')}</dt>
+                        <dd>
+                          {row.formIds.map((id, index) => (
+                            <span key={id}>
+                              {index > 0 && ', '}
+                              <Link to={{ pathname: `${base}/formes`, hash: id }} title={formName(id)}>
+                                {id} {formName(id)}
+                              </Link>
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
+                  {screen === 'formes' && (
+                    <details className="referentiel-checklist">
+                      <summary>{t('referentiel.steps.summary', { count: row.steps.length })}</summary>
+                      <Steps steps={row.steps} />
+                      <p className="activities-meta">
+                        {t('referentiel.steps.cbase')} <a href="#C-BASE">C-BASE</a>
+                      </p>
+                    </details>
+                  )}
                   {screen === 'publics' && data.checklists[row.id] && (
                     <details className="referentiel-checklist">
                       <summary>{t('referentiel.checklist.summary', { count: data.checklists[row.id].length })}</summary>
@@ -136,6 +213,11 @@ export default function ReferentielPage({ screen }) {
                 </li>
               ))}
             </ul>
+            {screen === 'formes' && data.notes.map((note) => (
+              <p key={note} className="activities-meta">
+                {note}
+              </p>
+            ))}
           </>
         )}
       </Section>

@@ -35,6 +35,8 @@ export const STATIC_PAGES = [
   { path: '/outils/formes', id: 'referentielForms', priority: '0.7', changefreq: 'monthly' },
   { path: '/outils/publics', id: 'referentielPublics', priority: '0.7', changefreq: 'monthly' },
   { path: '/outils/international', id: 'referentielInternational', priority: '0.7', changefreq: 'monthly' },
+  { path: '/outils/pays', id: 'tradeCountries', priority: '0.7', changefreq: 'weekly' },
+  { path: '/outils/scf', id: 'scfNomenclature', priority: '0.7', changefreq: 'monthly' },
   { path: '/apprendre', id: 'apprendre', priority: '0.8', changefreq: 'weekly' },
   { path: '/blog', id: 'blog', priority: '0.8', changefreq: 'daily' },
   { path: '/services', id: 'services', priority: '0.7', changefreq: 'monthly' },

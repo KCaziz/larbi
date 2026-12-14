@@ -21,7 +21,7 @@ const sessionOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith('
 const COMPANY = {
   companyCreated: true,
   companyName: 'Atelier Kaci SARL',
-  legalForm: 'J06',
+  legalForm: 'J03',
   taxId: '000016001234567',
   statisticalId: '000116001234567',
   socialSecurityNumber: '16 1234567 89',
@@ -80,10 +80,10 @@ describe('professional identity', () => {
     assert.deepEqual(res.body.user.identityMissing, []);
   });
 
-  test('a form without trade register (J02 auto-entrepreneur) needs no RC', async () => {
+  test('a form without trade register (J12 auto-entrepreneur) needs no RC', async () => {
     const { tradeRegister, ...rest } = COMPANY;
     void tradeRegister;
-    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'auto-entrepreneur', identity: { ...rest, legalForm: 'J02' } });
+    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'auto-entrepreneur', identity: { ...rest, legalForm: 'J12' } });
     assert.equal(res.status, 201);
     const withoutRcSarl = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: rest });
     assert.equal(withoutRcSarl.status, 422);

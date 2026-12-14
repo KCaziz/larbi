@@ -2271,3 +2271,27 @@ span.business-document-warning {
 .seats-invoice.is-cancelled {
   opacity: 0.75;
 }
+
+/* R45-A: the points of vigilance of the country of an operation (FATF, EU lists, agreements). */
+.country-alert {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-2, transparent);
+}
+
+.country-alert ul {
+  margin: 4px 0;
+  padding-inline-start: 18px;
+}
+
+.country-alert-warning {
+  border-inline-start-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.country-alert-danger {
+  border-inline-start-color: var(--danger);
+  background: var(--danger-bg);
+}

@@ -3,8 +3,9 @@
 // and the fields themselves.
 
 export const PRO_IDENTITY_SPACES = ['professionnel', 'international', 'cabinet'];
-export const LEGAL_FORMS = Array.from({ length: 22 }, (_, i) => `J${String(i + 1).padStart(2, '0')}`);
-const FORMS_WITHOUT_TRADE_REGISTER = ['J02', 'J03', 'J04', 'J14', 'J15', 'J16', 'J17', 'J20', 'J22'];
+// R45-0 (2026-12-14): the forms J01–J21 of the « Référentiel juridique, fiscal et comptable 2026 ».
+export const LEGAL_FORMS = Array.from({ length: 21 }, (_, i) => `J${String(i + 1).padStart(2, '0')}`);
+const FORMS_WITHOUT_TRADE_REGISTER = ['J11', 'J12', 'J13', 'J14', 'J15', 'J16', 'J17', 'J20', 'J21'];
 export const needsTradeRegister = (legalForm) => Boolean(legalForm) && !FORMS_WITHOUT_TRADE_REGISTER.includes(legalForm);
 
 export const emptyIdentity = { companyCreated: null, companyName: '', legalForm: '', taxId: '', statisticalId: '', socialSecurityNumber: '', tradeRegister: '' };

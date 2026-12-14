@@ -20,6 +20,7 @@ const ADMIN_KEYWORDS = {
   '/admin/paiements': ['paiement', 'offre', 'prix', 'premium', 'commande'],
   '/admin/comparateur': ['comparateur', 'banque', 'condition', 'tarif', 'frais'],
   '/admin/cours-devises': ['cours', 'devise', 'taux', 'change', 'euro', 'dollar'],
+  '/admin/pays': ['pays', 'gafi', 'liste grise', 'liste noire', 'ue', 'zlecaf', 'gzale', 'accord', 'blanchiment'],
   '/admin/partenaires': ['partenaire', 'institution', 'offre', 'places', 'espace', 'financeur'],
   '/admin/forum': ['forum', 'moderation', 'signalement', 'message'],
   '/admin/veille': ['veille', 'reglementation', 'loi', 'regle'],

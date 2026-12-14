@@ -6248,7 +6248,7 @@ model TechIncident {
 }
 
 // 2026-12-12 (the client): the identity a professional account gives before it
-// reaches its space — its company if created, its legal form (J01 to J22 of the
+// reaches its space — its company if created, its legal form (J01 to J21 of the
 // « Référentiel Algérie 2026 »), NIF, NIS, social security number and trade
 // register. One row per account, erased with it.
 model UserProIdentity {
@@ -6266,4 +6266,51 @@ model UserProIdentity {
   updatedAt            DateTime @updatedAt
 
   @@map("user_pro_identities")
+}
+
+// R45-A (2026-12-14): the register of countries for international trade — FATF and EU lists, Algeria's agreements
+// (EU association, GZALE, bilateral, ZLECAf) — maintained by an administrator (constants/tradeCountries.js).
+model TradeCountry {
+  iso            String    @id @db.Char(2)
+  // Only when the browser's own name is not the one to show (« RASD (dénomination UA) »).
+  nameFr         String?   @db.VarChar(120)
+  nameEn         String?   @db.VarChar(120)
+  nameAr         String?   @db.VarChar(120)
+  // none | grey | call_action; for a call to action: countermeasures | vigilance.
+  fatf           String    @default("none") @db.VarChar(12)
+  fatfMeasure    String?   @db.VarChar(16)
+  // The EU list in force (section I–IV of the annex) and its announced change: none | removal | addition.
+  euListed       Boolean   @default(false)
+  euSection      String?   @db.VarChar(4)
+  euChange       String    @default("none") @db.VarChar(10)
+  euAgreement    Boolean   @default(false)
+  gzale          Boolean   @default(false)
+  bilateral      Boolean   @default(false)
+  zlecafSigned   DateTime? @db.Date
+  zlecafRatified DateTime? @db.Date
+  // In the AU list: cited | not_cited | divergence by the Algerian customs; null: not an AU state.
+  zlecafDgd      String?   @db.VarChar(12)
+  note           String?   @db.VarChar(500)
+  source         String?   @db.VarChar(300)
+  verifiedAt     DateTime? @db.Date
+  updatedById    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("trade_countries")
+}
+
+// Every change of the register, kept: the state before and after, who, and the validator's decision.
+model TradeCountryChange {
+  id          String   @id @default(uuid())
+  iso         String   @db.Char(2)
+  action      String   @db.VarChar(10)
+  before      Json?
+  after       Json?
+  decision    String?  @db.VarChar(300)
+  changedById String?
+  createdAt   DateTime @default(now())
+
+  @@index([iso, createdAt])
+  @@map("trade_country_changes")
 }

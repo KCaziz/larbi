@@ -62,7 +62,7 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     assert.ok(await check('#identity-created-yes'));
     await b.waitFor("!!document.querySelector('#identity-companyName')");
     await b.type('#identity-companyName', 'Cabinet Benali');
-    assert.ok(await choose('#identity-legalForm', 'J04'));
+    assert.ok(await choose('#identity-legalForm', 'J14'));
     await b.type('#identity-taxId', '000016001234567');
     await b.type('#identity-statisticalId', '000116001234567');
     await b.type('#identity-socialSecurityNumber', '16 1234567 89');
@@ -74,7 +74,7 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     assert.ok(await b.waitText(fr.firm.title.replace('{{name}}', 'Cabinet Benali')));
     const user = await t.prisma.user.findUnique({ where: { email: 'samir.cabinet@example.com' }, include: { proIdentity: true } });
     assert.deepEqual(user.spaces, ['cabinet']);
-    assert.equal(user.proIdentity.legalForm, 'J04');
+    assert.equal(user.proIdentity.legalForm, 'J14');
     assert.equal(user.proIdentity.tradeRegister, null);
   });
 

@@ -450,7 +450,7 @@
     },
     "referentiel": {
       "title": "Référentiel Algérie 2026",
-      "body": "Les 22 formes juridiques, les 21 publics avec leurs checklists d’actions, et les circuits du commerce extérieur et de l’investissement."
+      "body": "Les 21 formes juridiques, les 17 publics avec leurs checklists d’actions, et les circuits du commerce extérieur et de l’investissement."
     }
   },
   "blogList": {
@@ -950,7 +950,8 @@
       "forum": "Forum",
       "regWatch": "Veille réglementaire",
       "dataRequests": "Demandes sur les données",
-      "incidents": "Incidents techniques"
+      "incidents": "Incidents techniques",
+      "countries": "Pays et risques"
     },
     "shell": {
       "title": "Administration",
@@ -5368,9 +5369,20 @@
       "objectifs": "Objectifs",
       "apprendre": "Apprendre",
       "explorer": "Explorer",
-      "formations": "Formations"
+      "formations": "Formations",
+      "references": "Référentiels"
     },
-    "explorerHint": "Le comparateur bancaire et les offres d’emploi se consultent pour le moment depuis « Outils »."
+    "explorerHint": "Le comparateur bancaire et les offres d’emploi se consultent pour le moment depuis « Outils ».",
+    "references": {
+      "scf": "Plan de comptes SCF",
+      "anae": "Activités auto-entrepreneur (ANAE)",
+      "cnrc": "Activités du registre du commerce (CNRC)",
+      "formes": "Formes juridiques",
+      "publics": "Publics",
+      "pays": "Pays (GAFI, UE, accords)",
+      "more_one": "Voir le résultat",
+      "more_other": "Voir les {{count}} résultats"
+    }
   },
   "adultOnly": {
     "minor": "Cette partie n’est pas accessible avant 19 ans, l’âge de la majorité civile en Algérie. Les dettes, le patrimoine réel et la préparation d’un financement attendront.",
@@ -10066,7 +10078,9 @@
       "OUT-ACTIVITES": "Activités ANAE et CNRC",
       "OUT-FORMES": "Formes juridiques",
       "OUT-PUBLICS": "Publics et checklists",
-      "OUT-INTERNATIONAL": "Circuits internationaux"
+      "OUT-INTERNATIONAL": "Circuits internationaux",
+      "OUT-PAYS": "Pays, risques GAFI et accords",
+      "OUT-SCF": "Plan de comptes SCF"
     },
     "myFavorites": "Mes favoris",
     "favorite": "Ajouter « {{name}} » à mes favoris",
@@ -10135,9 +10149,11 @@
       "OUT-CNAS": "Les cotisations d’un salaire, le net et le coût pour l’employeur.",
       "OUT-CASNOS": "La cotisation annuelle d’un non-salarié ou d’un auto-entrepreneur.",
       "OUT-ACTIVITES": "Les activités ouvertes à l’auto-entrepreneur et les codes du registre du commerce.",
-      "OUT-FORMES": "Les 22 formes et structures : associés, capital, responsabilité, fiscalité, social et création.",
-      "OUT-PUBLICS": "Les 21 publics, leurs régimes et leurs checklists d’actions (198 actions).",
-      "OUT-INTERNATIONAL": "Investissement étranger, change, import, export et fiscalité des non-résidents."
+      "OUT-FORMES": "Les 21 formes et structures : tableau de décision, checklist de création et obligations après création.",
+      "OUT-PUBLICS": "Les 17 publics, leur parcours, leurs obligations et leurs checklists d’actions (181 actions).",
+      "OUT-INTERNATIONAL": "Investissement étranger, change, import, export et fiscalité des non-résidents.",
+      "OUT-PAYS": "Statut GAFI, liste UE et accords commerciaux de chaque pays, avec les contrôles à faire avant une opération.",
+      "OUT-SCF": "La nomenclature officielle des comptes SCF, consultable par numéro ou intitulé."
     }
   },
   "compare": {
@@ -10810,15 +10826,23 @@
       },
       "referentielForms": {
         "title": "Formes juridiques en Algérie : EI, EURL, SARL, SPA, SAS…",
-        "description": "Les 22 formes et structures du référentiel Algérie 2026 : associés, capital, responsabilité, direction, fiscalité, protection sociale et création."
+        "description": "Les 21 formes et structures du référentiel 2026 : associés, responsabilité, fiscalité, checklist de création et obligations après création."
       },
       "referentielPublics": {
         "title": "Publics et checklists : auto-entrepreneur, PME, startup, exportateur…",
-        "description": "Les 21 publics du référentiel Algérie 2026 avec leur régime fiscal, leur protection sociale et leur checklist d’actions, échéances et justificatifs."
+        "description": "Les 17 publics du référentiel 2026 : qualification, parcours de création, obligations, tableau de bord et checklist d’actions."
       },
       "referentielInternational": {
         "title": "Commerce extérieur et investissement en Algérie",
         "description": "Investissement étranger, garantie de transfert, AAPI, dividendes, prix de transfert, import, export et micro-importation : règles et dossiers."
+      },
+      "tradeCountries": {
+        "title": "Pays à risque GAFI, liste UE et accords de libre-échange",
+        "description": "Listes GAFI noire et grise, liste UE des pays tiers à haut risque, accord UE-Algérie, GZALE et ZLECAf : statut de chaque pays et contrôles à l'import et à l'export."
+      },
+      "scfNomenclature": {
+        "title": "Plan de comptes SCF algérien : nomenclature officielle",
+        "description": "Les comptes du Système comptable financier algérien, classes 1 à 7 : comptes du cadre, sous-comptes et recherche par numéro ou intitulé."
       }
     },
     "templates": {
@@ -14545,7 +14569,9 @@
       "activites": "Activités ANAE / CNRC",
       "formes": "Formes juridiques",
       "publics": "Publics et checklists",
-      "international": "International"
+      "international": "International",
+      "pays": "Pays et risques",
+      "scf": "Plan SCF"
     },
     "disclaimer": "Estimation indicative d’après le référentiel Algérie 2026 : taux ordinaires, sans exonération ni régime particulier. Elle ne remplace ni l’avis de l’administration fiscale ou de la caisse, ni celui d’un comptable.",
     "provisional": "Valeurs provisoires : certaines règles utilisées n’ont pas encore été confirmées par l’administration de FINCLUDIA. Le résultat reste à vérifier.",
@@ -14762,31 +14788,30 @@
       "socialSecurityHint": "Numéro d’affiliation CNAS ou CASNOS.",
       "tradeRegister": "Numéro du registre du commerce (RC)",
       "optional": "facultatif",
-      "noTradeRegister": "Ce statut n’a pas de registre du commerce."
+      "noTradeRegister": "Le registre du commerce n’est pas exigé pour ce statut ; indiquez-le s’il existe."
     },
     "legalForms": {
       "J01": "Entreprise individuelle (EI)",
-      "J02": "Auto-entrepreneur (AE)",
-      "J03": "Artisan",
-      "J04": "Profession libérale individuelle",
-      "J05": "EURL",
-      "J06": "SARL",
-      "J07": "SNC (société en nom collectif)",
-      "J08": "SCS (société en commandite simple)",
-      "J09": "SPA (société par actions)",
-      "J10": "SCA (société en commandite par actions)",
-      "J11": "SPAS / SAS (société par actions simplifiée)",
-      "J12": "SPASU / SASU (unipersonnelle)",
-      "J13": "GIE (groupement d’intérêt économique)",
-      "J14": "Société en participation (SEP)",
+      "J02": "EURL",
+      "J03": "SARL",
+      "J04": "SNC (société en nom collectif)",
+      "J05": "SCS (société en commandite simple)",
+      "J06": "SPA (société par actions)",
+      "J07": "SCA (société en commandite par actions)",
+      "J08": "SPAS / SAS (société par actions simplifiée)",
+      "J09": "SPASU / SASU (unipersonnelle)",
+      "J10": "GIE (groupement d’intérêt économique)",
+      "J11": "Société en participation (SEP)",
+      "J12": "Auto-entrepreneur (AE)",
+      "J13": "Artisan",
+      "J14": "Profession libérale individuelle",
       "J15": "Société civile professionnelle",
       "J16": "Association",
       "J17": "Coopérative",
       "J18": "Filiale à participation étrangère",
       "J19": "Succursale de société étrangère",
       "J20": "Bureau de liaison",
-      "J21": "EPE (entreprise publique économique)",
-      "J22": "EPIC"
+      "J21": "EPE et EPIC (entreprises publiques)"
     }
   },
   "referentiel": {
@@ -14796,14 +14821,14 @@
     "count_other": "{{count}} résultats",
     "formes": {
       "title": "Formes juridiques et structures",
-      "intro": "Les 22 formes du référentiel Algérie 2026, de l’entreprise individuelle à l’EPIC.",
+      "intro": "Les 21 formes du référentiel juridique, fiscal et comptable 2026 : tableau de décision, checklist de création et obligations après création.",
       "note": "Ne pas confondre statut fiscal et forme juridique : l’IFU ou le réel est un régime, pas une forme.",
       "placeholder": "SARL, auto-entrepreneur, IBS…"
     },
     "publics": {
       "title": "Publics et checklists",
-      "intro": "Les 21 publics du référentiel : régime, protection sociale, création, engagements comptables, tableau de bord et checklist d’actions.",
-      "note": "Une entreprise peut cumuler une forme, une taille, un label et une activité internationale : les parcours compatibles se cumulent. Les codes J renvoient aux formes juridiques.",
+      "intro": "Les 17 publics du référentiel : qualification, parcours de création, obligations, tableau de bord, contrôles et checklist d’actions.",
+      "note": "Une entreprise peut cumuler une forme, une taille, un label et une activité internationale : les parcours compatibles se cumulent. Une startup, une PME, une PMI ou la diaspora ne sont pas des formes juridiques.",
       "placeholder": "startup, exportateur, CASNOS…"
     },
     "international": {
@@ -14814,23 +14839,19 @@
     },
     "fields": {
       "formes": {
+        "partners": "Associés et capital",
+        "liability": "Responsabilité et direction",
         "nature": "Nature",
-        "partners": "Associés",
-        "capital": "Capital",
-        "liability": "Responsabilité",
-        "management": "Direction",
         "tax": "Fiscalité",
-        "social": "Social",
-        "creation": "Création et contrôle"
+        "after": "Obligations après création"
       },
       "publics": {
-        "definition": "Définition",
-        "forms": "Formes possibles",
-        "tax": "Régime fiscal",
-        "social": "Protection sociale",
-        "creation": "Création",
-        "accounting": "Engagements comptables",
-        "dashboard": "Tableau de bord"
+        "qualification": "Qualification",
+        "creation": "Parcours de création",
+        "obligations": "Obligations comptables et fiscales",
+        "dashboard": "Tableau de bord",
+        "controls": "Contrôles",
+        "forms": "Formes juridiques"
       },
       "international": {
         "public": "Public",
@@ -14861,6 +14882,31 @@
       "compliance": "Conformité",
       "label": "Label",
       "investment": "Investissement"
+    },
+    "steps": {
+      "summary_one": "Checklist de création : {{count}} étape",
+      "summary_other": "Checklist de création : {{count}} étapes",
+      "proof": "Preuve / interlocuteur :",
+      "cbase": "Ces étapes complètent le tronc commun"
+    },
+    "cbase": {
+      "title": "Tronc commun de création (C-BASE) : {{count}} étapes",
+      "intro": "Les étapes communes à toutes les formes ; la checklist de chaque forme les précise."
+    },
+    "keys": {
+      "title": "Clés de lecture et sources",
+      "sources": "Sources officielles (consultées le 13 décembre 2026)",
+      "items": {
+        "F01": "IFU (impôt forfaitaire unique)",
+        "F02": "BNC, régime simplifié",
+        "F03": "Régime réel, IRG-BIC",
+        "F04": "Régime réel, IBS",
+        "C01": "Registres (recettes/dépenses, fiscaux)",
+        "C02": "SCF simplifié (comptabilité de trésorerie)",
+        "C03": "SCF complet",
+        "V": "Point à valider auprès de l’administration avant tout calcul",
+        "G": "Bonne pratique de gestion recommandée"
+      }
     }
   },
   "referentielChecklist": {
@@ -14887,5 +14933,298 @@
     "stateOf": "État de l’action {{id}}",
     "reasonLabel": "Motif du N/A",
     "saveNa": "Marquer N/A"
+  },
+  "countries": {
+    "title": "Pays à risque et accords commerciaux",
+    "intro": "Les listes du GAFI et de l’Union européenne, et les accords commerciaux de l’Algérie (UE, GZALE, ZLECAf, accords bilatéraux), pays par pays.",
+    "note": "Ce registre distingue le risque de blanchiment et de financement du terrorisme (LCB-FT), les mesures restrictives et l’éligibilité douanière à un accord commercial. Être sur une liste LCB-FT n’interdit pas à lui seul de commercer ; une préférence tarifaire ne dispense jamais des contrôles bancaires et douaniers.",
+    "updated": "Dates de référence : GAFI {{fatf}} · UE, texte consolidé {{eu}} (annonce du {{euAnnouncement}}) · registre de l’Union africaine {{au}} · Douanes algériennes {{dgd}}. Revérifiez les textes en vigueur avant chaque opération.",
+    "algeria": {
+      "title": "Cas de l’Algérie",
+      "text": "Sortie de la liste grise du GAFI le 19 juin 2026. La Commission européenne a annoncé son retrait de la liste UE le 7 décembre 2026 ; l’entrée en vigueur de cette modification n’est pas confirmée. Pour un contrôle soumis au droit de l’UE, le statut du règlement en vigueur s’applique jusqu’à la date d’effet."
+    },
+    "synthesis": {
+      "title": "Synthèse",
+      "fatfCall": "GAFI, appel à l’action : {{count}} juridictions",
+      "fatfGrey": "GAFI, surveillance renforcée (liste grise) : {{count}} juridictions",
+      "eu": "UE, pays tiers à haut risque : {{count}} juridictions dans le texte en vigueur",
+      "euChange": "UE, modification annoncée : {{removals}} retraits, {{additions}} ajouts",
+      "euAgreement": "Accord Algérie–UE : {{count}} États membres, en vigueur depuis le 01/09/2005",
+      "gzale": "GZALE : {{count}} partenaires appliquant le programme, hors Algérie, depuis le 01/01/2009",
+      "zlecaf": "ZLECAf : {{signed}} signataires et {{ratified}} ratifications, Algérie comprise",
+      "zlecafDgd": "ZLECAf, application effective : {{count}} partenaires cités par les Douanes, hors Algérie",
+      "bilateral": "Autres conventions préférentielles : {{names}} (régimes bilatéraux distincts)"
+    },
+    "search": "Rechercher un pays",
+    "placeholder": "Tunisie, Turquie, FR…",
+    "filter": "Afficher",
+    "filters": {
+      "all": "Tous les pays",
+      "call": "GAFI : appel à l’action",
+      "grey": "GAFI : liste grise",
+      "eu": "Liste UE en vigueur",
+      "euChange": "UE : modification annoncée",
+      "euAgreement": "Accord d’association UE",
+      "gzale": "GZALE",
+      "zlecaf": "ZLECAf",
+      "bilateral": "Accord bilatéral"
+    },
+    "count_one": "{{count}} pays",
+    "count_other": "{{count}} pays",
+    "columns": {
+      "country": "Pays",
+      "fatf": "GAFI",
+      "eu": "Liste UE",
+      "agreements": "Accords de l’Algérie",
+      "note": "Remarques"
+    },
+    "fatf": {
+      "none": "Non inscrit",
+      "grey": "Liste grise (surveillance renforcée)",
+      "call_action": "Appel à l’action"
+    },
+    "measure": {
+      "countermeasures": "contre-mesures",
+      "vigilance": "vigilance renforcée, sans appel général aux contre-mesures"
+    },
+    "eu": {
+      "listed": "Inscrit (section {{section}})",
+      "notListed": "Non inscrit",
+      "removal": "retrait annoncé, non activé",
+      "addition": "ajout annoncé, non activé"
+    },
+    "agreements": {
+      "euAgreement": "Accord d’association UE",
+      "gzale": "GZALE",
+      "bilateral": "Accord bilatéral",
+      "zlecaf": "ZLECAf : signé le {{signed}}, ratifié le {{ratified}}",
+      "zlecafNotRatified": "ZLECAf : signé le {{signed}}, ratification non renseignée",
+      "zlecafNotSigned": "ZLECAf : signature non renseignée",
+      "none": "Aucun accord préférentiel identifié",
+      "dgd": {
+        "cited": "appliqué par les Douanes",
+        "not_cited": "non cité par les Douanes",
+        "divergence": "cité par les Douanes, divergence avec le registre UA"
+      }
+    },
+    "verified": "Vérifié le {{date}}",
+    "notListedHint": "« Non inscrit » ne signifie pas absence de risque : les mesures LCB-FT dépendent du cadre applicable au professionnel et à l’opération. Le GAFI n’appelle pas à appliquer automatiquement des mesures renforcées à toute la liste grise : le risque s’apprécie au cas par cas. Ces listes ne remplacent pas les sanctions nationales ou internationales.",
+    "treaties": {
+      "title": "Accords de l’Algérie : nature et calendrier",
+      "partner": "Partenaire",
+      "nature": "Nature",
+      "dates": "Dates",
+      "framework": "Cadre / réserve",
+      "rows": {
+        "ue": {
+          "partner": "Union européenne",
+          "nature": "Association comportant un volet de libre-échange",
+          "dates": "22/04/2002 ; application 01/09/2005",
+          "framework": "Décret présidentiel 05-159 du 27/04/2005 ; règles d’origine, listes et contingents."
+        },
+        "gzale": {
+          "partner": "GZALE",
+          "nature": "Convention de facilitation du commerce arabe",
+          "dates": "Application algérienne 01/01/2009",
+          "framework": "Préférences sur produits originaires ; exclusions et certificat."
+        },
+        "zlecaf": {
+          "partner": "ZLECAf",
+          "nature": "Accord continental africain",
+          "dates": "Signature 21/03/2018 ; entrée en vigueur générale 30/05/2019 ; application algérienne 01/11/2024",
+          "framework": "Loi 20-10 du 22/10/2020 ; décret 21-133 du 05/04/2021 ; circulaires de 2024."
+        },
+        "tunisie": {
+          "partner": "Tunisie",
+          "nature": "Accord commercial préférentiel bilatéral",
+          "dates": "04/12/2008 ; application 01/03/2014",
+          "framework": "Décret 10-12 du 11/01/2010 ; annexes, décret 13-271."
+        },
+        "jordanie": {
+          "partner": "Jordanie",
+          "nature": "Convention de coopération commerciale bilatérale",
+          "dates": "19/05/1997 ; entrée en vigueur 31/01/1999",
+          "framework": "Décret 98-252 du 08/08/1998 ; confirmer les modalités actuelles et d’éventuelles suspensions avant application."
+        }
+      },
+      "doubleCount": "La Jordanie et la Tunisie comptent déjà parmi les partenaires de la GZALE : ne pas les compter deux fois. Une convention préférentielle bilatérale n’est pas nécessairement une zone de libre-échange intégrale.",
+      "aele": "AELE : des négociations ont été signalées, mais aucun accord de libre-échange signé et en vigueur n’est identifié. Royaume-Uni : ne pas le traiter comme membre de l’UE après le Brexit ; un éventuel régime britannique unilatéral est distinct d’un accord de libre-échange.",
+      "euOrigin": "Accord d’association : le traitement dépend de l’origine préférentielle, du classement douanier, des concessions et des contingents ; vérifier le protocole d’origine et la preuve applicable (EUR.1 ou déclaration d’origine selon les conditions).",
+      "gzaleNote": "GZALE : selon le ministère du Commerce, l’Algérie est le 18e participant ; la Mauritanie a ratifié la convention mais gelé sa participation ; Djibouti, la Somalie et les Comores ne participent pas au programme. Vérifier les produits exclus, le certificat d’origine et les restrictions en vigueur.",
+      "zlecafNote": "ZLECAf : le registre de l’Union africaine distingue la signature, la ratification et le dépôt ; la liste des Douanes algériennes est actualisable et ne garantit pas l’éligibilité d’un produit ou d’un envoi. « Non cité » ne signifie pas exclusion définitive."
+    },
+    "controls": {
+      "title": "Contrôles pour chaque opération",
+      "control": "Contrôle",
+      "data": "Donnée / justificatif",
+      "decision": "Décision",
+      "rows": {
+        "origin": {
+          "control": "Pays et origine",
+          "data": "Pays vendeur, expédition, origine préférentielle et preuve",
+          "decision": "Ne pas confondre pays de provenance et origine."
+        },
+        "agreement": {
+          "control": "Accord et date",
+          "data": "Accord signé, ratification, application bilatérale, date de l’opération",
+          "decision": "Choisir l’accord réellement applicable."
+        },
+        "product": {
+          "control": "Produit",
+          "data": "Code tarifaire, liste, contingent, exclusion, règle d’origine",
+          "decision": "Vérifier le taux exact et la condition de réciprocité."
+        },
+        "proof": {
+          "control": "Preuve",
+          "data": "Certificat d’origine, déclaration d’origine, facture et transport",
+          "decision": "Conserver la preuve selon l’accord concerné."
+        },
+        "aml": {
+          "control": "Conformité LCB-FT",
+          "data": "Pays des parties, bénéficiaires effectifs, banque, listes à date",
+          "decision": "Contrôle fondé sur le risque, escalade si nécessaire."
+        },
+        "exchange": {
+          "control": "Réglementation des changes",
+          "data": "Domiciliation, autorisations et apurement selon le cas",
+          "decision": "Ne pas substituer l’accord commercial au contrôle bancaire."
+        },
+        "audit": {
+          "control": "Calcul et audit",
+          "data": "Base douanière, taux de droit commun / préférentiel, date, source",
+          "decision": "Justifier l’écart et conserver la version du référentiel."
+        }
+      },
+      "zlecafLists": "ZLECAf, démantèlement : les Douanes distinguent les listes A (produits non sensibles), B (produits sensibles) et C (produits exclus), ainsi que le régime général et le traitement de réciprocité. Le calendrier algérien prévoit l’élimination des droits pour la liste A à partir de 2025 et une réduction progressive pour la liste B à partir de 2026 ; les calendriers diffèrent pour les États soumis à la réciprocité. Des règles d’origine non arrêtées peuvent exclure la préférence. Contrôler la liste tarifaire à la date de l’opération : ne pas appliquer un taux nul à tous les signataires."
+    },
+    "sources": {
+      "title": "Sources officielles",
+      "items": {
+        "R1": "GAFI, listes noire et grise (30/10/2026)",
+        "R2": "GAFI, appel à l’action, octobre 2026",
+        "R3": "GAFI, surveillance renforcée, octobre 2026",
+        "R3b": "GAFI, plénière de juin 2026",
+        "R4": "EUR-Lex, règlement délégué 2016/1675 consolidé au 29/01/2026",
+        "R5": "Commission européenne, annonce du 07/12/2026",
+        "R6": "Douanes algériennes, accords préférentiels",
+        "R7": "Ministère du Commerce, GZALE",
+        "R8": "Ministère du Commerce, accord avec l’UE",
+        "R9": "Ministère du Commerce, accord algéro-tunisien",
+        "R10": "Douanes, manuel des règles d’origine",
+        "R11": "Union africaine, registre des signatures et ratifications (22/05/2026)",
+        "R12": "Douanes, application de la ZLECAf et concessions tarifaires",
+        "R13": "Ministère du Commerce, preuves d’origine"
+      },
+      "limits": "Les sources sont datées ou identifiées par leur date de consultation. Le registre de l’Union africaine et la liste des Douanes ont des périmètres et des dates distincts. La liste des accords correspond aux accords identifiés dans les sources officielles, non à une certification exhaustive de tous les traités bilatéraux historiques."
+    },
+    "trade": {
+      "title": "Pays {{country}} : points de vigilance",
+      "unknown": "Pays absent du registre : vérifiez les listes à jour avant l’opération.",
+      "more": "Voir le pays dans le registre"
+    }
+  },
+  "scf": {
+    "title": "Plan de comptes SCF",
+    "intro": "Nomenclature officielle du Système comptable financier (arrêté du 26 juillet 2008, JO n° 19 du 25 mars 2009) : classes 1 à 7, comptes à deux chiffres du cadre et sous-comptes.",
+    "note": "Les comptes en gras font partie du cadre obligatoire. Les sous-comptes peuvent être adaptés à l'entreprise dans le respect du cadre.",
+    "search": "Rechercher un compte",
+    "placeholder": "Numéro (ex. 401) ou intitulé (ex. fournisseurs)",
+    "class": "Classe",
+    "allClasses": "Toutes les classes",
+    "classes": {
+      "1": "Comptes de capitaux",
+      "2": "Comptes d'immobilisations",
+      "3": "Comptes de stocks et en-cours",
+      "4": "Comptes de tiers",
+      "5": "Comptes financiers",
+      "6": "Comptes de charges",
+      "7": "Comptes de produits"
+    },
+    "classTitle": "Classe {{n}} — {{name}}",
+    "balanceSheet": "Bilan",
+    "incomeStatement": "Compte de résultat",
+    "count_one": "{{count}} compte",
+    "count_other": "{{count}} comptes",
+    "page": "JO p. {{page}}"
+  },
+  "adminCountries": {
+    "title": "Pays, risques et accords",
+    "intro": "Mettez à jour le statut GAFI, la liste UE et les accords de chaque pays à chaque nouvelle publication. Chaque modification est historisée.",
+    "add": "Ajouter un pays",
+    "listsTitle": "Dates des listes de référence",
+    "listsHint": "Indiquez la date de la dernière publication prise en compte pour chaque liste.",
+    "lists": {
+      "fatfDate": "Listes GAFI (plénière)",
+      "euDate": "Liste UE (règlement délégué)",
+      "euAnnouncementDate": "Dernière annonce UE",
+      "auRegisterDate": "Registre de l'Union africaine (ZLECAf)",
+      "dgdDate": "Liste DGD des pays ZLECAf"
+    },
+    "saveLists": "Enregistrer les dates",
+    "listsSaved": "Dates des listes enregistrées.",
+    "editTitle": "Modifier {{iso}}",
+    "addTitle": "Nouveau pays",
+    "fields": {
+      "iso": "Code ISO (2 lettres)",
+      "fatf": "Statut GAFI",
+      "fatfMeasure": "Mesure demandée par le GAFI",
+      "euListed": "Inscrit sur la liste UE",
+      "euSection": "Section de la liste UE",
+      "euChange": "Changement annoncé par l’UE",
+      "euAgreement": "Accord d’association UE-Algérie",
+      "gzale": "GZALE (zone arabe de libre-échange)",
+      "bilateral": "Accord bilatéral préférentiel",
+      "zlecafDgd": "Liste DGD ZLECAf",
+      "zlecafSigned": "Signature ZLECAf",
+      "zlecafRatified": "Ratification ZLECAf",
+      "names": "Nom affiché (facultatif)",
+      "note": "Note",
+      "source": "Source",
+      "verifiedAt": "Vérifié le",
+      "decision": "Référence de la décision"
+    },
+    "isoHint": "Code ISO 3166-1 alpha-2, par exemple TN pour la Tunisie.",
+    "zlecafHint": "Laissez vide si le pays n'a pas signé.",
+    "namesHint": "À remplir seulement si le nom standard ne convient pas.",
+    "decisionHint": "Par exemple : plénière GAFI du 24 octobre 2026. Elle apparaît dans l’historique.",
+    "values": {
+      "fatf": {
+        "none": "Non listé",
+        "grey": "Liste grise (surveillance renforcée)",
+        "call_action": "Liste noire (appel à action)"
+      },
+      "fatfMeasure": {
+        "countermeasures": "Contre-mesures",
+        "vigilance": "Vigilance renforcée"
+      },
+      "euChange": {
+        "none": "Aucun",
+        "removal": "Retrait annoncé",
+        "addition": "Ajout annoncé"
+      },
+      "zlecafDgd": {
+        "cited": "Cité par la DGD",
+        "not_cited": "Non cité par la DGD",
+        "divergence": "Divergence à vérifier"
+      }
+    },
+    "none": "—",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer le pays {{iso}} du registre ?",
+    "deleted": "Pays {{iso}} supprimé.",
+    "saved": "Pays {{iso}} enregistré.",
+    "historyTitle": "Historique",
+    "noHistory": "Aucune modification enregistrée.",
+    "actions": {
+      "create": "Création",
+      "update": "Modification",
+      "delete": "Suppression"
+    },
+    "search": "Rechercher un pays",
+    "caption": "Registre des pays",
+    "edit": "Modifier",
+    "editOne": "Modifier {{iso}}"
   }
 }

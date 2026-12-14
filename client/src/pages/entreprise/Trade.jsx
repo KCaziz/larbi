@@ -15,6 +15,7 @@ import { RiskRegister } from './Risks.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { countryAlerts, countryName } from '../../lib/countries.js';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
 // client's screens ECR-0350 to ECR-0371. FINCLUDIA prepares, computes and
@@ -35,6 +36,9 @@ export function TradeSection({ business, can, run }) {
   const operations = useApi('/fin/entreprise/operations');
   const contacts = useApi('/fin/entreprise/tiers');
   const stock = useApi('/fin/entreprise/stock');
+  // R45-A: the register of countries (FATF, EU, agreements), for the points of vigilance of each operation.
+  const register = useApi('/tools/pays');
+  const countries = Object.fromEntries((register.data?.pays ?? []).map((row) => [row.iso, row]));
   const write = can('trade.write');
   const reload = async (action, okKey) => {
     const done = await run(action, okKey);
@@ -57,7 +61,7 @@ export function TradeSection({ business, can, run }) {
 
         {hasMicro && refs.data && <MicroImportRules rules={refs.data.reglesMicroImport} />}
 
-        {write && <NewOperation business={business} contacts={contacts.data?.tiers ?? []} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} run={reload} />}
+        {write && <NewOperation business={business} contacts={contacts.data?.tiers ?? []} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} countries={register.data ? countries : null} run={reload} />}
 
         {operations.status === 'loading' && !operations.data ? (
           <LoadingState />
@@ -66,7 +70,7 @@ export function TradeSection({ business, can, run }) {
         ) : (
           <ul className="business-documents">
             {list.map((op) => (
-              <OperationCard key={op.id} op={op} business={business} write={write} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} run={reload} />
+              <OperationCard key={op.id} op={op} business={business} write={write} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} country={countries[op.country]} run={reload} />
             ))}
           </ul>
         )}
@@ -98,7 +102,30 @@ function MicroImportRules({ rules }) {
   );
 }
 
-function NewOperation({ business, contacts, items, incoterms, run }) {
+/** R45-A: the points of vigilance of a country of the register (FATF, EU list, agreements of Algeria). */
+export function CountryAlert({ iso, row, compact = false }) {
+  const { t, i18n } = useTranslation();
+  if (!iso || iso.length !== 2) return null;
+  if (!row) return compact ? null : <p className="inv-muted country-alert">{t('countries.trade.unknown')}</p>;
+  const alerts = countryAlerts(row, t, i18n.language);
+  const serious = alerts.filter((alert) => alert.level !== 'info');
+  if (compact && serious.length === 0) return null;
+  const shown = compact ? serious : alerts;
+  return (
+    <div className={`country-alert country-alert-${serious[0]?.level ?? 'info'}`} role={serious.length ? 'alert' : undefined}>
+      <strong>{t('countries.trade.title', { country: countryName(row, i18n.language) })}</strong>
+      <ul>
+        {shown.length ? shown.map((alert) => <li key={alert.text}>{alert.text}</li>) : <li>{t('countries.agreements.none')}</li>}
+      </ul>
+      {row.note && !compact && <p className="inv-muted">{row.note}</p>}
+      <a href={`/outils/pays#${row.iso}`} target="_blank" rel="noopener noreferrer">
+        {t('countries.trade.more')}
+      </a>
+    </div>
+  );
+}
+
+function NewOperation({ business, contacts, items, incoterms, countries, run }) {
   const { t } = useTranslation();
   const [form, setForm] = useState({ kind: 'import', label: '', country: '', counterpartyId: '', currency: 'EUR', incoterm: '', namedPlace: '', itemId: '', quantityOrdered: '', plannedAt: '' });
   const [key, setKey] = useState(newIdempotencyKey);
@@ -180,6 +207,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
           </label>
         )}
       </div>
+      {countries && <CountryAlert iso={form.country.trim().toUpperCase()} row={countries[form.country.trim().toUpperCase()]} />}
       {form.kind !== 'export' && (
         <div className="business-form-row">
           <label>
@@ -212,7 +240,7 @@ function NewOperation({ business, contacts, items, incoterms, run }) {
   );
 }
 
-function OperationCard({ op, business, write, items, incoterms, run }) {
+function OperationCard({ op, business, write, items, incoterms, country, run }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const view = op.calcul;
@@ -232,6 +260,7 @@ function OperationCard({ op, business, write, items, incoterms, run }) {
         </span>
         <span className="business-document-state">{t(`business.trade.statuses.${op.status}`)}</span>
       </div>
+      <CountryAlert iso={op.country} row={country} compact />
       {op.incoterm && (
         <p className="inv-muted inv-note">
           {t('business.trade.incotermLine', { code: op.incoterm, version: op.incotermVersion, place: op.namedPlace })}

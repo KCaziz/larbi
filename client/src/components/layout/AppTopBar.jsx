@@ -86,7 +86,7 @@ export default function AppTopBar({ app = 'budget', menu = null, space: spacePro
         {/* The search and the quick add read and write the personal budget. */}
         {/* The budget application (and Gestion commune) search their screens AND the
             person's data; every other window searches the screens of its own menu (2026-12-08). */}
-        {app === 'budget' || app === 'shared' ? <GlobalSearch /> : screens?.length > 0 && <ScreenSearch screens={screens} />}
+        {app === 'budget' || app === 'shared' ? <GlobalSearch /> : screens?.length > 0 && <ScreenSearch screens={screens} references={app !== 'admin' && app !== 'academy'} />}
         {personal && (
           <QuickAddLink className="app-icon-button" title={t('appNav.quickAdd')}>
             <Plus size={18} aria-hidden="true" />

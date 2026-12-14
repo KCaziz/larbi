@@ -37,6 +37,7 @@ import { calculateInvoice, invoiceExcel } from '../controllers/invoice.controlle
 import { compareScenariosSchema, renameScenarioSchema, saveScenarioSchema } from '../validation/scenarios.schemas.js';
 import { asyncRoute, uuidParam } from '../utils/asyncRoute.js';
 import { HttpError } from '../utils/httpError.js';
+import { getCountries } from '../controllers/tradeCountries.controller.js';
 
 // Tools API (P4-01). Every tool is mounted behind toolAccess(<its key>): who may
 // use it is decided once, in constants/tools.js, and enforced here.
@@ -44,6 +45,9 @@ const router = Router();
 router.use(publicReadLimiter);
 
 router.get('/', listTools);
+
+// R45-A: the register of countries for international trade (FATF, EU, agreements), free to read.
+router.get('/pays', asyncRoute(getCountries));
 
 // Bank comparator (P4-06). Unknown rubric or segment: 404, like an unknown page.
 const comparator = Router();

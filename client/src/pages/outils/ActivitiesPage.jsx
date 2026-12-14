@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { BookSearch } from 'lucide-react';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
@@ -44,8 +45,10 @@ function searchActivities(rows, query, filter) {
 
 export default function ActivitiesPage() {
   const { t, i18n } = useTranslation();
-  const [source, setSource] = useState('anae');
-  const [query, setQuery] = useState('');
+  // R45-A: the global search opens a code here (?source=cnrc&q=420101).
+  const [params] = useSearchParams();
+  const [source, setSource] = useState(SOURCES.includes(params.get('source')) ? params.get('source') : 'anae');
+  const [query, setQuery] = useState(params.get('q') ?? '');
   const [filter, setFilter] = useState('');
   const [data, setData] = useState({});
   const [failed, setFailed] = useState(false);

@@ -450,7 +450,7 @@
     },
     "referentiel": {
       "title": "Algeria 2026 reference",
-      "body": "The 22 legal forms, the 21 publics with their action checklists, and the foreign trade and investment procedures."
+      "body": "The 21 legal forms, the 17 publics with their action checklists, and the foreign trade and investment procedures."
     }
   },
   "blogList": {
@@ -950,7 +950,8 @@
       "forum": "Forum",
       "regWatch": "Regulatory watch",
       "dataRequests": "Data requests",
-      "incidents": "Technical incidents"
+      "incidents": "Technical incidents",
+      "countries": "Countries and risks"
     },
     "shell": {
       "title": "Administration",
@@ -5367,9 +5368,20 @@
       "objectifs": "Goals",
       "apprendre": "Learn",
       "explorer": "Explore",
-      "formations": "Formations"
+      "formations": "Formations",
+      "references": "References"
     },
-    "explorerHint": "The bank comparator and job offers are browsed from \"Tools\" for now."
+    "explorerHint": "The bank comparator and job offers are browsed from \"Tools\" for now.",
+    "references": {
+      "scf": "SCF chart of accounts",
+      "anae": "Self-employed activities (ANAE)",
+      "cnrc": "Trade register activities (CNRC)",
+      "formes": "Legal forms",
+      "publics": "Audiences",
+      "pays": "Countries (FATF, EU, agreements)",
+      "more_one": "See the result",
+      "more_other": "See all {{count}} results"
+    }
   },
   "adultOnly": {
     "minor": "This part is not available before 19, the age of civil majority in Algeria. Debts, real patrimony and funding preparation will wait.",
@@ -10065,7 +10077,9 @@
       "OUT-ACTIVITES": "ANAE and CNRC activities",
       "OUT-FORMES": "Legal forms",
       "OUT-PUBLICS": "Publics and checklists",
-      "OUT-INTERNATIONAL": "International procedures"
+      "OUT-INTERNATIONAL": "International procedures",
+      "OUT-PAYS": "Countries, FATF risk and agreements",
+      "OUT-SCF": "SCF chart of accounts"
     },
     "myFavorites": "My favourites",
     "favorite": "Add “{{name}}” to my favourites",
@@ -10134,9 +10148,11 @@
       "OUT-CNAS": "The contributions on a salary, the net and the cost to the employer.",
       "OUT-CASNOS": "The annual contribution of a self-employed person or an auto-entrepreneur.",
       "OUT-ACTIVITES": "Activities open to auto-entrepreneurs and trade register codes.",
-      "OUT-FORMES": "The 22 forms and structures: partners, capital, liability, tax, social security and set-up.",
-      "OUT-PUBLICS": "The 21 publics, their regimes and their action checklists (198 actions).",
-      "OUT-INTERNATIONAL": "Foreign investment, exchange, import, export and taxation of non-residents."
+      "OUT-FORMES": "The 21 forms and structures: decision table, creation checklist and obligations after creation.",
+      "OUT-PUBLICS": "The 17 publics, their path, their obligations and their action checklists (181 actions).",
+      "OUT-INTERNATIONAL": "Foreign investment, exchange, import, export and taxation of non-residents.",
+      "OUT-PAYS": "FATF status, EU list and trade agreements of each country, with the checks to run before an operation.",
+      "OUT-SCF": "The official SCF chart of accounts, searchable by number or title."
     }
   },
   "compare": {
@@ -10809,15 +10825,23 @@
       },
       "referentielForms": {
         "title": "Legal forms in Algeria: EI, EURL, SARL, SPA, SAS…",
-        "description": "The 22 forms and structures of the Algeria 2026 reference: partners, capital, liability, management, tax, social security and set-up."
+        "description": "The 21 forms and structures of the 2026 reference: partners, liability, tax, creation checklist and obligations after creation."
       },
       "referentielPublics": {
         "title": "Publics and checklists: auto-entrepreneur, SME, start-up, exporter…",
-        "description": "The 21 publics of the Algeria 2026 reference with their tax regime, social security and action checklist, deadlines and supporting documents."
+        "description": "The 17 publics of the 2026 reference: qualification, creation path, obligations, dashboard and action checklist."
       },
       "referentielInternational": {
         "title": "Foreign trade and investment in Algeria",
         "description": "Foreign investment, transfer guarantee, AAPI, dividends, transfer pricing, import, export and micro-import: rules and files."
+      },
+      "tradeCountries": {
+        "title": "FATF high-risk countries, EU list and free trade agreements",
+        "description": "FATF black and grey lists, EU list of high-risk third countries, EU-Algeria agreement, GAFTA and AfCFTA: status of each country and checks for imports and exports."
+      },
+      "scfNomenclature": {
+        "title": "Algerian SCF chart of accounts: official list",
+        "description": "The accounts of the Algerian financial accounting system, classes 1 to 7: framework accounts, sub-accounts and search by number or title."
       }
     },
     "templates": {
@@ -14544,7 +14568,9 @@
       "activites": "ANAE / CNRC activities",
       "formes": "Legal forms",
       "publics": "Publics and checklists",
-      "international": "International"
+      "international": "International",
+      "pays": "Countries and risks",
+      "scf": "SCF chart"
     },
     "disclaimer": "An indicative estimate based on the Algeria 2026 reference: standard rates, no exemption or special scheme. It replaces neither the tax office’s or the fund’s opinion, nor an accountant’s.",
     "provisional": "Provisional values: some of the rules used have not yet been confirmed by FINCLUDIA’s administration. The result still needs checking.",
@@ -14761,31 +14787,30 @@
       "socialSecurityHint": "CNAS or CASNOS affiliation number.",
       "tradeRegister": "Trade register number (RC)",
       "optional": "optional",
-      "noTradeRegister": "This legal form has no trade register."
+      "noTradeRegister": "A trade register is not required for this legal form; enter it if there is one."
     },
     "legalForms": {
       "J01": "Sole proprietorship (EI)",
-      "J02": "Auto-entrepreneur (AE)",
-      "J03": "Craftsperson",
-      "J04": "Individual liberal profession",
-      "J05": "EURL (single-member LLC)",
-      "J06": "SARL (LLC)",
-      "J07": "SNC (general partnership)",
-      "J08": "SCS (limited partnership)",
-      "J09": "SPA (joint-stock company)",
-      "J10": "SCA (partnership limited by shares)",
-      "J11": "SPAS / SAS (simplified joint-stock company)",
-      "J12": "SPASU / SASU (single-member SAS)",
-      "J13": "GIE (economic interest group)",
-      "J14": "Joint venture (SEP)",
+      "J02": "EURL (single-member LLC)",
+      "J03": "SARL (LLC)",
+      "J04": "SNC (general partnership)",
+      "J05": "SCS (limited partnership)",
+      "J06": "SPA (joint-stock company)",
+      "J07": "SCA (partnership limited by shares)",
+      "J08": "SPAS / SAS (simplified joint-stock company)",
+      "J09": "SPASU / SASU (single-member SAS)",
+      "J10": "GIE (economic interest group)",
+      "J11": "Joint venture (SEP)",
+      "J12": "Auto-entrepreneur (AE)",
+      "J13": "Craftsperson",
+      "J14": "Individual liberal profession",
       "J15": "Professional civil company",
       "J16": "Association",
       "J17": "Cooperative",
       "J18": "Foreign-owned subsidiary",
       "J19": "Branch of a foreign company",
       "J20": "Liaison office",
-      "J21": "EPE (public economic enterprise)",
-      "J22": "EPIC (public industrial and commercial body)"
+      "J21": "EPE and EPIC (public enterprises)"
     }
   },
   "referentiel": {
@@ -14795,14 +14820,14 @@
     "count_other": "{{count}} results",
     "formes": {
       "title": "Legal forms and structures",
-      "intro": "The 22 forms of the Algeria 2026 reference, from sole proprietorship to EPIC.",
+      "intro": "The 21 forms of the 2026 legal, tax and accounting référentiel: decision table, creation checklist and obligations after creation.",
       "note": "Do not confuse tax status and legal form: IFU or the actual regime is a regime, not a form.",
       "placeholder": "SARL, auto-entrepreneur, IBS…"
     },
     "publics": {
       "title": "Publics and checklists",
-      "intro": "The 21 publics of the reference: regime, social security, set-up, accounting commitments, dashboard and action checklist.",
-      "note": "A company can combine a form, a size, a label and an international activity: compatible paths add up. The J codes refer to the legal forms.",
+      "intro": "The 17 publics of the référentiel: qualification, creation path, obligations, dashboard, controls and checklist of actions.",
+      "note": "A business may combine a form, a size, a label and an international activity: compatible paths add up. A start-up, an SME, an SMI or the diaspora are not legal forms.",
       "placeholder": "start-up, exporter, CASNOS…"
     },
     "international": {
@@ -14813,23 +14838,19 @@
     },
     "fields": {
       "formes": {
+        "partners": "Partners and capital",
+        "liability": "Liability and management",
         "nature": "Nature",
-        "partners": "Partners",
-        "capital": "Capital",
-        "liability": "Liability",
-        "management": "Management",
-        "tax": "Tax",
-        "social": "Social security",
-        "creation": "Set-up and control"
+        "tax": "Taxation",
+        "after": "Obligations after creation"
       },
       "publics": {
-        "definition": "Definition",
-        "forms": "Possible forms",
-        "tax": "Tax regime",
-        "social": "Social security",
-        "creation": "Set-up",
-        "accounting": "Accounting commitments",
-        "dashboard": "Dashboard"
+        "qualification": "Qualification",
+        "creation": "Creation path",
+        "obligations": "Accounting and tax obligations",
+        "dashboard": "Dashboard",
+        "controls": "Controls",
+        "forms": "Legal forms"
       },
       "international": {
         "public": "Public",
@@ -14860,6 +14881,31 @@
       "compliance": "Compliance",
       "label": "Label",
       "investment": "Investment"
+    },
+    "steps": {
+      "summary_one": "Creation checklist: {{count}} step",
+      "summary_other": "Creation checklist: {{count}} steps",
+      "proof": "Proof / contact:",
+      "cbase": "These steps complete the common steps"
+    },
+    "cbase": {
+      "title": "Common creation steps (C-BASE): {{count}} steps",
+      "intro": "The steps shared by every form; each form’s checklist details them."
+    },
+    "keys": {
+      "title": "Reading keys and sources",
+      "sources": "Official sources (consulted on 13 December 2026)",
+      "items": {
+        "F01": "IFU (single flat-rate tax)",
+        "F02": "BNC, simplified regime",
+        "F03": "Actual regime, IRG-BIC",
+        "F04": "Actual regime, IBS",
+        "C01": "Registers (income/expenses, tax)",
+        "C02": "Simplified SCF (cash accounting)",
+        "C03": "Full SCF",
+        "V": "To be validated with the administration before any calculation",
+        "G": "Recommended management practice"
+      }
     }
   },
   "referentielChecklist": {
@@ -14886,5 +14932,298 @@
     "stateOf": "State of action {{id}}",
     "reasonLabel": "Reason for N/A",
     "saveNa": "Mark N/A"
+  },
+  "countries": {
+    "title": "High-risk countries and trade agreements",
+    "intro": "The FATF and European Union lists, and Algeria’s trade agreements (EU, GAFTA, AfCFTA, bilateral agreements), country by country.",
+    "note": "This register keeps apart the money-laundering and terrorist-financing risk (AML/CFT), restrictive measures and customs eligibility for a trade agreement. Being on an AML/CFT list does not by itself forbid trade; a tariff preference never exempts from bank and customs checks.",
+    "updated": "Reference dates: FATF {{fatf}} · EU, consolidated text {{eu}} (announcement of {{euAnnouncement}}) · African Union register {{au}} · Algerian customs {{dgd}}. Check the texts in force before each operation.",
+    "algeria": {
+      "title": "Algeria",
+      "text": "Removed from the FATF grey list on 19 June 2026. The European Commission announced its removal from the EU list on 7 December 2026; the entry into force of this change is not confirmed. For a check subject to EU law, the status of the regulation in force applies until the effective date."
+    },
+    "synthesis": {
+      "title": "Summary",
+      "fatfCall": "FATF, call for action: {{count}} jurisdictions",
+      "fatfGrey": "FATF, increased monitoring (grey list): {{count}} jurisdictions",
+      "eu": "EU, high-risk third countries: {{count}} jurisdictions in the text in force",
+      "euChange": "EU, announced change: {{removals}} removals, {{additions}} additions",
+      "euAgreement": "Algeria–EU agreement: {{count}} member states, in force since 01/09/2005",
+      "gzale": "GAFTA: {{count}} partners applying the programme, excluding Algeria, since 01/01/2009",
+      "zlecaf": "AfCFTA: {{signed}} signatories and {{ratified}} ratifications, Algeria included",
+      "zlecafDgd": "AfCFTA, effective application: {{count}} partners cited by the customs, excluding Algeria",
+      "bilateral": "Other preferential agreements: {{names}} (separate bilateral regimes)"
+    },
+    "search": "Search for a country",
+    "placeholder": "Tunisia, Turkey, FR…",
+    "filter": "Show",
+    "filters": {
+      "all": "All countries",
+      "call": "FATF: call for action",
+      "grey": "FATF: grey list",
+      "eu": "EU list in force",
+      "euChange": "EU: announced change",
+      "euAgreement": "EU association agreement",
+      "gzale": "GAFTA",
+      "zlecaf": "AfCFTA",
+      "bilateral": "Bilateral agreement"
+    },
+    "count_one": "{{count}} country",
+    "count_other": "{{count}} countries",
+    "columns": {
+      "country": "Country",
+      "fatf": "FATF",
+      "eu": "EU list",
+      "agreements": "Algeria’s agreements",
+      "note": "Remarks"
+    },
+    "fatf": {
+      "none": "Not listed",
+      "grey": "Grey list (increased monitoring)",
+      "call_action": "Call for action"
+    },
+    "measure": {
+      "countermeasures": "countermeasures",
+      "vigilance": "enhanced due diligence, without a general call for countermeasures"
+    },
+    "eu": {
+      "listed": "Listed (section {{section}})",
+      "notListed": "Not listed",
+      "removal": "removal announced, not in force",
+      "addition": "addition announced, not in force"
+    },
+    "agreements": {
+      "euAgreement": "EU association agreement",
+      "gzale": "GAFTA",
+      "bilateral": "Bilateral agreement",
+      "zlecaf": "AfCFTA: signed on {{signed}}, ratified on {{ratified}}",
+      "zlecafNotRatified": "AfCFTA: signed on {{signed}}, ratification not recorded",
+      "zlecafNotSigned": "AfCFTA: signature not recorded",
+      "none": "No preferential agreement identified",
+      "dgd": {
+        "cited": "applied by the customs",
+        "not_cited": "not cited by the customs",
+        "divergence": "cited by the customs, differs from the AU register"
+      }
+    },
+    "verified": "Checked on {{date}}",
+    "notListedHint": "“Not listed” does not mean there is no risk: AML/CFT measures depend on the framework that applies to the professional and the operation. The FATF does not call for enhanced measures to be applied automatically to the whole grey list: the risk is assessed case by case. These lists do not replace national or international sanctions.",
+    "treaties": {
+      "title": "Algeria’s agreements: nature and timetable",
+      "partner": "Partner",
+      "nature": "Nature",
+      "dates": "Dates",
+      "framework": "Framework / reservation",
+      "rows": {
+        "ue": {
+          "partner": "European Union",
+          "nature": "Association agreement with a free-trade component",
+          "dates": "22/04/2002; applied 01/09/2005",
+          "framework": "Presidential decree 05-159 of 27/04/2005; rules of origin, lists and quotas."
+        },
+        "gzale": {
+          "partner": "GAFTA",
+          "nature": "Agreement to facilitate Arab trade",
+          "dates": "Applied by Algeria 01/01/2009",
+          "framework": "Preferences on originating products; exclusions and certificate."
+        },
+        "zlecaf": {
+          "partner": "AfCFTA",
+          "nature": "African continental agreement",
+          "dates": "Signed 21/03/2018; general entry into force 30/05/2019; applied by Algeria 01/11/2024",
+          "framework": "Law 20-10 of 22/10/2020; decree 21-133 of 05/04/2021; 2024 circulars."
+        },
+        "tunisie": {
+          "partner": "Tunisia",
+          "nature": "Bilateral preferential trade agreement",
+          "dates": "04/12/2008; applied 01/03/2014",
+          "framework": "Decree 10-12 of 11/01/2010; annexes, decree 13-271."
+        },
+        "jordanie": {
+          "partner": "Jordan",
+          "nature": "Bilateral trade cooperation agreement",
+          "dates": "19/05/1997; in force 31/01/1999",
+          "framework": "Decree 98-252 of 08/08/1998; confirm the current terms and any suspension before applying it."
+        }
+      },
+      "doubleCount": "Jordan and Tunisia are already GAFTA partners: do not count them twice. A bilateral preferential agreement is not necessarily a full free-trade area.",
+      "aele": "EFTA: negotiations were reported, but no free-trade agreement signed and in force has been identified. United Kingdom: do not treat it as an EU member after Brexit; any unilateral British regime is distinct from a free-trade agreement.",
+      "euOrigin": "Association agreement: the treatment depends on preferential origin, customs classification, concessions and quotas; check the origin protocol and the applicable proof (EUR.1 or origin declaration as the case may be).",
+      "gzaleNote": "GAFTA: according to the Ministry of Commerce, Algeria is the 18th participant; Mauritania ratified the agreement but froze its participation; Djibouti, Somalia and the Comoros do not take part in the programme. Check excluded products, the certificate of origin and current restrictions.",
+      "zlecafNote": "AfCFTA: the African Union register distinguishes signature, ratification and deposit; the Algerian customs list is updated over time and does not guarantee that a product or shipment is eligible. “Not cited” does not mean final exclusion."
+    },
+    "controls": {
+      "title": "Checks for each operation",
+      "control": "Check",
+      "data": "Data / proof",
+      "decision": "Decision",
+      "rows": {
+        "origin": {
+          "control": "Country and origin",
+          "data": "Seller’s country, shipment, preferential origin and proof",
+          "decision": "Do not confuse country of provenance and origin."
+        },
+        "agreement": {
+          "control": "Agreement and date",
+          "data": "Signed agreement, ratification, bilateral application, date of the operation",
+          "decision": "Choose the agreement that actually applies."
+        },
+        "product": {
+          "control": "Product",
+          "data": "Tariff code, list, quota, exclusion, rule of origin",
+          "decision": "Check the exact rate and the reciprocity condition."
+        },
+        "proof": {
+          "control": "Proof",
+          "data": "Certificate of origin, origin declaration, invoice and transport",
+          "decision": "Keep the proof required by the agreement concerned."
+        },
+        "aml": {
+          "control": "AML/CFT compliance",
+          "data": "Countries of the parties, beneficial owners, bank, lists at the date",
+          "decision": "Risk-based check, escalate if needed."
+        },
+        "exchange": {
+          "control": "Exchange regulations",
+          "data": "Bank domiciliation, authorisations and clearance as the case may be",
+          "decision": "Do not let the trade agreement replace the bank check."
+        },
+        "audit": {
+          "control": "Calculation and audit",
+          "data": "Customs base, ordinary / preferential rate, date, source",
+          "decision": "Justify the difference and keep the version of the register."
+        }
+      },
+      "zlecafLists": "AfCFTA, tariff dismantling: the customs distinguish lists A (non-sensitive products), B (sensitive products) and C (excluded products), as well as the general regime and reciprocity treatment. Algeria’s timetable eliminates duties for list A from 2025 and gradually reduces them for list B from 2026; timetables differ for states subject to reciprocity. Rules of origin not yet adopted may exclude the preference. Check the tariff list at the date of the operation: do not apply a zero rate to every signatory."
+    },
+    "sources": {
+      "title": "Official sources",
+      "items": {
+        "R1": "FATF, black and grey lists (30/10/2026)",
+        "R2": "FATF, call for action, October 2026",
+        "R3": "FATF, increased monitoring, October 2026",
+        "R3b": "FATF, June 2026 plenary",
+        "R4": "EUR-Lex, delegated regulation 2016/1675 consolidated on 29/01/2026",
+        "R5": "European Commission, announcement of 07/12/2026",
+        "R6": "Algerian customs, preferential agreements",
+        "R7": "Ministry of Commerce, GAFTA",
+        "R8": "Ministry of Commerce, agreement with the EU",
+        "R9": "Ministry of Commerce, Algerian–Tunisian agreement",
+        "R10": "Customs, manual of rules of origin",
+        "R11": "African Union, register of signatures and ratifications (22/05/2026)",
+        "R12": "Customs, AfCFTA application and tariff concessions",
+        "R13": "Ministry of Commerce, proofs of origin"
+      },
+      "limits": "Sources are dated or identified by the date they were consulted. The African Union register and the customs list have different scopes and dates. The list of agreements is the one identified in official sources, not an exhaustive certification of every historical bilateral treaty."
+    },
+    "trade": {
+      "title": "{{country}}: points of vigilance",
+      "unknown": "Country not in the register: check the up-to-date lists before the operation.",
+      "more": "See the country in the register"
+    }
+  },
+  "scf": {
+    "title": "SCF chart of accounts",
+    "intro": "Official chart of accounts of the Algerian financial accounting system (SCF, order of 26 July 2008, Official Journal no. 19 of 25 March 2009): classes 1 to 7, two-digit framework accounts and sub-accounts.",
+    "note": "Accounts in bold belong to the mandatory framework. Sub-accounts can be adapted to the business within the framework.",
+    "search": "Search an account",
+    "placeholder": "Number (e.g. 401) or title (e.g. suppliers)",
+    "class": "Class",
+    "allClasses": "All classes",
+    "classes": {
+      "1": "Capital accounts",
+      "2": "Fixed asset accounts",
+      "3": "Inventory and work-in-progress accounts",
+      "4": "Third-party accounts",
+      "5": "Financial accounts",
+      "6": "Expense accounts",
+      "7": "Income accounts"
+    },
+    "classTitle": "Class {{n}} — {{name}}",
+    "balanceSheet": "Balance sheet",
+    "incomeStatement": "Income statement",
+    "count_one": "{{count}} account",
+    "count_other": "{{count}} accounts",
+    "page": "OJ p. {{page}}"
+  },
+  "adminCountries": {
+    "title": "Countries, risks and agreements",
+    "intro": "Update the FATF status, the EU list and the agreements of each country at each new publication. Every change is kept in the history.",
+    "add": "Add a country",
+    "listsTitle": "Dates of the reference lists",
+    "listsHint": "Enter the date of the latest publication taken into account for each list.",
+    "lists": {
+      "fatfDate": "FATF lists (plenary)",
+      "euDate": "EU list (delegated regulation)",
+      "euAnnouncementDate": "Latest EU announcement",
+      "auRegisterDate": "African Union register (AfCFTA)",
+      "dgdDate": "Customs (DGD) list of AfCFTA countries"
+    },
+    "saveLists": "Save the dates",
+    "listsSaved": "List dates saved.",
+    "editTitle": "Edit {{iso}}",
+    "addTitle": "New country",
+    "fields": {
+      "iso": "ISO code (2 letters)",
+      "fatf": "FATF status",
+      "fatfMeasure": "Measure requested by the FATF",
+      "euListed": "On the EU list",
+      "euSection": "Section of the EU list",
+      "euChange": "Change announced by the EU",
+      "euAgreement": "EU-Algeria association agreement",
+      "gzale": "GAFTA (Arab free trade area)",
+      "bilateral": "Bilateral preferential agreement",
+      "zlecafDgd": "Customs (DGD) AfCFTA list",
+      "zlecafSigned": "AfCFTA signature",
+      "zlecafRatified": "AfCFTA ratification",
+      "names": "Displayed name (optional)",
+      "note": "Note",
+      "source": "Source",
+      "verifiedAt": "Checked on",
+      "decision": "Reference of the decision"
+    },
+    "isoHint": "ISO 3166-1 alpha-2 code, for example TN for Tunisia.",
+    "zlecafHint": "Leave empty if the country has not signed.",
+    "namesHint": "Fill in only if the standard name is not suitable.",
+    "decisionHint": "For example: FATF plenary of 24 October 2026. It appears in the history.",
+    "values": {
+      "fatf": {
+        "none": "Not listed",
+        "grey": "Grey list (increased monitoring)",
+        "call_action": "Black list (call for action)"
+      },
+      "fatfMeasure": {
+        "countermeasures": "Countermeasures",
+        "vigilance": "Enhanced due diligence"
+      },
+      "euChange": {
+        "none": "None",
+        "removal": "Removal announced",
+        "addition": "Addition announced"
+      },
+      "zlecafDgd": {
+        "cited": "Listed by the DGD",
+        "not_cited": "Not listed by the DGD",
+        "divergence": "Discrepancy to check"
+      }
+    },
+    "none": "—",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Remove {{iso}} from the register?",
+    "deleted": "Country {{iso}} removed.",
+    "saved": "Country {{iso}} saved.",
+    "historyTitle": "History",
+    "noHistory": "No change recorded.",
+    "actions": {
+      "create": "Creation",
+      "update": "Change",
+      "delete": "Deletion"
+    },
+    "search": "Search a country",
+    "caption": "Register of countries",
+    "edit": "Edit",
+    "editOne": "Edit {{iso}}"
   }
 }

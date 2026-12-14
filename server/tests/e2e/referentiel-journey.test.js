@@ -54,16 +54,24 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
   test('the forms, a public that links to its forms and shows its checklist, the international circuits in Arabic', async () => {
     await b.goto(`${site.url}/outils/formes`);
     assert.ok(await b.waitText(R.formes.intro, 20_000));
-    await b.waitFor("document.querySelectorAll('.referentiel-card').length === 22", 'the 22 forms');
-    await b.type('#referentiel-search', 'SARL');
-    await b.waitFor("document.querySelectorAll('.referentiel-card').length === 1 && !!document.getElementById('J06')", 'only the SARL');
+    await b.waitFor("document.querySelectorAll('.referentiel-card').length === 21", 'the 21 forms');
+    await b.type('#referentiel-search', 'EURL');
+    await b.waitFor("document.querySelectorAll('.referentiel-card').length === 1 && !!document.getElementById('J02')", 'only the EURL');
+
+    // R45-0: each form has its creation checklist and its obligations; the common steps C-BASE and the sources.
+    await b.ev("document.querySelector('#J02 .referentiel-checklist summary').click(); true");
+    assert.ok((await text()).includes('Libérer intégralement les apports en nature'), 'the EURL creation steps');
+    assert.ok(await b.ev("document.querySelectorAll('#C-BASE .referentiel-actions li').length === 9"), 'the 9 common steps');
+    assert.ok(await b.ev("!!document.querySelector('.referentiel-keys a[href=\"https://startup.dz/\"]')"), 'the official sources');
+    await b.ev("document.querySelector('#C-BASE').open = true; document.querySelector('.referentiel-keys').open = true; document.querySelector('#referentiel-search').scrollIntoView(); true");
+    await b.shot('referentiel-formes');
 
     await b.goto(`${site.url}/outils/publics`);
-    await b.waitFor("document.querySelectorAll('.referentiel-card').length === 21", 'the 21 publics');
+    await b.waitFor("document.querySelectorAll('.referentiel-card').length === 17", 'the 17 publics');
     await b.ev("document.querySelector('#P01 .referentiel-checklist summary').click(); true");
     assert.ok((await text()).includes('Contrôler activité dans nomenclature ANAE et carte'), 'the first action of the auto-entrepreneur');
-    assert.ok(await b.clickWhere("e => e.closest('#P05') && e.getAttribute('href') === '/outils/formes#J09'"), 'the PME links to the SPA');
-    await b.waitFor("location.pathname === '/outils/formes' && location.hash === '#J09' && !!document.getElementById('J09')", 'the SPA, on the forms page');
+    assert.ok(await b.clickWhere("e => e.closest('#P05') && e.getAttribute('href') === '/outils/formes#J06'"), 'the PME links to the SPA');
+    await b.waitFor("location.pathname === '/outils/formes' && location.hash === '#J06' && !!document.getElementById('J06')", 'the SPA, on the forms page');
 
     await b.ev("localStorage.setItem('lang', 'ar')");
     await b.goto(`${site.url}/outils/international`);
@@ -78,16 +86,16 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     await b.goto(`${site.url}/pro/fiche`);
     assert.ok(await b.waitText(C.title, 20_000), 'the checklist block');
     assert.ok((await text()).includes(C.defaultHint), 'publics chosen from the PME by default');
-    assert.ok((await text()).includes(progress({ faites: 0, applicables: 9, avancement: 0, na: 0, total: 9 })));
+    assert.ok((await text()).includes(progress({ faites: 0, applicables: 15, avancement: 0, na: 0, total: 15 })));
 
     await choose('#chk-P05-01', 'fait');
-    assert.ok(await b.waitText(progress({ faites: 1, applicables: 9, avancement: 11, na: 0, total: 9 }), 15_000), 'one action done');
+    assert.ok(await b.waitText(progress({ faites: 1, applicables: 15, avancement: 7, na: 0, total: 15 }), 15_000), 'one action done');
 
     await choose('#chk-P05-02', 'na');
     await b.waitFor("!!document.querySelector('#chk-na-P05-02')", 'the reason asked');
     await b.type('#chk-na-P05-02', 'Pas de salarié à ce jour');
     assert.ok(await b.clickContaining(C.saveNa));
-    assert.ok(await b.waitText(progress({ faites: 1, applicables: 8, avancement: 13, na: 1, total: 9 }), 15_000), 'N/A leaves the applicable actions');
+    assert.ok(await b.waitText(progress({ faites: 1, applicables: 14, avancement: 7, na: 1, total: 15 }), 15_000), 'N/A leaves the applicable actions');
     assert.ok((await text()).includes('Pas de salarié à ce jour'), 'the reason is shown');
     await b.shot('referentiel-checklist');
   });

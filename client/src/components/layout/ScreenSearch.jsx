@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { matchScreens, moveInPanel } from '../../lib/screenSearch.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import ReferenceResults from './ReferenceResults.jsx';
+import { useReferenceSearch } from '../../lib/referenceSearch.js';
 import './GlobalSearch.css';
 
 // Screen search of the windows other than the budget application (2026-12-08):
@@ -12,7 +14,7 @@ import './GlobalSearch.css';
 // (`screens`, built by its layout), with the forgiving matcher of
 // lib/screenSearch.js. Keyboard: Ctrl+K (or ⌘K) to search, ↑/↓ to choose,
 // Enter to open, Escape to close.
-export default function ScreenSearch({ screens }) {
+export default function ScreenSearch({ screens, references = false }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -32,6 +34,8 @@ export default function ScreenSearch({ screens }) {
   }, []);
 
   const matches = matchScreens(query, screens);
+  // R45-A: the professional windows also find the references (SCF, CNRC, ANAE, forms, publics, countries).
+  const found = useReferenceSearch(references ? query : '');
   const close = () => {
     setOpen(false);
     setQuery('');
@@ -85,12 +89,13 @@ export default function ScreenSearch({ screens }) {
 
       {open && query.trim().length >= 2 && (
         <div className="global-search-panel" ref={panel}>
-          {matches.length === 0 ? (
+          {matches.length === 0 && found.length === 0 && (
             <div className="global-search-empty">
               <p>{t('search.noResults', { query })}</p>
               <p className="fin-hint">{t('search.screensNoResultsHint')}</p>
             </div>
-          ) : (
+          )}
+          {matches.length > 0 && (
             <div className="global-search-group">
               <h3>{t('search.groups.actions')}</h3>
               {matches.map((screen) => (
@@ -101,6 +106,7 @@ export default function ScreenSearch({ screens }) {
               ))}
             </div>
           )}
+          {references && <ReferenceResults query={query} base="/outils" onPick={close} />}
         </div>
       )}
     </div>

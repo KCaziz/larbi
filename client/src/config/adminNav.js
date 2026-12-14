@@ -1,4 +1,4 @@
-import { Activity, Award, BookOpen, Coins, FileImage, GraduationCap, Handshake, Landmark, LayoutDashboard, Mail, MessageCircleQuestion, MessagesSquare, Newspaper, Receipt, Fingerprint, Settings, ShieldAlert, Users, Target } from 'lucide-react';
+import { Activity, Award, BookOpen, Coins, FileImage, Globe2, GraduationCap, Handshake, Landmark, LayoutDashboard, Mail, MessageCircleQuestion, MessagesSquare, Newspaper, Receipt, Fingerprint, Settings, ShieldAlert, Users, Target } from 'lucide-react';
 
 // Entries of the CMS side menu. The CMS base is shared: each module (articles,
 // newsletter, users, media, certificates, settings...) simply adds its own entry
@@ -20,6 +20,8 @@ export const adminNavItems = [
   { to: '/admin/comparateur', icon: Landmark, labelKey: 'admin.nav.comparator', section: 'finance' },
   // P10-05: the official exchange rates.
   { to: '/admin/cours-devises', icon: Coins, labelKey: 'admin.nav.rates', section: 'finance' },
+  // R45-A: the register of countries (FATF, EU lists, agreements of Algeria).
+  { to: '/admin/pays', icon: Globe2, labelKey: 'admin.nav.countries', section: 'finance' },
   // P13-05, lot G: the partners' offers and requests; the forum's moderation.
   { to: '/admin/partenaires', icon: Handshake, labelKey: 'admin.nav.partners', section: 'finance' },
   { to: '/admin/forum', icon: MessagesSquare, labelKey: 'admin.nav.forum', section: 'content' },

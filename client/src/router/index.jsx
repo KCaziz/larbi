@@ -111,6 +111,9 @@ const appRoutes = {
             { path: 'outils/formes', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'formes' }) },
             { path: 'outils/publics', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'publics' }) },
             { path: 'outils/international', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'international' }) },
+            // R45-A: high-risk countries and Algeria's trade agreements; the SCF nomenclature.
+            { path: 'outils/pays', lazy: lazyPage(() => import('../pages/outils/CountriesPage.jsx')) },
+            { path: 'outils/scf', lazy: lazyPage(() => import('../pages/outils/ScfPage.jsx')) },
             { path: 'outils/credit', lazy: lazyPage(() => import('../pages/outils/CreditSimulatorPage.jsx')) },
             { path: 'outils/fiche-de-paie', lazy: lazyPage(() => import('../pages/outils/PayslipPage.jsx')) },
             { path: 'outils/comparer', lazy: lazyPage(() => import('../pages/outils/ComparePage.jsx')) },
@@ -407,6 +410,11 @@ const adminRoutes = {
                   lazy: lazyPage(() => import('../pages/admin/currencies/CurrencyRatesAdminPage.jsx')),
                 },
                 {
+                  // R45-A: the register of countries (FATF, EU, agreements of Algeria).
+                  path: 'pays',
+                  lazy: lazyPage(() => import('../pages/admin/countries/CountriesAdminPage.jsx')),
+                },
+                {
                   path: 'users',
                   lazy: lazyPage(() => import('../pages/admin/platform/UsersPage.jsx')),
                 },
@@ -493,6 +501,9 @@ const publicPages = () => [
           { path: 'outils/formes', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'formes' }) },
           { path: 'outils/publics', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'publics' }) },
           { path: 'outils/international', lazy: lazyScreen(() => import('../pages/outils/ReferentielPage.jsx'), { screen: 'international' }) },
+          // R45-A: high-risk countries and Algeria's trade agreements; the SCF nomenclature.
+          { path: 'outils/pays', lazy: lazyPage(() => import('../pages/outils/CountriesPage.jsx')) },
+          { path: 'outils/scf', lazy: lazyPage(() => import('../pages/outils/ScfPage.jsx')) },
         ],
       },
       {

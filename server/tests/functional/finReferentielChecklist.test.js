@@ -23,30 +23,30 @@ async function organisation(publicKey) {
 }
 const reason = (response) => response.body?.error?.details?.reason;
 
-describe('R44-07 — the checklists of the référentiel', () => {
+describe('R44-07 / R45-0 — the checklists of the référentiel', () => {
   test('the default publics, N/A with a reason only, and the progress on the applicable actions', async () => {
     const call = await organisation('PUB-09');
     const start = (await call('GET', '/checklist')).body;
-    assert.deepEqual(start.publics, ['P13', 'P14'], 'import-export: professional importer and exporter');
+    assert.deepEqual(start.publics, ['P12', 'P13'], 'import-export: professional importer and exporter');
     assert.equal(start.parDefaut, true);
-    assert.deepEqual(start.suivi.map((row) => [row.public, row.total, row.avancement]), [['P13', 10, 0], ['P14', 11, 0]]);
+    assert.deepEqual(start.suivi.map((row) => [row.public, row.total, row.avancement]), [['P12', 10, 0], ['P13', 11, 0]]);
 
-    assert.equal((await call('PUT', '/checklist/actions/P13-01', { etat: 'fait' })).status, 200);
-    const refused = await call('PUT', '/checklist/actions/P13-02', { etat: 'na', note: '  ' });
+    assert.equal((await call('PUT', '/checklist/actions/P12-01', { etat: 'fait' })).status, 200);
+    const refused = await call('PUT', '/checklist/actions/P12-02', { etat: 'na', note: '  ' });
     assert.equal(refused.status, 422);
     assert.equal(reason(refused), 'naNeedsReason');
-    const na = await call('PUT', '/checklist/actions/P13-02', { etat: 'na', note: 'Pas de domiciliation pour cette opération' });
+    const na = await call('PUT', '/checklist/actions/P12-02', { etat: 'na', note: 'Pas de domiciliation pour cette opération' });
     assert.equal(na.status, 200);
-    assert.equal(na.body.actions['P13-02'].note, 'Pas de domiciliation pour cette opération');
-    const p13 = na.body.suivi.find((row) => row.public === 'P13');
-    assert.deepEqual([p13.faites, p13.na, p13.applicables, p13.avancement], [1, 1, 9, 11]);
+    assert.equal(na.body.actions['P12-02'].note, 'Pas de domiciliation pour cette opération');
+    const p12 = na.body.suivi.find((row) => row.public === 'P12');
+    assert.deepEqual([p12.faites, p12.na, p12.applicables, p12.avancement], [1, 1, 9, 11]);
 
-    const back = await call('PUT', '/checklist/actions/P13-01', { etat: 'a_faire' });
-    assert.equal(back.body.actions['P13-01'], undefined, 'an action to do is not stored');
+    const back = await call('PUT', '/checklist/actions/P12-01', { etat: 'a_faire' });
+    assert.equal(back.body.actions['P12-01'], undefined, 'an action to do is not stored');
 
-    assert.equal((await call('PUT', '/checklist/actions/P13-11', { etat: 'fait' })).status, 404, 'P13 has 10 actions');
+    assert.equal((await call('PUT', '/checklist/actions/P12-11', { etat: 'fait' })).status, 404, 'P12 has 10 actions');
     assert.equal((await call('PUT', '/checklist/actions/X01-01', { etat: 'fait' })).status, 404);
-    assert.equal((await call('PUT', '/checklist/actions/P13-03', { etat: 'oui' })).status, 400);
+    assert.equal((await call('PUT', '/checklist/actions/P12-03', { etat: 'oui' })).status, 400);
   });
 
   test('the publics chosen replace the default; the states of a public taken out come back with it', async () => {
@@ -64,7 +64,27 @@ describe('R44-07 — the checklists of the référentiel', () => {
     assert.equal(again.body.actions['P05-01'].etat, 'fait');
 
     assert.equal((await call('PUT', '/checklist/publics', { publics: [] })).status, 400);
-    assert.equal((await call('PUT', '/checklist/publics', { publics: ['P22'] })).status, 400);
+    assert.equal((await call('PUT', '/checklist/publics', { publics: ['P18'] })).status, 400);
     assert.equal((await call('PUT', '/checklist/publics', { publics: ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07'] })).status, 400);
+  });
+
+  test('R45-0: a state saved in the former numbering is carried over to the new one', async () => {
+    const call = await organisation('PUB-06');
+    const business = await t.prisma.finBusiness.findFirst({ where: { publicKey: 'PUB-06' }, orderBy: { createdAt: 'desc' } });
+    // 0.7.0: « Grande entreprise » (P06) and « Profession libérale » (P07) retained, the first action of each done.
+    await t.prisma.finBusiness.update({
+      where: { id: business.id },
+      data: { checklist: { publics: ['P06', 'P07'], actions: { 'P06-01': { etat: 'fait', le: '2026-12-13' }, 'P07-02': { etat: 'na', le: '2026-12-13', note: 'Sans objet' } } } },
+    });
+    const moved = (await call('GET', '/checklist')).body;
+    assert.deepEqual(moved.publics, ['P04', 'P05'], 'large company -> P05, liberal profession -> P04');
+    assert.equal(moved.parDefaut, false);
+    assert.equal(moved.actions['P04-02'].etat, 'na');
+    assert.equal(Object.values(moved.actions).filter((a) => a.etat === 'fait').length, 1);
+    // The next change writes the new numbering.
+    await call('PUT', '/checklist/actions/P04-01', { etat: 'fait' });
+    const saved = await t.prisma.finBusiness.findUnique({ where: { id: business.id }, select: { checklist: true } });
+    assert.equal(saved.checklist.v, 2);
+    assert.deepEqual(saved.checklist.publics, ['P04', 'P05']);
   });
 });
