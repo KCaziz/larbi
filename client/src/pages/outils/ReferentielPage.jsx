@@ -12,6 +12,8 @@ import Section from '../../components/ui/Section.jsx';
 import { FiscalSocialTabs } from './FiscalSocialPage.jsx';
 import { matches, useReferentiel } from './referentielData.js';
 import { PublicRegimeFacts } from './RegimeGuide.jsx';
+import { useAuth } from '../../auth/useAuth.js';
+import { CLOSEST_MODEL, MODEL_OF_REFERENTIEL_PUBLIC, loadProjectModels } from '../projets/projectModels.js';
 import './FiscalSocial.css';
 
 // R44-07 (2026-12-12): the client's référentiel, read-only — the legal forms, the publics with their checklists and
@@ -94,6 +96,45 @@ export function ChecklistActionText({ action }) {
   );
 }
 
+
+// The titles of the project models, loaded once for the page of the publics.
+let modelTitles = null;
+function useModelTitles() {
+  const [titles, setTitles] = useState(modelTitles);
+  useEffect(() => {
+    if (titles) return undefined;
+    let alive = true;
+    loadProjectModels()
+      .then((data) => {
+        modelTitles = Object.fromEntries(data.models.map((m) => [m.id, m.title]));
+        if (alive) setTitles(modelTitles);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [titles]);
+  return titles;
+}
+
+/** 2026-12-15 (« des intégrations pour chaque public cible »): the project model a public starts from. */
+function PublicProjectModel({ publicId }) {
+  const { t } = useTranslation();
+  const { status } = useAuth();
+  const titles = useModelTitles();
+  const id = MODEL_OF_REFERENTIEL_PUBLIC[publicId];
+  if (!id || !titles) return null;
+  const label = `${id} ${titles[id] ?? ''}`.trim();
+  return (
+    <div>
+      <dt>{t('referentiel.fields.publics.project')}</dt>
+      <dd>
+        {status === 'authenticated' ? <Link to={{ pathname: '/projets/referentiel', hash: id }}>{label}</Link> : label}
+        {CLOSEST_MODEL.includes(publicId) && <span className="activities-meta"> ({t('referentiel.closestModel')})</span>}
+      </dd>
+    </div>
+  );
+}
 export default function ReferentielPage({ screen }) {
   const { t } = useTranslation();
   const { hash, pathname } = useLocation();
@@ -190,6 +231,8 @@ export default function ReferentielPage({ screen }) {
                     )}
                     {/* R45-E: the tax regime and the social contributions of the public. */}
                     {screen === 'publics' && <PublicRegimeFacts publicId={row.id} />}
+                    {/* 2026-12-15: the project model of the public (référentiel de gestion de projet, GP01–GP12). */}
+                    {screen === 'publics' && <PublicProjectModel publicId={row.id} />}
                   </dl>
                   {screen === 'formes' && (
                     <details className="referentiel-checklist">

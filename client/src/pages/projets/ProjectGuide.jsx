@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DocumentReader, { DocTable } from '../outils/DocumentReader.jsx';
@@ -13,11 +14,11 @@ import './Projects.css';
 // base, SWOT, SMART, BMC, execution, financial integration, adaptation, worked cases, specifications, forms).
 // Written in French: shown as written.
 
-function ModelCard({ model }) {
+function ModelCard({ model, open = false }) {
   const plan = model.plan ?? {};
   const unit = plan.unit === 'M' ? 'M' : 'S';
   return (
-    <details className="gp-card" id={model.id}>
+    <details className="gp-card" id={model.id} open={open || undefined}>
       <summary>
         <span className="activities-code">{model.id}</span> {model.title}
       </summary>
@@ -60,6 +61,8 @@ function ModelCard({ model }) {
 export function ProjectGuide() {
   const { t, i18n } = useTranslation();
   const [data, setData] = useState(null);
+  // 2026-12-15: a model opened from its public (« #GP01 »), unfolded and shown.
+  const { hash } = useLocation();
   useEffect(() => {
     let alive = true;
     loadProjectModels()
@@ -69,6 +72,9 @@ export function ProjectGuide() {
       alive = false;
     };
   }, []);
+  useEffect(() => {
+    if (data && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+  }, [data, hash]);
   if (!data) return <LoadingState />;
   return (
     <section aria-labelledby="project-guide" className="project-guide">
@@ -78,7 +84,7 @@ export function ProjectGuide() {
         <h3 id="project-guide" className="pilot-subtitle">{t('projectsSpace.guide.models')}</h3>
         <div className="gp-list">
           {data.models.map((m) => (
-            <ModelCard key={m.id} model={m} />
+            <ModelCard key={m.id} model={m} open={hash === `#${m.id}`} />
           ))}
         </div>
         <h3 className="pilot-subtitle">{t('projectsSpace.guide.method')}</h3>

@@ -1,0 +1,45 @@
+
+---- Suivi (2026-12-15) ----
+- Schéma comptable depuis l'espace auto-entrepreneur : corrigé, la page reste dans le menu de l'espace d'où on l'ouvre (idem IFU, CNAS, CASNOS, activités, formes, publics, pays, plan SCF, SCF officiel).
+- Référentiel de gestion de projet par public : le modèle GP du public s'affiche sur l'accueil de chaque organisation et sur la page Publics (P01–P17), avec lien vers le modèle et création d'un dossier de projet.
+
+==================== RESTE À FAIRE (relevé du 2026-12-15) ====================
+Source : retours du client + relecture des 5 documents de « complement 2/ » comparés à ce qui est réellement branché dans les espaces.
+
+A. SCHÉMAS COMPTABLES (bug sur tous les publics)
+A1. La correction du 15/12 (pages de référence communes à tous les espaces) n'est PAS encore en ligne : refaire le paquet puis retester sur fincludia.com avec un compte de chaque public (AE, micro-import, TPE, profession libérale, startup, PME, PMI, import-export, diaspora).
+A2. Sur la page Schémas comptables (et Plan SCF, SCF officiel, IFU, CNAS, CASNOS, formes, publics, pays), le bouton « Retour : Outils » renvoie au catalogue de la gestion budgétaire : il doit ramener à l'espace d'où l'on vient (pro, international, cabinet, projets).
+A3. Les liens « Schémas comptables de ce compartiment » s'affichent seulement sous quelques onglets (achats, stock, production, ventes, RH, paie, financement, risques, passage à une structure supérieure, import-export, comptabilité) : vérifier chaque onglet de chaque public et compléter (trésorerie, immobilisations, dettes, clôture/inventaire = chapitres 04 et 08, international/devises = chapitre 07).
+A4. Les schémas doivent dépendre du public (manuel, chapitre 11 « Adaptation aux publics ») : un auto-entrepreneur, un micro-importateur ou une profession libérale ne tiennent pas la comptabilité SCF complète → leur proposer le registre recettes/dépenses et seulement les schémas qui les concernent, pas les 185.
+A5. La saisie d'une écriture à partir d'un schéma n'existe que dans la comptabilité (publics avec livres : startup, PME, PMI, import-export). Proposer le schéma au moment de l'opération elle-même (facture, achat, paie, opération d'import) pour les publics concernés.
+
+B. GESTION DE PROJET (le client : « il n'y a que le référentiel, les intégrations n'ont pas été faites »)
+B1. Aujourd'hui le dossier de projet (SWOT, SMART, BMC, chronogramme, indicateurs) vit uniquement dans l'espace Projets ; l'onglet « Projets » de chaque organisation ne fait que renvoyer vers cet espace. À faire : intégrer le dossier dans l'espace de chaque public (onglet Projets de l'organisation = le dossier lui-même, pré-rempli avec le modèle GP du public).
+B2. Brancher chaque modèle GP sur les compartiments existants du public (document, partie 03 « Règles de composition » et 07 « Intégration financière ») : étapes du modèle → tâches qui ouvrent l'onglet concerné (formalités, fiche fiscale, CNAS/CASNOS, banque, import-export…), obligations réglementaires reprises du calendrier fiscal sans être recréées (une obligation = dossier + règle + période), et échéance légale jamais déplacée par un jalon interne (GP-T05, GP-T13).
+B3. Doublon à supprimer : le BMC de l'onglet « Validation » (startups) et celui du dossier de projet doivent être un seul et même canvas ; idem SWOT/SMART s'ils existent ailleurs.
+B4. Extensions par public (partie 03) : employeur, innovation, investissement, import/export, devises, financement — et combinaison de modèles (GP09 PMI + GP12 exportateur, test GP-T02/GP-T15 : obligations communes uniques, opérations distinctes, pas de coût doublé).
+B5. Intégration financière (partie 07) : prévisionnel 36 mois en 3 scénarios (prudent, central, favorable), trésorerie glissante 13 semaines, seuil de rentabilité, BFR, coût final estimé = réalisé + engagé + reste à faire, runway ; rattacher factures, paiements, commandes et écritures au projet par une clé analytique (un engagement n'est ni une charge ni un paiement).
+B6. Tests du document restant à couvrir : GP-T03 (GP03 sans dossier fiscal : aucune déclaration générée), GP-T04 (GP03 → GP04 → GP05, preuves et budget conservés), GP-T06 (cas B : coût final 2,1 M DA, écart +5 %), GP-T07 (cabinet sans mandat : pas d'accès), GP-T08 (hypothèse invalidée → jalon bloqué), GP-T09 (modification approuvée = nouvelle baseline), GP-T10 (clôture : obligation ouverte maintenue, export), GP-T11 (historique des versions du SWOT), GP-T14 (dépendances calculées du chronogramme, cycle refusé, retard propagé).
+B7. Fiches de travail de l'annexe A (cadrage, SWOT, SMART, planning, KPI) : à proposer en formulaires/export.
+
+C. ÉTATS FINANCIERS (le client : « les états financiers aussi »)
+C1. Les états officiels EF01, EF02, EF03, EF06, EF07 ne sont visibles que pour les publics qui tiennent des livres (startup, PME, PMI, import-export). Les autres publics n'ont rien.
+C2. Petites entités (comptabilité de trésorerie) : générer PE01/PE02 (situation de fin d'exercice), PE03 (compte de résultat simplifié) et PE04 (variation de trésorerie) à partir des recettes/dépenses déjà saisies, pour micro-entreprise/TPE, profession libérale, auto-entrepreneur (si éligible selon les seuils), micro-importation.
+C3. Non automatisés aujourd'hui : TCR par fonction, TFT méthode directe (EF05), annexe AN01 à AN06 (immobilisations, amortissements, pertes de valeur, participations, provisions, échéances créances/dettes). À calculer depuis les immobilisations, provisions et tiers déjà saisis.
+C4. Rendre les états accessibles depuis l'accueil / le pilotage de chaque organisation (pas seulement Comptabilité → « États officiels ») et dans l'espace Cabinet pour les dossiers clients.
+
+D. AUTRES INTÉGRATIONS DES DOCUMENTS NON FAITES
+D1. Manuel SCF, chapitre 09 « Comptabilité analytique » : axes analytiques indépendants (projet, centre, produit, client), répartition à 100 %, centres auxiliaires/principaux, coût d'achat, de production, de revient, résultat analytique rapproché de la comptabilité (cas PMI à deux produits). Aujourd'hui il n'existe que des centres de coûts simples.
+D2. Manuel SCF, chapitre 11 « Matrice des parcours » : pour chaque public, les indicateurs attendus (AE : CA cumulé / plafond, provision fiscale et sociale ; micro-import : coût rendu par lot, nombre de voyages ; profession libérale : temps facturable ; startup : burn, runway, CAC/LTV ; PMI : coûts standards, rebut, capacité ; import-export : marge par opération, rapatriement, apurement ; cabinet : avancement, anomalies, temps passé). Vérifier chaque tableau de bord et compléter ce qui manque.
+D3. Manuel SCF, chapitre 11.2 : plan de comptes avec libellés arabes, multi-devises (gain/perte de change à l'écriture), contrepassation auditée au lieu de suppression, règles fiscales « validé / à valider » (aucune règle non validée ne déclenche un calcul opposable).
+D4. Référentiel juridique 2026 : les obligations « après création » de chaque forme (J01–J21) et le parcours de chaque public (P01–P17) sont affichés dans les pages de référence ; vérifier qu'ils alimentent bien la checklist, le calendrier fiscal et les tâches de chaque organisation (« le référentiel devra alimenter et consolider les compartiments déjà existants »).
+D5. Pays GAFI/UE : la liste est à tenir à jour dans l'administration (Pays et risques) à chaque plénière GAFI et à chaque règlement UE.
+
+E. EN ATTENTE DU CLIENT
+E1. Label startup : confirmer la durée d'exonération 4 + 2 ans et le maintien des cotisations CNAS/CASNOS pendant le label (son propre référentiel dit « sans dispense générale »).
+E2. Délai de déclaration CNAS : 15 jours (référentiel) ou 30 jours (paie actuelle) ?
+E3. Modèles de projet des publics sans modèle propre (incubateur, scale-up, investisseur étranger, cabinet, association) : le modèle le plus proche est proposé, à valider.
+E4. Paiement en ligne des factures des entreprises (Chargily par entreprise) : à décider.
+
+F. MISE EN LIGNE
+F1. Refaire le paquet larbi-en-ligne avec toutes les corrections du 15/12, importer mise-a-jour-base.sql, puis retester les points A à C en ligne.

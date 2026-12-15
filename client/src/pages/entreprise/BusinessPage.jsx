@@ -30,6 +30,7 @@ import { PayrollSection } from './Payroll.jsx';
 import { StaffSection } from './Staff.jsx';
 import { LedgerSection } from './Ledger.jsx';
 import { SchemaLinks } from './SchemaLinks.jsx';
+import { ProjectModelLinks } from './ProjectModelLinks.jsx';
 import { TaxSection } from './Tax.jsx';
 import { FirmsSection } from './Firms.jsx';
 import { WatchSection } from './Watch.jsx';
@@ -414,6 +415,8 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
           {/* R45-D: the accounting schemes of the compartment's operations. */}
           <SchemaLinks tab={current} />
+          {/* 2026-12-15: the project model of the organisation's public, on its home. */}
+          {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} />}
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
           {current === 'validation' && (

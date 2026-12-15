@@ -200,4 +200,28 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     await b.ev("document.getElementById('scfo-search').scrollIntoView({ block: 'start' }); true");
     await b.shot('scf-officiel');
   });
+
+  test('2026-12-15: a scheme opened from the professional space keeps its menu, even for an account without the budget', async () => {
+    // The client, from the auto-entrepreneur space: « schéma comptable » landed in the budget management.
+    await t.prisma.user.update({ where: { id: owner.id }, data: { spaces: ['professionnel'] } });
+    await b.goto(`${site.url}/pro/comptabilite?public=PUB-06`);
+    assert.ok(await b.waitFor("!!document.querySelector('.schema-links a')", 'the schemes of the compartment', 20_000));
+    await b.ev("document.querySelector('.schema-links a').click(); true");
+    await b.waitFor("document.querySelectorAll('.schema-card').length > 0", 'the schemes', 20_000);
+    assert.equal(await b.ev('location.pathname'), '/app/outils/schemas-comptables');
+    assert.ok(await b.ev("!!document.querySelector('.app-sidebar a[href^=\"/pro\"], aside a[href^=\"/pro/\"]')"), 'the menu of the professional space');
+    assert.ok(!(await b.ev("!!document.querySelector('aside a[href=\"/app/budgets\"]')")), 'not the budget management');
+    await b.shot('schemas-depuis-pro');
+
+    // The project model of the public: on the home of the organisation (a PME → GP08), then unfolded in the project space.
+    await b.goto(`${site.url}/pro?public=PUB-06`);
+    assert.ok(await b.waitFor("!!document.querySelector('.project-model-links a[href=\"/projets/referentiel#GP08\"]')", 'the project model of the PME', 20_000));
+    await b.shot('pro-modele-projet');
+    await b.ev("document.querySelector('.project-model-links a[href=\"/projets/referentiel#GP08\"]').click(); true");
+    await b.waitFor("location.pathname === '/projets/referentiel' && document.getElementById('GP08')?.open === true", 'the model GP08, open', 20_000);
+
+    // And on the page of the publics: each public names its model.
+    await b.goto(`${site.url}/outils/publics`);
+    await b.waitFor("!!document.querySelector('#P01 a[href=\"/projets/referentiel#GP01\"]') && !!document.querySelector('#P13 a[href=\"/projets/referentiel#GP12\"]')", 'the models of the publics', 20_000);
+  });
 });

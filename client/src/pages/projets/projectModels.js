@@ -92,3 +92,42 @@ export function switchModel(dossier, model) {
     indicators: merge(dossier.indicators, proposal.indicators, 30, 'I'),
   };
 }
+
+// 2026-12-15 (the client: « le référentiel de gestion de projet doit avoir des intégrations pour chaque public cible,
+// tout comme les schémas comptables »): the business model of each public. The organisations' publics mirror
+// MODEL_OF_PUBLIC of server/src/constants/finProjectDossier.js.
+export const MODEL_OF_PUBLIC = {
+  'PUB-01': 'GP07',
+  'PUB-02': 'GP01',
+  'PUB-03': 'GP03',
+  'PUB-04': 'GP04',
+  'PUB-05': 'GP06',
+  'PUB-06': 'GP08',
+  'PUB-07': 'GP09',
+  'PUB-08': 'GP02',
+  'PUB-09': 'GP11',
+  'PUB-10': 'GP10',
+};
+// The publics P01–P17 of the legal référentiel. The document's own references (« Raccordement : P01… ») follow an
+// older numbering: matched here by the public each model describes. Incubator, cabinet and association have no
+// model of their own: the closest one is proposed (CLOSEST_MODEL), and can be changed in the project file.
+export const MODEL_OF_REFERENTIEL_PUBLIC = {
+  P01: 'GP01',
+  P02: 'GP02',
+  P03: 'GP06',
+  P04: 'GP07',
+  P05: 'GP08',
+  P06: 'GP09',
+  P07: 'GP03',
+  P08: 'GP04',
+  P09: 'GP05',
+  P10: 'GP03',
+  P11: 'GP05',
+  P12: 'GP11',
+  P13: 'GP12',
+  P14: 'GP10',
+  P15: 'GP10',
+  P16: 'GP07',
+  P17: 'GP06',
+};
+export const CLOSEST_MODEL = ['P10', 'P11', 'P15', 'P16', 'P17'];

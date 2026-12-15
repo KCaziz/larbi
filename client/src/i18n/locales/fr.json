@@ -15371,7 +15371,8 @@
         "obligations": "Obligations comptables et fiscales",
         "dashboard": "Tableau de bord",
         "controls": "Contrôles",
-        "forms": "Formes juridiques"
+        "forms": "Formes juridiques",
+        "project": "Gestion de projet"
       },
       "international": {
         "public": "Public",
@@ -15427,7 +15428,8 @@
         "V": "Point à valider auprès de l’administration avant tout calcul",
         "G": "Bonne pratique de gestion recommandée"
       }
-    }
+    },
+    "closestModel": "modèle le plus proche, modifiable dans le dossier"
   },
   "referentielChecklist": {
     "title": "Checklists du référentiel Algérie 2026",
@@ -15810,5 +15812,11 @@
     },
     "count_one": "{{count}} schéma",
     "count_other": "{{count}} schémas"
+  },
+  "projectModelLinks": {
+    "title": "Gestion de projet de votre activité",
+    "mode": "Mode proposé",
+    "open": "Voir le modèle {{id}} en entier",
+    "create": "Créer un dossier de projet"
   }
 }

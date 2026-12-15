@@ -37,6 +37,9 @@ const COMMON_APP_PAGES = [
   /^\/app\/(progression|certificats|notifications|mes-cohortes|partenaire)\/?$/,
   /^\/app\/parametres\/?$/,
   /^\/app\/parametres\/(profil|fincludia|confiance|formations|paiements|premium)\/?$/,
+  // 2026-12-15 (the client: « schéma comptable » opened from the auto-entrepreneur space landed in the budget
+  // management): the references every space links to keep the menu of the space they were opened from.
+  /^\/app\/outils\/(ifu|cnas|casnos|activites|formes|publics|international|pays|scf|scf-officiel|schemas-comptables)\/?$/,
 ];
 export const isCommonAppPage = (pathname) => COMMON_APP_PAGES.some((pattern) => pattern.test(pathname));
 

@@ -2360,3 +2360,13 @@ span.business-document-warning {
   margin: 6px 0 0;
   padding-inline-start: 20px;
 }
+
+/* 2026-12-15: the project model of the organisation's public. */
+.project-model-links ol {
+  margin: 6px 0;
+  padding-inline-start: 20px;
+}
+
+.project-model-actions {
+  margin-block-end: 0;
+}

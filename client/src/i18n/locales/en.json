@@ -15370,7 +15370,8 @@
         "obligations": "Accounting and tax obligations",
         "dashboard": "Dashboard",
         "controls": "Controls",
-        "forms": "Legal forms"
+        "forms": "Legal forms",
+        "project": "Project management"
       },
       "international": {
         "public": "Public",
@@ -15426,7 +15427,8 @@
         "V": "To be validated with the administration before any calculation",
         "G": "Recommended management practice"
       }
-    }
+    },
+    "closestModel": "closest model, can be changed in the file"
   },
   "referentielChecklist": {
     "title": "Algeria 2026 reference checklists",
@@ -15809,5 +15811,11 @@
     },
     "count_one": "{{count}} scheme",
     "count_other": "{{count}} schemes"
+  },
+  "projectModelLinks": {
+    "title": "Project management for your activity",
+    "mode": "Suggested mode",
+    "open": "See the full model {{id}}",
+    "create": "Create a project file"
   }
 }
