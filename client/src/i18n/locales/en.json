@@ -11031,6 +11031,14 @@
       "scfNomenclature": {
         "title": "Algerian SCF chart of accounts: official list",
         "description": "The accounts of the Algerian financial accounting system, classes 1 to 7: framework accounts, sub-accounts and search by number or title."
+      },
+      "scfOfficial": {
+        "title": "Official SCF: financial statements EF01 to EF07 and annex",
+        "description": "The Algerian SCF as published in the Official Journal: thresholds, statement models, account correspondences, annex, valuation rules and glossary."
+      },
+      "accountingSchemes": {
+        "title": "SCF accounting schemes: 185 standard entries",
+        "description": "Standard entries of the Algerian SCF by operation: purchases, sales, inventory, payroll, fixed assets, financing, import-export, VAT, closing."
       }
     },
     "templates": {

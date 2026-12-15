@@ -11032,6 +11032,14 @@
       "scfNomenclature": {
         "title": "Plan de comptes SCF algérien : nomenclature officielle",
         "description": "Les comptes du Système comptable financier algérien, classes 1 à 7 : comptes du cadre, sous-comptes et recherche par numéro ou intitulé."
+      },
+      "scfOfficial": {
+        "title": "SCF officiel : états financiers EF01 à EF07 et annexe",
+        "description": "Le SCF algérien publié au JO : seuils, modèles des états financiers, correspondances des comptes, annexe, règles d’évaluation et glossaire."
+      },
+      "accountingSchemes": {
+        "title": "Schémas comptables SCF : 185 écritures types",
+        "description": "Les écritures types du SCF algérien par opération : achats, ventes, stocks, paie, immobilisations, financement, import-export, TVA, clôture."
       }
     },
     "templates": {

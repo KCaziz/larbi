@@ -39,6 +39,9 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     await b.type('#identity-profile-annualRevenue', '2500000');
     await b.type('#identity-profile-headcount', '1');
     assert.ok(await choose('#identity-profile-holderSocial', 'casnos'));
+    // R45: VAT liability and accounting regime (optional).
+    assert.ok(await choose('#identity-profile-vatStatus', 'assujetti'));
+    assert.ok(await choose('#identity-profile-accountingRegime', 'C03'));
   };
 
   before(async () => {
@@ -95,7 +98,7 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     assert.deepEqual(user.spaces, ['cabinet']);
     assert.equal(user.proIdentity.legalForm, 'J14');
     assert.equal(user.proIdentity.tradeRegister, null);
-    assert.deepEqual(user.proIdentity.profile, { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 2500000, headcount: 1, holderSocial: 'casnos', firmKind: 'expert_comptable', orderNumber: 'OEC-16-0042' });
+    assert.deepEqual(user.proIdentity.profile, { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 2500000, headcount: 1, holderSocial: 'casnos', firmKind: 'expert_comptable', orderNumber: 'OEC-16-0042', vatStatus: 'assujetti', accountingRegime: 'C03' });
   });
 
   test('the sidebar opens the team, where the manager adds a colleague', async () => {

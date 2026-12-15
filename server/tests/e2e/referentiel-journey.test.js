@@ -172,6 +172,17 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     assert.match(total.replace(/[\s\u00a0\u202f]/g, ' '), /1 119 000/, 'capital 1 000 000 + receivable 119 000');
     await b.ev("document.getElementById('official-ef01').scrollIntoView({ block: 'start' }); true");
     await b.shot('ledger-official-statements');
+    // R45: EF06 (indirect method) and EF07, their checks, and the note on what is not automated.
+    assert.ok(await b.waitFor("!!document.querySelector('#official-ef06 tr[data-key=variation]') && !!document.querySelector('#official-ef07')", 'EF06 and EF07'));
+    const cash = await b.ev("document.querySelector('#official-ef06 tr[data-key=cloture] td').textContent");
+    assert.match(cash.replace(/[\s\u00a0\u202f]/g, ' '), /1 000 000/, 'the closing treasury: the bank');
+    const equity = await b.ev(`document.querySelector('#official-ef07 tr[data-key="${year}-cloture"] td:last-child').textContent`);
+    assert.match(equity.replace(/[\s\u00a0\u202f]/g, ' '), /1 100 000/, 'capital 1 000 000 + result 100 000');
+    assert.ok((await text()).includes(L.official.cashOk), 'the flows explain the treasury');
+    assert.ok((await text()).includes(L.official.equityOk), 'EF07 = balance sheet');
+    assert.ok((await text()).includes(L.official.notAutomated.slice(0, 40)));
+    await b.ev("document.getElementById('official-ef06').scrollIntoView({ block: 'start' }); true");
+    await b.shot('ledger-official-cash-flows');
 
     // The schemes of a chapter, then the texts of the State.
     await b.goto(`${site.url}/outils/schemas-comptables?chapitre=05`);

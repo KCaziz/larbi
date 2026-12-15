@@ -64,6 +64,11 @@ describe('an import operation, end to end', { skip: findChrome() ? false : 'no C
     assert.ok(await b.waitFor("document.querySelectorAll('#operation-incoterm option').length > 1 && document.querySelectorAll('#operation-item option').length > 1", 'the lists', 15_000));
     await b.type('#operation-label', 'Pièces Valence');
     await b.type('#operation-country', 'ES');
+    // R45: origin, agreement claimed and tariff code.
+    await b.type('#operation-origin', 'EG');
+    await choose('#operation-agreement', 'ue');
+    await b.type('#operation-tariff', '8708.99');
+    assert.ok(await b.waitText(T.agreementNotInRegister.split('«')[0].trim(), 10_000), 'the EU agreement is not given to Egypt (GZALE only)');
     await choose('#operation-incoterm', 'FOB');
     assert.ok(await b.waitFor("!!document.querySelector('#operation-place')", 'the named place', 5000));
     await b.type('#operation-place', 'Port de Valence');
@@ -73,6 +78,7 @@ describe('an import operation, end to end', { skip: findChrome() ? false : 'no C
     await button(T.create);
     assert.ok(await b.waitText(T.created, 10_000));
     assert.ok(await b.waitFor("document.body.textContent.includes('OP-')", 'the reference', 10_000));
+    assert.ok(await b.waitFor("document.body.textContent.includes('8708.99')", 'the tariff code on the card', 10_000));
   });
 
   test('three costs, one in euros at a dated rate: 1 280 000 landed, said to exclude duties', async () => {
