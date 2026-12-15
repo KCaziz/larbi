@@ -1,5 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { PRO_IDENTITY_SPACES, missingIdentity } from '../constants/proIdentity.js';
+import { cleanProfile, profileKindOf } from '../constants/activityProfile.js';
 
 // 2026-12-12 (the client): first and last name for every account; the
 // professional identity for the accounts of a professional space, before that
@@ -12,22 +13,23 @@ export const needsProIdentity = (spaces) => spaces.some((space) => PRO_IDENTITY_
 
 const IDENTITY_FIELDS = ['companyName', 'legalForm', 'taxId', 'statisticalId', 'socialSecurityNumber', 'tradeRegister'];
 
-/** What is stored: a company not created keeps none of the company fields. */
-function cleaned(identity) {
+/** What is stored: a company not created keeps none of the company fields; the profile, its kind's fields only. */
+function cleaned(identity, kind) {
   const row = { companyCreated: identity.companyCreated };
   for (const key of IDENTITY_FIELDS) row[key] = identity.companyCreated ? (identity[key] || null) : null;
+  row.profile = cleanProfile(identity.profile, kind);
   return row;
 }
 
 /** Refuses an identity that misses what its situation requires, naming the fields. */
-export function assertIdentity(identity) {
-  const missing = missingIdentity(identity);
+export function assertIdentity(identity, kind = null) {
+  const missing = missingIdentity(identity, kind);
   if (missing.length > 0) throw new HttpError(422, 'The professional identity is incomplete', { reason: 'identityIncomplete', fields: missing });
-  return cleaned(identity);
+  return cleaned(identity, kind);
 }
 
-export async function saveProIdentity(db, userId, identity) {
-  const data = assertIdentity(identity);
+export async function saveProIdentity(db, userId, identity, kind = null) {
+  const data = assertIdentity(identity, kind);
   return db.userProIdentity.upsert({ where: { userId }, update: data, create: { userId, ...data } });
 }
 
@@ -40,11 +42,13 @@ export async function identityOf(db, user, spaces) {
   let identity = null;
   if (required) {
     identity = user.proIdentity !== undefined ? user.proIdentity : await db.userProIdentity.findUnique({ where: { userId: user.id } });
-    missing.push(...missingIdentity(identity));
+    missing.push(...missingIdentity(identity, profileKindOf(user.accountType, spaces)));
   }
   return {
     proIdentityRequired: required,
-    identity: identity && Object.fromEntries(['companyCreated', ...IDENTITY_FIELDS].map((key) => [key, identity[key]])),
+    // R45-B: which questions of the activity profile the account answers (its public, the firm, or the common ones).
+    profileKind: required ? profileKindOf(user.accountType, spaces) : null,
+    identity: identity && Object.fromEntries(['companyCreated', ...IDENTITY_FIELDS, 'profile'].map((key) => [key, identity[key] ?? null])),
     identityMissing: missing,
   };
 }

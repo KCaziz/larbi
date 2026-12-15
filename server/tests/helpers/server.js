@@ -169,7 +169,8 @@ export async function boot({ production = false, extra = {}, subscribers = false
         // votre identité » (its own tests remove it: functional/identity.test.js).
         firstName: 'Test',
         lastName: 'User',
-        proIdentity: { create: { companyCreated: false } },
+        // R45-B: and the activity profile, with the questions of every public (each keeps its own).
+        proIdentity: { create: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } } },
         passwordHash: 'not-a-real-hash',
         accountType: 'pme',
         // R22: the three spaces, so a test reaches every route it calls; the

@@ -125,7 +125,7 @@ export async function exportAccountData(prisma, userId) {
       finAgeRange: true,
       finCountry: true,
       finOnboardedAt: true,
-      proIdentity: { select: { companyCreated: true, companyName: true, legalForm: true, taxId: true, statisticalId: true, socialSecurityNumber: true, tradeRegister: true, updatedAt: true } },
+      proIdentity: { select: { companyCreated: true, companyName: true, legalForm: true, taxId: true, statisticalId: true, socialSecurityNumber: true, tradeRegister: true, profile: true, updatedAt: true } },
     },
   });
   const tables = await Promise.all(

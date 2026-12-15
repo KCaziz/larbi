@@ -25,6 +25,11 @@ import { countryAlerts, countryName } from '../../lib/countries.js';
 const today = () => new Date().toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const KINDS = ['micro_import', 'import', 'export'];
+// R45: the agreement claimed for an operation (server/src/constants/finTrade.js) and whether the register gives it to
+// the country of origin — a claimed agreement the register does not give is shown, never refused.
+const AGREEMENTS = ['aucun', 'ue', 'gzale', 'zlecaf', 'bilateral'];
+const AGREEMENT_OF = { ue: (row) => row.euAgreement, gzale: (row) => row.gzale, zlecaf: (row) => Boolean(row.zlecafRatified), bilateral: (row) => row.bilateral };
+const agreementMissing = (agreement, row) => Boolean(row && AGREEMENT_OF[agreement] && !AGREEMENT_OF[agreement](row));
 const COST_KINDS = ['goods', 'transport', 'insurance', 'travel', 'duties', 'customs_fees', 'bank', 'local_transport', 'other'];
 const STATUSES = ['draft', 'ordered', 'shipped', 'closed', 'cancelled'];
 const PIECE_STATUSES = ['missing', 'submitted', 'accepted', 'rejected'];
@@ -70,7 +75,7 @@ export function TradeSection({ business, can, run }) {
         ) : (
           <ul className="business-documents">
             {list.map((op) => (
-              <OperationCard key={op.id} op={op} business={business} write={write} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} country={countries[op.country]} run={reload} />
+              <OperationCard key={op.id} op={op} business={business} write={write} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} country={countries[op.country]} origin={op.originCountry ? countries[op.originCountry] : null} run={reload} />
             ))}
           </ul>
         )}
@@ -127,7 +132,7 @@ export function CountryAlert({ iso, row, compact = false }) {
 
 function NewOperation({ business, contacts, items, incoterms, countries, run }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ kind: 'import', label: '', country: '', counterpartyId: '', currency: 'EUR', incoterm: '', namedPlace: '', itemId: '', quantityOrdered: '', plannedAt: '' });
+  const [form, setForm] = useState({ kind: 'import', label: '', country: '', originCountry: '', agreement: '', tariffCode: '', counterpartyId: '', currency: 'EUR', incoterm: '', namedPlace: '', itemId: '', quantityOrdered: '', plannedAt: '' });
   const [key, setKey] = useState(newIdempotencyKey);
   const set = (field) => (event) => setForm((p) => ({ ...p, [field]: event.target.value }));
 
@@ -140,6 +145,9 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
           kind: form.kind,
           label: form.label.trim(),
           country: form.country.trim().toUpperCase(),
+          ...(form.originCountry.trim() ? { originCountry: form.originCountry.trim().toUpperCase() } : {}),
+          ...(form.agreement ? { agreement: form.agreement } : {}),
+          ...(form.tariffCode.trim() ? { tariffCode: form.tariffCode.trim() } : {}),
           currency: form.currency.trim().toUpperCase(),
           ...(form.counterpartyId ? { counterpartyId: form.counterpartyId } : {}),
           ...(form.incoterm ? { incoterm: form.incoterm, namedPlace: form.namedPlace.trim() } : {}),
@@ -149,7 +157,7 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
         };
         if (await run(() => api.post('/fin/entreprise/operations', body, { idempotencyKey: key }), 'business.trade.created')) {
           setKey(newIdempotencyKey());
-          setForm((p) => ({ ...p, label: '', namedPlace: '', quantityOrdered: '' }));
+          setForm((p) => ({ ...p, label: '', namedPlace: '', quantityOrdered: '', originCountry: '', agreement: '', tariffCode: '' }));
         }
       }}
     >
@@ -208,6 +216,38 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
         )}
       </div>
       {countries && <CountryAlert iso={form.country.trim().toUpperCase()} row={countries[form.country.trim().toUpperCase()]} />}
+      <div className="business-form-row">
+        <label>
+          {fieldLabel(t('business.trade.origin'))}
+          <input id="operation-origin" value={form.originCountry} onChange={set('originCountry')} maxLength={2} pattern="[A-Za-z]{2}" placeholder={t('business.trade.originPlaceholder')} />
+        </label>
+        <label>
+          {fieldLabel(t('business.trade.agreement'))}
+          <select id="operation-agreement" value={form.agreement} onChange={set('agreement')}>
+            <option value="">{t('business.trade.agreementUnknown')}</option>
+            {AGREEMENTS.map((a) => (
+              <option key={a} value={a}>
+                {t(`business.trade.agreements.${a}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {fieldLabel(t('business.trade.tariffCode'))}
+          <input id="operation-tariff" value={form.tariffCode} onChange={set('tariffCode')} maxLength={16} pattern="\d{2}([ .]?\d{2}){1,4}" placeholder="8471.30" inputMode="numeric" />
+        </label>
+      </div>
+      {(() => {
+        const iso = (form.originCountry.trim() || form.country.trim()).toUpperCase();
+        if (!countries) return null;
+        return (
+          <>
+            {form.originCountry.trim() && form.originCountry.trim().toUpperCase() !== form.country.trim().toUpperCase() && <CountryAlert iso={iso} row={countries[iso]} />}
+            {agreementMissing(form.agreement, countries[iso]) && <p className="business-document-warning">{t('business.trade.agreementNotInRegister', { agreement: t(`business.trade.agreements.${form.agreement}`) })}</p>}
+          </>
+        );
+      })()}
+      <p className="inv-muted">{t('business.trade.originHint')}</p>
       {form.kind !== 'export' && (
         <div className="business-form-row">
           <label>
@@ -240,7 +280,7 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
   );
 }
 
-function OperationCard({ op, business, write, items, incoterms, country, run }) {
+function OperationCard({ op, business, write, items, incoterms, country, origin, run }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const view = op.calcul;
@@ -261,6 +301,19 @@ function OperationCard({ op, business, write, items, incoterms, country, run }) 
         <span className="business-document-state">{t(`business.trade.statuses.${op.status}`)}</span>
       </div>
       <CountryAlert iso={op.country} row={country} compact />
+      {(op.originCountry || op.agreement || op.tariffCode) && (
+        <p className="inv-muted inv-note trade-origin">
+          {[
+            op.originCountry && t('business.trade.originLine', { country: op.originCountry }),
+            op.agreement && t('business.trade.agreementLine', { agreement: t(`business.trade.agreements.${op.agreement}`) }),
+            op.tariffCode && t('business.trade.tariffLine', { code: op.tariffCode }),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
+      {op.originCountry && <CountryAlert iso={op.originCountry} row={origin} compact />}
+      {agreementMissing(op.agreement, op.originCountry ? origin : country) && <p className="business-document-warning">{t('business.trade.agreementNotInRegister', { agreement: t(`business.trade.agreements.${op.agreement}`) })}</p>}
       {op.incoterm && (
         <p className="inv-muted inv-note">
           {t('business.trade.incotermLine', { code: op.incoterm, version: op.incotermVersion, place: op.namedPlace })}

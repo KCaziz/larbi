@@ -1,3 +1,4 @@
+import { officialStatements } from '../services/finLedgerOfficial.js';
 import { prisma } from '../config/prisma.js';
 import { assertSourceActive } from '../services/finSources.service.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
@@ -19,7 +20,7 @@ import {
 } from '../constants/finBusiness.js';
 import { MANDATE_SCOPES, ORGANIZATION_PUBLICS, ORGANIZATION_ROLES } from '../constants/finOrganization.js';
 import { projectFrame } from '../constants/finProjects.js';
-import { addExpense, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, revokeShare, shareProject, updateProject } from '../services/finDiaspora.service.js';
+import { addExpense, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, revokeShare, saveDossier, shareProject, updateProject } from '../services/finDiaspora.service.js';
 import {
   addCommitment,
   createAbsence,
@@ -429,6 +430,11 @@ export async function getProjects(req, res) {
   res.json({ projets: await listProjects(prisma, ctx), cadre: projectFrame(ctx.business.publicKey ?? null), organisation: { id: ctx.business.id, name: ctx.business.name, publicKey: ctx.business.publicKey ?? null, currency: ctx.business.currency } });
 }
 
+// R45-C: the project file (model, mode, tools in their order of priority, SWOT, SMART, BMC, chronogram).
+export async function putProjectDossier(req, res) {
+  res.json({ projet: await saveDossier(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
+}
+
 export async function postProjectBudgetApproval(req, res) {
   res.json({ projet: await approveBudget(prisma, await resolve(req, 'project.read'), req.params.id, req.get('if-match')) });
 }
@@ -611,6 +617,11 @@ export async function postPayrollStep(req, res) {
 // ---- accounting (ECR-0108, 0243 to 0250, 0330) ------------------------------------------------------
 export async function getLedger(req, res) {
   res.json(await ledgerOverview(prisma, await resolve(req, 'ledger.read'), req.query));
+}
+
+// R45-D: the financial statements in the State's models (EF01, EF02, EF03), N and N−1.
+export async function getOfficialStatements(req, res) {
+  res.json(await officialStatements(prisma, await resolve(req, 'ledger.read'), req.query));
 }
 
 export async function getLedgerEntries(req, res) {

@@ -13,6 +13,7 @@ import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import ProIdentityFields from '../../components/account/ProIdentityFields.jsx';
 import { PRO_IDENTITY_SPACES, emptyIdentity, identityBody, missingIdentityFields } from '../../components/account/proIdentity.js';
+import { profileKindOf } from '../../components/account/activityProfile.js';
 
 const initialForm = { firstName: '', lastName: '', email: '', password: '', accountType: '' };
 
@@ -47,6 +48,8 @@ export default function RegisterPage() {
   // 2026-12-12: a professional space asks the professional identity at registration.
   const typeSpace = accountTypes.types.find((type) => type.value === accountType)?.space ?? 'particulier';
   const proIdentity = PRO_IDENTITY_SPACES.includes(typeSpace);
+  // R45-B: the questions of the activity profile follow the public of the account type.
+  const profileKind = profileKindOf(accountType, typeSpace);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -60,7 +63,7 @@ export default function RegisterPage() {
       setError(t('auth.register.errorRequired'));
       return;
     }
-    if (proIdentity && missingIdentityFields(identity).length > 0) {
+    if (proIdentity && missingIdentityFields(identity, profileKind).length > 0) {
       setError(t('identity.errorIncomplete'));
       return;
     }
@@ -191,7 +194,7 @@ export default function RegisterPage() {
               </div>
             )}
 
-            {proIdentity && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={typeSpace === 'cabinet'} />}
+            {proIdentity && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={typeSpace === 'cabinet'} kind={profileKind} />}
 
             {error && (
               <p className="form-status form-status-error" role="alert">

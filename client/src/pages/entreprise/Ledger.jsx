@@ -13,6 +13,8 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { OfficialStatements } from './OfficialStatements.jsx';
+import { ledgerAccountOf, loadSchemas } from '../outils/schemaChapters.js';
 
 // P13-05, lot G, second part (2026-11-24): accounting (ECR-0108, 0243 to 0250,
 // 0330), on the default SCF chart until the administration confirms it. Entries
@@ -20,7 +22,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // statements are simplified and never certified.
 
 const JOURNALS = ['VT', 'AC', 'BQ', 'CA', 'PA', 'OD', 'AN'];
-const VIEWS = ['entries', 'balance', 'statements', 'assets', 'bank', 'chart', 'import', 'closing'];
+const VIEWS = ['entries', 'balance', 'statements', 'official', 'assets', 'bank', 'chart', 'import', 'closing'];
 const today = () => new Date().toISOString().slice(0, 10);
 const yearStart = () => `${new Date().getUTCFullYear()}-01-01`;
 
@@ -69,6 +71,7 @@ export function LedgerSection({ business, can, run }) {
           {view === 'entries' && <Entries business={business} chart={data.plan} range={range} write={write} run={reload} counts={data.compteurs} />}
           {view === 'balance' && <Balance business={business} balance={data.balance} range={range} />}
           {view === 'statements' && <Statements business={business} etats={data.etats} />}
+          {view === 'official' && <OfficialStatements business={business} />}
           {view === 'assets' && <Assets business={business} write={write} run={reload} />}
           {view === 'bank' && <Bank business={business} chart={data.plan} write={write} run={reload} />}
           {view === 'chart' && <Chart business={business} data={data} write={write} run={reload} />}
@@ -213,6 +216,21 @@ function NewEntry({ business, chart, run }) {
   const debit = lines.reduce((s, l) => s + cents(l.debit), 0);
   const credit = lines.reduce((s, l) => s + cents(l.credit), 0);
   const setLine = (i, field, value) => setLines((p) => p.map((l, j) => (j === i ? { ...l, [field]: value } : l)));
+  // R45-D: start from one of the manual's schemes — its accounts and their sides, never its example amounts.
+  const [schemas, setSchemas] = useState(null);
+  const [schemaId, setSchemaId] = useState('');
+  const openSchemas = () => {
+    if (!schemas) loadSchemas().then((data) => setSchemas(data.schemas)).catch(() => setSchemas([]));
+  };
+  const applySchema = (id) => {
+    setSchemaId(id);
+    const schema = schemas?.find((s) => s.id === id);
+    if (!schema) return;
+    const side = (rows) => rows.map((l) => ({ ...emptyLine(), account: ledgerAccountOf(l.account), label: l.label }));
+    setLines([...side(schema.debit), ...side(schema.credit)]);
+    setForm((p) => ({ ...p, label: p.label || schema.title }));
+  };
+  const schema = schemas?.find((s) => s.id === schemaId);
   return (
     <form
       className="business-form"
@@ -235,6 +253,24 @@ function NewEntry({ business, chart, run }) {
       }}
     >
       <h3 className="pilot-subtitle">{t('business.ledger.newEntry')}</h3>
+      <div className="business-form-row">
+        <label>
+          {fieldLabel(t('business.ledger.fromSchema'))}
+          <select id="ledger-schema" value={schemaId} onFocus={openSchemas} onMouseDown={openSchemas} onChange={(e) => applySchema(e.target.value)}>
+            <option value="">{schemas ? t('business.ledger.noSchema') : t('business.ledger.loadingSchemas')}</option>
+            {(schemas ?? []).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.id} · {s.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {schema && (
+        <p className="inv-muted" id="ledger-schema-hint">
+          {t('business.ledger.schemaHint', { debit: schema.debit.map((l) => ledgerAccountOf(l.account)).join(', '), credit: schema.credit.map((l) => ledgerAccountOf(l.account)).join(', ') })} {schema.note}
+        </p>
+      )}
       <div className="business-form-row">
         <label>
           {fieldLabel(t('business.ledger.journal'))}

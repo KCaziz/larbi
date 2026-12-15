@@ -210,6 +210,8 @@ import { bankSchema, conditionsQuerySchema, createConditionSchema, updateConditi
 import { getCurrencies, postRate } from '../controllers/finExchange.controller.js';
 import { exchangeRateSchema } from '../validation/finAccount.schemas.js';
 import { listIncidents } from '../services/techIncidents.service.js';
+import { getCountries, getCountryHistory, putCountry, putLists, removeCountry } from '../controllers/tradeCountries.controller.js';
+import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountries.schemas.js';
 
 // CMS administration API. EVERY route below requires an authenticated admin,
 // checked here on the server (the React admin area is only a convenience).
@@ -428,6 +430,13 @@ router.get('/fin-assistant/audit-log', asyncRoute(listAuditLog));
 // P10-05 — the official exchange rates (Banque d'Algérie), by reference date.
 router.get('/fin/cours', asyncRoute(getCurrencies));
 router.post('/fin/cours', validateBody(exchangeRateSchema), asyncRoute(postRate));
+
+// R45-A — the register of countries (FATF, EU, agreements of Algeria): every change is kept.
+router.get('/pays', asyncRoute(getCountries));
+router.put('/pays-listes', validateBody(tradeListsSchema), asyncRoute(putLists));
+router.get('/pays/:iso/historique', asyncRoute(getCountryHistory));
+router.put('/pays/:iso', validateBody(tradeCountrySchema), asyncRoute(putCountry));
+router.delete('/pays/:iso', asyncRoute(removeCountry));
 
 // P13-05, lot G — partners' offers, the requests sent to them, forum moderation.
 router.get('/partenaires/offres', asyncRoute(getPartnerOffers));

@@ -18,7 +18,10 @@ const email = () => `id-${Math.random().toString(36).slice(2)}@example.com`;
 const register = (json) => t.request('POST', '/auth/register', { json: { email: email(), password: 'motdepasse-solide', ...json } });
 const sessionOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith('session='))?.split(';')[0].slice('session='.length);
 
+// R45-B: the activity profile — the common questions, and those of every public (each account keeps its own).
+const PROFILE = { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable', orderNumber: 'OEC-1234', aeCard: 'AE-16-0001', microImportCard: 'MI-16-0001' };
 const COMPANY = {
+  profile: PROFILE,
   companyCreated: true,
   companyName: 'Atelier Kaci SARL',
   legalForm: 'J03',
@@ -58,7 +61,7 @@ describe('professional identity', () => {
   });
 
   test('company not created: names are enough, no company field is stored', async () => {
-    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: { companyCreated: false, taxId: '000016001234567' } });
+    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: { companyCreated: false, taxId: '000016001234567', profile: PROFILE } });
     assert.equal(res.status, 201);
     const row = await t.prisma.userProIdentity.findUnique({ where: { userId: res.body.user.id } });
     assert.equal(row.companyCreated, false);
@@ -66,7 +69,7 @@ describe('professional identity', () => {
   });
 
   test('company created: every required field is named when missing', async () => {
-    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: { companyCreated: true, companyName: 'Atelier' } });
+    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: { companyCreated: true, companyName: 'Atelier', profile: PROFILE } });
     assert.equal(res.status, 422);
     // The RC depends on the legal form: asked once the form is known.
     assert.deepEqual([...res.body.error.details.fields].sort(), ['legalForm', 'socialSecurityNumber', 'statisticalId', 'taxId']);
@@ -146,7 +149,7 @@ describe('accounting firms space', () => {
   });
 
   test('a comptable without company created gets a firm named after them', async () => {
-    const res = await register({ firstName: 'Samir', lastName: 'Benali', accountType: 'comptable', identity: { companyCreated: false } });
+    const res = await register({ firstName: 'Samir', lastName: 'Benali', accountType: 'comptable', identity: { companyCreated: false, profile: PROFILE } });
     assert.equal(res.status, 201);
     const member = await t.prisma.finPartnerSpaceMember.findFirst({ where: { userId: res.body.user.id }, include: { space: true } });
     assert.equal(member.space.name, 'Cabinet Samir Benali');
@@ -163,7 +166,7 @@ describe('accounting firms space', () => {
   });
 
   test('the manager adds and removes team members; others cannot', async () => {
-    const res = await register({ firstName: 'Samir', lastName: 'Benali', accountType: 'comptable', identity: { companyCreated: false } });
+    const res = await register({ firstName: 'Samir', lastName: 'Benali', accountType: 'comptable', identity: { companyCreated: false, profile: PROFILE } });
     const token = sessionOf(res);
     const spaceId = (await t.prisma.finPartnerSpaceMember.findFirst({ where: { userId: res.body.user.id } })).spaceId;
     const base = `/fin/partenaire/espaces/${spaceId}/cabinet/membres`;
@@ -187,5 +190,81 @@ describe('accounting firms space', () => {
     const colleagueRow = await t.prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: colleague.id } });
     assert.equal((await t.request('DELETE', `${base}/${colleagueRow.id}`, { token })).status, 200);
     assert.equal(await t.prisma.finPartnerSpaceMember.count({ where: { spaceId } }), 1);
+  });
+});
+
+describe('R45-B — the activity profile of each public', () => {
+  const pme = (profile, extra = {}) => register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: { companyCreated: false, profile, ...extra } });
+  const missing = (res) => [...res.body.error.details.fields].sort();
+
+  test('the common questions: residence, activity, turnover, staff, social status — then the wilaya or the country', async () => {
+    let res = await pme(undefined);
+    assert.equal(res.status, 422);
+    assert.deepEqual(missing(res), ['profile.activityNature', 'profile.annualRevenue', 'profile.headcount', 'profile.holderSocial', 'profile.residence']);
+    res = await pme({ residence: 'resident', activityNature: 'commerce', annualRevenue: 1_500_000, headcount: 2, holderSocial: 'casnos' });
+    assert.deepEqual(missing(res), ['profile.wilaya'], 'living in Algeria: the wilaya');
+    res = await pme({ residence: 'non_resident', activityNature: 'commerce', annualRevenue: 0, headcount: 0, holderSocial: 'aucun' });
+    assert.deepEqual(missing(res), ['profile.residenceCountry'], 'abroad: the country');
+    assert.equal((await pme({ ...PROFILE, residence: 'abroad' })).status, 400, 'an unknown choice');
+    assert.equal((await pme({ ...PROFILE, annualRevenue: -1 })).status, 400);
+    assert.equal((await pme({ ...PROFILE, hobby: 'x' })).status, 400, 'an unknown field');
+  });
+
+  test('each public adds its own questions: the liberal profession, the startup, the importer, the diaspora, the firm', async () => {
+    const base = { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun' };
+    const as = (accountType, profile, created = false) => register({ firstName: 'Nadia', lastName: 'Kaci', accountType, identity: created ? { ...COMPANY, profile } : { companyCreated: false, profile } });
+    assert.deepEqual(missing(await as('profession-liberale', base)), ['profile.profession']);
+    assert.deepEqual(missing(await as('startup', base)), ['profile.stage']);
+    assert.deepEqual(missing(await as('startup', { ...base, stage: 'mvp', startupLabel: true })), ['profile.startupLabelAt'], 'a label: since when');
+    assert.deepEqual(missing(await as('import-export', base)), ['profile.tradeFlow']);
+    assert.deepEqual(missing(await as('diaspora', { ...base, residence: 'non_resident', wilaya: undefined, residenceCountry: 'France' })), ['profile.projectKind']);
+    assert.deepEqual(missing(await as('comptable', base)), ['profile.firmKind']);
+    // Once created: the card of the auto-entrepreneur, the order number of the firm.
+    assert.equal((await as('auto-entrepreneur', base)).status, 201, 'not created: no card yet');
+    assert.deepEqual(missing(await as('auto-entrepreneur', base, true)), ['profile.aeCard']);
+    assert.deepEqual(missing(await as('comptable', { ...base, firmKind: 'expert_comptable' }, true)), ['profile.orderNumber']);
+  });
+
+  test('stored with the fields of its public only, served with the kind of profile', async () => {
+    const res = await pme(PROFILE);
+    assert.equal(res.status, 201);
+    assert.equal(res.body.user.profileKind, 'PUB-06');
+    const row = await t.prisma.userProIdentity.findUnique({ where: { userId: res.body.user.id } });
+    assert.deepEqual(row.profile, { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun' }, 'a PME keeps no startup stage nor profession');
+    assert.deepEqual(res.body.user.identity.profile, row.profile);
+  });
+
+  test('R45: the VAT liability and the accounting regime (C01 to C03), optional, kept when given; an unknown value refused', async () => {
+    const res = await pme({ ...PROFILE, vatStatus: 'assujetti', accountingRegime: 'C03' });
+    assert.equal(res.status, 201, JSON.stringify(res.body).slice(0, 300));
+    const row = await t.prisma.userProIdentity.findUnique({ where: { userId: res.body.user.id } });
+    assert.equal(row.profile.vatStatus, 'assujetti');
+    assert.equal(row.profile.accountingRegime, 'C03');
+    assert.equal((await pme({ ...PROFILE, accountingRegime: 'C04' })).status, 400);
+  });
+
+  test('an existing account with an identity but no profile completes it on its next entry', async () => {
+    const user = await t.adult({ spaces: ['professionnel'] });
+    await t.prisma.userProIdentity.update({ where: { userId: user.id }, data: { profile: null } });
+    const me = await t.request('GET', '/auth/me', { user });
+    assert.ok(me.body.user.identityMissing.includes('profile.residence'));
+    const done = await t.request('PUT', '/auth/me/identite', { user, json: { firstName: 'Karim', lastName: 'Saadi', identity: { companyCreated: false, profile: PROFILE } } });
+    assert.equal(done.status, 200);
+    assert.deepEqual(done.body.user.identityMissing, []);
+  });
+
+  test('the organisation of its own public is prefilled: identifiers, wilaya, activity, regime, label Startup', async () => {
+    const profile = { ...PROFILE, activityCode: '620101', taxRegime: 'reel', stage: 'commercialisation', startupLabel: true, startupLabelAt: '2025-03-15', startupLabelRenewed: false, startedAt: '2025-01-06' };
+    const res = await register({ firstName: 'Yacine', lastName: 'Amrani', accountType: 'startup', identity: { ...COMPANY, legalForm: 'J08', profile } });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    // An adult (the organisations are reserved to the 18+).
+    const user = await t.prisma.user.update({ where: { id: res.body.user.id }, data: { finAgeRange: '25-34' } });
+    const created = await t.request('POST', '/fin/entreprise', { user, json: { name: 'Nexa Labs', currency: 'DZD', publicKey: 'PUB-04' } });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    const business = await t.prisma.finBusiness.findUnique({ where: { id: created.body.entreprise.id } });
+    assert.deepEqual(
+      [business.taxId, business.tradeRegister, business.wilaya, business.activity, business.taxRegime, business.startupLabelAt?.toISOString().slice(0, 10), business.activityStartedAt?.toISOString().slice(0, 10)],
+      [COMPANY.taxId, COMPANY.tradeRegister, '16 — Alger', '620101', 'reel', '2025-03-15', '2025-01-06'],
+    );
   });
 });

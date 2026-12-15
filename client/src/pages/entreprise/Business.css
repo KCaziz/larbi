@@ -1094,6 +1094,40 @@ span.business-document-warning {
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
+.ledger-official {
+  margin-block-start: 16px;
+}
+.ledger-official td,
+.ledger-official td:nth-child(2):not(:last-child) {
+  text-align: end;
+  white-space: nowrap;
+}
+.ledger-heading th {
+  padding-block-start: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--text-muted, inherit);
+}
+.ledger-subtotal th,
+.ledger-subtotal td {
+  font-weight: 600;
+}
+.ledger-indent th {
+  padding-inline-start: 24px;
+}
+.ledger-grand-total th,
+.ledger-grand-total td {
+  border-block-end: 3px double var(--text-h);
+}
+.ledger-info th,
+.ledger-info td {
+  font-style: italic;
+}
+.ledger-official-checks p,
+.ledger-official-checks div {
+  margin-block: 4px;
+}
 .ledger-sample {
   padding: 8px 10px;
   border-radius: 6px;
@@ -1410,6 +1444,25 @@ span.business-document-warning {
   border-color: transparent;
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+/* R45-E: a payment of the tax on the result the label Startup exonerates (the declaration stays due). */
+.tax-chip.is-exempt {
+  margin-inline-start: 6px;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* R45: an instalment the person chose (IFU in three payments), a tax due only if liable (training). */
+.tax-chip.is-optional {
+  margin-inline-start: 6px;
+  border-style: dashed;
+}
+
+.tax-referentiel,
+.tax-label,
+.tax-start {
+  margin-block: 12px;
 }
 
 .tax-block {
@@ -2294,4 +2347,16 @@ span.business-document-warning {
 .country-alert-danger {
   border-inline-start-color: var(--danger);
   background: var(--danger-bg);
+}
+
+/* R45-D: the accounting schemes of a compartment. */
+.schema-links {
+  margin-block-start: 24px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+.schema-links ul {
+  margin: 6px 0 0;
+  padding-inline-start: 20px;
 }

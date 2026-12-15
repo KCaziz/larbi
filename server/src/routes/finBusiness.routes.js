@@ -90,6 +90,7 @@ import {
   postSimulation,
   getPatrimony,
   getProjects,
+  putProjectDossier,
   postExpense,
   postExpenseStep,
   postHolding,
@@ -197,6 +198,7 @@ import {
   postPayrollStep,
   getLedger,
   getLedgerEntries,
+  getOfficialStatements,
   getLedgerAccount,
   postLedgerEntry,
   putLedgerEntry,
@@ -248,6 +250,7 @@ import {
   projectShareSchema,
   stepBodySchema,
   updateProjectSchema,
+  projectDossierSchema,
   createOperationSchema,
   operationCostSchema,
   operationPieceSchema,
@@ -317,9 +320,11 @@ import {
   ledgerBankCheckSchema,
   taxQuerySchema,
   taxRegimeSchema,
+  startupLabelSchema,
+  activityStartSchema,
   taxFilingSchema,
 } from '../validation/finBusiness.schemas.js';
-import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putTaxRegime } from '../controllers/finTax.controller.js';
+import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putActivityStart, putStartupLabel, putTaxRegime } from '../controllers/finTax.controller.js';
 import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
 import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
@@ -523,6 +528,7 @@ router.post('/entreprise/projets/:id/change/scenarios', validateBody(projectFxSc
 router.get('/entreprise/projets', asyncRoute(getProjects));
 router.post('/entreprise/projets', validateBody(createProjectSchema), once, asyncRoute(postProject));
 router.put('/entreprise/projets/:id', validateBody(updateProjectSchema), asyncRoute(putProject));
+router.put('/entreprise/projets/:id/dossier', validateBody(projectDossierSchema), asyncRoute(putProjectDossier));
 // R42 (2026-12-09), ECR-0178: the reference budget, approved by a manager.
 router.post('/entreprise/projets/:id/budget/approuver', once, asyncRoute(postProjectBudgetApproval));
 router.post('/entreprise/projets/:id/jalons', validateBody(createMilestoneSchema), once, asyncRoute(postMilestone));
@@ -781,6 +787,7 @@ router.delete('/entreprise/paie/lots/:id', asyncRoute(deletePayrollRun));
 router.put('/entreprise/paie/lots/:id/bulletins/:sub', validateBody(payslipUpdateSchema), asyncRoute(putPayslip));
 router.post('/entreprise/paie/lots/:id/:step(recalculer|valider|rouvrir|cloturer)', asyncRoute(postPayrollStep));
 router.get('/entreprise/compta', validateQuery(ledgerQuerySchema), asyncRoute(getLedger));
+router.get('/entreprise/compta/etats-officiels', validateQuery(yearQuerySchema), asyncRoute(getOfficialStatements));
 router.get('/entreprise/compta/ecritures', validateQuery(ledgerQuerySchema), asyncRoute(getLedgerEntries));
 router.get('/entreprise/compta/grand-livre', validateQuery(ledgerQuerySchema), asyncRoute(getLedgerAccount));
 router.post('/entreprise/compta/ecritures', validateBody(ledgerEntrySchema), once, asyncRoute(postLedgerEntry));
@@ -803,6 +810,8 @@ router.post('/entreprise/compta/exercices/:year/cloturer', asyncRoute(postYearCl
 // R24: the tax calendar, the regime and the annual return (also for the firm, under mandate).
 router.get('/entreprise/fiscalite', validateQuery(taxQuerySchema), asyncRoute(getTaxCalendar));
 router.put('/entreprise/fiscalite/regime', validateBody(taxRegimeSchema), asyncRoute(putTaxRegime));
+router.put('/entreprise/fiscalite/label', validateBody(startupLabelSchema), asyncRoute(putStartupLabel));
+router.put('/entreprise/fiscalite/debut-activite', validateBody(activityStartSchema), asyncRoute(putActivityStart));
 router.post('/entreprise/fiscalite/declarations', validateBody(taxFilingSchema), asyncRoute(postTaxFiling));
 router.delete('/entreprise/fiscalite/declarations/:id', asyncRoute(deleteTaxFiling));
 router.get('/entreprise/fiscalite/liasse', validateQuery(taxQuerySchema), asyncRoute(getAnnualReturn));

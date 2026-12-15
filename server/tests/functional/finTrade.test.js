@@ -86,6 +86,21 @@ describe('an import operation, from order to stock', () => {
 });
 
 describe('rules of the file', () => {
+  test('R45: the origin apart from the provenance, the agreement claimed and the tariff code; the origin dropped when it is the provenance', async () => {
+    const { call } = await setUp();
+    const created = await call('POST', '/operations', { kind: 'import', label: 'Textile via Dubaï', country: 'AE', originCountry: 'TR', agreement: 'aucun', tariffCode: '6109.10', currency: 'USD' });
+    assert.equal(created.status, 201, JSON.stringify(created.body).slice(0, 300));
+    const op = await findOp(call, created.body.operation.id);
+    assert.deepEqual([op.country, op.originCountry, op.agreement, op.tariffCode], ['AE', 'TR', 'aucun', '6109.10']);
+    const same = await call('POST', '/operations', { kind: 'import', label: 'Huile', country: 'TN', originCountry: 'TN', agreement: 'bilateral', currency: 'EUR' });
+    assert.equal(same.body.operation.originCountry, null, 'origin = provenance: kept once');
+    const changed = await call('PUT', `/operations/${op.id}`, { agreement: 'gzale', tariffCode: '61 09 10 00' });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body).slice(0, 300));
+    assert.equal((await findOp(call, op.id)).agreement, 'gzale');
+    assert.equal((await call('POST', '/operations', { kind: 'import', label: 'X', country: 'FR', agreement: 'mercosur', currency: 'EUR' })).status, 400);
+    assert.equal((await call('POST', '/operations', { kind: 'import', label: 'X', country: 'FR', tariffCode: 'abc', currency: 'EUR' })).status, 400);
+  });
+
   test('an Incoterm without its named place is refused (DEC-017)', async () => {
     const { call } = await setUp();
     const res = await call('POST', '/operations', { kind: 'export', label: 'Dattes', country: 'FR', currency: 'EUR', incoterm: 'CIF' });

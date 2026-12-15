@@ -7,6 +7,7 @@ import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { RegimeFacts } from '../outils/RegimeGuide.jsx';
 
 // R24 (2026-11-30, test.txt): the tax side of the books, for the organisation
 // and — through the same routes, under a « finance » mandate — for its
@@ -16,8 +17,75 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // entries: SCF return of the real regime, G13 statement of the liberal
 // professions, turnover of the G12 / G12 bis. No tax is computed here.
 
-const REGIMES = ['ifu', 'bnc', 'reel'];
+const REGIMES = ['ifu', 'bnc', 'irg', 'reel'];
 const thisYear = new Date().getUTCFullYear();
+
+/** R45-E: the label Startup — the day it was obtained and its renewal; while it runs the tax on the result is not paid. */
+function StartupLabel({ label, write, act }) {
+  const { t, i18n } = useTranslation();
+  const [obtainedAt, setObtainedAt] = useState(label?.obtenuLe ?? '');
+  const [renewed, setRenewed] = useState(label?.renouvele ?? false);
+  const save = (event) => {
+    event.preventDefault();
+    act(() => api.put('/fin/entreprise/fiscalite/label', { obtainedAt: obtainedAt || null, renewed: Boolean(obtainedAt) && renewed }), 'tax.label.saved');
+  };
+  return (
+    <form className="business-form tax-label" onSubmit={save} aria-labelledby="tax-label-title">
+      <h3 id="tax-label-title" className="pilot-subtitle">
+        {t('tax.label.title')}
+      </h3>
+      <p className="inv-muted inv-note">{t('tax.label.intro')}</p>
+      {label && (
+        <p className={label.actif ? 'form-status' : 'inv-muted inv-note'}>
+          {t(label.actif ? 'tax.label.active' : 'tax.label.ended', { years: label.annees, date: formatDate(i18n.language, `${label.finLe}T12:00:00`) })}
+        </p>
+      )}
+      {write && (
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(t('tax.label.obtainedAt'))}
+            <input id="tax-label-at" type="date" value={obtainedAt} onChange={(e) => setObtainedAt(e.target.value)} />
+          </label>
+          <label className="pilot-check">
+            <input id="tax-label-renewed" type="checkbox" checked={renewed} disabled={!obtainedAt} onChange={(e) => setRenewed(e.target.checked)} /> {t('tax.label.renewed')}
+          </label>
+          <Button type="submit" variant="secondary">
+            {t('tax.label.save')}
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+/** R45: the day the activity started — the G8 is due 30 days after it, and the IFU has no G12 that first year. */
+function ActivityStart({ startedAt, write, act }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(startedAt ?? '');
+  const save = (event) => {
+    event.preventDefault();
+    act(() => api.put('/fin/entreprise/fiscalite/debut-activite', { startedAt: value || null }), 'tax.start.saved');
+  };
+  return (
+    <form className="business-form tax-start" onSubmit={save} aria-labelledby="tax-start-title">
+      <h3 id="tax-start-title" className="pilot-subtitle">
+        {t('tax.start.title')}
+      </h3>
+      <p className={startedAt ? 'inv-muted inv-note' : 'form-status tax-warning'}>{t(startedAt ? 'tax.start.intro' : 'tax.start.missing')}</p>
+      {write && (
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(t('tax.start.date'))}
+            <input id="tax-start-at" type="date" value={value} onChange={(e) => setValue(e.target.value)} />
+          </label>
+          <Button type="submit" variant="secondary">
+            {t('tax.start.save')}
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
 
 export function TaxSection({ can, run, currency = 'DZD' }) {
   const { t, i18n } = useTranslation();
@@ -75,6 +143,14 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
         </label>
         {c.regime && <p className="inv-muted inv-note">{t(`tax.regimeHelp.${c.regime}`)}</p>}
       </div>
+      {/* R45-E: the rates of the référentiel for this regime, the contributions, and the label Startup. */}
+      {c.codeReferentiel && (
+        <dl className="referentiel-facts tax-referentiel">
+          <RegimeFacts fiscal={c.labelStartup ? [c.codeReferentiel, 'LABEL'] : [c.codeReferentiel]} social={c.salaries ? ['CASNOS', 'CNAS'] : ['CASNOS']} />
+        </dl>
+      )}
+      <StartupLabel label={c.labelStartup} write={write} act={act} />
+      <ActivityStart key={c.debutActivite ?? ''} startedAt={c.debutActivite} write={write} act={act} />
 
       <h3 className="pilot-subtitle">
         <CalendarClock size={16} aria-hidden="true" /> {t('tax.calendar')}
@@ -121,6 +197,9 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
                   <td>{formatDate(i18n.language, row.dueAt)}</td>
                   <td>
                     <span className={`tax-chip is-${row.status}`}>{t(`tax.status.${row.status}`)}</span>
+                    {row.exonere && <span className="tax-chip is-exempt">{t('tax.label.exempt')}</span>}
+                    {row.optionnel && <span className="tax-chip is-optional">{t('tax.optional')}</span>}
+                    {row.siAssujetti && <span className="tax-chip is-optional">{t('tax.ifLiable')}</span>}
                     {row.filing?.reference && <small className="inv-muted"> · {row.filing.reference}</small>}
                   </td>
                   {write && (

@@ -2,7 +2,7 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
 import { confirmedValue } from './regulatoryParams.service.js';
-import { TAX_OBLIGATIONS, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { STARTUP_LABEL, TAX_OBLIGATIONS, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
 
 // ECR-0051 (2026-12-07) « Passage à une structure supérieure » (Auto_Entrepreneurs, Micro_Importation).
 //   Entrées : CA annuel (prérempli autorisé, NULL ≠ 0), projet de développement, effectif, statut actuel
@@ -17,7 +17,7 @@ import { TAX_OBLIGATIONS, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
 // administratifs, risques et hypothèses — « sans recommandation ». PAR-0116: « aucune automatisation
 // juridique non validée »: no figure of tax comes from a rule the administrator has not confirmed (DEC-001):
 // the IFU from PARM-002 and its ceiling from PARM-003; the real regime and the social charges are never
-// computed here. The administrative costs are the ones the person enters.
+// computed here — R45-E: their rates are those of the référentiel, shown as text. The administrative costs are the ones the person enters.
 // DEFAULTS (to validate): the list of statuses and what each allows next; « proche » from 80 % of the
 // ceiling; the steps and documents of each sheet (indicative, to check with a professional); the persons
 // notified (owner and finance managers), once a year.
@@ -27,13 +27,29 @@ export const TRANSITION_STATUS_LIST_VERSION = '2026-12';
 export const TRANSITION_STATUSES = [
   { key: 'auto_entrepreneur', rank: 1, regime: 'ifu', person: 'physique', liability: 'personnelle', sheet: null },
   { key: 'personne_physique_ifu', rank: 1, regime: 'ifu', person: 'physique', liability: 'personnelle', sheet: null },
-  { key: 'personne_physique_reel', rank: 2, regime: 'reel', person: 'physique', liability: 'personnelle', sheet: 'individual' },
+  { key: 'personne_physique_reel', rank: 2, regime: 'irg', person: 'physique', liability: 'personnelle', sheet: 'individual' },
   { key: 'eurl', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
   { key: 'sarl', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
-  { key: 'snc', rank: 3, regime: 'reel', person: 'morale', liability: 'indefinie', sheet: 'company' },
+  { key: 'snc', rank: 3, regime: 'irg', person: 'morale', liability: 'indefinie', sheet: 'company' },
   { key: 'spas', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
   { key: 'spa', rank: 3, regime: 'reel', person: 'morale', liability: 'apports', sheet: 'company' },
 ];
+// R45-E (2026-12-15): what the « Référentiel juridique, fiscal et comptable 2026 » says of each status — the fiscal
+// sheet (F01 IFU, F01AE IFU of the auto-entrepreneur, F03 real IRG-BIC, F04 real IBS) and the social regimes
+// (CASNOS of the self-employed, its flat rate for the auto-entrepreneur, CNAS of the employees). The client shows
+// their rates (i18n regimeGuide.*): « rien n'est renseigné ni le régime ni les cotisations » no longer.
+const FISCAL_CODE = { auto_entrepreneur: 'F01AE', personne_physique_ifu: 'F01', personne_physique_reel: 'F03', snc: 'F03' };
+const fiscalCodeOf = (s) => FISCAL_CODE[s.key] ?? 'F04';
+function socialCodesOf(s, employer) {
+  const own = s.key === 'auto_entrepreneur' ? 'CASNOS_AE' : 'CASNOS';
+  // A company always has its managers (CASNOS if not salaried) and, most often, employees; an individual only when
+  // it employs someone.
+  return s.person === 'morale' || employer ? [own, 'CNAS'] : [own];
+}
+// « Startup : régime du réel ; label → exonérée » — the label is for a company (SPAS is reserved to the certified
+// startups, form J08 of the référentiel).
+const labelOf = (s) => (s.person === 'morale' ? { annees: STARTUP_LABEL.years, renouvellement: STARTUP_LABEL.renewalYears, requis: s.key === 'spas' } : null);
+
 export const TRANSITION_STATUS_KEYS = TRANSITION_STATUSES.map((s) => s.key);
 const statusOf = (key) => TRANSITION_STATUSES.find((s) => s.key === key) ?? null;
 const DEFAULT_STATUS_OF_PUBLIC = { 'PUB-02': 'auto_entrepreneur', 'PUB-08': 'personne_physique_reel' };
@@ -116,9 +132,8 @@ function pathOf(key, { revenue, headcount, items, current }, r) {
     else if (r.ifuRate === null) tax = { statut: 'bloque', regles: ['PARM-002'] };
     else tax = { statut: 'estime', montant: Math.round(revenue * r.ifuRate), taux: r.ifuRate };
   } else {
-    // No rule of the real regime is published on the platform: the figures stay blocked.
-    tax = { statut: 'bloque', regles: ['regimeReel'] };
-    pending.push('regimeReel');
+    // The real regime taxes the result, not the turnover: no figure here, the rates of the référentiel (R45-E).
+    tax = { statut: 'referentiel', code: fiscalCodeOf(s) };
   }
   if (!r.formsConfirmed) pending.push(TAX_RULE_KEYS.forms);
   if (r.social === null) pending.push('PARM-005');
@@ -131,7 +146,8 @@ function pathOf(key, { revenue, headcount, items, current }, r) {
     responsabilite: s.liability,
     regime: s.regime,
     chargesFiscales: tax,
-    chargesSociales: r.social === null ? { statut: 'bloque', regles: ['PARM-005'] } : { statut: 'texte', texte: r.social },
+    chargesSociales: r.social === null ? { statut: 'referentiel', codes: socialCodesOf(s, employer) } : { statut: 'texte', texte: r.social, codes: socialCodesOf(s, employer) },
+    referentiel: { fiscal: fiscalCodeOf(s), social: socialCodesOf(s, employer), labelStartup: labelOf(s) },
     obligations: { formulaires: forms, aVerifier: !r.formsConfirmed },
     activite: { effectif: headcount, employeur: employer },
     // Paid once, out of the cash: what the person entered on the sheet.

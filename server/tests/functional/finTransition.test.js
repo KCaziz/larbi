@@ -46,7 +46,7 @@ async function setUp(publicKey = 'PUB-02') {
 const DA = (n) => n * 100;
 
 describe('ECR-0051 — move to a larger structure', () => {
-  test('exploration, then the profile: near the ceiling, the IFU estimated, the real regime blocked, notified once', async () => {
+  test('exploration, then the profile: near the ceiling, the IFU estimated, the real regime from the référentiel, notified once', async () => {
     await regulatory({ 'PARM-002': '0.005', 'PARM-003': '5000000' });
     const { ok, call, owner } = await setUp();
 
@@ -63,8 +63,13 @@ describe('ECR-0051 — move to a larger structure', () => {
     const ae = v.parcours.find((p) => p.actuel);
     assert.deepEqual(ae.chargesFiscales, { statut: 'estime', montant: DA(21_500), taux: 0.005 });
     const sarl = v.parcours.find((p) => p.statut === 'sarl');
-    assert.deepEqual([sarl.chargesFiscales.statut, sarl.personne, sarl.responsabilite], ['bloque', 'morale', 'apports']);
-    assert.ok(sarl.reglesEnAttente.includes('regimeReel'));
+    // R45-E: the real regime as the référentiel gives it (F04, IBS), no figure; the label Startup for a company.
+    assert.deepEqual([sarl.chargesFiscales, sarl.personne, sarl.responsabilite], [{ statut: 'referentiel', code: 'F04' }, 'morale', 'apports']);
+    assert.ok(!sarl.reglesEnAttente.includes('regimeReel'));
+    assert.deepEqual(sarl.referentiel, { fiscal: 'F04', social: ['CASNOS', 'CNAS'], labelStartup: { annees: 4, renouvellement: 2, requis: false } });
+    assert.equal(v.parcours.find((p) => p.statut === 'spas').referentiel.labelStartup.requis, true, 'SPAS: for the labelled startups');
+    assert.deepEqual(ae.referentiel, { fiscal: 'F01AE', social: ['CASNOS_AE'], labelStartup: null });
+    assert.equal(v.parcours.find((p) => p.statut === 'personne_physique_reel').chargesFiscales.code, 'F03');
     assert.ok(v.cibles.includes('personne_physique_reel') && !v.cibles.includes('personne_physique_ifu'));
 
     await ok('GET', '/transition');

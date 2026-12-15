@@ -35,12 +35,13 @@ const loadAll = (language) => {
 };
 
 async function loadLists(lang) {
-  const [scf, anae, cnrc, ref, countries] = await Promise.all([
+  const [scf, anae, cnrc, ref, countries, schemas] = await Promise.all([
     scfLoaders[lang](),
     import('../data/activities/anae.json'),
     import('../data/activities/cnrc.json'),
     refLoaders[lang](),
     api.get('/tools/pays').catch(() => ({ pays: [] })),
+    import('../data/scf/schemas.json'),
   ]);
   const entry = (code, label, extra = '') => ({ code, label, hay: normalise(`${code} ${label} ${extra}`) });
   return {
@@ -50,16 +51,19 @@ async function loadLists(lang) {
     formes: ref.default.forms.map((row) => entry(row.id, row.name)),
     publics: ref.default.publics.map((row) => entry(row.id, row.name)),
     pays: countries.pays.map((row) => entry(row.iso, countryName(row, lang), `${countryName(row, 'fr')} ${countryName(row, 'en')}`)),
+    // R45-D: the 185 accounting schemes of the manual (in French), by operation or by account.
+    schemas: schemas.default.schemas.map((row) => entry(row.id, row.title, [...row.debit, ...row.credit].map((l) => `${l.account} ${l.label}`).join(' '))),
   };
 }
 
 const LIMIT = 5;
-export const REFERENCE_GROUPS = ['scf', 'anae', 'cnrc', 'formes', 'publics', 'pays'];
+export const REFERENCE_GROUPS = ['scf', 'anae', 'cnrc', 'formes', 'publics', 'pays', 'schemas'];
 
 /** Where a result leads, under the tools of the window (`/app/outils` or `/outils`). */
 export function referenceLink(base, group, code, query) {
   if (group === 'anae' || group === 'cnrc') return `${base}/activites?source=${group}&q=${encodeURIComponent(code)}`;
   if (group === 'scf' || group === 'pays' || group === 'formes' || group === 'publics') return `${base}/${group}#${code}`;
+  if (group === 'schemas') return `${base}/schemas-comptables#${code}`;
   return `${base}/${group}?q=${encodeURIComponent(query)}`;
 }
 

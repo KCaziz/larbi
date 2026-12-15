@@ -114,6 +114,9 @@ const appRoutes = {
             // R45-A: high-risk countries and Algeria's trade agreements; the SCF nomenclature.
             { path: 'outils/pays', lazy: lazyPage(() => import('../pages/outils/CountriesPage.jsx')) },
             { path: 'outils/scf', lazy: lazyPage(() => import('../pages/outils/ScfPage.jsx')) },
+            // R45-D: the SCF texts and models published by the State; the accounting schemes of the manual.
+            { path: 'outils/scf-officiel', lazy: lazyPage(() => import('../pages/outils/ScfOfficialPage.jsx')) },
+            { path: 'outils/schemas-comptables', lazy: lazyPage(() => import('../pages/outils/SchemasPage.jsx')) },
             { path: 'outils/credit', lazy: lazyPage(() => import('../pages/outils/CreditSimulatorPage.jsx')) },
             { path: 'outils/fiche-de-paie', lazy: lazyPage(() => import('../pages/outils/PayslipPage.jsx')) },
             { path: 'outils/comparer', lazy: lazyPage(() => import('../pages/outils/ComparePage.jsx')) },
@@ -504,6 +507,9 @@ const publicPages = () => [
           // R45-A: high-risk countries and Algeria's trade agreements; the SCF nomenclature.
           { path: 'outils/pays', lazy: lazyPage(() => import('../pages/outils/CountriesPage.jsx')) },
           { path: 'outils/scf', lazy: lazyPage(() => import('../pages/outils/ScfPage.jsx')) },
+          // R45-D: the SCF texts and models published by the State; the accounting schemes of the manual.
+          { path: 'outils/scf-officiel', lazy: lazyPage(() => import('../pages/outils/ScfOfficialPage.jsx')) },
+          { path: 'outils/schemas-comptables', lazy: lazyPage(() => import('../pages/outils/SchemasPage.jsx')) },
         ],
       },
       {

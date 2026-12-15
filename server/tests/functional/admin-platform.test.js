@@ -38,7 +38,7 @@ describe('account types (P3-15)', () => {
 
     // Single source of truth: usable at registration with no code change.
     const reg = await t.request('POST', '/auth/register', {
-      json: { firstName: 'R', lastName: 'Test', identity: { companyCreated: false }, email: `retraite-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'retraite' },
+      json: { firstName: 'R', lastName: 'Test', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email: `retraite-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'retraite' },
     });
     assert.equal(reg.status, 201);
 
@@ -63,7 +63,7 @@ describe('account types (P3-15)', () => {
 
   test('an unknown account type is refused at registration and at self-service update', async () => {
     const reg = await t.request('POST', '/auth/register', {
-      json: { firstName: 'X', lastName: 'Test', identity: { companyCreated: false }, email: `unknown-type-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'does-not-exist' },
+      json: { firstName: 'X', lastName: 'Test', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email: `unknown-type-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'does-not-exist' },
     });
     assert.equal(reg.status, 400);
     const upd = await t.request('PATCH', '/auth/me', { user: learner, json: { accountType: 'does-not-exist' } });
@@ -120,7 +120,7 @@ describe('users administration (P3-16)', () => {
   test('a suspended account cannot log in, even with the right password', async () => {
     const password = 'motdepasse-solide';
     const email = `suspended-${Date.now()}@example.com`;
-    const reg = await t.request('POST', '/auth/register', { json: { firstName: 'S', lastName: 'Test', identity: { companyCreated: false }, email, password, accountType: 'pme' } });
+    const reg = await t.request('POST', '/auth/register', { json: { firstName: 'S', lastName: 'Test', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email, password, accountType: 'pme' } });
     await t.prisma.user.update({ where: { id: reg.body.user.id }, data: { status: 'suspended' } });
     const login = await t.request('POST', '/auth/login', { json: { email, password } });
     assert.equal(login.status, 403);
@@ -169,8 +169,8 @@ describe('platform settings (P3-16)', () => {
     assert.equal(upd.body.setting.value, 'contact@example.com');
     assert.equal((await t.request('POST', '/admin/settings', { user: admin, json: { key: 'not-a-real-setting', value: 'x' } })).status, 400);
     assert.equal((await t.request('DELETE', '/admin/settings/contactEmail', { user: admin })).status, 404, 'no delete route exists any more');
-    // The regulatory answers (P13-05) are one more row, with their own route.
-    assert.equal(await t.prisma.platformSetting.count({ where: { key: { not: 'regulatoryParams' } } }), 5, 'still exactly the known settings');
+    // The regulatory answers (P13-05) and the dates of the country lists (R45-A) are rows with their own routes.
+    assert.equal(await t.prisma.platformSetting.count({ where: { key: { notIn: ['regulatoryParams', 'tradeCountryLists'] } } }), 5, 'still exactly the known settings');
     // The Analytics identifier has one shape (P12-06); empty turns Analytics off.
     assert.equal((await t.request('POST', '/admin/settings', { user: admin, json: { key: 'gaMeasurementId', value: 'UA-1234' } })).status, 400);
     assert.equal((await t.request('POST', '/admin/settings', { user: admin, json: { key: 'gaMeasurementId', value: 'G-ABC123XYZ' } })).status, 200);
@@ -200,7 +200,7 @@ describe('platform settings (P3-16)', () => {
       assert.equal((await t.request('GET', '/auth/me', { user: learner })).status, 200);
       assert.equal((await t.request('POST', '/auth/login', { json: { email: 'nobody@example.com', password: 'whatever12' } })).status, 401, 'reaches the controller (a real outage would too)');
       assert.equal((await t.request('POST', '/auth/logout')).status, 204);
-      assert.equal((await t.request('POST', '/auth/register', { json: { firstName: 'X', lastName: 'Test', identity: { companyCreated: false }, email: `blocked-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'pme' } })).status, 503);
+      assert.equal((await t.request('POST', '/auth/register', { json: { firstName: 'X', lastName: 'Test', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email: `blocked-${Date.now()}@example.com`, password: 'motdepasse-solide', accountType: 'pme' } })).status, 503);
       assert.equal((await t.request('PATCH', '/auth/me', { user: learner, json: { name: 'Changed' } })).status, 503);
       assert.equal((await t.request('POST', '/auth/password', { user: learner, json: { currentPassword: 'x', newPassword: 'motdepasse-solide' } })).status, 503);
     } finally {

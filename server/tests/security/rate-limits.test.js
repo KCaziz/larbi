@@ -30,7 +30,7 @@ const statuses = async (n, fn) => {
 describe('authentication', () => {
   test('login attempts are limited per address: 5 allowed, then 429 — even with the right password', async () => {
     const email = `${t.unique('rl')}@example.com`;
-    const reg = await t.request('POST', '/auth/register', { json: { firstName: 'R', lastName: 'Test', identity: { companyCreated: false }, email, password: 'motdepasse-long', accountType: 'pme' } });
+    const reg = await t.request('POST', '/auth/register', { json: { firstName: 'R', lastName: 'Test', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email, password: 'motdepasse-long', accountType: 'pme' } });
     assert.equal(reg.status, 201, 'registration counts as attempt 1');
     const seq = await statuses(6, () => t.request('POST', '/auth/login', { json: { email, password: 'faux-mot-de-passe' } }));
     assert.deepEqual(seq, [401, 401, 401, 401, 429, 429]);

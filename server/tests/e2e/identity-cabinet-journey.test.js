@@ -30,6 +30,17 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     })()`);
   const check = (selector) => b.ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return false; el.click(); return true; })()`);
 
+  // R45-B: the activity profile — residence and wilaya, activity, figures, social status.
+  const fillProfile = async () => {
+    assert.ok(await check('#identity-profile-residence-resident'));
+    await b.waitFor("!!document.querySelector('#identity-profile-wilaya')");
+    assert.ok(await choose('#identity-profile-wilaya', '16 — Alger'));
+    assert.ok(await choose('#identity-profile-activityNature', 'services'));
+    await b.type('#identity-profile-annualRevenue', '2500000');
+    await b.type('#identity-profile-headcount', '1');
+    assert.ok(await choose('#identity-profile-holderSocial', 'casnos'));
+  };
+
   before(async () => {
     t = await boot();
     await t.reset();
@@ -67,6 +78,14 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     await b.type('#identity-statisticalId', '000116001234567');
     await b.type('#identity-socialSecurityNumber', '16 1234567 89');
     assert.ok(await b.waitText(fr.identity.pro.noTradeRegister), 'a liberal profession has no RC');
+    // R45-B: the activity, then what an accounting firm adds — its profession and its order number.
+    assert.ok(await b.waitText(fr.identity.profile.legend));
+    await fillProfile();
+    assert.ok(await b.waitText(fr.identity.profile.kinds.cabinet));
+    assert.ok(await b.click(fr.auth.register.submit));
+    assert.ok(await b.waitText(fr.identity.errorIncomplete), 'the profession and the order are asked');
+    assert.ok(await choose('#identity-profile-firmKind', 'expert_comptable'));
+    await b.type('#identity-profile-orderNumber', 'OEC-16-0042');
     assert.ok(await b.click(fr.auth.register.submit));
 
     assert.ok(await b.waitFor("location.pathname === '/cabinet'", 'lands in the cabinet space', 15_000));
@@ -76,6 +95,7 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     assert.deepEqual(user.spaces, ['cabinet']);
     assert.equal(user.proIdentity.legalForm, 'J14');
     assert.equal(user.proIdentity.tradeRegister, null);
+    assert.deepEqual(user.proIdentity.profile, { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 2500000, headcount: 1, holderSocial: 'casnos', firmKind: 'expert_comptable', orderNumber: 'OEC-16-0042' });
   });
 
   test('the sidebar opens the team, where the manager adds a colleague', async () => {
@@ -110,11 +130,27 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     await b.type('#identity-lastName', 'Saadi');
     assert.ok(await check('#identity-created-no'));
     assert.ok(await b.waitText(fr.identity.pro.notCreatedNote));
+    await fillProfile();
     assert.ok(await b.click(fr.identity.page.submit));
     assert.ok(await b.waitFor("location.pathname === '/pro'", 'then into the professional space', 15_000));
     const fresh = await t.prisma.user.findUnique({ where: { id: user.id }, include: { proIdentity: true } });
     assert.equal(fresh.name, 'Karim Saadi');
     assert.equal(fresh.proIdentity.companyCreated, false);
+  });
+
+  test('R45-B: a startup is asked its stage and its label, the date once the label is ticked', async () => {
+    await b.clearCookies();
+    await b.goto(`${site.url}/inscription?type=startup`);
+    await b.waitFor("!!document.querySelector('#firstName') && document.querySelector('#accountType').options.length > 0");
+    assert.ok(await check('#identity-created-no'));
+    assert.ok(await b.waitText(fr.identity.profile.kinds['PUB-04']));
+    assert.ok(await b.ev("!!document.querySelector('#identity-profile-stage') && !document.querySelector('#identity-profile-startupLabelAt')"));
+    assert.ok(await check('#identity-profile-startupLabel'));
+    await b.waitFor("!!document.querySelector('#identity-profile-startupLabelAt')", 'the date of the label');
+    assert.ok(await check('#identity-profile-residence-non_resident'));
+    await b.waitFor("!!document.querySelector('#identity-profile-residenceCountry') && !document.querySelector('#identity-profile-wilaya')", 'abroad: the country');
+    await b.ev("document.querySelector('.identity-fieldset:last-of-type').scrollIntoView({ block: 'start' }); true");
+    await b.shot('register-startup-profile');
   });
 
   test('no JavaScript error during the whole journey', () => {

@@ -33,7 +33,7 @@ export default function IdentityPage() {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!names.firstName.trim() || !names.lastName.trim() || (pro && missingIdentityFields(identity).length > 0)) {
+    if (!names.firstName.trim() || !names.lastName.trim() || (pro && missingIdentityFields(identity, user.profileKind ?? null).length > 0)) {
       setError(t('identity.errorIncomplete'));
       return;
     }
@@ -68,7 +68,7 @@ export default function IdentityPage() {
                 <input id="identity-lastName" type="text" maxLength={60} autoComplete="family-name" value={names.lastName} onChange={(e) => setNames({ ...names, lastName: e.target.value })} />
               </div>
             </div>
-            {pro && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={(user.spaces ?? []).includes('cabinet')} />}
+            {pro && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={(user.spaces ?? []).includes('cabinet')} kind={user.profileKind ?? null} />}
             {error && (
               <p className="form-status form-status-error" role="alert">
                 {error}

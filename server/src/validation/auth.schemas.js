@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LEGAL_FORMS } from '../constants/proIdentity.js';
+import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from '../constants/activityProfile.js';
 import { optionalNif, optionalNis, optionalSocialSecurity, optionalTradeRegister } from './fieldRules.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
@@ -17,8 +18,43 @@ const personName = z.string().trim().min(1).max(60);
 // The professional identity (constants/proIdentity.js). Its shape here; which
 // fields are required depends on the account's space and on the legal form,
 // and is checked by the controller (missingIdentity).
+// R45-B: the activity profile (constants/activityProfile.js) — its shape; which fields are required depends on the
+// account's public and is checked by the controller. Amounts in dinars (a declared estimate, not an entry).
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const shortText = (max) => z.string().trim().max(max).optional().nullable();
+export const activityProfileSchema = z
+  .object({
+    residence: z.enum(RESIDENCES).optional(),
+    wilaya: shortText(60),
+    residenceCountry: shortText(60),
+    activityNature: z.enum(ACTIVITY_NATURES).optional(),
+    activityCode: z.string().trim().regex(/^[0-9A-Za-z.\-]{2,20}$/).optional().nullable(),
+    annualRevenue: z.number().int().min(0).max(1_000_000_000_000).optional().nullable(),
+    headcount: z.number().int().min(0).max(1_000_000).optional().nullable(),
+    holderSocial: z.enum(HOLDER_SOCIAL).optional(),
+    taxRegime: z.enum(PROFILE_REGIMES).optional(),
+    vatStatus: z.enum(VAT_STATUSES).optional(),
+    accountingRegime: z.enum(ACCOUNTING_REGIMES).optional(),
+    startedAt: day.optional().nullable(),
+    profession: shortText(100),
+    orderNumber: shortText(40),
+    aeCard: shortText(40),
+    microImportCard: shortText(40),
+    stage: z.enum(STARTUP_STAGES).optional(),
+    innovativeLabel: z.boolean().optional(),
+    startupLabel: z.boolean().optional(),
+    startupLabelAt: day.optional().nullable(),
+    startupLabelRenewed: z.boolean().optional(),
+    tradeFlow: z.enum(TRADE_FLOWS).optional(),
+    mainCountries: shortText(200),
+    projectKind: z.enum(DIASPORA_PROJECTS).optional(),
+    firmKind: z.enum(FIRM_KINDS).optional(),
+  })
+  .strict();
+
 export const proIdentitySchema = z
   .object({
+    profile: activityProfileSchema.optional(),
     companyCreated: z.boolean(),
     companyName: z.string().trim().max(160).optional().nullable(),
     legalForm: z.enum(LEGAL_FORMS).optional().nullable(),

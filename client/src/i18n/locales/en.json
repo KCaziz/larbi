@@ -5379,6 +5379,7 @@
       "formes": "Legal forms",
       "publics": "Audiences",
       "pays": "Countries (FATF, EU, agreements)",
+      "schemas": "Accounting schemes (operations)",
       "more_one": "See the result",
       "more_other": "See all {{count}} results"
     }
@@ -5564,7 +5565,8 @@
         "other": "carried out an operation",
         "tax.regime": "declared the tax regime",
         "tax.filed": "marked a return as filed",
-        "tax.unfiled": "removed the filing mark of a return"
+        "tax.unfiled": "removed the filing mark of a return",
+        "tax.label": "declared the Startup label"
       },
       "errors": {
         "roleForbidden": "Your role does not allow this action.",
@@ -6503,7 +6505,24 @@
       },
       "linkOperation": "International operation",
       "noOperation": "— None —",
-      "officialProposed": "Official Banque d’Algérie rate proposed: check or change it."
+      "officialProposed": "Official Banque d’Algérie rate proposed: check or change it.",
+      "origin": "Country of origin (if different)",
+      "originPlaceholder": "CN, TR…",
+      "agreement": "Agreement claimed",
+      "agreementUnknown": "Not specified",
+      "tariffCode": "Tariff code (HS)",
+      "originHint": "The country of provenance is where the goods are shipped from; the origin, where they were produced: it is the origin that gives right to an agreement (EUR.1, GAFTA or AfCFTA certificate of origin). The tariff code (HS) sets the customs duties.",
+      "agreementNotInRegister": "The agreement « {{agreement}} » is not given for this country of origin in the register of countries: check the origin and the certificate before claiming it.",
+      "originLine": "Origin: {{country}}",
+      "agreementLine": "Agreement: {{agreement}}",
+      "tariffLine": "Tariff code: {{code}}",
+      "agreements": {
+        "aucun": "None (ordinary duties)",
+        "ue": "Algeria–EU association agreement",
+        "gzale": "GAFTA (Greater Arab Free Trade Area)",
+        "zlecaf": "AfCFTA (African Continental Free Trade Area)",
+        "bilateral": "Bilateral agreement"
+      }
     },
     "dia": {
       "projectsTitle": "Projects followed from abroad",
@@ -7389,7 +7408,8 @@
         "import": "Import",
         "closing": "Closing and reconciliation",
         "assets": "Fixed assets",
-        "bank": "Bank"
+        "bank": "Bank",
+        "official": "Official statements"
       },
       "counts": "Drafts: {{drafts}} · validated: {{validated}}",
       "propose": "Propose the missing entries",
@@ -7606,7 +7626,173 @@
       "yearConfirm": "Close fiscal year {{year}}? Its months will accept no more entries.",
       "yearDone": "Fiscal year closed: opening entry created.",
       "closeYear": "Close the fiscal year",
-      "notMatched": "Not matched"
+      "notMatched": "Not matched",
+      "official": {
+        "view": "Official statements",
+        "intro": "The financial statements in the models published by the State (arrêté of 26 July 2008, Official Journal no. 19 of 25 March 2009): balance sheet assets (EF01), liabilities (EF02), income statement by nature (EF03), cash flow statement by the indirect method (EF06) and statement of changes in equity (EF07), for the chosen calendar year, with the N−1 column. Computed from the validated entries, with the account correspondences published in the same Official Journal. Presented, never certified: they do not replace the return filed by your accountant.",
+        "year": "Year",
+        "empty": "No validated entry dated in this year: the N amounts only carry the balances brought forward.",
+        "ef01": "EF01 — Balance sheet: assets",
+        "ef02": "EF02 — Balance sheet: liabilities",
+        "ef03": "EF03 — Income statement by nature",
+        "heading": "Item",
+        "gross": "N gross",
+        "amort": "N deprec. and prov.",
+        "net": "N net",
+        "netN1": "N−1 net",
+        "amountN": "N",
+        "amountN1": "N−1",
+        "checks": "Checks",
+        "balanced": "Balanced: assets = liabilities = {{amount}}.",
+        "gap": "Gap between assets and liabilities: {{amount}}. Check unbalanced entries or accounts not taken up.",
+        "resultOk": "The income statement result ({{amount}}) matches the balance sheet.",
+        "resultGap": "The income statement result ({{tcr}}) differs from the balance sheet one ({{bilan}}).",
+        "notTaken": "Accounts not taken up by the models (to reclassify):",
+        "allTaken": "Every account with a balance is taken up by the models.",
+        "csv": "Download (CSV)",
+        "source": "Source: {{source}}.",
+        "actif": {
+          "nonCourants": "NON-CURRENT ASSETS",
+          "goodwill": "Goodwill (positive or negative)",
+          "incorporelles": "Intangible assets",
+          "corporelles": "Tangible assets",
+          "terrains": "Land",
+          "batiments": "Buildings",
+          "autresCorporelles": "Other tangible assets",
+          "concession": "Assets under concession",
+          "enCours": "Assets under construction",
+          "financieres": "Financial assets",
+          "titresMee": "Equity-accounted securities",
+          "participations": "Other investments and related receivables",
+          "autresTitres": "Other long-term securities",
+          "prets": "Loans and other non-current financial assets",
+          "impotsDifferesActif": "Deferred tax assets",
+          "totalNonCourant": "TOTAL NON-CURRENT ASSETS",
+          "courants": "CURRENT ASSETS",
+          "stocks": "Inventories and work in progress",
+          "creances": "Receivables and similar",
+          "clients": "Customers",
+          "autresDebiteurs": "Other debtors",
+          "impotsActif": "Taxes and similar",
+          "autresCreances": "Other receivables and similar",
+          "disponibilites": "Cash and similar",
+          "placements": "Investments and other current financial assets",
+          "tresorerie": "Cash",
+          "totalCourant": "TOTAL CURRENT ASSETS",
+          "totalActif": "TOTAL ASSETS"
+        },
+        "passif": {
+          "capitauxPropres": "EQUITY",
+          "capitalEmis": "Issued capital",
+          "capitalNonAppele": "Uncalled capital",
+          "primesReserves": "Premiums and reserves",
+          "ecartReevaluation": "Revaluation differences",
+          "ecartEquivalence": "Equity-method difference",
+          "resultatNet": "Net result",
+          "reportNouveau": "Other equity - Retained earnings",
+          "totalI": "TOTAL I",
+          "nonCourants": "NON-CURRENT LIABILITIES",
+          "emprunts": "Borrowings and financial debts",
+          "impotsDifferes": "Taxes (deferred and provided for)",
+          "autresDettesNonCourantes": "Other non-current debts",
+          "provisions": "Provisions and deferred income",
+          "totalII": "TOTAL NON-CURRENT LIABILITIES II",
+          "courants": "CURRENT LIABILITIES",
+          "fournisseurs": "Suppliers and related accounts",
+          "impotsPassif": "Taxes",
+          "autresDettes": "Other debts",
+          "tresoreriePassif": "Bank overdrafts",
+          "totalIII": "TOTAL CURRENT LIABILITIES III",
+          "totalPassif": "TOTAL LIABILITIES"
+        },
+        "tcr": {
+          "chiffreAffaires": "Revenue",
+          "variationStocks": "Change in finished goods and work in progress",
+          "productionImmobilisee": "Capitalised production",
+          "subventions": "Operating grants",
+          "I": "I - OUTPUT OF THE YEAR",
+          "achatsConsommes": "Purchases consumed",
+          "servicesExterieurs": "External services and other consumption",
+          "II": "II - CONSUMPTION OF THE YEAR",
+          "III": "III - OPERATING VALUE ADDED (I - II)",
+          "personnel": "Staff costs",
+          "impotsTaxes": "Taxes, duties and similar payments",
+          "IV": "IV - GROSS OPERATING SURPLUS",
+          "autresProduits": "Other operating income",
+          "autresCharges": "Other operating expenses",
+          "dotations": "Depreciation and provisions",
+          "reprises": "Reversals of impairment and provisions",
+          "V": "V - OPERATING RESULT",
+          "produitsFinanciers": "Financial income",
+          "chargesFinancieres": "Financial expenses",
+          "VI": "VI - FINANCIAL RESULT",
+          "VII": "VII - ORDINARY RESULT BEFORE TAX (V + VI)",
+          "impotsExigibles": "Current tax on ordinary results",
+          "impotsDifferes": "Deferred tax (changes) on ordinary results",
+          "totalProduits": "TOTAL INCOME FROM ORDINARY ACTIVITIES",
+          "totalCharges": "TOTAL EXPENSES OF ORDINARY ACTIVITIES",
+          "VIII": "VIII - NET RESULT OF ORDINARY ACTIVITIES",
+          "extraProduits": "Extraordinary items (income)",
+          "extraCharges": "Extraordinary items (expenses)",
+          "IX": "IX - EXTRAORDINARY RESULT",
+          "X": "X - NET RESULT OF THE YEAR"
+        },
+        "ef06": "EF06 — Cash flow statement (indirect method)",
+        "ef07": "EF07 — Statement of changes in equity",
+        "cashOk": "The flows explain the whole change of the treasury.",
+        "cashGap": "Gap of {{amount}} between the change of the treasury and the flows: an operation falls outside the conventions below (to analyse).",
+        "equityOk": "The closing equity (EF07) is the balance sheet’s.",
+        "equityGap": "Gap of {{amount}} between the equity of EF07 and the balance sheet’s.",
+        "tftConvention": "Conventions used: treasury = accounts 50 (except 509) to 54, overdrafts deducted; acquisitions without deductible VAT (the VAT stays in the receivables), corrected by the debts on fixed assets (404, 405); disposals = gross value out − depreciation reversed + gain − loss; dividends paid = debits of 457; loans = movements of accounts 16 and 17 (the principal, not the interest).",
+        "notAutomated": "The income statement by function (EF04), the cash flow statement by the direct method (EF05) and the annex (AN01 to AN06) are not produced automatically: they need information outside the general ledger (functions, receipts by nature, notes). The models are on the « Official SCF » page.",
+        "tft": {
+          "operationnelles": "Cash flows from operating activities",
+          "resultat": "Net result of the year",
+          "ajustements": "Adjustments for:",
+          "amortissements": "Depreciation and provisions",
+          "impotsDifferes": "Change in deferred taxes",
+          "stocks": "Change in inventories",
+          "creances": "Change in customers and other receivables",
+          "dettes": "Change in suppliers and other debts",
+          "plusMoinsValues": "Gains or losses on disposals, net of tax",
+          "A": "Cash flows generated by operations (A)",
+          "investissement": "Cash flows from investing activities",
+          "acquisitions": "Payments for fixed assets acquired",
+          "cessions": "Receipts from fixed assets disposed of",
+          "B": "Cash flows from investing activities (B)",
+          "financement": "Cash flows from financing activities",
+          "dividendes": "Dividends paid to shareholders",
+          "augmentationCapital": "Capital increase in cash",
+          "emissionEmprunts": "Loans raised",
+          "remboursementEmprunts": "Loans repaid",
+          "C": "Cash flows from financing activities (C)",
+          "variation": "Change in treasury of the period (A+B+C)",
+          "ouverture": "Opening treasury",
+          "cloture": "Closing treasury",
+          "variationReelle": "Change in treasury"
+        },
+        "vcp": {
+          "movement": "Movement",
+          "period": "Year {{year}}",
+          "capital": "Share capital",
+          "prime": "Share premium",
+          "ecartEvaluation": "Valuation difference",
+          "ecartReevaluation": "Revaluation difference",
+          "reserves": "Reserves and result",
+          "total": "Total",
+          "ouverture": "Opening balance",
+          "reevaluation": "Revaluation of fixed assets",
+          "dividendes": "Dividends paid",
+          "augmentationCapital": "Capital increase",
+          "resultat": "Net result of the year",
+          "autres": "Other movements (change of method, corrections, appropriations)",
+          "cloture": "Closing balance"
+        }
+      },
+      "fromSchema": "Start from an accounting scheme",
+      "noSchema": "— None (free entry) —",
+      "loadingSchemas": "Open the list of 185 schemes",
+      "schemaHint": "Debit accounts: {{debit}}; credit: {{credit}}. Enter the amounts of your document."
     },
     "staff": {
       "timeTitle": "Working time",
@@ -9154,7 +9340,8 @@
       },
       "regime": {
         "ifu": "Single flat-rate tax (IFU)",
-        "reel": "Real regime"
+        "reel": "Real regime",
+        "irg": "Real regime, income tax"
       },
       "tax": {
         "estimated": "Estimated IFU: {{amount}} (confirmed rate {{rate}} %)",
@@ -9221,7 +9408,7 @@
         "eurl": "EURL",
         "sarl": "SARL",
         "snc": "SNC",
-        "spas": "SPAS",
+        "spas": "SPAS (startup)",
         "spa": "SPA"
       },
       "items": {
@@ -9250,7 +9437,9 @@
         "nameCertificateDoc": "Name certificate",
         "statutesDoc": "Notarised articles",
         "capitalCertificate": "Capital deposit certificate"
-      }
+      },
+      "labelRequired": "SPAS: reserved to labelled startups; with the label, exempt for {{years}} years (+ {{renewal}} if renewed).",
+      "labelOption": "With a Startup label: exempt for {{years}} years (+ {{renewal}} if renewed)."
     },
     "debt": {
       "title": "Debt and coverage",
@@ -11962,12 +12151,14 @@
     "regimes": {
       "ifu": "Single flat-rate tax (IFU)",
       "bnc": "Simplified regime of the liberal professions (BNC)",
-      "reel": "Real regime"
+      "reel": "Real regime, company (IBS)",
+      "irg": "Real regime, natural person (IRG)"
     },
     "regimeHelp": {
-      "ifu": "Returns G no. 12 (provisional) and G no. 12 bis (final); G no. 50 ter if you employ staff.",
-      "bnc": "Monthly returns G no. 50, special return G no. 13 and overall income return G no. 1.",
-      "reel": "Monthly returns G no. 50, corporate tax instalments and balance, annual return with the SCF tax file."
+      "ifu": "Declaration of existence G no. 8, provisional return G no. 12 (30 June, except the first year) and final return G no. 12 bis (20 January); payment possible in three parts (50 %, then 25 % by 15 September and 25 % by 15 December); G no. 50 ter if you employ staff.",
+      "bnc": "Quarterly returns G no. 50, income tax instalments on 20 March and 20 June and balance on 20 May, special return G no. 13 (30 April) and overall income return G no. 1 (30 June).",
+      "reel": "Monthly returns G no. 50, corporate tax instalments and balance, annual return with the SCF tax file.",
+      "irg": "Monthly returns G no. 50 and annual return of the results G no. 11 (30 April): the income tax on the scale is computed on the taxable result."
     },
     "calendar": "Calendar of the returns",
     "year": "Year",
@@ -12000,14 +12191,24 @@
       "IBS-AC1": "First corporate tax instalment",
       "IBS-AC2": "Second corporate tax instalment",
       "IBS-AC3": "Third corporate tax instalment",
-      "LIASSE": "Annual return of the results and tax file",
+      "LIASSE": "Annual return of the results (corporate tax) and tax file",
       "IBS-SOLDE": "Balance of the corporate tax",
       "G13": "Special return of the non-commercial profits",
       "G1": "Annual return of the overall income",
       "G12": "Provisional IFU return",
       "G12BIS": "Final IFU return",
       "DAS": "Annual return of the salaries",
-      "CNRC": "Filing of the annual accounts"
+      "CNRC": "Filing of the annual accounts",
+      "G8": "Declaration of existence",
+      "G50T": "Quarterly return (VAT, withheld income tax)",
+      "IRG-AC1": "First income tax instalment",
+      "IRG-AC2": "Second income tax instalment",
+      "IRG-SOLDE": "Balance of the income tax",
+      "G11": "Annual return of the results (income tax, real regime)",
+      "IFU-FR2": "IFU: second part (25 %)",
+      "IFU-FR3": "IFU: third part (25 %)",
+      "G29": "Annual return of wages and salaries",
+      "TFP": "Training and apprenticeship tax"
     },
     "returnTitle": "Annual tax file",
     "downloadCsv": "Download (CSV)",
@@ -12087,6 +12288,27 @@
       "resultatComptable": "Accounting result",
       "reintegrations": "Add-backs",
       "deductions": "Deductions"
+    },
+    "label": {
+      "title": "Startup label",
+      "intro": "A startup is at the real regime. If it has obtained the Startup label, the tax on its result (IBS instalments and balance, or IFU) is not paid for 4 years, 6 years if the label is renewed; the returns must still be filed.",
+      "obtainedAt": "Label obtained on",
+      "renewed": "Label renewed",
+      "save": "Save the label",
+      "saved": "Startup label saved.",
+      "active": "Label running: exemption over {{years}} years, until {{date}}.",
+      "ended": "Label ended on {{date}}: the tax on the result is due again.",
+      "exempt": "Exempt (Startup label)"
+    },
+    "optional": "If paid in instalments",
+    "ifLiable": "If liable",
+    "start": {
+      "title": "Start of the activity",
+      "intro": "The declaration of existence G no. 8 is due within 30 days; under the IFU, the first year has no G no. 12.",
+      "missing": "Enter the day the activity started (trade register, professional card or auto-entrepreneur card): the calendar then adds the declaration of existence G no. 8, due within 30 days.",
+      "date": "Activity start date",
+      "save": "Save the date",
+      "saved": "Activity start date saved."
     }
   },
   "regWatch": {
@@ -14273,7 +14495,9 @@
       "dashboard": "Dashboard",
       "milestones": "Milestones and deliverables",
       "costs": "Costs and commitments",
-      "risks": "Risks and trade-offs"
+      "risks": "Risks and trade-offs",
+      "dossier": "Project file",
+      "guide": "Project reference"
     },
     "types": {
       "mission": "Client assignment",
@@ -14465,6 +14689,174 @@
         "lancement": "Launch",
         "premiersClients": "First clients"
       }
+    },
+    "dossier": {
+      "none": "This project has no file yet.",
+      "startTitle": "Start the project file",
+      "startIntro": "The file starts from your public's business model (GP01 to GP12): steps, SWOT, SMART objectives, chronogram, checklist and indicators are proposed as hypotheses. You then keep the tools you want, in the order you want, and change everything.",
+      "model": "Business model",
+      "mode": "Management mode",
+      "modes": {
+        "essentiel": "Essential",
+        "structure": "Structured",
+        "avance": "Advanced"
+      },
+      "modelMode": "The model recommends: {{mode}}",
+      "modeTools": "Tools proposed for this mode: {{tools}}. You can add, remove and reorder them.",
+      "start": "Create the file from the model",
+      "started": "File created.",
+      "save": "Save the file",
+      "saved": "File saved.",
+      "unsaved": "Unsaved changes.",
+      "noTool": "No tool chosen: add some from « My working tools ».",
+      "toolsLabel": "File tools",
+      "chooseTools": "My working tools: choose and prioritise",
+      "chooseIntro": "Keep the useful tools, in your order of priority: the first opens first. A removed tool is hidden, its content is kept. Changing the mode proposes the tools of that mode.",
+      "up": "Move {{tool}} up",
+      "down": "Move {{tool}} down",
+      "hide": "Remove {{tool}}",
+      "tools": {
+        "checklist": "Checklist",
+        "swot": "SWOT",
+        "smart": "SMART objectives",
+        "bmc": "Business Model Canvas",
+        "chronogramme": "Chronogram",
+        "indicateurs": "Indicators",
+        "jalons": "Milestones",
+        "couts": "Costs",
+        "risques": "Risks",
+        "tableau": "Dashboard"
+      },
+      "spaceTool": {
+        "jalons": "The weighted milestones of the project, declared then accepted.",
+        "couts": "Expenses committed, invoiced and paid, and the earned value.",
+        "risques": "The project risk register (probability × impact, actions, decisions).",
+        "tableau": "The project summary: budget, progress, costs and delays."
+      },
+      "open": "Open: {{tool}}",
+      "remove": "Delete",
+      "swotIntro": "Dated, evidenced factors: each gets an impact and an urgency from 1 to 5; score = impact × urgency. The model's factors are hypotheses to confirm.",
+      "swot": {
+        "S": "S • Strengths (internal)",
+        "W": "W • Weaknesses (internal)",
+        "O": "O • Opportunities (external)",
+        "T": "T • Threats (external)"
+      },
+      "factor": "Factor",
+      "impact": "Impact",
+      "urgency": "Urgency",
+      "score": "Score {{score}}",
+      "confirmed": "Confirmed",
+      "newFactor": "New factor",
+      "addFactor": "Add a factor",
+      "priorities": "Priorities (highest score):",
+      "strategies": "TOWS strategies (crossings)",
+      "strategy": "Strategy",
+      "strategyKind": "Crossing",
+      "tows": {
+        "SO": "SO • Exploit",
+        "WO": "WO • Strengthen",
+        "ST": "ST • Protect",
+        "WT": "WT • Reduce"
+      },
+      "newStrategy": "New strategy",
+      "addStrategy": "Add a strategy",
+      "smartIntro": "A SMART objective is a verifiable result: indicator, base, target and deadline. Without a measure it is « not measurable », never 0 by default.",
+      "smartFields": {
+        "label": "Expected result (S)",
+        "indicator": "Indicator (M)",
+        "base": "Baseline",
+        "operator": "Operator",
+        "target": "Target",
+        "unit": "Unit",
+        "dueAt": "Deadline (T)",
+        "owner": "Owner",
+        "status": "Status",
+        "measure": "Measured value"
+      },
+      "smartStatuses": {
+        "brouillon": "Draft",
+        "valide": "Validated",
+        "en_cours": "In progress",
+        "suspendu": "Suspended"
+      },
+      "results": {
+        "atteint": "Reached",
+        "non_atteint": "Not reached",
+        "non_mesurable": "Not measurable"
+      },
+      "newObjective": "New objective",
+      "addObjective": "Add an objective",
+      "bmcIntro": "The nine blocks of the Business Model Canvas: your economic hypotheses, to test and prove.",
+      "bmc": {
+        "segments": "Customer segments",
+        "valeur": "Value proposition",
+        "canaux": "Channels",
+        "relations": "Customer relationships",
+        "revenus": "Revenue streams",
+        "ressources": "Key resources",
+        "activites": "Key activities",
+        "partenaires": "Key partners",
+        "couts": "Cost structure"
+      },
+      "bmcHints": {
+        "segments": "For whom? Which need?",
+        "valeur": "Which solution, which advantage?",
+        "canaux": "How to reach and deliver?",
+        "relations": "How to acquire and retain?",
+        "revenus": "Which price, volume, payment terms?",
+        "ressources": "Which assets, skills, funds?",
+        "activites": "Which steps create value?",
+        "partenaires": "Who contributes, at what risk?",
+        "couts": "Fixed, variable costs, investment?"
+      },
+      "chronoIntro": "Activities in relative windows (weeks or months from T0). With a start date each window gets its real date; blocking checks prevail over dates.",
+      "startAt": "Start (T0)",
+      "unit": "Unit",
+      "units": {
+        "semaine": "Weeks",
+        "mois": "Months"
+      },
+      "unitShort": {
+        "semaine": "W",
+        "mois": "M"
+      },
+      "activity": "Activity",
+      "window": "Window",
+      "from": "From",
+      "to": "To",
+      "ownerProof": "Owner: proof",
+      "prereq": "Prerequisite: {{prereq}}",
+      "chronoStatuses": {
+        "a_faire": "To do",
+        "en_cours": "In progress",
+        "bloque": "Blocked",
+        "fait": "Done"
+      },
+      "noStart": "Enter the start date to get the real dates.",
+      "newActivity": "New activity",
+      "addActivity": "Add an activity",
+      "checklistProgress": "{{done}} of {{total}} done",
+      "checkItem": "Check item",
+      "newCheck": "New item",
+      "addCheck": "Add an item",
+      "indicatorsIntro": "The indicators proposed by your public's model; note the last value read.",
+      "indicator": "Indicator",
+      "indicatorValue": "Last value",
+      "newIndicator": "New indicator",
+      "addIndicator": "Add an indicator",
+      "modelRisks": "Priority risks of the model: {{risks}}.",
+      "modelReminder": "Reminder of the model {{model}}",
+      "modelNote": "The model proposes; your file keeps its own copy and does not follow later updates of the model. Exact obligations and deadlines come from the validated reference data, not from the project model.",
+      "changeModel": "Change the model",
+      "changeModelHint": "Everything you entered is kept; the proposals of the new model (SWOT, objectives, activities, checklist, indicators) are added after it, except those already there. Then save the file.",
+      "chooseModel": "Choose a model",
+      "applyModel": "Switch to this model"
+    },
+    "guide": {
+      "intro": "The single reference for project management: the twelve business models (GP01 to GP12) with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
+      "models": "The twelve business models",
+      "method": "The method"
     }
   },
   "aeFormalities": {
@@ -14570,7 +14962,9 @@
       "publics": "Publics and checklists",
       "international": "International",
       "pays": "Countries and risks",
-      "scf": "SCF chart"
+      "scf": "SCF chart",
+      "scf-officiel": "Official SCF",
+      "schemas-comptables": "Accounting schemes"
     },
     "disclaimer": "An indicative estimate based on the Algeria 2026 reference: standard rates, no exemption or special scheme. It replaces neither the tax office’s or the fund’s opinion, nor an accountant’s.",
     "provisional": "Provisional values: some of the rules used have not yet been confirmed by FINCLUDIA’s administration. The result still needs checking.",
@@ -14811,6 +15205,124 @@
       "J19": "Branch of a foreign company",
       "J20": "Liaison office",
       "J21": "EPE and EPIC (public enterprises)"
+    },
+    "profile": {
+      "legend": "Your activity",
+      "intro": "The information of the 2026 reference to qualify your activity: it prepares your company file, your tax regime and your obligations. You can change it later.",
+      "choose": "Choose…",
+      "fields": {
+        "residence": "You live",
+        "wilaya": "Wilaya",
+        "residenceCountry": "Country of residence",
+        "activityNature": "Nature of the activity",
+        "activityCode": "Activity code (CNRC or ANAE)",
+        "startedAt": "Start date of the activity",
+        "annualRevenue": "Annual turnover (DZD)",
+        "annualRevenuePlanned": "Turnover planned for the first year (DZD)",
+        "headcount": "Number of employees",
+        "holderSocial": "Your social security scheme",
+        "taxRegime": "Tax regime",
+        "profession": "Profession",
+        "orderNumber": "Professional order or approval number",
+        "aeCard": "Auto-entrepreneur card number (ANAE)",
+        "microImportCard": "Micro-importer card number",
+        "stage": "Stage of the project",
+        "innovativeLabel": "The project has the « Innovative project » label",
+        "startupLabel": "The company has the Startup label",
+        "startupLabelAt": "Startup label obtained on",
+        "startupLabelRenewed": "The label was renewed",
+        "tradeFlow": "Your operations",
+        "mainCountries": "Main partner countries",
+        "projectKind": "Your project in Algeria",
+        "firmKind": "Your profession",
+        "vatStatus": "VAT liability",
+        "accountingRegime": "Accounting regime"
+      },
+      "hints": {
+        "activityCode": "Find it in the « Activities » tool (CNRC nomenclature or ANAE list).",
+        "annualRevenue": "An estimate is enough; 0 if you do not know yet.",
+        "headcount": "0 if you employ nobody.",
+        "holderSocial": "CASNOS for a self-employed person or a non-salaried manager, CNAS for a salaried director.",
+        "taxRegime": "Choose « I don't know »: the regime will be suggested from your activity.",
+        "aeCard": "Asked once the activity is created.",
+        "microImportCard": "Registration in the national register of micro-importers.",
+        "mainCountries": "For example: France, Turkey, China.",
+        "orderNumber": "National order, chamber or approving body.",
+        "vatStatus": "Under the IFU, the VAT is part of the tax: no VAT to declare or recover.",
+        "accountingRegime": "C01 specific registers, C02 treasury SCF (small entities), C03 full SCF (companies by default)."
+      },
+      "options": {
+        "residence": {
+          "resident": "In Algeria",
+          "non_resident": "Abroad"
+        },
+        "activityNature": {
+          "commerce": "Trade",
+          "production": "Production, industry",
+          "artisanat": "Crafts",
+          "services": "Services",
+          "profession_liberale": "Liberal profession",
+          "importation": "Import",
+          "exportation": "Export",
+          "agriculture": "Agriculture, fishing"
+        },
+        "holderSocial": {
+          "casnos": "CASNOS (self-employed)",
+          "cnas": "CNAS (salaried director)",
+          "aucun": "Not registered yet"
+        },
+        "taxRegime": {
+          "ifu": "IFU (single flat-rate tax)",
+          "bnc": "BNC (simplified regime)",
+          "irg": "Real, natural person (IRG)",
+          "reel": "Real, company (IBS)",
+          "inconnu": "I don't know"
+        },
+        "stage": {
+          "idee": "Idea",
+          "prototype": "Prototype",
+          "mvp": "Minimum viable product (MVP)",
+          "commercialisation": "First sales",
+          "croissance": "Growth"
+        },
+        "tradeFlow": {
+          "import": "Import",
+          "export": "Export",
+          "both": "Import and export"
+        },
+        "projectKind": {
+          "creation": "Set up a company",
+          "investissement": "Invest",
+          "partenariat": "A partnership",
+          "transfert": "Transfer funds or income"
+        },
+        "firmKind": {
+          "expert_comptable": "Chartered accountant",
+          "commissaire_comptes": "Statutory auditor",
+          "comptable_agree": "Approved accountant"
+        },
+        "vatStatus": {
+          "assujetti": "Liable to VAT",
+          "non_assujetti": "Not liable",
+          "inconnu": "I don't know"
+        },
+        "accountingRegime": {
+          "C01": "C01 — Specific registers",
+          "C02": "C02 — Treasury SCF",
+          "C03": "C03 — Full SCF",
+          "inconnu": "I don't know"
+        }
+      },
+      "kinds": {
+        "PUB-01": "Liberal profession",
+        "PUB-02": "Auto-entrepreneur",
+        "PUB-03": "Startup being created",
+        "PUB-04": "Startup",
+        "PUB-08": "Micro-importation",
+        "PUB-09": "Import-export",
+        "PUB-10": "Diaspora",
+        "cabinet": "Accounting firm"
+      }
     }
   },
   "referentiel": {
@@ -15225,5 +15737,69 @@
     "caption": "Register of countries",
     "edit": "Edit",
     "editOne": "Edit {{iso}}"
+  },
+  "regimeGuide": {
+    "fiscalLabel": "Tax regime",
+    "socialLabel": "Social contributions",
+    "noSocial": "None until the project is set up.",
+    "source": "Rates from the 2026 legal, tax and accounting reference, to check on the date of the calculation.",
+    "simulators": "Simulate the IFU, CNAS or CASNOS",
+    "fiscal": {
+      "F01": "IFU (F01): 5% of the turnover from sales and production, 12% of other activities, minimum DZD 30,000; annual turnover up to DZD 8 M, excluded activities to check. Returns G12 and G12 bis.",
+      "F01AE": "Auto-entrepreneur IFU (F01): 0.5% of turnover, minimum DZD 10,000; ceiling DZD 5 M. Returns G12 bis, and G12 when due.",
+      "F02": "BNC, simplified regime (F02): income tax (IRG) on the progressive scale (0 to 35%) on receipts less allowed expenses, minimum DZD 10,000. Returns G50 quarterly, G13 and G1.",
+      "F03": "Real regime, IRG-BIC (F03): income tax on the progressive scale (0 to 35%) on the taxable result; VAT at 19% (9% reduced rate) on taxable operations. Returns G50 monthly and G11.",
+      "F04": "Real regime, corporate tax IBS (F04): 19% production of goods, 23% construction and tourism, 26% other activities; three 30% instalments (20 March, 20 June, 20 November) and balance on 20 May; VAT at 19% (9% reduced rate). Returns G50 monthly, G4 and the tax return package on 30 April.",
+      "MICRO": "Micro-importation: final IFU of 0.5% per operation, on the customs value plus customs duties and a flat 30% margin, paid at customs clearance (art. 143 Finance Act 2026); the ordinary auto-entrepreneur IFU does not apply.",
+      "ASSO": "Own rules: only taxable activities are taxed; accounts and use of funds to keep. Cooperative: conditional regime, to qualify.",
+      "NONE": "No tax yet: the project is not set up. The regime will depend on the legal form chosen (IFU or real); the Innovative project label does not create a company.",
+      "LABEL": "Startup label: the startup stays at the real regime; with the label, the tax on its result is exempted for {{years}} years, {{renewal}} more years if the label is renewed. Returns, bookkeeping and social contributions remain due. Rule to confirm with the tax administration (DGI)."
+    },
+    "social": {
+      "CASNOS": "CASNOS (self-employed, non-salaried manager or partner): 15% of income (7.5% insurance + 7.5% pension), between the annual minimum wage (SNMG) and 20 times that amount; to pay before 1 July.",
+      "CASNOS_AE": "Auto-entrepreneur CASNOS: optional flat rate of DZD 24,000 a year, or 15% of income under the ordinary scheme.",
+      "CNAS": "CNAS (employees): 34.5% of the contributable salary — 25% paid by the employer, 9% by the employee, 0.5% for social works."
+    }
+  },
+  "docReader": {
+    "search": "Search the text",
+    "placeholder": "Word, account, article…",
+    "toc": "Contents",
+    "none": "No passage matches the search.",
+    "frenchOnly": "This text is shown as published, in French: no official translation is available here."
+  },
+  "scfOfficial": {
+    "title": "Official SCF — texts and models",
+    "intro": "The texts the State published on the financial accounting system: legal frame and thresholds, financial statement models (EF01 to EF07), account correspondences, notes (AN01 to AN06), small entities, valuation rules, working of the accounts and glossary.",
+    "note": "Working transcription of Official Journals no. 74/2007 and no. 19/2009, provided for reference. Only the text published in the Official Journal is authoritative; check later amendments. The chart of accounts is on the « SCF chart » page. Your organisation's statements in these models are in Accounting → Official statements."
+  },
+  "schemas": {
+    "title": "Accounting schemes",
+    "intro": "The 185 model entries of the FINCLUDIA PRO manual (E001 to E185), operation by operation: accounts debited and credited, example amounts and the check to make.",
+    "note": "Amounts are examples. The scheme depends on each operation: tax regime, VAT chargeability, inventory method. Conventions: 445-D = deductible VAT (4456), 445-C = collected VAT (4457), 445-P, 445-R and 445-A = VAT payable, VAT credit and VAT to adjust (445).",
+    "modes": "View",
+    "mode": {
+      "schemas": "Schemes",
+      "manual": "Full manual"
+    },
+    "search": "Search an operation",
+    "placeholder": "Purchase, 401, advance, leasing…",
+    "chapter": "Chapter",
+    "allChapters": "All chapters",
+    "debit": "Debit",
+    "credit": "Credit",
+    "linksTitle": "Accounting schemes for this area",
+    "linksIntro": "The model entries of the operations in this area, to adapt to each operation.",
+    "chapters": {
+      "02": "02 · Purchases, stock and production",
+      "03": "03 · Sales, third parties, cash and services",
+      "04": "04 · Fixed assets, depreciation, grants and contracts",
+      "05": "05 · Payroll, social protection and tax",
+      "06": "06 · Companies and financing",
+      "07": "07 · International, currencies, intragroup",
+      "08": "08 · Stocktaking, adjustments, closing"
+    },
+    "count_one": "{{count}} scheme",
+    "count_other": "{{count}} schemes"
   }
 }

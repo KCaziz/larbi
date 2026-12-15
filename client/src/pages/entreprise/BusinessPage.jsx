@@ -29,6 +29,7 @@ import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
 import { PayrollSection } from './Payroll.jsx';
 import { StaffSection } from './Staff.jsx';
 import { LedgerSection } from './Ledger.jsx';
+import { SchemaLinks } from './SchemaLinks.jsx';
 import { TaxSection } from './Tax.jsx';
 import { FirmsSection } from './Firms.jsx';
 import { WatchSection } from './Watch.jsx';
@@ -411,6 +412,8 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('ledger.read') && <LedgerSection business={entreprise} can={can} run={run} />}
           {/* R24: the tax calendar and the annual return, under the books. */}
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
+          {/* R45-D: the accounting schemes of the compartment's operations. */}
+          <SchemaLinks tab={current} />
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
           {current === 'validation' && (

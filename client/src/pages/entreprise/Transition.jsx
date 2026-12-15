@@ -8,6 +8,8 @@ import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { fiscalText } from '../outils/regimeGuide.js';
+import '../outils/FiscalSocial.css';
 
 // ECR-0051 (2026-12-07) « Passage à une structure supérieure » (Auto-entrepreneurs, Micro-importation).
 // The situation, the ceiling, the paths compared side by side (CMP-004, without recommendation), a
@@ -227,6 +229,8 @@ function ProfileForm({ v, currency, after }) {
 
 function TaxCell({ tax, money }) {
   const { t, i18n } = useTranslation();
+  // R45-E: the real regime taxes the result — the rates of the référentiel, no figure.
+  if (tax.statut === 'referentiel') return <span>{fiscalText(t, tax.code)}</span>;
   if (tax.statut === 'estime') return <span>{t('business.trn.tax.estimated', { amount: money(tax.montant), rate: (tax.taux * 100).toLocaleString(i18n.language === 'tzm' ? 'fr' : i18n.language) })}</span>;
   if (tax.statut === 'bloque') return <span className="trn-blocked-cell">{t('business.trn.blocked')}</span>;
   return <span className="trn-blocked-cell">{t(`business.trn.tax.${tax.statut}`)}</span>;
@@ -245,9 +249,31 @@ function Paths({ paths, money, sheets, onList }) {
       case 'regime':
         return t(`business.trn.regime.${p.regime}`);
       case 'tax':
-        return <TaxCell tax={p.chargesFiscales} money={money} />;
+        return (
+          <>
+            <TaxCell tax={p.chargesFiscales} money={money} />
+            {/* R45-E: the label Startup — exonerated for 4 years, 2 more if renewed; SPAS is for labelled startups. */}
+            {p.referentiel?.labelStartup && <small className="trn-check trn-label"> {t(p.referentiel.labelStartup.requis ? 'business.trn.labelRequired' : 'business.trn.labelOption', { years: p.referentiel.labelStartup.annees, renewal: p.referentiel.labelStartup.renouvellement })}</small>}
+          </>
+        );
       case 'social':
-        return p.chargesSociales.statut === 'texte' ? p.chargesSociales.texte : <span className="trn-blocked-cell">{t('business.trn.blocked')}</span>;
+        // The confirmed rule (PARM-005) speaks of the CASNOS; the CNAS of the employees comes from the référentiel.
+        if (p.chargesSociales.statut === 'texte')
+          return (
+            <>
+              {p.chargesSociales.texte}
+              {p.chargesSociales.codes?.includes('CNAS') && <p className="trn-check">{t('regimeGuide.social.CNAS')}</p>}
+            </>
+          );
+        if (p.chargesSociales.statut === 'referentiel')
+          return (
+            <ul className="regime-guide-list">
+              {p.chargesSociales.codes.map((code) => (
+                <li key={code}>{t(`regimeGuide.social.${code}`)}</li>
+              ))}
+            </ul>
+          );
+        return <span className="trn-blocked-cell">{t('business.trn.blocked')}</span>;
       case 'forms':
         return (
           <>

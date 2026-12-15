@@ -7,6 +7,10 @@
 // from the customs notice) and implies no exchange rate (DEC-015).
 
 export const OPERATION_KINDS = ['micro_import', 'import', 'export'];
+// R45 (2026-12-15, « Pays à risque, GAFI, UE, accords de libre-échange »): per operation, the country of origin of the
+// goods apart from the country of provenance (`country`), the agreement claimed — EU association, GZALE (Arab free
+// trade area), ZLECAf, a bilateral agreement, or none — and the tariff code (HS / SH, 4 to 10 digits).
+export const TRADE_AGREEMENTS = ['aucun', 'ue', 'gzale', 'zlecaf', 'bilateral'];
 export const OPERATION_STATUSES = ['draft', 'ordered', 'shipped', 'received', 'closed', 'cancelled'];
 // Statuses an operation may still be changed in (CNV-02: what is closed is not rewritten).
 export const OPEN_OPERATION_STATUSES = ['draft', 'ordered', 'shipped', 'received'];

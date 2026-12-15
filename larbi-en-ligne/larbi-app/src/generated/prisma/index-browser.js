@@ -1293,6 +1293,9 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   currency: 'currency',
   fiscalYearStartMonth: 'fiscalYearStartMonth',
   taxRegime: 'taxRegime',
+  startupLabelAt: 'startupLabelAt',
+  startupLabelRenewed: 'startupLabelRenewed',
+  activityStartedAt: 'activityStartedAt',
   creationSteps: 'creationSteps',
   journeySteps: 'journeySteps',
   aeFormalities: 'aeFormalities',
@@ -1500,6 +1503,9 @@ exports.Prisma.FinBusinessOperationScalarFieldEnum = {
   reference: 'reference',
   label: 'label',
   country: 'country',
+  originCountry: 'originCountry',
+  agreement: 'agreement',
+  tariffCode: 'tariffCode',
   counterpartyId: 'counterpartyId',
   currency: 'currency',
   incoterm: 'incoterm',
@@ -1561,6 +1567,7 @@ exports.Prisma.FinBusinessProjectScalarFieldEnum = {
   startAt: 'startAt',
   budgetApprovedAt: 'budgetApprovedAt',
   budgetApprovedById: 'budgetApprovedById',
+  dossier: 'dossier',
   version: 'version',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3515,8 +3522,44 @@ exports.Prisma.UserProIdentityScalarFieldEnum = {
   statisticalId: 'statisticalId',
   socialSecurityNumber: 'socialSecurityNumber',
   tradeRegister: 'tradeRegister',
+  profile: 'profile',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TradeCountryScalarFieldEnum = {
+  iso: 'iso',
+  nameFr: 'nameFr',
+  nameEn: 'nameEn',
+  nameAr: 'nameAr',
+  fatf: 'fatf',
+  fatfMeasure: 'fatfMeasure',
+  euListed: 'euListed',
+  euSection: 'euSection',
+  euChange: 'euChange',
+  euAgreement: 'euAgreement',
+  gzale: 'gzale',
+  bilateral: 'bilateral',
+  zlecafSigned: 'zlecafSigned',
+  zlecafRatified: 'zlecafRatified',
+  zlecafDgd: 'zlecafDgd',
+  note: 'note',
+  source: 'source',
+  verifiedAt: 'verifiedAt',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TradeCountryChangeScalarFieldEnum = {
+  id: 'id',
+  iso: 'iso',
+  action: 'action',
+  before: 'before',
+  after: 'after',
+  decision: 'decision',
+  changedById: 'changedById',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -4462,6 +4505,9 @@ exports.Prisma.FinBusinessOperationOrderByRelevanceFieldEnum = {
   reference: 'reference',
   label: 'label',
   country: 'country',
+  originCountry: 'originCountry',
+  agreement: 'agreement',
+  tariffCode: 'tariffCode',
   counterpartyId: 'counterpartyId',
   currency: 'currency',
   incoterm: 'incoterm',
@@ -5790,6 +5836,29 @@ exports.Prisma.UserProIdentityOrderByRelevanceFieldEnum = {
   tradeRegister: 'tradeRegister'
 };
 
+exports.Prisma.TradeCountryOrderByRelevanceFieldEnum = {
+  iso: 'iso',
+  nameFr: 'nameFr',
+  nameEn: 'nameEn',
+  nameAr: 'nameAr',
+  fatf: 'fatf',
+  fatfMeasure: 'fatfMeasure',
+  euSection: 'euSection',
+  euChange: 'euChange',
+  zlecafDgd: 'zlecafDgd',
+  note: 'note',
+  source: 'source',
+  updatedById: 'updatedById'
+};
+
+exports.Prisma.TradeCountryChangeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  iso: 'iso',
+  action: 'action',
+  decision: 'decision',
+  changedById: 'changedById'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -6021,7 +6090,9 @@ exports.Prisma.ModelName = {
   FinInstitutionLog: 'FinInstitutionLog',
   FinBusinessLoan: 'FinBusinessLoan',
   TechIncident: 'TechIncident',
-  UserProIdentity: 'UserProIdentity'
+  UserProIdentity: 'UserProIdentity',
+  TradeCountry: 'TradeCountry',
+  TradeCountryChange: 'TradeCountryChange'
 };
 
 /**

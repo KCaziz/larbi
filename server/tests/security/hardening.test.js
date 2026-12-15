@@ -81,7 +81,7 @@ describe('CORS', () => {
 
 describe('session cookie', () => {
   test('is HttpOnly, Secure, SameSite=Lax, site-wide and bounded in time', async () => {
-    const res = await t.request('POST', '/auth/register', { json: { firstName: 'C', lastName: 'Test', identity: { companyCreated: false }, email: `${t.unique('c')}@example.com`, password: 'motdepasse-long', accountType: 'pme' } });
+    const res = await t.request('POST', '/auth/register', { json: { firstName: 'C', lastName: 'Test', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email: `${t.unique('c')}@example.com`, password: 'motdepasse-long', accountType: 'pme' } });
     assert.equal(res.status, 201);
     const cookie = res.headers.getSetCookie().find((c) => c.startsWith('session='));
     assert.match(cookie, /; HttpOnly/i);

@@ -67,7 +67,13 @@ describe('move to a larger structure, end to end', { skip: findChrome() ? false 
     assert.ok(await b.waitText(T.pathsTitle, 10_000));
     const page = await text();
     assert.ok(page.includes('IFU estimé'), 'the IFU estimated from the confirmed rate');
-    assert.ok(page.includes(T.blocked), 'the real regime stays blocked');
+    // R45-E: the real regime and the contributions as the référentiel gives them, and the label Startup of the SPAS.
+    const G = fr.regimeGuide;
+    const fill = (template, values) => template.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key]));
+    const plain = (s) => s.replace(/[\u00a0\u202f]/g, ' ');
+    assert.ok(page.includes(plain(G.fiscal.F04)), 'the real regime (IBS) of a company');
+    assert.ok(page.includes(plain(G.social.CNAS)), 'the CNAS of the employees of a company');
+    assert.ok(page.includes(plain(fill(T.labelRequired, { years: 4, renewal: 2 }))), 'SPAS: the label Startup');
     assert.ok(page.includes(T.noRecommendation));
     await b.ev("document.querySelector('.trn-gauge').scrollIntoView({ block: 'start' }); true");
     await b.shot('transition-situation');

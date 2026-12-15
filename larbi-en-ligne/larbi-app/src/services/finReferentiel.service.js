@@ -1,16 +1,32 @@
 import { HttpError } from '../utils/httpError.js';
-import { CHECKLIST_COUNTS, DEFAULT_REFERENTIEL_PUBLICS, isChecklistAction } from '../constants/finReferentiel.js';
+import { CHECKLIST_COUNTS, DEFAULT_REFERENTIEL_PUBLICS, LEGACY_PUBLICS, MAX_CHECKLIST_PUBLICS, isChecklistAction } from '../constants/finReferentiel.js';
+import { LEGACY_ACTIONS } from '../constants/finReferentielLegacy.js';
 import { journal } from './finOrganization.service.js';
 
 // R44-07 (2026-12-12): the checklists of the « Référentiel Algérie 2026 », kept on the organisation like the
 // auto-entrepreneur's formalities. Stored: { publics: [...] | absent, actions: { 'P05-03': { etat, le, note } } }.
 // An action « À faire » is simply not stored; every change is journaled.
+// R45-0 (2026-12-14): the publics and actions were renumbered (v: 2). A state saved before (no « v ») is read
+// through the correspondence of constants/finReferentielLegacy.js and written in the new numbering at the next change.
 
 const dayOf = (now) => now.toISOString().slice(0, 10);
 
+export function fromLegacy(raw) {
+  const publics = Array.isArray(raw.publics)
+    ? [...new Set(raw.publics.map((key) => LEGACY_PUBLICS[key]).filter(Boolean))].sort().slice(0, MAX_CHECKLIST_PUBLICS)
+    : null;
+  const actions = {};
+  for (const [id, state] of Object.entries(raw.actions && typeof raw.actions === 'object' ? raw.actions : {})) {
+    for (const target of LEGACY_ACTIONS[id] ?? []) if (actions[target]?.etat !== 'fait') actions[target] = state;
+  }
+  return { v: 2, publics, actions };
+}
+
 function stored(row) {
-  const raw = row.checklist && typeof row.checklist === 'object' ? row.checklist : {};
+  let raw = row.checklist && typeof row.checklist === 'object' ? row.checklist : {};
+  if (raw.v !== 2 && (raw.publics || raw.actions)) raw = fromLegacy(raw);
   return {
+    v: 2,
     publics: Array.isArray(raw.publics) ? raw.publics.filter((key) => CHECKLIST_COUNTS[key]) : null,
     actions: raw.actions && typeof raw.actions === 'object' ? raw.actions : {},
   };

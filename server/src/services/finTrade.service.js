@@ -101,6 +101,10 @@ export async function createOperation(prisma, ctx, body) {
             reference,
             label: body.label,
             country: body.country,
+            // R45: the origin only when it is not the provenance.
+            originCountry: body.originCountry && body.originCountry !== body.country ? body.originCountry : null,
+            agreement: body.agreement ?? null,
+            tariffCode: body.tariffCode ?? null,
             counterpartyId: body.counterpartyId ?? null,
             currency: body.currency,
             ...incoterm,

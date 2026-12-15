@@ -17,7 +17,9 @@
 // calendar) and FISC-002 (the forms by regime) in the regulatory window. No tax
 // is ever computed here: the annual return lays out the figures of the books.
 
-export const TAX_REGIMES = ['ifu', 'bnc', 'reel'];
+// R45 (2026-12-15, référentiel 2026 F01–F04): `irg` is the real regime of a natural person (F03, IRG-BIC: G11, no IBS),
+// `reel` the real regime of a company (F04, IBS).
+export const TAX_REGIMES = ['ifu', 'bnc', 'irg', 'reel'];
 
 // The regime by default, from the public of the organisation (it is declared
 // on the company file and can be changed there).
@@ -36,26 +38,57 @@ export const DEFAULT_REGIME_OF_PUBLIC = {
 
 export const TAX_RULE_KEYS = { calendar: 'FISC-001', forms: 'FISC-002' };
 
+// `onResult`: the payment of the tax on the result (IBS, IFU) — exonerated while a label Startup runs, the
+// declaration itself staying due (R45-E).
 // `due`: { kind: 'monthly', day } = the day of the month after the period;
 // { kind: 'quarterly', day } = the day of the month after the quarter;
 // { kind: 'annual', month, day, next } = a date of the year (`next`: of the
 // year after the one declared). `employer`: only for an organisation with
 // staff on its payroll. `form`: the form of the DGI series G, shown as is.
 export const TAX_OBLIGATIONS = [
-  { key: 'G50', form: 'G n°50', regimes: ['reel', 'bnc'], due: { kind: 'monthly', day: 20 } },
+  // R45 (2026-12-15): the calendar of the « Référentiel juridique, fiscal et comptable 2026 » (F01 to F04 and the
+  // transversal calendar). `creation`: once, `days` after the start of the activity (G8: 30 days from the legal
+  // trigger — trade register, professional card, AE card). `notFirstYear`: not due the year the activity starts
+  // (IFU: « première année : seule déclaration définitive IFU et paiement, sans G12 »). `optional`: only if the
+  // person chose it (IFU paid in instalments); `conditional`: only if the organisation is liable (training tax).
+  { key: 'G8', form: 'G n°8', regimes: ['ifu', 'bnc', 'irg', 'reel'], due: { kind: 'creation', days: 30 } },
+  { key: 'G50', form: 'G n°50', regimes: ['irg', 'reel'], due: { kind: 'monthly', day: 20 } },
+  { key: 'G50T', form: 'G n°50', regimes: ['bnc'], due: { kind: 'quarterly', day: 20 } },
   { key: 'G50TER', form: 'G n°50 ter', regimes: ['ifu'], employer: true, due: { kind: 'quarterly', day: 20 } },
-  { key: 'IBS-AC1', form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 3, day: 20 } },
-  { key: 'IBS-AC2', form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 6, day: 20 } },
-  { key: 'IBS-AC3', form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 11, day: 20 } },
-  { key: 'LIASSE', form: 'G n°4 / G n°11', regimes: ['reel'], due: { kind: 'annual', month: 4, day: 30, next: true } },
-  { key: 'IBS-SOLDE', form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 5, day: 20, next: true } },
+  { key: 'IBS-AC1', onResult: true, form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 3, day: 20 } },
+  { key: 'IBS-AC2', onResult: true, form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 6, day: 20 } },
+  { key: 'IBS-AC3', onResult: true, form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 11, day: 20 } },
+  { key: 'LIASSE', form: 'G n°4', regimes: ['reel'], due: { kind: 'annual', month: 4, day: 30, next: true } },
+  { key: 'IBS-SOLDE', onResult: true, form: 'G n°50', regimes: ['reel'], due: { kind: 'annual', month: 5, day: 20, next: true } },
+  { key: 'G11', form: 'G n°11', regimes: ['irg'], due: { kind: 'annual', month: 4, day: 30, next: true } },
+  // BNC (F02): « IRG : acomptes aux 20 mars et 20 juin, solde au 20 mai suivant ».
+  { key: 'IRG-AC1', onResult: true, form: 'G n°50', regimes: ['bnc'], due: { kind: 'annual', month: 3, day: 20 } },
+  { key: 'IRG-AC2', onResult: true, form: 'G n°50', regimes: ['bnc'], due: { kind: 'annual', month: 6, day: 20 } },
+  { key: 'IRG-SOLDE', onResult: true, form: 'G n°50', regimes: ['bnc'], due: { kind: 'annual', month: 5, day: 20, next: true } },
   { key: 'G13', form: 'G n°13', regimes: ['bnc'], due: { kind: 'annual', month: 4, day: 30, next: true } },
-  { key: 'G1', form: 'G n°1', regimes: ['bnc'], due: { kind: 'annual', month: 4, day: 30, next: true } },
-  { key: 'G12', form: 'G n°12', regimes: ['ifu'], due: { kind: 'annual', month: 6, day: 30 } },
-  { key: 'G12BIS', form: 'G n°12 bis', regimes: ['ifu'], due: { kind: 'annual', month: 1, day: 20, next: true } },
-  { key: 'DAS', form: 'DAS (CNAS)', regimes: ['reel', 'bnc', 'ifu'], employer: true, due: { kind: 'annual', month: 1, day: 31, next: true } },
+  { key: 'G1', form: 'G n°1', regimes: ['bnc'], due: { kind: 'annual', month: 6, day: 30, next: true } },
+  { key: 'G12', onResult: true, notFirstYear: true, form: 'G n°12', regimes: ['ifu'], due: { kind: 'annual', month: 6, day: 30 } },
+  // « 50 % à G12 puis 25 % du 1er au 15 septembre et 25 % du 1er au 15 décembre ».
+  { key: 'IFU-FR2', onResult: true, notFirstYear: true, optional: true, form: 'G n°12', regimes: ['ifu'], due: { kind: 'annual', month: 9, day: 15 } },
+  { key: 'IFU-FR3', onResult: true, notFirstYear: true, optional: true, form: 'G n°12', regimes: ['ifu'], due: { kind: 'annual', month: 12, day: 15 } },
+  { key: 'G12BIS', onResult: true, form: 'G n°12 bis', regimes: ['ifu'], due: { kind: 'annual', month: 1, day: 20, next: true } },
+  { key: 'DAS', form: 'DAS (CNAS)', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, due: { kind: 'annual', month: 1, day: 31, next: true } },
+  { key: 'G29', form: 'G n°29', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, due: { kind: 'annual', month: 4, day: 30, next: true } },
+  // « Formation et apprentissage : déclaration et paiement au 20 suivant semestre si assujetti ».
+  { key: 'TFP', form: 'Formation / apprentissage', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, conditional: true, due: { kind: 'semiannual', day: 20 } },
   { key: 'CNRC', form: 'CNRC', regimes: ['reel'], due: { kind: 'annual', month: 7, day: 31, next: true } },
 ];
 
 // The annual return each regime prepares from the books.
-export const RETURN_OF_REGIME = { reel: 'liasse', bnc: 'g13', ifu: 'g12' };
+export const RETURN_OF_REGIME = { reel: 'liasse', irg: 'liasse', bnc: 'g13', ifu: 'g12' };
+
+// R45-E (2026-12-15, test.txt): « [les startups] sont de fait au régime du réel ; si elles ont un label elles sont
+// exonérées de tout cela » — and the référentiel: « Startup IFU : 4 ans + 2 si renouvellement », « déclarations
+// même si exonération conditionnelle ». So a startup is at the real regime; with the label, the tax on its result
+// is exonerated for 4 years from the day the label was obtained, 2 more if it is renewed; its declarations, its
+// books and its social contributions stay due. Rule as the client gave it, to confirm with the DGI.
+export const STARTUP_LABEL = { years: 4, renewalYears: 2 };
+
+// The codes of the référentiel (« Référentiel juridique, fiscal et comptable 2026 », F01–F04, social charges) each
+// regime refers to: the client shows their rates (i18n regimeGuide.*), nothing is computed from them here.
+export const FISCAL_CODE_OF_REGIME = { ifu: 'F01', bnc: 'F02', irg: 'F03', reel: 'F04' };

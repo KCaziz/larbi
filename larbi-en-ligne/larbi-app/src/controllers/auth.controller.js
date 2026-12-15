@@ -7,6 +7,7 @@ import { isSubscriber } from '../services/subscription.service.js';
 import { requestReset, resetPassword } from '../services/passwordReset.service.js';
 import { isSelectableAccountType } from '../services/accountTypes.service.js';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
+import { profileKindOf } from '../constants/activityProfile.js';
 import { ensureOwnFirm, fullName, identityOf, needsProIdentity, saveProIdentity, assertIdentity } from '../services/userIdentity.service.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
 
@@ -47,7 +48,9 @@ export async function register(req, res, next) {
     // complete for its situation; a personal account gives none.
     const pro = needsProIdentity([space]);
     if (pro && !identity) throw new HttpError(422, 'The professional identity is required', { reason: 'identityIncomplete', fields: ['companyCreated'] });
-    if (pro) assertIdentity(identity);
+    // R45-B: the activity profile asks what the account's public needs.
+    const kind = profileKindOf(accountType, [space]);
+    if (pro) assertIdentity(identity, kind);
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
     const name = fullName(firstName, lastName);
 
@@ -59,7 +62,7 @@ export async function register(req, res, next) {
       // 2026-12-12 the accounting firms' space).
       user = await prisma.$transaction(async (tx) => {
         const created = await tx.user.create({ data: { name, firstName, lastName, email, passwordHash, accountType, spaces: [space], solutions: solutionsOfAccountType(accountType) } });
-        if (pro) await saveProIdentity(tx, created.id, identity);
+        if (pro) await saveProIdentity(tx, created.id, identity, kind);
         // An accountant's firm is created with the account, the account its manager.
         if (space === 'cabinet') await ensureOwnFirm(tx, created, (identity.companyCreated && identity.companyName) || `Cabinet ${name}`);
         return created;
@@ -252,10 +255,11 @@ export async function putIdentity(req, res, next) {
     const spaces = await spacesOf(prisma, req.user);
     const pro = needsProIdentity(spaces);
     if (pro && !identity) throw new HttpError(422, 'The professional identity is required', { reason: 'identityIncomplete', fields: ['companyCreated'] });
-    if (pro) assertIdentity(identity);
+    const kind = profileKindOf(req.user.accountType, spaces);
+    if (pro) assertIdentity(identity, kind);
     const user = await prisma.$transaction(async (tx) => {
       const updated = await tx.user.update({ where: { id: req.user.id }, data: { firstName, lastName, name: fullName(firstName, lastName) } });
-      if (pro) await saveProIdentity(tx, req.user.id, identity);
+      if (pro) await saveProIdentity(tx, req.user.id, identity, kind);
       return updated;
     });
     res.json({ user: await publicUser(user) });

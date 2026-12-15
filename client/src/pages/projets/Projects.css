@@ -1,0 +1,193 @@
+/* R45-C (2026-12-15): the project file — the tools chosen and ordered, SWOT, SMART, BMC, chronogram. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-h);
+  cursor: pointer;
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dossier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dossier-tools {
+  margin-block: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.dossier-tools summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.dossier-tool-list {
+  margin-block: 10px;
+  padding-inline-start: 24px;
+}
+.dossier-tool-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-inline-size: 460px;
+  padding-block: 4px;
+  border-block-end: 1px solid var(--border);
+}
+.dossier-tool-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+.dossier-tool-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dossier-panel {
+  padding-block: 12px;
+}
+.dossier-rows {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.dossier-rows li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+.dossier-rows li input:not([type='checkbox']) {
+  flex: 1;
+}
+.swot-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+.swot-cell {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.swot-cell h4 {
+  margin: 0 0 6px;
+}
+.swot-cell ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.swot-factor {
+  display: grid;
+  gap: 4px;
+  padding-block: 6px;
+  border-block-end: 1px solid var(--border);
+}
+.swot-scores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.swot-scores label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.smart-card {
+  margin-block: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.smart-card legend {
+  font-weight: 700;
+}
+.smart-wide {
+  display: grid;
+}
+.smart-atteint {
+  background: color-mix(in srgb, var(--success, #1a7f37) 18%, transparent);
+}
+.smart-non_atteint {
+  background: color-mix(in srgb, var(--danger, #b42318) 18%, transparent);
+}
+.bmc-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.bmc-grid label {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.bmc-title {
+  font-weight: 700;
+}
+.chrono-table td.chrono-on {
+  background: var(--accent);
+}
+.chrono-table td.chrono-off,
+.chrono-table td.chrono-on {
+  min-inline-size: 28px;
+  border-inline: 1px solid var(--border);
+}
+.chrono-table .chrono-window input {
+  inline-size: 4.5em;
+}
+.chrono-prereq,
+.chrono-dates {
+  display: block;
+  font-size: 0.8rem;
+}
+.chrono-fait th input {
+  text-decoration: line-through;
+}
+.dossier-model {
+  margin-block-start: 20px;
+}
+.dossier-model summary,
+.gp-card summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.gp-list {
+  display: grid;
+  gap: 8px;
+  margin-block-end: 20px;
+}
+.gp-card {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.chrono-table th[scope='row'] {
+  text-align: start;
+}
+
+/* GP-T16: another model for a file already started. */
+.dossier-change-model {
+  margin-block: 12px;
+}
+
+.dossier-change-model summary {
+  cursor: pointer;
+  font-weight: 600;
+}

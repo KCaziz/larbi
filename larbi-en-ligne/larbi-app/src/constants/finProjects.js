@@ -1,3 +1,4 @@
+import { MODEL_OF_PUBLIC, TOOLS_OF_MODE } from './finProjectDossier.js';
 // R42 (2026-12-09, the client: « Pour la gestion de projet il faut qu'il y ait un espace dédié spécialement avec
 // des fonctionnalités appropriées pour chaque public cible »). The project management is its own space, for every
 // public (ECR-0177 to ECR-0182, « Tous les publics habilités »): portfolio, project and reference budget, project
@@ -84,6 +85,9 @@ export function projectFrame(publicKey) {
   return {
     types: own.types.map((key) => ({ key, jalons: PROJECT_TYPES[key].map(([step, weight]) => ({ step, weight })), investissement: INVESTMENT_TYPES.includes(key), client: CLIENT_TYPES.includes(key) })),
     fonctions: own.functions,
+    // R45-C: the business model a project of this public starts from, and the models it may choose.
+    modeleParDefaut: MODEL_OF_PUBLIC[publicKey] ?? 'GP06',
+    modes: TOOLS_OF_MODE,
   };
 }
 

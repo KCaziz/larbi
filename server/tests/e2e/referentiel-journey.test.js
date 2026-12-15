@@ -15,6 +15,8 @@ const fr = locale('fr');
 const ar = locale('ar');
 const R = fr.referentiel;
 const C = fr.referentielChecklist;
+const G = fr.regimeGuide;
+const fill = (template, values) => template.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key]));
 const progress = (values) => C.progress.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key]));
 
 describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? false : 'no Chrome/Chromium found (set CHROME_PATH)' }, () => {
@@ -70,6 +72,12 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     await b.waitFor("document.querySelectorAll('.referentiel-card').length === 17", 'the 17 publics');
     await b.ev("document.querySelector('#P01 .referentiel-checklist summary').click(); true");
     assert.ok((await text()).includes('Contrôler activité dans nomenclature ANAE et carte'), 'the first action of the auto-entrepreneur');
+    // R45-E: each public with its tax regime and its social contributions — the startup at the real regime, its label.
+    const p09 = nbsp(await b.ev("document.getElementById('P09').textContent"));
+    assert.ok(p09.includes(G.fiscalLabel) && p09.includes(G.socialLabel), 'the regime and the contributions of the startup');
+    assert.ok(p09.includes(nbsp(G.fiscal.F04)) && p09.includes(nbsp(fill(G.fiscal.LABEL, { years: 4, renewal: 2 }))), 'real regime, label Startup');
+    assert.ok(p09.includes(nbsp(G.social.CASNOS)) && p09.includes(nbsp(G.social.CNAS)));
+    assert.ok(nbsp(await b.ev("document.getElementById('P01').textContent")).includes(nbsp(G.social.CASNOS_AE)), 'the flat CASNOS of the auto-entrepreneur');
     assert.ok(await b.clickWhere("e => e.closest('#P05') && e.getAttribute('href') === '/outils/formes#J06'"), 'the PME links to the SPA');
     await b.waitFor("location.pathname === '/outils/formes' && location.hash === '#J06' && !!document.getElementById('J06')", 'the SPA, on the forms page');
 
@@ -97,6 +105,88 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     assert.ok(await b.clickContaining(C.saveNa));
     assert.ok(await b.waitText(progress({ faites: 1, applicables: 14, avancement: 7, na: 1, total: 15 }), 15_000), 'N/A leaves the applicable actions');
     assert.ok((await text()).includes('Pas de salarié à ce jour'), 'the reason is shown');
+    // R45-E: the regime and contributions of the public chosen, on the company file too.
+    assert.ok((await text()).includes(nbsp(G.fiscal.F04)), 'the PME at the real regime (IBS)');
     await b.shot('referentiel-checklist');
+  });
+
+  test('R45-E: a startup declares its label Startup — the payments of the IBS exonerated, the declarations kept', async () => {
+    const startup = (await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Nexa Labs', currency: 'DZD', publicKey: 'PUB-04' } })).body.entreprise.id;
+    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(startup)}); true`);
+    await b.goto(`${site.url}/pro/comptabilite?public=PUB-04`);
+    assert.ok(await b.waitText(fr.tax.label.title, 20_000), 'the label block of the tax section');
+    assert.ok((await text()).includes(nbsp(G.fiscal.F04)), 'the real regime of the référentiel');
+    const year = new Date().getUTCFullYear();
+    await b.ev(`(() => {
+      const el = document.getElementById('tax-label-at');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '${year - 1}-03-15');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    assert.ok(await b.clickContaining(fr.tax.label.save));
+    assert.ok(await b.waitText(fr.tax.label.saved, 15_000));
+    await b.waitFor(`document.querySelectorAll('.tax-chip.is-exempt').length === 4`, 'the three instalments and the balance of the IBS');
+    assert.ok((await text()).includes(nbsp(fill(G.fiscal.LABEL, { years: 4, renewal: 2 }))), 'the label in the regime');
+    const saved = await t.prisma.finBusiness.findUnique({ where: { id: startup }, select: { startupLabelAt: true } });
+    assert.equal(saved.startupLabelAt?.toISOString().slice(0, 10), `${year - 1}-03-15`, 'declared on the startup');
+    await b.ev("document.getElementById('tax-title').scrollIntoView({ block: 'start' }); true");
+    await b.shot('tax-startup-label');
+  });
+  test('R45-D: the official statements of the State, an entry started from a scheme, the SCF texts and the 185 schemes', async () => {
+    const L = fr.business.ledger;
+    const S = fr.schemas;
+    const as = { 'X-Espace': 'professionnel', 'X-Organisation': pme };
+    const year = new Date().getUTCFullYear();
+    for (const [i, lines] of [
+      [{ account: '512', debit: 100000000 }, { account: '101', credit: 100000000 }],
+      [{ account: '411', debit: 11900000 }, { account: '700', credit: 10000000 }, { account: '4457', credit: 1900000 }],
+    ].entries()) {
+      const entry = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: owner, headers: { ...as, 'Idempotency-Key': `r45d-e2e-${i}` }, json: { journal: 'OD', date: `${year}-01-0${i + 2}`, label: `Écriture ${i}`, lines } });
+      assert.equal(entry.status, 201);
+      assert.equal((await t.request('POST', `/fin/entreprise/compta/ecritures/${entry.body.ecriture.id}/valider`, { user: owner, headers: as, json: {} })).status, 200);
+    }
+    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(pme)}); true`);
+    await b.goto(`${site.url}/pro/comptabilite?public=PUB-06`);
+    assert.ok(await b.waitText(L.title, 20_000));
+    assert.ok(await b.ev("!!document.querySelector('.schema-links a[href=\"/outils/schemas-comptables?chapitre=05\"]')"), 'the schemes of the compartment');
+
+    // The new entry form starts from E001: its accounts, never its example amounts.
+    assert.ok(await b.waitFor("!!document.getElementById('ledger-schema')", 'the new entry form', 15_000));
+    await b.ev("document.getElementById('ledger-schema').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); true");
+    assert.ok(await b.waitFor("document.querySelectorAll('#ledger-schema option').length === 186", 'the 185 schemes', 15_000), 'the 185 schemes');
+    await choose('#ledger-schema', 'E001');
+    assert.ok(await b.waitFor("document.querySelectorAll('.ledger-line').length === 3", 'three lines'), 'three lines');
+    const accounts = await b.ev("[...document.querySelectorAll('.ledger-line input[list=ledger-accounts]')].map((i) => i.value).join(',')");
+    assert.equal(accounts, '380,4456,401', 'the TVA déductible on 4456');
+    assert.equal(await b.ev("document.getElementById('ledger-label').value"), 'Achat de marchandises à credit');
+    assert.equal(await b.ev("document.getElementById('ledger-debit-0').value"), '', 'no amount copied');
+
+    // The official statements: EF01, EF02, EF03, balanced.
+    assert.ok(await b.clickWhere(`e => e.getAttribute('role') === 'tab' && e.textContent.trim() === ${JSON.stringify(L.views.official)}`));
+    await b.waitFor("!!document.querySelector('#official-ef01 tr[data-key=totalActif]')", 'EF01');
+    assert.ok((await text()).includes(L.official.actif.totalActif));
+    assert.ok((await text()).includes(L.official.tcr.X));
+    assert.ok((await text()).includes(L.official.allTaken));
+    assert.ok((await text()).includes(L.official.balanced.split('{{')[0]), 'balanced');
+    const total = await b.ev("document.querySelector('#official-ef02 tr[data-key=totalPassif] td').textContent");
+    assert.match(total.replace(/[\s\u00a0\u202f]/g, ' '), /1 119 000/, 'capital 1 000 000 + receivable 119 000');
+    await b.ev("document.getElementById('official-ef01').scrollIntoView({ block: 'start' }); true");
+    await b.shot('ledger-official-statements');
+
+    // The schemes of a chapter, then the texts of the State.
+    await b.goto(`${site.url}/outils/schemas-comptables?chapitre=05`);
+    assert.ok(await b.waitText(S.intro, 20_000));
+    await b.waitFor("document.querySelectorAll('.schema-card').length === 31", 'the 31 payroll schemes');
+    await b.type('#schemas-search', 'CNAS');
+    await b.waitFor("document.querySelectorAll('.schema-card').length > 0 && document.querySelectorAll('.schema-card').length < 31", 'filtered');
+    await b.shot('schemas-comptables');
+    await b.goto(`${site.url}/outils/scf-officiel`);
+    assert.ok(await b.waitText(fr.scfOfficial.intro, 20_000));
+    await b.waitFor("document.querySelectorAll('.doc-section').length === 8", 'the eight parts');
+    assert.ok((await text()).includes('EF05 — Tableau des flux de trésorerie, méthode directe'));
+    await b.type('#scfo-search', 'goodwill');
+    await b.waitFor("document.querySelectorAll('.doc-section').length < 8", 'filtered');
+    await b.ev("document.getElementById('scfo-search').scrollIntoView({ block: 'start' }); true");
+    await b.shot('scf-officiel');
   });
 });

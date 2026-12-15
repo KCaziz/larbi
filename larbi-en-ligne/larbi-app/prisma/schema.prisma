@@ -2693,6 +2693,12 @@ model FinBusiness {
   // R24: the tax regime DECLARED by the organisation (ifu | bnc | reel), which
   // decides its declarations and its annual return; null = by its public.
   taxRegime            String?                        @db.VarChar(8)
+  // R45-E (2026-12-15): the « label Startup » the organisation declares — the day it was obtained and whether it was
+  // renewed. While it runs (4 years, 6 if renewed) the tax on the result is exonerated; the declarations stay due.
+  startupLabelAt       DateTime?                      @db.Date
+  startupLabelRenewed  Boolean                        @default(false)
+  // R45: the day the activity started (legal trigger): the G8 is due 30 days after it; the IFU's G12 not that year.
+  activityStartedAt    DateTime?                      @db.Date
   // R27: the creation steps a startup being created has ticked (PUB-03), and
   // when it declared itself created and became an operating startup (PUB-04).
   creationSteps        Json?
@@ -3107,6 +3113,10 @@ model FinBusinessOperation {
   reference       String                      @db.VarChar(40)
   label           String                      @db.VarChar(200)
   country         String                      @db.Char(2)
+  // R45: the country of origin of the goods when it is not the provenance, the agreement claimed, the tariff code.
+  originCountry   String?                     @db.Char(2)
+  agreement       String?                     @db.VarChar(12)
+  tariffCode      String?                     @db.VarChar(16)
   counterpartyId  String?
   counterparty    FinBusinessContact?         @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
   currency        String                      @db.Char(3)
@@ -3196,6 +3206,9 @@ model FinBusinessProject {
   startAt            DateTime?
   budgetApprovedAt   DateTime?
   budgetApprovedById String?
+  // R45-C (2026-12-15): the project file — model GP01 to GP12, mode, the tools chosen in their order of priority,
+  // and the work of each tool (constants/finProjectDossier.js).
+  dossier            Json?
   version            Int                           @default(1)
   createdAt          DateTime                      @default(now())
   updatedAt          DateTime                      @updatedAt
@@ -6248,7 +6261,7 @@ model TechIncident {
 }
 
 // 2026-12-12 (the client): the identity a professional account gives before it
-// reaches its space — its company if created, its legal form (J01 to J22 of the
+// reaches its space — its company if created, its legal form (J01 to J21 of the
 // « Référentiel Algérie 2026 »), NIF, NIS, social security number and trade
 // register. One row per account, erased with it.
 model UserProIdentity {
@@ -6262,8 +6275,58 @@ model UserProIdentity {
   statisticalId        String?  @db.VarChar(40)
   socialSecurityNumber String?  @db.VarChar(40)
   tradeRegister        String?  @db.VarChar(40)
+  // R45-B (2026-12-15): the activity profile of the référentiel's « Dossier entité » — residence, activity, turnover,
+  // staff, social status, regime, and what the account's public adds (constants/activityProfile.js).
+  profile              Json?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
   @@map("user_pro_identities")
+}
+
+// R45-A (2026-12-14): the register of countries for international trade — FATF and EU lists, Algeria's agreements
+// (EU association, GZALE, bilateral, ZLECAf) — maintained by an administrator (constants/tradeCountries.js).
+model TradeCountry {
+  iso            String    @id @db.Char(2)
+  // Only when the browser's own name is not the one to show (« RASD (dénomination UA) »).
+  nameFr         String?   @db.VarChar(120)
+  nameEn         String?   @db.VarChar(120)
+  nameAr         String?   @db.VarChar(120)
+  // none | grey | call_action; for a call to action: countermeasures | vigilance.
+  fatf           String    @default("none") @db.VarChar(12)
+  fatfMeasure    String?   @db.VarChar(16)
+  // The EU list in force (section I–IV of the annex) and its announced change: none | removal | addition.
+  euListed       Boolean   @default(false)
+  euSection      String?   @db.VarChar(4)
+  euChange       String    @default("none") @db.VarChar(10)
+  euAgreement    Boolean   @default(false)
+  gzale          Boolean   @default(false)
+  bilateral      Boolean   @default(false)
+  zlecafSigned   DateTime? @db.Date
+  zlecafRatified DateTime? @db.Date
+  // In the AU list: cited | not_cited | divergence by the Algerian customs; null: not an AU state.
+  zlecafDgd      String?   @db.VarChar(12)
+  note           String?   @db.VarChar(500)
+  source         String?   @db.VarChar(300)
+  verifiedAt     DateTime? @db.Date
+  updatedById    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("trade_countries")
+}
+
+// Every change of the register, kept: the state before and after, who, and the validator's decision.
+model TradeCountryChange {
+  id          String   @id @default(uuid())
+  iso         String   @db.Char(2)
+  action      String   @db.VarChar(10)
+  before      Json?
+  after       Json?
+  decision    String?  @db.VarChar(300)
+  changedById String?
+  createdAt   DateTime @default(now())
+
+  @@index([iso, createdAt])
+  @@map("trade_country_changes")
 }

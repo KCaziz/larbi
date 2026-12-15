@@ -95,6 +95,76 @@ describe('R24 — the accounting firm keeps the books from its own space', () =>
   });
 });
 
+describe('R45 — the calendar of the référentiel 2026 (F01 to F04)', () => {
+  const keys = (cal) => [...new Set(cal.echeances.map((e) => e.obligation))].sort();
+  const dueOf = (cal, key, period) => cal.echeances.find((e) => e.obligation === key && (!period || e.period === period))?.dueAt?.slice(0, 10);
+
+  test('BNC: quarterly G50, IRG instalments 20 March and 20 June, balance 20 May, G13 30 April and G1 30 June N+1', async () => {
+    const c = await company('PUB-01');
+    const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(cal.echeances.filter((e) => e.obligation === 'G50T').length, 4);
+    assert.ok(!cal.echeances.some((e) => e.obligation === 'G50'), 'no monthly G50 for a liberal profession');
+    assert.equal(dueOf(cal, 'IRG-AC1'), `${year}-03-20`);
+    assert.equal(dueOf(cal, 'IRG-AC2'), `${year}-06-20`);
+    assert.equal(dueOf(cal, 'IRG-SOLDE'), `${year + 1}-05-20`);
+    assert.equal(dueOf(cal, 'G13'), `${year + 1}-04-30`);
+    assert.equal(dueOf(cal, 'G1'), `${year + 1}-06-30`);
+    assert.ok(!cal.echeances.some((e) => e.obligation.startsWith('IBS')));
+  });
+
+  test('a natural person at the real regime (F03): G50 monthly and G11, no IBS; a company (F04): IBS and the G4', async () => {
+    const c = await company('PUB-07');
+    const irg = await t.request('PUT', '/fin/entreprise/fiscalite/regime', { user: c.owner, headers: c.as, json: { regime: 'irg' } });
+    assert.equal(irg.status, 200, JSON.stringify(irg.body).slice(0, 300));
+    let cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(cal.codeReferentiel, 'F03');
+    assert.deepEqual(keys(cal), ['G11', 'G50']);
+    assert.equal(dueOf(cal, 'G11'), `${year + 1}-04-30`);
+    await t.request('PUT', '/fin/entreprise/fiscalite/regime', { user: c.owner, headers: c.as, json: { regime: 'reel' } });
+    cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(cal.codeReferentiel, 'F04');
+    assert.ok(['IBS-AC1', 'IBS-AC2', 'IBS-AC3', 'IBS-SOLDE', 'LIASSE'].every((k) => keys(cal).includes(k)));
+    assert.equal(cal.echeances.find((e) => e.obligation === 'LIASSE').form, 'G n°4');
+  });
+
+  test('the start of the activity: the G8 within 30 days, and the IFU without G12 nor instalments that first year', async () => {
+    const c = await company('PUB-02');
+    let cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(cal.debutActivite, null);
+    assert.ok(!keys(cal).includes('G8'), 'no G8 until the start is known');
+    const saved = await t.request('PUT', '/fin/entreprise/fiscalite/debut-activite', { user: c.owner, headers: c.as, json: { startedAt: `${year}-03-10` } });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body).slice(0, 200));
+    assert.equal(saved.body.debutActivite, `${year}-03-10`);
+    cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(dueOf(cal, 'G8'), `${year}-04-09`);
+    assert.deepEqual(keys(cal), ['G12BIS', 'G8'], 'first year: the final declaration only');
+    // The year after: the G12 and its instalments, no G8.
+    const next = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year + 1}`, { user: c.owner, headers: c.as })).body;
+    assert.deepEqual(keys(next), ['G12', 'G12BIS', 'IFU-FR2', 'IFU-FR3']);
+    assert.equal(dueOf(next, 'IFU-FR2'), `${year + 1}-09-15`);
+    assert.equal(dueOf(next, 'IFU-FR3'), `${year + 1}-12-15`);
+    // The G8 is filed like any declaration; one that is not due is refused.
+    assert.equal((await t.request('POST', '/fin/entreprise/fiscalite/declarations', { user: c.owner, headers: c.as, json: { obligation: 'G8', period: String(year) } })).status, 201);
+    const g12 = await t.request('POST', '/fin/entreprise/fiscalite/declarations', { user: c.owner, headers: c.as, json: { obligation: 'G12', period: String(year) } });
+    assert.equal(g12.body.error.details.reason, 'periodInvalid');
+    const journal = await t.prisma.finOrganizationJournal.findFirst({ where: { businessId: c.org.id, action: 'tax.start' } });
+    assert.ok(journal);
+    assert.equal((await t.request('PUT', '/fin/entreprise/fiscalite/debut-activite', { user: c.owner, headers: c.as, json: { startedAt: '10/03/2026' } })).status, 400);
+  });
+
+  test('an employer: G29 on 30 April N+1 and the training tax by half-year (20 July, 20 January), if liable', async () => {
+    const c = await company('PUB-07');
+    await t.prisma.finBusinessEmployee.create({ data: { businessId: c.org.id, fullName: 'Samir Bey', position: 'Agent', contract: 'cdi', startedAt: new Date(`${year}-01-02`) } });
+    const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
+    assert.equal(dueOf(cal, 'G29'), `${year + 1}-04-30`);
+    assert.equal(dueOf(cal, 'TFP', `${year}-S1`), `${year}-07-20`);
+    assert.equal(dueOf(cal, 'TFP', `${year}-S2`), `${year + 1}-01-20`);
+    assert.ok(cal.echeances.find((e) => e.obligation === 'TFP').siAssujetti);
+    const filed = await t.request('POST', '/fin/entreprise/fiscalite/declarations', { user: c.owner, headers: c.as, json: { obligation: 'TFP', period: `${year}-S1` } });
+    assert.equal(filed.status, 201, JSON.stringify(filed.body).slice(0, 200));
+  });
+});
+
 describe('R24 — the tax calendar and the annual return, by category', () => {
   test('the calendar follows the regime of the public, and can be declared on the file', async () => {
     const pmi = await company('PUB-07');
@@ -119,7 +189,9 @@ describe('R24 — the tax calendar and the annual return, by category', () => {
 
     const ae = await company('PUB-02');
     cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: ae.owner, headers: ae.as })).body;
-    assert.deepEqual([...new Set(cal.echeances.map((e) => e.obligation))].sort(), ['G12', 'G12BIS']);
+    // R45: the G12, then the two optional instalments of the IFU paid in three parts, then the G12 bis.
+    assert.deepEqual([...new Set(cal.echeances.map((e) => e.obligation))].sort(), ['G12', 'G12BIS', 'IFU-FR2', 'IFU-FR3']);
+    assert.ok(cal.echeances.filter((e) => e.obligation.startsWith('IFU-FR')).every((e) => e.optionnel));
 
     const declared = await t.request('PUT', '/fin/entreprise/fiscalite/regime', { user: ae.owner, headers: ae.as, json: { regime: 'reel' } });
     assert.equal(declared.body.regime, 'reel');

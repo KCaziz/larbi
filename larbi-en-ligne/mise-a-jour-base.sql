@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-14 (dernière migration : 20261231120000_trade_countries).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-15 (dernière migration : 20270104140000_operation_origin).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11577,3 +11577,44 @@ CREATE TABLE IF NOT EXISTS `trade_country_changes` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '7082c4d89c452dd3add3b4cc6ea5cae820006a9d0804abc383a270c14638d93f', NOW(3), '20261231120000_trade_countries', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20261231120000_trade_countries');
+
+-- =====================================================================================
+-- 20270101120000_startup_label (Label Startup : date d'obtention et renouvellement — R45-E)
+-- =====================================================================================
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `startupLabelAt` DATE NULL;
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `startupLabelRenewed` BOOLEAN NOT NULL DEFAULT false;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '953dc11f862cb62ba5d6bc165e0f6e52ca70e0c0d73ff08978b9caccce8aa692', NOW(3), '20270101120000_startup_label', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270101120000_startup_label');
+
+-- =====================================================================================
+-- 20270102120000_activity_profile (Profil d'activité à l'inscription, pour chaque public — R45-B)
+-- =====================================================================================
+-- Les comptes pro existants complètent ce profil à leur prochaine connexion (page Identité).
+ALTER TABLE `user_pro_identities` ADD COLUMN IF NOT EXISTS `profile` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '7d096ae0d50e754e89ed44834bdd947b074733dbbad2d94ac5107a4992ae6dd9', NOW(3), '20270102120000_activity_profile', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270102120000_activity_profile');
+
+-- =====================================================================================
+-- 20270103120000_project_dossier (Dossier de projet : modèle GP, mode, outils priorisés, SWOT, SMART, BMC, chronogramme — R45-C)
+-- =====================================================================================
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `dossier` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '62b6cb09a43cde6cb1359104d3cf49c47bdb61921f5943e2286523a5e94f462e', NOW(3), '20270103120000_project_dossier', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270103120000_project_dossier');
+
+-- =====================================================================================
+-- 20270104120000_activity_start (Date de début d'activité : déclaration G n°8, première année IFU — R45)
+-- =====================================================================================
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `activityStartedAt` DATE NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '6552c81355a8a9fba73bcf60da2b879e244cf781d78b11b6bf5ce6df4c971bf8', NOW(3), '20270104120000_activity_start', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270104120000_activity_start' AND `finished_at` IS NOT NULL);
+
+-- =====================================================================================
+-- 20270104130000_tax_regime_irg (Régime du réel d'une personne physique, IRG-BIC — R45)
+-- =====================================================================================
+ALTER TABLE `fin_businesses` DROP CONSTRAINT IF EXISTS `fin_businesses_tax_regime_check`;
+ALTER TABLE `fin_businesses` ADD CONSTRAINT `fin_businesses_tax_regime_check` CHECK (`taxRegime` IS NULL OR `taxRegime` IN ('ifu', 'bnc', 'irg', 'reel'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '59aeed0a7948cb3bc92891d62f5b45e93c45ff5f7425550af3af480ab818ed80', NOW(3), '20270104130000_tax_regime_irg', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270104130000_tax_regime_irg');
+
+-- =====================================================================================
+-- 20270104140000_operation_origin (Opérations import-export : origine, accord applicable, code tarifaire — R45)
+-- =====================================================================================
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `originCountry` CHAR(2) NULL;
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `agreement` VARCHAR(12) NULL;
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `tariffCode` VARCHAR(16) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4539a055f131279cd1dc9dc9691756f0b0752a7839babaa29384b8d0c1b7b33f', NOW(3), '20270104140000_operation_origin', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270104140000_operation_origin');

@@ -138,6 +138,22 @@ export async function updateProject(prisma, ctx, id, body, ifMatch) {
   });
 }
 
+/**
+ * R45-C: the project file, written as a whole (the screen sends the file it shows), on the version read. Whoever
+ * contributes to the project works in it; a reader only reads it.
+ */
+export async function saveDossier(prisma, ctx, id, body, ifMatch) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'contribute');
+  checkVersion(project, ifMatch);
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { dossier: body, version: { increment: 1 } } });
+    if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.dossier', objectType: 'project', objectId: id, details: { model: body.model, ...(project.dossier?.model && project.dossier.model !== body.model ? { previousModel: project.dossier.model } : {}), mode: body.mode, tools: body.tools } });
+    return tx.finBusinessProject.findUnique({ where: { id } });
+  });
+}
+
 /** ECR-0178: the reference budget, approved by a manager — the earned value is measured against it. */
 export async function approveBudget(prisma, ctx, id, ifMatch) {
   const { project, access } = await accessTo(prisma, ctx, id);

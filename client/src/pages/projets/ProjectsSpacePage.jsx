@@ -21,6 +21,8 @@ import { ProjectFx } from '../entreprise/ProjectFx.jsx';
 import { ProjectRisksSection } from '../entreprise/ProjectRisks.jsx';
 import { invoicingError } from '../entreprise/Invoicing.jsx';
 import { PROJECT_VIEWS, viewOfSlug } from './projectViews.js';
+import { ProjectDossier } from './ProjectDossier.jsx';
+import { ProjectGuide } from './ProjectGuide.jsx';
 import '../entreprise/Business.css';
 
 // R42 (2026-12-09, the client: « Pour la gestion de projet il faut qu'il y ait un espace dédié spécialement avec
@@ -86,7 +88,7 @@ export default function ProjectsSpacePage() {
   const asked = params.get('projet');
   const project = projects.find((p) => p.id === asked) ?? projects[0] ?? null;
   const choose = (id) => setParams(id ? { projet: id } : {}, { replace: true });
-  const needsProject = ['dashboard', 'milestones', 'costs'].includes(view.key);
+  const needsProject = ['dashboard', 'milestones', 'costs', 'dossier'].includes(view.key);
 
   return (
     <>
@@ -132,12 +134,16 @@ export default function ProjectsSpacePage() {
           can('project.manage') ? <NewProject frame={frame} org={org} has={has} run={run} /> : <Notice variant="info">{t('projectsSpace.createForbidden')}</Notice>
         ) : view.key === 'risks' ? (
           <ProjectRisksSection can={can} run={run} />
+        ) : view.key === 'guide' ? (
+          <ProjectGuide />
         ) : !project ? (
           <p className="business-empty">
             {t('projectsSpace.noProject')} {can('project.manage') && <Link to="/projets/nouveau">{t('projectsSpace.nav.create')}</Link>}
           </p>
         ) : view.key === 'dashboard' ? (
           <Dashboard project={project} org={org} has={has} run={run} members={(members.data?.membres ?? []).filter((m) => m.status === 'active')} lang={i18n.language} />
+        ) : view.key === 'dossier' ? (
+          <ProjectDossier project={project} frame={frame} run={run} />
         ) : view.key === 'milestones' ? (
           <Milestones project={project} run={run} />
         ) : (

@@ -1,4 +1,5 @@
 import { LEDGER_JOURNALS, SCF_CHART, SCF_CODES } from '../constants/finEmployerRules.js';
+import { SCF_OFFICIAL_CODES, SCF_OFFICIAL_LABEL } from '../constants/scfNomenclature.js';
 
 /**
  * P13-05, lot G, second part — the accounting views (ECR-0243 to 0250), pure.
@@ -6,14 +7,20 @@ import { LEDGER_JOURNALS, SCF_CHART, SCF_CODES } from '../constants/finEmployerR
  */
 
 const LABEL = new Map(SCF_CHART);
+// R45-D: the default chart, then the official nomenclature of the State (336 codes) — an account of the SCF the
+// default chart does not list (30 Marchandises, 609 RRR obtenus, 785 Reprises…) is postable under its official code.
+const ROOTS = [...new Set([...SCF_CODES, ...SCF_OFFICIAL_CODES])];
 
 /** The SCF root an account belongs to (itself, or the longest root it starts with). */
 export function rootOf(code) {
-  if (LABEL.has(code)) return code;
+  if (LABEL.has(code) || SCF_OFFICIAL_LABEL.has(code)) return code;
   let best = null;
-  for (const root of SCF_CODES) if (code.startsWith(root) && (!best || root.length > best.length)) best = root;
+  for (const root of ROOTS) if (code.startsWith(root) && (!best || root.length > best.length)) best = root;
   return best;
 }
+
+/** The label of a root: the default chart's, else the official one. */
+const rootLabel = (root) => LABEL.get(root) ?? SCF_OFFICIAL_LABEL.get(root);
 
 export const isValidAccount = (code) => /^[1-7][0-9]{1,9}$/.test(code) && rootOf(code) !== null;
 
@@ -24,7 +31,7 @@ export function chartOf(customAccounts = []) {
   return [...SCF_CHART.filter(([code]) => !codes.has(code)).map(([code, label]) => ({ code, label, root: code, own: false })), ...own].sort((a, b) => a.code.localeCompare(b.code));
 }
 
-export const labelOf = (code, chart) => chart.find((a) => a.code === code)?.label ?? LABEL.get(rootOf(code) ?? '') ?? code;
+export const labelOf = (code, chart) => chart.find((a) => a.code === code)?.label ?? rootLabel(rootOf(code) ?? '') ?? code;
 
 export function entryTotals(lines) {
   const debit = lines.reduce((sum, l) => sum + (l.debit ?? 0), 0);

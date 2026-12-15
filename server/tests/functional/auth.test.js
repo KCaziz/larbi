@@ -11,7 +11,7 @@ before(async () => {
 });
 after(() => t.close());
 
-const valid = (over = {}) => ({ firstName: 'Léa', lastName: 'Martin', identity: { companyCreated: false }, email: `lea-${Math.random().toString(36).slice(2)}@example.com`, password: 'motdepasse-solide', accountType: 'pme', ...over });
+const valid = (over = {}) => ({ firstName: 'Léa', lastName: 'Martin', identity: { companyCreated: false, profile: { residence: 'resident', wilaya: '16 — Alger', activityNature: 'services', annualRevenue: 0, headcount: 0, holderSocial: 'aucun', profession: 'Consultant', stage: 'idee', tradeFlow: 'import', projectKind: 'creation', firmKind: 'expert_comptable' } }, email: `lea-${Math.random().toString(36).slice(2)}@example.com`, password: 'motdepasse-solide', accountType: 'pme', ...over });
 // The value of the "session" cookie a response sets (what a browser would send back).
 const sessionOf = (res) => res.headers.getSetCookie().find((c) => c.startsWith('session='))?.split(';')[0].slice('session='.length);
 const register = (json) => t.request('POST', '/auth/register', { json });
@@ -46,7 +46,7 @@ describe('registration', () => {
     const body = valid();
     const res = await register(body);
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'firstName', 'id', 'identity', 'identityMissing', 'lastName', 'name', 'proIdentityRequired', 'role', 'solutions', 'spaces']);
+    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'firstName', 'id', 'identity', 'identityMissing', 'lastName', 'name', 'proIdentityRequired', 'profileKind', 'role', 'solutions', 'spaces']);
     assert.equal(res.body.user.role, 'user');
     assert.equal(res.body.user.accessLevel, 'standard');
     assert.ok(!res.text.includes('passwordHash'));

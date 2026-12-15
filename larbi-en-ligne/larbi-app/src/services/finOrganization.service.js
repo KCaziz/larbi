@@ -149,6 +149,31 @@ async function resolveMember(prisma, req, action, { optional = false } = {}) {
   return { business: member.business, member, role: member.role, permissions: permissionsOf(member.role) };
 }
 
+/**
+ * R45-B: what the account declared at registration (its professional identity and activity profile) about its own
+ * organisation — used to prefill the organisation of its own public, never another one. Values the form gives win.
+ */
+async function declaredOf(prisma, user, publicKey) {
+  if (!publicKey || PUBLIC_OF_ACCOUNT_TYPE[user.accountType] !== publicKey) return {};
+  const identity = await prisma.userProIdentity.findUnique({ where: { userId: user.id } });
+  if (!identity) return {};
+  const p = identity.profile ?? {};
+  const created = identity.companyCreated;
+  return {
+    taxId: created ? identity.taxId : null,
+    statisticalId: created ? identity.statisticalId : null,
+    tradeRegister: created ? identity.tradeRegister : null,
+    activity: p.activityCode ?? null,
+    wilaya: p.wilaya ?? null,
+    taxRegime: ['ifu', 'bnc', 'irg', 'reel'].includes(p.taxRegime) ? p.taxRegime : null,
+    // R45: the day the activity started (the G8, the IFU's first year).
+    activityStartedAt: /^\d{4}-\d{2}-\d{2}$/.test(p.startedAt ?? '') ? new Date(`${p.startedAt}T00:00:00.000Z`) : null,
+    // R45-E: the label Startup declared at registration runs on the company file.
+    startupLabelAt: p.startupLabel && p.startupLabelAt ? new Date(`${p.startupLabelAt}T00:00:00.000Z`) : null,
+    startupLabelRenewed: Boolean(p.startupLabel && p.startupLabelRenewed),
+  };
+}
+
 /** A new organisation, its creator as owner, and the first journal line. */
 export async function createOrganization(prisma, user, input, space = null) {
   // R25-01: without a public chosen, the one of the account type, when it
@@ -170,6 +195,9 @@ export async function createOrganization(prisma, user, input, space = null) {
   if (INTERNATIONAL_SOLUTIONS.includes(body.publicKey) && !(await solutionsOf(prisma, user, spaces)).includes(body.publicKey)) {
     throw new HttpError(403, 'This solution is not open for this account', { reason: 'solutionClosed', publicKey: body.publicKey });
   }
+  const known = await declaredOf(prisma, user, body.publicKey);
+  // A field the form sends — even empty (null) — wins; only an absent one is taken from the declaration.
+  const given = (key) => (body[key] !== undefined ? body[key] : known[key]) ?? null;
   return prisma.$transaction(async (tx) => {
     const business = await tx.finBusiness.create({
       data: {
@@ -178,12 +206,16 @@ export async function createOrganization(prisma, user, input, space = null) {
         tradeName: body.tradeName ?? null,
         publicKey: body.publicKey ?? null,
         legalForm: body.legalForm ?? null,
-        taxId: body.taxId ?? null,
-        tradeRegister: body.tradeRegister ?? null,
-        statisticalId: body.statisticalId ?? null,
-        activity: body.activity ?? null,
+        taxId: given('taxId'),
+        tradeRegister: given('tradeRegister'),
+        statisticalId: given('statisticalId'),
+        activity: given('activity'),
         sector: body.sector ?? null,
-        wilaya: body.wilaya ?? null,
+        wilaya: given('wilaya'),
+        taxRegime: known.taxRegime ?? null,
+        startupLabelAt: known.startupLabelAt ?? null,
+        startupLabelRenewed: known.startupLabelRenewed ?? false,
+        activityStartedAt: known.activityStartedAt ?? null,
         currency: body.currency,
         fiscalYearStartMonth: body.fiscalYearStartMonth ?? 1,
         source: 'declared',

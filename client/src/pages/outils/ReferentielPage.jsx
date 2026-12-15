@@ -11,6 +11,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import Section from '../../components/ui/Section.jsx';
 import { FiscalSocialTabs } from './FiscalSocialPage.jsx';
 import { matches, useReferentiel } from './referentielData.js';
+import { PublicRegimeFacts } from './RegimeGuide.jsx';
 import './FiscalSocial.css';
 
 // R44-07 (2026-12-12): the client's référentiel, read-only — the legal forms, the publics with their checklists and
@@ -187,6 +188,8 @@ export default function ReferentielPage({ screen }) {
                         </dd>
                       </div>
                     )}
+                    {/* R45-E: the tax regime and the social contributions of the public. */}
+                    {screen === 'publics' && <PublicRegimeFacts publicId={row.id} />}
                   </dl>
                   {screen === 'formes' && (
                     <details className="referentiel-checklist">

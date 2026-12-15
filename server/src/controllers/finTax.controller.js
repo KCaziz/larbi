@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
-import { annualReturn, markFiled, returnCsv, setRegime, taxCalendar, unmarkFiled } from '../services/finTax.service.js';
+import { annualReturn, markFiled, returnCsv, setActivityStart, setRegime, setStartupLabel, taxCalendar, unmarkFiled } from '../services/finTax.service.js';
 
 // R24: the tax calendar and the annual return of an organisation — for its own
 // accountants and, under a « finance » mandate, for its accounting firm.
@@ -12,6 +12,14 @@ export async function getTaxCalendar(req, res) {
 
 export async function putTaxRegime(req, res) {
   res.json(await setRegime(prisma, await resolve(req, 'tax.write'), req.body));
+}
+
+export async function putActivityStart(req, res) {
+  res.json(await setActivityStart(prisma, await resolve(req, 'tax.write'), req.body));
+}
+
+export async function putStartupLabel(req, res) {
+  res.json(await setStartupLabel(prisma, await resolve(req, 'tax.write'), req.body));
 }
 
 export async function postTaxFiling(req, res) {

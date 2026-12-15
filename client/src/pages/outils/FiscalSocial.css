@@ -282,3 +282,106 @@
 .scf-sub {
   padding-inline-start: 24px;
 }
+
+/* R45-E: the tax regime and the social contributions of a public (RegimeGuide.jsx). */
+.regime-guide-list {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+.regime-guide-list li + li {
+  margin-block-start: 0.25rem;
+}
+.referentiel-public-block .referentiel-facts {
+  margin-block: 0.5rem 0.75rem;
+}
+
+
+/* R45-D: the SCF texts of the State and the manual of accounting schemes. */
+.doc-sources {
+  margin-block: 8px 16px;
+  padding-inline-start: 20px;
+}
+.doc-toc ol {
+  columns: 2 280px;
+  margin-block: 8px 20px;
+  padding-inline-start: 24px;
+}
+.doc-section h3 {
+  margin-block: 18px 6px;
+  font-size: 1rem;
+}
+.doc-section p {
+  max-inline-size: 80ch;
+}
+.doc-table-wrap {
+  overflow-x: auto;
+  margin-block: 8px 16px;
+}
+.doc-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.doc-table th,
+.doc-table td {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  white-space: pre-line;
+}
+.doc-table thead th {
+  background: var(--bg-alt);
+}
+.doc-table tbody th {
+  font-weight: 600;
+}
+.schema-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+}
+.schema-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  scroll-margin-block-start: 90px;
+}
+.schema-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.schema-sides {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+.schema-side-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.schema-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+}
+.schema-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-block: 2px;
+}
+.schema-modes .fiscal-tab {
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.schema-modes .fiscal-tab:not([aria-current]) {
+  background: transparent;
+}
+.schema-amount {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}

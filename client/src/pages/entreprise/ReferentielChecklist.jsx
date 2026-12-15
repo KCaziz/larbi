@@ -9,6 +9,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { ChecklistActionText } from '../outils/ReferentielPage.jsx';
 import { useReferentiel } from '../outils/referentielData.js';
+import { PublicRegimeFacts } from '../outils/RegimeGuide.jsx';
 import '../outils/FiscalSocial.css';
 import './Watch.css';
 
@@ -114,6 +115,10 @@ export function ReferentielChecklistSection({ canWrite }) {
           <h3>
             {progress.public} — {nameOf(progress.public)}
           </h3>
+          {/* R45-E: what the référentiel says of its tax regime and of its social contributions. */}
+          <dl className="referentiel-facts">
+            <PublicRegimeFacts publicId={progress.public} />
+          </dl>
           <div className="creation-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.avancement} aria-label={t('referentielChecklist.progress', progress)}>
             <span style={{ inlineSize: `${progress.avancement}%` }} />
           </div>

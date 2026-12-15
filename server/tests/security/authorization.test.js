@@ -88,6 +88,7 @@ const PUBLIC = new Set([
   // IFU, CNAS, CASNOS (2026-12-12): simulators in free access, like the others.
   'GET /api/tools/fiscal-social',
   'POST /api/tools/fiscal-social/:kind(ifu|cnas|casnos)',
+  'GET /api/tools/pays', // R45-A: the public page « Pays et risques » (FATF, EU list, agreements)
   // Multi-criteria comparison and job-offer comparator (P4-12): pure compute
   // from the body, no stored data read or written.
   'GET /api/tools/comparaisons',

@@ -1,5 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
-import { DEFAULT_REGIME_OF_PUBLIC, RETURN_OF_REGIME, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
 import { confirmedValue } from './regulatoryParams.service.js';
 import { journal } from './finOrganization.service.js';
 import { afterCut, cutDate } from './finLedger.service.js';
@@ -23,11 +23,45 @@ import { listAssets } from './finLedgerClose.service.js';
 
 export const regimeOf = (business) => business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null;
 const pad = (n) => String(n).padStart(2, '0');
+const isoDay = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
+
+/**
+ * R45-E: the label Startup the organisation declared — obtained on `startupLabelAt`, for 4 years, 6 if renewed —
+ * or null. `endsAt` is the last day it runs; `active` whether it runs on `at`.
+ */
+export function startupLabelOf(business, at = new Date()) {
+  if (!business.startupLabelAt) return null;
+  const from = new Date(business.startupLabelAt);
+  const years = STARTUP_LABEL.years + (business.startupLabelRenewed ? STARTUP_LABEL.renewalYears : 0);
+  const end = new Date(Date.UTC(from.getUTCFullYear() + years, from.getUTCMonth(), from.getUTCDate() - 1));
+  return { obtenuLe: isoDay(from), renouvele: Boolean(business.startupLabelRenewed), annees: years, finLe: isoDay(end), actif: at >= from && at <= new Date(end.getTime() + 86_400_000 - 1), from, end };
+}
+
+/** Whether the label covers the year a declaration is about (its period): the tax on that result is exonerated. */
+const labelCovers = (label, period) => {
+  if (!label) return false;
+  const year = Number(String(period).slice(0, 4));
+  return label.from <= new Date(Date.UTC(year, 11, 31)) && label.end >= new Date(Date.UTC(year, 0, 1));
+};
+const labelView = (label) => (label ? { obtenuLe: label.obtenuLe, renouvele: label.renouvele, annees: label.annees, finLe: label.finLe, actif: label.actif } : null);
 const day = (y, m, d) => new Date(Date.UTC(y, m - 1, Math.min(d, new Date(Date.UTC(y, m, 0)).getUTCDate())));
 
-/** Every occurrence of an obligation for the declared year: { period, dueAt }. */
-export function occurrences(obligation, year) {
+/** The year the activity started (R45: G8, the IFU's first year), or null when it was not given. */
+export const startYearOf = (business) => (business?.activityStartedAt ? new Date(business.activityStartedAt).getUTCFullYear() : null);
+
+/**
+ * Every occurrence of an obligation for the declared year: { period, dueAt }. `startedAt` is the day the
+ * activity started: the G8 is due once, 30 days after it, and the IFU's G12 is not due that first year.
+ */
+export function occurrences(obligation, year, startedAt = null) {
   const due = obligation.due;
+  const start = startedAt ? new Date(startedAt) : null;
+  if (obligation.notFirstYear && start && start.getUTCFullYear() === year) return [];
+  if (due.kind === 'creation') {
+    if (!start || start.getUTCFullYear() !== year) return [];
+    return [{ period: String(year), dueAt: new Date(Date.UTC(year, start.getUTCMonth(), start.getUTCDate() + due.days)) }];
+  }
+  if (due.kind === 'semiannual') return [{ period: `${year}-S1`, dueAt: day(year, 7, due.day) }, { period: `${year}-S2`, dueAt: day(year + 1, 1, due.day) }];
   if (due.kind === 'monthly') return Array.from({ length: 12 }, (_, i) => ({ period: `${year}-${pad(i + 1)}`, dueAt: day(i === 11 ? year + 1 : year, i === 11 ? 1 : i + 2, due.day) }));
   if (due.kind === 'quarterly') return [1, 2, 3, 4].map((q) => ({ period: `${year}-T${q}`, dueAt: day(q === 4 ? year + 1 : year, q === 4 ? 1 : q * 3 + 1, due.day) }));
   return [{ period: String(year), dueAt: day(due.next ? year + 1 : year, due.month, due.day) }];
@@ -52,17 +86,23 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
   const filed = new Map(filings.map((f) => [`${f.obligation}|${f.period}`, f]));
   const today = new Date();
   const joined = new Date(ctx.business.createdAt ?? 0);
+  const label = startupLabelOf(ctx.business, today);
   const rows = regime
     ? TAX_OBLIGATIONS.filter((o) => o.regimes.includes(regime) && (!o.employer || staff)).flatMap((o) =>
-        occurrences(o, y).map(({ period, dueAt }) => {
+        occurrences(o, y, ctx.business.activityStartedAt).map(({ period, dueAt }) => {
           const done = filed.get(`${o.key}|${period}`) ?? null;
           return {
             obligation: o.key,
             form: o.form,
+            // R45: an instalment chosen by the person (IFU in three payments), a tax due only if liable (training).
+            optionnel: Boolean(o.optional),
+            siAssujetti: Boolean(o.conditional),
             period,
             dueAt,
             // Due before the organisation came to FINCLUDIA: maybe filed already, never « late ».
             status: done ? 'filed' : dueAt < joined ? 'past' : dueAt < today ? 'late' : 'upcoming',
+            // R45-E: the tax on the result of a year the label covers is not paid; the declaration is still filed.
+            exonere: Boolean(o.onResult) && labelCovers(label, period),
             filing: done ? { id: done.id, filedAt: done.filedAt, reference: done.reference, note: done.note } : null,
           };
         }),
@@ -75,6 +115,11 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
     regime,
     regimeDeclare: ctx.business.taxRegime ?? null,
     regimes: TAX_REGIMES,
+    // R45-E: the code of the référentiel the regime refers to (F01 IFU, F02 BNC, F04 real), and the label Startup.
+    codeReferentiel: regime ? FISCAL_CODE_OF_REGIME[regime] : null,
+    // R45: the day the activity started (the G8, the IFU's first year); null until declared.
+    debutActivite: isoDay(ctx.business.activityStartedAt),
+    labelStartup: labelView(label),
     salaries: staff,
     echeances: rows,
     prochaine: rows.find((r) => r.status !== 'filed' && r.dueAt >= today) ?? null,
@@ -91,13 +136,28 @@ export async function setRegime(prisma, ctx, { regime }) {
   return { regime: regimeOf(business), regimeDeclare: business.taxRegime };
 }
 
+/** R45-E: the organisation declares its label Startup (the day obtained, renewed or not), or removes it (null). */
+export async function setStartupLabel(prisma, ctx, { obtainedAt, renewed }) {
+  const data = obtainedAt ? { startupLabelAt: new Date(`${obtainedAt}T00:00:00.000Z`), startupLabelRenewed: Boolean(renewed) } : { startupLabelAt: null, startupLabelRenewed: false };
+  const business = await prisma.finBusiness.update({ where: { id: ctx.business.id }, data });
+  await journal(prisma, { businessId: business.id, actorId: ctx.member.userId, action: 'tax.label', objectType: 'business', objectId: business.id, details: { obtainedAt: obtainedAt ?? null, renewed: data.startupLabelRenewed } });
+  return { labelStartup: labelView(startupLabelOf(business)) };
+}
+
+/** R45: the organisation declares the day its activity started (the legal trigger of the G8), or removes it. */
+export async function setActivityStart(prisma, ctx, { startedAt }) {
+  const business = await prisma.finBusiness.update({ where: { id: ctx.business.id }, data: { activityStartedAt: startedAt ? new Date(`${startedAt}T00:00:00.000Z`) : null } });
+  await journal(prisma, { businessId: business.id, actorId: ctx.member.userId, action: 'tax.start', objectType: 'business', objectId: business.id, details: { startedAt: startedAt ?? null } });
+  return { debutActivite: isoDay(business.activityStartedAt) };
+}
+
 /** A declaration of the calendar marked as filed (with its reference), or unmarked. */
 export async function markFiled(prisma, ctx, { obligation, period, filedAt, reference, note }) {
   const regime = regimeOf(ctx.business);
   const rule = TAX_OBLIGATIONS.find((o) => o.key === obligation);
   if (!rule || !regime || !rule.regimes.includes(regime)) throw new HttpError(422, 'Not a declaration of this regime', { reason: 'obligationUnknown' });
   const year = Number(period.slice(0, 4));
-  if (!occurrences(rule, year).some((o) => o.period === period)) throw new HttpError(422, 'Not a period of this declaration', { reason: 'periodInvalid' });
+  if (!occurrences(rule, year, ctx.business.activityStartedAt).some((o) => o.period === period)) throw new HttpError(422, 'Not a period of this declaration', { reason: 'periodInvalid' });
   const data = { filedAt: filedAt ? new Date(filedAt) : new Date(), reference: reference ?? null, note: note ?? null, byUserId: ctx.member.userId };
   const row = await prisma.finTaxFiling.upsert({
     where: { businessId_obligation_period: { businessId: ctx.business.id, obligation, period } },

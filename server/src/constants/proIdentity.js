@@ -10,6 +10,8 @@
 //     NIS and social security number, and its trade register unless its form
 //     has none (auto-entrepreneur, artisan, liberal profession…).
 
+import { missingProfile } from './activityProfile.js';
+
 // The spaces whose accounts give their professional identity.
 export const PRO_IDENTITY_SPACES = ['professionnel', 'international', 'cabinet'];
 
@@ -25,13 +27,15 @@ export const FORMS_WITHOUT_TRADE_REGISTER = ['J11', 'J12', 'J13', 'J14', 'J15', 
 
 export const needsTradeRegister = (legalForm) => Boolean(legalForm) && !FORMS_WITHOUT_TRADE_REGISTER.includes(legalForm);
 
-/** The fields still missing for an identity to be complete (empty: complete). */
-export function missingIdentity(identity) {
+/**
+ * The fields still missing for an identity to be complete (empty: complete). R45-B: and its activity profile
+ * (activityProfile.js), whose questions depend on the account's public (`kind`).
+ */
+export function missingIdentity(identity, kind = null) {
   if (!identity) return ['companyCreated'];
-  if (!identity.companyCreated) return [];
-  const required = ['companyName', 'legalForm', 'taxId', 'statisticalId', 'socialSecurityNumber'];
-  if (needsTradeRegister(identity.legalForm)) required.push('tradeRegister');
-  return required.filter((key) => !identity[key]);
+  const required = identity.companyCreated ? ['companyName', 'legalForm', 'taxId', 'statisticalId', 'socialSecurityNumber'] : [];
+  if (identity.companyCreated && needsTradeRegister(identity.legalForm)) required.push('tradeRegister');
+  return [...required.filter((key) => !identity[key]), ...missingProfile(identity.profile, kind, identity.companyCreated)];
 }
 
 // The FinBusiness « legalForm » closest to a form of the référentiel, to prefill

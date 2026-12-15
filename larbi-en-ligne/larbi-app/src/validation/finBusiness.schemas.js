@@ -20,11 +20,12 @@ import { SPACE_KINDS } from '../services/finPartnerPortal.service.js';
 import { CANDIDATE_STAGES, TRAINING_STATUSES, VACANCY_STATUSES } from '../services/finStaff.service.js';
 import { HOLDING_CATEGORIES, HOLDING_KINDS, PROJECT_NATURES, PROJECT_STATUSES, SHARE_ACCESS, VALUATION_MODES } from '../constants/finDiaspora.js';
 import { EXPENSE_STAGES, PROJECT_TYPE_KEYS } from '../constants/finProjects.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, PROJECT_MODELS, PROJECT_MODES, PROJECT_TOOLS, SMART_OPERATORS, SMART_STATUSES, SWOT_CATEGORIES, TOWS_KINDS } from '../constants/finProjectDossier.js';
 import { AE_RESIDENCES } from '../constants/finAeFormalities.js';
 import { RISK_CATEGORIES } from '../services/finRisk.service.js';
 import { PASSPORT_ITEMS } from '../services/finPassport.service.js';
 import { optionalNif, optionalNis, optionalPhone, optionalTradeRegister } from './fieldRules.js';
-import { INCOTERM_CODES, OPERATION_COST_KINDS, OPERATION_KINDS, OPERATION_STATUSES, PIECE_KINDS, PIECE_STATUSES } from '../constants/finTrade.js';
+import { INCOTERM_CODES, OPERATION_COST_KINDS, OPERATION_KINDS, OPERATION_STATUSES, PIECE_KINDS, PIECE_STATUSES, TRADE_AGREEMENTS } from '../constants/finTrade.js';
 
 // Entrées de l'espace entreprise (P7-02). Mêmes conventions que le reste du
 // moteur : montants entiers en centimes, devise obligatoire, champ inconnu
@@ -348,6 +349,8 @@ export const cashPlanQuerySchema = z
 // ---- lot D (P13-05) : micro-importation et commerce international ------------------
 
 const country = z.string().regex(/^[A-Z]{2}$/);
+// R45: the tariff code of the goods (HS / SH: chapter, heading, sub-heading…), digits with optional dots or spaces.
+const tariffCode = z.string().trim().regex(/^\d{2}(?:[ .]?\d{2}){1,4}$/);
 
 export const createOperationSchema = z
   .object({
@@ -355,6 +358,10 @@ export const createOperationSchema = z
     reference: shortText(40).optional(),
     label: shortText(200),
     country,
+    // R45: origin (when not the provenance), agreement claimed, tariff code.
+    originCountry: country.optional().nullable(),
+    agreement: z.enum(TRADE_AGREEMENTS).optional().nullable(),
+    tariffCode: tariffCode.optional().nullable(),
     counterpartyId: z.string().uuid().optional().nullable(),
     currency,
     // DEC-017 : un Incoterm avec sa version et son lieu nommé.
@@ -376,6 +383,9 @@ export const updateOperationSchema = z
   .object({
     label: shortText(200).optional(),
     status: z.enum(OPERATION_STATUSES).optional(),
+    originCountry: country.optional().nullable(),
+    agreement: z.enum(TRADE_AGREEMENTS).optional().nullable(),
+    tariffCode: tariffCode.optional().nullable(),
     counterpartyId: z.string().uuid().optional().nullable(),
     incoterm: z.enum(INCOTERM_CODES).optional().nullable(),
     incotermVersion: z
@@ -445,6 +455,53 @@ export const createProjectSchema = z
     fundsConfirmed: amount.optional(),
     targetAt: isoDate.optional().nullable(),
     note: optionalText(300),
+  })
+  .strict();
+
+// R45-C (2026-12-15): the project file — the model, the mode, the tools chosen in their order of priority, and the
+// work of each tool (SWOT, SMART, BMC, chronogram, checklist, indicators). Bounded: a file is a working document.
+const dossierId = z.string().trim().min(1).max(12);
+const score = z.number().int().min(1).max(5);
+const dossierDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable();
+const measureValue = z.number().finite().min(-1e12).max(1e12).optional().nullable();
+export const projectDossierSchema = z
+  .object({
+    model: z.enum(PROJECT_MODELS),
+    mode: z.enum(PROJECT_MODES),
+    tools: z.array(z.enum(PROJECT_TOOLS)).max(PROJECT_TOOLS.length).refine((list) => new Set(list).size === list.length, { message: 'Each tool once' }),
+    swot: z.array(z.object({ id: dossierId, category: z.enum(SWOT_CATEGORIES), label: shortText(300), proof: optionalText(300), impact: score, urgency: score, confirmed: z.boolean() }).strict()).max(60),
+    strategies: z.array(z.object({ id: dossierId, kind: z.enum(TOWS_KINDS), label: shortText(300) }).strict()).max(20),
+    smart: z
+      .array(
+        z
+          .object({
+            id: dossierId,
+            label: shortText(400),
+            indicator: optionalText(200),
+            base: measureValue,
+            target: measureValue,
+            operator: z.enum(SMART_OPERATORS),
+            unit: optionalText(30),
+            dueAt: dossierDay,
+            owner: optionalText(120),
+            status: z.enum(SMART_STATUSES),
+            measure: measureValue,
+          })
+          .strict(),
+      )
+      .max(30),
+    bmc: z.object(Object.fromEntries(BMC_BLOCKS.map((key) => [key, z.string().trim().max(1000)]))).strict(),
+    chrono: z
+      .object({
+        startAt: dossierDay,
+        unit: z.enum(CHRONO_UNITS),
+        items: z
+          .array(z.object({ id: dossierId, label: shortText(200), from: z.number().int().min(1).max(104), to: z.number().int().min(1).max(104), prereq: optionalText(200), owner: optionalText(200), status: z.enum(CHRONO_STATUSES) }).strict().refine((item) => item.to >= item.from, { message: 'The end comes after the start' }))
+          .max(60),
+      })
+      .strict(),
+    checklist: z.array(z.object({ id: dossierId, label: shortText(300), done: z.boolean() }).strict()).max(60),
+    indicators: z.array(z.object({ id: dossierId, label: shortText(200), value: optionalText(100) }).strict()).max(30),
   })
   .strict();
 
@@ -674,13 +731,17 @@ export const ledgerBankCheckSchema = z.object({ account: accountCode, checkedAt:
 // ---- lot H: payroll access, HR, fixed assets, bank ----------------------------------------------
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 export const payrollAccessSchema = z.object({ email: z.string().trim().email().max(254).nullable() }).strict();
-// R24: the tax side. A period is a year, a month (2026-03) or a quarter (2026-T1).
+// R24: the tax side. A period is a year, a month (2026-03), a quarter (2026-T1) or (R45) a half-year (2026-S1).
 export const taxQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional(), format: z.enum(['json', 'csv']).optional() }).strict();
-export const taxRegimeSchema = z.object({ regime: z.enum(['ifu', 'bnc', 'reel']).nullable() }).strict();
+export const taxRegimeSchema = z.object({ regime: z.enum(['ifu', 'bnc', 'irg', 'reel']).nullable() }).strict();
+// R45: the day the activity started (the G8 is due 30 days after it), null removes it.
+export const activityStartSchema = z.object({ startedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable() }).strict();
+// R45-E: the label Startup — the day it was obtained (null removes it) and whether it was renewed.
+export const startupLabelSchema = z.object({ obtainedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), renewed: z.boolean().optional() }).strict();
 export const taxFilingSchema = z
   .object({
     obligation: z.string().trim().regex(/^[A-Z0-9-]{2,20}$/),
-    period: z.string().trim().regex(/^\d{4}(-(0[1-9]|1[0-2]|T[1-4]))?$/),
+    period: z.string().trim().regex(/^\d{4}(-(0[1-9]|1[0-2]|T[1-4]|S[12]))?$/),
     filedAt: day.optional(),
     reference: optionalText(80),
     note: optionalText(500),

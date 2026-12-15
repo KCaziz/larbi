@@ -1,1 +1,0 @@
-import{n as e}from"./createLucideIcon-E0QPR0h5.js";import{Ot as t}from"./index-ByfXnkl6.js";import{t as n}from"./LegalDocument-CBzs1Ycx.js";var r=e();function i(){return(0,r.jsx)(n,{docKey:`terms`,icon:t,seoId:`terms`})}export{i as default};

@@ -40,7 +40,7 @@ export function FiscalSocialTabs({ current }) {
   return (
     <nav className="fiscal-tabs" aria-label={t('fiscalSocial.nav.label')}>
       {/* R44-07: the référentiel's forms, publics and international circuits follow the activity lists. */}
-      {[...FISCAL_SOCIAL_SCREENS, 'activites', 'formes', 'publics', 'international', 'pays', 'scf'].map((key) => (
+      {[...FISCAL_SOCIAL_SCREENS, 'activites', 'formes', 'publics', 'international', 'pays', 'scf', 'scf-officiel', 'schemas-comptables'].map((key) => (
         <NavLink key={key} to={`${base}/${key}`} className="fiscal-tab" aria-current={current === key ? 'page' : undefined}>
           {t(`fiscalSocial.nav.${key}`)}
         </NavLink>

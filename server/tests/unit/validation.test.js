@@ -27,7 +27,7 @@ describe('auth', () => {
     // accountType is shape-only here (P3-15: a real, admin-managed table, not a fixed
     // list known at schema-definition time) — whether the value names an existing,
     // active category is checked against the database by the controller, not here.
-    for (const bad of [{ firstName: '' }, { lastName: 'x'.repeat(61) }, { name: 'Ancien champ' }, { identity: { companyCreated: true, legalForm: 'J99' } }, { identity: { companyCreated: false, extra: 1 } }, { email: 'x' }, { email: 'a@b' }, { password: 'short' }, { password: 'x'.repeat(73) }, { accountType: '' }, { accountType: 'x'.repeat(61) }, { accountType: 42 }, { role: 'admin' }, { accessLevel: 'premium' }, { id: 'x' }, { firstName: 42 }, { email: ['a@b.co'] }, { password: { a: 1 } }]) {
+    for (const bad of [{ firstName: '' }, { lastName: 'x'.repeat(61) }, { name: 'Ancien champ' }, { identity: { companyCreated: true, legalForm: 'J99' } }, { identity: { companyCreated: false, extra: 1 } }, { identity: { companyCreated: false, profile: { residence: 'ailleurs' } } }, { identity: { companyCreated: false, profile: { headcount: -1 } } }, { identity: { companyCreated: false, profile: { unknown: 1 } } }, { email: 'x' }, { email: 'a@b' }, { password: 'short' }, { password: 'x'.repeat(73) }, { accountType: '' }, { accountType: 'x'.repeat(61) }, { accountType: 42 }, { role: 'admin' }, { accessLevel: 'premium' }, { id: 'x' }, { firstName: 42 }, { email: ['a@b.co'] }, { password: { a: 1 } }]) {
       ko(registerSchema, { ...user, ...bad });
     }
     ko(registerSchema, {});

@@ -1,9 +1,0 @@
-dis moi est ce que tu as appliqué les régimes fiscaux et les cotisations sociales car par exemple je prend le statut startup rien n'est renseigné ni le regim ni les cotisations
-Elle sont de fait au régime du réel si ils ont un label ils sont exonéré de tout cela
-
----- Suivi (2026-12-14) ----
-Régime « label startup » : non implémenté, le client n'a pas fourni ce régime (seule trace : « Startup IFU : 4 ans + 2 si renouvellement »).
-Complément 2 (R45) :
-- R45-0 fait : nouvelle numérotation J01–J21 / P01–P17, tronc commun C-BASE, clés de lecture et sources S01–S24 ; anciennes checklists et identités converties.
-- À faire : R45-A recherche SCF/CNRC/AE/micro-import + pays GAFI/UE (admin), R45-B profil d'activité à l'inscription, R45-C outils de projet, R45-D SCF officiel et états financiers, R45-E consolidation du référentiel.
-- R45-A fait : recherche SCF / CNRC / auto-entrepreneur / micro-importation dans les barres de recherche, pages Plan SCF et Pays et risques, alerte pays dans les opérations d'import-export, formulaire Pays et risques dans l'administration (historique des modifications).
