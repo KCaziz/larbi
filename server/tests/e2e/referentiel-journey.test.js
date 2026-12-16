@@ -148,7 +148,7 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(pme)}); true`);
     await b.goto(`${site.url}/pro/comptabilite?public=PUB-06`);
     assert.ok(await b.waitText(L.title, 20_000));
-    assert.ok(await b.ev("!!document.querySelector('.schema-links a[href=\"/outils/schemas-comptables?chapitre=05\"]')"), 'the schemes of the compartment');
+    assert.ok(await b.ev("!!document.querySelector('.schema-links a[href=\"/app/outils/schemas-comptables?chapitre=05\"]')"), 'the schemes of the compartment');
 
     // The new entry form starts from E001: its accounts, never its example amounts.
     assert.ok(await b.waitFor("!!document.getElementById('ledger-schema')", 'the new entry form', 15_000));
@@ -183,6 +183,18 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     assert.ok((await text()).includes(L.official.notAutomated.slice(0, 40)));
     await b.ev("document.getElementById('official-ef06').scrollIntoView({ block: 'start' }); true");
     await b.shot('ledger-official-cash-flows');
+    // test.txt C3: EF04 (by function), EF05 (direct method), the annex tables, and their checks.
+    assert.ok(await b.waitFor("!!document.querySelector('#official-ef04 tr[data-key=resultatNet]') && !!document.querySelector('#official-ef05 tr[data-key=A]') && !!document.getElementById('official-an06')", 'EF04, EF05 and the annex'));
+    const byFunction = await b.ev("document.querySelector('#official-ef04 tr[data-key=resultatNet] td').textContent");
+    assert.match(byFunction.replace(/[\s\u00a0\u202f]/g, ' '), /100 000/, 'the same result by function');
+    const direct = await b.ev("document.querySelector('#official-ef05 tr[data-key=cloture] td').textContent");
+    assert.match(direct.replace(/[\s\u00a0\u202f]/g, ' '), /1 000 000/, 'the direct method reaches the same treasury');
+    assert.ok((await text()).includes(L.official.functionOk) && (await text()).includes(L.official.directOk), 'the checks');
+    assert.ok((await text()).includes(L.official.annex.an01.title) && (await text()).includes(L.official.annex.an06.title));
+    await b.ev("document.getElementById('official-ef05').scrollIntoView({ block: 'start' }); true");
+    await b.shot('ledger-official-ef05-direct');
+    await b.ev("document.getElementById('official-annex').scrollIntoView({ block: 'start' }); true");
+    await b.shot('ledger-official-annexe');
 
     // The schemes of a chapter, then the texts of the State.
     await b.goto(`${site.url}/outils/schemas-comptables?chapitre=05`);
@@ -211,6 +223,9 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     assert.equal(await b.ev('location.pathname'), '/app/outils/schemas-comptables');
     assert.ok(await b.ev("!!document.querySelector('.app-sidebar a[href^=\"/pro\"], aside a[href^=\"/pro/\"]')"), 'the menu of the professional space');
     assert.ok(!(await b.ev("!!document.querySelector('aside a[href=\"/app/budgets\"]')")), 'not the budget management');
+    // 2026-12-16 (test.txt A2): « Retour » leads back to the space, not to the catalogue of the budget tools.
+    const back = await b.ev("document.querySelector('.fin-back')?.getAttribute('href')");
+    assert.equal(back, '/pro', 'back to the professional space');
     await b.shot('schemas-depuis-pro');
 
     // The project model of the public: on the home of the organisation (a PME → GP08), then unfolded in the project space.
@@ -223,5 +238,19 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     // And on the page of the publics: each public names its model.
     await b.goto(`${site.url}/outils/publics`);
     await b.waitFor("!!document.querySelector('#P01 a[href=\"/projets/referentiel#GP01\"]') && !!document.querySelector('#P13 a[href=\"/projets/referentiel#GP12\"]')", 'the models of the publics', 20_000);
+  });
+
+  test('C4: a PME finds its official statements from its reports too', async () => {
+    await b.send('Network.setCookie', { name: 'session', value: t.signSession(owner.id), url: site.url, httpOnly: true });
+    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(pme)}); true`);
+    // From its home and its steering, one click (test.txt C4).
+    for (const page of ['/pro', '/pro/pilotage']) {
+      await b.goto(`${site.url}${page}`);
+      assert.ok(await b.waitText(fr.business.statementsShortcut.official, 20_000), `the shortcut on ${page}`);
+    }
+    await b.clickWhere(`e => e.tagName === 'A' && e.textContent.includes(${JSON.stringify(fr.business.statementsShortcut.official)})`);
+    assert.ok(await b.waitFor("location.pathname === '/pro/rapports'", 'opens the reports', 10_000));
+    assert.ok(await b.waitText(fr.business.reportsOfficial, 20_000), 'the official statements under the reports');
+    assert.ok(await b.waitFor("!!document.getElementById('official-ef01') && !!document.getElementById('official-ef06')", 'EF01 and EF06', 15_000));
   });
 });

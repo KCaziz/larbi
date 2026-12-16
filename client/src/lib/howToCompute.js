@@ -45,6 +45,9 @@ const PROJECTS = {
   E113: ['projectCommitted', '/projets/couts'],
   E114: ['businessProjectExpense', '/projets/couts'],
   E115: ['projectGain', '/projets/nouveau'],
+  // test.txt B5: the final cost needs the rest to do not yet committed, entered under the costs.
+  E116: ['projectRemaining', '/projets/couts'],
+  E117: ['projectRemaining', '/projets/couts'],
 };
 
 const BUSINESS = {
@@ -115,6 +118,14 @@ const BUSINESS = {
   // Lot I bis.
   E066: 'partnerTraining',
   E067: 'partnerTraining',
+  // test.txt D2: the indicators of the « matrice des parcours ».
+  ...Object.fromEntries(['E118', 'E119'].map((id) => [id, 'businessDocuments'])),
+  ...Object.fromEntries(['E121', 'E122', 'E123', 'E124', 'E125', 'E126', 'E127', 'E128', 'E129'].map((id) => [id, 'businessProduction'])),
+  E130: 'businessRecurring',
+  E131: 'businessRecurring',
+  E132: 'businessTradeReception',
+  E133: 'businessTradeSale',
+  E134: 'businessTradeReception',
 };
 
 const isMissing = (value) => value === null || value === undefined || value === 0 || (Array.isArray(value) && value.length === 0);

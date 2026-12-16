@@ -2370,3 +2370,30 @@ span.business-document-warning {
 .project-model-actions {
   margin-block-end: 0;
 }
+
+/* test.txt C2 (2026-12-16): the closing inventory of a small entity, by group of figures. */
+.small-entity-form {
+  display: grid;
+  gap: 14px;
+}
+.small-entity-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.small-entity-group legend {
+  margin-block-end: 6px;
+  font-weight: 600;
+}
+.small-entity-inventory > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* test.txt C3: the annex tables with many columns keep a readable first column and scroll sideways. */
+.ledger-official th:first-child {
+  min-inline-size: 12em;
+}
+#official-an04 {
+  min-inline-size: 960px;
+}

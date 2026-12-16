@@ -3437,7 +3437,10 @@
       "projectApprove": "approve the reference budget and accept a milestone",
       "projectMilestoneDates": "give the project milestones a due date",
       "projectCommitted": "record the committed orders and contracts",
-      "projectGain": "give the expected yearly gain"
+      "projectGain": "give the expected yearly gain",
+      "projectRemaining": "enter the project’s rest to do not yet committed",
+      "businessProduction": "close work orders with their quantities, and enter the workshops' capacity",
+      "businessRecurring": "create a recurring contract with its amount and frequency"
     },
     "days_one": "{{count, number}} day",
     "days_other": "{{count, number}} days"
@@ -5639,8 +5642,8 @@
     "payables": "Supplier payables",
     "overdue": "Overdue and unpaid",
     "lateTitle": "Overdue",
-    "blockedTitle": "What this space does not produce",
-    "blockedIntro": "These statements require the accounting framework and the applicable tax rules, which have not been supplied. Producing them without those would give false documents presented as accounting.",
+    "blockedTitle": "What this dashboard does not produce",
+    "blockedIntro": "This dashboard shows cash facts. The statements below cannot be derived from them: each says where it is produced, or what it requires.",
     "documentsTitle": "Sales and purchases",
     "kind": "Kind",
     "kinds": {
@@ -6666,7 +6669,12 @@
       "rateOptional": "Without a rate, this item stays in its currency and is left out of the consolidated total.",
       "addHolding": "Add",
       "holdingCreated": "Added to the patrimony.",
-      "projectsTitleBusiness": "Financial projects"
+      "projectsTitleBusiness": "Financial projects",
+      "hypothesis": "Rests on the hypothesis",
+      "noHypothesis": "No hypothesis",
+      "restsOn": "rests on “{{statement}}” ({{status}})",
+      "blocked": "Blocked",
+      "blockedBy": "blocked: the hypothesis “{{statement}}” was invalidated on {{date}} — {{result}}"
     },
     "tools": {
       "years": "{{n}} year(s)",
@@ -7744,7 +7752,7 @@
         "equityOk": "The closing equity (EF07) is the balance sheet’s.",
         "equityGap": "Gap of {{amount}} between the equity of EF07 and the balance sheet’s.",
         "tftConvention": "Conventions used: treasury = accounts 50 (except 509) to 54, overdrafts deducted; acquisitions without deductible VAT (the VAT stays in the receivables), corrected by the debts on fixed assets (404, 405); disposals = gross value out − depreciation reversed + gain − loss; dividends paid = debits of 457; loans = movements of accounts 16 and 17 (the principal, not the interest).",
-        "notAutomated": "The income statement by function (EF04), the cash flow statement by the direct method (EF05) and the annex (AN01 to AN06) are not produced automatically: they need information outside the general ledger (functions, receipts by nature, notes). The models are on the « Official SCF » page.",
+        "notAutomated": "The written notes (accounting rules and methods, events after the closing, off-balance-sheet commitments) are not in the books: they remain to be drafted. The models are on the « Official SCF » page.",
         "tft": {
           "operationnelles": "Cash flows from operating activities",
           "resultat": "Net result of the year",
@@ -7787,12 +7795,158 @@
           "resultat": "Net result of the year",
           "autres": "Other movements (change of method, corrections, appropriations)",
           "cloture": "Closing balance"
-        }
+        },
+        "ef04": "EF04 — Income statement by function",
+        "ef05": "EF05 — Cash flow statement (direct method)",
+        "functionOk": "Income statement by function: same net result as the income statement by nature.",
+        "functionGap": "Income statement by function: a gap of {{amount}} with the income statement by nature.",
+        "directOk": "Cash flows (direct method): they explain the whole change of the treasury.",
+        "directGap": "Cash flows (direct method): a gap of {{amount}} with the actual change of the treasury.",
+        "functionConvention": "Allocation by function used (the model says it depends on how the entity is organised): cost of sales = purchases consumed (60) less production stored (72) and capitalised (73); commercial costs = advertising and public relations (623); administrative charges = other external services (61, 62 except 623), personnel (63), taxes (64), depreciation and provisions (68); other operating income = 74, 75, 78; other operating charges = 65. To be adjusted by the accountant if the entity tracks its costs by function.",
+        "directConvention": "Direct method: each movement of the treasury (accounts 50 except 509, 51 to 54) is classified by the other accounts of its entry; the VAT follows the main counterpart (the VAT of a machine paid in cash is part of the acquisition). An account this rule does not place stays visible under “Other operating flows”.",
+        "tcrf": {
+          "chiffreAffaires": "Revenue",
+          "coutVentes": "Cost of sales",
+          "margeBrute": "Gross margin",
+          "autresProduits": "Other operating income",
+          "coutsCommerciaux": "Selling costs",
+          "chargesAdministratives": "Administrative expenses",
+          "autresCharges": "Other operating expenses",
+          "resultatOperationnel": "Operating result",
+          "dontPersonnel": "Detail by nature: personnel costs",
+          "dontAmortissements": "Detail by nature: depreciation",
+          "produitsFinanciers": "Financial income",
+          "chargesFinancieres": "Financial expenses",
+          "resultatAvantImpot": "Ordinary result before tax",
+          "impotsExigibles": "Current taxes on ordinary results",
+          "impotsDifferes": "Deferred taxes (changes) on ordinary results",
+          "resultatOrdinaire": "Net result of ordinary activities",
+          "chargesExtraordinaires": "Extraordinary expenses",
+          "produitsExtraordinaires": "Extraordinary income",
+          "resultatNet": "Net result for the year"
+        },
+        "tftd": {
+          "operationnelles": "Cash flows from operating activities",
+          "encaissementsClients": "Cash received from customers",
+          "versementsFournisseursPersonnel": "Cash paid to suppliers and employees",
+          "interetsPayes": "Interest and other financial costs paid",
+          "impotsResultatPayes": "Income taxes paid",
+          "autresOperationnels": "Other operating flows (accounts not classified)",
+          "avantExtraordinaires": "Cash flows before extraordinary items",
+          "extraordinaires": "Cash flows from extraordinary items",
+          "A": "Net cash flows from operating activities (A)",
+          "investissement": "Cash flows from investing activities",
+          "acquisitionsCorporelles": "Payments for tangible or intangible fixed assets",
+          "cessionsCorporelles": "Proceeds from disposals of tangible or intangible fixed assets",
+          "acquisitionsFinancieres": "Payments for financial fixed assets",
+          "cessionsFinancieres": "Proceeds from disposals of financial fixed assets",
+          "interetsEncaisses": "Interest received on financial investments",
+          "dividendesRecus": "Dividends and shares of results received",
+          "B": "Net cash flows from investing activities (B)",
+          "financement": "Cash flows from financing activities",
+          "emissionActions": "Proceeds from issuing shares",
+          "dividendesVerses": "Dividends and other distributions paid",
+          "encaissementsEmprunts": "Proceeds from borrowings",
+          "remboursementsEmprunts": "Repayments of borrowings or similar debts",
+          "C": "Net cash flows from financing activities (C)",
+          "incidenceChange": "Effect of exchange rate changes on cash and cash equivalents",
+          "variation": "Change in cash for the period (A+B+C)",
+          "ouverture": "Cash and cash equivalents at the opening of the year",
+          "cloture": "Cash and cash equivalents at the closing of the year",
+          "variationReelle": "Change in cash observed"
+        },
+        "annex": {
+          "title": "Notes to the financial statements — tables AN01 to AN06",
+          "intro": "The tables the text proposes (pp. 37–38), filled with what the books contain. What the books cannot give is marked “to complete”, never 0. The written notes (rules and methods, subsequent events, commitments) remain to be drafted.",
+          "toComplete": "to complete",
+          "none": "No amount in the books for this table.",
+          "columns": {
+            "ouverture": "Start of year",
+            "augmentations": "Increases",
+            "diminutions": "Decreases",
+            "cloture": "End of year",
+            "dotations": "Charges for the year",
+            "sorties": "Decreases / disposals",
+            "pertes": "Impairment losses of the year",
+            "reprises": "Reversals of the year",
+            "capitauxPropres": "Equity",
+            "capital": "Of which capital",
+            "quotePart": "Share held (%)",
+            "resultat": "Result of the last year",
+            "prets": "Loans and advances granted",
+            "dividendes": "Dividends received",
+            "valeurComptable": "Carrying amount of the shares",
+            "unAn": "One year or less",
+            "unACinqAns": "Over one year and up to 5 years",
+            "plusCinqAns": "Over 5 years",
+            "total": "Total"
+          },
+          "rows": {
+            "incorporelles": "Intangible fixed assets",
+            "corporelles": "Tangible fixed assets",
+            "participations": "Participations",
+            "autresFinanciers": "Other non-current financial assets",
+            "goodwill": "Goodwill",
+            "total": "Total",
+            "pensions": "Provisions for pensions and similar obligations",
+            "impots": "Provisions for taxes",
+            "litiges": "Provisions for disputes",
+            "autresProvisions": "Other provisions",
+            "creances": "Receivables",
+            "prets": "Loans",
+            "clients": "Customers",
+            "impotsCreances": "Taxes",
+            "autresDebiteurs": "Other debtors",
+            "totalCreances": "Total receivables",
+            "dettes": "Debts",
+            "emprunts": "Borrowings",
+            "fournisseurs": "Suppliers",
+            "impotsDettes": "Taxes",
+            "autresCrediteurs": "Other creditors",
+            "totalDettes": "Total debts"
+          },
+          "an01": {
+            "title": "AN01 — Changes in fixed assets and non-current financial assets",
+            "note": "Gross values: acquisitions are the debits of the year, disposals the credits."
+          },
+          "an02": {
+            "title": "AN02 — Depreciation table",
+            "note": "Totals of accounts 28; useful lives and rates are to be given in a note."
+          },
+          "an03": {
+            "title": "AN03 — Impairment of fixed assets and other non-current assets",
+            "note": "Totals of accounts 29."
+          },
+          "an04": {
+            "title": "AN04 — Participations (subsidiaries and associates)",
+            "note": "One line per participation account; each subsidiary's or associate's own figures (equity, result, share) are to be completed from its own accounts."
+          },
+          "an05": {
+            "title": "AN05 — Provisions table",
+            "note": "Accounts 15: charges as credits, reversals as debits."
+          },
+          "an06": {
+            "title": "AN06 — Maturities of receivables and debts at closing",
+            "note": "Current receivables and debts (class 4) fall due within one year; the split of borrowings and loans by maturity is to be completed from their repayment schedules."
+          }
+        },
+        "unclassified": "Direct method: accounts the classification rule does not place (counted in “Other operating flows”):"
       },
       "fromSchema": "Start from an accounting scheme",
       "noSchema": "— None (free entry) —",
       "loadingSchemas": "Open the list of 185 schemes",
-      "schemaHint": "Debit accounts: {{debit}}; credit: {{credit}}. Enter the amounts of your document."
+      "schemaHint": "Debit accounts: {{debit}}; credit: {{credit}}. Enter the amounts of your document.",
+      "proposal": {
+        "button": "Post to the books ({{scheme}})",
+        "buttonHint": "Open the entry form with scheme {{scheme}} and the amounts of this operation",
+        "notice": "Entry proposed from {{source}}, following scheme {{scheme}} of the manual. Check the accounts and amounts, then save the draft and validate it like any entry: nothing is posted by itself.",
+        "sources": {
+          "invoice": "sales invoice {{number}}",
+          "purchase": "purchase invoice {{number}}",
+          "payroll": "the {{number}} payroll",
+          "import": "import operation {{number}}"
+        }
+      }
     },
     "staff": {
       "timeTitle": "Working time",
@@ -9161,6 +9315,108 @@
         "total": "Total: {{total}} %",
         "validateKeys": "Validate the key",
         "keysSaved": "Allocation key validated."
+      },
+      "costs": {
+        "title": "Full costs and analytic result",
+        "intro": "The cost calculation of a year: the auxiliary centres' costs are distributed 100 % to the principal centres, each principal centre is charged to the products by its unit of work, then come the purchase cost, production cost, full cost and analytic result of each product, reconciled with the result of the books. It is a management calculation: it posts no entry.",
+        "year": "Financial year",
+        "example": "Start from the manual's « SME, two products » case",
+        "products": "Products",
+        "remove": "Remove",
+        "newProduct": "New product",
+        "addProduct": "Add a product",
+        "productFields": {
+          "name": "Product",
+          "produced": "Units produced",
+          "sold": "Units sold",
+          "price": "Unit selling price excl. tax",
+          "openingUnits": "Opening stock (units)",
+          "openingValue": "Opening stock (value)",
+          "materials": "Materials used",
+          "labour": "Direct labour",
+          "otherDirect": "Other direct costs"
+        },
+        "centres": "Cost centres",
+        "centresHint": "An auxiliary centre (maintenance, energy…) is distributed to the principal centres by its key; a principal centre is charged to the products by its unit of work. The role says which cost it adds to: purchasing to the purchase cost, production to the production cost, distribution and administration to the full cost.",
+        "centreFields": {
+          "name": "Centre",
+          "kind": "Type",
+          "role": "Role",
+          "primary": "Costs (primary distribution)",
+          "unit": "Unit of work",
+          "basis": "Charged to the products by"
+        },
+        "kinds": {
+          "auxiliaire": "auxiliary",
+          "principal": "principal"
+        },
+        "roles": {
+          "approvisionnement": "Purchasing",
+          "production": "Production",
+          "distribution": "Distribution",
+          "administration": "Administration"
+        },
+        "bases": {
+          "usage": "Units of work used by each product",
+          "produced": "Units produced",
+          "sold": "Units sold",
+          "revenue": "Revenue"
+        },
+        "usageOf": "Units of work of {{product}}",
+        "keyTo": "Key towards {{centre}}",
+        "noPrincipal": "Add a principal centre first to distribute this centre.",
+        "newCentre": "New centre",
+        "addCentre": "Add a centre",
+        "reconciliationInputs": "Differences with the general accounts",
+        "save": "Save the calculation",
+        "saved": "Cost calculation saved.",
+        "unsaved": "Unsaved changes: the results shown are those of the last saved version.",
+        "distribution": "Distribution of the centres",
+        "results": "Costs and result by product",
+        "cols": {
+          "centre": "Centre",
+          "primary": "Primary",
+          "secondary": "Secondary",
+          "units": "Units of work",
+          "unitCost": "Cost per unit",
+          "line": "Calculation",
+          "total": "Total"
+        },
+        "rows": {
+          "materials": "Materials used",
+          "labour": "Direct labour",
+          "otherDirect": "Other direct costs",
+          "indirectPurchase": "Indirect purchasing costs",
+          "purchaseCost": "Purchase cost of materials",
+          "indirectProduction": "Indirect production costs",
+          "productionCost": "Production cost",
+          "unitProductionCost": "Unit production cost",
+          "soldProductionCost": "Production cost of goods sold",
+          "finalStock": "Closing stock",
+          "distribution": "Distribution and administration costs",
+          "revient": "Full cost of goods sold",
+          "revenue": "Revenue",
+          "result": "Analytic result",
+          "marginRate": "Result / revenue"
+        },
+        "noChargeLost": "No cost lost: the centres' {{amount}} is entirely charged to the products.",
+        "chargeLost": "Costs not charged: {{centres}} (distribution key or units of work missing).",
+        "accountsCheck": "Check: {{revenue}} of sales + {{stock}} of stock variation − {{charges}} of incorporated costs = {{result}}.",
+        "soldMore": "A product has more units sold than available: check the opening stock and the production.",
+        "reconciliation": "Reconciliation with the result of the books",
+        "rec": {
+          "nonIncorporables": "Non-incorporable costs",
+          "supplementaires": "Notional costs",
+          "autresDifferences": "Other differences (inventory, valuation)",
+          "analytic": "Analytic result",
+          "minusNonIncorporables": "− non-incorporable costs",
+          "plusSupplementaires": "+ notional costs",
+          "accounting": "Reconstructed accounting result",
+          "books": "Result of the year's books (validated classes 6 and 7)",
+          "noBooks": "no validated entry in the year",
+          "gap": "Difference to explain"
+        },
+        "convention": "The closing stock is valued at the average production cost (opening stock + production); distribution costs are not part of the stock. The result of the books also includes financial and extraordinary operations and tax: the difference is read with them."
       }
     },
     "prk": {
@@ -9486,6 +9742,132 @@
         "active": "Ongoing",
         "repaid": "Repaid"
       }
+    },
+    "smallEntity": {
+      "title": "Financial statements of small entities (cash accounting)",
+      "intro": "Your business keeps a cash accounting, not the full SCF accounting. Its statements are the official models for small entities: year-end position (PE01 or PE02), simplified income statement (PE03) and change in cash (PE04). Receipts and expenses come from the payments of your sale and purchase invoices; the rest comes from the closing inventory below.",
+      "year": "Financial year",
+      "csv": "Export as CSV",
+      "checks": "Checks",
+      "heading": "Heading",
+      "amount": "Amount",
+      "fromInvoices": "from your invoices",
+      "deduced": "deduced",
+      "source": "Source: {{source}}.",
+      "pe01": "PE01 — Year-end position (minimal model)",
+      "pe02": "PE02 — Year-end position (significant headings)",
+      "pe03": "PE03 — Simplified income statement",
+      "pe04": "PE04 — Change in cash during the year",
+      "modelPe01": "Only cash and bank are significant: the minimal model PE01 applies.",
+      "modelPe02": "Fixed assets, stocks, receivables, loans or debts exist at year end: the model PE02 applies.",
+      "capitalNote": "The capital (the owner's net worth) is deduced: it is what the assets leave once the result, loans and debts are taken. It is never entered.",
+      "cashOk": "The change in cash is fully explained by the contributions, the balance of receipts and expenses and the other movements.",
+      "cashGap": "Unexplained cash gap: {{amount}}. Check the closing cash and bank, the contributions and the other movements entered.",
+      "invoices": "According to your invoices, at year end: {{creances}} remain to be collected, {{dettes}} remain to be paid.",
+      "inventoryMissing": "The closing inventory of this year has not been entered yet: the statements only reflect your invoices.",
+      "inventoryMissingOpening": "The closing inventory of this year has not been entered yet: the opening amounts come from the previous year's closing.",
+      "saved": "Closing inventory saved.",
+      "natures": {
+        "commerce": "trading activity",
+        "production": "production or craft activity",
+        "services": "services"
+      },
+      "eligibility": {
+        "unknown": "State the nature of the activity in the inventory to check the thresholds of the simplified accounting.",
+        "yes": "Cash accounting allowed ({{nature}}): turnover {{ca}} this year and {{caN1}} last year, for a threshold of {{seuil}}; {{effectif}} employee(s), for {{max}} at most.",
+        "no": "Beyond the thresholds of the simplified accounting ({{nature}}): turnover {{ca}} this year and {{caN1}} last year, for a threshold of {{seuil}}; {{effectif}} employee(s), for {{max}} at most. The full SCF accounting is required after two successive years beyond; talk to your accountant."
+      },
+      "inventory": {
+        "title": "Closing inventory {{year}}",
+        "intro": "What the text requires at year end through an off-book inventory, only where the amounts are significant. Leave blank what does not concern you. Amounts in dinars; bank, contributions and corrections may be negative (minus sign).",
+        "nature": "Nature of the activity",
+        "natureNone": "To be specified",
+        "effectif": "Full-time employees",
+        "groups": {
+          "treasury": "Cash",
+          "activity": "Receipts and expenses outside invoices",
+          "inventory": "Stocks, fixed assets and loans",
+          "holder": "Owner and other movements"
+        },
+        "fields": {
+          "caisseOuverture": "Cash at opening",
+          "banqueOuverture": "Bank at opening",
+          "caisseCloture": "Cash at closing",
+          "banqueCloture": "Bank at closing",
+          "autresRecettes": "Other receipts",
+          "autresDepenses": "Other operating expenses",
+          "stocksOuverture": "Stocks at opening",
+          "stocksCloture": "Stocks at closing",
+          "immobilisationsCloture": "Fixed assets (net value) at closing",
+          "dotations": "Depreciation of the year",
+          "plusMoinsValues": "Gains or losses on disposal",
+          "empruntsCloture": "Loans outstanding at closing",
+          "correctionsEmprunts": "Corrections relating to loans",
+          "apportsNets": "Owner's net contributions",
+          "autresMouvements": "Other non-operating movements"
+        },
+        "hints": {
+          "caisseOuverture": "Taken from the previous closing if entered.",
+          "banqueOuverture": "Statement balance on the first day.",
+          "caisseCloture": "Cash counted on the last day.",
+          "banqueCloture": "Statement balance, reconciled.",
+          "autresRecettes": "Grants, donations… received outside invoices.",
+          "autresDepenses": "Salaries, rent, taxes, costs paid outside purchase invoices.",
+          "stocksOuverture": "Inventory at the start of the year.",
+          "stocksCloture": "Inventory by nature, in quantities and value.",
+          "immobilisationsCloture": "From the fixed asset register.",
+          "dotations": "Straight-line, without time apportionment.",
+          "plusMoinsValues": "Sale price less net value.",
+          "empruntsCloture": "From the repayment schedule.",
+          "correctionsEmprunts": "For example, accrued unpaid interest (negative).",
+          "apportsNets": "Payments by the owner, less personal withdrawals.",
+          "autresMouvements": "Purchases of fixed assets, loans received or repaid (minus sign for an outflow)."
+        },
+        "invalid": "An amount is not valid: digits only, with at most two decimals.",
+        "save": "Save the inventory"
+      },
+      "lines": {
+        "caisse": "Cash",
+        "banque": "Bank (+ or −)",
+        "immobilisations": "Fixed assets",
+        "stocks": "Stocks",
+        "creances": "Operating receivables",
+        "totalActif": "TOTAL ASSETS",
+        "capital": "Capital",
+        "resultat": "Result of the year (+ or −)",
+        "sousTotal": "Subtotal",
+        "emprunts": "Loans",
+        "dettes": "Operating debts",
+        "totalPassif": "TOTAL LIABILITIES",
+        "recettesVentes": "Receipts from sales or services",
+        "autresRecettes": "Other operating receipts",
+        "totalRecettes": "TOTAL RECEIPTS",
+        "depensesAchats": "Expenses on purchases",
+        "autresDepenses": "Other operating expenses",
+        "totalDepenses": "TOTAL EXPENSES",
+        "solde": "BALANCE: (RECEIPTS − EXPENSES) OF THE YEAR (A)",
+        "variationCreances": "Change in operating receivables Y / Y−1",
+        "variationDettes": "Change in operating debts Y / Y−1",
+        "variationStocks": "Change in stocks Y / Y−1",
+        "correctionsEmprunts": "Corrections relating to loans",
+        "correctionsImmobilisations": "Corrections relating to fixed assets",
+        "tresorerieOuverture": "Net cash at the opening of the year",
+        "tresorerieCloture": "Net cash at the closing of the year",
+        "variation": "CASH: INCREASE (+) OR DECREASE (−)",
+        "apportsNets": "Owner's net contribution (+) or withdrawal (−)",
+        "autresMouvements": "Other non-operating cash movements",
+        "variationExpliquee": "CASH: INCREASE (+) OR DECREASE (−) EXPLAINED"
+      }
+    },
+    "validationCanvas": "The full Business Model Canvas (9 blocks) is kept in the project file; it takes up this value proposition.",
+    "validationCanvasLink": "Open the project file",
+    "reportsOfficial": "Official financial statements (EF01 to EF07)",
+    "statementsShortcut": {
+      "title": "Financial statements",
+      "introSmall": "Your small entity statements (PE01 to PE04) are built from your invoices, your payments and the closing inventory.",
+      "introOfficial": "The official SCF statements (balance sheet, income statement, cash flows, equity) are drawn from your books.",
+      "small": "Small entity statements (PE01 to PE04)",
+      "official": "Official SCF statements (EF01 to EF07)"
     }
   },
   "creditSim": {
@@ -14733,7 +15115,9 @@
         "jalons": "Milestones",
         "couts": "Costs",
         "risques": "Risks",
-        "tableau": "Dashboard"
+        "tableau": "Dashboard",
+        "etapes": "Steps",
+        "previsionnel": "Forecast"
       },
       "spaceTool": {
         "jalons": "The weighted milestones of the project, declared then accepted.",
@@ -14859,12 +15243,172 @@
       "changeModel": "Change the model",
       "changeModelHint": "Everything you entered is kept; the proposals of the new model (SWOT, objectives, activities, checklist, indicators) are added after it, except those already there. Then save the file.",
       "chooseModel": "Choose a model",
-      "applyModel": "Switch to this model"
+      "applyModel": "Switch to this model",
+      "bmcProposition": "Value proposition from the validation workshop (version {{version}})",
+      "bmcTakeUp": "Take it up in the « Segments » and « Value proposition » blocks",
+      "steps": {
+        "progress": "{{done}} step(s) done out of {{total}} (steps without object excluded).",
+        "fromModel": "Take the steps of model {{model}}",
+        "status": "State of step “{{step}}”",
+        "statuses": {
+          "a_faire": "To do",
+          "en_cours": "In progress",
+          "fait": "Done",
+          "sans_objet": "Not applicable"
+        },
+        "open": "Open: {{tab}}",
+        "proof": "Expected proof: {{proof}}",
+        "reason": "Reason (required for a step not applicable)",
+        "reasonMissing": "Give the reason of each step set “not applicable” before saving.",
+        "obligationsTitle": "Regulatory obligations",
+        "obligationsRule": "Returns, contributions and legal deadlines are not recreated in the project: they are those of the organisation’s tax calendar (one obligation = file + rule + period), shared by all its projects. Moving an activity or a milestone of the chronogram never moves a legal deadline.",
+        "obligationsOpen": "See the organisation’s tax calendar"
+      },
+      "composition": {
+        "title": "Composition: combined models and extensions",
+        "hint": "Combine the main model with one or two others (for instance an exporting manufacturer: GP09 + GP12) and add the useful extensions. What they propose is added once to the file; the main model does not change.",
+        "models": "Combined models",
+        "none": "No combined model.",
+        "add": "Combine with",
+        "combine": "Combine",
+        "remove": "Remove {{model}} from the composition (its content stays in the file)",
+        "extensions": "Extensions",
+        "shared": "The obligations (tax identification, bank account, returns, closing) stay unique at the organisation’s level and shared by the combined models; each operation keeps its contract, its supporting documents and its margin follow-up; the costs stay the project’s and are never counted twice."
+      },
+      "extensions": {
+        "employeur": "Employer",
+        "innovation": "Innovation",
+        "investissement": "Investment",
+        "international": "Import / export",
+        "devises": "Currencies and exchange",
+        "qualite": "Quality",
+        "sous_traitance": "Subcontracting",
+        "financement": "Financing"
+      },
+      "dependencies": {
+        "intro": "An activity can wait for other activities to finish: if one of them slips, the next ones slip too. The window entered stays the reference; a loop (A waits for B which waits for A) is refused. Legal deadlines are not in this chronogram and never move.",
+        "after_one": "Waits for {{count}} activity",
+        "after_other": "Waits for {{count}} activities",
+        "cycle": "would create a loop",
+        "shift": "Pushed back by the activities it waits for: {{start}}–{{end}} instead of {{from}}–{{to}} (reference)"
+      },
+      "swotVersions": {
+        "title": "Previous versions of the SWOT",
+        "none": "No previous version: the SWOT has not been changed since it was first saved.",
+        "replaced": "Replaced on {{date}} by {{by}}"
+      },
+      "forecast": {
+        "intro": "The project's forecast, separate from the actual accounts: 36 months in three scenarios (cautious, central, favourable), or the length of the operation for a short project, and the 13-week rolling cash. These are assumptions: nothing is posted, sold or paid.",
+        "start": "Start the forecast",
+        "none": "No forecast for this project.",
+        "hypotheses": "Assumptions (amounts excluding tax, in the project's currency)",
+        "fields": {
+          "horizon": "Length (months, 36 at most)",
+          "startAt": "First month",
+          "growth": "Monthly volume growth (%)",
+          "openingCash": "Opening cash",
+          "minCash": "Minimum cash (alert threshold)",
+          "price": "Net unit selling price excl. tax",
+          "quantity": "Quantity sold in the first month",
+          "variableCost": "Unit variable cost",
+          "fixedCosts": "Fixed costs per month",
+          "capex": "Investment in the first month",
+          "funding": "Contributions and loans in the first month",
+          "collectionDelay": "Collection delay on sales",
+          "paymentDelay": "Payment delay on costs"
+        },
+        "months_one": "{{count}} month",
+        "months_other": "{{count}} months",
+        "factor": {
+          "volume": "Volumes, {{scenario}} scenario (factor)",
+          "cost": "Costs, {{scenario}} scenario (factor)"
+        },
+        "scenarios": {
+          "prudent": "Cautious",
+          "central": "Central",
+          "favorable": "Favourable"
+        },
+        "summary": "Summary over {{count}} months",
+        "indicator": "Indicator",
+        "rows": {
+          "revenue": "Forecast revenue",
+          "result": "Balance before tax and depreciation",
+          "marginRate": "Variable margin rate",
+          "breakEven": "Monthly break-even (revenue)",
+          "breakEvenUnits": "Break-even (units per month)",
+          "closingCash": "Cash at the end of the period",
+          "lowest": "Lowest cash",
+          "firstAlert": "Falls below minimum cash",
+          "bfr": "Working capital need at the end",
+          "runway": "Runway"
+        },
+        "notComputed": "not computed",
+        "lowestAt": "{{cash}} (month {{month}})",
+        "alertAt": "from month {{month}}",
+        "noAlert": "never",
+        "noBurn": "no net consumption",
+        "runwayMonths_one": "{{value}} month",
+        "runwayMonths_other": "{{value}} months",
+        "convention": "Break-even = fixed costs / variable margin rate; units = fixed costs / unit margin. Cash = opening balance + receipts − payments, sales collected and costs paid after their delay. Working capital need = sales not yet collected − costs not yet paid, excluding cash. Runway = available cash (opening + contributions − investment) / average monthly net consumption. IFU, IBS and contributions are not included: they are computed by the organisation's taxation.",
+        "monthly": "Month-by-month detail",
+        "scenario": "Scenario shown",
+        "cols": {
+          "month": "Month",
+          "revenue": "Revenue",
+          "variable": "Variable costs",
+          "fixed": "Fixed costs",
+          "result": "Balance",
+          "receipts": "Receipts",
+          "payments": "Payments",
+          "cash": "Cash",
+          "week": "Week",
+          "from": "Start"
+        },
+        "monthN": "Month {{n}}",
+        "weekN": "W{{n}}",
+        "weeksTitle": "13-week rolling cash",
+        "weeksIntro": "From today, drawn from the central scenario: each week carries its share of the month it starts in. A dash marks a week outside the forecast period. The organisation's actual cash stays in its steering.",
+        "clear": "Delete the forecast"
+      }
     },
     "guide": {
       "intro": "The single reference for project management: the twelve business models (GP01 to GP12) with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
       "models": "The twelve business models",
       "method": "The method"
+    },
+    "finalCost": {
+      "title": "Estimated final cost and analytic link",
+      "intro": "Method of the project management référentiel: estimated final cost = realised + remaining committed + rest to do not yet committed; the variance is measured against the reference budget. A commitment is neither an expense nor a payment: nothing is counted twice.",
+      "figure": "Estimated final cost",
+      "variance": "Variance to the reference budget",
+      "varianceLine": "Variance: {{amount}} against the reference budget of {{budget}}.",
+      "remaining": "Rest to do not yet committed",
+      "remainingHint": "Your estimate of what remains to spend and is not yet ordered.",
+      "key": "Analytic key (cost centre)",
+      "noKey": "None",
+      "save": "Save",
+      "keyLine": "Invoices tied to the project by the cost centre “{{centre}}”:",
+      "sales": "Sales excl. VAT",
+      "purchases": "Purchases excl. VAT",
+      "received": "Received",
+      "paid": "Paid out",
+      "otherCurrencies": "{{n}} document(s) in another currency, counted apart.",
+      "keyNote": "To tie an invoice to the project, assign it to this cost centre in the organisation’s cost accounting. Orders and entries are not tied yet.",
+      "noKeyYet": "No analytic key: choose a cost centre to tie its invoices and their payments to the project."
+    },
+    "export": "Export the project file (CSV)",
+    "exportFailed": "The export could not be downloaded. Try again.",
+    "closedNote": "Project closed: the organisation's returns, contributions and documents remain due until proven; closing the project cancels none of them. The export of the file and its journal stay available.",
+    "links": {
+      "title": "Linked orders and entries",
+      "intro": "The purchase orders and validated entries that name this project. A commitment is neither a cost nor a payment: these amounts are shown next to the project's costs, without being added to them.",
+      "orders": "Orders",
+      "openOrders": "Approved orders not settled: {{amount}}",
+      "entries": "Validated entries",
+      "charges": "Expenses (class 6): {{amount}}",
+      "products": "Income (class 7): {{amount}}",
+      "none": "No order or entry names this project.",
+      "project": "Project"
     }
   },
   "aeFormalities": {
@@ -15453,7 +15997,25 @@
     "reason": "reason:",
     "stateOf": "State of action {{id}}",
     "reasonLabel": "Reason for N/A",
-    "saveNa": "Mark N/A"
+    "saveNa": "Mark N/A",
+    "form": {
+      "title": "Legal form",
+      "label": "Form in the reference guide",
+      "none": "Not chosen",
+      "defaultHint": "Taken from the form declared at registration: change it if the organisation has another form.",
+      "tax": "Taxation",
+      "after": "Obligations after creation",
+      "regimeMismatch": "The declared tax regime ({{declared}}) does not match this form, which falls under: {{expected}}. The tax calendar is computed on the declared regime.",
+      "or": " or ",
+      "noRegime": "No tax regime is declared: the tax calendar is not computed until it is.",
+      "openTax": "Open taxation",
+      "progress": "Steps done: {{faites}} of {{applicables}} applicable ({{avancement}} %) · N/A: {{na}}",
+      "proof": "Proof: {{proof}}",
+      "openForms": "See the 21 legal forms of the reference guide",
+      "saved": "Legal form saved."
+    },
+    "publicPath": "Path",
+    "publicObligations": "Obligations"
   },
   "countries": {
     "title": "High-risk countries and trade agreements",
@@ -15810,12 +16372,21 @@
       "08": "08 · Stocktaking, adjustments, closing"
     },
     "count_one": "{{count}} scheme",
-    "count_other": "{{count}} schemes"
+    "count_other": "{{count}} schemes",
+    "publicSubset": "Schemes kept for the « {{public}} » activity, which keeps a cash accounting: {{count}} of {{total}}. Its receipts and expenses are followed through its invoices and payments; its statements are PE01 to PE04.",
+    "showAll": "See all {{total}} schemes"
   },
   "projectModelLinks": {
     "title": "Project management for your activity",
     "mode": "Suggested mode",
     "open": "See the full model {{id}}",
     "create": "Create a project file"
+  },
+  "orgProjects": {
+    "title": "Project file",
+    "intro": "The file of your projects, here in your organisation's space: the project model of your public, the tools you choose and order (SWOT, SMART objectives, Business Model Canvas, timeline, checklist, indicators). Milestones, costs, the dashboard and risks stay in the Projects space, one click away.",
+    "first": "Create your first project",
+    "openSpace": "Open the Projects space",
+    "dossierOf": "File of the project « {{name}} »"
   }
 }

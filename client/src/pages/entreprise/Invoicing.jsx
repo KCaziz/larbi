@@ -18,6 +18,8 @@ import { CurrencySelect, RuledInput } from '../../components/fincludia/BusinessF
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { CLIENT_CATEGORIES, CustomersSection, withCreditApproval } from './Customers.jsx';
+import { PostEntryButton } from './PostEntryButton.jsx';
+import { proposalOfDocument } from './entryProposal.js';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
 // 19_CYCLE_FACTURE describes it. Quote → invoice (drafted, then issued with
@@ -1092,6 +1094,8 @@ function DocumentCard({ doc, business, can, run }) {
         </div>
       )}
       {doc.disputedAt && <p className="business-document-warning">{t('business.inv.disputed', { date: formatDate(i18n.language, doc.disputedAt) })}</p>}
+      {/* test.txt A5: the manual's scheme, proposed on the invoice itself. */}
+      <PostEntryButton proposal={proposalOfDocument(doc, business.publicKey)} can={can} className="inv-post-entry" />
 
       {issued && settlement.outstanding > 0 && can('payments.write') && (
         <NewPayment doc={doc} run={run} />

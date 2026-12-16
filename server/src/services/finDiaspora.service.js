@@ -16,9 +16,34 @@ import { projectSpaceOf } from '../constants/finProjects.js';
  */
 
 const projectInclude = {
-  milestones: { orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }] },
+  milestones: { orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }], include: { hypothesis: { select: { id: true, statement: true, status: true, result: true, testedAt: true } } } },
+  // test.txt B5: the analytic key and the invoices it carries, with their payments.
+  costCenter: { include: { documents: { where: { deletedAt: null, archivedAt: null }, include: { payments: true } } } },
   expenses: { orderBy: { spentAt: 'desc' } },
+  // test.txt B5: the purchase orders and the validated entries that name the project.
+  purchaseOrders: { orderBy: { orderedAt: 'desc' }, include: { lines: { select: { amount: true } } } },
+  ledgerEntries: { where: { status: 'validated' }, orderBy: { date: 'desc' }, include: { lines: { select: { account: true, debit: true, credit: true } } } },
 };
+
+// test.txt B5: « associer factures, paiements, commandes et écritures validées au projet ; un engagement n'est ni une
+// charge ni un paiement ». The orders are shown as commitments and the entries as accounting, side by side: neither
+// changes the project's own costs (real, committed, rest to do), so nothing is counted twice.
+const ORDER_OPEN = ['approved', 'partial'];
+function linksOf(project) {
+  const orders = (project.purchaseOrders ?? []).map((o) => ({ id: o.id, numero: o.number, statut: o.status, commandeLe: o.orderedAt, total: Math.round(o.lines.reduce((s, l) => s + l.amount, 0)) }));
+  const entries = (project.ledgerEntries ?? []).map((e) => {
+    const charges = e.lines.filter((l) => l.account.startsWith('6')).reduce((s, l) => s + l.debit - l.credit, 0);
+    const produits = e.lines.filter((l) => l.account.startsWith('7')).reduce((s, l) => s + l.credit - l.debit, 0);
+    return { id: e.id, numero: e.number, journal: e.journal, date: e.date, libelle: e.label, charges: Math.round(charges), produits: Math.round(produits) };
+  });
+  return {
+    commandes: orders,
+    commandesOuvertes: orders.filter((o) => ORDER_OPEN.includes(o.statut)).reduce((s, o) => s + o.total, 0),
+    ecritures: entries,
+    chargesComptables: entries.reduce((s, e) => s + e.charges, 0),
+    produitsComptables: entries.reduce((s, e) => s + e.produits, 0),
+  };
+}
 
 const activeShare = (memberId, now = new Date()) => ({
   memberId,
@@ -53,9 +78,13 @@ function assertRate(body, currency) {
 
 function present(project, access, ctx) {
   const me = ctx.member.userId;
-  const view = projectView({ project, expenses: project.expenses, milestones: project.milestones });
+  const view = projectView({ project, expenses: project.expenses, milestones: project.milestones, documents: project.costCenter?.documents ?? [] });
+  const costCenter = project.costCenter ? { id: project.costCenter.id, name: project.costCenter.name, code: project.costCenter.code ?? null, kind: project.costCenter.kind } : null;
+  const { purchaseOrders: _orders, ledgerEntries: _entries, ...own } = project;
   return {
-    ...project,
+    ...own,
+    costCenter,
+    rattachements: linksOf(project),
     acces: access,
     expenses: view.lignes.map((e) => ({
       ...e,
@@ -101,12 +130,21 @@ function checkFrame(ctx, body, project = null) {
     throw new HttpError(422, 'A project of this public is kept in the organisation’s currency', { reason: 'projectCurrencyNotForPublic' });
   }
   const start = body.startAt !== undefined ? body.startAt : project?.startAt;
+  if (body.remainingToDo !== undefined && body.remainingToDo !== null && body.remainingToDo < 0) throw new HttpError(422, 'A rest to do is not negative', { reason: 'negativeRemaining' });
   const target = body.targetAt !== undefined ? body.targetAt : project?.targetAt;
   if (start && target && new Date(target) < new Date(start)) throw new HttpError(422, 'The end comes after the start', { reason: 'endBeforeStart' });
 }
 
+/** test.txt B5: the analytic key is a cost centre of this organisation, still in use. */
+async function checkCostCenter(prisma, ctx, body) {
+  if (!body.costCenterId) return;
+  const centre = await prisma.finBusinessCostCenter.findFirst({ where: { id: body.costCenterId, businessId: ctx.business.id, archivedAt: null } });
+  if (!centre) throw new HttpError(422, 'This cost centre is not one of the organisation', { reason: 'costCenterNotFound' });
+}
+
 export async function createProject(prisma, ctx, body) {
   checkFrame(ctx, body);
+  await checkCostCenter(prisma, ctx, body);
   const { milestones = [], ...fields } = body;
   if (milestones.length > 0 && milestones.reduce((total, m) => total + m.weight, 0) > 100) {
     throw new HttpError(422, 'The weights of the milestones add up to 100 at most', { reason: 'weightsAbove100' });
@@ -128,6 +166,7 @@ export async function updateProject(prisma, ctx, id, body, ifMatch) {
   need(access, 'manage');
   checkVersion(project, ifMatch);
   checkFrame(ctx, body, project);
+  await checkCostCenter(prisma, ctx, body);
   // ECR-0178: « révisions versionnées » — a new budget is no longer the approved reference.
   const revised = body.budget !== undefined && body.budget !== project.budget && project.budgetApprovedAt;
   const data = { ...body, ...(revised ? { budgetApprovedAt: null, budgetApprovedById: null } : {}) };
@@ -149,9 +188,88 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { dossier: body, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.dossier', objectType: 'project', objectId: id, details: { model: body.model, ...(project.dossier?.model && project.dossier.model !== body.model ? { previousModel: project.dossier.model } : {}), mode: body.mode, tools: body.tools } });
+    // GP-T11 (test.txt B6): « facteur modifié : version précédente consultable » — the SWOT as it was before this
+    // save is kept in the organisation's journal whenever it changes.
+    const before = project.dossier ?? null;
+    const swotChanged = before && JSON.stringify([before.swot ?? [], before.strategies ?? []]) !== JSON.stringify([body.swot, body.strategies]);
+    await journal(tx, {
+      businessId: ctx.business.id,
+      actorId: ctx.member.userId,
+      action: 'project.dossier',
+      objectType: 'project',
+      objectId: id,
+      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}) },
+    });
     return tx.finBusinessProject.findUnique({ where: { id } });
   });
+}
+
+/**
+ * GP-T11 (test.txt B6): the earlier versions of the project's SWOT, newest first — each as it was before a save
+ * that changed it, with who changed it and when. Whoever may read the project reads them.
+ */
+export async function swotVersions(prisma, ctx, id) {
+  await accessTo(prisma, ctx, id);
+  const rows = await prisma.finOrganizationJournal.findMany({
+    where: { businessId: ctx.business.id, objectType: 'project', objectId: id, action: 'project.dossier' },
+    orderBy: { createdAt: 'desc' },
+    include: { actor: { select: { name: true } } },
+    take: 200,
+  });
+  return rows
+    .filter((row) => Array.isArray(row.details?.swotAvant))
+    .slice(0, 50)
+    .map((row) => ({ remplaceLe: row.createdAt, par: row.actor?.name ?? null, swot: row.details.swotAvant, strategies: row.details.strategiesAvant ?? [] }));
+}
+
+// test.txt B6 / B7 — GP-T10 « clôture : obligation ouverte maintenue ; export et audit disponibles » and the annex A
+// worksheets (cadrage, SWOT, SMART, planning, KPI): the project file in one CSV, readable after closing too, with its
+// journal. A cell that starts like a formula is neutralised; amounts in units of the currency, as on screen.
+const csvCell = (value) => {
+  const text = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
+const units = (minor) => (minor === null || minor === undefined ? '' : (minor / 100).toFixed(2));
+const day = (date) => (date ? new Date(date).toISOString().slice(0, 10) : '');
+
+export async function projectExport(prisma, ctx, id) {
+  const { project } = await accessTo(prisma, ctx, id);
+  const view = projectView({ project, expenses: project.expenses, milestones: project.milestones, documents: project.costCenter?.documents ?? [] });
+  const d = project.dossier ?? null;
+  const rows = [];
+  const add = (sheet, ...cells) => rows.push([sheet, ...cells]);
+  // A1 — fiche de cadrage.
+  add('Cadrage', 'Projet', project.name, project.code ?? '');
+  add('Cadrage', 'Type', project.kind ?? project.nature);
+  add('Cadrage', 'Statut', project.status);
+  add('Cadrage', 'Responsable', project.managerName ?? '');
+  add('Cadrage', 'Début', day(project.startAt));
+  add('Cadrage', 'Échéance', day(project.targetAt));
+  add('Cadrage', 'Budget', units(project.budget), project.currency, project.budgetApprovedAt ? `référence approuvée le ${day(project.budgetApprovedAt)}` : 'non approuvé');
+  add('Cadrage', 'Coût final estimé', units(view.coutFinal?.resultat ?? null), project.currency);
+  if (d) {
+    add('Cadrage', 'Modèle', [d.model, ...(d.models ?? [])].join(' + '), d.mode, (d.extensions ?? []).join(', '));
+    // A2 — SWOT and its crossed strategies.
+    for (const f of d.swot ?? []) add('SWOT', f.category, f.label, `impact ${f.impact} × urgence ${f.urgency} = ${f.impact * f.urgency}`, f.confirmed ? 'confirmé' : 'hypothèse', f.proof ?? '');
+    for (const s of d.strategies ?? []) add('Stratégies', s.kind, s.label);
+    // A3 — SMART objectives.
+    for (const o of d.smart ?? []) add('SMART', o.label, o.indicator ?? '', `${o.base ?? ''} → ${o.operator ?? ''} ${o.target ?? ''} ${o.unit ?? ''}`.trim(), o.measure ?? 'non mesuré', day(o.dueAt), o.owner ?? '', o.status);
+    // A4 — planning.
+    for (const a of d.chrono?.items ?? []) add('Planning', a.label, `${d.chrono.unit} ${a.from}–${a.to}`, (a.after ?? []).map((x) => d.chrono.items.find((i) => i.id === x)?.label ?? x).join(', '), a.owner ?? '', a.status);
+    for (const e of d.etapes ?? []) add('Étapes', e.label, e.status, e.proof ?? '', e.reason ?? '', e.source ?? '');
+    for (const c of d.checklist ?? []) add('Checklist', c.label, c.done ? 'fait' : 'à faire');
+    // A5 — KPI.
+    for (const k of d.indicators ?? []) add('KPI', k.label, k.value ?? 'non mesuré');
+  }
+  for (const m of project.milestones) add('Jalons', m.label, `poids ${m.weight}`, day(m.dueAt), m.status, m.proofRef ?? '', m.hypothesis ? `hypothèse : ${m.hypothesis.statement} (${m.hypothesis.status})` : '');
+  for (const e of project.expenses) add('Coûts', e.label, units(e.amount), e.currency, e.stage ?? e.status, day(e.spentAt), e.proofRef ?? '');
+  // Audit: who did what, and when.
+  const journalRows = await prisma.finOrganizationJournal.findMany({ where: { businessId: ctx.business.id, objectType: 'project', objectId: id }, orderBy: { createdAt: 'asc' }, include: { actor: { select: { name: true } } }, take: 2000 });
+  for (const j of journalRows) add('Journal', j.createdAt.toISOString(), j.action, j.actor?.name ?? '');
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'project.exported', objectType: 'project', objectId: id, details: { lignes: rows.length } });
+  const header = ['Fiche', 'Élément', 'Détail', 'Détail', 'Détail', 'Détail', 'Détail', 'Détail'].map(csvCell).join(';');
+  return `\uFEFF${[header, ...rows.map((r) => r.map(csvCell).join(';'))].join('\r\n')}\r\n`;
 }
 
 /** ECR-0178: the reference budget, approved by a manager — the earned value is measured against it. */
@@ -175,9 +293,13 @@ export async function approveBudget(prisma, ctx, id, ifMatch) {
 export async function addMilestone(prisma, ctx, id, body) {
   const { access } = await accessTo(prisma, ctx, id);
   need(access, 'manage');
+  // GP-T08: the hypothesis is one of the organisation's validation workshop, never another's.
+  if (body.hypothesisId && !(await prisma.finBusinessHypothesis.findFirst({ where: { id: body.hypothesisId, businessId: ctx.business.id } }))) {
+    throw new HttpError(422, 'This hypothesis is not one of the organisation', { reason: 'hypothesisNotFound' });
+  }
   return prisma.$transaction(async (tx) => {
-    const milestone = await tx.finBusinessProjectMilestone.create({ data: { projectId: id, label: body.label, weight: body.weight, dueAt: body.dueAt ?? null } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'milestone.created', objectType: 'project', objectId: id, details: { label: body.label } });
+    const milestone = await tx.finBusinessProjectMilestone.create({ data: { projectId: id, label: body.label, weight: body.weight, dueAt: body.dueAt ?? null, hypothesisId: body.hypothesisId ?? null } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'milestone.created', objectType: 'project', objectId: id, details: { label: body.label, ...(body.hypothesisId ? { hypothesisId: body.hypothesisId } : {}) } });
     return milestone;
   });
 }
@@ -200,6 +322,11 @@ export async function moveMilestone(prisma, ctx, id, milestoneId, step, body = {
   need(access, rule.need);
   if (!rule.from.includes(milestone.status)) throw new HttpError(409, 'This step does not apply now', { reason: 'invalidTransition', state: milestone.status });
   if (step === 'declarer' && !body.proofRef) throw new HttpError(422, 'A milestone is declared with its proof', { reason: 'proofRequired' });
+  // GP-T08 « hypothèse invalidée, jalon bloqué ; décision et preuve enregistrées »: the result of the test is the
+  // decision, kept on the hypothesis; the milestone waits for a new hypothesis, never declared over an invalidated one.
+  if (step !== 'refuser' && milestone.hypothesis?.status === 'invalidee') {
+    throw new HttpError(409, 'The hypothesis this milestone rests on is invalidated', { reason: 'hypothesisInvalidated', hypothesis: milestone.hypothesis.statement });
+  }
   const data =
     step === 'declarer'
       ? { status: 'declared', proofRef: body.proofRef, declaredById: ctx.member.userId, decidedById: null, decidedAt: null }

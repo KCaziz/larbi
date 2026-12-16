@@ -5,7 +5,7 @@ import { Building2, CheckCircle2, FolderKanban, Plus, Printer } from 'lucide-rea
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
-import { toMinorUnits } from '../../lib/money.js';
+import { fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey, useOrganisation } from '../../lib/organisation.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
@@ -21,7 +21,7 @@ import { ProjectFx } from '../entreprise/ProjectFx.jsx';
 import { ProjectRisksSection } from '../entreprise/ProjectRisks.jsx';
 import { invoicingError } from '../entreprise/Invoicing.jsx';
 import { PROJECT_VIEWS, viewOfSlug } from './projectViews.js';
-import { ProjectDossier } from './ProjectDossier.jsx';
+import { ProjectDossier, ProjectExportButton } from './ProjectDossier.jsx';
 import { ProjectGuide } from './ProjectGuide.jsx';
 import '../entreprise/Business.css';
 
@@ -143,9 +143,9 @@ export default function ProjectsSpacePage() {
         ) : view.key === 'dashboard' ? (
           <Dashboard project={project} org={org} has={has} run={run} members={(members.data?.membres ?? []).filter((m) => m.status === 'active')} lang={i18n.language} />
         ) : view.key === 'dossier' ? (
-          <ProjectDossier project={project} frame={frame} run={run} />
+          <ProjectDossier project={project} frame={frame} run={run} publicKey={org?.publicKey ?? null} />
         ) : view.key === 'milestones' ? (
-          <Milestones project={project} run={run} />
+          <Milestones project={project} run={run} validation={['PUB-03', 'PUB-04'].includes(org?.publicKey)} />
         ) : (
           <Costs project={project} has={has} run={run} />
         )}
@@ -222,7 +222,7 @@ function Portfolio({ projects, can }) {
 }
 
 // ECR-0178: a project and its reference budget, from the model of its type.
-function NewProject({ frame, org, has, run }) {
+export function NewProject({ frame, org, has, run }) {
   const { t } = useTranslation();
   const first = frame.types[0]?.key ?? 'autre';
   const empty = { name: '', kind: first, code: '', budget: '', currency: org?.currency ?? 'DZD', startAt: '', targetAt: '', clientName: '', expectedRevenue: '', annualGain: '', fundsConfirmed: '', location: '', managerName: '', note: '', model: true };
@@ -429,6 +429,7 @@ function Dashboard({ project, org, has, run, members, lang }) {
         <Button type="button" variant="ghost" onClick={() => setPrinting(true)}>
           <Printer size={16} aria-hidden="true" /> {t('business.dia.report')}
         </Button>
+        <ProjectExportButton project={project} />
         {manage && (
           <label className="pilot-inline">
             {fieldLabel(t('business.trade.status'))}
@@ -440,17 +441,75 @@ function Dashboard({ project, org, has, run, members, lang }) {
           </label>
         )}
       </div>
+      {['done', 'cancelled'].includes(project.status) && (
+        <Notice variant="info">
+          <span id="project-closed-note">{t('projectsSpace.closedNote')}</span>
+        </Notice>
+      )}
       {printing && <ProjectReport project={project} business={org ?? {}} onDone={() => setPrinting(false)} />}
+      <ProjectLinks links={project.rattachements} money={money} lang={lang} />
       {has('fx') && <ProjectFx project={project} base={base} contribute={contribute} run={run} />}
       {manage && <Shares project={project} members={members} base={base} run={run} />}
     </section>
   );
 }
 
+// test.txt B5: the purchase orders and validated entries that name the project, beside its costs, never added to them.
+function ProjectLinks({ links, money, lang }) {
+  const { t } = useTranslation();
+  if (!links) return null;
+  const empty = links.commandes.length === 0 && links.ecritures.length === 0;
+  return (
+    <section className="project-links" aria-labelledby="project-links-title" id="project-links">
+      <h3 id="project-links-title" className="pilot-subtitle">
+        {t('projectsSpace.links.title')}
+      </h3>
+      <p className="inv-muted">{t('projectsSpace.links.intro')}</p>
+      {empty ? (
+        <p className="business-empty">{t('projectsSpace.links.none')}</p>
+      ) : (
+        <>
+          {links.commandes.length > 0 && (
+            <>
+              <h4>{t('projectsSpace.links.orders')}</h4>
+              <p>{t('projectsSpace.links.openOrders', { amount: money(links.commandesOuvertes) })}</p>
+              <ul className="dossier-rows">
+                {links.commandes.map((o) => (
+                  <li key={o.id} data-order={o.numero}>
+                    {o.numero} · {formatDate(lang, o.commandeLe)} · {t(`business.pur.statuses.${o.statut}`)} · {money(o.total)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {links.ecritures.length > 0 && (
+            <>
+              <h4>{t('projectsSpace.links.entries')}</h4>
+              <p>
+                {t('projectsSpace.links.charges', { amount: money(links.chargesComptables) })} · {t('projectsSpace.links.products', { amount: money(links.produitsComptables) })}
+              </p>
+              <ul className="dossier-rows">
+                {links.ecritures.map((e) => (
+                  <li key={e.id} data-entry={e.numero}>
+                    {e.journal} {e.numero} · {formatDate(lang, e.date)} · {e.libelle}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 // ECR-0180: milestones, deliverables and their validation — the only progress that counts.
-function Milestones({ project, run }) {
+function Milestones({ project, run, validation = false }) {
   const { t } = useTranslation();
   const { manage, contribute } = access(project);
+  // GP-T08: the hypotheses of the validation workshop a milestone can rest on.
+  const board = useApi(validation ? '/fin/entreprise/validation' : null);
+  const hypotheses = board.data?.hypotheses ?? [];
   const base = `/fin/entreprise/projets/${project.id}`;
   const step = (path, body, okKey) => run(() => api.post(path, body, { idempotencyKey: newIdempotencyKey() }), okKey);
   return (
@@ -465,7 +524,7 @@ function Milestones({ project, run }) {
           ))}
         </ul>
       )}
-      {manage && <NewMilestone base={base} run={run} />}
+      {manage && <NewMilestone base={base} run={run} hypotheses={hypotheses} />}
     </section>
   );
 }
@@ -500,6 +559,88 @@ function Costs({ project, has, run }) {
         </ul>
       )}
       {contribute && project.status !== 'cancelled' && <NewExpense project={project} base={base} run={run} fx={has('fx')} stages />}
+      <FinalCost project={project} manage={manage} run={run} />
+    </section>
+  );
+}
+
+/**
+ * test.txt B5 (référentiel de gestion de projet, partie 07): « coût final estimé = réalisé + engagé restant + reste
+ * à faire non engagé ; écart = coût final − budget de référence » (GP-T06), and the analytic key — a cost centre of
+ * the organisation — that ties its invoices and their payments to the project.
+ */
+function FinalCost({ project, manage, run }) {
+  const { t, i18n } = useTranslation();
+  const view = project.calcul;
+  const centres = useApi(manage ? '/fin/entreprise/analytique' : null);
+  const [rest, setRest] = useState(project.remainingToDo === null || project.remainingToDo === undefined ? '' : fromMinorUnits(project.remainingToDo, project.currency));
+  const [centre, setCentre] = useState(project.costCenterId ?? '');
+  const money = (value) => (value === null || value === undefined ? t('fincludia.notComputed') : formatAmount(i18n.language, value, project.currency));
+  const a = view.analytique;
+  const list = centres.data?.centres ?? [];
+  const save = () => {
+    const minor = rest === '' ? null : toMinorUnits(rest, project.currency, { allowZero: true });
+    run(() => api.put(`/fin/entreprise/projets/${project.id}`, { remainingToDo: minor, ...(list.length > 0 || project.costCenterId ? { costCenterId: centre || null } : {}) }, { ifMatch: project.version }), 'business.dia.updated');
+  };
+  return (
+    <section className="project-final-cost" aria-labelledby="project-final-cost">
+      <h3 id="project-final-cost" className="pilot-subtitle">
+        {t('projectsSpace.finalCost.title')}
+      </h3>
+      <p className="inv-muted">{t('projectsSpace.finalCost.intro')}</p>
+      <div className="fin-figure-grid trade-figures">
+        <FigureCard label={t('projectsSpace.finalCost.figure')} answer={view.coutFinal} />
+        <FigureCard label={t('projectsSpace.finalCost.variance')} answer={view.ecartBudget.taux} />
+      </div>
+      {view.ecartBudget.montant !== null && <p id="project-final-variance">{t('projectsSpace.finalCost.varianceLine', { amount: money(view.ecartBudget.montant), budget: money(project.budget) })}</p>}
+      {manage && (
+        <div className="business-form-row">
+          <AmountField id="project-remaining" label={t('projectsSpace.finalCost.remaining')} currency={project.currency} value={rest} onChange={setRest} hint={t('projectsSpace.finalCost.remainingHint')} />
+          {(list.length > 0 || project.costCenterId) && (
+            <label>
+              {fieldLabel(t('projectsSpace.finalCost.key'))}
+              <select id="project-cost-centre" value={centre} onChange={(e) => setCentre(e.target.value)}>
+                <option value="">{t('projectsSpace.finalCost.noKey')}</option>
+                {list.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code ? `${c.code} · ${c.nom}` : c.nom}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <Button type="button" variant="secondary" onClick={save}>
+            {t('projectsSpace.finalCost.save')}
+          </Button>
+        </div>
+      )}
+      {a ? (
+        <div id="project-analytic">
+          <p>{t('projectsSpace.finalCost.keyLine', { centre: a.centre?.nom ?? '' })}</p>
+          <ul className="inv-line-list">
+            <li>
+              <span>{t('projectsSpace.finalCost.sales')}</span>
+              <span>{money(a.ventesHT)}</span>
+            </li>
+            <li>
+              <span>{t('projectsSpace.finalCost.purchases')}</span>
+              <span>{money(a.achatsHT)}</span>
+            </li>
+            <li>
+              <span>{t('projectsSpace.finalCost.received')}</span>
+              <span>{money(a.encaisse)}</span>
+            </li>
+            <li>
+              <span>{t('projectsSpace.finalCost.paid')}</span>
+              <span>{money(a.decaisse)}</span>
+            </li>
+          </ul>
+          {a.autresDevises > 0 && <p className="inv-muted">{t('projectsSpace.finalCost.otherCurrencies', { n: a.autresDevises })}</p>}
+          <p className="inv-muted">{t('projectsSpace.finalCost.keyNote')}</p>
+        </div>
+      ) : (
+        <p className="inv-muted">{t('projectsSpace.finalCost.noKeyYet')}</p>
+      )}
     </section>
   );
 }

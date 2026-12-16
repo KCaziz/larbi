@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { INTERNATIONAL_SOLUTIONS, spaceByKey, userSolutions } from '../../config/spaces.js';
 import { useTranslation } from 'react-i18next';
 import { Building2, FilePlus2, FileText, ReceiptText, TrendingUp } from 'lucide-react';
@@ -15,7 +15,7 @@ import Notice from '../../components/ui/Notice.jsx';
 import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
-import { openProjectsOf, useOrganisation, usePublicWindow } from '../../lib/organisation.js';
+import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import { CreateOrganisation, IdentitySection, LinkedAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
@@ -29,6 +29,10 @@ import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
 import { PayrollSection } from './Payroll.jsx';
 import { StaffSection } from './Staff.jsx';
 import { LedgerSection } from './Ledger.jsx';
+import { SmallEntityStatements } from './SmallEntityStatements.jsx';
+import { OrgProjects } from './OrgProjects.jsx';
+import { OfficialStatements } from './OfficialStatements.jsx';
+import { StatementsShortcut } from './StatementsShortcut.jsx';
 import { SchemaLinks } from './SchemaLinks.jsx';
 import { ProjectModelLinks } from './ProjectModelLinks.jsx';
 import { TaxSection } from './Tax.jsx';
@@ -50,7 +54,7 @@ import { ReferentielChecklistSection } from './ReferentielChecklist.jsx';
 import { BusinessJourney } from './Journey.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
-import { allowedTabs, PROJECT_SPACE_HOME, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
+import { allowedTabs, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
 import { PUBLIC_ICONS, publicOfUser, spaceOfPublicKey } from '../../config/spaces.js';
 import '../../components/fincludia/Fincludia.css';
 import './Business.css';
@@ -201,12 +205,6 @@ function BusinessSpace({ space }) {
   const navigate = useNavigate();
   const setTab = (key) => {
     setMessage(null);
-    // R42 (2026-12-09): the projects are their own space, opened on this organisation.
-    if (key === 'projects') {
-      openProjectsOf(business.data?.entreprise?.id);
-      navigate(PROJECT_SPACE_HOME);
-      return;
-    }
     navigate(TAB_SLUGS[key] ? `${spaceByKey(space).home}/${TAB_SLUGS[key]}` : spaceByKey(space).home);
   };
   const business = useApi('/fin/entreprise');
@@ -321,6 +319,7 @@ function BusinessSpace({ space }) {
                       </Button>
                     </nav>
                   )}
+                  <StatementsShortcut can={can} tabs={tabs} home={spaceByKey(space).home} />
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
                   {entreprise.publicKey ? <PublicDashboards /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
 
@@ -384,7 +383,8 @@ function BusinessSpace({ space }) {
           {current === 'trade' && <TradeSection business={entreprise} can={can} run={run} />}
 
           {/* R42 (2026-12-09): the projects are a space of their own (/projets); the former address leads there. */}
-          {current === 'projects' && <ToProjectSpace id={entreprise.id} />}
+          {/* test.txt B1 (2026-12-16): the Projects tab is the project file itself, no longer a door to the project space. */}
+          {current === 'projects' && <OrgProjects business={entreprise} can={can} run={run} />}
           {/* P13-05, lot E: the diaspora's patrimony — a part of its own since R42. */}
           {current === 'patrimony' && <PatrimonySection business={entreprise} canWrite={can('patrimony.write')} run={run} />}
 
@@ -413,8 +413,9 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('ledger.read') && <LedgerSection business={entreprise} can={can} run={run} />}
           {/* R24: the tax calendar and the annual return, under the books. */}
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
-          {/* R45-D: the accounting schemes of the compartment's operations. */}
-          <SchemaLinks tab={current} />
+          {/* test.txt C1 / C2 (2026-12-16): the cash accounting of the small entities (PE01 to PE04) — under Comptabilité,
+              or under the reports of a public without it (micro-importer). */}
+          {can('smallbooks.read') && (current === 'accounting' || current === 'reports') && <SmallEntityStatements business={entreprise} can={can} run={run} />}
           {/* 2026-12-15: the project model of the organisation's public, on its home. */}
           {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} />}
 
@@ -424,6 +425,12 @@ function BusinessSpace({ space }) {
               <StartupValidationSection can={can} run={run} />
               {/* Lot S (2026-12-07): ECR-0057, ECR-0058, ECR-0209. */}
               <ValuePropositionSection can={can} run={run} />
+              {/* test.txt B3: the 9-block canvas is the project file's, which takes up this value proposition. */}
+              {tabs.includes('projects') && (
+                <p className="inv-muted">
+                  {t('business.validationCanvas')} <Link to={`${spaceByKey(space).home}/${TAB_SLUGS.projects}`}>{t('business.validationCanvasLink')}</Link>
+                </p>
+              )}
               <BusinessModelSection business={entreprise} can={can} run={run} />
             </>
           )}
@@ -439,6 +446,7 @@ function BusinessSpace({ space }) {
 
           {current === 'steer' && (
             <>
+              <StatementsShortcut can={can} tabs={tabs} home={spaceByKey(space).home} />
               <CashPlanSection currency={entreprise.currency} canWrite={can('cash.write')} run={run} industrial={entreprise.publicKey === 'PUB-07'} />
               {/* ECR-0084 / ECR-0122 (2026-12-07): the working capital. */}
               {can('workingcap.read') && <WorkingCapitalSection business={entreprise} can={can} run={run} />}
@@ -466,6 +474,13 @@ function BusinessSpace({ space }) {
 
           {/* ECR-0006 / ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07). */}
           {current === 'reports' && <ReportsSection business={entreprise} can={can} run={run} />}
+          {/* test.txt C4 (2026-12-16): the official statements also from the reports, not only Comptabilité → États officiels. */}
+          {current === 'reports' && can('ledger.read') && (
+            <section aria-labelledby="reports-official">
+              <h2 id="reports-official">{t('business.reportsOfficial')}</h2>
+              <OfficialStatements business={entreprise} />
+            </section>
+          )}
           {/* ECR-0103 (2026-12-09): the financial debts and their coverage. The risks of the projects
               (ECR-0182) are in the project space since R42. */}
           {current === 'risks' && <DebtSection business={entreprise} can={can} run={run} />}
@@ -477,7 +492,7 @@ function BusinessSpace({ space }) {
           {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}
           {/* R44-07: the checklists of the « Référentiel Algérie 2026 », after the file they rely on. */}
-          {current === 'company' && <ReferentielChecklistSection canWrite={can('org.update')} />}
+          {current === 'company' && <ReferentielChecklistSection canWrite={can('org.update')} taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null} />}
 
           {/* P13-05, lot A: who works here, with which rights, and what was done. */}
           {current === 'team' && (
@@ -488,6 +503,8 @@ function BusinessSpace({ space }) {
               {can('journal.read') && <JournalSection />}
             </>
           )}
+          {/* R45-D: the accounting schemes of the compartment's operations, under everything else of the tab. */}
+          <SchemaLinks tab={current} publicKey={entreprise.publicKey} />
         </>
       )}
     </>
@@ -495,11 +512,3 @@ function BusinessSpace({ space }) {
 }
 
 // R42 (2026-12-09): /pro/projets (a bookmark, a former link) opens the project space on this organisation.
-function ToProjectSpace({ id }) {
-  const navigate = useNavigate();
-  useEffect(() => {
-    openProjectsOf(id);
-    navigate(PROJECT_SPACE_HOME, { replace: true });
-  }, [id, navigate]);
-  return <LoadingState />;
-}

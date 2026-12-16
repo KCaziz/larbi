@@ -148,12 +148,13 @@ export const BUSINESS_BLOCKED_STATEMENTS = [
   {
     key: 'balance_sheet',
     label: 'Bilan',
-    needs: 'Plan comptable et règles de présentation du Système Comptable Financier algérien (classes, rubriques, règles d’évaluation).',
+    // test.txt C1 (2026-12-16): the statements now exist — say where, not what « is missing ».
+    needs: 'Produit depuis la comptabilité, pas depuis ce tableau de trésorerie : États officiels EF01 et EF02 pour les publics qui tiennent des livres, situation PE01 ou PE02 pour les petites entités en comptabilité de trésorerie.',
   },
   {
     key: 'income_statement',
     label: 'Compte de résultat',
-    needs: 'Mêmes règles, plus le rattachement des charges et produits à l’exercice — un résultat n’est pas une différence d’encaissements.',
+    needs: 'Produit depuis la comptabilité : EF03 pour les publics qui tiennent des livres, compte de résultat simplifié PE03 (recettes moins dépenses, corrigé à la clôture) pour les petites entités. Un résultat n’est pas une simple différence d’encaissements.',
   },
   {
     key: 'vat_return',
@@ -316,6 +317,28 @@ export const BUSINESS_FORMULAS = [
   { id: 'E112', fn: 'estimateAtCompletion', unit: 'money', version: 1, label: 'Estimation du coût à terminaison (EAC)', rule: 'budget de référence / CPI', condition: 'Un CPI positif ; signalé non fiable tant qu’il repose sur peu de jalons' },
   { id: 'E113', fn: 'remainingCommitted', unit: 'money', version: 1, label: 'Reste engagé', rule: 'Σ coûts engagés non encore facturés (hors refusés)', condition: 'Dans la devise du projet ; cours daté pour chaque coût en devise' },
   { id: 'E114', fn: 'projectMargin', unit: 'money', version: 1, label: 'Marge du projet', rule: 'revenu attendu du client - coût réel (prévue : - budget de référence)', condition: 'Un revenu attendu déclaré ; indicative, ce n’est pas un résultat comptable' },
+  // test.txt B5 (2026-12-16): « coût final estimé = réalisé + engagé restant + reste à faire non engagé ; écart = coût
+  // final − budget de référence » (référentiel de gestion de projet, partie 07; GP-T06).
+  { id: 'E116', fn: 'projectFinalCost', unit: 'money', version: 1, label: 'Coût final estimé du projet', rule: 'réalisé + engagé restant + reste à faire non engagé', condition: 'Le reste à faire non engagé saisi ; un engagement n’est ni une charge ni un paiement, rien n’est compté deux fois' },
+  { id: 'E117', fn: 'projectCostVariance', unit: 'ratio', version: 1, label: 'Écart du coût final au budget de référence', rule: '(coût final estimé − budget de référence) / budget de référence', condition: 'Un coût final estimé et un budget de référence positif' },
+  // test.txt D2 (2026-12-16): the indicators the SCF manual's « matrice des parcours » (chapter 11) names per public.
+  { id: 'E118', fn: 'aeThresholdProgress', unit: 'ratio', version: 1, label: 'Progression vers le plafond auto-entrepreneur', rule: 'CA facturé de l’année civile / plafond IFU auto-entrepreneur (5 M DA)', condition: 'Des factures de vente émises dans l’année ; règle provisoire tant qu’elle n’est pas confirmée' },
+  { id: 'E119', fn: 'aeProvision', unit: 'money', version: 1, label: 'Provision fiscale et sociale indicative', rule: 'max(CA de l’année × 0,5 %, minimum IFU) + forfait CASNOS auto-entrepreneur', condition: 'Indicatif : l’IFU dû est celui de la déclaration ; le forfait CASNOS est l’option forfaitaire' },
+  { id: 'E120', fn: 'aeContributions', unit: 'money', version: 1, label: 'Cotisation CASNOS de l’année (forfait)', rule: 'forfait annuel auto-entrepreneur', condition: 'Option forfaitaire ; au taux proportionnel, 15 % du revenu' },
+  { id: 'E121', fn: 'capacityUse', unit: 'ratio', version: 1, label: 'Utilisation de la capacité', rule: 'volumes réels / capacité théorique des ateliers du mois', condition: 'Une capacité théorique saisie' },
+  { id: 'E122', fn: 'scrapRate', unit: 'ratio', version: 1, label: 'Taux de rebut', rule: 'rebuts / quantités contrôlées du mois', condition: 'Des contrôles qualité dans le mois' },
+  { id: 'E123', fn: 'openWorkOrders', unit: 'count', version: 1, label: 'Ordres de fabrication ouverts', rule: 'ordres planifiés ou lancés', condition: 'Au moins un ordre de fabrication' },
+  { id: 'E124', fn: 'lateWorkOrders', unit: 'count', version: 1, label: 'Ordres de fabrication en retard', rule: 'ordres ouverts dont l’échéance est passée', condition: 'Au moins un ordre de fabrication' },
+  { id: 'E125', fn: 'plannedUnits', unit: 'count', version: 1, label: 'Unités prévues', rule: 'Σ quantités cibles des ordres ouverts', condition: 'Au moins un ordre ouvert' },
+  { id: 'E126', fn: 'goodUnits', unit: 'count', version: 1, label: 'Unités conformes du mois', rule: 'Σ quantités bonnes des ordres clôturés dans le mois', condition: 'Un ordre clôturé dans le mois' },
+  { id: 'E127', fn: 'unitMaterialCost', unit: 'money', version: 1, label: 'Coût matière unitaire', rule: 'coût matière des ordres clôturés du mois / unités bonnes', condition: 'Des consommations valorisées et des unités bonnes' },
+  { id: 'E128', fn: 'standardCostVariance', unit: 'money', version: 1, label: 'Écart sur coût standard', rule: 'coût réel − coût standard des ordres du mois', condition: 'Une nomenclature active avec son coût standard' },
+  { id: 'E129', fn: 'plannedCapex', unit: 'money', version: 1, label: 'Investissements planifiés', rule: 'Σ budgets des projets d’investissement non abandonnés', condition: 'Au moins un projet d’investissement' },
+  { id: 'E130', fn: 'churnRate', unit: 'ratio', version: 1, label: 'Attrition des contrats', rule: 'contrats terminés sur 12 mois / (contrats actifs + terminés sur 12 mois)', condition: 'Au moins un contrat récurrent' },
+  { id: 'E131', fn: 'monthlyRecurringRevenue', unit: 'money', version: 1, label: 'Revenu récurrent mensuel (MRR)', rule: 'Σ montants HT mensualisés des contrats en vigueur', condition: 'Un contrat récurrent en vigueur' },
+  { id: 'E132', fn: 'landedUnitCost', unit: 'money', version: 1, label: 'Coût rendu par unité', rule: 'Σ coûts rendus / Σ unités nettes reçues des opérations', condition: 'Des opérations réceptionnées avec leurs coûts' },
+  { id: 'E133', fn: 'unitMarginMicroImport', unit: 'money', version: 1, label: 'Marge par unité vendue', rule: 'Σ marges des opérations / Σ unités vendues', condition: 'Des ventes liées aux opérations' },
+  { id: 'E134', fn: 'damageRate', unit: 'ratio', version: 1, label: 'Taux d’avarie des lots', rule: 'Σ pertes à la réception / Σ unités reçues', condition: 'Au moins un lot réceptionné' },
   { id: 'E115', fn: 'paybackMonths', unit: 'months', version: 1, label: 'Délai de retour', rule: 'budget du projet / gain annuel attendu × 12', condition: 'Un gain annuel attendu positif ; hypothèse déclarée, non un fait' },
   { id: 'E010', fn: 'averageSettlementDays', unit: 'days', version: 1, label: 'Délai moyen de règlement', rule: 'moyenne(date_règlement - date_émission) pondérée par le montant réglé', condition: 'Documents soldés uniquement : un document en cours n’a pas de délai' },
 ];

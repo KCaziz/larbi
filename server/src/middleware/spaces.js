@@ -17,7 +17,7 @@ import { requireAuth } from './auth.js';
 // R24: an accounting firm keeps a client's books from its own (partner) space:
 // those routes pass with the firm's header — the organisation's routes then
 // check the firm's mandate on every request (finOrganization.service).
-const FIRM_PATHS = /^\/entreprise(\/(compta|fiscalite)(\/.*)?)?\/?$/;
+const FIRM_PATHS = /^\/entreprise(\/(compta|fiscalite|etats-petites-entites)(\/.*)?)?\/?$/;
 
 export function spaceGate(req, res, next) {
   if (req.get('x-cabinet') && FIRM_PATHS.test(req.path)) return next();

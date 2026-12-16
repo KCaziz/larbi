@@ -12,6 +12,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { EXPENSE_CATEGORIES } from './Pilot.jsx';
+import { useOrgProjects } from './useOrgProjects.js';
 
 // Lot Q (2026-12-06, public_cible 05/06/07): the purchasing chain — suppliers and their evaluation
 // (ECR-0258), purchase orders (ECR-0259), receptions, refusals and returns (ECR-0260). Every figure is the
@@ -165,7 +166,8 @@ function OrdersPart(props) {
 function OrderForm({ data, after, currency }) {
   const { t } = useTranslation();
   const newLine = () => ({ itemId: '', label: '', quantity: '', unitPrice: '' });
-  const empty = { contactId: '', orderedAt: today(), expectedAt: '', paymentTerms: '', category: '', project: '', costCenter: '', lines: [newLine()] };
+  const empty = { contactId: '', orderedAt: today(), expectedAt: '', paymentTerms: '', category: '', project: '', projectId: '', costCenter: '', lines: [newLine()] };
+  const projects = useOrgProjects();
   const [form, setForm] = useState(empty);
   const [key, setKey] = useState(newIdempotencyKey());
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -196,7 +198,7 @@ function OrderForm({ data, after, currency }) {
             ...(form.expectedAt ? { expectedAt: iso(form.expectedAt) } : {}),
             ...(form.paymentTerms ? { paymentTerms: form.paymentTerms } : {}),
             ...(form.category ? { category: form.category } : {}),
-            ...(form.project.trim() ? { project: form.project.trim() } : {}),
+            ...(form.projectId ? { projectId: form.projectId } : form.project.trim() ? { project: form.project.trim() } : {}),
             ...(form.costCenter.trim() ? { costCenter: form.costCenter.trim() } : {}),
             lines: form.lines.map((l) => ({ ...(l.itemId ? { itemId: l.itemId } : {}), label: l.label.trim(), quantity: num(l.quantity), unitPrice: toMinorUnits(l.unitPrice, currency, { allowZero: true }) })),
           };
@@ -254,7 +256,18 @@ function OrderForm({ data, after, currency }) {
           </label>
           <label>
             {optionalLabel(t, 'business.pur.orders.project')}
-            <input type="text" maxLength={120} value={form.project} onChange={set('project')} />
+            {projects.length > 0 ? (
+              <select id="po-project" value={form.projectId} onChange={set('projectId')}>
+                <option value="">—</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code ? `${p.code} · ${p.name}` : p.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input type="text" maxLength={120} value={form.project} onChange={set('project')} />
+            )}
           </label>
           <label>
             {optionalLabel(t, 'business.pur.orders.costCenter')}

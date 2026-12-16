@@ -42,6 +42,8 @@ const COMMON_APP_PAGES = [
   /^\/app\/outils\/(ifu|cnas|casnos|activites|formes|publics|international|pays|scf|scf-officiel|schemas-comptables)\/?$/,
 ];
 export const isCommonAppPage = (pathname) => COMMON_APP_PAGES.some((pattern) => pattern.test(pathname));
+// 2026-12-16 (test.txt A2): those references go back to the space they were opened from, not to the budget tools.
+export const isSharedReference = (pathname) => COMMON_APP_PAGES.at(-1).test(pathname);
 
 /** The space a page belongs to, or null for a page every space shares. */
 export function spaceOfPath(pathname) {

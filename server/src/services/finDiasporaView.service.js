@@ -14,7 +14,7 @@ import { convert } from './finTradeView.service.js';
 
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0);
 
-export function projectView({ project, expenses = [], milestones = [], now = new Date() }) {
+export function projectView({ project, expenses = [], milestones = [], documents = [], now = new Date() }) {
   const currency = project.currency;
   // Each expense into the project's currency, at its own dated rate.
   const lines = expenses.map((e) => ({ ...e, converted: convert(e.amount, e.currency, currency, e.rate) }));
@@ -65,7 +65,38 @@ export function projectView({ project, expenses = [], milestones = [], now = new
   const plannedMargin = revenue === null ? null : round2(revenue - bac);
   const payback = project.annualGain && project.annualGain > 0 && bac > 0 ? round2((bac / project.annualGain) * 12) : null;
 
+  // test.txt B5: the final cost of the client's method — realised + committed not yet invoiced + the rest to do
+  // not yet committed (declared) — and its variance to the reference budget. Each euro counted once: a committed
+  // cost moves to « realised » when invoiced and validated.
+  const restToDo = project.remainingToDo ?? null;
+  const finalCost = realised === null || committedOnly === null || restToDo === null ? null : round2(realised + committedOnly + restToDo);
+  const variance = finalCost === null ? null : round2(finalCost - bac);
+  const varianceRate = finalCost === null || !(bac > 0) ? null : Math.round(((finalCost - bac) / bac) * 10000) / 10000;
+  const finalInputs = { realise: realised, reste_engage: committedOnly, reste_a_faire: restToDo, budget_reference: bac };
+
+  // test.txt B5: the invoices tied to the project by its analytic key (a cost centre of the organisation), and what
+  // has been received or paid on them — in the project's currency; another currency is counted apart, not converted.
+  const tied = documents.filter((d) => !d.deletedAt && !d.archivedAt && d.docType !== 'quote' && d.docType !== 'proforma' && ['issued', 'invoiced'].includes(d.state ?? 'issued'));
+  const sameCurrency = tied.filter((d) => d.currency === currency);
+  const signed = (d) => (d.docType === 'credit_note' ? -1 : 1);
+  const settled = (d) => sum((d.payments ?? []).filter((p) => p.status === 'active' && p.currency === currency), (p) => p.value);
+  const ofKind = (kind) => sameCurrency.filter((d) => d.kind === kind);
+  const analytique = project.costCenterId
+    ? {
+        centre: project.costCenter ? { id: project.costCenter.id, nom: project.costCenter.name, code: project.costCenter.code ?? null } : { id: project.costCenterId },
+        ventesHT: round2(sum(ofKind('sale'), (d) => signed(d) * d.amountExcl)),
+        achatsHT: round2(sum(ofKind('purchase'), (d) => signed(d) * d.amountExcl)),
+        encaisse: round2(sum(ofKind('sale'), settled)),
+        decaisse: round2(sum(ofKind('purchase'), settled)),
+        pieces: sameCurrency.length,
+        autresDevises: tied.length - sameCurrency.length,
+      }
+    : null;
+
   return {
+    coutFinal: computed('E116', finalCost, { inputs: finalInputs, currency, now }),
+    ecartBudget: { montant: variance, taux: computed('E117', varianceRate, { inputs: { cout_final: finalCost, budget_reference: bac }, now }) },
+    analytique,
     realise: computed('E030', realised, { inputs, currency, now }),
     reste: computed('E031', remaining, { inputs: { ...inputs, budget: project.budget }, currency, now }),
     justifie: computed('E032', justified, { inputs, currency, now }),

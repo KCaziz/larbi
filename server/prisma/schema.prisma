@@ -2735,6 +2735,8 @@ model FinBusiness {
   holdings             FinBusinessHolding[]
   partnerRequests      FinPartnerRequest[]
   employees            FinBusinessEmployee[]
+  // test.txt C2 (2026-12-16): the closing inventories of a small entity's cash accounting (PE01 to PE04).
+  smallEntityClosings  FinSmallEntityClosing[]
   campaigns            FinBusinessCampaign[]
   payrollRuns          FinPayrollRun[]
   ledgerAccounts       FinLedgerAccount[]
@@ -2769,6 +2771,7 @@ model FinBusiness {
   salesOrders          FinBusinessSalesOrder[]
   salesDeliveries      FinBusinessSalesDelivery[]
   costCenters          FinBusinessCostCenter[]
+  costModels           FinBusinessCostModel[]
   allocationKeys       FinBusinessAllocationKey[]
 
   @@index([userId])
@@ -3209,34 +3212,45 @@ model FinBusinessProject {
   // R45-C (2026-12-15): the project file — model GP01 to GP12, mode, the tools chosen in their order of priority,
   // and the work of each tool (constants/finProjectDossier.js).
   dossier            Json?
+  // test.txt B5: the rest to do not yet committed, and the analytic key (a cost centre) tying invoices to the project.
+  remainingToDo      Float?
+  costCenterId       String?
+  costCenter         FinBusinessCostCenter?        @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
   version            Int                           @default(1)
   createdAt          DateTime                      @default(now())
   updatedAt          DateTime                      @updatedAt
   milestones         FinBusinessProjectMilestone[]
   expenses           FinBusinessProjectExpense[]
   shares             FinBusinessProjectShare[]
+  purchaseOrders     FinBusinessPurchaseOrder[]
+  ledgerEntries      FinLedgerEntry[]
 
   @@index([businessId])
+  @@index([costCenterId])
   @@map("fin_business_projects")
 }
 
 // P13-05, lot E: a weighted milestone, declared then accepted (ECR-0375).
 model FinBusinessProjectMilestone {
-  id           String             @id @default(uuid())
+  id           String                 @id @default(uuid())
   projectId    String
-  project      FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  label        String             @db.VarChar(200)
+  project      FinBusinessProject     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label        String                 @db.VarChar(200)
   weight       Int
   dueAt        DateTime?
-  status       String             @default("planned") @db.VarChar(12)
-  proofRef     String?            @db.VarChar(160)
+  status       String                 @default("planned") @db.VarChar(12)
+  proofRef     String?                @db.VarChar(160)
   declaredById String?
   decidedById  String?
   decidedAt    DateTime?
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  // test.txt B6, GP-T08: the hypothesis of the validation workshop the milestone rests on; invalidated, it blocks it.
+  hypothesisId String?
+  hypothesis   FinBusinessHypothesis? @relation(fields: [hypothesisId], references: [id], onDelete: SetNull)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
 
   @@index([projectId])
+  @@index([hypothesisId])
   @@map("fin_business_project_milestones")
 }
 
@@ -3992,26 +4006,30 @@ model FinLedgerMapping {
 
 // An accounting entry (ECR-0244, 0247): manual, proposed or imported; draft then validated.
 model FinLedgerEntry {
-  id            String          @id @default(uuid())
+  id            String              @id @default(uuid())
   businessId    String
-  business      FinBusiness     @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  journal       String          @db.VarChar(4)
-  number        String          @db.VarChar(40)
+  business      FinBusiness         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  journal       String              @db.VarChar(4)
+  number        String              @db.VarChar(40)
   date          DateTime
-  label         String          @db.VarChar(200)
-  status        String          @default("draft") @db.VarChar(12)
-  source        String          @default("manual") @db.VarChar(10)
-  sourceKey     String?         @db.VarChar(80)
+  label         String              @db.VarChar(200)
+  status        String              @default("draft") @db.VarChar(12)
+  source        String              @default("manual") @db.VarChar(10)
+  sourceKey     String?             @db.VarChar(80)
   createdById   String
   validatedById String?
   validatedAt   DateTime?
-  version       Int             @default(1)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  // test.txt B5: the project this entry concerns (analytic key; never changes the entry's accounts).
+  projectId     String?
+  project       FinBusinessProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  version       Int                 @default(1)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
   lines         FinLedgerLine[]
 
   @@unique([businessId, sourceKey])
   @@index([businessId, date])
+  @@index([projectId])
   @@map("fin_ledger_entries")
 }
 
@@ -4998,17 +5016,18 @@ model DataRequest {
 // criterion that says it holds, and what was observed; the milestones of the
 // project are dated and ticked.
 model FinBusinessHypothesis {
-  id         String    @id @default(uuid())
-  businessId String
-  kind       String    @db.VarChar(12)
-  statement  String    @db.VarChar(500)
-  test       String?   @db.VarChar(500)
-  criterion  String?   @db.VarChar(300)
-  result     String?   @db.VarChar(1000)
-  status     String    @default("a_tester") @db.VarChar(12)
-  testedAt   DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id                String                        @id @default(uuid())
+  businessId        String
+  kind              String                        @db.VarChar(12)
+  statement         String                        @db.VarChar(500)
+  test              String?                       @db.VarChar(500)
+  criterion         String?                       @db.VarChar(300)
+  result            String?                       @db.VarChar(1000)
+  status            String                        @default("a_tester") @db.VarChar(12)
+  testedAt          DateTime?
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+  projectMilestones FinBusinessProjectMilestone[]
 
   @@index([businessId])
   @@map("fin_business_hypotheses")
@@ -5191,6 +5210,24 @@ model FinBusinessSupplyOffer {
 // ECR-0073 (2026-12-07): tenir la caisse (Micro-entreprises). One cash day per date: its opening balance, the
 // cash in and out, the counted balance at closing and the gap, explained. A closed day is never modified:
 // a mistake is reversed by a correcting entry with its reason.
+// test.txt C2 (2026-12-16): what a small entity keeping a cash accounting establishes at the closing of a year by an
+// « inventaire extra-comptable » (arrêté du 26 juillet 2008, annexe 2): treasury, stocks, fixed assets, loans,
+// contributions, receipts and expenses outside the invoices. Amounts in centimes, in `values`.
+model FinSmallEntityClosing {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year        Int
+  values      Json
+  updatedById String?
+  version     Int         @default(1)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, year])
+  @@map("fin_small_entity_closings")
+}
+
 model FinBusinessCashDay {
   id             String                 @id @default(uuid())
   businessId     String
@@ -5478,38 +5515,42 @@ model FinBusinessCapexProject {
 
 // ECR-0259 « Créer ; approuver ; recevoir ; annuler » — « Engagement = quantité commandée × coût engagé ».
 model FinBusinessPurchaseOrder {
-  id           String                         @id @default(uuid())
-  businessId   String
-  business     FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  contactId    String
-  contact      FinBusinessContact             @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  id            String                         @id @default(uuid())
+  businessId    String
+  business      FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId     String
+  contact       FinBusinessContact             @relation(fields: [contactId], references: [id], onDelete: Restrict)
   // BC-YYYY-NNNN
-  number       String                         @db.VarChar(20)
+  number        String                         @db.VarChar(20)
   // draft | approved | partial | received | cancelled (CHECK)
-  status       String                         @default("draft") @db.VarChar(10)
-  orderedAt    DateTime
-  expectedAt   DateTime?
-  paymentTerms String?                        @db.VarChar(14)
+  status        String                         @default("draft") @db.VarChar(10)
+  orderedAt     DateTime
+  expectedAt    DateTime?
+  paymentTerms  String?                        @db.VarChar(14)
   // The expense family, for the budget left (EXPENSE_CATEGORIES).
-  category     String?                        @db.VarChar(30)
-  project      String?                        @db.VarChar(120)
-  costCenter   String?                        @db.VarChar(60)
-  note         String?                        @db.VarChar(300)
-  createdById  String?
-  approvedById String?
-  approvedAt   DateTime?
-  cancelledAt  DateTime?
-  cancelReason String?                        @db.VarChar(300)
-  version      Int                            @default(1)
-  createdAt    DateTime                       @default(now())
-  updatedAt    DateTime                       @updatedAt
-  lines        FinBusinessPurchaseOrderLine[]
-  receptions   FinBusinessReception[]
-  invoices     FinBusinessDocument[]
+  category      String?                        @db.VarChar(30)
+  project       String?                        @db.VarChar(120)
+  // test.txt B5: the project of the organisation this order serves (the text above stays for the older orders).
+  projectId     String?
+  linkedProject FinBusinessProject?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  costCenter    String?                        @db.VarChar(60)
+  note          String?                        @db.VarChar(300)
+  createdById   String?
+  approvedById  String?
+  approvedAt    DateTime?
+  cancelledAt   DateTime?
+  cancelReason  String?                        @db.VarChar(300)
+  version       Int                            @default(1)
+  createdAt     DateTime                       @default(now())
+  updatedAt     DateTime                       @updatedAt
+  lines         FinBusinessPurchaseOrderLine[]
+  receptions    FinBusinessReception[]
+  invoices      FinBusinessDocument[]
 
   @@unique([businessId, number])
   @@index([businessId, status])
   @@index([contactId])
+  @@index([projectId])
   @@map("fin_business_purchase_orders")
 }
 
@@ -5699,6 +5740,24 @@ model FinBusinessSalesDelivery {
 }
 
 // ECR-0263 / ECR-0230 « Créer centre ; Affecter » — a cost centre, a project or a product line.
+// test.txt D1 (2026-12-16): the full-cost calculation of a year (SCF manual, chapter 09 « Comptabilité analytique »):
+// the centres (auxiliary, principal), their distribution keys and units of work, the products and their direct costs.
+// A management calculation, never an entry: it is reconciled with the books, not posted.
+model FinBusinessCostModel {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year        Int
+  data        Json
+  version     Int         @default(1)
+  updatedById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, year])
+  @@map("fin_business_cost_models")
+}
+
 model FinBusinessCostCenter {
   id            String                     @id @default(uuid())
   businessId    String
@@ -5712,6 +5771,7 @@ model FinBusinessCostCenter {
   createdAt     DateTime                   @default(now())
   documents     FinBusinessDocument[]
   keys          FinBusinessAllocationKey[]
+  projects      FinBusinessProject[]
 
   @@unique([businessId, name])
   @@map("fin_business_cost_centers")

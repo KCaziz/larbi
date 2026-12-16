@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-15 (dernière migration : 20270104140000_operation_origin).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-16 (dernière migration : 20270108130000_cost_model).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11618,3 +11618,68 @@ ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `originCountry` C
 ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `agreement` VARCHAR(12) NULL;
 ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `tariffCode` VARCHAR(16) NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4539a055f131279cd1dc9dc9691756f0b0752a7839babaa29384b8d0c1b7b33f', NOW(3), '20270104140000_operation_origin', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270104140000_operation_origin');
+
+-- =====================================================================================
+-- 20270105120000_small_entity_closing (Petites entités : inventaire de clôture des états PE01 à PE04 — test.txt C2)
+-- =====================================================================================
+-- test.txt C2: the closing inventories of the small entities' cash accounting (PE01 to PE04).
+CREATE TABLE IF NOT EXISTS `fin_small_entity_closings` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `year` INTEGER NOT NULL,
+    `values` JSON NOT NULL,
+    `updatedById` VARCHAR(191) NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_small_entity_closings_businessId_year_key`(`businessId`, `year`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `fin_small_entity_closings_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '63449e26f88d16b31c298095edabb96e78a3b2114d71dacc6736223ced1ab778', NOW(3), '20270105120000_small_entity_closing', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270105120000_small_entity_closing');
+
+-- 20270106120000_project_finance
+-- test.txt B5 (2026-12-16): the project's financial integration — the rest to do not yet committed (« coût final
+-- estimé = réalisé + engagé restant + reste à faire non engagé ») and its analytic key, a cost centre of the
+-- organisation, through which invoices and their payments are tied to the project.
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `remainingToDo` DOUBLE NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `costCenterId` VARCHAR(191) NULL;
+ALTER TABLE `fin_business_projects` ADD INDEX IF NOT EXISTS `fin_business_projects_costCenterId_idx` (`costCenterId`);
+ALTER TABLE `fin_business_projects` ADD CONSTRAINT `fin_business_projects_costCenterId_fkey` FOREIGN KEY IF NOT EXISTS (`costCenterId`) REFERENCES `fin_business_cost_centers`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_business_projects` ADD CONSTRAINT IF NOT EXISTS `chk_project_remaining` CHECK (`remainingToDo` IS NULL OR `remainingToDo` >= 0);
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2035a48991d50f32541e5c6d56f24f5f03c1b68eaa30f13083e81196f044dee9', NOW(3), '20270106120000_project_finance', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270106120000_project_finance');
+
+-- 20270107120000_milestone_hypothesis
+-- test.txt B6, GP-T08 (2026-12-16): « hypothèse invalidée, jalon bloqué ; décision et preuve enregistrées » — a
+-- milestone of a project may rest on a hypothesis of the validation workshop; once that hypothesis is invalidated
+-- (its result written), the milestone can be neither declared done nor accepted.
+ALTER TABLE `fin_business_project_milestones` ADD COLUMN IF NOT EXISTS `hypothesisId` VARCHAR(191) NULL;
+ALTER TABLE `fin_business_project_milestones` ADD INDEX IF NOT EXISTS `fin_business_project_milestones_hypothesisId_idx` (`hypothesisId`);
+ALTER TABLE `fin_business_project_milestones` ADD CONSTRAINT `fin_business_project_milestones_hypothesisId_fkey` FOREIGN KEY IF NOT EXISTS (`hypothesisId`) REFERENCES `fin_business_hypotheses`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '8c154f5909db3ce0a8e95b5a870c26b84f7b3f4b1ae0325febabbe1246859c9c', NOW(3), '20270107120000_milestone_hypothesis', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270107120000_milestone_hypothesis');
+-- 20270108120000_project_links
+-- test.txt B5: a purchase order and a ledger entry may name the project they serve.
+ALTER TABLE `fin_business_purchase_orders` ADD COLUMN IF NOT EXISTS `projectId` VARCHAR(191) NULL;
+ALTER TABLE `fin_business_purchase_orders` ADD INDEX IF NOT EXISTS `fin_business_purchase_orders_projectId_idx` (`projectId`);
+ALTER TABLE `fin_business_purchase_orders` ADD CONSTRAINT `fin_business_purchase_orders_projectId_fkey` FOREIGN KEY IF NOT EXISTS (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_ledger_entries` ADD COLUMN IF NOT EXISTS `projectId` VARCHAR(191) NULL;
+ALTER TABLE `fin_ledger_entries` ADD INDEX IF NOT EXISTS `fin_ledger_entries_projectId_idx` (`projectId`);
+ALTER TABLE `fin_ledger_entries` ADD CONSTRAINT `fin_ledger_entries_projectId_fkey` FOREIGN KEY IF NOT EXISTS (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '344a89d886dac4f5f28dd698194e3521a8001bd31f43c4a7383c76ef84fe9352', NOW(3), '20270108120000_project_links', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270108120000_project_links');
+-- 20270108130000_cost_model
+-- test.txt D1: the full-cost calculation of a year (SCF manual, chapter 09).
+CREATE TABLE IF NOT EXISTS `fin_business_cost_models` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `year` INTEGER NOT NULL,
+    `data` JSON NOT NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `updatedById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    UNIQUE INDEX `fin_business_cost_models_businessId_year_key`(`businessId`, `year`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_business_cost_models` ADD CONSTRAINT `fin_business_cost_models_businessId_fkey` FOREIGN KEY IF NOT EXISTS (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4616434968c31ca12ec3fb0dcf540d0023088b6673d7c827904d7f7202cbbe03', NOW(3), '20270108130000_cost_model', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270108130000_cost_model');

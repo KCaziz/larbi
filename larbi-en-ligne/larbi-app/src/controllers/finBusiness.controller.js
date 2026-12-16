@@ -1,4 +1,5 @@
 import { officialStatements } from '../services/finLedgerOfficial.js';
+import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSmallEntity.service.js';
 import { prisma } from '../config/prisma.js';
 import { assertSourceActive } from '../services/finSources.service.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
@@ -620,6 +621,17 @@ export async function getLedger(req, res) {
 }
 
 // R45-D: the financial statements in the State's models (EF01, EF02, EF03), N and N−1.
+// test.txt C1 / C2: the statements of a small entity's cash accounting (PE01 to PE04) and its closing inventory.
+export async function getSmallEntityStatements(req, res) {
+  res.json(await smallEntityStatements(prisma, await resolve(req, 'smallbooks.read'), req.query));
+}
+
+export async function putSmallEntityClosing(req, res) {
+  const ctx = await resolve(req, 'smallbooks.write');
+  await saveSmallEntityClosing(prisma, ctx, req.body);
+  res.json(await smallEntityStatements(prisma, ctx, { year: req.body.annee }));
+}
+
 export async function getOfficialStatements(req, res) {
   res.json(await officialStatements(prisma, await resolve(req, 'ledger.read'), req.query));
 }

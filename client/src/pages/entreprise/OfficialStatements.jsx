@@ -11,10 +11,14 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // R45-D (2026-12-15, complément 2): « le SCF et les états financiers à importer de l'État » — EF01, EF02 and EF03 in
 // the models of the arrêté du 26 juillet 2008, for a calendar year and the one before, computed by the server
 // (GET /fin/entreprise/compta/etats-officiels). The CSV is built here: nothing is sent or stored.
-// R45: EF06 (cash flows, indirect method) and EF07 (changes in equity); the income statement by function and the
-// annex stay to the accountant, as the page says.
+// R45: EF06 (cash flows, indirect method) and EF07 (changes in equity).
+// test.txt C3 (2026-12-16): EF04 (income statement by function, on a convention the page states), EF05 (cash flows,
+// direct method, from the counterparts of each movement of the treasury) and the annex tables AN01 to AN06 — what the
+// books give is computed, what they cannot give (the subsidiaries' figures, the maturities of loans) is to complete.
 
 const EQUITY_COLUMNS = ['capital', 'prime', 'ecartEvaluation', 'ecartReevaluation', 'reserves', 'total'];
+
+const ANNEX = ['an01', 'an02', 'an03', 'an04', 'an05', 'an06'];
 
 const ROW_CLASS = { titre: 'ledger-heading', 'sous-total': 'ledger-subtotal', total: 'ledger-total', 'total-general': 'ledger-total ledger-grand-total', info: 'ledger-info' };
 
@@ -28,6 +32,8 @@ export function OfficialStatements({ business }) {
   const cell = (line, v) => (line.nature === 'ligne' && !Math.round(v ?? 0) ? '' : money(v));
   const s = res.data;
   const label = (group, key) => t(`business.ledger.official.${group}.${key}`);
+  // An annex line is a heading of the model, or an account of the books (AN04: one per participation).
+  const annexLabel = (key, l) => (l.compte ? `${l.compte} · ${l.libelle}` : t(`business.ledger.official.annex.rows.${l.cle}`));
 
   function exportCsv() {
     const quote = (text) => `"${String(text).replace(/"/g, '""')}"`;
@@ -38,10 +44,17 @@ export function OfficialStatements({ business }) {
     for (const [title, group, rows] of [
       ['ef02', 'passif', s.bilanPassif],
       ['ef03', 'tcr', s.compteResultat],
+      ['ef04', 'tcrf', s.compteResultatFonction],
+      ['ef05', 'tftd', s.fluxTresorerieDirect],
       ['ef06', 'tft', s.fluxTresorerie],
     ]) {
       lines.push([], [t(`business.ledger.official.${title}`), t('business.ledger.official.amountN'), t('business.ledger.official.amountN1')]);
       for (const l of rows) lines.push([label(group, l.cle), num(l.montant), num(l.montantN1)]);
+    }
+    for (const key of ANNEX) {
+      const table = s.annexe[key];
+      lines.push([], [t(`business.ledger.official.annex.${key}.title`), ...table.colonnes.map((c) => t(`business.ledger.official.annex.columns.${c}`))]);
+      for (const l of table.lignes) lines.push([annexLabel(key, l), ...table.colonnes.map((c) => (l[c] === null ? t('business.ledger.official.annex.toComplete') : num(l[c])))]);
     }
     lines.push([], [t('business.ledger.official.ef07'), ...EQUITY_COLUMNS.map((c) => label('vcp', c))]);
     for (const [period, rows] of [
@@ -76,6 +89,56 @@ export function OfficialStatements({ business }) {
       ))}
     </tbody>
   );
+
+  const annexTable = (key) => {
+    const table = s.annexe[key];
+    return (
+      <div className="ledger-scroll" key={key}>
+        <table className="ledger-table ledger-official" id={`official-${key}`}>
+          <caption>{t(`business.ledger.official.annex.${key}.title`)}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('business.ledger.official.heading')}</th>
+              {table.colonnes.map((c) => (
+                <th scope="col" key={c}>
+                  {t(`business.ledger.official.annex.columns.${c}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.lignes.length === 0 ? (
+              <tr>
+                <td colSpan={table.colonnes.length + 1} className="inv-muted">
+                  {t('business.ledger.official.annex.none')}
+                </td>
+              </tr>
+            ) : (
+              table.lignes.map((l) =>
+                l.nature === 'titre' ? (
+                  <tr key={l.cle} className={ROW_CLASS.titre}>
+                    <th scope="rowgroup" colSpan={table.colonnes.length + 1}>
+                      {annexLabel(key, l)}
+                    </th>
+                  </tr>
+                ) : (
+                  <tr key={l.compte ?? l.cle} className={ROW_CLASS[l.nature] ?? ''} data-key={l.compte ?? l.cle}>
+                    <th scope="row">{annexLabel(key, l)}</th>
+                    {table.colonnes.map((c) => (
+                      <td key={c} className={l[c] === null ? 'inv-muted' : undefined}>
+                        {l[c] === null ? t('business.ledger.official.annex.toComplete') : cell(l, l[c])}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+              )
+            )}
+          </tbody>
+        </table>
+        <p className="inv-muted">{t(`business.ledger.official.annex.${key}.note`)}</p>
+      </div>
+    );
+  };
 
   const years = Array.from({ length: 6 }, (_, i) => thisYear - i);
   const twoColumns = (id, group, rows) => (
@@ -148,6 +211,28 @@ export function OfficialStatements({ business }) {
                 <p className="business-document-warning">{t('business.ledger.official.resultGap', { tcr: money(s.controles.resultat), bilan: money(sheet) })}</p>
               );
             })()}
+            {Math.round(s.controles.ecartFonction) === 0 ? (
+              <p className="inv-muted">{t('business.ledger.official.functionOk')}</p>
+            ) : (
+              <p className="business-document-warning">{t('business.ledger.official.functionGap', { amount: money(s.controles.ecartFonction) })}</p>
+            )}
+            {Math.round(s.controles.ecartTresorerieDirecte) === 0 ? (
+              <p className="inv-muted">{t('business.ledger.official.directOk')}</p>
+            ) : (
+              <p className="business-document-warning">{t('business.ledger.official.directGap', { amount: money(s.controles.ecartTresorerieDirecte) })}</p>
+            )}
+            {s.controles.comptesNonClasses.length > 0 && (
+              <div className="business-document-warning" id="official-unclassified">
+                {t('business.ledger.official.unclassified')}
+                <ul>
+                  {s.controles.comptesNonClasses.map((c) => (
+                    <li key={c.compte}>
+                      {c.compte} : {money(c.montant)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {Math.round(s.controles.ecartTresorerie) === 0 ? (
               <p className="inv-muted">{t('business.ledger.official.cashOk')}</p>
             ) : (
@@ -206,6 +291,10 @@ export function OfficialStatements({ business }) {
           </table>
           {twoColumns('official-ef02', 'passif', s.bilanPassif)}
           {twoColumns('official-ef03', 'tcr', s.compteResultat)}
+          {twoColumns('official-ef04', 'tcrf', s.compteResultatFonction)}
+          <p className="inv-muted">{t('business.ledger.official.functionConvention')}</p>
+          {twoColumns('official-ef05', 'tftd', s.fluxTresorerieDirect)}
+          <p className="inv-muted">{t('business.ledger.official.directConvention')}</p>
           {twoColumns('official-ef06', 'tft', s.fluxTresorerie)}
           <p className="inv-muted">{t('business.ledger.official.tftConvention')}</p>
           <div className="ledger-scroll">
@@ -225,6 +314,11 @@ export function OfficialStatements({ business }) {
               {equityBlock(s.annee, s.variationCapitaux.n)}
             </table>
           </div>
+          <h3 className="pilot-subtitle" id="official-annex">
+            {t('business.ledger.official.annex.title')}
+          </h3>
+          <p className="inv-muted">{t('business.ledger.official.annex.intro')}</p>
+          {ANNEX.map(annexTable)}
           <Notice variant="info">{t('business.ledger.official.notAutomated')}</Notice>
           <p className="inv-muted">{t('business.ledger.official.source', { source: s.source })}</p>
           <Notice variant="info">{t('business.ledger.notCertified')}</Notice>

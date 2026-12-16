@@ -144,7 +144,26 @@
 .chrono-table td.chrono-on {
   background: var(--accent);
 }
+/* GP-T14: the window a late predecessor pushes an activity to; the reference window stays as entered. */
+.chrono-table td.chrono-shifted {
+  background: repeating-linear-gradient(45deg, var(--accent) 0 4px, transparent 4px 8px);
+}
+.chrono-after summary,
+.chrono-shift {
+  display: block;
+  font-size: 0.85em;
+  margin-block-start: 4px;
+}
+.chrono-after ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+}
+.swot-versions {
+  margin-block-start: 16px;
+}
 .chrono-table td.chrono-off,
+.chrono-table td.chrono-shifted,
 .chrono-table td.chrono-on {
   min-inline-size: 28px;
   border-inline: 1px solid var(--border);
@@ -190,4 +209,67 @@
 .dossier-change-model summary {
   cursor: pointer;
   font-weight: 600;
+}
+
+/* test.txt B2: the model's steps, each with its compartment. */
+.dossier-steps {
+  margin: 0 0 12px;
+  padding-inline-start: 1.4em;
+}
+.dossier-step {
+  padding-block: 8px;
+  border-block-end: 1px solid var(--border);
+}
+.dossier-step p {
+  margin: 4px 0 0;
+}
+.dossier-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.dossier-step-open {
+  margin-inline-start: auto;
+}
+.dossier-step-fait strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.dossier-step-sans_objet {
+  opacity: 0.75;
+}
+.dossier-obligations {
+  margin-top: 12px;
+}
+
+/* test.txt B4: combined models and extensions. */
+.dossier-composition {
+  margin-block: 8px;
+}
+.dossier-extensions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+/* The project's other screens, from the organisation's Projects tab: separate links, never glued together. */
+.org-projects-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+}
+.org-projects-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* GP-T11: a version of the SWOT reads top to bottom: when and by whom, then its factors and strategies. */
+.dossier-rows li.swot-version {
+  display: block;
+  border-block-end: 1px solid var(--border);
+}
+.swot-version ul {
+  margin: 4px 0 8px;
 }

@@ -16,6 +16,9 @@ import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { countryAlerts, countryName } from '../../lib/countries.js';
+import { useReferenceBase } from '../../lib/useToolsBase.js';
+import { PostEntryButton } from './PostEntryButton.jsx';
+import { proposalOfImportCost } from './entryProposal.js';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
 // client's screens ECR-0350 to ECR-0371. FINCLUDIA prepares, computes and
@@ -75,7 +78,7 @@ export function TradeSection({ business, can, run }) {
         ) : (
           <ul className="business-documents">
             {list.map((op) => (
-              <OperationCard key={op.id} op={op} business={business} write={write} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} country={countries[op.country]} origin={op.originCountry ? countries[op.originCountry] : null} run={reload} />
+              <OperationCard key={op.id} op={op} business={business} can={can} write={write} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} country={countries[op.country]} origin={op.originCountry ? countries[op.originCountry] : null} run={reload} />
             ))}
           </ul>
         )}
@@ -110,6 +113,7 @@ function MicroImportRules({ rules }) {
 /** R45-A: the points of vigilance of a country of the register (FATF, EU list, agreements of Algeria). */
 export function CountryAlert({ iso, row, compact = false }) {
   const { t, i18n } = useTranslation();
+  const referenceBase = useReferenceBase();
   if (!iso || iso.length !== 2) return null;
   if (!row) return compact ? null : <p className="inv-muted country-alert">{t('countries.trade.unknown')}</p>;
   const alerts = countryAlerts(row, t, i18n.language);
@@ -123,7 +127,7 @@ export function CountryAlert({ iso, row, compact = false }) {
         {shown.length ? shown.map((alert) => <li key={alert.text}>{alert.text}</li>) : <li>{t('countries.agreements.none')}</li>}
       </ul>
       {row.note && !compact && <p className="inv-muted">{row.note}</p>}
-      <a href={`/outils/pays#${row.iso}`} target="_blank" rel="noopener noreferrer">
+      <a href={`${referenceBase}/pays#${row.iso}`} target="_blank" rel="noopener noreferrer">
         {t('countries.trade.more')}
       </a>
     </div>
@@ -280,7 +284,7 @@ function NewOperation({ business, contacts, items, incoterms, countries, run }) 
   );
 }
 
-function OperationCard({ op, business, write, items, incoterms, country, origin, run }) {
+function OperationCard({ op, business, can, write, items, incoterms, country, origin, run }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const view = op.calcul;
@@ -381,7 +385,11 @@ function OperationCard({ op, business, write, items, incoterms, country, origin,
                       </th>
                       <td>{money(line.amount, line.currency)}</td>
                       <td>{line.rate ? t('business.trade.rateLine', { rate: line.rate, date: formatDate(i18n.language, line.rateDate), source: line.rateSource }) : '—'}</td>
-                      <td>{line.converted === null ? t('fincludia.notComputed') : money(line.converted)}</td>
+                      <td>
+                        {line.converted === null ? t('fincludia.notComputed') : money(line.converted)}
+                        {/* test.txt A5: the goods (E153) and the customs duties (E154), proposed on the line. */}
+                        <PostEntryButton proposal={proposalOfImportCost(op, line)} can={can} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>

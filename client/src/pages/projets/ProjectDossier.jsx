@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, Plus, Trash2 } from 'lucide-react';
+import { downloadCsv } from '../../lib/downloadCsv.js';
 import { api } from '../../lib/api.js';
-import { formatDate } from '../../lib/format.js';
+import { useApi } from '../../lib/useApi.js';
+import { formatAmount, formatDate, formatNumber, formatRatio } from '../../lib/format.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { BMC_BLOCKS, CHRONO_STATUSES, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { TAB_SLUGS, tabGroupsOf, tabLabelKey } from '../entreprise/businessTabs.js';
+import { spaceByKey, spaceOfPublicKey } from '../../config/spaces.js';
 import '../outils/FiscalSocial.css';
 import './Projects.css';
 
@@ -34,13 +38,13 @@ function useModels() {
   return models;
 }
 
-export function ProjectDossier({ project, frame, run }) {
+export function ProjectDossier({ project, frame, run, publicKey = null }) {
   const { t } = useTranslation();
   const data = useModels();
   const canWrite = project.acces === 'manage' || project.acces === 'contribute';
   if (!data) return <LoadingState />;
   return project.dossier ? (
-    <DossierEditor key={`${project.id}-${project.version}`} project={project} frame={frame} models={data.models} canWrite={canWrite} run={run} />
+    <DossierEditor key={`${project.id}-${project.version}`} project={project} frame={frame} models={data.models} canWrite={canWrite} run={run} publicKey={publicKey} />
   ) : canWrite ? (
     <StartDossier project={project} frame={frame} models={data.models} run={run} />
   ) : (
@@ -97,12 +101,31 @@ function StartDossier({ project, frame, models, run }) {
   );
 }
 
-function DossierEditor({ project, frame, models, canWrite, run }) {
+/**
+ * test.txt B7 / GP-T10: the worksheets of the project (cadrage, SWOT, SMART, planning, KPI), its milestones, costs and
+ * journal, in one CSV — after the project is closed too.
+ */
+export function ProjectExportButton({ project }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="ghost" id="project-export" onClick={async () => setFailed(!(await downloadCsv(`/fin/entreprise/projets/${project.id}/export`, `fincludia-dossier-${(project.code || project.name).replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40)}.csv`)))}>
+        <Download size={16} aria-hidden="true" /> {t('projectsSpace.export')}
+      </Button>
+      {failed && <span className="form-error">{t('projectsSpace.exportFailed')}</span>}
+    </>
+  );
+}
+
+function DossierEditor({ project, frame, models, canWrite, run, publicKey }) {
   const { t } = useTranslation();
   const [d, setD] = useState(() => structuredClone(project.dossier));
   const [tab, setTab] = useState(d.tools[0] ?? null);
   const model = models.find((m) => m.id === d.model);
   const dirty = canonical(d) !== canonical(project.dossier);
+  // test.txt B2: a step set aside says why before the file is saved.
+  const missingReason = (d.etapes ?? []).some((s) => s.status === 'sans_objet' && !(s.reason ?? '').trim());
   const set = (key, value) => setD((p) => ({ ...p, [key]: typeof value === 'function' ? value(p[key]) : value }));
   const active = d.tools.includes(tab) ? tab : (d.tools[0] ?? null);
 
@@ -112,14 +135,17 @@ function DossierEditor({ project, frame, models, canWrite, run }) {
         <p>
           <strong>{model ? `${model.id} · ${model.title}` : d.model}</strong> · {t(`projectsSpace.dossier.modes.${d.mode}`)}
         </p>
+        <ProjectExportButton project={project} />
         {canWrite && (
-          <Button type="button" variant={dirty ? 'primary' : 'secondary'} disabled={!dirty} onClick={() => run(() => save(project, d), 'projectsSpace.dossier.saved')}>
+          <Button type="button" variant={dirty ? 'primary' : 'secondary'} disabled={!dirty || missingReason} onClick={() => run(() => save(project, d), 'projectsSpace.dossier.saved')}>
             {t('projectsSpace.dossier.save')}
           </Button>
         )}
       </div>
       {dirty && <p className="business-document-warning" role="status">{t('projectsSpace.dossier.unsaved')}</p>}
+      {missingReason && <p className="business-document-warning">{t('projectsSpace.dossier.steps.reasonMissing')}</p>}
       {canWrite && <ChangeModel d={d} models={models} onChange={(next) => setD((p) => switchModel(p, next))} />}
+      <Composition d={d} models={models} canWrite={canWrite} setD={setD} />
 
       <ToolChooser d={d} set={set} frame={frame} canWrite={canWrite} />
 
@@ -135,12 +161,14 @@ function DossierEditor({ project, frame, models, canWrite, run }) {
             ))}
           </div>
           <div role="tabpanel" aria-labelledby={`dossier-tab-${active}`} className="dossier-panel">
-            {active === 'swot' && <Swot d={d} set={set} canWrite={canWrite} />}
+            {active === 'swot' && <Swot d={d} set={set} canWrite={canWrite} projectId={project.id} />}
             {active === 'smart' && <Smart d={d} set={set} canWrite={canWrite} />}
-            {active === 'bmc' && <Bmc d={d} set={set} canWrite={canWrite} />}
+            {active === 'bmc' && <Bmc d={d} set={set} canWrite={canWrite} publicKey={publicKey} />}
             {active === 'chronogramme' && <Chrono d={d} set={set} canWrite={canWrite} />}
+            {active === 'etapes' && <Steps d={d} set={set} canWrite={canWrite} models={models} publicKey={publicKey} />}
             {active === 'checklist' && <Checklist d={d} set={set} canWrite={canWrite} />}
             {active === 'indicateurs' && <Indicators d={d} set={set} canWrite={canWrite} model={model} />}
+            {active === 'previsionnel' && <Forecast d={d} set={set} canWrite={canWrite} currency={project.currency} />}
             {SPACE_TOOLS[active] && (
               <p>
                 {t(`projectsSpace.dossier.spaceTool.${active}`)}{' '}
@@ -152,6 +180,82 @@ function DossierEditor({ project, frame, models, canWrite, run }) {
       )}
       {model && <ModelReminder model={model} />}
     </div>
+  );
+}
+
+/**
+ * test.txt B4 (part 03): the models combined with the main one (GP-T02 / GP-T15) and the extensions. Combining adds
+ * what the model proposes once; the obligations and the costs stay the organisation's and the project's.
+ */
+function Composition({ d, models, canWrite, setD }) {
+  const { t } = useTranslation();
+  const [target, setTarget] = useState('');
+  const combined = d.models ?? [];
+  const chosen = d.extensions ?? [];
+  const next = models.find((m) => m.id === target);
+  const titleOf = (id) => models.find((m) => m.id === id)?.title ?? id;
+  return (
+    <details className="dossier-composition" open={combined.length > 0 || chosen.length > 0 ? true : undefined}>
+      <summary>{t('projectsSpace.dossier.composition.title')}</summary>
+      <p className="inv-muted">{t('projectsSpace.dossier.composition.hint')}</p>
+      <h4 className="pilot-subtitle">{t('projectsSpace.dossier.composition.models')}</h4>
+      {combined.length === 0 ? (
+        <p className="inv-muted">{t('projectsSpace.dossier.composition.none')}</p>
+      ) : (
+        <ul className="dossier-rows" id="dossier-combined">
+          {combined.map((id) => (
+            <li key={id} data-model={id}>
+              <span>
+                {id} · {titleOf(id)}
+              </span>
+              {canWrite && (
+                <button type="button" className="icon-button" aria-label={t('projectsSpace.dossier.composition.remove', { model: id })} onClick={() => setD((p) => uncombineModel(p, id))}>
+                  <Trash2 size={14} aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canWrite && combined.length < 2 && (
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(t('projectsSpace.dossier.composition.add'))}
+            <select id="dossier-combine" value={target} onChange={(e) => setTarget(e.target.value)}>
+              <option value="">{t('projectsSpace.dossier.chooseModel')}</option>
+              {models
+                .filter((m) => m.id !== d.model && !combined.includes(m.id))
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.id} · {m.title}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={!next}
+            onClick={() => {
+              setD((p) => combineModel(p, next));
+              setTarget('');
+            }}
+          >
+            {t('projectsSpace.dossier.composition.combine')}
+          </Button>
+        </div>
+      )}
+      <h4 className="pilot-subtitle">{t('projectsSpace.dossier.composition.extensions')}</h4>
+      <div className="dossier-extensions" role="group" aria-label={t('projectsSpace.dossier.composition.extensions')}>
+        {PROJECT_EXTENSIONS.map((key) => (
+          <label key={key} className="pilot-inline">
+            <input type="checkbox" id={`dossier-ext-${key}`} checked={chosen.includes(key)} disabled={!canWrite} onChange={(e) => setD((p) => toggleExtension(p, key, e.target.checked))} />
+            {t(`projectsSpace.dossier.extensions.${key}`)}
+          </label>
+        ))}
+      </div>
+      <p className="inv-muted">{t('projectsSpace.dossier.composition.shared')}</p>
+    </details>
   );
 }
 
@@ -255,7 +359,7 @@ const SCORES = [1, 2, 3, 4, 5];
 const nullable = (v) => (v.trim() === '' ? null : v);
 const numberOrNull = (v) => (v === '' || Number.isNaN(Number(v)) ? null : Number(v));
 
-function Swot({ d, set, canWrite }) {
+function Swot({ d, set, canWrite, projectId }) {
   const { t } = useTranslation();
   const update = (id, patch) => set('swot', (list) => list.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   const ranked = useMemo(() => [...d.swot].sort((a, b) => b.impact * b.urgency - a.impact * a.urgency).slice(0, 3), [d.swot]);
@@ -332,7 +436,45 @@ function Swot({ d, set, canWrite }) {
           <Plus size={14} aria-hidden="true" /> {t('projectsSpace.dossier.addStrategy')}
         </Button>
       )}
+      <SwotVersions projectId={projectId} />
     </>
+  );
+}
+
+/**
+ * GP-T11 « facteur modifié : version précédente consultable, liens stratégie/objectif préservés » (test.txt B6): each
+ * save that changed the SWOT keeps the analysis as it was, in the project's journal; read only when opened.
+ */
+function SwotVersions({ projectId }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const versions = useApi(open ? `/fin/entreprise/projets/${projectId}/dossier/swot-versions` : null);
+  const list = versions.data?.versions ?? [];
+  return (
+    <details className="swot-versions" id="swot-versions" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{t('projectsSpace.dossier.swotVersions.title')}</summary>
+      {open && versions.status === 'loading' && <LoadingState />}
+      {open && versions.status === 'ready' && list.length === 0 && <p className="inv-muted">{t('projectsSpace.dossier.swotVersions.none')}</p>}
+      <ol className="dossier-rows">
+        {list.map((v, index) => (
+          <li key={`${v.remplaceLe}-${index}`} className="swot-version">
+            <p className="inv-muted">{t('projectsSpace.dossier.swotVersions.replaced', { date: formatDate(i18n.language, v.remplaceLe), by: v.par ?? '—' })}</p>
+            <ul>
+              {v.swot.map((f) => (
+                <li key={f.id}>
+                  <strong>{t(`projectsSpace.dossier.swot.${f.category}`)}</strong> · {f.label} ({f.impact * f.urgency})
+                </li>
+              ))}
+              {v.strategies.map((s) => (
+                <li key={s.id}>
+                  <strong>{t(`projectsSpace.dossier.tows.${s.kind}`)}</strong> · {s.label}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -414,11 +556,43 @@ function Smart({ d, set, canWrite }) {
   );
 }
 
-function Bmc({ d, set, canWrite }) {
+// test.txt B3 (2026-12-16): one canvas. A startup's value proposition (Validation, ECR-0057: segment, problem, benefit)
+// is the « segments » and « proposition de valeur » blocks of this canvas: shown here and taken up in one click,
+// never kept a second time.
+const VALIDATION_PUBLICS = ['PUB-03', 'PUB-04'];
+
+function Bmc({ d, set, canWrite, publicKey }) {
   const { t } = useTranslation();
+  const proposition = useApi(VALIDATION_PUBLICS.includes(publicKey) ? '/fin/entreprise/proposition-valeur' : null);
+  const current = proposition.data?.actuelle ?? null;
+  const takeUp = () =>
+    set('bmc', (b) => ({
+      ...b,
+      segments: current.segment,
+      valeur: [current.probleme && `${t('startupModel.proposition.probleme')} : ${current.probleme}`, current.benefice && `${t('startupModel.proposition.benefice')} : ${current.benefice}`].filter(Boolean).join('\n'),
+    }));
   return (
     <>
       <p className="inv-muted">{t('projectsSpace.dossier.bmcIntro')}</p>
+      {current && (
+        <aside className="schema-links bmc-proposition" aria-labelledby="bmc-proposition-title">
+          <h4 id="bmc-proposition-title" className="pilot-subtitle">
+            {t('projectsSpace.dossier.bmcProposition', { version: current.version })}
+          </h4>
+          <p>
+            <strong>{t('startupModel.proposition.segment')}</strong> : {current.segment}
+            <br />
+            <strong>{t('startupModel.proposition.probleme')}</strong> : {current.probleme}
+            <br />
+            <strong>{t('startupModel.proposition.benefice')}</strong> : {current.benefice}
+          </p>
+          {canWrite && (
+            <Button type="button" variant="secondary" onClick={takeUp}>
+              {t('projectsSpace.dossier.bmcTakeUp')}
+            </Button>
+          )}
+        </aside>
+      )}
       <div className="bmc-grid">
         {BMC_BLOCKS.map((key) => (
           <label key={key} className={`bmc-${key}`}>
@@ -435,13 +609,16 @@ function Bmc({ d, set, canWrite }) {
 function Chrono({ d, set, canWrite }) {
   const { t, i18n } = useTranslation();
   const c = d.chrono;
-  const periods = Math.max(6, ...c.items.map((i) => i.to));
   const update = (id, patch) => set('chrono', (ch) => ({ ...ch, items: ch.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
   const prefix = t(`projectsSpace.dossier.unitShort.${c.unit}`);
   const date = (period) => periodDate(c.startAt, c.unit, period);
+  const schedule = useMemo(() => chronoSchedule(c.items), [c.items]);
+  const periods = Math.max(6, ...[...schedule.values()].map((s) => s.end));
+  const toggleAfter = (item, id, on) => update(item.id, { after: on ? [...(item.after ?? []), id] : (item.after ?? []).filter((x) => x !== id) });
   return (
     <>
       <p className="inv-muted">{t('projectsSpace.dossier.chronoIntro')}</p>
+      <p className="inv-muted">{t('projectsSpace.dossier.dependencies.intro')}</p>
       <div className="business-form-row">
         <label>
           {fieldLabel(t('projectsSpace.dossier.startAt'))}
@@ -471,11 +648,39 @@ function Chrono({ d, set, canWrite }) {
             </tr>
           </thead>
           <tbody>
-            {c.items.map((item) => (
+            {c.items.map((item) => {
+              const planned = schedule.get(item.id) ?? { start: item.from, end: item.to, shift: 0 };
+              const others = c.items.filter((x) => x.id !== item.id);
+              return (
               <tr key={item.id} data-id={item.id} className={`chrono-${item.status}`}>
                 <th scope="row">
                   <input aria-label={t('projectsSpace.dossier.activity')} value={item.label} disabled={!canWrite} maxLength={200} onChange={(e) => update(item.id, { label: e.target.value })} />
                   {item.prereq && <span className="inv-muted chrono-prereq">{t('projectsSpace.dossier.prereq', { prereq: item.prereq })}</span>}
+                  {others.length > 0 && (
+                    <details className="chrono-after">
+                      <summary>{t('projectsSpace.dossier.dependencies.after', { count: (item.after ?? []).length })}</summary>
+                      <ul>
+                        {others.map((other) => {
+                          const checked = (item.after ?? []).includes(other.id);
+                          const loop = !checked && wouldCycle(c.items, item.id, other.id);
+                          return (
+                            <li key={other.id}>
+                              <label className="pilot-check" title={loop ? t('projectsSpace.dossier.dependencies.cycle') : undefined}>
+                                <input type="checkbox" data-after={other.id} checked={checked} disabled={!canWrite || loop || (!checked && (item.after ?? []).length >= 10)} onChange={(e) => toggleAfter(item, other.id, e.target.checked)} /> {other.label}
+                                {loop && <span className="inv-muted"> · {t('projectsSpace.dossier.dependencies.cycle')}</span>}
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  )}
+                  {planned.shift > 0 && (
+                    <span className="business-document-warning chrono-shift" role="status">
+                      {t('projectsSpace.dossier.dependencies.shift', { start: `${prefix}${planned.start}`, end: `${prefix}${planned.end}`, from: `${prefix}${item.from}`, to: `${prefix}${item.to}` })}
+                      {c.startAt && ` (${formatDate(i18n.language, date(planned.start))})`}
+                    </span>
+                  )}
                 </th>
                 <td className="chrono-window">
                   <input aria-label={t('projectsSpace.dossier.from')} type="number" min={1} max={104} value={item.from} disabled={!canWrite} onChange={(e) => update(item.id, { from: Math.max(1, Number(e.target.value) || 1), to: Math.max(item.to, Number(e.target.value) || 1) })} />
@@ -483,9 +688,11 @@ function Chrono({ d, set, canWrite }) {
                   <input aria-label={t('projectsSpace.dossier.to')} type="number" min={item.from} max={104} value={item.to} disabled={!canWrite} onChange={(e) => update(item.id, { to: Math.max(item.from, Number(e.target.value) || item.from) })} />
                   {c.startAt && <span className="inv-muted chrono-dates">{formatDate(i18n.language, date(item.from))}</span>}
                 </td>
-                {Array.from({ length: periods }, (_, i) => (
-                  <td key={i} className={i + 1 >= item.from && i + 1 <= item.to ? 'chrono-on' : 'chrono-off'} aria-hidden="true" />
-                ))}
+                {Array.from({ length: periods }, (_, i) => {
+                  const inPlan = i + 1 >= item.from && i + 1 <= item.to;
+                  const inShift = planned.shift > 0 && i + 1 >= planned.start && i + 1 <= planned.end;
+                  return <td key={i} className={inShift ? 'chrono-shifted' : inPlan ? 'chrono-on' : 'chrono-off'} aria-hidden="true" />;
+                })}
                 <td>
                   <input aria-label={t('projectsSpace.dossier.ownerProof')} value={item.owner ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(item.id, { owner: nullable(e.target.value) })} />
                 </td>
@@ -494,22 +701,107 @@ function Chrono({ d, set, canWrite }) {
                     {CHRONO_STATUSES.map((s) => <option key={s} value={s}>{t(`projectsSpace.dossier.chronoStatuses.${s}`)}</option>)}
                   </select>
                   {canWrite && (
-                    <button type="button" className="icon-button" aria-label={t('projectsSpace.dossier.remove')} onClick={() => set('chrono', (ch) => ({ ...ch, items: ch.items.filter((x) => x.id !== item.id) }))}>
+                    <button type="button" className="icon-button" aria-label={t('projectsSpace.dossier.remove')} onClick={() => set('chrono', (ch) => ({ ...ch, items: ch.items.filter((x) => x.id !== item.id).map((x) => ({ ...x, after: (x.after ?? []).filter((id) => id !== item.id) })) }))}>
                       <Trash2 size={14} aria-hidden="true" />
                     </button>
                   )}
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
       {!c.startAt && <p className="inv-muted">{t('projectsSpace.dossier.noStart')}</p>}
       {canWrite && c.items.length < 60 && (
-        <Button type="button" variant="ghost" onClick={() => set('chrono', (ch) => ({ ...ch, items: [...ch.items, { id: newId('A'), label: t('projectsSpace.dossier.newActivity'), from: 1, to: 1, prereq: null, owner: null, status: 'a_faire' }] }))}>
+        <Button type="button" variant="ghost" onClick={() => set('chrono', (ch) => ({ ...ch, items: [...ch.items, { id: newId('A'), label: t('projectsSpace.dossier.newActivity'), from: 1, to: 1, prereq: null, owner: null, status: 'a_faire', after: [] }] }))}>
           <Plus size={14} aria-hidden="true" /> {t('projectsSpace.dossier.addActivity')}
         </Button>
       )}
+    </>
+  );
+}
+
+/**
+ * test.txt B2: the model's steps, each with the compartment of the organisation that carries it out, and the
+ * organisation's regulatory obligations, referenced and never recreated (GP-T05, GP-T13).
+ */
+function Steps({ d, set, canWrite, models, publicKey }) {
+  const model = models.find((m) => m.id === d.model);
+  const { t } = useTranslation();
+  const steps = d.etapes ?? [];
+  const home = publicKey ? spaceByKey(spaceOfPublicKey(publicKey)).home : null;
+  const tabs = new Set(publicKey ? tabGroupsOf(publicKey).flatMap((group) => group.tabs) : []);
+  // A step opens the compartment of the model or the extension it comes from (test.txt B2 / B4).
+  const origin = (step) => models.find((m) => m.id === (step.source ?? d.model)) ?? null;
+  const tabOf = (step) => {
+    const ext = step.source?.startsWith('ext:') ? EXTENSION_STEPS[step.source.slice(4)] : null;
+    const from = origin(step);
+    const index = from ? (from.steps ?? []).findIndex((s) => s[0] === step.label) : -1;
+    const tab = ext ? ext.tab : index >= 0 ? STEP_TABS[from.id]?.[index] : null;
+    return tab && tabs.has(tab) ? tab : null;
+  };
+  const change = (id, patch) => set('etapes', (list) => list.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  const done = steps.filter((s) => s.status === 'fait').length;
+  const counted = steps.filter((s) => s.status !== 'sans_objet').length;
+  const fromModel = () => set('etapes', (model?.steps ?? []).map((s, i) => ({ id: `E${i + 1}`, label: s[0].slice(0, 200), proof: s[2] ? s[2].slice(0, 300) : null, status: 'a_faire', reason: null })));
+  return (
+    <>
+      <p className="inv-muted" id="dossier-steps-progress">{t('projectsSpace.dossier.steps.progress', { done, total: counted })}</p>
+      {steps.length === 0 && canWrite && model?.steps?.length > 0 && (
+        <Button type="button" variant="secondary" onClick={fromModel}>
+          {t('projectsSpace.dossier.steps.fromModel', { model: model.id })}
+        </Button>
+      )}
+      <ol className="dossier-steps">
+        {steps.map((step) => {
+          const tab = tabOf(step);
+          const actions = (origin(step)?.steps ?? []).find((s) => s[0] === step.label)?.[1];
+          const tag = step.source && step.source !== d.model ? (step.source.startsWith('ext:') ? t(`projectsSpace.dossier.extensions.${step.source.slice(4)}`) : step.source) : null;
+          return (
+            <li key={step.id} className={`dossier-step dossier-step-${step.status}`} data-step={step.id}>
+              <div className="dossier-step-head">
+                <strong>{step.label}</strong>
+                {tag && <span className="inv-badge">{tag}</span>}
+                <label className="pilot-inline">
+                  <span className="sr-only">{t('projectsSpace.dossier.steps.status', { step: step.label })}</span>
+                  <select aria-label={t('projectsSpace.dossier.steps.status', { step: step.label })} value={step.status} disabled={!canWrite} onChange={(e) => change(step.id, { status: e.target.value, reason: e.target.value === 'sans_objet' ? (step.reason ?? '') : null })}>
+                    {STEP_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {t(`projectsSpace.dossier.steps.statuses.${s}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {tab && home && (
+                  <Link className="dossier-step-open" to={`${home}/${TAB_SLUGS[tab]}`}>
+                    {t('projectsSpace.dossier.steps.open', { tab: t(tabLabelKey(tab, publicKey)) })}
+                  </Link>
+                )}
+              </div>
+              {actions && (
+                <p className="inv-muted" lang="fr">
+                  {actions}
+                </p>
+              )}
+              {step.proof && <p className="inv-muted">{t('projectsSpace.dossier.steps.proof', { proof: step.proof })}</p>}
+              {step.status === 'sans_objet' && (
+                <label>
+                  {fieldLabel(t('projectsSpace.dossier.steps.reason'))}
+                  <input value={step.reason ?? ''} maxLength={300} disabled={!canWrite} required onChange={(e) => change(step.id, { reason: e.target.value })} />
+                </label>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <section className="dossier-obligations" aria-labelledby="dossier-obligations-title">
+        <h3 id="dossier-obligations-title" className="pilot-subtitle">
+          {t('projectsSpace.dossier.steps.obligationsTitle')}
+        </h3>
+        <p>{t('projectsSpace.dossier.steps.obligationsRule')}</p>
+        {home && tabs.has('accounting') && <Link to={`${home}/${TAB_SLUGS.accounting}`}>{t('projectsSpace.dossier.steps.obligationsOpen')}</Link>}
+      </section>
     </>
   );
 }
@@ -567,6 +859,204 @@ function Indicators({ d, set, canWrite, model }) {
       )}
       {model?.risks?.length > 0 && <p className="inv-muted">{t('projectsSpace.dossier.modelRisks', { risks: model.risks.join(', ') })}</p>}
     </>
+  );
+}
+
+const FORECAST_AMOUNTS = ['openingCash', 'minCash', 'price', 'quantity', 'variableCost', 'fixedCosts', 'capex', 'funding'];
+
+/**
+ * test.txt B5, part 07: the forecast of the project — 36 months (or the length of the operation) in three scenarios,
+ * and the 13-week rolling cash. Hypotheses entered here, never the accounts: nothing is posted or paid.
+ */
+function Forecast({ d, set, canWrite, currency }) {
+  const { t, i18n } = useTranslation();
+  const f = d.forecast ?? null;
+  const [shown, setShown] = useState('central');
+  const results = useMemo(() => (f ? FORECAST_SCENARIOS.map((key) => forecastScenario(f, key)) : []), [f]);
+  const weeks = useMemo(() => (f ? rollingCash(f) : []), [f]);
+  const money = (v) => (v === null || v === undefined ? t('projectsSpace.dossier.forecast.notComputed') : formatAmount(i18n.language, Math.round(v * 100), currency));
+  if (!f) {
+    return (
+      <>
+        <p className="inv-muted">{t('projectsSpace.dossier.forecast.intro')}</p>
+        {canWrite ? (
+          <Button type="button" variant="secondary" id="forecast-start" onClick={() => set('forecast', structuredClone(DEFAULT_FORECAST))}>
+            <Plus size={14} aria-hidden="true" /> {t('projectsSpace.dossier.forecast.start')}
+          </Button>
+        ) : (
+          <p className="business-empty">{t('projectsSpace.dossier.forecast.none')}</p>
+        )}
+      </>
+    );
+  }
+  const change = (key, value) => set('forecast', (p) => ({ ...p, [key]: value }));
+  const num = (raw) => (raw === '' || Number.isNaN(Number(raw)) ? 0 : Number(raw));
+  const factor = (scenario, key, raw) => set('forecast', (p) => ({ ...p, scenarios: { ...p.scenarios, [scenario]: { ...p.scenarios[scenario], [key]: num(raw) } } }));
+  const current = results.find((r) => r.scenario === shown);
+  return (
+    <div className="dossier-forecast">
+      <p className="inv-muted">{t('projectsSpace.dossier.forecast.intro')}</p>
+      <fieldset className="business-fieldset" disabled={!canWrite}>
+        <legend>{t('projectsSpace.dossier.forecast.hypotheses')}</legend>
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(t('projectsSpace.dossier.forecast.fields.horizon'))}
+            <input id="forecast-horizon" type="number" min={1} max={36} step={1} value={f.horizon} onChange={(e) => change('horizon', Math.min(36, Math.max(1, Math.round(num(e.target.value)) || 1)))} />
+          </label>
+          <label>
+            {fieldLabel(t('projectsSpace.dossier.forecast.fields.startAt'))}
+            <DateInput id="forecast-start-at" value={f.startAt ?? ''} onChange={(e) => change('startAt', e.target.value || null)} />
+          </label>
+          <label>
+            {fieldLabel(t('projectsSpace.dossier.forecast.fields.growth'))}
+            <input id="forecast-growth" type="number" min={-50} max={100} step={0.5} value={f.growth} onChange={(e) => change('growth', Math.min(100, Math.max(-50, num(e.target.value))))} />
+          </label>
+        </div>
+        <div className="business-form-row">
+          {FORECAST_AMOUNTS.map((key) => (
+            <label key={key}>
+              {fieldLabel(t(`projectsSpace.dossier.forecast.fields.${key}`))}
+              <input id={`forecast-${key}`} type="number" min={0} step="any" value={f[key]} onChange={(e) => change(key, Math.max(0, num(e.target.value)))} />
+            </label>
+          ))}
+          {['collectionDelay', 'paymentDelay'].map((key) => (
+            <label key={key}>
+              {fieldLabel(t(`projectsSpace.dossier.forecast.fields.${key}`))}
+              <select id={`forecast-${key}`} value={f[key]} onChange={(e) => change(key, Number(e.target.value))}>
+                {[0, 1, 2, 3].map((n) => (
+                  <option key={n} value={n}>
+                    {t('projectsSpace.dossier.forecast.months', { count: n })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        <div className="business-form-row">
+          {['prudent', 'favorable'].map((scenario) =>
+            ['volume', 'cost'].map((key) => (
+              <label key={`${scenario}-${key}`}>
+                {fieldLabel(t(`projectsSpace.dossier.forecast.factor.${key}`, { scenario: t(`projectsSpace.dossier.forecast.scenarios.${scenario}`) }))}
+                <input id={`forecast-${scenario}-${key}`} type="number" min={0.1} max={5} step={0.05} value={f.scenarios[scenario][key]} onChange={(e) => factor(scenario, key, e.target.value)} />
+              </label>
+            )),
+          )}
+        </div>
+      </fieldset>
+
+      <div className="business-table-wrap">
+        <table className="doc-table" id="forecast-summary">
+          <caption>{t('projectsSpace.dossier.forecast.summary', { count: f.horizon })}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('projectsSpace.dossier.forecast.indicator')}</th>
+              {results.map((r) => (
+                <th key={r.scenario} scope="col">
+                  {t(`projectsSpace.dossier.forecast.scenarios.${r.scenario}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ['revenue', (r) => money(r.revenue)],
+              ['result', (r) => money(r.result)],
+              ['marginRate', (r) => (r.marginRate === null ? t('projectsSpace.dossier.forecast.notComputed') : formatRatio(i18n.language, r.marginRate))],
+              ['breakEven', (r) => money(r.breakEven)],
+              ['breakEvenUnits', (r) => (r.breakEvenUnits === null ? t('projectsSpace.dossier.forecast.notComputed') : formatNumber(i18n.language, r.breakEvenUnits, { digits: 0 }))],
+              ['closingCash', (r) => money(r.closingCash)],
+              ['lowest', (r) => (r.lowest ? t('projectsSpace.dossier.forecast.lowestAt', { cash: money(r.lowest.cash), month: r.lowest.month }) : '—')],
+              ['firstAlert', (r) => (r.firstAlert ? t('projectsSpace.dossier.forecast.alertAt', { month: r.firstAlert }) : t('projectsSpace.dossier.forecast.noAlert'))],
+              ['bfr', (r) => money(r.bfr)],
+              ['runway', (r) => (r.runway === null ? t('projectsSpace.dossier.forecast.noBurn') : t('projectsSpace.dossier.forecast.runwayMonths', { count: Math.floor(r.runway), value: formatNumber(i18n.language, r.runway) }))],
+            ].map(([key, show]) => (
+              <tr key={key} data-forecast={key}>
+                <th scope="row">{t(`projectsSpace.dossier.forecast.rows.${key}`)}</th>
+                {results.map((r) => (
+                  <td key={r.scenario} className={key === 'firstAlert' && r.firstAlert ? 'is-negative' : undefined}>
+                    {show(r)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="inv-muted">{t('projectsSpace.dossier.forecast.convention')}</p>
+
+      <details className="dossier-forecast-months">
+        <summary>{t('projectsSpace.dossier.forecast.monthly')}</summary>
+        <label>
+          {fieldLabel(t('projectsSpace.dossier.forecast.scenario'))}
+          <select id="forecast-scenario" value={shown} onChange={(e) => setShown(e.target.value)}>
+            {FORECAST_SCENARIOS.map((key) => (
+              <option key={key} value={key}>
+                {t(`projectsSpace.dossier.forecast.scenarios.${key}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="business-table-wrap">
+          <table className="doc-table" id="forecast-months">
+            <thead>
+              <tr>
+                {['month', 'revenue', 'variable', 'fixed', 'result', 'receipts', 'payments', 'cash'].map((key) => (
+                  <th key={key} scope="col">
+                    {t(`projectsSpace.dossier.forecast.cols.${key}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {current.months.map((row) => (
+                <tr key={row.month} className={row.alert ? 'is-alert' : undefined}>
+                  <th scope="row">{f.startAt ? formatDate(i18n.language, periodDate(f.startAt, 'mois', row.month)) : t('projectsSpace.dossier.forecast.monthN', { n: row.month })}</th>
+                  <td>{money(row.revenue)}</td>
+                  <td>{money(row.variable)}</td>
+                  <td>{money(row.fixed)}</td>
+                  <td>{money(row.result)}</td>
+                  <td>{money(row.receipts)}</td>
+                  <td>{money(row.payments)}</td>
+                  <td className={row.alert ? 'is-negative' : undefined}>{money(row.cash)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h4 className="pilot-subtitle">{t('projectsSpace.dossier.forecast.weeksTitle')}</h4>
+      <p className="inv-muted">{t('projectsSpace.dossier.forecast.weeksIntro')}</p>
+      <div className="business-table-wrap">
+        <table className="doc-table" id="forecast-weeks">
+          <thead>
+            <tr>
+              {['week', 'from', 'receipts', 'payments', 'cash'].map((key) => (
+                <th key={key} scope="col">
+                  {t(`projectsSpace.dossier.forecast.cols.${key}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((w) => (
+              <tr key={w.week} className={w.alert ? 'is-alert' : undefined}>
+                <th scope="row">{t('projectsSpace.dossier.forecast.weekN', { n: w.week })}</th>
+                <td>{formatDate(i18n.language, w.from)}</td>
+                <td>{w.outside ? '—' : money(w.receipts)}</td>
+                <td>{w.outside ? '—' : money(w.payments)}</td>
+                <td className={w.alert ? 'is-negative' : undefined}>{money(w.cash)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {canWrite && (
+        <Button type="button" variant="ghost" onClick={() => set('forecast', null)}>
+          <Trash2 size={14} aria-hidden="true" /> {t('projectsSpace.dossier.forecast.clear')}
+        </Button>
+      )}
+    </div>
   );
 }
 

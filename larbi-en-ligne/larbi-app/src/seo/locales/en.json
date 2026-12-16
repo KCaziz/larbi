@@ -5639,8 +5639,8 @@
     "payables": "Supplier payables",
     "overdue": "Overdue and unpaid",
     "lateTitle": "Overdue",
-    "blockedTitle": "What this space does not produce",
-    "blockedIntro": "These statements require the accounting framework and the applicable tax rules, which have not been supplied. Producing them without those would give false documents presented as accounting.",
+    "blockedTitle": "What this dashboard does not produce",
+    "blockedIntro": "This dashboard shows cash facts. The statements below cannot be derived from them: each says where it is produced, or what it requires.",
     "documentsTitle": "Sales and purchases",
     "kind": "Kind",
     "kinds": {
@@ -9486,7 +9486,126 @@
         "active": "Ongoing",
         "repaid": "Repaid"
       }
-    }
+    },
+    "smallEntity": {
+      "title": "Financial statements of small entities (cash accounting)",
+      "intro": "Your business keeps a cash accounting, not the full SCF accounting. Its statements are the official models for small entities: year-end position (PE01 or PE02), simplified income statement (PE03) and change in cash (PE04). Receipts and expenses come from the payments of your sale and purchase invoices; the rest comes from the closing inventory below.",
+      "year": "Financial year",
+      "csv": "Export as CSV",
+      "checks": "Checks",
+      "heading": "Heading",
+      "amount": "Amount",
+      "fromInvoices": "from your invoices",
+      "deduced": "deduced",
+      "source": "Source: {{source}}.",
+      "pe01": "PE01 — Year-end position (minimal model)",
+      "pe02": "PE02 — Year-end position (significant headings)",
+      "pe03": "PE03 — Simplified income statement",
+      "pe04": "PE04 — Change in cash during the year",
+      "modelPe01": "Only cash and bank are significant: the minimal model PE01 applies.",
+      "modelPe02": "Fixed assets, stocks, receivables, loans or debts exist at year end: the model PE02 applies.",
+      "capitalNote": "The capital (the owner's net worth) is deduced: it is what the assets leave once the result, loans and debts are taken. It is never entered.",
+      "cashOk": "The change in cash is fully explained by the contributions, the balance of receipts and expenses and the other movements.",
+      "cashGap": "Unexplained cash gap: {{amount}}. Check the closing cash and bank, the contributions and the other movements entered.",
+      "invoices": "According to your invoices, at year end: {{creances}} remain to be collected, {{dettes}} remain to be paid.",
+      "inventoryMissing": "The closing inventory of this year has not been entered yet: the statements only reflect your invoices.",
+      "inventoryMissingOpening": "The closing inventory of this year has not been entered yet: the opening amounts come from the previous year's closing.",
+      "saved": "Closing inventory saved.",
+      "natures": {
+        "commerce": "trading activity",
+        "production": "production or craft activity",
+        "services": "services"
+      },
+      "eligibility": {
+        "unknown": "State the nature of the activity in the inventory to check the thresholds of the simplified accounting.",
+        "yes": "Cash accounting allowed ({{nature}}): turnover {{ca}} this year and {{caN1}} last year, for a threshold of {{seuil}}; {{effectif}} employee(s), for {{max}} at most.",
+        "no": "Beyond the thresholds of the simplified accounting ({{nature}}): turnover {{ca}} this year and {{caN1}} last year, for a threshold of {{seuil}}; {{effectif}} employee(s), for {{max}} at most. The full SCF accounting is required after two successive years beyond; talk to your accountant."
+      },
+      "inventory": {
+        "title": "Closing inventory {{year}}",
+        "intro": "What the text requires at year end through an off-book inventory, only where the amounts are significant. Leave blank what does not concern you. Amounts in dinars; bank, contributions and corrections may be negative (minus sign).",
+        "nature": "Nature of the activity",
+        "natureNone": "To be specified",
+        "effectif": "Full-time employees",
+        "groups": {
+          "treasury": "Cash",
+          "activity": "Receipts and expenses outside invoices",
+          "inventory": "Stocks, fixed assets and loans",
+          "holder": "Owner and other movements"
+        },
+        "fields": {
+          "caisseOuverture": "Cash at opening",
+          "banqueOuverture": "Bank at opening",
+          "caisseCloture": "Cash at closing",
+          "banqueCloture": "Bank at closing",
+          "autresRecettes": "Other receipts",
+          "autresDepenses": "Other operating expenses",
+          "stocksOuverture": "Stocks at opening",
+          "stocksCloture": "Stocks at closing",
+          "immobilisationsCloture": "Fixed assets (net value) at closing",
+          "dotations": "Depreciation of the year",
+          "plusMoinsValues": "Gains or losses on disposal",
+          "empruntsCloture": "Loans outstanding at closing",
+          "correctionsEmprunts": "Corrections relating to loans",
+          "apportsNets": "Owner's net contributions",
+          "autresMouvements": "Other non-operating movements"
+        },
+        "hints": {
+          "caisseOuverture": "Taken from the previous closing if entered.",
+          "banqueOuverture": "Statement balance on the first day.",
+          "caisseCloture": "Cash counted on the last day.",
+          "banqueCloture": "Statement balance, reconciled.",
+          "autresRecettes": "Grants, donations… received outside invoices.",
+          "autresDepenses": "Salaries, rent, taxes, costs paid outside purchase invoices.",
+          "stocksOuverture": "Inventory at the start of the year.",
+          "stocksCloture": "Inventory by nature, in quantities and value.",
+          "immobilisationsCloture": "From the fixed asset register.",
+          "dotations": "Straight-line, without time apportionment.",
+          "plusMoinsValues": "Sale price less net value.",
+          "empruntsCloture": "From the repayment schedule.",
+          "correctionsEmprunts": "For example, accrued unpaid interest (negative).",
+          "apportsNets": "Payments by the owner, less personal withdrawals.",
+          "autresMouvements": "Purchases of fixed assets, loans received or repaid (minus sign for an outflow)."
+        },
+        "invalid": "An amount is not valid: digits only, with at most two decimals.",
+        "save": "Save the inventory"
+      },
+      "lines": {
+        "caisse": "Cash",
+        "banque": "Bank (+ or −)",
+        "immobilisations": "Fixed assets",
+        "stocks": "Stocks",
+        "creances": "Operating receivables",
+        "totalActif": "TOTAL ASSETS",
+        "capital": "Capital",
+        "resultat": "Result of the year (+ or −)",
+        "sousTotal": "Subtotal",
+        "emprunts": "Loans",
+        "dettes": "Operating debts",
+        "totalPassif": "TOTAL LIABILITIES",
+        "recettesVentes": "Receipts from sales or services",
+        "autresRecettes": "Other operating receipts",
+        "totalRecettes": "TOTAL RECEIPTS",
+        "depensesAchats": "Expenses on purchases",
+        "autresDepenses": "Other operating expenses",
+        "totalDepenses": "TOTAL EXPENSES",
+        "solde": "BALANCE: (RECEIPTS − EXPENSES) OF THE YEAR (A)",
+        "variationCreances": "Change in operating receivables Y / Y−1",
+        "variationDettes": "Change in operating debts Y / Y−1",
+        "variationStocks": "Change in stocks Y / Y−1",
+        "correctionsEmprunts": "Corrections relating to loans",
+        "correctionsImmobilisations": "Corrections relating to fixed assets",
+        "tresorerieOuverture": "Net cash at the opening of the year",
+        "tresorerieCloture": "Net cash at the closing of the year",
+        "variation": "CASH: INCREASE (+) OR DECREASE (−)",
+        "apportsNets": "Owner's net contribution (+) or withdrawal (−)",
+        "autresMouvements": "Other non-operating cash movements",
+        "variationExpliquee": "CASH: INCREASE (+) OR DECREASE (−) EXPLAINED"
+      }
+    },
+    "validationCanvas": "The full Business Model Canvas (9 blocks) is kept in the project file; it takes up this value proposition.",
+    "validationCanvasLink": "Open the project file",
+    "reportsOfficial": "Official financial statements (EF01 to EF07)"
   },
   "creditSim": {
     "title": "Credit simulator",
@@ -14859,7 +14978,9 @@
       "changeModel": "Change the model",
       "changeModelHint": "Everything you entered is kept; the proposals of the new model (SWOT, objectives, activities, checklist, indicators) are added after it, except those already there. Then save the file.",
       "chooseModel": "Choose a model",
-      "applyModel": "Switch to this model"
+      "applyModel": "Switch to this model",
+      "bmcProposition": "Value proposition from the validation workshop (version {{version}})",
+      "bmcTakeUp": "Take it up in the « Segments » and « Value proposition » blocks"
     },
     "guide": {
       "intro": "The single reference for project management: the twelve business models (GP01 to GP12) with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
@@ -15370,7 +15491,8 @@
         "obligations": "Accounting and tax obligations",
         "dashboard": "Dashboard",
         "controls": "Controls",
-        "forms": "Legal forms"
+        "forms": "Legal forms",
+        "project": "Project management"
       },
       "international": {
         "public": "Public",
@@ -15426,7 +15548,8 @@
         "V": "To be validated with the administration before any calculation",
         "G": "Recommended management practice"
       }
-    }
+    },
+    "closestModel": "closest model, can be changed in the file"
   },
   "referentielChecklist": {
     "title": "Algeria 2026 reference checklists",
@@ -15808,6 +15931,21 @@
       "08": "08 · Stocktaking, adjustments, closing"
     },
     "count_one": "{{count}} scheme",
-    "count_other": "{{count}} schemes"
+    "count_other": "{{count}} schemes",
+    "publicSubset": "Schemes kept for the « {{public}} » activity, which keeps a cash accounting: {{count}} of {{total}}. Its receipts and expenses are followed through its invoices and payments; its statements are PE01 to PE04.",
+    "showAll": "See all {{total}} schemes"
+  },
+  "projectModelLinks": {
+    "title": "Project management for your activity",
+    "mode": "Suggested mode",
+    "open": "See the full model {{id}}",
+    "create": "Create a project file"
+  },
+  "orgProjects": {
+    "title": "Project file",
+    "intro": "The file of your projects, here in your organisation's space: the project model of your public, the tools you choose and order (SWOT, SMART objectives, Business Model Canvas, timeline, checklist, indicators). Milestones, costs, the dashboard and risks stay in the Projects space, one click away.",
+    "first": "Create your first project",
+    "openSpace": "Open the Projects space",
+    "dossierOf": "File of the project « {{name}} »"
   }
 }

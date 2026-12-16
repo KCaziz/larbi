@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Check, FileUp, Lock, Plus, Trash2, Undo2, Unlock, Wand2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
-import { fractionDigits, toMinorUnits } from '../../lib/money.js';
+import { fractionDigits, fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
@@ -14,6 +15,8 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { OfficialStatements } from './OfficialStatements.jsx';
+import { useAccountLabel } from '../../lib/scfLabels.js';
+import { useOrgProjects } from './useOrgProjects.js';
 import { ledgerAccountOf, loadSchemas } from '../outils/schemaChapters.js';
 
 // P13-05, lot G, second part (2026-11-24): accounting (ECR-0108, 0243 to 0250,
@@ -69,7 +72,7 @@ export function LedgerSection({ business, can, run }) {
       ) : !data ? null : (
         <>
           {view === 'entries' && <Entries business={business} chart={data.plan} range={range} write={write} run={reload} counts={data.compteurs} />}
-          {view === 'balance' && <Balance business={business} balance={data.balance} range={range} />}
+          {view === 'balance' && <Balance business={business} balance={data.balance} range={range} ownCodes={new Set(data.plan.filter((a) => a.own).map((a) => a.code))} />}
           {view === 'statements' && <Statements business={business} etats={data.etats} />}
           {view === 'official' && <OfficialStatements business={business} />}
           {view === 'assets' && <Assets business={business} write={write} run={reload} />}
@@ -209,7 +212,9 @@ const emptyLine = () => ({ account: '', label: '', debit: '', credit: '' });
 
 function NewEntry({ business, chart, run }) {
   const { t, i18n } = useTranslation();
-  const [form, setForm] = useState({ journal: 'OD', date: today(), label: '', number: '' });
+  const accountLabel = useAccountLabel(i18n.language);
+  const [form, setForm] = useState({ journal: 'OD', date: today(), label: '', number: '', projectId: '' });
+  const projects = useOrgProjects();
   const [lines, setLines] = useState([emptyLine(), emptyLine()]);
   const [key, setKey] = useState(newIdempotencyKey);
   const cents = (v) => (v === '' ? 0 : (toMinorUnits(v, business.currency, { allowZero: true }) ?? 0));
@@ -230,9 +235,43 @@ function NewEntry({ business, chart, run }) {
     setLines([...side(schema.debit), ...side(schema.credit)]);
     setForm((p) => ({ ...p, label: p.label || schema.title }));
   };
+  // test.txt A5: an operation (invoice, purchase, payroll run, import) opened this form with its scheme and its
+  // figures (entryProposal.js). Applied once, then taken out of the history so a reload does not apply it again.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [proposed, setProposed] = useState(null);
+  useEffect(() => {
+    const proposal = location.state?.entryProposal;
+    if (!proposal) return;
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    loadSchemas()
+      .then((data) => {
+        setSchemas(data.schemas);
+        const found = data.schemas.find((s) => s.id === proposal.schemeId);
+        if (!found) return;
+        const fill = (rows, side) =>
+          rows
+            .map((l) => {
+              const account = ledgerAccountOf(l.account);
+              const amount = proposal.amounts?.[account];
+              return amount ? { ...emptyLine(), account, label: l.label, [side]: fromMinorUnits(amount, business.currency) } : null;
+            })
+            .filter(Boolean);
+        setSchemaId(found.id);
+        const extra = (proposal.extra ?? []).map((l) => ({ ...emptyLine(), account: l.account, [l.side]: fromMinorUnits(l.amount, business.currency) }));
+        setLines([...fill(found.debit, 'debit'), ...fill(found.credit, 'credit'), ...extra]);
+        setForm((p) => ({ ...p, journal: proposal.journal ?? p.journal, date: proposal.date ?? p.date, number: proposal.number ?? '', label: proposal.label || found.title }));
+        setProposed(proposal);
+        requestAnimationFrame(() => document.getElementById('ledger-new-entry')?.scrollIntoView({ block: 'start' }));
+      })
+      .catch(() => setSchemas([]));
+    // Only on arrival: the proposal is read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const schema = schemas?.find((s) => s.id === schemaId);
   return (
     <form
+      id="ledger-new-entry"
       className="business-form"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -241,11 +280,13 @@ function NewEntry({ business, chart, run }) {
           date: form.date,
           label: form.label.trim(),
           ...(form.number.trim() ? { number: form.number.trim() } : {}),
+          ...(form.projectId ? { projectId: form.projectId } : {}),
           lines: lines
             .filter((l) => l.account.trim())
             .map((l) => ({ account: l.account.trim(), ...(l.label.trim() ? { label: l.label.trim() } : {}), debit: cents(l.debit), credit: cents(l.credit) })),
         };
         if (await run(() => api.post('/fin/entreprise/compta/ecritures', body, { idempotencyKey: key }), 'business.ledger.entryCreated')) {
+          setProposed(null);
           setKey(newIdempotencyKey());
           setLines([emptyLine(), emptyLine()]);
           setForm((p) => ({ ...p, label: '', number: '' }));
@@ -253,6 +294,11 @@ function NewEntry({ business, chart, run }) {
       }}
     >
       <h3 className="pilot-subtitle">{t('business.ledger.newEntry')}</h3>
+      {proposed && (
+        <Notice variant="info">
+          <span id="ledger-proposal">{t('business.ledger.proposal.notice', { scheme: proposed.schemeId, source: t(`business.ledger.proposal.sources.${proposed.source?.kind ?? 'invoice'}`, { number: proposed.source?.number ?? '' }) })}</span>
+        </Notice>
+      )}
       <div className="business-form-row">
         <label>
           {fieldLabel(t('business.ledger.fromSchema'))}
@@ -294,11 +340,24 @@ function NewEntry({ business, chart, run }) {
           {fieldLabel(t('business.ledger.entryLabel'))}
           <input id="ledger-label" value={form.label} onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} maxLength={200} required />
         </label>
+        {projects.length > 0 && (
+          <label>
+            {fieldLabel(t('projectsSpace.links.project'))}
+            <select id="ledger-project" value={form.projectId} onChange={(e) => setForm((p) => ({ ...p, projectId: e.target.value }))}>
+              <option value="">—</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code ? `${p.code} · ${p.name}` : p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <datalist id="ledger-accounts">
         {chart.map((a) => (
           <option key={a.code} value={a.code}>
-            {a.label}
+            {accountLabel(a.code, a.label, a.own)}
           </option>
         ))}
       </datalist>
@@ -334,8 +393,9 @@ function NewEntry({ business, chart, run }) {
 
 // ---- balance and general ledger -------------------------------------------------------------
 
-function Balance({ business, balance, range }) {
+function Balance({ business, balance, range, ownCodes = new Set() }) {
   const { t, i18n } = useTranslation();
+  const accountLabel = useAccountLabel(i18n.language);
   const [account, setAccount] = useState(null);
   const query = account ? new URLSearchParams({ ...range, account }).toString() : null;
   const ledger = useApi(query ? `/fin/entreprise/compta/grand-livre?${query}` : null);
@@ -360,7 +420,7 @@ function Balance({ business, balance, range }) {
             <tr key={r.code}>
               <td>
                 <button type="button" className="forum-link" onClick={() => setAccount(r.code)}>
-                  {r.code} · {r.label}
+                  {r.code} · {accountLabel(r.code, r.label, ownCodes.has(r.code))}
                 </button>
               </td>
               <td>{money(r.opening)}</td>
@@ -637,6 +697,7 @@ function Assets({ business, write, run }) {
 
 function Bank({ business, chart, write, run }) {
   const { t, i18n } = useTranslation();
+  const accountLabel = useAccountLabel(i18n.language);
   const [account, setAccount] = useState('512');
   const query = new URLSearchParams({ account }).toString();
   const bank = useApi(`/fin/entreprise/compta/banque?${query}`);
@@ -659,7 +720,7 @@ function Bank({ business, chart, write, run }) {
               .filter((a) => a.code.startsWith('5'))
               .map((a) => (
                 <option key={a.code} value={a.code}>
-                  {a.code} · {a.label}
+                  {a.code} · {accountLabel(a.code, a.label, a.own)}
                 </option>
               ))}
           </select>
@@ -767,7 +828,8 @@ const readFile = (file) =>
   });
 
 function Chart({ data, write, run }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const accountLabel = useAccountLabel(i18n.language);
   const [account, setAccount] = useState({ code: '', label: '' });
   const [show, setShow] = useState(false);
   const own = data.plan.filter((a) => a.own);
@@ -807,7 +869,7 @@ function Chart({ data, write, run }) {
               <tr key={a.code}>
                 <td>{a.code}</td>
                 <td>
-                  {a.label}
+                  {accountLabel(a.code, a.label, a.own)}
                   {a.own && <span className="inv-muted"> · {t('business.ledger.ownAccount')}</span>}
                 </td>
               </tr>
@@ -875,7 +937,7 @@ function Chart({ data, write, run }) {
       <datalist id="ledger-chart-accounts">
         {data.plan.map((a) => (
           <option key={a.code} value={a.code}>
-            {a.label}
+            {accountLabel(a.code, a.label, a.own)}
           </option>
         ))}
       </datalist>
@@ -961,6 +1023,7 @@ function Import({ write, run }) {
 
 function Closing({ business, data, write, run }) {
   const { t, i18n } = useTranslation();
+  const accountLabel = useAccountLabel(i18n.language);
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [check, setCheck] = useState({ account: '512', checkedAt: today(), statementBalance: '', note: '' });
   const money = (v) => formatAmount(i18n.language, v, business.currency);
@@ -1063,7 +1126,7 @@ function Closing({ business, data, write, run }) {
                 .filter((a) => a.code.startsWith('5'))
                 .map((a) => (
                   <option key={a.code} value={a.code}>
-                    {a.code} · {a.label}
+                    {a.code} · {accountLabel(a.code, a.label, a.own)}
                   </option>
                 ))}
             </select>

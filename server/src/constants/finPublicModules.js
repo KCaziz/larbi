@@ -12,7 +12,7 @@
 //   - stock; trade (micro-importation, import-export); projects (the
 //     diaspora's projects and patrimony); funding (partners, crowdfunding);
 //   - hr, payroll; accounting (books and taxes).
-export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'recurring', 'stock', 'purchasing', 'workingcap', 'analytics', 'production', 'trade', 'projects', 'patrimony', 'funding', 'factoring', 'crowdfunding', 'captable', 'debt', 'hr', 'payroll', 'accounting', 'ledger', 'transition', 'formalities'];
+export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 'recurring', 'stock', 'purchasing', 'workingcap', 'analytics', 'production', 'trade', 'projects', 'patrimony', 'funding', 'factoring', 'crowdfunding', 'captable', 'debt', 'hr', 'payroll', 'accounting', 'ledger', 'transition', 'formalities', 'smallbooks'];
 
 // R42 (2026-12-09, the client: « il y a bien des erreurs pour chaque public cible … pour les auto-entrepreneurs
 // le circuit dépasse largement celui de l'auto-entrepreneur »): a part of a screen is a module too, given to
@@ -30,10 +30,10 @@ export const BUSINESS_MODULES = ['validation', 'investors', 'cash', 'sales', 're
 // habilités »); the patrimony stays the diaspora's.
 export const PUBLIC_MODULES = {
   // Profession libérale: fees, charges, obligations, financing (no stock, no staff module).
-  'PUB-01': ['sales', 'recurring', 'projects', 'funding', 'accounting'],
+  'PUB-01': ['sales', 'recurring', 'projects', 'funding', 'accounting', 'smallbooks'],
   // Auto-entrepreneur: sales, invoices, threshold, tax and social obligations.
   // ECR-0051 (2026-12-07): the move to a larger structure (Auto_Entrepreneurs, Micro_Importation).
-  'PUB-02': ['formalities', 'sales', 'recurring', 'projects', 'funding', 'accounting', 'transition'],
+  'PUB-02': ['formalities', 'sales', 'recurring', 'projects', 'funding', 'accounting', 'transition', 'smallbooks'],
   // Start-uppeur (before registration): idea, budget, milestones, financing —
   // no invoices, no books presumed (« pas d'états comptables présumés »).
   // R26: and its validation workshop (hypotheses, tests, milestones).
@@ -48,12 +48,12 @@ export const PUBLIC_MODULES = {
   // PUB-07 have the import-export operations too.
   // Lot Q (2026-12-06): the purchasing chain (ECR-0258 to ECR-0260) of the Micro-entreprise, PME and PMI.
   // ECR-0073 (2026-12-07): the cash register, specific to the Micro-entreprise.
-  'PUB-05': ['cash', 'sales', 'stock', 'purchasing', 'workingcap', 'projects', 'funding', 'crowdfunding', 'debt', 'hr', 'payroll', 'accounting'],
+  'PUB-05': ['cash', 'sales', 'stock', 'purchasing', 'workingcap', 'projects', 'funding', 'crowdfunding', 'debt', 'hr', 'payroll', 'accounting', 'smallbooks'],
   'PUB-06': ['sales', 'recurring', 'stock', 'purchasing', 'workingcap', 'analytics', 'trade', 'projects', 'funding', 'factoring', 'crowdfunding', 'debt', 'hr', 'payroll', 'accounting', 'ledger'],
   // Lot P (2026-12-06, public_cible 07_PMI): production — sites, BOMs, orders, consumptions, quality.
   'PUB-07': ['sales', 'stock', 'purchasing', 'workingcap', 'analytics', 'production', 'trade', 'projects', 'funding', 'debt', 'hr', 'payroll', 'accounting', 'ledger'],
   // Micro-importateur: operations, landed cost, documents, stock and sale.
-  'PUB-08': ['trade', 'sales', 'stock', 'workingcap', 'projects', 'transition'],
+  'PUB-08': ['trade', 'sales', 'stock', 'workingcap', 'projects', 'transition', 'smallbooks'],
   // Importateur / exportateur: operations, partners, payments, customs, FX.
   'PUB-09': ['trade', 'sales', 'stock', 'workingcap', 'projects', 'funding', 'accounting', 'ledger'],
   // Diaspora entrepreneuriale: projects in Algeria, patrimony, budgets, proofs.
@@ -68,6 +68,9 @@ export const modulesOf = (publicKey) => PUBLIC_MODULES[publicKey] ?? BUSINESS_MO
 // common to every public.
 export const ACTION_MODULE = {
   'transition.read': 'transition',
+  // test.txt C1 / C2: the cash accounting of the small entities (PE01 to PE04).
+  'smallbooks.read': 'smallbooks',
+  'smallbooks.write': 'smallbooks',
   'transition.write': 'transition',
   'validation.read': 'validation',
   'validation.write': 'validation',

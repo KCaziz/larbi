@@ -28,16 +28,31 @@ export const PROJECT_MODES = ['essentiel', 'structure', 'avance'];
 
 // The working tools. The first six are kept in the file; the last four are the screens the project space already
 // has (milestones, costs, risks, dashboard), which the person may also put first or leave aside.
-export const DOSSIER_TOOLS = ['checklist', 'swot', 'smart', 'bmc', 'chronogramme', 'indicateurs'];
+// test.txt B2 (2026-12-16): « étapes » — the model's steps, each opening the compartment of the organisation that
+// carries it out; the regulatory obligations stay those of the organisation's file, referenced, never recreated.
+// test.txt B5 (2026-12-16): « prévisionnel » — 36 months in three scenarios and the 13-week rolling cash, from the
+// hypotheses of the file (part 07: « le prévisionnel est distinct de la comptabilité réelle »).
+export const DOSSIER_TOOLS = ['etapes', 'checklist', 'swot', 'smart', 'bmc', 'chronogramme', 'indicateurs', 'previsionnel'];
+// « Désactiver avec motif »: a step without object says why.
+export const STEP_STATUSES = ['a_faire', 'en_cours', 'fait', 'sans_objet'];
+
+// test.txt B4 (2026-12-16), part 03 « Règles de composition »: « choisir un modèle principal, les extensions utiles
+// (commerce international, investissement, innovation, employeur), puis le contexte et le mode ». A file may combine
+// its main model with up to two others (« une PMI exportatrice combine GP09 et GP12 »): the common actions are kept
+// once, the obligations stay the organisation's, each operation keeps its own follow-up.
+export const PROJECT_EXTENSIONS = ['employeur', 'innovation', 'investissement', 'international', 'devises', 'qualite', 'sous_traitance', 'financement'];
+export const MAX_COMBINED_MODELS = 2;
+// Where a step comes from: a model (GP01…) or an extension (ext:employeur…).
+export const STEP_SOURCE = /^(GP(0[1-9]|1[0-2])|ext:[a-z_]{3,20})$/;
 export const SPACE_TOOLS = ['jalons', 'couts', 'risques', 'tableau'];
 export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...SPACE_TOOLS];
 
 // What each mode proposes, in this order; the person changes it at will (« le mode peut évoluer à tout moment ; les
 // fonctions désactivées sont masquées, non supprimées »).
 export const TOOLS_OF_MODE = {
-  essentiel: ['checklist', 'smart', 'chronogramme', 'couts'],
-  structure: ['swot', 'smart', 'bmc', 'chronogramme', 'jalons', 'couts', 'risques'],
-  avance: ['swot', 'smart', 'bmc', 'chronogramme', 'jalons', 'couts', 'risques', 'indicateurs', 'tableau', 'checklist'],
+  essentiel: ['etapes', 'checklist', 'smart', 'chronogramme', 'couts'],
+  structure: ['etapes', 'swot', 'smart', 'bmc', 'chronogramme', 'jalons', 'couts', 'risques', 'previsionnel'],
+  avance: ['etapes', 'swot', 'smart', 'bmc', 'chronogramme', 'jalons', 'couts', 'risques', 'indicateurs', 'tableau', 'checklist', 'previsionnel'],
 };
 
 export const SWOT_CATEGORIES = ['S', 'W', 'O', 'T'];
@@ -48,6 +63,28 @@ export const SMART_OPERATORS = ['>=', '<=', '='];
 export const BMC_BLOCKS = ['segments', 'valeur', 'canaux', 'relations', 'revenus', 'ressources', 'activites', 'partenaires', 'couts'];
 export const CHRONO_UNITS = ['semaine', 'mois'];
 export const CHRONO_STATUSES = ['a_faire', 'en_cours', 'bloque', 'fait'];
+export const FORECAST_SCENARIOS = ['prudent', 'central', 'favorable'];
+export const FORECAST_MAX_MONTHS = 36;
+
+/**
+ * GP-T14 (test.txt B6): « dépendances : cycle refusé ; retard propagé aux successeurs internes ; référence intacte ».
+ * The activities a chronogram's items wait for (`after`): true when they form a cycle, or name an unknown activity.
+ */
+export function chronoDependencyError(items) {
+  const ids = new Set(items.map((item) => item.id));
+  for (const item of items) for (const id of item.after ?? []) if (!ids.has(id) || id === item.id) return 'unknownOrSelf';
+  const state = new Map();
+  const visit = (id) => {
+    if (state.get(id) === 'done') return false;
+    if (state.get(id) === 'open') return true;
+    state.set(id, 'open');
+    const item = items.find((i) => i.id === id);
+    for (const before of item?.after ?? []) if (visit(before)) return true;
+    state.set(id, 'done');
+    return false;
+  };
+  return items.some((item) => visit(item.id)) ? 'cycle' : null;
+}
 
 /**
  * A SMART objective measured against its target: « données absentes : non mesurable, jamais 0 par défaut ».

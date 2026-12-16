@@ -13,6 +13,8 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { PostEntryButton } from './PostEntryButton.jsx';
+import { proposalOfPayrollRun } from './entryProposal.js';
 
 // P13-05, lot G, second part (2026-11-24): payroll (ECR-0265 to 0271), on
 // default rules until the administration confirms them. Every result says so,
@@ -112,7 +114,7 @@ export function PayrollSection({ business, can, run }) {
               <Button type="button" variant="ghost" aria-expanded={openRun === r.id} onClick={() => setOpenRun(openRun === r.id ? null : r.id)}>
                 {openRun === r.id ? t('business.pay.hide') : t('business.pay.open')}
               </Button>
-              {openRun === r.id && <RunDetail id={r.id} business={business} manage={manage} run={reload} onGone={() => setOpenRun(null)} />}
+              {openRun === r.id && <RunDetail id={r.id} business={business} manage={manage} can={can} run={reload} onGone={() => setOpenRun(null)} />}
             </li>
           ))}
         </ul>
@@ -310,7 +312,7 @@ function NewRun({ run }) {
   );
 }
 
-function RunDetail({ id, business, manage, run, onGone }) {
+function RunDetail({ id, business, manage, can, run, onGone }) {
   const { t, i18n } = useTranslation();
   const detail = useApi(`/fin/entreprise/paie/lots/${id}`);
   const [printing, setPrinting] = useState(null);
@@ -337,6 +339,8 @@ function RunDetail({ id, business, manage, run, onGone }) {
         {t('business.pay.runTotals', { gross: money(lot.totaux.gross), net: money(lot.totaux.net), irg: money(lot.totaux.irg), social: money(lot.totaux.employeeContrib + lot.totaux.employerContrib + lot.totaux.socialWorks) })}
       </p>
       {lot.anomalies > 0 && <p className="business-document-warning">{t('business.pay.runAnomalies', { n: lot.anomalies })}</p>}
+      {/* test.txt A5: the payroll entry (E089), proposed on the validated run. */}
+      <PostEntryButton proposal={proposalOfPayrollRun(lot)} can={can} />
 
       {manage && (
         <div className="inv-actions">

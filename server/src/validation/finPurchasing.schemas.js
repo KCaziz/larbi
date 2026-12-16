@@ -33,6 +33,8 @@ export const createPurchaseOrderSchema = z
     paymentTerms: z.enum(PAYMENT_TERMS).optional().nullable(),
     category: z.enum(EXPENSE_CATEGORIES).optional().nullable(),
     project: optionalText(120),
+    // test.txt B5: the project of the organisation the order serves.
+    projectId: z.string().uuid().optional().nullable(),
     costCenter: optionalText(60),
     note: optionalText(300),
     lines: z
@@ -108,4 +110,42 @@ export const costCenterSchema = z.object({ name: text(120), code: optionalText(2
 export const assignmentSchema = z.object({ documentId: z.string().uuid(), costCenterId: optionalId }).strict();
 export const allocationKeysSchema = z
   .object({ month, basis: optionalText(120), shares: z.array(z.object({ costCenterId: z.string().uuid(), share: z.number().min(0).max(100) }).strict()).min(1).max(100) })
+  .strict();
+
+// test.txt D1: the full-cost calculation of a year (SCF manual, chapter 09). Amounts in currency units, quantities
+// up to three decimals; bounded, a calculation sheet stays readable.
+const costId = z.string().trim().regex(/^[A-Za-z0-9_-]{1,12}$/);
+const costAmount = z.number().finite().min(0).max(1e12);
+const costQuantity = z.number().finite().min(0).max(1e9);
+export const costModelQuerySchema = z.object({ annee: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
+export const costModelSchema = z
+  .object({
+    version: z.number().int().min(0),
+    data: z
+      .object({
+        products: z
+          .array(z.object({ id: costId, name: text(120), produced: costQuantity, sold: costQuantity, price: costAmount, openingUnits: costQuantity.default(0), openingValue: costAmount.default(0), materials: costAmount, labour: costAmount, otherDirect: costAmount.default(0) }).strict())
+          .max(20),
+        centres: z
+          .array(
+            z
+              .object({
+                id: costId,
+                name: text(120),
+                kind: z.enum(['auxiliaire', 'principal']),
+                role: z.enum(['approvisionnement', 'production', 'distribution', 'administration']),
+                primary: costAmount,
+                unit: optionalText(60),
+                basis: z.enum(['usage', 'produced', 'sold', 'revenue']).default('usage'),
+                usage: z.record(costId, costQuantity).default({}),
+                keys: z.record(costId, costQuantity).default({}),
+              })
+              .strict(),
+          )
+          .max(20),
+        reconciliation: z.object({ nonIncorporables: costAmount, supplementaires: costAmount, autresDifferences: z.number().finite().min(-1e12).max(1e12) }).strict(),
+      })
+      .strict()
+      .refine((d) => new Set(d.products.map((p) => p.id)).size === d.products.length && new Set(d.centres.map((c) => c.id)).size === d.centres.length, { message: 'Each identifier once' }),
+  })
   .strict();

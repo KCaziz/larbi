@@ -199,6 +199,8 @@ import {
   getLedger,
   getLedgerEntries,
   getOfficialStatements,
+  getSmallEntityStatements,
+  putSmallEntityClosing,
   getLedgerAccount,
   postLedgerEntry,
   putLedgerEntry,
@@ -293,6 +295,7 @@ import {
   cohortInviteSchema,
   payrollAccessSchema,
   yearQuerySchema,
+  smallEntityClosingSchema,
   staffQuerySchema,
   timesheetSchema,
   skillSchema,
@@ -788,6 +791,9 @@ router.put('/entreprise/paie/lots/:id/bulletins/:sub', validateBody(payslipUpdat
 router.post('/entreprise/paie/lots/:id/:step(recalculer|valider|rouvrir|cloturer)', asyncRoute(postPayrollStep));
 router.get('/entreprise/compta', validateQuery(ledgerQuerySchema), asyncRoute(getLedger));
 router.get('/entreprise/compta/etats-officiels', validateQuery(yearQuerySchema), asyncRoute(getOfficialStatements));
+// test.txt C1 / C2 (2026-12-16): the small entities' cash accounting — PE01 to PE04 and the closing inventory.
+router.get('/entreprise/etats-petites-entites', validateQuery(yearQuerySchema), asyncRoute(getSmallEntityStatements));
+router.put('/entreprise/etats-petites-entites', validateBody(smallEntityClosingSchema), asyncRoute(putSmallEntityClosing));
 router.get('/entreprise/compta/ecritures', validateQuery(ledgerQuerySchema), asyncRoute(getLedgerEntries));
 router.get('/entreprise/compta/grand-livre', validateQuery(ledgerQuerySchema), asyncRoute(getLedgerAccount));
 router.post('/entreprise/compta/ecritures', validateBody(ledgerEntrySchema), once, asyncRoute(postLedgerEntry));

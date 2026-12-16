@@ -2845,6 +2845,17 @@ exports.Prisma.FinBusinessSupplyOfferScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.FinSmallEntityClosingScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  year: 'year',
+  values: 'values',
+  updatedById: 'updatedById',
+  version: 'version',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.FinBusinessCashDayScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
@@ -5391,6 +5402,12 @@ exports.Prisma.FinBusinessSupplyOfferOrderByRelevanceFieldEnum = {
   note: 'note'
 };
 
+exports.Prisma.FinSmallEntityClosingOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  updatedById: 'updatedById'
+};
+
 exports.Prisma.FinBusinessCashDayOrderByRelevanceFieldEnum = {
   id: 'id',
   businessId: 'businessId',
@@ -6043,6 +6060,7 @@ exports.Prisma.ModelName = {
   FinBusinessRecurringContract: 'FinBusinessRecurringContract',
   FinBusinessRecurringRun: 'FinBusinessRecurringRun',
   FinBusinessSupplyOffer: 'FinBusinessSupplyOffer',
+  FinSmallEntityClosing: 'FinSmallEntityClosing',
   FinBusinessCashDay: 'FinBusinessCashDay',
   FinBusinessCashEntry: 'FinBusinessCashEntry',
   FinBusinessProductionSite: 'FinBusinessProductionSite',

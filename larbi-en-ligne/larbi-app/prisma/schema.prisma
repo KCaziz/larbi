@@ -2735,6 +2735,8 @@ model FinBusiness {
   holdings             FinBusinessHolding[]
   partnerRequests      FinPartnerRequest[]
   employees            FinBusinessEmployee[]
+  // test.txt C2 (2026-12-16): the closing inventories of a small entity's cash accounting (PE01 to PE04).
+  smallEntityClosings  FinSmallEntityClosing[]
   campaigns            FinBusinessCampaign[]
   payrollRuns          FinPayrollRun[]
   ledgerAccounts       FinLedgerAccount[]
@@ -5191,6 +5193,24 @@ model FinBusinessSupplyOffer {
 // ECR-0073 (2026-12-07): tenir la caisse (Micro-entreprises). One cash day per date: its opening balance, the
 // cash in and out, the counted balance at closing and the gap, explained. A closed day is never modified:
 // a mistake is reversed by a correcting entry with its reason.
+// test.txt C2 (2026-12-16): what a small entity keeping a cash accounting establishes at the closing of a year by an
+// « inventaire extra-comptable » (arrêté du 26 juillet 2008, annexe 2): treasury, stocks, fixed assets, loans,
+// contributions, receipts and expenses outside the invoices. Amounts in centimes, in `values`.
+model FinSmallEntityClosing {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year        Int
+  values      Json
+  updatedById String?
+  version     Int         @default(1)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, year])
+  @@map("fin_small_entity_closings")
+}
+
 model FinBusinessCashDay {
   id             String                 @id @default(uuid())
   businessId     String

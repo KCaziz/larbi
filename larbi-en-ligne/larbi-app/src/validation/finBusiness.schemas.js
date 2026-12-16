@@ -748,6 +748,32 @@ export const taxFilingSchema = z
   })
   .strict();
 export const yearQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
+// test.txt C2 (2026-12-16): the closing inventory of a small entity (centimes; the bank and the corrections signed).
+const cents = z.number().int().min(-1e13).max(1e13);
+const positiveCents = z.number().int().min(0).max(1e13);
+export const smallEntityClosingSchema = z
+  .object({
+    annee: z.number().int().min(2000).max(2100),
+    version: z.number().int().min(1).optional(),
+    nature: z.enum(['commerce', 'production', 'services']).optional(),
+    effectif: z.number().int().min(0).max(100000).optional(),
+    caisseOuverture: positiveCents.optional(),
+    banqueOuverture: cents.optional(),
+    caisseCloture: positiveCents.optional(),
+    banqueCloture: cents.optional(),
+    stocksOuverture: positiveCents.optional(),
+    stocksCloture: positiveCents.optional(),
+    immobilisationsCloture: positiveCents.optional(),
+    dotations: positiveCents.optional(),
+    plusMoinsValues: cents.optional(),
+    empruntsCloture: positiveCents.optional(),
+    correctionsEmprunts: cents.optional(),
+    apportsNets: cents.optional(),
+    autresRecettes: positiveCents.optional(),
+    autresDepenses: positiveCents.optional(),
+    autresMouvements: cents.optional(),
+  })
+  .strict();
 export const staffQuerySchema = z.object({ month: period.optional() }).strict();
 export const timesheetSchema = z.object({ workedOn: day, hours: z.number().min(0).max(24), overtimeHours: z.number().min(0).max(24).optional(), note: optionalText(300) }).strict();
 export const skillSchema = z.object({ skill: shortText(120), level: z.number().int().min(1).max(4) }).strict();

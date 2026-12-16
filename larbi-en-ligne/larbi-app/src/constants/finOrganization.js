@@ -156,6 +156,10 @@ export const PERMISSIONS = {
   'projectrisk.decide': ['owner', 'finance_manager'],
   // ECR-0051 (2026-12-07): the move to a larger structure — read by the finance readers, kept by those who run the money.
   'transition.read': FINANCE_READERS,
+  // test.txt C2 (2026-12-16): the statements of a small entity's cash accounting (PE01 to PE04) — read with the
+  // figures; its closing inventory kept by those who keep the books.
+  'smallbooks.read': FINANCE_READERS,
+  'smallbooks.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   'transition.write': ['owner', 'finance_manager', 'accountant_internal'],
 };
 
@@ -180,6 +184,8 @@ export const MANDATE_SCOPE_OF = {
   'crowdfunding.read': ['finance', 'documents'],
   'factoring.read': ['finance', 'documents'],
   'transition.read': ['finance'],
+  'smallbooks.read': ['finance'],
+  'smallbooks.write': ['finance'],
   // Audit 2026-12-03: the same reach as the actions they replace (finance.read, org.read).
   'trade.read': ['finance', 'documents'],
   'project.read': ['finance', 'documents'],

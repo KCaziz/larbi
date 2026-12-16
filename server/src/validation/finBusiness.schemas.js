@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CHECKLIST_STATES, MAX_CHECKLIST_PUBLICS, REFERENTIEL_PUBLICS } from '../constants/finReferentiel.js';
+import { CHECKLIST_STATES, MAX_CHECKLIST_PUBLICS, REFERENTIEL_FORMS, REFERENTIEL_PUBLICS } from '../constants/finReferentiel.js';
 import { MAX_STORED_AMOUNT } from './finData.schemas.js';
 import {
   BUSINESS_CONTACT_KINDS,
@@ -20,7 +20,7 @@ import { SPACE_KINDS } from '../services/finPartnerPortal.service.js';
 import { CANDIDATE_STAGES, TRAINING_STATUSES, VACANCY_STATUSES } from '../services/finStaff.service.js';
 import { HOLDING_CATEGORIES, HOLDING_KINDS, PROJECT_NATURES, PROJECT_STATUSES, SHARE_ACCESS, VALUATION_MODES } from '../constants/finDiaspora.js';
 import { EXPENSE_STAGES, PROJECT_TYPE_KEYS } from '../constants/finProjects.js';
-import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, PROJECT_MODELS, PROJECT_MODES, PROJECT_TOOLS, SMART_OPERATORS, SMART_STATUSES, SWOT_CATEGORIES, TOWS_KINDS } from '../constants/finProjectDossier.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, CHRONO_UNITS, PROJECT_MODELS, PROJECT_MODES, PROJECT_TOOLS, SMART_OPERATORS, SMART_STATUSES, STEP_STATUSES, STEP_SOURCE, chronoDependencyError, PROJECT_EXTENSIONS, MAX_COMBINED_MODELS, SWOT_CATEGORIES, TOWS_KINDS, FORECAST_MAX_MONTHS } from '../constants/finProjectDossier.js';
 import { AE_RESIDENCES } from '../constants/finAeFormalities.js';
 import { RISK_CATEGORIES } from '../services/finRisk.service.js';
 import { PASSPORT_ITEMS } from '../services/finPassport.service.js';
@@ -439,6 +439,9 @@ const projectSpaceFields = {
   expectedRevenue: amount.optional().nullable(),
   annualGain: amount.optional().nullable(),
   startAt: isoDate.optional().nullable(),
+  // test.txt B5: the rest to do not yet committed, and the analytic key (a cost centre of the organisation).
+  remainingToDo: amount.optional().nullable(),
+  costCenterId: z.string().uuid().optional().nullable(),
 };
 
 export const createProjectSchema = z
@@ -464,9 +467,15 @@ const dossierId = z.string().trim().min(1).max(12);
 const score = z.number().int().min(1).max(5);
 const dossierDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable();
 const measureValue = z.number().finite().min(-1e12).max(1e12).optional().nullable();
+const forecastAmount = z.number().finite().min(0).max(1e12);
+// A scenario moves the volumes and the costs of the central one (« prudent » 0.8 / 1.1, « favorable » 1.2 / 0.95 by default).
+const forecastFactors = z.object({ volume: z.number().finite().min(0.1).max(5), cost: z.number().finite().min(0.1).max(5) }).strict();
 export const projectDossierSchema = z
   .object({
     model: z.enum(PROJECT_MODELS),
+    // test.txt B4: the models combined with the main one, and the extensions chosen.
+    models: z.array(z.enum(PROJECT_MODELS)).max(MAX_COMBINED_MODELS).refine((list) => new Set(list).size === list.length, { message: 'Each model once' }).default([]),
+    extensions: z.array(z.enum(PROJECT_EXTENSIONS)).max(PROJECT_EXTENSIONS.length).refine((list) => new Set(list).size === list.length, { message: 'Each extension once' }).default([]),
     mode: z.enum(PROJECT_MODES),
     tools: z.array(z.enum(PROJECT_TOOLS)).max(PROJECT_TOOLS.length).refine((list) => new Set(list).size === list.length, { message: 'Each tool once' }),
     swot: z.array(z.object({ id: dossierId, category: z.enum(SWOT_CATEGORIES), label: shortText(300), proof: optionalText(300), impact: score, urgency: score, confirmed: z.boolean() }).strict()).max(60),
@@ -496,14 +505,49 @@ export const projectDossierSchema = z
         startAt: dossierDay,
         unit: z.enum(CHRONO_UNITS),
         items: z
-          .array(z.object({ id: dossierId, label: shortText(200), from: z.number().int().min(1).max(104), to: z.number().int().min(1).max(104), prereq: optionalText(200), owner: optionalText(200), status: z.enum(CHRONO_STATUSES) }).strict().refine((item) => item.to >= item.from, { message: 'The end comes after the start' }))
-          .max(60),
+          .array(z.object({ id: dossierId, label: shortText(200), from: z.number().int().min(1).max(104), to: z.number().int().min(1).max(104), prereq: optionalText(200), owner: optionalText(200), status: z.enum(CHRONO_STATUSES), after: z.array(dossierId).max(10).default([]) }).strict().refine((item) => item.to >= item.from, { message: 'The end comes after the start' }))
+          .max(60)
+          // GP-T14: the activities waited for exist, and never wait for themselves, even through others.
+          .refine((items) => chronoDependencyError(items) === null, { message: 'The dependencies form a cycle or name an unknown activity' }),
       })
       .strict(),
+    // test.txt B2: a file started before has no steps yet.
+    etapes: z
+      .array(
+        z
+          .object({ id: dossierId, label: shortText(200), proof: optionalText(300), status: z.enum(STEP_STATUSES), reason: optionalText(300), source: z.string().regex(STEP_SOURCE).optional().nullable() })
+          .strict()
+          .refine((step) => step.status !== 'sans_objet' || (step.reason ?? '').trim().length > 0, { message: 'A step without object says why', path: ['reason'] }),
+      )
+      .max(30)
+      .default([]),
     checklist: z.array(z.object({ id: dossierId, label: shortText(300), done: z.boolean() }).strict()).max(60),
     indicators: z.array(z.object({ id: dossierId, label: shortText(200), value: optionalText(100) }).strict()).max(30),
+    // test.txt B5: the hypotheses of the forecast (amounts in the project's currency units, not cents). Hypotheses,
+    // never facts: nothing here creates an entry, a sale or a payment.
+    forecast: z
+      .object({
+        horizon: z.number().int().min(1).max(FORECAST_MAX_MONTHS),
+        startAt: dossierDay,
+        openingCash: forecastAmount,
+        minCash: forecastAmount,
+        price: forecastAmount,
+        quantity: forecastAmount,
+        growth: z.number().finite().min(-50).max(100),
+        variableCost: forecastAmount,
+        fixedCosts: forecastAmount,
+        capex: forecastAmount,
+        funding: forecastAmount,
+        collectionDelay: z.number().int().min(0).max(3),
+        paymentDelay: z.number().int().min(0).max(3),
+        scenarios: z.object({ prudent: forecastFactors, favorable: forecastFactors }).strict(),
+      })
+      .strict()
+      .nullable()
+      .default(null),
   })
-  .strict();
+  .strict()
+  .refine((dossier) => !dossier.models.includes(dossier.model), { message: 'The main model is not combined with itself', path: ['models'] });
 
 export const updateProjectSchema = z
   .object({
@@ -521,7 +565,7 @@ export const updateProjectSchema = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 
-export const createMilestoneSchema = z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: isoDate.optional().nullable() }).strict();
+export const createMilestoneSchema = z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: isoDate.optional().nullable(), hypothesisId: z.string().uuid().optional().nullable() }).strict();
 
 // The body of a step: a proof, a note, a payment date — each step reads what it needs.
 export const stepBodySchema = z.object({ proofRef: optionalText(160), note: optionalText(300), paidAt: isoDate.optional() }).strict();
@@ -700,7 +744,7 @@ const accountCode = z
   .trim()
   .regex(/^[1-7][0-9]{1,9}$/);
 const ledgerLine = z.object({ account: accountCode, label: optionalText(200), debit: amount.optional(), credit: amount.optional() }).strict();
-export const ledgerEntrySchema = z.object({ journal: z.enum(LEDGER_JOURNALS), number: optionalText(40), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), label: shortText(200), lines: z.array(ledgerLine).min(2).max(200) }).strict();
+export const ledgerEntrySchema = z.object({ journal: z.enum(LEDGER_JOURNALS), number: optionalText(40), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), label: shortText(200), lines: z.array(ledgerLine).min(2).max(200), projectId: z.string().uuid().optional().nullable() }).strict();
 export const ledgerEntryUpdateSchema = ledgerEntrySchema.partial().strict();
 export const ledgerQuerySchema = z
   .object({
@@ -748,6 +792,32 @@ export const taxFilingSchema = z
   })
   .strict();
 export const yearQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
+// test.txt C2 (2026-12-16): the closing inventory of a small entity (centimes; the bank and the corrections signed).
+const cents = z.number().int().min(-1e13).max(1e13);
+const positiveCents = z.number().int().min(0).max(1e13);
+export const smallEntityClosingSchema = z
+  .object({
+    annee: z.number().int().min(2000).max(2100),
+    version: z.number().int().min(1).optional(),
+    nature: z.enum(['commerce', 'production', 'services']).optional(),
+    effectif: z.number().int().min(0).max(100000).optional(),
+    caisseOuverture: positiveCents.optional(),
+    banqueOuverture: cents.optional(),
+    caisseCloture: positiveCents.optional(),
+    banqueCloture: cents.optional(),
+    stocksOuverture: positiveCents.optional(),
+    stocksCloture: positiveCents.optional(),
+    immobilisationsCloture: positiveCents.optional(),
+    dotations: positiveCents.optional(),
+    plusMoinsValues: cents.optional(),
+    empruntsCloture: positiveCents.optional(),
+    correctionsEmprunts: cents.optional(),
+    apportsNets: cents.optional(),
+    autresRecettes: positiveCents.optional(),
+    autresDepenses: positiveCents.optional(),
+    autresMouvements: cents.optional(),
+  })
+  .strict();
 export const staffQuerySchema = z.object({ month: period.optional() }).strict();
 export const timesheetSchema = z.object({ workedOn: day, hours: z.number().min(0).max(24), overtimeHours: z.number().min(0).max(24).optional(), note: optionalText(300) }).strict();
 export const skillSchema = z.object({ skill: shortText(120), level: z.number().int().min(1).max(4) }).strict();
@@ -939,5 +1009,6 @@ export const aeFormalitiesSchema = z
 export const aeStepSchema = z.object({ done: z.boolean() }).strict();
 // R44-07: the publics of the référentiel retained, and the state of one action of its checklists.
 export const checklistPublicsSchema = z.object({ publics: z.array(z.enum(REFERENTIEL_PUBLICS)).min(1).max(MAX_CHECKLIST_PUBLICS) }).strict();
+export const checklistFormSchema = z.object({ forme: z.enum(REFERENTIEL_FORMS).nullable() }).strict();
 export const checklistActionSchema = z.object({ etat: z.enum(CHECKLIST_STATES), note: optionalText(300) }).strict();
 

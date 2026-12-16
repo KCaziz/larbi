@@ -101,7 +101,7 @@ describe('R45-D — the official financial statements (EF01, EF02, EF03)', () =>
     assert.equal(r('VIII'), DA(48100));
     assert.equal(r('X'), DA(48100));
 
-    assert.deepEqual(s.controles, { totalActif: DA(1603000), totalPassif: DA(1603000), ecart: 0, resultat: DA(48100), comptesNonRepris: [], ecartTresorerie: 0, ecartCapitaux: 0 });
+    assert.deepEqual(s.controles, { totalActif: DA(1603000), totalPassif: DA(1603000), ecart: 0, resultat: DA(48100), comptesNonRepris: [], ecartTresorerie: 0, ecartCapitaux: 0, ecartFonction: 0, ecartTresorerieDirecte: 0, comptesNonClasses: [] });
   });
 
   test('EF06 (indirect method) and EF07 of the same case: treasury 0 → 1 134 200, financing 1 450 000, equity 1 048 100', async () => {
@@ -168,5 +168,70 @@ describe('R45-D — the official financial statements (EF01, EF02, EF03)', () =>
     assert.ok([403, 404].includes(denied.status), String(denied.status));
     const bad = await t.request('GET', '/fin/entreprise/compta/etats-officiels?year=abc', { user: owner, headers: as });
     assert.equal(bad.status, 400);
+  });
+});
+
+describe('test.txt C3 — EF04 by function, EF05 direct method and the annex tables, on the manual’s case', () => {
+  test('EF05 (direct method) gives the manual’s operating flow of 41 200: the machine paid TTC is an acquisition', async () => {
+    const { owner, as } = await bookedCase();
+    const s = (await t.request('GET', `/fin/entreprise/compta/etats-officiels?year=${year}`, { user: owner, headers: as })).body;
+    const f = (key) => line(s.fluxTresorerieDirect, key).montant;
+    assert.equal(f('encaissementsClients'), DA(300000));
+    assert.equal(f('versementsFournisseursPersonnel'), DA(-248800), 'supplier 150 000, wages 50 600, CNAS 20 400, IRG 4 000, rent 23 800');
+    assert.equal(f('interetsPayes'), DA(-10000));
+    assert.equal(f('impotsResultatPayes'), 0, 'the IBS is due, not yet paid');
+    assert.equal(f('autresOperationnels'), 0);
+    assert.equal(f('A'), DA(41200), 'the manual’s 10.7');
+    assert.equal(f('acquisitionsCorporelles'), DA(-357000));
+    assert.equal(f('B'), DA(-357000));
+    assert.equal(f('emissionActions'), DA(1000000));
+    assert.equal(f('encaissementsEmprunts'), DA(500000));
+    assert.equal(f('remboursementsEmprunts'), DA(-50000));
+    assert.equal(f('C'), DA(1450000));
+    assert.equal(f('variation'), DA(1134200));
+    assert.equal(f('variationReelle'), DA(1134200));
+    assert.equal(line(s.fluxTresorerieDirect, 'variation').montantN1, 0, 'nothing the year before');
+  });
+
+  test('EF04 (by function) reaches the same net result of 48 100; the annex tables take the machine, its depreciation and the maturities', async () => {
+    const { owner, as } = await bookedCase();
+    const s = (await t.request('GET', `/fin/entreprise/compta/etats-officiels?year=${year}`, { user: owner, headers: as })).body;
+    const r = (key) => line(s.compteResultatFonction, key).montant;
+    assert.equal(r('chiffreAffaires'), DA(350000));
+    assert.equal(r('coutVentes'), DA(120000));
+    assert.equal(r('margeBrute'), DA(230000));
+    assert.equal(r('chargesAdministratives'), DA(155000), 'rent 20 000, personnel 75 000, depreciation 60 000');
+    assert.equal(r('resultatOperationnel'), DA(75000));
+    assert.equal(r('dontPersonnel'), DA(75000));
+    assert.equal(r('dontAmortissements'), DA(60000));
+    assert.equal(r('resultatAvantImpot'), DA(65000));
+    assert.equal(r('resultatNet'), DA(48100));
+    assert.equal(s.controles.ecartFonction, 0);
+
+    const row = (table, key) => s.annexe[table].lignes.find((l) => l.cle === key);
+    assert.deepEqual(['ouverture', 'augmentations', 'diminutions', 'cloture'].map((c) => row('an01', 'corporelles')[c]), [0, DA(300000), 0, DA(300000)]);
+    assert.deepEqual(['ouverture', 'dotations', 'sorties', 'cloture'].map((c) => row('an02', 'corporelles')[c]), [0, DA(60000), 0, DA(60000)]);
+    assert.deepEqual(s.annexe.an04.lignes, [], 'no participation');
+    assert.deepEqual([row('an06', 'clients').unAn, row('an06', 'clients').total], [DA(116500), DA(116500)]);
+    assert.deepEqual([row('an06', 'fournisseurs').unAn, row('an06', 'impotsDettes').unAn], [DA(88000), DA(16900)]);
+    const loans = row('an06', 'emprunts');
+    assert.deepEqual([loans.unAn, loans.unACinqAns, loans.plusCinqAns, loans.total], [null, null, null, DA(450000)], 'the maturities of the loan are to complete, never 0');
+  });
+
+  test('EF05: a transfer between two bank accounts moves nothing; an account the convention does not place is named', async () => {
+    const { owner, as } = await bookedCase();
+    const post = async (i, label, lines) => {
+      const json = { journal: 'OD', date: `${year}-07-${String(i).padStart(2, '0')}`, label, lines: lines.map(([account, n]) => (n > 0 ? { account, debit: DA(n) } : { account, credit: DA(-n) })) };
+      const entry = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: owner, headers: { ...as, 'Idempotency-Key': `c3-${i}` }, json });
+      assert.equal(entry.status, 201, JSON.stringify(entry.body).slice(0, 200));
+      assert.equal((await t.request('POST', `/fin/entreprise/compta/ecritures/${entry.body.ecriture.id}/valider`, { user: owner, headers: as, json: {} })).status, 200);
+    };
+    await post(1, 'Virement interne', [['5121', 100000], ['512', -100000]]);
+    await post(2, 'Encaissement divers', [['512', 5000], ['131', -5000]]);
+    const s = (await t.request('GET', `/fin/entreprise/compta/etats-officiels?year=${year}`, { user: owner, headers: as })).body;
+    assert.equal(line(s.fluxTresorerieDirect, 'A').montant, DA(46200), 'the transfer adds nothing');
+    assert.equal(line(s.fluxTresorerieDirect, 'autresOperationnels').montant, DA(5000));
+    assert.equal(s.controles.ecartTresorerieDirecte, 0);
+    assert.deepEqual(s.controles.comptesNonClasses, [{ compte: '131', montant: DA(5000) }]);
   });
 });

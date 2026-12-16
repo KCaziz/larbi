@@ -13,6 +13,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { PurchasingSection } from './Purchasing.jsx';
+import { CostModelSection } from './CostModel.jsx';
 
 // Lot Q, 2nd part (2026-12-06, public_cible): depots, transfers and counts (ECR-0261), customer orders
 // (ECR-0262), cost centres (ECR-0263, ECR-0230). Every figure is the server's; this page lays them out.
@@ -856,6 +857,7 @@ export function AnalyticsSection({ currency, can, run }) {
           </ul>
         )}
       </section>
+      <CostModelSection currency={currency} canWrite={canWrite} run={run} />
     </>
   );
 }

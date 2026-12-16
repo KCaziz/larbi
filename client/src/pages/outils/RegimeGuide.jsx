@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useReferenceBase } from '../../lib/useToolsBase.js';
 import { useTranslation } from 'react-i18next';
 import { PUBLIC_REGIMES, fiscalText } from './regimeGuide.js';
 
@@ -7,7 +8,7 @@ import { PUBLIC_REGIMES, fiscalText } from './regimeGuide.js';
 
 export function RegimeFacts({ fiscal, social }) {
   const { t } = useTranslation();
-  const base = useLocation().pathname.startsWith('/app') ? '/app/outils' : '/outils';
+  const base = useReferenceBase();
   return (
     <>
       <div className="referentiel-wide regime-guide">

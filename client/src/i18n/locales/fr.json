@@ -3438,7 +3438,10 @@
       "projectApprove": "approuvez le budget de référence et acceptez un jalon",
       "projectMilestoneDates": "datez les jalons du projet",
       "projectCommitted": "enregistrez les commandes et contrats engagés",
-      "projectGain": "indiquez le gain annuel attendu"
+      "projectGain": "indiquez le gain annuel attendu",
+      "projectRemaining": "saisissez le reste à faire non engagé du projet",
+      "businessProduction": "clôturez des ordres de fabrication avec leurs quantités, et renseignez la capacité des ateliers",
+      "businessRecurring": "créez un contrat récurrent avec son montant et sa périodicité"
     },
     "days_one": "{{count, number}} jour",
     "days_other": "{{count, number}} jours"
@@ -5640,8 +5643,8 @@
     "payables": "Dettes fournisseurs",
     "overdue": "Échu non réglé",
     "lateTitle": "En retard",
-    "blockedTitle": "Ce que cet espace ne produit pas",
-    "blockedIntro": "Ces états supposent le référentiel comptable et les règles fiscales applicables, qui n’ont pas été fournis. Les produire sans eux donnerait des documents faux présentés comme comptables.",
+    "blockedTitle": "Ce que ce tableau de bord ne produit pas",
+    "blockedIntro": "Ce tableau de bord montre des faits de trésorerie. Les états ci-dessous ne s’en déduisent pas : chacun indique où il est produit, ou ce qu’il demande.",
     "documentsTitle": "Ventes et achats",
     "kind": "Nature",
     "kinds": {
@@ -6667,7 +6670,12 @@
       "rateOptional": "Sans cours, ce bien est gardé dans sa devise et n’entre pas dans le total consolidé.",
       "addHolding": "Ajouter",
       "holdingCreated": "Ajouté au patrimoine.",
-      "projectsTitleBusiness": "Projets financiers"
+      "projectsTitleBusiness": "Projets financiers",
+      "hypothesis": "Repose sur l'hypothèse",
+      "noHypothesis": "Aucune hypothèse",
+      "restsOn": "repose sur « {{statement}} » ({{status}})",
+      "blocked": "Bloqué",
+      "blockedBy": "bloqué : l'hypothèse « {{statement}} » a été invalidée le {{date}} — {{result}}"
     },
     "tools": {
       "years": "{{n}} an(s)",
@@ -7745,7 +7753,7 @@
         "equityOk": "Les capitaux propres de clôture (EF07) sont ceux du bilan.",
         "equityGap": "Écart de {{amount}} entre les capitaux propres de l’EF07 et ceux du bilan.",
         "tftConvention": "Conventions retenues : trésorerie = comptes 50 (hors 509) à 54, découverts déduits ; acquisitions hors TVA déductible (la TVA reste dans les créances), corrigées des dettes sur immobilisations (404, 405) ; cessions = valeur brute sortie − amortissements repris + plus-value − moins-value ; dividendes payés = débits du 457 ; emprunts = mouvements des comptes 16 et 17 (le principal, pas les intérêts).",
-        "notAutomated": "Le compte de résultat par fonction (EF04), le tableau des flux par la méthode directe (EF05) et l’annexe (AN01 à AN06) ne sont pas produits automatiquement : ils demandent des informations hors comptabilité générale (fonctions, encaissements par nature, notes). Les modèles sont sur la page « SCF officiel ».",
+        "notAutomated": "Les informations écrites de l'annexe (règles et méthodes comptables, événements postérieurs à la clôture, engagements hors bilan) ne sont pas dans les livres : elles restent à rédiger. Les modèles sont sur la page « SCF officiel ».",
         "tft": {
           "operationnelles": "Flux de trésorerie provenant des activités opérationnelles",
           "resultat": "Résultat net de l’exercice",
@@ -7788,12 +7796,158 @@
           "resultat": "Résultat net de l’exercice",
           "autres": "Autres mouvements (changement de méthode, corrections, affectations)",
           "cloture": "Solde à la clôture"
-        }
+        },
+        "ef04": "EF04 — Compte de résultat par fonction",
+        "ef05": "EF05 — Tableau des flux de trésorerie (méthode directe)",
+        "functionOk": "Compte de résultat par fonction : même résultat net que le compte de résultat par nature.",
+        "functionGap": "Compte de résultat par fonction : écart de {{amount}} avec le compte de résultat par nature.",
+        "directOk": "Flux de trésorerie (méthode directe) : ils expliquent toute la variation de la trésorerie.",
+        "directGap": "Flux de trésorerie (méthode directe) : écart de {{amount}} avec la variation réelle de la trésorerie.",
+        "functionConvention": "Affectation par fonction retenue (le modèle précise qu'elle dépend de l'organisation de l'entité) : coût des ventes = achats consommés (60) moins la production stockée (72) et immobilisée (73) ; coûts commerciaux = publicité et relations publiques (623) ; charges administratives = autres services extérieurs (61, 62 hors 623), personnel (63), impôts et taxes (64), dotations (68) ; autres produits opérationnels = 74, 75, 78 ; autres charges opérationnelles = 65. À ajuster par le comptable si l'entité suit ses coûts par fonction.",
+        "directConvention": "Méthode directe : chaque mouvement de la trésorerie (comptes 50 hors 509, 51 à 54) est classé selon les autres comptes de son écriture ; la TVA suit la contrepartie principale (la TVA d'une machine payée comptant est dans l'acquisition). Un compte que cette règle ne classe pas reste visible dans « Autres flux opérationnels ».",
+        "tcrf": {
+          "chiffreAffaires": "Chiffre d'affaires",
+          "coutVentes": "Coût des ventes",
+          "margeBrute": "Marge brute",
+          "autresProduits": "Autres produits opérationnels",
+          "coutsCommerciaux": "Coûts commerciaux",
+          "chargesAdministratives": "Charges administratives",
+          "autresCharges": "Autres charges opérationnelles",
+          "resultatOperationnel": "Résultat opérationnel",
+          "dontPersonnel": "Détail par nature : frais de personnel",
+          "dontAmortissements": "Détail par nature : dotations aux amortissements",
+          "produitsFinanciers": "Produits financiers",
+          "chargesFinancieres": "Charges financières",
+          "resultatAvantImpot": "Résultat ordinaire avant impôt",
+          "impotsExigibles": "Impôts exigibles sur résultats ordinaires",
+          "impotsDifferes": "Impôts différés (variations) sur résultats ordinaires",
+          "resultatOrdinaire": "Résultat net des activités ordinaires",
+          "chargesExtraordinaires": "Charges extraordinaires",
+          "produitsExtraordinaires": "Produits extraordinaires",
+          "resultatNet": "Résultat net de l'exercice"
+        },
+        "tftd": {
+          "operationnelles": "Flux de trésorerie provenant des activités opérationnelles",
+          "encaissementsClients": "Encaissements reçus des clients",
+          "versementsFournisseursPersonnel": "Sommes versées aux fournisseurs et au personnel",
+          "interetsPayes": "Intérêts et autres frais financiers payés",
+          "impotsResultatPayes": "Impôts sur les résultats payés",
+          "autresOperationnels": "Autres flux opérationnels (comptes non classés)",
+          "avantExtraordinaires": "Flux de trésorerie avant éléments extraordinaires",
+          "extraordinaires": "Flux de trésorerie lié à des éléments extraordinaires",
+          "A": "Flux de trésorerie net provenant des activités opérationnelles (A)",
+          "investissement": "Flux de trésorerie provenant des activités d'investissement",
+          "acquisitionsCorporelles": "Décaissements sur acquisition d'immobilisations corporelles ou incorporelles",
+          "cessionsCorporelles": "Encaissements sur cessions d'immobilisations corporelles ou incorporelles",
+          "acquisitionsFinancieres": "Décaissements sur acquisition d'immobilisations financières",
+          "cessionsFinancieres": "Encaissements sur cessions d'immobilisations financières",
+          "interetsEncaisses": "Intérêts encaissés sur placements financiers",
+          "dividendesRecus": "Dividendes et quote-part de résultats reçus",
+          "B": "Flux de trésorerie net provenant des activités d'investissement (B)",
+          "financement": "Flux de trésorerie provenant des activités de financement",
+          "emissionActions": "Encaissements suite à l'émission d'actions",
+          "dividendesVerses": "Dividendes et autres distributions effectués",
+          "encaissementsEmprunts": "Encaissements provenant d'emprunts",
+          "remboursementsEmprunts": "Remboursements d'emprunts ou d'autres dettes assimilées",
+          "C": "Flux de trésorerie net provenant des activités de financement (C)",
+          "incidenceChange": "Incidences des variations des taux de change sur liquidités et quasi-liquidités",
+          "variation": "Variation de trésorerie de la période (A+B+C)",
+          "ouverture": "Trésorerie et équivalents de trésorerie à l'ouverture de l'exercice",
+          "cloture": "Trésorerie et équivalents de trésorerie à la clôture de l'exercice",
+          "variationReelle": "Variation de trésorerie constatée"
+        },
+        "annex": {
+          "title": "Annexe aux états financiers — tableaux AN01 à AN06",
+          "intro": "Les tableaux proposés par le texte (p. 37–38), remplis avec ce que contiennent les livres. Ce que les livres ne peuvent pas donner est marqué « à compléter », jamais 0. Les informations écrites de l'annexe (règles et méthodes, événements postérieurs, engagements) restent à rédiger.",
+          "toComplete": "à compléter",
+          "none": "Aucun montant dans les livres pour ce tableau.",
+          "columns": {
+            "ouverture": "Début d'exercice",
+            "augmentations": "Augmentations",
+            "diminutions": "Diminutions",
+            "cloture": "Fin d'exercice",
+            "dotations": "Dotations de l'exercice",
+            "sorties": "Diminutions / sorties",
+            "pertes": "Pertes de valeur de l'exercice",
+            "reprises": "Reprises de l'exercice",
+            "capitauxPropres": "Capitaux propres",
+            "capital": "Dont capital",
+            "quotePart": "Quote-part détenue (%)",
+            "resultat": "Résultat du dernier exercice",
+            "prets": "Prêts et avances accordés",
+            "dividendes": "Dividendes encaissés",
+            "valeurComptable": "Valeur comptable des titres",
+            "unAn": "À un an au plus",
+            "unACinqAns": "À plus d'un an et 5 ans au plus",
+            "plusCinqAns": "À plus de 5 ans",
+            "total": "Total"
+          },
+          "rows": {
+            "incorporelles": "Immobilisations incorporelles",
+            "corporelles": "Immobilisations corporelles",
+            "participations": "Participations",
+            "autresFinanciers": "Autres actifs financiers non courants",
+            "goodwill": "Goodwill",
+            "total": "Total",
+            "pensions": "Provisions pour pensions et obligations similaires",
+            "impots": "Provisions pour impôts",
+            "litiges": "Provisions sur litiges",
+            "autresProvisions": "Autres provisions",
+            "creances": "Créances",
+            "prets": "Prêts",
+            "clients": "Clients",
+            "impotsCreances": "Impôts",
+            "autresDebiteurs": "Autres débiteurs",
+            "totalCreances": "Total des créances",
+            "dettes": "Dettes",
+            "emprunts": "Emprunts",
+            "fournisseurs": "Fournisseurs",
+            "impotsDettes": "Impôts",
+            "autresCrediteurs": "Autres créditeurs",
+            "totalDettes": "Total des dettes"
+          },
+          "an01": {
+            "title": "AN01 — Évolution des immobilisations et des actifs financiers non courants",
+            "note": "Valeurs brutes : les acquisitions sont les débits de l'exercice, les sorties les crédits."
+          },
+          "an02": {
+            "title": "AN02 — Tableau des amortissements",
+            "note": "Cumuls des comptes 28 ; les durées d'utilité et taux sont à indiquer en note."
+          },
+          "an03": {
+            "title": "AN03 — Pertes de valeur sur immobilisations et autres actifs non courants",
+            "note": "Cumuls des comptes 29."
+          },
+          "an04": {
+            "title": "AN04 — Participations (filiales et entités associées)",
+            "note": "Une ligne par compte de participation ; les chiffres de chaque filiale ou entité associée (capitaux propres, résultat, quote-part) sont à compléter à partir de ses propres comptes."
+          },
+          "an05": {
+            "title": "AN05 — Tableau des provisions",
+            "note": "Comptes 15 : dotations au crédit, reprises au débit."
+          },
+          "an06": {
+            "title": "AN06 — Échéances des créances et des dettes à la clôture",
+            "note": "Les créances et dettes courantes (classe 4) sont à un an au plus ; la répartition des emprunts et prêts selon leurs échéances est à compléter à partir de leurs tableaux d'amortissement."
+          }
+        },
+        "unclassified": "Méthode directe : comptes que la règle de classement ne place pas (comptés dans « Autres flux opérationnels ») :"
       },
       "fromSchema": "Partir d'un schéma comptable",
       "noSchema": "— Aucun (saisie libre) —",
       "loadingSchemas": "Ouvrir la liste des 185 schémas",
-      "schemaHint": "Comptes au débit : {{debit}} ; au crédit : {{credit}}. Saisissez les montants de votre pièce."
+      "schemaHint": "Comptes au débit : {{debit}} ; au crédit : {{credit}}. Saisissez les montants de votre pièce.",
+      "proposal": {
+        "button": "Comptabiliser ({{scheme}})",
+        "buttonHint": "Ouvrir la saisie d'écriture avec le schéma {{scheme}} et les montants de cette opération",
+        "notice": "Écriture proposée à partir de {{source}}, selon le schéma {{scheme}} du manuel. Vérifiez les comptes et les montants, puis enregistrez le brouillon et validez-le comme toute écriture : rien n'est comptabilisé tout seul.",
+        "sources": {
+          "invoice": "la facture de vente {{number}}",
+          "purchase": "la facture d'achat {{number}}",
+          "payroll": "la paie de {{number}}",
+          "import": "l'opération d'import {{number}}"
+        }
+      }
     },
     "staff": {
       "timeTitle": "Temps de travail",
@@ -9162,6 +9316,108 @@
         "total": "Total : {{total}} %",
         "validateKeys": "Valider la clé",
         "keysSaved": "Clé de répartition validée."
+      },
+      "costs": {
+        "title": "Coûts complets et résultat analytique",
+        "intro": "Le calcul des coûts d’une année : les charges des centres auxiliaires sont réparties à 100 % sur les centres principaux, chaque centre principal est imputé aux produits par son unité d’œuvre, puis viennent le coût d’achat, le coût de production, le coût de revient et le résultat analytique de chaque produit, rapproché du résultat des livres. C’est un calcul de gestion : il ne passe aucune écriture.",
+        "year": "Exercice",
+        "example": "Partir du cas « PMI, deux produits » du manuel SCF",
+        "products": "Produits",
+        "remove": "Retirer",
+        "newProduct": "Nouveau produit",
+        "addProduct": "Ajouter un produit",
+        "productFields": {
+          "name": "Produit",
+          "produced": "Unités produites",
+          "sold": "Unités vendues",
+          "price": "Prix de vente unitaire HT",
+          "openingUnits": "Stock initial (unités)",
+          "openingValue": "Stock initial (valeur)",
+          "materials": "Matières consommées",
+          "labour": "Main-d’œuvre directe",
+          "otherDirect": "Autres charges directes"
+        },
+        "centres": "Centres d’analyse",
+        "centresHint": "Un centre auxiliaire (maintenance, énergie…) est réparti sur les centres principaux selon sa clé ; un centre principal est imputé aux produits selon son unité d’œuvre. Le rôle dit à quel coût il s’ajoute : approvisionnement au coût d’achat, production au coût de production, distribution et administration au coût de revient.",
+        "centreFields": {
+          "name": "Centre",
+          "kind": "Type",
+          "role": "Rôle",
+          "primary": "Charges (répartition primaire)",
+          "unit": "Unité d’œuvre",
+          "basis": "Imputation aux produits"
+        },
+        "kinds": {
+          "auxiliaire": "auxiliaire",
+          "principal": "principal"
+        },
+        "roles": {
+          "approvisionnement": "Approvisionnement",
+          "production": "Production",
+          "distribution": "Distribution",
+          "administration": "Administration"
+        },
+        "bases": {
+          "usage": "Unités d’œuvre consommées par produit",
+          "produced": "Unités produites",
+          "sold": "Unités vendues",
+          "revenue": "Chiffre d’affaires"
+        },
+        "usageOf": "Unités d’œuvre de {{product}}",
+        "keyTo": "Clé vers {{centre}}",
+        "noPrincipal": "Ajoutez d’abord un centre principal pour répartir ce centre.",
+        "newCentre": "Nouveau centre",
+        "addCentre": "Ajouter un centre",
+        "reconciliationInputs": "Différences avec la comptabilité générale",
+        "save": "Enregistrer le calcul",
+        "saved": "Calcul des coûts enregistré.",
+        "unsaved": "Modifications non enregistrées : les résultats affichés sont ceux de la dernière version enregistrée.",
+        "distribution": "Répartition des centres",
+        "results": "Coûts et résultat par produit",
+        "cols": {
+          "centre": "Centre",
+          "primary": "Primaire",
+          "secondary": "Secondaire",
+          "total": "Total",
+          "units": "Unités d’œuvre",
+          "unitCost": "Coût de l’unité",
+          "line": "Calcul"
+        },
+        "rows": {
+          "materials": "Matières consommées",
+          "labour": "Main-d’œuvre directe",
+          "otherDirect": "Autres charges directes",
+          "indirectPurchase": "Charges indirectes d’approvisionnement",
+          "purchaseCost": "Coût d’achat des matières",
+          "indirectProduction": "Charges indirectes de production",
+          "productionCost": "Coût de production",
+          "unitProductionCost": "Coût de production unitaire",
+          "soldProductionCost": "Coût de production des produits vendus",
+          "finalStock": "Stock final",
+          "distribution": "Coûts de distribution et d’administration",
+          "revient": "Coût de revient des produits vendus",
+          "revenue": "Chiffre d’affaires",
+          "result": "Résultat analytique",
+          "marginRate": "Résultat / chiffre d’affaires"
+        },
+        "noChargeLost": "Aucune charge perdue : les {{amount}} des centres sont entièrement imputés aux produits.",
+        "chargeLost": "Charges non imputées : {{centres}} (clé de répartition ou unités d’œuvre manquantes).",
+        "accountsCheck": "Contrôle : {{revenue}} de ventes + {{stock}} de variation de stock − {{charges}} de charges incorporées = {{result}}.",
+        "soldMore": "Un produit a plus d’unités vendues que d’unités disponibles : vérifiez le stock initial et la production.",
+        "reconciliation": "Rapprochement avec le résultat des livres",
+        "rec": {
+          "nonIncorporables": "Charges non incorporables",
+          "supplementaires": "Charges supplétives",
+          "autresDifferences": "Autres différences (inventaire, valorisation)",
+          "analytic": "Résultat analytique",
+          "minusNonIncorporables": "− charges non incorporables",
+          "plusSupplementaires": "+ charges supplétives",
+          "accounting": "Résultat comptable reconstitué",
+          "books": "Résultat des livres de l’exercice (classes 6 et 7 validées)",
+          "noBooks": "aucune écriture validée sur l’exercice",
+          "gap": "Écart à expliquer"
+        },
+        "convention": "Le stock final est valorisé au coût de production moyen (stock initial + production) ; les coûts de distribution n’entrent pas dans le stock. Le résultat des livres comprend aussi les opérations financières et exceptionnelles et l’impôt : l’écart se lit avec elles."
       }
     },
     "prk": {
@@ -9487,6 +9743,132 @@
         "active": "En cours",
         "repaid": "Remboursé"
       }
+    },
+    "smallEntity": {
+      "title": "États financiers des petites entités (comptabilité de trésorerie)",
+      "intro": "Votre activité tient une comptabilité de trésorerie, pas la comptabilité SCF complète. Ses états sont les modèles officiels des petites entités : situation de fin d'exercice (PE01 ou PE02), compte de résultat simplifié (PE03) et variation de trésorerie (PE04). Les recettes et les dépenses viennent des règlements de vos factures de vente et d'achat ; le reste vient de l'inventaire de clôture ci-dessous.",
+      "year": "Exercice",
+      "csv": "Exporter en CSV",
+      "checks": "Contrôles",
+      "heading": "Rubrique",
+      "amount": "Montant",
+      "fromInvoices": "d'après vos factures",
+      "deduced": "déduit",
+      "source": "Source : {{source}}.",
+      "pe01": "PE01 — Situation de fin d'exercice (modèle minimal)",
+      "pe02": "PE02 — Situation de fin d'exercice (rubriques significatives)",
+      "pe03": "PE03 — Compte de résultat simplifié",
+      "pe04": "PE04 — Variation de trésorerie au cours de l'exercice",
+      "modelPe01": "Seules la caisse et la banque sont significatives : le modèle minimal PE01 s'applique.",
+      "modelPe02": "Des immobilisations, des stocks, des créances, des emprunts ou des dettes figurent à la clôture : le modèle PE02 s'applique.",
+      "capitalNote": "Le capital (avoir de l'exploitant) est déduit : c'est ce que l'actif laisse une fois le résultat, les emprunts et les dettes pris en compte. Il n'est jamais saisi.",
+      "cashOk": "La variation de trésorerie est entièrement expliquée par les apports, le solde des recettes et dépenses et les autres mouvements.",
+      "cashGap": "Écart de trésorerie non expliqué : {{amount}}. Vérifiez la caisse et la banque de clôture, les apports et les autres mouvements saisis.",
+      "invoices": "D'après vos factures, à la clôture : {{creances}} restent à encaisser, {{dettes}} restent à payer.",
+      "inventoryMissing": "L'inventaire de clôture de cet exercice n'est pas encore saisi : les états ne reprennent que vos factures.",
+      "inventoryMissingOpening": "L'inventaire de clôture de cet exercice n'est pas encore saisi : les montants d'ouverture viennent de la clôture de l'exercice précédent.",
+      "saved": "Inventaire de clôture enregistré.",
+      "natures": {
+        "commerce": "activité commerciale",
+        "production": "activité de production ou artisanale",
+        "services": "prestations de services"
+      },
+      "eligibility": {
+        "unknown": "Indiquez la nature de l'activité dans l'inventaire pour vérifier les seuils de la comptabilité simplifiée.",
+        "yes": "Comptabilité de trésorerie admise ({{nature}}) : chiffre d'affaires {{ca}} cette année et {{caN1}} l'an dernier, pour un seuil de {{seuil}} ; {{effectif}} salarié(s), pour {{max}} au plus.",
+        "no": "Au-delà des seuils de la comptabilité simplifiée ({{nature}}) : chiffre d'affaires {{ca}} cette année et {{caN1}} l'an dernier, pour un seuil de {{seuil}} ; {{effectif}} salarié(s), pour {{max}} au plus. La comptabilité SCF complète est requise après deux exercices successifs au-delà ; parlez-en à votre comptable."
+      },
+      "inventory": {
+        "title": "Inventaire de clôture {{year}}",
+        "intro": "Ce que le texte demande d'établir à la clôture par un inventaire extra-comptable, seulement si les montants sont significatifs. Laissez vide ce qui ne vous concerne pas. Montants en dinars ; la banque, les apports et les corrections peuvent être négatifs (signe moins).",
+        "nature": "Nature de l'activité",
+        "natureNone": "À préciser",
+        "effectif": "Salariés à temps plein",
+        "groups": {
+          "treasury": "Trésorerie",
+          "activity": "Recettes et dépenses hors factures",
+          "inventory": "Stocks, immobilisations et emprunts",
+          "holder": "Exploitant et autres mouvements"
+        },
+        "fields": {
+          "caisseOuverture": "Caisse à l'ouverture",
+          "banqueOuverture": "Banque à l'ouverture",
+          "caisseCloture": "Caisse à la clôture",
+          "banqueCloture": "Banque à la clôture",
+          "autresRecettes": "Autres recettes",
+          "autresDepenses": "Autres dépenses sur activités",
+          "stocksOuverture": "Stocks à l'ouverture",
+          "stocksCloture": "Stocks à la clôture",
+          "immobilisationsCloture": "Immobilisations (valeur nette) à la clôture",
+          "dotations": "Amortissements de l'exercice",
+          "plusMoinsValues": "Plus ou moins-values de cession",
+          "empruntsCloture": "Emprunts restant dus à la clôture",
+          "correctionsEmprunts": "Corrections relatives aux emprunts",
+          "apportsNets": "Apports nets de l'exploitant",
+          "autresMouvements": "Autres mouvements hors activités"
+        },
+        "hints": {
+          "caisseOuverture": "Reprise de la clôture précédente si elle est saisie.",
+          "banqueOuverture": "Solde du relevé au premier jour.",
+          "caisseCloture": "Espèces comptées le dernier jour.",
+          "banqueCloture": "Solde du relevé, rapprochement fait.",
+          "autresRecettes": "Subventions, dons… encaissés hors factures.",
+          "autresDepenses": "Salaires, loyers, impôts, frais payés hors factures d'achat.",
+          "stocksOuverture": "Inventaire du début d'exercice.",
+          "stocksCloture": "Inventaire par nature, en quantités et en valeur.",
+          "immobilisationsCloture": "D'après le registre des immobilisations.",
+          "dotations": "Amortissement linéaire, sans prorata temporis.",
+          "plusMoinsValues": "Prix de cession moins valeur nette.",
+          "empruntsCloture": "D'après le tableau d'amortissement.",
+          "correctionsEmprunts": "Par exemple, intérêts courus non réglés (en négatif).",
+          "apportsNets": "Versements de l'exploitant, moins ses retraits personnels.",
+          "autresMouvements": "Achats d'immobilisations, emprunts reçus ou remboursés (signe moins pour une sortie)."
+        },
+        "invalid": "Un montant n'est pas valide : chiffres seulement, avec au plus deux décimales.",
+        "save": "Enregistrer l'inventaire"
+      },
+      "lines": {
+        "caisse": "Caisse",
+        "banque": "Banque (en + ou en −)",
+        "immobilisations": "Immobilisations",
+        "stocks": "Stocks",
+        "creances": "Créances d'exploitation",
+        "totalActif": "TOTAL ACTIF",
+        "capital": "Capital",
+        "resultat": "Résultat de l'exercice (en + ou en −)",
+        "sousTotal": "Sous-total",
+        "emprunts": "Emprunts",
+        "dettes": "Dettes d'exploitation",
+        "totalPassif": "TOTAL PASSIF",
+        "recettesVentes": "Recettes sur ventes ou prestations de services",
+        "autresRecettes": "Autres recettes sur activités",
+        "totalRecettes": "TOTAL DES RECETTES SUR PRODUITS",
+        "depensesAchats": "Dépenses sur achats",
+        "autresDepenses": "Autres dépenses sur activités",
+        "totalDepenses": "TOTAL DÉPENSES SUR CHARGES",
+        "solde": "SOLDE : (RECETTES − DÉPENSES) DE L'EXERCICE (A)",
+        "variationCreances": "Variation des créances d'exploitation N / N−1",
+        "variationDettes": "Variation des dettes d'exploitation N / N−1",
+        "variationStocks": "Variation des stocks N / N−1",
+        "correctionsEmprunts": "Corrections relatives aux emprunts",
+        "correctionsImmobilisations": "Corrections relatives aux immobilisations",
+        "tresorerieOuverture": "Trésorerie nette à l'ouverture de l'exercice",
+        "tresorerieCloture": "Trésorerie nette à la clôture de l'exercice",
+        "variation": "TRÉSORERIE : AUGMENTATION (+) OU DIMINUTION (−)",
+        "apportsNets": "Apport net (+) ou retrait net (−) de l'exploitant",
+        "autresMouvements": "Autres mouvements de trésorerie hors activités",
+        "variationExpliquee": "TRÉSORERIE : AUGMENTATION (+) OU DIMINUTION (−) EXPLIQUÉE"
+      }
+    },
+    "validationCanvas": "Le Business Model Canvas complet (9 blocs) se tient dans le dossier de projet ; il reprend cette proposition de valeur.",
+    "validationCanvasLink": "Ouvrir le dossier de projet",
+    "reportsOfficial": "États financiers officiels (EF01 à EF07)",
+    "statementsShortcut": {
+      "title": "États financiers",
+      "introSmall": "Les états de votre petite entité (PE01 à PE04) sont établis à partir de vos factures, de vos règlements et de l'inventaire de clôture.",
+      "introOfficial": "Les états officiels du SCF (bilan, compte de résultat, flux de trésorerie, capitaux propres) sont tirés de votre comptabilité.",
+      "small": "États de la petite entité (PE01 à PE04)",
+      "official": "États officiels SCF (EF01 à EF07)"
     }
   },
   "creditSim": {
@@ -14734,7 +15116,9 @@
         "jalons": "Jalons",
         "couts": "Coûts",
         "risques": "Risques",
-        "tableau": "Tableau de bord"
+        "tableau": "Tableau de bord",
+        "etapes": "Étapes",
+        "previsionnel": "Prévisionnel"
       },
       "spaceTool": {
         "jalons": "Les jalons pondérés du projet, déclarés puis acceptés.",
@@ -14860,12 +15244,172 @@
       "changeModel": "Changer de modèle",
       "changeModelHint": "Tout ce que vous avez saisi est conservé ; les propositions du nouveau modèle (SWOT, objectifs, activités, checklist, indicateurs) s’ajoutent à la suite, sauf celles déjà présentes. Enregistrez ensuite le dossier.",
       "chooseModel": "Choisir un modèle",
-      "applyModel": "Passer à ce modèle"
+      "applyModel": "Passer à ce modèle",
+      "bmcProposition": "Proposition de valeur de l'atelier de validation (version {{version}})",
+      "bmcTakeUp": "Reprendre dans les blocs « Segments » et « Proposition de valeur »",
+      "steps": {
+        "progress": "{{done}} étape(s) faite(s) sur {{total}} (hors étapes sans objet).",
+        "fromModel": "Reprendre les étapes du modèle {{model}}",
+        "status": "État de l’étape « {{step}} »",
+        "statuses": {
+          "a_faire": "À faire",
+          "en_cours": "En cours",
+          "fait": "Fait",
+          "sans_objet": "Sans objet"
+        },
+        "open": "Ouvrir : {{tab}}",
+        "proof": "Preuve attendue : {{proof}}",
+        "reason": "Motif (obligatoire pour une étape sans objet)",
+        "reasonMissing": "Indiquez le motif de chaque étape mise « sans objet » avant d’enregistrer.",
+        "obligationsTitle": "Obligations réglementaires",
+        "obligationsRule": "Les déclarations, cotisations et échéances légales ne sont pas recréées dans le projet : ce sont celles du calendrier fiscal de l’organisation (une obligation = dossier + règle + période), partagées par tous ses projets. Déplacer une activité ou un jalon du chronogramme ne déplace jamais une échéance légale.",
+        "obligationsOpen": "Voir le calendrier fiscal de l’organisation"
+      },
+      "composition": {
+        "title": "Composition : modèles combinés et extensions",
+        "hint": "Combinez le modèle principal avec un ou deux autres (par exemple une PMI exportatrice : GP09 + GP12) et ajoutez les extensions utiles. Ce qu’ils proposent s’ajoute une seule fois au dossier ; le modèle principal ne change pas.",
+        "models": "Modèles combinés",
+        "none": "Aucun modèle combiné.",
+        "add": "Combiner avec",
+        "combine": "Combiner",
+        "remove": "Retirer {{model}} de la composition (son contenu reste dans le dossier)",
+        "extensions": "Extensions",
+        "shared": "Les obligations (identification fiscale, compte bancaire, déclarations, clôture) restent uniques au niveau de l’organisation et partagées par les modèles combinés ; chaque opération garde son contrat, ses justificatifs et son suivi de marge ; les coûts restent ceux du projet et ne sont jamais comptés deux fois."
+      },
+      "extensions": {
+        "employeur": "Employeur",
+        "innovation": "Innovation",
+        "investissement": "Investissement",
+        "international": "Import / export",
+        "devises": "Devises et change",
+        "qualite": "Qualité",
+        "sous_traitance": "Sous-traitance",
+        "financement": "Financement"
+      },
+      "dependencies": {
+        "intro": "Une activité peut attendre la fin d'autres activités : si l'une d'elles est décalée, les suivantes le sont aussi. La fenêtre saisie reste la référence ; une boucle (A attend B qui attend A) est refusée. Les échéances légales ne sont pas dans ce chronogramme et ne bougent jamais.",
+        "after_one": "Attend {{count}} activité",
+        "after_other": "Attend {{count}} activités",
+        "cycle": "créerait une boucle",
+        "shift": "Décalée par les activités attendues : {{start}}–{{end}} au lieu de {{from}}–{{to}} (référence)"
+      },
+      "swotVersions": {
+        "title": "Versions précédentes du SWOT",
+        "none": "Aucune version précédente : le SWOT n'a pas encore été modifié après un enregistrement.",
+        "replaced": "Remplacée le {{date}} par {{by}}"
+      },
+      "forecast": {
+        "intro": "Prévisionnel du projet, distinct de la comptabilité réelle : 36 mois en trois scénarios (prudent, central, favorable), ou la durée de l’opération pour un projet court, et la trésorerie glissante sur 13 semaines. Ce sont des hypothèses : rien n’est comptabilisé, vendu ni payé.",
+        "start": "Commencer le prévisionnel",
+        "none": "Aucun prévisionnel pour ce projet.",
+        "hypotheses": "Hypothèses (montants hors taxes, dans la devise du projet)",
+        "fields": {
+          "horizon": "Durée (mois, 36 au plus)",
+          "startAt": "Premier mois",
+          "growth": "Croissance mensuelle des volumes (%)",
+          "openingCash": "Trésorerie de départ",
+          "minCash": "Trésorerie minimale (seuil d’alerte)",
+          "price": "Prix de vente unitaire net HT",
+          "quantity": "Quantité vendue le premier mois",
+          "variableCost": "Coût variable unitaire",
+          "fixedCosts": "Charges fixes par mois",
+          "capex": "Investissement au premier mois",
+          "funding": "Apports et emprunts au premier mois",
+          "collectionDelay": "Délai d’encaissement des ventes",
+          "paymentDelay": "Délai de paiement des charges"
+        },
+        "months_one": "{{count}} mois",
+        "months_other": "{{count}} mois",
+        "factor": {
+          "volume": "Volumes, scénario {{scenario}} (coefficient)",
+          "cost": "Coûts, scénario {{scenario}} (coefficient)"
+        },
+        "scenarios": {
+          "prudent": "Prudent",
+          "central": "Central",
+          "favorable": "Favorable"
+        },
+        "summary": "Synthèse sur {{count}} mois",
+        "indicator": "Indicateur",
+        "rows": {
+          "revenue": "CA prévisionnel",
+          "result": "Solde avant fiscalité et amortissements",
+          "marginRate": "Taux de marge variable",
+          "breakEven": "Seuil de rentabilité mensuel (CA)",
+          "breakEvenUnits": "Seuil de rentabilité (unités par mois)",
+          "closingCash": "Trésorerie en fin de période",
+          "lowest": "Trésorerie la plus basse",
+          "firstAlert": "Passage sous la trésorerie minimale",
+          "bfr": "BFR en fin de période",
+          "runway": "Runway"
+        },
+        "notComputed": "non calculé",
+        "lowestAt": "{{cash}} (mois {{month}})",
+        "alertAt": "dès le mois {{month}}",
+        "noAlert": "jamais",
+        "noBurn": "pas de consommation nette",
+        "runwayMonths_one": "{{value}} mois",
+        "runwayMonths_other": "{{value}} mois",
+        "convention": "Seuil de rentabilité = charges fixes / taux de marge variable ; unités = charges fixes / marge unitaire. Trésorerie = solde initial + encaissements − décaissements, les ventes encaissées et les charges payées après leur délai. BFR = ventes non encore encaissées − charges non encore payées, hors trésorerie. Runway = trésorerie disponible (départ + apports − investissement) / consommation nette mensuelle moyenne. L’IFU, l’IBS et les cotisations ne sont pas inclus : ils sont calculés par la fiscalité de l’organisation.",
+        "monthly": "Détail mois par mois",
+        "scenario": "Scénario affiché",
+        "cols": {
+          "month": "Mois",
+          "revenue": "CA",
+          "variable": "Coûts variables",
+          "fixed": "Charges fixes",
+          "result": "Solde",
+          "receipts": "Encaissements",
+          "payments": "Décaissements",
+          "cash": "Trésorerie",
+          "week": "Semaine",
+          "from": "Début"
+        },
+        "monthN": "Mois {{n}}",
+        "weekN": "S{{n}}",
+        "weeksTitle": "Trésorerie glissante sur 13 semaines",
+        "weeksIntro": "À partir d’aujourd’hui, tirée du scénario central : chaque semaine porte sa part du mois où elle commence. Un tiret signale une semaine hors de la période du prévisionnel. La trésorerie réelle de l’organisation reste dans son pilotage.",
+        "clear": "Supprimer le prévisionnel"
+      }
     },
     "guide": {
       "intro": "Le référentiel unique de gestion de projet : les douze modèles métiers (GP01 à GP12) avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",
       "models": "Les douze modèles métiers",
       "method": "La méthode"
+    },
+    "finalCost": {
+      "title": "Coût final estimé et rattachement analytique",
+      "intro": "Méthode du référentiel de gestion de projet : coût final estimé = réalisé + engagé restant + reste à faire non engagé ; l’écart se mesure au budget de référence. Un engagement n’est ni une charge ni un paiement : rien n’est compté deux fois.",
+      "figure": "Coût final estimé",
+      "variance": "Écart au budget de référence",
+      "varianceLine": "Écart : {{amount}} par rapport au budget de référence de {{budget}}.",
+      "remaining": "Reste à faire non engagé",
+      "remainingHint": "Votre estimation de ce qui reste à dépenser et n’est pas encore commandé.",
+      "key": "Clé analytique (centre de coûts)",
+      "noKey": "Aucune",
+      "save": "Enregistrer",
+      "keyLine": "Factures rattachées au projet par le centre de coûts « {{centre}} » :",
+      "sales": "Ventes HT",
+      "purchases": "Achats HT",
+      "received": "Encaissé",
+      "paid": "Décaissé",
+      "otherCurrencies": "{{n}} pièce(s) dans une autre devise, comptée(s) à part.",
+      "keyNote": "Pour rattacher une facture au projet, affectez-la à ce centre de coûts dans la comptabilité analytique de l’organisation. Les commandes et les écritures ne sont pas encore rattachées.",
+      "noKeyYet": "Aucune clé analytique : choisissez un centre de coûts pour rattacher au projet ses factures et leurs règlements."
+    },
+    "export": "Exporter le dossier (CSV)",
+    "exportFailed": "L'export n'a pas pu être téléchargé. Réessayez.",
+    "closedNote": "Projet clôturé : les déclarations, cotisations et pièces de l'organisation restent dues jusqu'à preuve ; la clôture du projet n'en annule aucune. L'export du dossier et son journal restent disponibles.",
+    "links": {
+      "title": "Commandes et écritures rattachées",
+      "intro": "Les commandes d’achat et les écritures validées qui nomment ce projet. Un engagement n’est ni une charge ni un paiement : ces montants sont affichés à côté des coûts du projet, sans s’y ajouter.",
+      "orders": "Commandes",
+      "openOrders": "Commandes approuvées non soldées : {{amount}}",
+      "entries": "Écritures validées",
+      "charges": "Charges (classe 6) : {{amount}}",
+      "products": "Produits (classe 7) : {{amount}}",
+      "none": "Aucune commande ni écriture ne nomme ce projet.",
+      "project": "Projet"
     }
   },
   "aeFormalities": {
@@ -15454,7 +15998,25 @@
     "reason": "motif :",
     "stateOf": "État de l’action {{id}}",
     "reasonLabel": "Motif du N/A",
-    "saveNa": "Marquer N/A"
+    "saveNa": "Marquer N/A",
+    "form": {
+      "title": "Forme juridique",
+      "label": "Forme du référentiel",
+      "none": "Non choisie",
+      "defaultHint": "Reprise de la forme déclarée à l’inscription : à changer si l’organisation a une autre forme.",
+      "tax": "Fiscalité",
+      "after": "Obligations après création",
+      "regimeMismatch": "Le régime fiscal déclaré ({{declared}}) ne correspond pas à cette forme, qui relève de : {{expected}}. Le calendrier fiscal est calculé sur le régime déclaré.",
+      "or": " ou ",
+      "noRegime": "Aucun régime fiscal n’est déclaré : le calendrier fiscal n’est pas calculé tant qu’il ne l’est pas.",
+      "openTax": "Ouvrir la fiscalité",
+      "progress": "Étapes faites : {{faites}} sur {{applicables}} applicables ({{avancement}} %) · N/A : {{na}}",
+      "proof": "Justificatif : {{proof}}",
+      "openForms": "Voir les 21 formes juridiques du référentiel",
+      "saved": "Forme juridique enregistrée."
+    },
+    "publicPath": "Parcours",
+    "publicObligations": "Obligations"
   },
   "countries": {
     "title": "Pays à risque et accords commerciaux",
@@ -15811,12 +16373,21 @@
       "08": "08 · Inventaire, régularisations, clôture"
     },
     "count_one": "{{count}} schéma",
-    "count_other": "{{count}} schémas"
+    "count_other": "{{count}} schémas",
+    "publicSubset": "Schémas retenus pour l'activité « {{public}} », qui tient une comptabilité de trésorerie : {{count}} sur {{total}}. Ses recettes et dépenses se suivent par ses factures et règlements ; ses états sont PE01 à PE04.",
+    "showAll": "Voir les {{total}} schémas"
   },
   "projectModelLinks": {
     "title": "Gestion de projet de votre activité",
     "mode": "Mode proposé",
     "open": "Voir le modèle {{id}} en entier",
     "create": "Créer un dossier de projet"
+  },
+  "orgProjects": {
+    "title": "Dossier de projet",
+    "intro": "Le dossier de vos projets, ici dans l'espace de votre organisation : le modèle de projet de votre public, les outils que vous choisissez et ordonnez (SWOT, objectifs SMART, Business Model Canvas, chronogramme, checklist, indicateurs). Les jalons, les coûts, le tableau de bord et les risques restent dans l'espace Projets, à un clic.",
+    "first": "Créer votre premier projet",
+    "openSpace": "Ouvrir l'espace Projets",
+    "dossierOf": "Dossier du projet « {{name}} »"
   }
 }

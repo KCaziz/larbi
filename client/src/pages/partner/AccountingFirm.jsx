@@ -4,6 +4,7 @@ import { BookOpenCheck, UserMinus, UserPlus } from 'lucide-react';
 import { api, clearFirmContext, errorKey, setFirmContext } from '../../lib/api.js';
 import { LedgerSection } from '../entreprise/Ledger.jsx';
 import { TaxSection } from '../entreprise/Tax.jsx';
+import { SmallEntityStatements } from '../entreprise/SmallEntityStatements.jsx';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
@@ -129,6 +130,7 @@ function ClientBooks({ spaceId, businessId, run }) {
   return (
     <>
       <LedgerSection business={entreprise} can={can} run={run} />
+      {can('smallbooks.read') && <SmallEntityStatements business={entreprise} can={can} run={run} />}
       <TaxSection can={can} run={run} currency={entreprise.currency} />
     </>
   );

@@ -1,4 +1,5 @@
 import { officialStatements } from '../services/finLedgerOfficial.js';
+import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSmallEntity.service.js';
 import { prisma } from '../config/prisma.js';
 import { assertSourceActive } from '../services/finSources.service.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
@@ -20,7 +21,7 @@ import {
 } from '../constants/finBusiness.js';
 import { MANDATE_SCOPES, ORGANIZATION_PUBLICS, ORGANIZATION_ROLES } from '../constants/finOrganization.js';
 import { projectFrame } from '../constants/finProjects.js';
-import { addExpense, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, revokeShare, saveDossier, shareProject, updateProject } from '../services/finDiaspora.service.js';
+import { addExpense, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, projectExport, revokeShare, saveDossier, shareProject, swotVersions, updateProject } from '../services/finDiaspora.service.js';
 import {
   addCommitment,
   createAbsence,
@@ -435,6 +436,18 @@ export async function putProjectDossier(req, res) {
   res.json({ projet: await saveDossier(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
 }
 
+// GP-T11: the earlier versions of the project's SWOT.
+export async function getProjectSwotVersions(req, res) {
+  res.json({ versions: await swotVersions(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function getProjectExport(req, res) {
+  const csv = await projectExport(prisma, await resolve(req, 'project.read'), req.params.id);
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="fincludia-dossier-projet.csv"');
+  res.send(csv);
+}
+
 export async function postProjectBudgetApproval(req, res) {
   res.json({ projet: await approveBudget(prisma, await resolve(req, 'project.read'), req.params.id, req.get('if-match')) });
 }
@@ -620,6 +633,17 @@ export async function getLedger(req, res) {
 }
 
 // R45-D: the financial statements in the State's models (EF01, EF02, EF03), N and N−1.
+// test.txt C1 / C2: the statements of a small entity's cash accounting (PE01 to PE04) and its closing inventory.
+export async function getSmallEntityStatements(req, res) {
+  res.json(await smallEntityStatements(prisma, await resolve(req, 'smallbooks.read'), req.query));
+}
+
+export async function putSmallEntityClosing(req, res) {
+  const ctx = await resolve(req, 'smallbooks.write');
+  await saveSmallEntityClosing(prisma, ctx, req.body);
+  res.json(await smallEntityStatements(prisma, ctx, { year: req.body.annee }));
+}
+
 export async function getOfficialStatements(req, res) {
   res.json(await officialStatements(prisma, await resolve(req, 'ledger.read'), req.query));
 }

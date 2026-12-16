@@ -43,3 +43,35 @@ E4. Paiement en ligne des factures des entreprises (Chargily par entreprise) : �
 
 F. MISE EN LIGNE
 F1. Refaire le paquet larbi-en-ligne avec toutes les corrections du 15/12, importer mise-a-jour-base.sql, puis retester les points A à C en ligne.
+
+==================== ÉTAT AU 2026-12-16 : CE QUI RESTE À FAIRE ====================
+Tout le code de A à D est écrit (rien n'est commité). Ce qui reste :
+
+1. TESTS (rien n'a été testé depuis l'arrêt des tests demandé le 16/12)
+   - Jamais testés : D1 (coûts complets), D2 (indicateurs des tableaux de bord), D3 (libellés arabes du plan de comptes), D4 (forme juridique dans la checklist), fin de B5 (prévisionnel 36 mois, trésorerie 13 semaines, commandes et écritures rattachées au projet).
+   - C3 (EF04, EF05, annexe) : tests ciblés passés, mais la suite complète a été arrêtée avant la fin.
+   - À faire une seule fois : tests ciblés + nouveaux tests D1/D2/D4/B5, puis la suite complète (~24 min), puis les parcours e2e touchés avec captures.
+
+2. MISE EN LIGNE (F1)
+   - Refaire le zip : le dernier date de l'étape 3, il manque l'étape 4, B2, B4–B7, C3, D1–D4.
+   - Importer mise-a-jour-base.sql : 4 nouvelles migrations depuis la dernière mise en ligne (project_finance, milestone_hypothesis, project_links, cost_model).
+   - A1 : retester en ligne avec un compte de test de chaque public.
+   - Mettre à jour SUIVI_RECETTE.md (lots D1–D4 et fin de B5).
+
+3. NON FAIT OU PARTIEL
+   - D1 : méthode ABC (coût par activité, manuel 9.3) non faite ; seuls les coûts complets par centres le sont.
+   - D2 : indicateurs encore « non suivi » faute de données dans l'application :
+       profession libérale : temps facturable (pas de saisie des temps) ;
+       cabinet : temps passé (idem) ;
+       startup : CAC (pas de coûts d'acquisition clients) ;
+       micro-import : nombre de voyages ;
+       import-export : rapatriement, apurement, délai de livraison, coût de règlement international, couverture garantie ;
+       PMI : cadence, heures de ligne, goulot, encours, ruptures, énergie, maintenance ;
+       tous publics : pièces manquantes, indice de progression, 5 dimensions.
+   - D4 : pas de module « tâches » par organisation ; les étapes de la forme juridique (J01–J21) sont suivies dans la checklist de la fiche entreprise, avec une alerte si le régime fiscal déclaré ne correspond pas à la forme.
+   - B5 : la trésorerie 13 semaines du projet est tirée du scénario central (hypothèses), pas des mouvements réels.
+
+4. EN ATTENTE
+   - E1 à E4 : réponses du client (label startup, délai CNAS, modèles des publics sans modèle propre, paiement en ligne).
+   - D5 : mise à jour de la liste GAFI/UE dans l'administration à chaque plénière ou règlement.
+   - Points à faire valider par le client : questions obligatoires du profil, modèle GP11 par défaut pour l'import-export, GP04 pour les startups en activité, répartition des charges par fonction (EF04), textes laissés en français (SCF officiel, schémas, référentiel projet).

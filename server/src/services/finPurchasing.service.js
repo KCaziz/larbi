@@ -98,6 +98,7 @@ function orderView(order, { suppliers, items, documents }, now) {
     conditions: order.paymentTerms,
     categorie: order.category,
     projet: order.project,
+    projetId: order.projectId ?? null,
     centreCout: order.costCenter,
     note: order.note,
     approuveLe: order.approvedAt,
@@ -271,6 +272,9 @@ export async function createPurchaseOrder(prisma, ctx, body) {
     const found = await prisma.finBusinessItem.count({ where: { businessId: business.id, id: { in: itemIds } } });
     if (found !== itemIds.length) throw new HttpError(404, 'Item not found', { reason: 'itemNotFound' });
   }
+  // test.txt B5: the project named is one of this organisation's.
+  const linked = body.projectId ? await prisma.finBusinessProject.findFirst({ where: { id: body.projectId, businessId: business.id }, select: { id: true, name: true } }) : null;
+  if (body.projectId && !linked) throw new HttpError(422, 'This project is not one of the organisation', { reason: 'projectNotFound' });
   return prisma.$transaction(async (tx) => {
     const order = await tx.finBusinessPurchaseOrder.create({
       data: {
@@ -282,7 +286,8 @@ export async function createPurchaseOrder(prisma, ctx, body) {
         // The supplier's usual terms, unless the order says otherwise.
         paymentTerms: body.paymentTerms ?? supplier.paymentTerms ?? null,
         category: body.category ?? null,
-        project: body.project ?? null,
+        project: body.project ?? linked?.name ?? null,
+        projectId: linked?.id ?? null,
         costCenter: body.costCenter ?? null,
         note: body.note ?? null,
         createdById: ctx.member.userId,

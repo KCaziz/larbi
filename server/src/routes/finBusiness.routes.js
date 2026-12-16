@@ -41,8 +41,8 @@ import {
   firmReviewSchema,
 } from '../validation/finBusiness.schemas.js';
 import { Router } from 'express';
-import { getAnalytics, getDepots, getSalesOrders, postCostCenter, postDelivery, postDepot, postInventory, postSalesInvoice, postSalesOrder, postSalesOrderStep, postTransfer, putAllocationKeys, putAssignment, putMinStock } from '../controllers/finErp.controller.js';
-import { allocationKeysSchema, analyticsQuerySchema, assignmentSchema, costCenterSchema, createSalesOrderSchema, deliverySchema, depotSchema, inventorySchema, minStockSchema, salesInvoiceSchema, salesOrderStepSchema, transferSchema } from '../validation/finPurchasing.schemas.js';
+import { getAnalytics, getCostModelOf, putCostModel, getDepots, getSalesOrders, postCostCenter, postDelivery, postDepot, postInventory, postSalesInvoice, postSalesOrder, postSalesOrderStep, postTransfer, putAllocationKeys, putAssignment, putMinStock } from '../controllers/finErp.controller.js';
+import { allocationKeysSchema, analyticsQuerySchema, assignmentSchema, costModelQuerySchema, costModelSchema, costCenterSchema, createSalesOrderSchema, deliverySchema, depotSchema, inventorySchema, minStockSchema, salesInvoiceSchema, salesOrderStepSchema, transferSchema } from '../validation/finPurchasing.schemas.js';
 import { getPurchasing, postPurchaseInvoice, postPurchaseOrder, postPurchaseOrderStep, postReception, putSupplierRisk, putSupplierTerms } from '../controllers/finPurchasing.controller.js';
 import { createPurchaseOrderSchema, purchaseInvoiceSchema, purchaseOrderStepSchema, purchasingQuerySchema, receptionSchema, supplierRiskSchema, supplierTermsSchema } from '../validation/finPurchasing.schemas.js';
 import { getCapacityCsv, getProduction, getSimulation, getSteering, postBom, postBomValidation, postConsumption, postDowntime, postCapexProject, postQualityCheck, postSite, postWorkOrder, postWorkOrderStep, putCapacityPlan, putEnergyReading, putCapexProject, putQualityCost, putSite } from '../controllers/finProduction.controller.js';
@@ -91,6 +91,8 @@ import {
   getPatrimony,
   getProjects,
   putProjectDossier,
+  getProjectSwotVersions,
+  getProjectExport,
   postExpense,
   postExpenseStep,
   postHolding,
@@ -199,6 +201,8 @@ import {
   getLedger,
   getLedgerEntries,
   getOfficialStatements,
+  getSmallEntityStatements,
+  putSmallEntityClosing,
   getLedgerAccount,
   postLedgerEntry,
   putLedgerEntry,
@@ -293,6 +297,7 @@ import {
   cohortInviteSchema,
   payrollAccessSchema,
   yearQuerySchema,
+  smallEntityClosingSchema,
   staffQuerySchema,
   timesheetSchema,
   skillSchema,
@@ -331,8 +336,8 @@ import { getCreation, getValidation, postCreationDone, postHypothesis, putCreati
 import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
 import { getAeFormalities, putAeFormalities, putAeStep } from '../controllers/finAeFormalities.controller.js';
 import { aeFormalitiesSchema, aeStepSchema } from '../validation/finBusiness.schemas.js';
-import { getChecklist, putChecklistAction, putChecklistPublics } from '../controllers/finReferentiel.controller.js';
-import { checklistActionSchema, checklistPublicsSchema } from '../validation/finBusiness.schemas.js';
+import { getChecklist, putChecklistAction, putChecklistForm, putChecklistPublics } from '../controllers/finReferentiel.controller.js';
+import { checklistActionSchema, checklistFormSchema, checklistPublicsSchema } from '../validation/finBusiness.schemas.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
 import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
@@ -498,6 +503,8 @@ router.get('/entreprise/analytique', validateQuery(analyticsQuerySchema), asyncR
 router.post('/entreprise/analytique/centres', validateBody(costCenterSchema), once, asyncRoute(postCostCenter));
 router.put('/entreprise/analytique/affectations', validateBody(assignmentSchema), asyncRoute(putAssignment));
 router.put('/entreprise/analytique/cles', validateBody(allocationKeysSchema), asyncRoute(putAllocationKeys));
+router.get('/entreprise/analytique/couts-complets', validateQuery(costModelQuerySchema), asyncRoute(getCostModelOf));
+router.put('/entreprise/analytique/couts-complets', validateQuery(costModelQuerySchema), validateBody(costModelSchema), asyncRoute(putCostModel));
 router.get('/entreprise/budgets', validateQuery(budgetQuerySchema), asyncRoute(getBudgets));
 router.put('/entreprise/budgets', validateBody(setBudgetSchema), asyncRoute(putBudget));
 router.get('/entreprise/tresorerie', validateQuery(cashPlanQuerySchema), asyncRoute(getCashPlan));
@@ -529,6 +536,8 @@ router.get('/entreprise/projets', asyncRoute(getProjects));
 router.post('/entreprise/projets', validateBody(createProjectSchema), once, asyncRoute(postProject));
 router.put('/entreprise/projets/:id', validateBody(updateProjectSchema), asyncRoute(putProject));
 router.put('/entreprise/projets/:id/dossier', validateBody(projectDossierSchema), asyncRoute(putProjectDossier));
+router.get('/entreprise/projets/:id/dossier/swot-versions', asyncRoute(getProjectSwotVersions));
+router.get('/entreprise/projets/:id/export', asyncRoute(getProjectExport));
 // R42 (2026-12-09), ECR-0178: the reference budget, approved by a manager.
 router.post('/entreprise/projets/:id/budget/approuver', once, asyncRoute(postProjectBudgetApproval));
 router.post('/entreprise/projets/:id/jalons', validateBody(createMilestoneSchema), once, asyncRoute(postMilestone));
@@ -717,6 +726,7 @@ router.put('/entreprise/demarches/etapes/:key', validateBody(aeStepSchema), asyn
 // R44-07: the checklists of the « Référentiel Algérie 2026 ».
 router.get('/entreprise/checklist', asyncRoute(getChecklist));
 router.put('/entreprise/checklist/publics', validateBody(checklistPublicsSchema), asyncRoute(putChecklistPublics));
+router.put('/entreprise/checklist/forme', validateBody(checklistFormSchema), asyncRoute(putChecklistForm));
 router.put('/entreprise/checklist/actions/:action', validateBody(checklistActionSchema), asyncRoute(putChecklistAction));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
@@ -788,6 +798,9 @@ router.put('/entreprise/paie/lots/:id/bulletins/:sub', validateBody(payslipUpdat
 router.post('/entreprise/paie/lots/:id/:step(recalculer|valider|rouvrir|cloturer)', asyncRoute(postPayrollStep));
 router.get('/entreprise/compta', validateQuery(ledgerQuerySchema), asyncRoute(getLedger));
 router.get('/entreprise/compta/etats-officiels', validateQuery(yearQuerySchema), asyncRoute(getOfficialStatements));
+// test.txt C1 / C2 (2026-12-16): the small entities' cash accounting — PE01 to PE04 and the closing inventory.
+router.get('/entreprise/etats-petites-entites', validateQuery(yearQuerySchema), asyncRoute(getSmallEntityStatements));
+router.put('/entreprise/etats-petites-entites', validateBody(smallEntityClosingSchema), asyncRoute(putSmallEntityClosing));
 router.get('/entreprise/compta/ecritures', validateQuery(ledgerQuerySchema), asyncRoute(getLedgerEntries));
 router.get('/entreprise/compta/grand-livre', validateQuery(ledgerQuerySchema), asyncRoute(getLedgerAccount));
 router.post('/entreprise/compta/ecritures', validateBody(ledgerEntrySchema), once, asyncRoute(postLedgerEntry));

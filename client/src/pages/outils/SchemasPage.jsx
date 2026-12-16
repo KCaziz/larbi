@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Workflow } from 'lucide-react';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
@@ -13,7 +13,7 @@ import Section from '../../components/ui/Section.jsx';
 import { FiscalSocialTabs } from './FiscalSocialPage.jsx';
 import DocumentReader from './DocumentReader.jsx';
 import { matches } from './referentielData.js';
-import { SCHEMA_CHAPTERS, loadSchemas } from './schemaChapters.js';
+import { SCHEMA_CHAPTERS, SCHEMAS_OF_PUBLIC, loadSchemas } from './schemaChapters.js';
 import './FiscalSocial.css';
 
 // R45-D (2026-12-15, complément 2): « le document schéma comptable … les schémas comptables dépendent de chaque
@@ -62,6 +62,10 @@ export default function SchemasPage() {
   const { hash } = useLocation();
   const [params, setParams] = useSearchParams();
   const chapter = params.get('chapitre') ?? '';
+  // test.txt A4: opened from a public keeping a cash accounting, only its schemes (« Voir les 185 » lifts it).
+  const publicKey = params.get('public') ?? '';
+  const subset = SCHEMAS_OF_PUBLIC[publicKey] ?? null;
+  const keep = (next) => setParams({ ...(next.chapitre ? { chapitre: next.chapitre } : {}), ...(next.public ? { public: next.public } : {}) }, { replace: true });
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState('schemas');
   const [state, setState] = useState({ data: null, failed: false });
@@ -78,8 +82,8 @@ export default function SchemasPage() {
   const data = state.data;
   const found = useMemo(() => {
     if (!data) return [];
-    return data.schemas.filter((s) => (!chapter || s.chapter === chapter) && matches(query, [s.id, s.title, s.note, ...[...s.debit, ...s.credit].map((l) => `${l.account} ${l.label}`)]));
-  }, [data, chapter, query]);
+    return data.schemas.filter((s) => (!subset || subset.includes(s.id)) && (!chapter || s.chapter === chapter) && matches(query, [s.id, s.title, s.note, ...[...s.debit, ...s.credit].map((l) => `${l.account} ${l.label}`)]));
+  }, [data, chapter, query, subset]);
   useEffect(() => {
     if (!data || !hash) return;
     document.getElementById(`schema-${decodeURIComponent(hash.slice(1))}`)?.scrollIntoView({ block: 'start' });
@@ -112,7 +116,7 @@ export default function SchemasPage() {
               </div>
               <div className="form-field">
                 <label htmlFor="schemas-chapter">{fieldLabel(t('schemas.chapter'))}</label>
-                <select id="schemas-chapter" value={chapter} onChange={(e) => setParams(e.target.value ? { chapitre: e.target.value } : {}, { replace: true })}>
+                <select id="schemas-chapter" value={chapter} onChange={(e) => keep({ chapitre: e.target.value, public: subset ? publicKey : '' })}>
                   <option value="">{t('schemas.allChapters')}</option>
                   {SCHEMA_CHAPTERS.map((c) => (
                     <option key={c} value={c}>
@@ -122,6 +126,14 @@ export default function SchemasPage() {
                 </select>
               </div>
             </div>
+            {subset && (
+              <Notice variant="info">
+                {t('schemas.publicSubset', { public: t(`business.org.publics.${publicKey}`), count: subset.length, total: data.schemas.length })}{' '}
+                <Link to={{ search: chapter ? `?chapitre=${chapter}` : '' }} replace>
+                  {t('schemas.showAll', { total: data.schemas.length })}
+                </Link>
+              </Notice>
+            )}
             <p className="tools-count" aria-live="polite">
               {t('schemas.count', { count: found.length })}
             </p>

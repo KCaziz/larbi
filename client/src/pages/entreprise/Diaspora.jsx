@@ -260,16 +260,25 @@ export function Milestone({ m, manage, contribute, onStep }) {
   const { t, i18n } = useTranslation();
   const [proof, setProof] = useState('');
   const late = m.dueAt && new Date(m.dueAt) < new Date(today()) && m.status !== 'accepted';
+  // GP-T08: a milestone resting on an invalidated hypothesis is blocked; the result of the test is the decision.
+  const blocked = m.hypothesis?.status === 'invalidee';
   return (
-    <li className={`dia-status-${m.status}`}>
+    <li className={`dia-status-${m.status}`} data-milestone={m.id}>
       <span>
         <strong>{m.label}</strong> <span className="inv-muted">· {t('business.dia.weight', { n: m.weight })}</span>
         {m.dueAt && <span className={late ? 'business-document-warning' : 'inv-muted'}> · {formatDate(i18n.language, m.dueAt)}</span>}
         {m.proofRef && <span className="inv-muted"> · {t('business.dia.proof', { ref: m.proofRef })}</span>}
+        {m.hypothesis && !blocked && <span className="inv-muted"> · {t('business.dia.restsOn', { statement: m.hypothesis.statement, status: t(`startupValidation.statuses.${m.hypothesis.status}`) })}</span>}
+        {blocked && (
+          <span className="business-document-warning milestone-blocked" role="status">
+            {' '}
+            · {t('business.dia.blockedBy', { statement: m.hypothesis.statement, result: m.hypothesis.result ?? '', date: m.hypothesis.testedAt ? formatDate(i18n.language, m.hypothesis.testedAt) : '' })}
+          </span>
+        )}
       </span>
       <span className="dia-actions">
-        <span className="business-document-state">{t(`business.dia.milestoneStatuses.${m.status}`)}</span>
-        {contribute && ['planned', 'rejected'].includes(m.status) && (
+        <span className="business-document-state">{blocked && m.status !== 'accepted' ? t('business.dia.blocked') : t(`business.dia.milestoneStatuses.${m.status}`)}</span>
+        {contribute && !blocked && ['planned', 'rejected'].includes(m.status) && (
           <>
             <input aria-label={t('business.dia.proofRef')} placeholder={t('business.dia.proofRef')} value={proof} onChange={(e) => setProof(e.target.value)} maxLength={160} />
             <Button type="button" variant="ghost" onClick={() => proof.trim() && onStep('declarer', { proofRef: proof.trim() }, 'business.dia.declared')}>
@@ -279,10 +288,12 @@ export function Milestone({ m, manage, contribute, onStep }) {
         )}
         {manage && m.status === 'declared' && (
           <>
-            <Button type="button" variant="ghost" onClick={() => onStep('accepter', {}, 'business.dia.accepted')}>
-              <Check size={16} aria-hidden="true" />
-              {t('business.dia.accept')}
-            </Button>
+            {!blocked && (
+              <Button type="button" variant="ghost" onClick={() => onStep('accepter', {}, 'business.dia.accepted')}>
+                <Check size={16} aria-hidden="true" />
+                {t('business.dia.accept')}
+              </Button>
+            )}
             <Button type="button" variant="ghost" onClick={() => onStep('refuser', {}, 'business.dia.refused')}>
               <X size={16} aria-hidden="true" />
               {t('business.dia.refuse')}
@@ -294,19 +305,19 @@ export function Milestone({ m, manage, contribute, onStep }) {
   );
 }
 
-export function NewMilestone({ base, run }) {
+export function NewMilestone({ base, run, hypotheses = [] }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ label: '', weight: '1', dueAt: '' });
+  const [form, setForm] = useState({ label: '', weight: '1', dueAt: '', hypothesisId: '' });
   const [key, setKey] = useState(newIdempotencyKey);
   return (
     <form
       className="business-form business-payment"
       onSubmit={async (event) => {
         event.preventDefault();
-        const body = { label: form.label.trim(), weight: Number(form.weight), ...(form.dueAt ? { dueAt: iso(form.dueAt) } : {}) };
+        const body = { label: form.label.trim(), weight: Number(form.weight), ...(form.dueAt ? { dueAt: iso(form.dueAt) } : {}), ...(form.hypothesisId ? { hypothesisId: form.hypothesisId } : {}) };
         if (await run(() => api.post(`${base}/jalons`, body, { idempotencyKey: key }), 'business.dia.milestoneCreated')) {
           setKey(newIdempotencyKey());
-          setForm({ label: '', weight: '1', dueAt: '' });
+          setForm({ label: '', weight: '1', dueAt: '', hypothesisId: '' });
         }
       }}
     >
@@ -322,6 +333,19 @@ export function NewMilestone({ base, run }) {
         {fieldLabel(t('business.dia.dueAt'))}
         <DateInput value={form.dueAt} onChange={(e) => setForm((p) => ({ ...p, dueAt: e.target.value }))} />
       </label>
+      {hypotheses.length > 0 && (
+        <label>
+          {fieldLabel(t('business.dia.hypothesis'))}
+          <select id="milestone-hypothesis" value={form.hypothesisId} onChange={(e) => setForm((p) => ({ ...p, hypothesisId: e.target.value }))}>
+            <option value="">{t('business.dia.noHypothesis')}</option>
+            {hypotheses.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.statement}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <Button type="submit" variant="secondary">
         <Plus size={16} aria-hidden="true" />
         {t('business.dia.addMilestone')}

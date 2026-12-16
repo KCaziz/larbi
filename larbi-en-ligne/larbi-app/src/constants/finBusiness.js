@@ -148,12 +148,13 @@ export const BUSINESS_BLOCKED_STATEMENTS = [
   {
     key: 'balance_sheet',
     label: 'Bilan',
-    needs: 'Plan comptable et règles de présentation du Système Comptable Financier algérien (classes, rubriques, règles d’évaluation).',
+    // test.txt C1 (2026-12-16): the statements now exist — say where, not what « is missing ».
+    needs: 'Produit depuis la comptabilité, pas depuis ce tableau de trésorerie : États officiels EF01 et EF02 pour les publics qui tiennent des livres, situation PE01 ou PE02 pour les petites entités en comptabilité de trésorerie.',
   },
   {
     key: 'income_statement',
     label: 'Compte de résultat',
-    needs: 'Mêmes règles, plus le rattachement des charges et produits à l’exercice — un résultat n’est pas une différence d’encaissements.',
+    needs: 'Produit depuis la comptabilité : EF03 pour les publics qui tiennent des livres, compte de résultat simplifié PE03 (recettes moins dépenses, corrigé à la clôture) pour les petites entités. Un résultat n’est pas une simple différence d’encaissements.',
   },
   {
     key: 'vat_return',

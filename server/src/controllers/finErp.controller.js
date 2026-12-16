@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { HttpError } from '../utils/httpError.js';
+import { getCostModel, saveCostModel } from '../services/finCostModel.service.js';
 import {
   analyticsOverview,
   assignDocument,
@@ -40,3 +41,8 @@ export const getAnalytics = async (req, res) => res.json(await analyticsOverview
 export const postCostCenter = async (req, res) => res.status(201).json({ centre: await createCostCenter(prisma, await resolve(req, 'analytics.write'), req.body) });
 export const putAssignment = async (req, res) => res.json({ document: await assignDocument(prisma, await resolve(req, 'analytics.write'), req.body) });
 export const putAllocationKeys = async (req, res) => res.json(await setAllocationKeys(prisma, await resolve(req, 'analytics.write'), req.body));
+
+// test.txt D1: the full-cost calculation of a year — read with the analytics, kept by those who may change them.
+const yearOf = (req) => req.query.annee ?? new Date().getUTCFullYear();
+export const getCostModelOf = async (req, res) => res.json(await getCostModel(prisma, await resolve(req, 'analytics.read'), yearOf(req)));
+export const putCostModel = async (req, res) => res.json(await saveCostModel(prisma, await resolve(req, 'analytics.write'), yearOf(req), req.body));

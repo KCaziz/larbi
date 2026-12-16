@@ -924,6 +924,11 @@ export type FinBusinessRecurringRun = $Result.DefaultSelection<Prisma.$FinBusine
  */
 export type FinBusinessSupplyOffer = $Result.DefaultSelection<Prisma.$FinBusinessSupplyOfferPayload>
 /**
+ * Model FinSmallEntityClosing
+ * 
+ */
+export type FinSmallEntityClosing = $Result.DefaultSelection<Prisma.$FinSmallEntityClosingPayload>
+/**
  * Model FinBusinessCashDay
  * 
  */
@@ -3116,6 +3121,16 @@ export class PrismaClient<
   get finBusinessSupplyOffer(): Prisma.FinBusinessSupplyOfferDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.finSmallEntityClosing`: Exposes CRUD operations for the **FinSmallEntityClosing** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FinSmallEntityClosings
+    * const finSmallEntityClosings = await prisma.finSmallEntityClosing.findMany()
+    * ```
+    */
+  get finSmallEntityClosing(): Prisma.FinSmallEntityClosingDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.finBusinessCashDay`: Exposes CRUD operations for the **FinBusinessCashDay** model.
     * Example usage:
     * ```ts
@@ -4243,6 +4258,7 @@ export namespace Prisma {
     FinBusinessRecurringContract: 'FinBusinessRecurringContract',
     FinBusinessRecurringRun: 'FinBusinessRecurringRun',
     FinBusinessSupplyOffer: 'FinBusinessSupplyOffer',
+    FinSmallEntityClosing: 'FinSmallEntityClosing',
     FinBusinessCashDay: 'FinBusinessCashDay',
     FinBusinessCashEntry: 'FinBusinessCashEntry',
     FinBusinessProductionSite: 'FinBusinessProductionSite',
@@ -4308,7 +4324,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity" | "tradeCountry" | "tradeCountryChange"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finSmallEntityClosing" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity" | "tradeCountry" | "tradeCountryChange"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -16324,6 +16340,72 @@ export namespace Prisma {
           }
         }
       }
+      FinSmallEntityClosing: {
+        payload: Prisma.$FinSmallEntityClosingPayload<ExtArgs>
+        fields: Prisma.FinSmallEntityClosingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FinSmallEntityClosingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FinSmallEntityClosingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>
+          }
+          findFirst: {
+            args: Prisma.FinSmallEntityClosingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FinSmallEntityClosingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>
+          }
+          findMany: {
+            args: Prisma.FinSmallEntityClosingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>[]
+          }
+          create: {
+            args: Prisma.FinSmallEntityClosingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>
+          }
+          createMany: {
+            args: Prisma.FinSmallEntityClosingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FinSmallEntityClosingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>
+          }
+          update: {
+            args: Prisma.FinSmallEntityClosingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>
+          }
+          deleteMany: {
+            args: Prisma.FinSmallEntityClosingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FinSmallEntityClosingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FinSmallEntityClosingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinSmallEntityClosingPayload>
+          }
+          aggregate: {
+            args: Prisma.FinSmallEntityClosingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFinSmallEntityClosing>
+          }
+          groupBy: {
+            args: Prisma.FinSmallEntityClosingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FinSmallEntityClosingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FinSmallEntityClosingCountArgs<ExtArgs>
+            result: $Utils.Optional<FinSmallEntityClosingCountAggregateOutputType> | number
+          }
+        }
+      }
       FinBusinessCashDay: {
         payload: Prisma.$FinBusinessCashDayPayload<ExtArgs>
         fields: Prisma.FinBusinessCashDayFieldRefs
@@ -19929,6 +20011,7 @@ export namespace Prisma {
     finBusinessRecurringContract?: FinBusinessRecurringContractOmit
     finBusinessRecurringRun?: FinBusinessRecurringRunOmit
     finBusinessSupplyOffer?: FinBusinessSupplyOfferOmit
+    finSmallEntityClosing?: FinSmallEntityClosingOmit
     finBusinessCashDay?: FinBusinessCashDayOmit
     finBusinessCashEntry?: FinBusinessCashEntryOmit
     finBusinessProductionSite?: FinBusinessProductionSiteOmit
@@ -21902,6 +21985,7 @@ export namespace Prisma {
     holdings: number
     partnerRequests: number
     employees: number
+    smallEntityClosings: number
     campaigns: number
     payrollRuns: number
     ledgerAccounts: number
@@ -21977,6 +22061,7 @@ export namespace Prisma {
     holdings?: boolean | FinBusinessCountOutputTypeCountHoldingsArgs
     partnerRequests?: boolean | FinBusinessCountOutputTypeCountPartnerRequestsArgs
     employees?: boolean | FinBusinessCountOutputTypeCountEmployeesArgs
+    smallEntityClosings?: boolean | FinBusinessCountOutputTypeCountSmallEntityClosingsArgs
     campaigns?: boolean | FinBusinessCountOutputTypeCountCampaignsArgs
     payrollRuns?: boolean | FinBusinessCountOutputTypeCountPayrollRunsArgs
     ledgerAccounts?: boolean | FinBusinessCountOutputTypeCountLedgerAccountsArgs
@@ -22300,6 +22385,13 @@ export namespace Prisma {
    */
   export type FinBusinessCountOutputTypeCountEmployeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FinBusinessEmployeeWhereInput
+  }
+
+  /**
+   * FinBusinessCountOutputType without action
+   */
+  export type FinBusinessCountOutputTypeCountSmallEntityClosingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinSmallEntityClosingWhereInput
   }
 
   /**
@@ -107629,6 +107721,7 @@ export namespace Prisma {
     holdings?: boolean | FinBusiness$holdingsArgs<ExtArgs>
     partnerRequests?: boolean | FinBusiness$partnerRequestsArgs<ExtArgs>
     employees?: boolean | FinBusiness$employeesArgs<ExtArgs>
+    smallEntityClosings?: boolean | FinBusiness$smallEntityClosingsArgs<ExtArgs>
     campaigns?: boolean | FinBusiness$campaignsArgs<ExtArgs>
     payrollRuns?: boolean | FinBusiness$payrollRunsArgs<ExtArgs>
     ledgerAccounts?: boolean | FinBusiness$ledgerAccountsArgs<ExtArgs>
@@ -107752,6 +107845,7 @@ export namespace Prisma {
     holdings?: boolean | FinBusiness$holdingsArgs<ExtArgs>
     partnerRequests?: boolean | FinBusiness$partnerRequestsArgs<ExtArgs>
     employees?: boolean | FinBusiness$employeesArgs<ExtArgs>
+    smallEntityClosings?: boolean | FinBusiness$smallEntityClosingsArgs<ExtArgs>
     campaigns?: boolean | FinBusiness$campaignsArgs<ExtArgs>
     payrollRuns?: boolean | FinBusiness$payrollRunsArgs<ExtArgs>
     ledgerAccounts?: boolean | FinBusiness$ledgerAccountsArgs<ExtArgs>
@@ -107834,6 +107928,7 @@ export namespace Prisma {
       holdings: Prisma.$FinBusinessHoldingPayload<ExtArgs>[]
       partnerRequests: Prisma.$FinPartnerRequestPayload<ExtArgs>[]
       employees: Prisma.$FinBusinessEmployeePayload<ExtArgs>[]
+      smallEntityClosings: Prisma.$FinSmallEntityClosingPayload<ExtArgs>[]
       campaigns: Prisma.$FinBusinessCampaignPayload<ExtArgs>[]
       payrollRuns: Prisma.$FinPayrollRunPayload<ExtArgs>[]
       ledgerAccounts: Prisma.$FinLedgerAccountPayload<ExtArgs>[]
@@ -108289,6 +108384,7 @@ export namespace Prisma {
     holdings<T extends FinBusiness$holdingsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$holdingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessHoldingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     partnerRequests<T extends FinBusiness$partnerRequestsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$partnerRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinPartnerRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     employees<T extends FinBusiness$employeesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessEmployeePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    smallEntityClosings<T extends FinBusiness$smallEntityClosingsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$smallEntityClosingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     campaigns<T extends FinBusiness$campaignsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     payrollRuns<T extends FinBusiness$payrollRunsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$payrollRunsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinPayrollRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ledgerAccounts<T extends FinBusiness$ledgerAccountsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$ledgerAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinLedgerAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -109749,6 +109845,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinBusinessEmployeeScalarFieldEnum | FinBusinessEmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusiness.smallEntityClosings
+   */
+  export type FinBusiness$smallEntityClosingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    where?: FinSmallEntityClosingWhereInput
+    orderBy?: FinSmallEntityClosingOrderByWithRelationInput | FinSmallEntityClosingOrderByWithRelationInput[]
+    cursor?: FinSmallEntityClosingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FinSmallEntityClosingScalarFieldEnum | FinSmallEntityClosingScalarFieldEnum[]
   }
 
   /**
@@ -222521,6 +222641,1007 @@ export namespace Prisma {
 
 
   /**
+   * Model FinSmallEntityClosing
+   */
+
+  export type AggregateFinSmallEntityClosing = {
+    _count: FinSmallEntityClosingCountAggregateOutputType | null
+    _avg: FinSmallEntityClosingAvgAggregateOutputType | null
+    _sum: FinSmallEntityClosingSumAggregateOutputType | null
+    _min: FinSmallEntityClosingMinAggregateOutputType | null
+    _max: FinSmallEntityClosingMaxAggregateOutputType | null
+  }
+
+  export type FinSmallEntityClosingAvgAggregateOutputType = {
+    year: number | null
+    version: number | null
+  }
+
+  export type FinSmallEntityClosingSumAggregateOutputType = {
+    year: number | null
+    version: number | null
+  }
+
+  export type FinSmallEntityClosingMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    year: number | null
+    updatedById: string | null
+    version: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinSmallEntityClosingMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    year: number | null
+    updatedById: string | null
+    version: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinSmallEntityClosingCountAggregateOutputType = {
+    id: number
+    businessId: number
+    year: number
+    values: number
+    updatedById: number
+    version: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FinSmallEntityClosingAvgAggregateInputType = {
+    year?: true
+    version?: true
+  }
+
+  export type FinSmallEntityClosingSumAggregateInputType = {
+    year?: true
+    version?: true
+  }
+
+  export type FinSmallEntityClosingMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    year?: true
+    updatedById?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinSmallEntityClosingMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    year?: true
+    updatedById?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinSmallEntityClosingCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    year?: true
+    values?: true
+    updatedById?: true
+    version?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FinSmallEntityClosingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinSmallEntityClosing to aggregate.
+     */
+    where?: FinSmallEntityClosingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinSmallEntityClosings to fetch.
+     */
+    orderBy?: FinSmallEntityClosingOrderByWithRelationInput | FinSmallEntityClosingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FinSmallEntityClosingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinSmallEntityClosings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinSmallEntityClosings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FinSmallEntityClosings
+    **/
+    _count?: true | FinSmallEntityClosingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FinSmallEntityClosingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FinSmallEntityClosingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FinSmallEntityClosingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FinSmallEntityClosingMaxAggregateInputType
+  }
+
+  export type GetFinSmallEntityClosingAggregateType<T extends FinSmallEntityClosingAggregateArgs> = {
+        [P in keyof T & keyof AggregateFinSmallEntityClosing]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFinSmallEntityClosing[P]>
+      : GetScalarType<T[P], AggregateFinSmallEntityClosing[P]>
+  }
+
+
+
+
+  export type FinSmallEntityClosingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinSmallEntityClosingWhereInput
+    orderBy?: FinSmallEntityClosingOrderByWithAggregationInput | FinSmallEntityClosingOrderByWithAggregationInput[]
+    by: FinSmallEntityClosingScalarFieldEnum[] | FinSmallEntityClosingScalarFieldEnum
+    having?: FinSmallEntityClosingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FinSmallEntityClosingCountAggregateInputType | true
+    _avg?: FinSmallEntityClosingAvgAggregateInputType
+    _sum?: FinSmallEntityClosingSumAggregateInputType
+    _min?: FinSmallEntityClosingMinAggregateInputType
+    _max?: FinSmallEntityClosingMaxAggregateInputType
+  }
+
+  export type FinSmallEntityClosingGroupByOutputType = {
+    id: string
+    businessId: string
+    year: number
+    values: JsonValue
+    updatedById: string | null
+    version: number
+    createdAt: Date
+    updatedAt: Date
+    _count: FinSmallEntityClosingCountAggregateOutputType | null
+    _avg: FinSmallEntityClosingAvgAggregateOutputType | null
+    _sum: FinSmallEntityClosingSumAggregateOutputType | null
+    _min: FinSmallEntityClosingMinAggregateOutputType | null
+    _max: FinSmallEntityClosingMaxAggregateOutputType | null
+  }
+
+  type GetFinSmallEntityClosingGroupByPayload<T extends FinSmallEntityClosingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FinSmallEntityClosingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FinSmallEntityClosingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FinSmallEntityClosingGroupByOutputType[P]>
+            : GetScalarType<T[P], FinSmallEntityClosingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FinSmallEntityClosingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    year?: boolean
+    values?: boolean
+    updatedById?: boolean
+    version?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["finSmallEntityClosing"]>
+
+
+
+  export type FinSmallEntityClosingSelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    year?: boolean
+    values?: boolean
+    updatedById?: boolean
+    version?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FinSmallEntityClosingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "year" | "values" | "updatedById" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["finSmallEntityClosing"]>
+  export type FinSmallEntityClosingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }
+
+  export type $FinSmallEntityClosingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FinSmallEntityClosing"
+    objects: {
+      business: Prisma.$FinBusinessPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      year: number
+      values: Prisma.JsonValue
+      updatedById: string | null
+      version: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["finSmallEntityClosing"]>
+    composites: {}
+  }
+
+  type FinSmallEntityClosingGetPayload<S extends boolean | null | undefined | FinSmallEntityClosingDefaultArgs> = $Result.GetResult<Prisma.$FinSmallEntityClosingPayload, S>
+
+  type FinSmallEntityClosingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FinSmallEntityClosingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FinSmallEntityClosingCountAggregateInputType | true
+    }
+
+  export interface FinSmallEntityClosingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FinSmallEntityClosing'], meta: { name: 'FinSmallEntityClosing' } }
+    /**
+     * Find zero or one FinSmallEntityClosing that matches the filter.
+     * @param {FinSmallEntityClosingFindUniqueArgs} args - Arguments to find a FinSmallEntityClosing
+     * @example
+     * // Get one FinSmallEntityClosing
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FinSmallEntityClosingFindUniqueArgs>(args: SelectSubset<T, FinSmallEntityClosingFindUniqueArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FinSmallEntityClosing that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FinSmallEntityClosingFindUniqueOrThrowArgs} args - Arguments to find a FinSmallEntityClosing
+     * @example
+     * // Get one FinSmallEntityClosing
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FinSmallEntityClosingFindUniqueOrThrowArgs>(args: SelectSubset<T, FinSmallEntityClosingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinSmallEntityClosing that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingFindFirstArgs} args - Arguments to find a FinSmallEntityClosing
+     * @example
+     * // Get one FinSmallEntityClosing
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FinSmallEntityClosingFindFirstArgs>(args?: SelectSubset<T, FinSmallEntityClosingFindFirstArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinSmallEntityClosing that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingFindFirstOrThrowArgs} args - Arguments to find a FinSmallEntityClosing
+     * @example
+     * // Get one FinSmallEntityClosing
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FinSmallEntityClosingFindFirstOrThrowArgs>(args?: SelectSubset<T, FinSmallEntityClosingFindFirstOrThrowArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FinSmallEntityClosings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FinSmallEntityClosings
+     * const finSmallEntityClosings = await prisma.finSmallEntityClosing.findMany()
+     * 
+     * // Get first 10 FinSmallEntityClosings
+     * const finSmallEntityClosings = await prisma.finSmallEntityClosing.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const finSmallEntityClosingWithIdOnly = await prisma.finSmallEntityClosing.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FinSmallEntityClosingFindManyArgs>(args?: SelectSubset<T, FinSmallEntityClosingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FinSmallEntityClosing.
+     * @param {FinSmallEntityClosingCreateArgs} args - Arguments to create a FinSmallEntityClosing.
+     * @example
+     * // Create one FinSmallEntityClosing
+     * const FinSmallEntityClosing = await prisma.finSmallEntityClosing.create({
+     *   data: {
+     *     // ... data to create a FinSmallEntityClosing
+     *   }
+     * })
+     * 
+     */
+    create<T extends FinSmallEntityClosingCreateArgs>(args: SelectSubset<T, FinSmallEntityClosingCreateArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FinSmallEntityClosings.
+     * @param {FinSmallEntityClosingCreateManyArgs} args - Arguments to create many FinSmallEntityClosings.
+     * @example
+     * // Create many FinSmallEntityClosings
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FinSmallEntityClosingCreateManyArgs>(args?: SelectSubset<T, FinSmallEntityClosingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FinSmallEntityClosing.
+     * @param {FinSmallEntityClosingDeleteArgs} args - Arguments to delete one FinSmallEntityClosing.
+     * @example
+     * // Delete one FinSmallEntityClosing
+     * const FinSmallEntityClosing = await prisma.finSmallEntityClosing.delete({
+     *   where: {
+     *     // ... filter to delete one FinSmallEntityClosing
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FinSmallEntityClosingDeleteArgs>(args: SelectSubset<T, FinSmallEntityClosingDeleteArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FinSmallEntityClosing.
+     * @param {FinSmallEntityClosingUpdateArgs} args - Arguments to update one FinSmallEntityClosing.
+     * @example
+     * // Update one FinSmallEntityClosing
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FinSmallEntityClosingUpdateArgs>(args: SelectSubset<T, FinSmallEntityClosingUpdateArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FinSmallEntityClosings.
+     * @param {FinSmallEntityClosingDeleteManyArgs} args - Arguments to filter FinSmallEntityClosings to delete.
+     * @example
+     * // Delete a few FinSmallEntityClosings
+     * const { count } = await prisma.finSmallEntityClosing.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FinSmallEntityClosingDeleteManyArgs>(args?: SelectSubset<T, FinSmallEntityClosingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FinSmallEntityClosings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FinSmallEntityClosings
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FinSmallEntityClosingUpdateManyArgs>(args: SelectSubset<T, FinSmallEntityClosingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FinSmallEntityClosing.
+     * @param {FinSmallEntityClosingUpsertArgs} args - Arguments to update or create a FinSmallEntityClosing.
+     * @example
+     * // Update or create a FinSmallEntityClosing
+     * const finSmallEntityClosing = await prisma.finSmallEntityClosing.upsert({
+     *   create: {
+     *     // ... data to create a FinSmallEntityClosing
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FinSmallEntityClosing we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FinSmallEntityClosingUpsertArgs>(args: SelectSubset<T, FinSmallEntityClosingUpsertArgs<ExtArgs>>): Prisma__FinSmallEntityClosingClient<$Result.GetResult<Prisma.$FinSmallEntityClosingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FinSmallEntityClosings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingCountArgs} args - Arguments to filter FinSmallEntityClosings to count.
+     * @example
+     * // Count the number of FinSmallEntityClosings
+     * const count = await prisma.finSmallEntityClosing.count({
+     *   where: {
+     *     // ... the filter for the FinSmallEntityClosings we want to count
+     *   }
+     * })
+    **/
+    count<T extends FinSmallEntityClosingCountArgs>(
+      args?: Subset<T, FinSmallEntityClosingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FinSmallEntityClosingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FinSmallEntityClosing.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FinSmallEntityClosingAggregateArgs>(args: Subset<T, FinSmallEntityClosingAggregateArgs>): Prisma.PrismaPromise<GetFinSmallEntityClosingAggregateType<T>>
+
+    /**
+     * Group by FinSmallEntityClosing.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinSmallEntityClosingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FinSmallEntityClosingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FinSmallEntityClosingGroupByArgs['orderBy'] }
+        : { orderBy?: FinSmallEntityClosingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FinSmallEntityClosingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFinSmallEntityClosingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FinSmallEntityClosing model
+   */
+  readonly fields: FinSmallEntityClosingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FinSmallEntityClosing.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FinSmallEntityClosingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    business<T extends FinBusinessDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDefaultArgs<ExtArgs>>): Prisma__FinBusinessClient<$Result.GetResult<Prisma.$FinBusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FinSmallEntityClosing model
+   */
+  interface FinSmallEntityClosingFieldRefs {
+    readonly id: FieldRef<"FinSmallEntityClosing", 'String'>
+    readonly businessId: FieldRef<"FinSmallEntityClosing", 'String'>
+    readonly year: FieldRef<"FinSmallEntityClosing", 'Int'>
+    readonly values: FieldRef<"FinSmallEntityClosing", 'Json'>
+    readonly updatedById: FieldRef<"FinSmallEntityClosing", 'String'>
+    readonly version: FieldRef<"FinSmallEntityClosing", 'Int'>
+    readonly createdAt: FieldRef<"FinSmallEntityClosing", 'DateTime'>
+    readonly updatedAt: FieldRef<"FinSmallEntityClosing", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FinSmallEntityClosing findUnique
+   */
+  export type FinSmallEntityClosingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * Filter, which FinSmallEntityClosing to fetch.
+     */
+    where: FinSmallEntityClosingWhereUniqueInput
+  }
+
+  /**
+   * FinSmallEntityClosing findUniqueOrThrow
+   */
+  export type FinSmallEntityClosingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * Filter, which FinSmallEntityClosing to fetch.
+     */
+    where: FinSmallEntityClosingWhereUniqueInput
+  }
+
+  /**
+   * FinSmallEntityClosing findFirst
+   */
+  export type FinSmallEntityClosingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * Filter, which FinSmallEntityClosing to fetch.
+     */
+    where?: FinSmallEntityClosingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinSmallEntityClosings to fetch.
+     */
+    orderBy?: FinSmallEntityClosingOrderByWithRelationInput | FinSmallEntityClosingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinSmallEntityClosings.
+     */
+    cursor?: FinSmallEntityClosingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinSmallEntityClosings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinSmallEntityClosings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinSmallEntityClosings.
+     */
+    distinct?: FinSmallEntityClosingScalarFieldEnum | FinSmallEntityClosingScalarFieldEnum[]
+  }
+
+  /**
+   * FinSmallEntityClosing findFirstOrThrow
+   */
+  export type FinSmallEntityClosingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * Filter, which FinSmallEntityClosing to fetch.
+     */
+    where?: FinSmallEntityClosingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinSmallEntityClosings to fetch.
+     */
+    orderBy?: FinSmallEntityClosingOrderByWithRelationInput | FinSmallEntityClosingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinSmallEntityClosings.
+     */
+    cursor?: FinSmallEntityClosingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinSmallEntityClosings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinSmallEntityClosings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinSmallEntityClosings.
+     */
+    distinct?: FinSmallEntityClosingScalarFieldEnum | FinSmallEntityClosingScalarFieldEnum[]
+  }
+
+  /**
+   * FinSmallEntityClosing findMany
+   */
+  export type FinSmallEntityClosingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * Filter, which FinSmallEntityClosings to fetch.
+     */
+    where?: FinSmallEntityClosingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinSmallEntityClosings to fetch.
+     */
+    orderBy?: FinSmallEntityClosingOrderByWithRelationInput | FinSmallEntityClosingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FinSmallEntityClosings.
+     */
+    cursor?: FinSmallEntityClosingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinSmallEntityClosings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinSmallEntityClosings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinSmallEntityClosings.
+     */
+    distinct?: FinSmallEntityClosingScalarFieldEnum | FinSmallEntityClosingScalarFieldEnum[]
+  }
+
+  /**
+   * FinSmallEntityClosing create
+   */
+  export type FinSmallEntityClosingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FinSmallEntityClosing.
+     */
+    data: XOR<FinSmallEntityClosingCreateInput, FinSmallEntityClosingUncheckedCreateInput>
+  }
+
+  /**
+   * FinSmallEntityClosing createMany
+   */
+  export type FinSmallEntityClosingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FinSmallEntityClosings.
+     */
+    data: FinSmallEntityClosingCreateManyInput | FinSmallEntityClosingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FinSmallEntityClosing update
+   */
+  export type FinSmallEntityClosingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FinSmallEntityClosing.
+     */
+    data: XOR<FinSmallEntityClosingUpdateInput, FinSmallEntityClosingUncheckedUpdateInput>
+    /**
+     * Choose, which FinSmallEntityClosing to update.
+     */
+    where: FinSmallEntityClosingWhereUniqueInput
+  }
+
+  /**
+   * FinSmallEntityClosing updateMany
+   */
+  export type FinSmallEntityClosingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FinSmallEntityClosings.
+     */
+    data: XOR<FinSmallEntityClosingUpdateManyMutationInput, FinSmallEntityClosingUncheckedUpdateManyInput>
+    /**
+     * Filter which FinSmallEntityClosings to update
+     */
+    where?: FinSmallEntityClosingWhereInput
+    /**
+     * Limit how many FinSmallEntityClosings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinSmallEntityClosing upsert
+   */
+  export type FinSmallEntityClosingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FinSmallEntityClosing to update in case it exists.
+     */
+    where: FinSmallEntityClosingWhereUniqueInput
+    /**
+     * In case the FinSmallEntityClosing found by the `where` argument doesn't exist, create a new FinSmallEntityClosing with this data.
+     */
+    create: XOR<FinSmallEntityClosingCreateInput, FinSmallEntityClosingUncheckedCreateInput>
+    /**
+     * In case the FinSmallEntityClosing was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FinSmallEntityClosingUpdateInput, FinSmallEntityClosingUncheckedUpdateInput>
+  }
+
+  /**
+   * FinSmallEntityClosing delete
+   */
+  export type FinSmallEntityClosingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+    /**
+     * Filter which FinSmallEntityClosing to delete.
+     */
+    where: FinSmallEntityClosingWhereUniqueInput
+  }
+
+  /**
+   * FinSmallEntityClosing deleteMany
+   */
+  export type FinSmallEntityClosingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinSmallEntityClosings to delete
+     */
+    where?: FinSmallEntityClosingWhereInput
+    /**
+     * Limit how many FinSmallEntityClosings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinSmallEntityClosing without action
+   */
+  export type FinSmallEntityClosingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinSmallEntityClosing
+     */
+    select?: FinSmallEntityClosingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinSmallEntityClosing
+     */
+    omit?: FinSmallEntityClosingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinSmallEntityClosingInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model FinBusinessCashDay
    */
 
@@ -278766,6 +279887,20 @@ export namespace Prisma {
   export type FinBusinessSupplyOfferScalarFieldEnum = (typeof FinBusinessSupplyOfferScalarFieldEnum)[keyof typeof FinBusinessSupplyOfferScalarFieldEnum]
 
 
+  export const FinSmallEntityClosingScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    year: 'year',
+    values: 'values',
+    updatedById: 'updatedById',
+    version: 'version',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FinSmallEntityClosingScalarFieldEnum = (typeof FinSmallEntityClosingScalarFieldEnum)[keyof typeof FinSmallEntityClosingScalarFieldEnum]
+
+
   export const FinBusinessCashDayScalarFieldEnum: {
     id: 'id',
     businessId: 'businessId',
@@ -282021,6 +283156,15 @@ export namespace Prisma {
   };
 
   export type FinBusinessSupplyOfferOrderByRelevanceFieldEnum = (typeof FinBusinessSupplyOfferOrderByRelevanceFieldEnum)[keyof typeof FinBusinessSupplyOfferOrderByRelevanceFieldEnum]
+
+
+  export const FinSmallEntityClosingOrderByRelevanceFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    updatedById: 'updatedById'
+  };
+
+  export type FinSmallEntityClosingOrderByRelevanceFieldEnum = (typeof FinSmallEntityClosingOrderByRelevanceFieldEnum)[keyof typeof FinSmallEntityClosingOrderByRelevanceFieldEnum]
 
 
   export const FinBusinessCashDayOrderByRelevanceFieldEnum: {
@@ -290405,6 +291549,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingListRelationFilter
     partnerRequests?: FinPartnerRequestListRelationFilter
     employees?: FinBusinessEmployeeListRelationFilter
+    smallEntityClosings?: FinSmallEntityClosingListRelationFilter
     campaigns?: FinBusinessCampaignListRelationFilter
     payrollRuns?: FinPayrollRunListRelationFilter
     ledgerAccounts?: FinLedgerAccountListRelationFilter
@@ -290521,6 +291666,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingOrderByRelationAggregateInput
     partnerRequests?: FinPartnerRequestOrderByRelationAggregateInput
     employees?: FinBusinessEmployeeOrderByRelationAggregateInput
+    smallEntityClosings?: FinSmallEntityClosingOrderByRelationAggregateInput
     campaigns?: FinBusinessCampaignOrderByRelationAggregateInput
     payrollRuns?: FinPayrollRunOrderByRelationAggregateInput
     ledgerAccounts?: FinLedgerAccountOrderByRelationAggregateInput
@@ -290641,6 +291787,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingListRelationFilter
     partnerRequests?: FinPartnerRequestListRelationFilter
     employees?: FinBusinessEmployeeListRelationFilter
+    smallEntityClosings?: FinSmallEntityClosingListRelationFilter
     campaigns?: FinBusinessCampaignListRelationFilter
     payrollRuns?: FinPayrollRunListRelationFilter
     ledgerAccounts?: FinLedgerAccountListRelationFilter
@@ -300693,6 +301840,80 @@ export namespace Prisma {
     note?: StringNullableWithAggregatesFilter<"FinBusinessSupplyOffer"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FinBusinessSupplyOffer"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessSupplyOffer"> | Date | string
+  }
+
+  export type FinSmallEntityClosingWhereInput = {
+    AND?: FinSmallEntityClosingWhereInput | FinSmallEntityClosingWhereInput[]
+    OR?: FinSmallEntityClosingWhereInput[]
+    NOT?: FinSmallEntityClosingWhereInput | FinSmallEntityClosingWhereInput[]
+    id?: StringFilter<"FinSmallEntityClosing"> | string
+    businessId?: StringFilter<"FinSmallEntityClosing"> | string
+    year?: IntFilter<"FinSmallEntityClosing"> | number
+    values?: JsonFilter<"FinSmallEntityClosing">
+    updatedById?: StringNullableFilter<"FinSmallEntityClosing"> | string | null
+    version?: IntFilter<"FinSmallEntityClosing"> | number
+    createdAt?: DateTimeFilter<"FinSmallEntityClosing"> | Date | string
+    updatedAt?: DateTimeFilter<"FinSmallEntityClosing"> | Date | string
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }
+
+  export type FinSmallEntityClosingOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    year?: SortOrder
+    values?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    business?: FinBusinessOrderByWithRelationInput
+    _relevance?: FinSmallEntityClosingOrderByRelevanceInput
+  }
+
+  export type FinSmallEntityClosingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    businessId_year?: FinSmallEntityClosingBusinessIdYearCompoundUniqueInput
+    AND?: FinSmallEntityClosingWhereInput | FinSmallEntityClosingWhereInput[]
+    OR?: FinSmallEntityClosingWhereInput[]
+    NOT?: FinSmallEntityClosingWhereInput | FinSmallEntityClosingWhereInput[]
+    businessId?: StringFilter<"FinSmallEntityClosing"> | string
+    year?: IntFilter<"FinSmallEntityClosing"> | number
+    values?: JsonFilter<"FinSmallEntityClosing">
+    updatedById?: StringNullableFilter<"FinSmallEntityClosing"> | string | null
+    version?: IntFilter<"FinSmallEntityClosing"> | number
+    createdAt?: DateTimeFilter<"FinSmallEntityClosing"> | Date | string
+    updatedAt?: DateTimeFilter<"FinSmallEntityClosing"> | Date | string
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }, "id" | "businessId_year">
+
+  export type FinSmallEntityClosingOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    year?: SortOrder
+    values?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FinSmallEntityClosingCountOrderByAggregateInput
+    _avg?: FinSmallEntityClosingAvgOrderByAggregateInput
+    _max?: FinSmallEntityClosingMaxOrderByAggregateInput
+    _min?: FinSmallEntityClosingMinOrderByAggregateInput
+    _sum?: FinSmallEntityClosingSumOrderByAggregateInput
+  }
+
+  export type FinSmallEntityClosingScalarWhereWithAggregatesInput = {
+    AND?: FinSmallEntityClosingScalarWhereWithAggregatesInput | FinSmallEntityClosingScalarWhereWithAggregatesInput[]
+    OR?: FinSmallEntityClosingScalarWhereWithAggregatesInput[]
+    NOT?: FinSmallEntityClosingScalarWhereWithAggregatesInput | FinSmallEntityClosingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FinSmallEntityClosing"> | string
+    businessId?: StringWithAggregatesFilter<"FinSmallEntityClosing"> | string
+    year?: IntWithAggregatesFilter<"FinSmallEntityClosing"> | number
+    values?: JsonWithAggregatesFilter<"FinSmallEntityClosing">
+    updatedById?: StringNullableWithAggregatesFilter<"FinSmallEntityClosing"> | string | null
+    version?: IntWithAggregatesFilter<"FinSmallEntityClosing"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"FinSmallEntityClosing"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FinSmallEntityClosing"> | Date | string
   }
 
   export type FinBusinessCashDayWhereInput = {
@@ -313972,6 +315193,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -314086,6 +315308,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -314200,6 +315423,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -314314,6 +315538,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -325384,6 +326609,82 @@ export namespace Prisma {
     minQty?: NullableFloatFieldUpdateOperationsInput | number | null
     validUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinSmallEntityClosingCreateInput = {
+    id?: string
+    year: number
+    values: JsonNullValueInput | InputJsonValue
+    updatedById?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    business: FinBusinessCreateNestedOneWithoutSmallEntityClosingsInput
+  }
+
+  export type FinSmallEntityClosingUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    year: number
+    values: JsonNullValueInput | InputJsonValue
+    updatedById?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinSmallEntityClosingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    business?: FinBusinessUpdateOneRequiredWithoutSmallEntityClosingsNestedInput
+  }
+
+  export type FinSmallEntityClosingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinSmallEntityClosingCreateManyInput = {
+    id?: string
+    businessId: string
+    year: number
+    values: JsonNullValueInput | InputJsonValue
+    updatedById?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinSmallEntityClosingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinSmallEntityClosingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -336485,6 +337786,12 @@ export namespace Prisma {
     none?: FinPartnerRequestWhereInput
   }
 
+  export type FinSmallEntityClosingListRelationFilter = {
+    every?: FinSmallEntityClosingWhereInput
+    some?: FinSmallEntityClosingWhereInput
+    none?: FinSmallEntityClosingWhereInput
+  }
+
   export type FinBusinessCampaignListRelationFilter = {
     every?: FinBusinessCampaignWhereInput
     some?: FinBusinessCampaignWhereInput
@@ -336812,6 +338119,10 @@ export namespace Prisma {
   }
 
   export type FinPartnerRequestOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FinSmallEntityClosingOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -343694,6 +345005,58 @@ export namespace Prisma {
     otherCosts?: SortOrder
     leadDays?: SortOrder
     minQty?: SortOrder
+  }
+
+  export type FinSmallEntityClosingOrderByRelevanceInput = {
+    fields: FinSmallEntityClosingOrderByRelevanceFieldEnum | FinSmallEntityClosingOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type FinSmallEntityClosingBusinessIdYearCompoundUniqueInput = {
+    businessId: string
+    year: number
+  }
+
+  export type FinSmallEntityClosingCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    year?: SortOrder
+    values?: SortOrder
+    updatedById?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinSmallEntityClosingAvgOrderByAggregateInput = {
+    year?: SortOrder
+    version?: SortOrder
+  }
+
+  export type FinSmallEntityClosingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    year?: SortOrder
+    updatedById?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinSmallEntityClosingMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    year?: SortOrder
+    updatedById?: SortOrder
+    version?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinSmallEntityClosingSumOrderByAggregateInput = {
+    year?: SortOrder
+    version?: SortOrder
   }
 
   export type FinBusinessCashDayOrderByRelevanceInput = {
@@ -354663,6 +356026,13 @@ export namespace Prisma {
     connect?: FinBusinessEmployeeWhereUniqueInput | FinBusinessEmployeeWhereUniqueInput[]
   }
 
+  export type FinSmallEntityClosingCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinSmallEntityClosingCreateWithoutBusinessInput, FinSmallEntityClosingUncheckedCreateWithoutBusinessInput> | FinSmallEntityClosingCreateWithoutBusinessInput[] | FinSmallEntityClosingUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinSmallEntityClosingCreateOrConnectWithoutBusinessInput | FinSmallEntityClosingCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinSmallEntityClosingCreateManyBusinessInputEnvelope
+    connect?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+  }
+
   export type FinBusinessCampaignCreateNestedManyWithoutBusinessInput = {
     create?: XOR<FinBusinessCampaignCreateWithoutBusinessInput, FinBusinessCampaignUncheckedCreateWithoutBusinessInput> | FinBusinessCampaignCreateWithoutBusinessInput[] | FinBusinessCampaignUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: FinBusinessCampaignCreateOrConnectWithoutBusinessInput | FinBusinessCampaignCreateOrConnectWithoutBusinessInput[]
@@ -355177,6 +356547,13 @@ export namespace Prisma {
     connectOrCreate?: FinBusinessEmployeeCreateOrConnectWithoutBusinessInput | FinBusinessEmployeeCreateOrConnectWithoutBusinessInput[]
     createMany?: FinBusinessEmployeeCreateManyBusinessInputEnvelope
     connect?: FinBusinessEmployeeWhereUniqueInput | FinBusinessEmployeeWhereUniqueInput[]
+  }
+
+  export type FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinSmallEntityClosingCreateWithoutBusinessInput, FinSmallEntityClosingUncheckedCreateWithoutBusinessInput> | FinSmallEntityClosingCreateWithoutBusinessInput[] | FinSmallEntityClosingUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinSmallEntityClosingCreateOrConnectWithoutBusinessInput | FinSmallEntityClosingCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinSmallEntityClosingCreateManyBusinessInputEnvelope
+    connect?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
   }
 
   export type FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput = {
@@ -355999,6 +357376,20 @@ export namespace Prisma {
     update?: FinBusinessEmployeeUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessEmployeeUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinBusinessEmployeeUpdateManyWithWhereWithoutBusinessInput | FinBusinessEmployeeUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinBusinessEmployeeScalarWhereInput | FinBusinessEmployeeScalarWhereInput[]
+  }
+
+  export type FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinSmallEntityClosingCreateWithoutBusinessInput, FinSmallEntityClosingUncheckedCreateWithoutBusinessInput> | FinSmallEntityClosingCreateWithoutBusinessInput[] | FinSmallEntityClosingUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinSmallEntityClosingCreateOrConnectWithoutBusinessInput | FinSmallEntityClosingCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinSmallEntityClosingUpsertWithWhereUniqueWithoutBusinessInput | FinSmallEntityClosingUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinSmallEntityClosingCreateManyBusinessInputEnvelope
+    set?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    disconnect?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    delete?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    connect?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    update?: FinSmallEntityClosingUpdateWithWhereUniqueWithoutBusinessInput | FinSmallEntityClosingUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinSmallEntityClosingUpdateManyWithWhereWithoutBusinessInput | FinSmallEntityClosingUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinSmallEntityClosingScalarWhereInput | FinSmallEntityClosingScalarWhereInput[]
   }
 
   export type FinBusinessCampaignUpdateManyWithoutBusinessNestedInput = {
@@ -357027,6 +358418,20 @@ export namespace Prisma {
     update?: FinBusinessEmployeeUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessEmployeeUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinBusinessEmployeeUpdateManyWithWhereWithoutBusinessInput | FinBusinessEmployeeUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinBusinessEmployeeScalarWhereInput | FinBusinessEmployeeScalarWhereInput[]
+  }
+
+  export type FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinSmallEntityClosingCreateWithoutBusinessInput, FinSmallEntityClosingUncheckedCreateWithoutBusinessInput> | FinSmallEntityClosingCreateWithoutBusinessInput[] | FinSmallEntityClosingUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinSmallEntityClosingCreateOrConnectWithoutBusinessInput | FinSmallEntityClosingCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinSmallEntityClosingUpsertWithWhereUniqueWithoutBusinessInput | FinSmallEntityClosingUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinSmallEntityClosingCreateManyBusinessInputEnvelope
+    set?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    disconnect?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    delete?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    connect?: FinSmallEntityClosingWhereUniqueInput | FinSmallEntityClosingWhereUniqueInput[]
+    update?: FinSmallEntityClosingUpdateWithWhereUniqueWithoutBusinessInput | FinSmallEntityClosingUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinSmallEntityClosingUpdateManyWithWhereWithoutBusinessInput | FinSmallEntityClosingUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinSmallEntityClosingScalarWhereInput | FinSmallEntityClosingScalarWhereInput[]
   }
 
   export type FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput = {
@@ -363563,6 +364968,20 @@ export namespace Prisma {
     update?: XOR<XOR<FinBusinessContactUpdateToOneWithWhereWithoutSupplyOffersInput, FinBusinessContactUpdateWithoutSupplyOffersInput>, FinBusinessContactUncheckedUpdateWithoutSupplyOffersInput>
   }
 
+  export type FinBusinessCreateNestedOneWithoutSmallEntityClosingsInput = {
+    create?: XOR<FinBusinessCreateWithoutSmallEntityClosingsInput, FinBusinessUncheckedCreateWithoutSmallEntityClosingsInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutSmallEntityClosingsInput
+    connect?: FinBusinessWhereUniqueInput
+  }
+
+  export type FinBusinessUpdateOneRequiredWithoutSmallEntityClosingsNestedInput = {
+    create?: XOR<FinBusinessCreateWithoutSmallEntityClosingsInput, FinBusinessUncheckedCreateWithoutSmallEntityClosingsInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutSmallEntityClosingsInput
+    upsert?: FinBusinessUpsertWithoutSmallEntityClosingsInput
+    connect?: FinBusinessWhereUniqueInput
+    update?: XOR<XOR<FinBusinessUpdateToOneWithWhereWithoutSmallEntityClosingsInput, FinBusinessUpdateWithoutSmallEntityClosingsInput>, FinBusinessUncheckedUpdateWithoutSmallEntityClosingsInput>
+  }
+
   export type FinBusinessCreateNestedOneWithoutCashDaysInput = {
     create?: XOR<FinBusinessCreateWithoutCashDaysInput, FinBusinessUncheckedCreateWithoutCashDaysInput>
     connectOrCreate?: FinBusinessCreateOrConnectWithoutCashDaysInput
@@ -368151,6 +369570,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -368264,6 +369684,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -375385,6 +376806,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -375498,6 +376920,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -400214,6 +401637,36 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FinSmallEntityClosingCreateWithoutBusinessInput = {
+    id?: string
+    year: number
+    values: JsonNullValueInput | InputJsonValue
+    updatedById?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinSmallEntityClosingUncheckedCreateWithoutBusinessInput = {
+    id?: string
+    year: number
+    values: JsonNullValueInput | InputJsonValue
+    updatedById?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinSmallEntityClosingCreateOrConnectWithoutBusinessInput = {
+    where: FinSmallEntityClosingWhereUniqueInput
+    create: XOR<FinSmallEntityClosingCreateWithoutBusinessInput, FinSmallEntityClosingUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinSmallEntityClosingCreateManyBusinessInputEnvelope = {
+    data: FinSmallEntityClosingCreateManyBusinessInput | FinSmallEntityClosingCreateManyBusinessInput[]
+    skipDuplicates?: boolean
+  }
+
   export type FinBusinessCampaignCreateWithoutBusinessInput = {
     id?: string
     name: string
@@ -403195,6 +404648,36 @@ export namespace Prisma {
     data: XOR<FinBusinessEmployeeUpdateManyMutationInput, FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessInput>
   }
 
+  export type FinSmallEntityClosingUpsertWithWhereUniqueWithoutBusinessInput = {
+    where: FinSmallEntityClosingWhereUniqueInput
+    update: XOR<FinSmallEntityClosingUpdateWithoutBusinessInput, FinSmallEntityClosingUncheckedUpdateWithoutBusinessInput>
+    create: XOR<FinSmallEntityClosingCreateWithoutBusinessInput, FinSmallEntityClosingUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinSmallEntityClosingUpdateWithWhereUniqueWithoutBusinessInput = {
+    where: FinSmallEntityClosingWhereUniqueInput
+    data: XOR<FinSmallEntityClosingUpdateWithoutBusinessInput, FinSmallEntityClosingUncheckedUpdateWithoutBusinessInput>
+  }
+
+  export type FinSmallEntityClosingUpdateManyWithWhereWithoutBusinessInput = {
+    where: FinSmallEntityClosingScalarWhereInput
+    data: XOR<FinSmallEntityClosingUpdateManyMutationInput, FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessInput>
+  }
+
+  export type FinSmallEntityClosingScalarWhereInput = {
+    AND?: FinSmallEntityClosingScalarWhereInput | FinSmallEntityClosingScalarWhereInput[]
+    OR?: FinSmallEntityClosingScalarWhereInput[]
+    NOT?: FinSmallEntityClosingScalarWhereInput | FinSmallEntityClosingScalarWhereInput[]
+    id?: StringFilter<"FinSmallEntityClosing"> | string
+    businessId?: StringFilter<"FinSmallEntityClosing"> | string
+    year?: IntFilter<"FinSmallEntityClosing"> | number
+    values?: JsonFilter<"FinSmallEntityClosing">
+    updatedById?: StringNullableFilter<"FinSmallEntityClosing"> | string | null
+    version?: IntFilter<"FinSmallEntityClosing"> | number
+    createdAt?: DateTimeFilter<"FinSmallEntityClosing"> | Date | string
+    updatedAt?: DateTimeFilter<"FinSmallEntityClosing"> | Date | string
+  }
+
   export type FinBusinessCampaignUpsertWithWhereUniqueWithoutBusinessInput = {
     where: FinBusinessCampaignWhereUniqueInput
     update: XOR<FinBusinessCampaignUpdateWithoutBusinessInput, FinBusinessCampaignUncheckedUpdateWithoutBusinessInput>
@@ -404276,6 +405759,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -404389,6 +405873,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -404932,6 +406417,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -405045,6 +406531,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -405566,6 +407053,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -405679,6 +407167,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -406022,6 +407511,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -406135,6 +407625,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -406474,6 +407965,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -406587,6 +408079,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -406891,6 +408384,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -407004,6 +408498,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -407653,6 +409148,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -407766,6 +409262,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -408363,6 +409860,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -408476,6 +409974,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -408739,6 +410238,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -408852,6 +410352,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -409734,6 +411235,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -409847,6 +411349,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -410902,6 +412405,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -411015,6 +412519,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -411687,6 +413192,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -411800,6 +413306,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -412214,6 +413721,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -412327,6 +413835,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -412926,6 +414435,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -413039,6 +414549,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -413696,6 +415207,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -413809,6 +415321,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -414336,6 +415849,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -414449,6 +415963,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -415191,6 +416706,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -415304,6 +416820,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -415587,6 +417104,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -415700,6 +417218,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -416409,6 +417928,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -416522,6 +418042,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -416685,6 +418206,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -416798,6 +418320,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -417163,6 +418686,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -417276,6 +418800,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -417488,6 +419013,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -417601,6 +419127,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -419235,6 +420762,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -419348,6 +420876,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -419852,6 +421381,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -419965,6 +421495,7 @@ export namespace Prisma {
     projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -420539,6 +422070,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
     ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
@@ -420652,6 +422184,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
     ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
@@ -420890,6 +422423,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
     ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
@@ -421003,6 +422537,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -421336,6 +422871,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -421449,6 +422985,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -421578,6 +423115,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -421691,6 +423229,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -421804,6 +423343,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -421917,6 +423457,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -422046,6 +423587,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -422159,6 +423701,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -422272,6 +423815,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -422385,6 +423929,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -422627,6 +424172,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -422740,6 +424286,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -422972,6 +424519,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -423085,6 +424633,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -423297,6 +424846,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -423410,6 +424960,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -423612,6 +425163,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -423725,6 +425277,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -423854,6 +425407,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -423967,6 +425521,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -424080,6 +425635,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -424193,6 +425749,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -424435,6 +425992,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -424548,6 +426106,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -427063,6 +428622,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
     ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
@@ -427176,6 +428736,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
     ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
@@ -427369,6 +428930,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
     ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
@@ -427482,6 +429044,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -427811,6 +429374,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
@@ -427924,6 +429488,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
@@ -428053,6 +429618,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
@@ -428166,6 +429732,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
@@ -428279,6 +429846,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -428392,6 +429960,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -428521,6 +430090,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -428634,6 +430204,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -428747,6 +430318,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -428860,6 +430432,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -429019,6 +430592,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -429132,6 +430706,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -429422,6 +430997,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -429535,6 +431111,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -429664,6 +431241,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -429777,6 +431355,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -429890,6 +431469,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -430003,6 +431583,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -430132,6 +431713,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -430245,6 +431827,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -430598,6 +432181,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -430711,6 +432295,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -430897,6 +432482,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -431010,6 +432596,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -431186,6 +432773,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -431299,6 +432887,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -431456,6 +433045,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -431569,6 +433159,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -431775,6 +433366,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -431888,6 +433480,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -432017,6 +433610,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -432130,6 +433724,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -432243,6 +433838,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -432356,6 +433952,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -432485,6 +434082,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -432598,6 +434196,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -432711,6 +434310,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -432824,6 +434424,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -432978,6 +434579,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -433091,6 +434693,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -437923,6 +439526,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -438036,6 +439640,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -438288,6 +439893,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -438401,6 +440007,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -438875,6 +440482,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -438988,6 +440596,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -439184,6 +440793,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -439297,6 +440907,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -439483,6 +441094,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -439596,6 +441208,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -439763,6 +441376,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -439876,6 +441490,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -440005,6 +441620,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -440118,6 +441734,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -440307,6 +441924,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -440420,6 +442038,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -440865,6 +442484,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -440978,6 +442598,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -441246,6 +442867,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -441359,6 +442981,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -442234,6 +443857,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -442347,6 +443971,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -442651,6 +444276,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -442764,6 +444390,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -443272,6 +444899,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -443385,6 +445013,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -443514,6 +445143,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -443627,6 +445257,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -444311,6 +445942,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -444424,6 +446056,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -444553,6 +446186,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -444666,6 +446300,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -444779,6 +446414,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -444892,6 +446528,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -445021,6 +446658,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -445134,6 +446772,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -445247,6 +446886,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -445360,6 +447000,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -445489,6 +447130,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -445602,6 +447244,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -445715,6 +447358,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -445828,6 +447472,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -445989,6 +447634,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -446102,6 +447748,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -446231,6 +447878,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -446344,6 +447992,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -446494,6 +448143,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -446607,6 +448257,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -446747,6 +448398,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -446860,6 +448512,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -447096,6 +448749,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -447209,6 +448863,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -447518,6 +449173,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -447631,6 +449287,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -447908,6 +449565,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -448021,6 +449679,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -448215,6 +449874,478 @@ export namespace Prisma {
     contactReminders?: FinBusinessContactReminderUncheckedUpdateManyWithoutContactNestedInput
   }
 
+  export type FinBusinessCreateWithoutSmallEntityClosingsInput = {
+    id?: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    startupLabelAt?: Date | string | null
+    startupLabelRenewed?: boolean
+    activityStartedAt?: Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
+    user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
+    taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessUncheckedCreateWithoutSmallEntityClosingsInput = {
+    id?: string
+    userId: string
+    name: string
+    linkedAccountId?: string | null
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    startupLabelAt?: Date | string | null
+    startupLabelRenewed?: boolean
+    activityStartedAt?: Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateUncheckedCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalUncheckedCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderUncheckedCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueUncheckedCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayUncheckedCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackUncheckedCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocUncheckedCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportUncheckedCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportUncheckedCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderUncheckedCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceUncheckedCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryUncheckedCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportUncheckedCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemUncheckedCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetUncheckedCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionUncheckedCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingUncheckedCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberUncheckedCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateUncheckedCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalUncheckedCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteUncheckedCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomUncheckedCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderUncheckedCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeUncheckedCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostUncheckedCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectUncheckedCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionUncheckedCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotUncheckedCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryUncheckedCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderUncheckedCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessCreateOrConnectWithoutSmallEntityClosingsInput = {
+    where: FinBusinessWhereUniqueInput
+    create: XOR<FinBusinessCreateWithoutSmallEntityClosingsInput, FinBusinessUncheckedCreateWithoutSmallEntityClosingsInput>
+  }
+
+  export type FinBusinessUpsertWithoutSmallEntityClosingsInput = {
+    update: XOR<FinBusinessUpdateWithoutSmallEntityClosingsInput, FinBusinessUncheckedUpdateWithoutSmallEntityClosingsInput>
+    create: XOR<FinBusinessCreateWithoutSmallEntityClosingsInput, FinBusinessUncheckedCreateWithoutSmallEntityClosingsInput>
+    where?: FinBusinessWhereInput
+  }
+
+  export type FinBusinessUpdateToOneWithWhereWithoutSmallEntityClosingsInput = {
+    where?: FinBusinessWhereInput
+    data: XOR<FinBusinessUpdateWithoutSmallEntityClosingsInput, FinBusinessUncheckedUpdateWithoutSmallEntityClosingsInput>
+  }
+
+  export type FinBusinessUpdateWithoutSmallEntityClosingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
+    activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
+    user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
+    taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessUncheckedUpdateWithoutSmallEntityClosingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
+    activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUncheckedUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUncheckedUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUncheckedUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUncheckedUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUncheckedUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUncheckedUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUncheckedUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUncheckedUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUncheckedUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUncheckedUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUncheckedUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUncheckedUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUncheckedUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUncheckedUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUncheckedUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUncheckedUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUncheckedUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUncheckedUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUncheckedUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUncheckedUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUncheckedUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUncheckedUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUncheckedUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUncheckedUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
+  }
+
   export type FinBusinessCreateWithoutCashDaysInput = {
     id?: string
     name: string
@@ -448294,6 +450425,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -448407,6 +450539,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -448570,6 +450703,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -448683,6 +450817,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -448812,6 +450947,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -448925,6 +451061,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -449087,6 +451224,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -449200,6 +451338,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -449353,6 +451492,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -449466,6 +451606,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -449892,6 +452033,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -450005,6 +452147,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -450267,6 +452410,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -450380,6 +452524,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -450658,6 +452803,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -450771,6 +452917,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -451199,6 +453346,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -451312,6 +453460,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -451674,6 +453823,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -451787,6 +453937,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -452097,6 +454248,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -452210,6 +454362,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -452394,6 +454547,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -452507,6 +454661,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -452681,6 +454836,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -452794,6 +454950,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -452970,6 +455127,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -453083,6 +455241,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -453249,6 +455408,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -453362,6 +455522,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -453538,6 +455699,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -453651,6 +455813,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -453817,6 +455980,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -453930,6 +456094,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -454059,6 +456224,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -454172,6 +456338,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -454285,6 +456452,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -454398,6 +456566,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -454574,6 +456743,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -454687,6 +456857,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -454853,6 +457024,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -454966,6 +457138,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -455142,6 +457315,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -455255,6 +457429,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -455421,6 +457596,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -455534,6 +457710,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -455930,6 +458107,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -456043,6 +458221,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -456605,6 +458784,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -456718,6 +458898,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -456932,6 +459113,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -457045,6 +459227,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -457455,6 +459638,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -457568,6 +459752,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -457779,6 +459964,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -457892,6 +460078,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -458037,6 +460224,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -458150,6 +460338,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -458330,6 +460519,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -458443,6 +460633,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -458799,6 +460990,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -458912,6 +461104,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -459312,6 +461505,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -459425,6 +461619,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -459915,6 +462110,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -460028,6 +462224,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -460256,6 +462453,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -460369,6 +462567,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -460553,6 +462752,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -460666,6 +462866,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -460943,6 +463144,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -461056,6 +463258,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -461201,6 +463404,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -461314,6 +463518,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -461472,6 +463677,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -461585,6 +463791,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -461732,6 +463939,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -461845,6 +464053,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -461974,6 +464183,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -462087,6 +464297,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -462200,6 +464411,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -462313,6 +464525,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -462442,6 +464655,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -462555,6 +464769,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -462668,6 +464883,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -462781,6 +464997,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -462985,6 +465202,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -463098,6 +465316,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -463372,6 +465591,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -463485,6 +465705,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -463638,6 +465859,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -463751,6 +465973,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -463975,6 +466198,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -464088,6 +466312,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -464375,6 +466600,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -464488,6 +466714,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -464867,6 +467094,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -464980,6 +467208,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -465109,6 +467338,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -465222,6 +467452,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -465335,6 +467566,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -465448,6 +467680,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -465615,6 +467848,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -465728,6 +467962,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -465857,6 +468092,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -465970,6 +468206,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -466160,6 +468397,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -466273,6 +468511,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -466631,6 +468870,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -466744,6 +468984,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -466968,6 +469209,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -467081,6 +469323,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -467432,6 +469675,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -467545,6 +469789,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -467712,6 +469957,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -467825,6 +470071,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -468608,6 +470855,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
@@ -468721,6 +470969,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
     partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
     employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
     campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
     payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
     ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
@@ -468850,6 +471099,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -468963,6 +471213,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -472024,6 +474275,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -472137,6 +474389,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -474279,6 +476532,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
@@ -474392,6 +476646,7 @@ export namespace Prisma {
     holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
     partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
     employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
     campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
     payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
     ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
@@ -479129,6 +481384,16 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type FinSmallEntityClosingCreateManyBusinessInput = {
+    id?: string
+    year: number
+    values: JsonNullValueInput | InputJsonValue
+    updatedById?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type FinBusinessCampaignCreateManyBusinessInput = {
     id?: string
     name: string
@@ -481674,6 +483939,36 @@ export namespace Prisma {
     partTime?: BoolFieldUpdateOperationsInput | boolean
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     socialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinSmallEntityClosingUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinSmallEntityClosingUncheckedUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    year?: IntFieldUpdateOperationsInput | number
+    values?: JsonNullValueInput | InputJsonValue
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
