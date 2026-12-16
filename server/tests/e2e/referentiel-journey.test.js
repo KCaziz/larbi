@@ -196,6 +196,12 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     await b.ev("document.getElementById('official-annex').scrollIntoView({ block: 'start' }); true");
     await b.shot('ledger-official-annexe');
 
+    // test.txt D3: in Arabic, the accounts of the official nomenclature are named in Arabic (512, a sub-account of 51).
+    await b.ev("localStorage.setItem('lang', 'ar'); true");
+    await b.goto(`${site.url}/pro/comptabilite?public=PUB-06`);
+    await b.waitFor("document.body.textContent.includes('البنوك، الحسابات الجارية')", 'the label of 512 in Arabic', 20_000);
+    await b.ev("localStorage.setItem('lang', 'fr'); true");
+
     // The schemes of a chapter, then the texts of the State.
     await b.goto(`${site.url}/outils/schemas-comptables?chapitre=05`);
     assert.ok(await b.waitText(S.intro, 20_000));
@@ -252,5 +258,22 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     assert.ok(await b.waitFor("location.pathname === '/pro/rapports'", 'opens the reports', 10_000));
     assert.ok(await b.waitText(fr.business.reportsOfficial, 20_000), 'the official statements under the reports');
     assert.ok(await b.waitFor("!!document.getElementById('official-ef01') && !!document.getElementById('official-ef06')", 'EF01 and EF06', 15_000));
+  });
+
+  test('I.6: the accounting schemes and the project reference in English and in Arabic', async () => {
+    // test.txt I.6 (2026-12-16): the client's French documents, translated; the codes and amounts are the same.
+    const visit = async (lang, page, expected) => {
+      await b.ev(`localStorage.setItem('lang', ${JSON.stringify(lang)}); true`);
+      await b.goto(`${site.url}${page}`);
+      assert.ok(await b.waitText(expected, 20_000), `${page} in ${lang}: ${expected}`);
+    };
+    await visit('en', '/app/outils/schemas-comptables', 'Purchase of goods on credit');
+    assert.ok((await text()).includes(nbsp('380 Goods purchased')) || (await text()).includes('Goods purchased'), 'the account labels in English');
+    await visit('ar', '/app/outils/schemas-comptables', 'شراء بضائع بالأجل');
+    await b.shot('schemas-ar');
+    await visit('en', '/projets/referentiel', 'Micro-importer');
+    assert.ok(await b.ev("document.body.textContent.includes('Micro-importer — action plan')"), 'the action plan in English');
+    await visit('ar', '/projets/referentiel', 'المستورد المصغر');
+    await b.ev("localStorage.setItem('lang', 'fr'); true");
   });
 });

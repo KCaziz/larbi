@@ -279,6 +279,17 @@ export const createPaymentSchema = z
   .strict();
 
 export const dashboardQuerySchema = z.object({ from: isoDate.optional(), to: isoDate.optional() }).strict();
+// test.txt I.8: a value entered for an indicator the platform does not compute (valeur null removes it).
+export const indicatorEntrySchema = z
+  .object({
+    cle: z.string().regex(/^[a-z0-9_]{1,60}$/),
+    periode: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    valeur: z.number().finite().min(-1e12).max(1e12).nullable(),
+    unite: z.enum(['money', 'ratio', 'nombre', 'jours', 'mois']),
+    note: optionalText(300),
+    preuve: optionalText(200),
+  })
+  .strict();
 
 // ---- lot C (P13-05) : stock, budgets, trésorerie ---------------------------------
 

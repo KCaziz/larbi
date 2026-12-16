@@ -13,6 +13,7 @@ import { steeringOverview } from './finProductionSteer.service.js';
 import { recurringBoard } from './finRecurring.service.js';
 import { CASNOS, IFU_AE } from '../constants/finFiscalSocialRules.js';
 import { OPEN_WORK_ORDER } from '../constants/finProduction.js';
+import { enteredAnswer, latestEntries } from './finIndicatorEntries.service.js';
 
 /**
  * R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
@@ -231,12 +232,13 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
   const currency = business.currency;
   const now = new Date();
   const modules = modulesOf(business.publicKey);
-  const [dashboard, plan, operations, projects, patrimony] = await Promise.all([
+  const [dashboard, plan, operations, projects, patrimony, entries] = await Promise.all([
     businessDashboard(prisma, ctx, { from, to }),
     businessCashPlan(prisma, ctx),
     modules.includes('trade') ? listOperations(prisma, ctx) : [],
     modules.includes('projects') ? listProjects(prisma, ctx) : [],
     modules.includes('patrimony') ? listPatrimony(prisma, ctx) : null,
+    latestEntries(prisma, business.id),
   ]);
   const needed = new Set(boards.flatMap((board) => board.indicateurs.map((i) => i.source).filter(Boolean)));
   const bag = {
@@ -249,6 +251,8 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
     ...(patrimony ? { patrimoineNet: patrimony.net } : {}),
   };
   const answer = (indicator) => {
+    // test.txt I.8: an indicator the platform does not compute shows the latest value the organisation entered.
+    if (!indicator.source && entries.has(indicator.cle)) return enteredAnswer(entries.get(indicator.cle), currency);
     const figure = indicator.source ? bag[indicator.source] : null;
     // A module the organisation has, with nothing in it yet: the engine's own « not computable ».
     if (figure && typeof figure === 'object' && 'resultat' in figure) return figure;

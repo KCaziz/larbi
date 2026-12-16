@@ -75,3 +75,66 @@ Tout le code de A à D est écrit (rien n'est commité). Ce qui reste :
    - E1 à E4 : réponses du client (label startup, délai CNAS, modèles des publics sans modèle propre, paiement en ligne).
    - D5 : mise à jour de la liste GAFI/UE dans l'administration à chaque plénière ou règlement.
    - Points à faire valider par le client : questions obligatoires du profil, modèle GP11 par défaut pour l'import-export, GP04 pour les startups en activité, répartition des charges par fonction (EF04), textes laissés en français (SCF officiel, schémas, référentiel projet).
+
+==================== POINTS OUVERTS UNIFIÉS (E + « 3. Non fait ou partiel », 2026-12-16) ====================
+Remplace les listes E et 3/4 ci-dessus.
+
+I. QUESTIONS À TRANSMETTRE AU CLIENT (sa réponse débloque le travail)
+1. Label startup : exonération de 4 ans, + 2 ans si renouvellement — à confirmer. Les cotisations CNAS/CASNOS restent-elles dues pendant le label ? (son référentiel dit « sans dispense générale »)
+2. Délai de déclaration CNAS : 15 jours (référentiel) ou 30 jours (paie actuelle) ?
+3. Modèles de projet par défaut : import-export → GP11 (importateur) ; startup en activité → GP04 ; incubateur, scale-up, investisseur étranger, cabinet, association → modèle le plus proche. À valider.
+4. Compte de résultat par fonction (EF04) : la clé de répartition des charges entre production, distribution et administration est une proposition. À valider.
+5. Questions obligatoires du profil d'activité à l'inscription : liste à valider.
+6. Textes laissés en français (SCF officiel, schémas comptables, référentiel projet) : faut-il les traduire en arabe et en anglais ?
+7. Paiement en ligne des factures des entreprises (chaque entreprise branche son compte Chargily) : oui ou non ?
+8. Données à ajouter pour les indicateurs encore « non suivi » — veut-il ces saisies ?
+   - saisie des temps : temps facturable (profession libérale), temps passé (cabinet) ;
+   - coûts d'acquisition clients : CAC (startup) ;
+   - nombre de voyages (micro-importation) ;
+   - import-export : rapatriement, apurement, délai de livraison, coût de règlement international, couverture garantie ;
+   - PMI : cadence, heures de ligne, goulot, encours, ruptures, énergie, maintenance ;
+   - tous publics : pièces manquantes, indice de progression, 5 dimensions.
+9. Méthode ABC (coût par activité, manuel 9.3) : à faire maintenant ou plus tard ? Les coûts complets par centres sont faits.
+10. Tâches par organisation : il n'y a pas de module « tâches » ; les étapes de la forme juridique (J01–J21) sont suivies dans la checklist de la fiche entreprise. Est-ce suffisant ?
+
+II. À NOTRE CHARGE (pas besoin du client)
+- Trésorerie 13 semaines du projet : la calculer aussi à partir des mouvements réels (aujourd'hui : scénario central seulement).
+- Liste GAFI / UE : la tenir à jour dans l'administration (Pays et risques) à chaque plénière GAFI et règlement UE.
+
+---- Tests du 2026-12-16 (soir) ----
+- Fonctionnels touchés + cohérence : 103/103. Nouveaux tests : D1 coûts complets (cas PMI du manuel, 147 000 DA) 2/2 ; D2 indicateurs AE et PMI 4/4 ; D4 forme juridique dans la checklist 4/4 ; B5 prévisionnel 36 mois et trésorerie 13 semaines 4/4, commandes et écritures rattachées au projet 9/9 ; D3 libellés arabes vérifiés dans le parcours navigateur.
+- Parcours navigateur (référentiel, petites entités, dossier de projet, schéma proposé à l'opération) : 19/19.
+- Suite complète (~24 min) non lancée.
+- Le zip larbi-app.zip n'est PAS à jour : il ne contient ni D1 (coûts complets), ni C3 (EF04, EF05, annexe), ni la migration cost_model → à refaire avant la mise en ligne.
+
+---- Réponses du client (2026-12-16) aux questions I.1–I.10 ----
+- 1 (label startup 4 + 2 ans, cotisations pendant le label) et 2 (délai CNAS 15 ou 30 jours) : toujours en attente.
+- 3 répartition des charges par fonction (EF04) : validée.
+- 4 modèles de projet par défaut (GP11, GP04, modèles les plus proches) : validés.
+- 5 questions obligatoires du profil d'activité : liste actuelle validée.
+- 6 traductions : OUI → traduire en arabe et en anglais le SCF officiel, les schémas comptables (185) et le référentiel de gestion de projet (GP01–GP12 + méthode).
+- 7 tâches : la checklist de la fiche entreprise suffit (pas de module « tâches »).
+- 8 indicateurs sans données : OUI → ajouter les saisies : temps passé (profession libérale, cabinet), coûts d'acquisition clients (startup, CAC), nombre de voyages (micro-importation), rapatriement / apurement / délais / coûts de règlement (import-export), cadence / goulots / énergie / maintenance (PMI), pièces manquantes.
+- 9 méthode ABC (coût par activité, manuel 9.3) : OUI → à faire.
+- 10 paiement en ligne des factures par l'entreprise : NON → abandonné.
+
+---- Avancement 2026-12-16 ----
+- I.9 Méthode ABC : FAIT. Coûts complets → bloc « Méthode ABC — coût par activité » : activités, inducteur, volume (capacité non utilisée signalée et non imputée), coût unitaire, part de chaque produit, coût complet ABC, comparaison avec la méthode des centres, contrôle. Exemple du manuel (9.3) inclus. Tests : fonctionnel 3/3, navigateur 1/1 (cost-model-journey). Pas de migration (données dans le modèle de l'année).
+- Prochain : I.8 saisies des indicateurs, puis I.6 traductions, puis zip.
+- I.8 Saisies des indicateurs : FAIT. Chaque indicateur que la plateforme ne calcule pas (90 sur les 10 publics : temps, CAC, voyages, rapatriement, apurement, délais et coûts de règlement, cadence, goulots, énergie, maintenance, pièces manquantes…) reçoit une valeur saisie par mois (montant, %, nombre, jours, mois) avec note et pièce ; le tableau de bord affiche la dernière, marquée « valeur saisie, non calculée ». Un indicateur calculé ne peut pas être saisi. Droit : titulaire, responsable financier, comptable interne, collaborateur. Migration 20270109120000_indicator_entries ajoutée à mise-a-jour-base.sql (testée 2 fois). Tests : fonctionnel 5/5, navigateur 2/2, cohérence 42/42.
+- Prochain : I.6 traductions, puis zip.
+
+---- Réponses du client (2026-12-16, suite) aux questions I.1 et I.2 ----
+I.1 Label startup : exonération 4 ans + 2 ans (renouvellement). Les cotisations sociales (CNAS/CASNOS) NE sont PAS comprises dans l'exonération. → À FAIRE : label startup (date, renouvellement) ; IBS/IFU affichés « exonéré » pendant la période ; déclarations maintenues ; cotisations maintenues.
+I.2 CNAS : déclaration d'activité/embauche = 10 jours après le recrutement. DAS : déclaration mensuelle dans les 30 jours suivant chaque mois + déclaration annuelle dans les 30 jours suivant la fin de l'année. → À FAIRE : aligner les délais du calendrier (paie, référentiel R44-06).
+
+---- Avancement 2026-12-16 (nuit) ----
+- I.6 Traductions : FAIT pour les schémas comptables (185 + manuel) et le référentiel de gestion de projet (GP01–GP12 + méthode), en anglais et en arabe ; pages, recherche, dossier de projet et modèles des publics dans la langue de l'utilisateur. Tests : navigateur referentiel-journey 7/7 (dont nouveau test EN/AR), dossier de projet + cohérence 90/90, unitaire 4/4, build OK. Reste : SCF officiel (proposition : version arabe officielle du JO + traduction anglaise).
+- I.1 Label startup : la réponse du client (4 + 2 ans, cotisations maintenues) correspond à ce qui est déjà en place (R45-E) → rien à changer.
+- I.2 CNAS : DAS annuelle au 30 janvier (au lieu du 31) ; rappel « déclaration d'embauche à la CNAS au plus tard le … (10 jours après le recrutement) » sur la fiche de chaque salarié récent ; texte PAIE-006 complété ; délai mensuel 30 jours inchangé (trimestriel conservé pour moins de 10 salariés). Tests : finTax + finLotG 14/14 (+ contrôle DAS 30/01).
+- Prochain : refaire le zip de mise en ligne (pas de nouvelle migration depuis indicator_entries).
+
+---- Zip de mise en ligne refait (2026-12-16, nuit) ----
+- larbi-en-ligne/larbi-app.zip reconstruit : build client à jour (traductions EN/AR schémas + gestion de projet), Prisma régénéré, 1184 fichiers, sans .env ni node_modules.
+- Nouveau par rapport au zip de 20h41 : migrations project_finance, milestone_hypothesis, project_links, cost_model, indicator_entries (toutes déjà dans mise-a-jour-base.sql) ; services coût complet/ABC et saisies d'indicateurs ; délais CNAS (DAS 30 janvier, déclaration d'embauche 10 jours).
+- Hébergeur : supprimer public_site, extraire le zip, importer mise-a-jour-base.sql, Run NPM Install, Restart.

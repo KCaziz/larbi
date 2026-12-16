@@ -12,7 +12,7 @@ import './Projects.css';
 // projet » (version 2.0, December 2026) in the project space: the twelve business models GP01 to GP12, each with its
 // steps, controls, indicators and risks, its SWOT, its SMART objectives and its chronogram; then the method (common
 // base, SWOT, SMART, BMC, execution, financial integration, adaptation, worked cases, specifications, forms).
-// Written in French: shown as written.
+// Written in French; since I.6 (2026-12-16) also translated into English and Arabic (gp.en.json / gp.ar.json).
 
 function ModelCard({ model, open = false }) {
   const plan = model.plan ?? {};
@@ -65,13 +65,13 @@ export function ProjectGuide() {
   const { hash } = useLocation();
   useEffect(() => {
     let alive = true;
-    loadProjectModels()
+    loadProjectModels(i18n.language)
       .then((d) => alive && setData(d))
       .catch(() => alive && setData({ models: [], sections: [] }));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [i18n.language]);
   useEffect(() => {
     if (data && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
   }, [data, hash]);
@@ -79,7 +79,7 @@ export function ProjectGuide() {
   return (
     <section aria-labelledby="project-guide" className="project-guide">
       <p className="business-blocked-intro">{t('projectsSpace.guide.intro')}</p>
-      {!i18n.language.startsWith('fr') && <Notice variant="info">{t('docReader.frenchOnly')}</Notice>}
+      {!i18n.language.startsWith('fr') && <Notice variant="info">{t('docReader.translated')}</Notice>}
       <div lang="fr" dir="ltr">
         <h3 id="project-guide" className="pilot-subtitle">{t('projectsSpace.guide.models')}</h3>
         <div className="gp-list">

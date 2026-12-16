@@ -72,7 +72,8 @@ export const TAX_OBLIGATIONS = [
   { key: 'IFU-FR2', onResult: true, notFirstYear: true, optional: true, form: 'G n°12', regimes: ['ifu'], due: { kind: 'annual', month: 9, day: 15 } },
   { key: 'IFU-FR3', onResult: true, notFirstYear: true, optional: true, form: 'G n°12', regimes: ['ifu'], due: { kind: 'annual', month: 12, day: 15 } },
   { key: 'G12BIS', onResult: true, form: 'G n°12 bis', regimes: ['ifu'], due: { kind: 'annual', month: 1, day: 20, next: true } },
-  { key: 'DAS', form: 'DAS (CNAS)', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, due: { kind: 'annual', month: 1, day: 31, next: true } },
+  // test.txt I.2 (the client, 2026-12-16): « 30 jours après l'année pour les déclarations annuelles » — the 30th of January.
+  { key: 'DAS', form: 'DAS (CNAS)', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, due: { kind: 'annual', month: 1, day: 30, next: true } },
   { key: 'G29', form: 'G n°29', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, due: { kind: 'annual', month: 4, day: 30, next: true } },
   // « Formation et apprentissage : déclaration et paiement au 20 suivant semestre si assujetti ».
   { key: 'TFP', form: 'Formation / apprentissage', regimes: ['ifu', 'bnc', 'irg', 'reel'], employer: true, conditional: true, due: { kind: 'semiannual', day: 20 } },

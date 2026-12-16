@@ -16,7 +16,33 @@ export const COST_BASES = ['usage', 'produced', 'sold', 'revenue'];
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0);
-const EMPTY = { products: [], centres: [], reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 } };
+const EMPTY = { products: [], centres: [], activities: [], reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 } };
+
+// test.txt I.9 (2026-12-16, the client: « oui »), SCF manual 9.3 « Méthode ABC — coût par activité »: each indirect
+// activity costs its resources and is charged by its cost driver (« inducteur ») — « coût unitaire = coût de
+// l'activité / volume de l'inducteur », each product carrying its use of the driver; « contrôle : 28 000 + 32 000 =
+// 60 000 DA ». A driver volume declared above what the products use leaves an unused capacity, shown and not charged.
+// A distinct calculation beside the centres: it never changes them, it is compared with them.
+export function computeAbc(products, activities = []) {
+  const warnings = [];
+  const rows = activities.map((a) => {
+    const used = sum(products, (p) => Number(a.usage?.[p.id] ?? 0));
+    const volume = a.volume !== null && a.volume !== undefined && a.volume > used ? a.volume : used;
+    const unitCost = volume > 0 ? a.cost / volume : null;
+    if (a.cost > 0 && !(used > 0)) warnings.push({ code: 'activityNotUsed', activity: a.id });
+    const byProduct = Object.fromEntries(products.map((p) => [p.id, unitCost === null ? 0 : r2(Number(a.usage?.[p.id] ?? 0) * unitCost)]));
+    return { id: a.id, name: a.name, driver: a.driver ?? null, cost: r2(a.cost), volume: r2(volume), used: r2(used), unitCost: unitCost === null ? null : r2(unitCost), byProduct, unused: unitCost === null ? r2(a.cost) : r2((volume - used) * unitCost) };
+  });
+  const productRows = products.map((p) => {
+    const abc = r2(sum(rows, (a) => a.byProduct[p.id] ?? 0));
+    const direct = r2(p.materials + p.labour + (p.otherDirect ?? 0));
+    return { id: p.id, name: p.name, abc, direct, total: r2(direct + abc), unitCost: p.produced > 0 ? r2((direct + abc) / p.produced) : null };
+  });
+  const total = r2(sum(rows, (a) => a.cost));
+  const charged = r2(sum(productRows, (p) => p.abc));
+  const unused = r2(sum(rows, (a) => a.unused));
+  return { activities: rows, products: productRows, total, charged, unused, noChargeLost: Math.abs(total - charged - unused) < 0.05 && !warnings.length, warnings };
+}
 
 /** The calculation of one year's model: the centres' distribution, each product's costs, the reconciliation. */
 export function computeCostModel(data) {
@@ -126,6 +152,7 @@ export function computeCostModel(data) {
       accounting: r2(totals.result - (rec.nonIncorporables ?? 0) + (rec.supplementaires ?? 0) + (rec.autresDifferences ?? 0)),
     },
     warnings,
+    abc: computeAbc(products, data.activities ?? []),
   };
 }
 
@@ -161,6 +188,10 @@ export async function getCostModel(prisma, ctx, year) {
 
 export async function saveCostModel(prisma, ctx, year, body) {
   const ids = new Set(body.data.centres.map((c) => c.id));
+  const productIds = new Set(body.data.products.map((p) => p.id));
+  for (const a of body.data.activities ?? []) {
+    for (const to of Object.keys(a.usage ?? {})) if (!productIds.has(to)) throw new HttpError(422, 'A driver names an unknown product', { reason: 'unknownProduct' });
+  }
   for (const c of body.data.centres) {
     for (const to of Object.keys(c.keys ?? {})) if (!ids.has(to) || to === c.id) throw new HttpError(422, 'A key names an unknown centre', { reason: 'unknownCentre' });
   }
@@ -170,7 +201,7 @@ export async function saveCostModel(prisma, ctx, year, body) {
     const saved = current
       ? await tx.finBusinessCostModel.update({ where: { id: current.id }, data: { data: body.data, version: { increment: 1 }, updatedById: ctx.member.userId } })
       : await tx.finBusinessCostModel.create({ data: { businessId: ctx.business.id, year, data: body.data, updatedById: ctx.member.userId } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'analytics.costModelSaved', objectType: 'costModel', objectId: saved.id, details: { annee: year, centres: body.data.centres.length, produits: body.data.products.length } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'analytics.costModelSaved', objectType: 'costModel', objectId: saved.id, details: { annee: year, centres: body.data.centres.length, produits: body.data.products.length, activites: (body.data.activities ?? []).length } });
     return saved;
   });
   return present(row, year, await booksOfYear(prisma, ctx.business.id, year));

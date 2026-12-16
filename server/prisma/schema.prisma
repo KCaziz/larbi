@@ -2772,6 +2772,7 @@ model FinBusiness {
   salesDeliveries      FinBusinessSalesDelivery[]
   costCenters          FinBusinessCostCenter[]
   costModels           FinBusinessCostModel[]
+  indicatorEntries     FinBusinessIndicatorEntry[]
   allocationKeys       FinBusinessAllocationKey[]
 
   @@index([userId])
@@ -5756,6 +5757,26 @@ model FinBusinessCostModel {
 
   @@unique([businessId, year])
   @@map("fin_business_cost_models")
+}
+
+// test.txt I.8 (2026-12-16): a dated value entered for an indicator the platform does not compute, one per month.
+model FinBusinessIndicatorEntry {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  key         String      @db.VarChar(60)
+  period      DateTime    @db.Date
+  // money (in cents of the organisation's currency), ratio (a decimal), nombre, jours or mois.
+  value       Float
+  unit        String      @db.VarChar(10)
+  note        String?     @db.VarChar(300)
+  proof       String?     @db.VarChar(200)
+  createdById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, key, period])
+  @@map("fin_business_indicator_entries")
 }
 
 model FinBusinessCostCenter {

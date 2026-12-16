@@ -210,6 +210,33 @@ describe('test.txt B5 — the project’s financial integration', () => {
       { v: 300_000, a: 120_000, e: 100_000, n: 2 },
     );
   });
+
+  test('B5: a purchase order and a validated entry tied to the project, shown beside its costs, never added to them', async () => {
+    const pme = await organisation('PUB-06');
+    const created = await pme.call('POST', '/projets', { name: 'Atelier', kind: 'investissement', budget: 1_000_000, currency: 'DZD' }, pme.owner, { 'Idempotency-Key': 'lk-1' });
+    assert.equal(created.status, 201, JSON.stringify(created.body).slice(0, 300));
+    const id = created.body.projet.id;
+    const supplier = (await pme.call('POST', '/tiers', { kind: 'supplier', name: 'Fournisseur Atelier' }, pme.owner, { 'Idempotency-Key': 'lk-2' })).body.tiers;
+    const order = await pme.call('POST', '/achats/commandes', { contactId: supplier.id, orderedAt: new Date().toISOString().slice(0, 10), projectId: id, lines: [{ label: 'Établi', quantity: 2, unitPrice: 150_000 }] }, pme.owner, { 'Idempotency-Key': 'lk-3' });
+    assert.ok(order.status < 300, JSON.stringify(order.body).slice(0, 300));
+    const entry = await pme.call('POST', '/compta/ecritures', { journal: 'OD', date: new Date().toISOString().slice(0, 10), label: 'Petit matériel', projectId: id, lines: [{ account: '606', debit: 4_000_000 }, { account: '512', credit: 4_000_000 }] }, pme.owner, { 'Idempotency-Key': 'lk-4' });
+    assert.equal(entry.status, 201, JSON.stringify(entry.body).slice(0, 300));
+    // A draft is not tied yet: only validated entries count.
+    let p = (await pme.call('GET', '/projets')).body.projets.find((x) => x.id === id);
+    assert.equal(p.rattachements.ecritures.length, 0);
+    assert.equal((await pme.call('POST', `/compta/ecritures/${entry.body.ecriture.id}/valider`, {}, pme.owner, { 'Idempotency-Key': 'lk-5' })).status, 200);
+    p = (await pme.call('GET', '/projets')).body.projets.find((x) => x.id === id);
+    assert.equal(p.rattachements.commandes.length, 1);
+    assert.equal(p.rattachements.commandes[0].total, 300_000);
+    assert.equal(p.rattachements.ecritures.length, 1);
+    assert.equal(p.rattachements.chargesComptables, 4_000_000);
+    assert.ok(!p.calcul.realise.resultat, 'the project’s own costs are unchanged: nothing counted twice');
+
+    // An entry cannot name another organisation's project.
+    const other = await organisation('PUB-06');
+    const foreign = await other.call('POST', '/compta/ecritures', { journal: 'OD', date: new Date().toISOString().slice(0, 10), label: 'Ailleurs', projectId: id, lines: [{ account: '606', debit: 100 }, { account: '512', credit: 100 }] }, other.owner, { 'Idempotency-Key': 'lk-6' });
+    assert.ok(foreign.status >= 400 && foreign.status < 500, String(foreign.status));
+  });
 });
 
 describe('test.txt B6 — validation, change and closing of a project (GP-T08, GP-T09, GP-T10)', () => {

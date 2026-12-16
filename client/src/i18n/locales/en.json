@@ -3329,7 +3329,8 @@
       "E037": "The share of staff who left over the period.",
       "E038": "The share of working time lost to absences (leave and training excluded).",
       "E039": "What is left to collect to reach the target.",
-      "E040": "The share of the target covered by confirmed commitments."
+      "E040": "The share of the target covered by confirmed commitments.",
+      "SAISIE": "A value entered by the organisation, with its note and proof: the platform does not compute it."
     },
     "period": {
       "legend": "Period",
@@ -7290,7 +7291,8 @@
       "reportValidated": "Report validated.",
       "otherValidates": "Another person validates.",
       "exportReport": "Export (CSV)",
-      "exportFailed": "The file could not be downloaded."
+      "exportFailed": "The file could not be downloaded.",
+      "hireDeclaration": "Hire declaration to the CNAS: by {{date}} at the latest (10 days after recruitment)."
     },
     "pay": {
       "title": "Payroll",
@@ -8570,6 +8572,27 @@
         "patrimoine_brut_diaspora": "Gross diaspora assets",
         "patrimoine_net_diaspora": "Net diaspora assets",
         "impact_change_projet_diaspora": "Exchange impact on project"
+      },
+      "entry": {
+        "open": "Enter a value",
+        "update": "Update the value",
+        "canEnter": "The platform does not compute this indicator: enter its value for the month.",
+        "entered": "Value entered for {{period}}",
+        "period": "Month",
+        "value": "Value",
+        "unit": "Unit",
+        "note": "Note (method, scope)",
+        "proof": "Supporting document",
+        "save": "Save",
+        "valueNeeded": "Enter a value.",
+        "error": "The value could not be saved.",
+        "units": {
+          "nombre": "Number",
+          "money": "Amount",
+          "ratio": "Percentage (%)",
+          "jours": "Days",
+          "mois": "Months"
+        }
       }
     },
     "prod": {
@@ -9416,7 +9439,36 @@
           "noBooks": "no validated entry in the year",
           "gap": "Difference to explain"
         },
-        "convention": "The closing stock is valued at the average production cost (opening stock + production); distribution costs are not part of the stock. The result of the books also includes financial and extraordinary operations and tax: the difference is read with them."
+        "convention": "The closing stock is valued at the average production cost (opening stock + production); distribution costs are not part of the stock. The result of the books also includes financial and extraordinary operations and tax: the difference is read with them.",
+        "abc": {
+          "title": "ABC method — cost per activity",
+          "hint": "Each indirect activity (set-ups, orders, inspections…) is charged by its cost driver: unit cost = activity cost / driver volume. A calculation distinct from the centres, compared with it.",
+          "fields": {
+            "name": "Activity",
+            "cost": "Activity cost",
+            "driver": "Cost driver (unit)",
+            "volume": "Driver volume (if capacity exceeds use)"
+          },
+          "usageOf": "Drivers used by {{product}}",
+          "add": "Add an activity",
+          "newActivity": "New activity",
+          "results": "Costs per activity (ABC method)",
+          "cols": {
+            "activity": "Activity",
+            "cost": "Cost",
+            "volume": "Driver volume",
+            "unitCost": "Unit cost",
+            "unused": "Unused capacity"
+          },
+          "total": "Total charged",
+          "direct": "Direct costs (materials, labour, other)",
+          "full": "ABC full cost",
+          "perUnit": "{{amount}} per unit produced",
+          "centres": "For comparison: indirect costs by the centres method",
+          "control": "Check: {{charged}} charged + {{unused}} of unused capacity = {{total}} of activity costs.",
+          "notUsed": "Activities with no driver used, not charged: {{activities}}.",
+          "convention": "The cost driver must explain how resources are consumed; avoid an arbitrary revenue key when a relevant driver exists (SCF manual, 9.3)."
+        }
       }
     },
     "prk": {
@@ -16338,7 +16390,8 @@
     "placeholder": "Word, account, article…",
     "toc": "Contents",
     "none": "No passage matches the search.",
-    "frenchOnly": "This text is shown as published, in French: no official translation is available here."
+    "frenchOnly": "This text is shown as published, in French: no official translation is available here.",
+    "translated": "Translation of the original document written in French. If in doubt, the French version prevails."
   },
   "scfOfficial": {
     "title": "Official SCF — texts and models",

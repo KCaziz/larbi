@@ -225,7 +225,7 @@ function NewEntry({ business, chart, run }) {
   const [schemas, setSchemas] = useState(null);
   const [schemaId, setSchemaId] = useState('');
   const openSchemas = () => {
-    if (!schemas) loadSchemas().then((data) => setSchemas(data.schemas)).catch(() => setSchemas([]));
+    if (!schemas) loadSchemas(i18n.language).then((data) => setSchemas(data.schemas)).catch(() => setSchemas([]));
   };
   const applySchema = (id) => {
     setSchemaId(id);
@@ -244,7 +244,7 @@ function NewEntry({ business, chart, run }) {
     const proposal = location.state?.entryProposal;
     if (!proposal) return;
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-    loadSchemas()
+    loadSchemas(i18n.language)
       .then((data) => {
         setSchemas(data.schemas);
         const found = data.schemas.find((s) => s.id === proposal.schemeId);

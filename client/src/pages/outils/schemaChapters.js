@@ -62,5 +62,12 @@ function chapterOfScheme(id) {
 const SUFFIXED = { '445-D': '4456', '445-C': '4457' };
 export const ledgerAccountOf = (code) => SUFFIXED[code] ?? code.replace(/-[A-Z]$/, '');
 
-/** The 185 schemes and the manual, loaded on demand (≈ 120 KB). */
-export const loadSchemas = () => import('../../data/scf/schemas.json').then((module) => module.default);
+/** The 185 schemes and the manual, loaded on demand (≈ 120 KB), in the reader's language (I.6, 2026-12-16: the client's
+ * French text, translated into English and Arabic; codes, accounts and amounts are the same in the three files). */
+const contentLang = (language) => (['en', 'ar'].includes(String(language ?? '').slice(0, 2)) ? String(language).slice(0, 2) : 'fr');
+const SCHEMA_FILES = {
+  fr: () => import('../../data/scf/schemas.json'),
+  en: () => import('../../data/scf/schemas.en.json'),
+  ar: () => import('../../data/scf/schemas.ar.json'),
+};
+export const loadSchemas = (language) => SCHEMA_FILES[contentLang(language)]().then((module) => module.default);

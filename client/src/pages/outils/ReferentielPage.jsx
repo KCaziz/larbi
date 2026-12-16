@@ -97,24 +97,26 @@ export function ChecklistActionText({ action }) {
 }
 
 
-// The titles of the project models, loaded once for the page of the publics.
-let modelTitles = null;
+// The titles of the project models, loaded once per language for the page of the publics.
+const modelTitles = new Map();
 function useModelTitles() {
-  const [titles, setTitles] = useState(modelTitles);
+  const { i18n } = useTranslation();
+  const lang = i18n.language;
+  const [, setLoaded] = useState(0);
   useEffect(() => {
-    if (titles) return undefined;
+    if (modelTitles.has(lang)) return undefined;
     let alive = true;
-    loadProjectModels()
+    loadProjectModels(lang)
       .then((data) => {
-        modelTitles = Object.fromEntries(data.models.map((m) => [m.id, m.title]));
-        if (alive) setTitles(modelTitles);
+        modelTitles.set(lang, Object.fromEntries(data.models.map((m) => [m.id, m.title])));
+        if (alive) setLoaded((n) => n + 1);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [titles]);
-  return titles;
+  }, [lang]);
+  return modelTitles.get(lang) ?? null;
 }
 
 /** 2026-12-15 (« des intégrations pour chaque public cible »): the project model a public starts from. */

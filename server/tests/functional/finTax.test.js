@@ -157,6 +157,8 @@ describe('R45 — the calendar of the référentiel 2026 (F01 to F04)', () => {
     await t.prisma.finBusinessEmployee.create({ data: { businessId: c.org.id, fullName: 'Samir Bey', position: 'Agent', contract: 'cdi', startedAt: new Date(`${year}-01-02`) } });
     const cal = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body;
     assert.equal(dueOf(cal, 'G29'), `${year + 1}-04-30`);
+    // test.txt I.2 (the client, 2026-12-16): the annual DAS within 30 days after the year — the 30th of January.
+    assert.equal(dueOf(cal, 'DAS'), `${year + 1}-01-30`);
     assert.equal(dueOf(cal, 'TFP', `${year}-S1`), `${year}-07-20`);
     assert.equal(dueOf(cal, 'TFP', `${year}-S2`), `${year + 1}-01-20`);
     assert.ok(cal.echeances.find((e) => e.obligation === 'TFP').siAssujetti);

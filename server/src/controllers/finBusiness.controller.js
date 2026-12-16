@@ -3,6 +3,7 @@ import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSm
 import { prisma } from '../config/prisma.js';
 import { assertSourceActive } from '../services/finSources.service.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
+import { listIndicatorEntries, saveIndicatorEntry } from '../services/finIndicatorEntries.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
 import { discardTemp, ingestUpload, removeStored } from '../services/storage.service.js';
@@ -302,6 +303,14 @@ export async function getDashboard(req, res) {
 }
 
 // R30: the dashboards of the organisation's public (référentiel, 10_TABLEAUX).
+// test.txt I.8: the values entered for the indicators the platform does not compute.
+export async function getIndicatorEntries(req, res) {
+  res.json(await listIndicatorEntries(prisma, await resolve(req, 'finance.read')));
+}
+export async function putIndicatorEntry(req, res) {
+  res.json(await saveIndicatorEntry(prisma, await resolve(req, 'indicators.write'), req.body));
+}
+
 export async function getPublicDashboards(req, res) {
   res.json(await publicDashboards(prisma, await resolve(req, 'finance.read'), req.query));
 }

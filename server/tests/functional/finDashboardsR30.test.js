@@ -69,4 +69,52 @@ describe('R30 — each public, its own dashboards', () => {
       ['TDB-125', 'TDB-126', 'TDB-127', 'TDB-128'],
     );
   });
+
+  // test.txt D2 (2026-12-16): the figures the client names per public are now answered.
+  test('D2: the auto-entrepreneur reads its threshold and its provision; a PMI without work order reads « non calculé »', async () => {
+    const ae = await organisation('PUB-02');
+    const sale = await ae.call('POST', '/documents', { kind: 'sale', label: 'Mission', issuedAt: new Date().toISOString(), amountExcl: 100_000_000, currency: 'DZD', number: 'F-1' });
+    assert.equal(sale.status, 201, JSON.stringify(sale.body).slice(0, 200));
+    const res = await ae.call('GET', '/tableaux');
+    assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 300));
+    const all = res.body.tableaux.flatMap((board) => board.indicateurs);
+    const bySource = (source) => all.find((i) => i.source === source);
+    // 1 000 000 DA invoiced out of the 5 000 000 DA ceiling; IFU 0,5 % (minimum 10 000) + CASNOS 24 000.
+    assert.equal(bySource('aeSeuil')?.reponse.resultat, 0.2);
+    assert.equal(bySource('aeProvision')?.reponse.resultat, 3_400_000);
+    assert.ok(!bySource('aeSeuil').reponse.nonSuivi);
+
+    const pmi = await organisation('PUB-07');
+    const p = await pmi.call('GET', '/tableaux');
+    assert.equal(p.status, 200, JSON.stringify(p.body).slice(0, 300));
+    const ofs = p.body.tableaux.flatMap((board) => board.indicateurs).find((i) => i.source === 'pmiOfOuverts');
+    assert.ok(ofs, 'the open work orders are followed');
+    assert.equal(ofs.reponse.resultat, null, 'never 0 without work order');
+  });
+
+  // test.txt I.8 (2026-12-16): the client wants the data the indicators lack — entered by the organisation, dated.
+  test('I.8: a PMI enters its cadence and energy savings; the dashboard shows the latest, said to be entered', async () => {
+    const pmi = await organisation('PUB-07');
+    const keys = (await pmi.call('GET', '/tableaux/saisies')).body.cles;
+    assert.ok(keys.includes('cadence') && keys.includes('economies_energie') && keys.includes('pieces_manquantes'));
+    assert.ok(!keys.includes('taux_rebut'), 'a computed indicator takes no entry');
+
+    const refused = await pmi.call('PUT', '/tableaux/saisies', { cle: 'taux_rebut', periode: '2026-11', valeur: 3, unite: 'ratio' });
+    assert.equal(refused.status, 422);
+    assert.equal((await pmi.call('PUT', '/tableaux/saisies', { cle: 'cadence', periode: '2026-10', valeur: 110, unite: 'nombre', note: 'pièces / heure' })).status, 200);
+    const nov = await pmi.call('PUT', '/tableaux/saisies', { cle: 'cadence', periode: '2026-11', valeur: 120, unite: 'nombre', note: 'pièces / heure', preuve: 'Relevé ligne 1' });
+    assert.equal(nov.status, 200, JSON.stringify(nov.body).slice(0, 300));
+    assert.equal((await pmi.call('PUT', '/tableaux/saisies', { cle: 'economies_energie', periode: '2026-11', valeur: 45000, unite: 'money' })).status, 200);
+
+    const boards = (await pmi.call('GET', '/tableaux')).body.tableaux.flatMap((board) => board.indicateurs);
+    const cadence = boards.find((i) => i.cle === 'cadence').reponse;
+    assert.deepEqual([cadence.resultat, cadence.unite, cadence.formule_id, cadence.saisie.periode, cadence.saisie.preuve], [120, 'nombre', 'SAISIE', '2026-11', 'Relevé ligne 1']);
+    const energy = boards.find((i) => i.cle === 'economies_energie').reponse;
+    assert.deepEqual([energy.resultat, energy.unite], [4_500_000, 'DZD'], 'money kept in cents, in the organisation currency');
+
+    // Removed: back to the previous month.
+    assert.equal((await pmi.call('PUT', '/tableaux/saisies', { cle: 'cadence', periode: '2026-11', valeur: null, unite: 'nombre' })).status, 200);
+    const after = (await pmi.call('GET', '/tableaux')).body.tableaux.flatMap((board) => board.indicateurs).find((i) => i.cle === 'cadence').reponse;
+    assert.equal(after.resultat, 110);
+  });
 });

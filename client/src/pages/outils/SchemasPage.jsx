@@ -19,8 +19,8 @@ import './FiscalSocial.css';
 // R45-D (2026-12-15, complément 2): « le document schéma comptable … les schémas comptables dépendent de chaque
 // opération » — the 185 entries E001 to E185 of the client's manual (« Comptabilité algérienne : du SCF aux écritures
 // et aux états financiers »), each balanced, with its justification; and the text of the manual around them. Each
-// compartment links to its chapter (?chapitre=02); the ledger's new entry form starts from a scheme. Published in
-// French: shown as written.
+// compartment links to its chapter (?chapitre=02); the ledger's new entry form starts from a scheme. Written in
+// French; since I.6 (2026-12-16) also translated into English and Arabic (schemas.en.json / schemas.ar.json).
 
 function SchemaSide({ lines, lang }) {
   return (
@@ -72,13 +72,13 @@ export default function SchemasPage() {
   useDocumentMeta(t('schemas.title'), t('schemas.intro'));
   useEffect(() => {
     let alive = true;
-    loadSchemas()
+    loadSchemas(i18n.language)
       .then((data) => alive && setState({ data, failed: false }))
       .catch(() => alive && setState({ data: null, failed: true }));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [i18n.language]);
   const data = state.data;
   const found = useMemo(() => {
     if (!data) return [];
@@ -96,7 +96,7 @@ export default function SchemasPage() {
         <FiscalSocialTabs current="schemas-comptables" />
         <div className="narrow">
           <Notice variant="info">{t('schemas.note')}</Notice>
-          {!i18n.language.startsWith('fr') && <Notice variant="info">{t('docReader.frenchOnly')}</Notice>}
+          {!i18n.language.startsWith('fr') && <Notice variant="info">{t('docReader.translated')}</Notice>}
         </div>
         <div className="fiscal-tabs schema-modes" role="tablist" aria-label={t('schemas.modes')}>
           {['schemas', 'manual'].map((key) => (

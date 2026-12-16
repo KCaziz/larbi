@@ -143,9 +143,14 @@ export const costModelSchema = z
               .strict(),
           )
           .max(20),
+        // test.txt I.9: the ABC activities (SCF manual 9.3), each with its cost driver and the use of each product.
+        activities: z
+          .array(z.object({ id: costId, name: text(120), cost: costAmount, driver: optionalText(60), volume: costQuantity.optional().nullable(), usage: z.record(costId, costQuantity).default({}) }).strict())
+          .max(20)
+          .default([]),
         reconciliation: z.object({ nonIncorporables: costAmount, supplementaires: costAmount, autresDifferences: z.number().finite().min(-1e12).max(1e12) }).strict(),
       })
       .strict()
-      .refine((d) => new Set(d.products.map((p) => p.id)).size === d.products.length && new Set(d.centres.map((c) => c.id)).size === d.centres.length, { message: 'Each identifier once' }),
+      .refine((d) => new Set(d.products.map((p) => p.id)).size === d.products.length && new Set(d.centres.map((c) => c.id)).size === d.centres.length && new Set(d.activities.map((a) => a.id)).size === d.activities.length, { message: 'Each identifier once' }),
   })
   .strict();

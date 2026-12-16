@@ -8,19 +8,19 @@ import { MODEL_OF_PUBLIC, loadProjectModels } from '../projets/projectModels.js'
 // cible, tout comme les schémas comptables »): in the organisation's space, the project model of its public — what
 // it is for, its mode and its first steps — with the way to the model and to a new project file.
 export function ProjectModelLinks({ publicKey }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = MODEL_OF_PUBLIC[publicKey] ?? null;
   const [model, setModel] = useState(null);
   useEffect(() => {
     if (!id) return undefined;
     let alive = true;
-    loadProjectModels()
+    loadProjectModels(i18n.language)
       .then((data) => alive && setModel(data.models.find((m) => m.id === id) ?? null))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, i18n.language]);
   if (!id || !model) return null;
   return (
     <aside className="schema-links project-model-links" aria-labelledby="project-model-links">

@@ -87,4 +87,35 @@ describe('R44-07 / R45-0 — the checklists of the référentiel', () => {
     assert.equal(saved.checklist.v, 2);
     assert.deepEqual(saved.checklist.publics, ['P04', 'P05']);
   });
+
+  // test.txt D4 (2026-12-16): the legal form of the référentiel on the company file, its 6 steps, and the tax regime.
+  test('D4: a legal form retained, its creation steps followed, the regime that does not match it said', async () => {
+    const call = await organisation('PUB-06');
+    const start = (await call('GET', '/checklist')).body;
+    assert.equal(start.forme, null, 'no form declared at registration');
+    assert.equal(start.suiviForme, null);
+
+    const refused = await call('PUT', '/checklist/forme', { forme: 'J99' });
+    assert.equal(refused.status, 400, 'J99 is not a form');
+    const chosen = await call('PUT', '/checklist/forme', { forme: 'J06' });
+    assert.equal(chosen.status, 200, JSON.stringify(chosen.body).slice(0, 300));
+    assert.equal(chosen.body.forme, 'J06');
+    assert.deepEqual([chosen.body.suiviForme.total, chosen.body.suiviForme.faites], [6, 0]);
+
+    assert.equal((await call('PUT', '/checklist/actions/J06-01', { etat: 'fait' })).status, 200);
+    const seventh = await call('PUT', '/checklist/actions/J06-07', { etat: 'fait' });
+    assert.ok(seventh.status >= 400 && seventh.status < 500, `a form has 6 steps: ${seventh.status}`);
+    const after1 = (await call('GET', '/checklist')).body;
+    assert.deepEqual([after1.suiviForme.faites, after1.suiviForme.avancement], [1, 17]);
+    assert.equal(after1.regime.coherent, true, 'no regime declared: nothing to say');
+    assert.deepEqual(after1.regime.attendus, ['reel']);
+    // An SPA declared at the IFU: the calendar would follow the IFU, the checklist says it does not match the form.
+    assert.equal((await call('PUT', '/fiscalite/regime', { regime: 'ifu' })).status, 200);
+    const mismatch = (await call('GET', '/checklist')).body.regime;
+    assert.deepEqual([mismatch.declare, mismatch.coherent], ['ifu', false]);
+
+    // The form removed, then chosen again: its steps' states are kept.
+    assert.equal((await call('PUT', '/checklist/forme', { forme: null })).body.forme, null);
+    assert.equal((await call('PUT', '/checklist/forme', { forme: 'J06' })).body.suiviForme.faites, 1);
+  });
 });

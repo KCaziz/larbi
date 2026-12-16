@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-16 (dernière migration : 20270108130000_cost_model).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-16 (dernière migration : 20270109120000_indicator_entries).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11683,3 +11683,28 @@ CREATE TABLE IF NOT EXISTS `fin_business_cost_models` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ALTER TABLE `fin_business_cost_models` ADD CONSTRAINT `fin_business_cost_models_businessId_fkey` FOREIGN KEY IF NOT EXISTS (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4616434968c31ca12ec3fb0dcf540d0023088b6673d7c827904d7f7202cbbe03', NOW(3), '20270108130000_cost_model', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270108130000_cost_model');
+
+-- =====================================================================================
+-- 20270109120000_indicator_entries (Valeurs saisies des indicateurs non calculés — test.txt I.8)
+-- =====================================================================================
+CREATE TABLE IF NOT EXISTS `fin_business_indicator_entries` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `key` VARCHAR(60) NOT NULL,
+    `period` DATE NOT NULL,
+    `value` DOUBLE NOT NULL,
+    `unit` VARCHAR(10) NOT NULL,
+    `note` VARCHAR(300) NULL,
+    `proof` VARCHAR(200) NULL,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_business_indicator_entries_businessId_key_period_key`(`businessId`, `key`, `period`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+SET @c := (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fin_business_indicator_entries' AND CONSTRAINT_NAME = 'fin_business_indicator_entries_businessId_fkey');
+SET @s := IF(@c = 0, 'ALTER TABLE `fin_business_indicator_entries` ADD CONSTRAINT `fin_business_indicator_entries_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9cf44ceb6aef5e8bd42c163ac2e988c54482f95f8b87a873d210626fe53e5e7e', NOW(3), '20270109120000_indicator_entries', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270109120000_indicator_entries');

@@ -57,6 +57,8 @@ import {
   getContacts,
   getDashboard,
   getPublicDashboards,
+  getIndicatorEntries,
+  putIndicatorEntry,
   getDocuments,
   getJournal,
   getMembers,
@@ -278,6 +280,7 @@ import {
   updateDocumentSchema,
   createPaymentSchema,
   dashboardQuerySchema,
+  indicatorEntrySchema,
   documentQuerySchema,
   grantMandateSchema,
   inviteMemberSchema,
@@ -849,6 +852,9 @@ router.post('/forum/signalements', validateBody(forumReportSchema), asyncRoute(p
 router.get('/entreprise/tableau-de-bord', validateQuery(dashboardQuerySchema), asyncRoute(getDashboard));
 // R30: each public's own dashboards.
 router.get('/entreprise/tableaux', validateQuery(dashboardQuerySchema), asyncRoute(getPublicDashboards));
+// test.txt I.8: the values entered for the indicators the platform does not compute.
+router.get('/entreprise/tableaux/saisies', asyncRoute(getIndicatorEntries));
+router.put('/entreprise/tableaux/saisies', validateBody(indicatorEntrySchema), asyncRoute(putIndicatorEntry));
 
 // R23 (2026-11-30): accounting firms. The organisation chooses a firm and gives
 // it a mandate; the firm works only through mandates in force (ECR-0129 to 0133).
