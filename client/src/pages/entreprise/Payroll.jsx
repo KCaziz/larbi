@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
 import { Calculator, Check, Download, Lock, Printer, RefreshCw, Trash2, Undo2, Wallet } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -58,6 +59,7 @@ export function PayrollSection({ business, can, run }) {
       <div className="fin-figure-grid">
         <FigureCard label={t('business.pay.mass12')} answer={data.masse12mois} />
       </div>
+      <SealCheck currency={business.currency} />
       {data.parMois.length > 0 && (
         <table className="ledger-table">
           <caption>{t('business.pay.byMonth')}</caption>
@@ -350,13 +352,35 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
               {t('business.pay.recompute')}
             </Button>
           )}
-          {draft && lot.peutValider && (
-            <Button type="button" variant="secondary" onClick={() => act(() => api.post(`${base}/valider`, {}), 'business.pay.validated')}>
+          {/* complement 3, 06: control by another person, then approval (never by the preparer). */}
+          {draft && lot.peutControler && (
+            <Button
+              id="payroll-control"
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                const note = window.prompt(t('business.pay.controlNote'), '');
+                if (note !== null) act(() => api.post(`${base}/controler`, note.trim() ? { note: note.trim().slice(0, 300) } : {}), 'business.pay.controlled');
+              }}
+            >
+              <Check size={16} aria-hidden="true" />
+              {t('business.pay.control')}
+            </Button>
+          )}
+          {draft && !lot.peutControler && lot.slips.length > 0 && <span className="inv-muted">{t('business.pay.otherControls')}</span>}
+          {lot.status === 'controlled' && lot.peutValider && (
+            <Button id="payroll-validate" type="button" variant="secondary" onClick={() => act(() => api.post(`${base}/valider`, {}), 'business.pay.validated')}>
               <Check size={16} aria-hidden="true" />
               {t('business.pay.validate')}
             </Button>
           )}
-          {draft && !lot.peutValider && <span className="inv-muted">{t('business.pay.otherValidates')}</span>}
+          {lot.status === 'controlled' && !lot.peutValider && <span className="inv-muted">{t('business.pay.otherValidates')}</span>}
+          {lot.status === 'controlled' && (
+            <Button type="button" variant="ghost" onClick={() => act(() => api.post(`${base}/rouvrir`, {}), 'business.pay.reopened')}>
+              <Undo2 size={16} aria-hidden="true" />
+              {t('business.pay.reopen')}
+            </Button>
+          )}
           {lot.status === 'validated' && (
             <>
               <Button type="button" variant="ghost" onClick={() => act(() => api.post(`${base}/rouvrir`, {}), 'business.pay.reopened')}>
@@ -384,9 +408,12 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
         </div>
       )}
 
+      {lot.controlledAt && <p className="inv-muted inv-note">{t('business.pay.controlledOn', { date: formatDate(i18n.language, lot.controlledAt) })}{lot.controlNote ? ` — ${lot.controlNote}` : ''}</p>}
+      <RunComparison c={lot.comparaison} money={money} />
+
       <ul className="business-documents">
         {lot.slips.map((s) => (
-          <Slip key={s.id} slip={s} business={business} editable={manage && draft} onSave={(body) => act(() => api.put(`${base}/bulletins/${s.id}`, body), 'business.pay.slipSaved')} onPrint={() => setPrinting(s)} />
+          <Slip key={s.id} slip={s} business={business} editable={manage && draft} canSign={manage} onSave={(body) => act(() => api.put(`${base}/bulletins/${s.id}`, body), 'business.pay.slipSaved')} onPrint={() => setPrinting(s)} />
         ))}
       </ul>
 
@@ -407,7 +434,7 @@ function RunDetail({ id, business, manage, can, run, onGone }) {
   );
 }
 
-function Slip({ slip, business, editable, onSave, onPrint }) {
+function Slip({ slip, business, editable, canSign, onSave, onPrint }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState(() => Object.fromEntries(VARIABLES.map((k) => [k, fromMinorUnits(slip[k], business.currency)])));
@@ -447,6 +474,8 @@ function Slip({ slip, business, editable, onSave, onPrint }) {
           <SlipLines slip={slip} currency={business.currency} />
         </div>
       )}
+      {/* 2026-12-19: a validated bulletin is signed electronically (simple signature). */}
+      {slip.sceau && <SignaturePanel objet="bulletin" id={slip.id} canSign={canSign} />}
     </li>
   );
 }
@@ -527,6 +556,19 @@ function PayslipPrint({ slip, lot, business, onDone }) {
           </tbody>
         </table>
         <p className="print-small">{t('business.pay.printEmployer', { contrib: money(slip.employerContrib + slip.socialWorks), cost: money(slip.employerCost) })}</p>
+        {(slip.overtimeHours > 0 || slip.nightHours > 0 || slip.holidayHours > 0) && (
+          <p className="print-small">{t('business.pay.printHours', { overtime: slip.overtimeHours ?? 0, night: slip.nightHours ?? 0, holiday: slip.holidayHours ?? 0 })}</p>
+        )}
+        {slip.sceau ? (
+          <p className="print-small" id="payslip-seal">
+            {t('business.pay.printSeal', { controlled: lot.controlledAt ? formatDate(i18n.language, lot.controlledAt) : '—', validated: formatDate(i18n.language, lot.validatedAt) })}
+            <br />
+            <code>{slip.sceau}</code>
+          </p>
+        ) : (
+          <p className="print-small">{t('business.pay.printNoSeal')}</p>
+        )}
+        {slip.sceau && <SignatureProof objet="bulletin" id={slip.id} />}
       </article>
     </div>,
     document.body,
@@ -571,5 +613,83 @@ function AnnualStatement() {
         {t('business.pay.annualDownload')}
       </Button>
     </div>
+  );
+}
+
+// complement 3, 06 « Contrôle »: this run against the previous one (headcount, gross, net, contributions, IRG).
+function RunComparison({ c, money }) {
+  const { t } = useTranslation();
+  if (!c) return <p className="inv-muted inv-note">{t('business.pay.cmp.none')}</p>;
+  const rows = ['brut', 'net', 'cotisations', 'cotisationsEmployeur', 'irg'];
+  return (
+    <div className="ledger-scroll">
+      <table id="payroll-comparison" className="ledger-table">
+        <caption>{t('business.pay.cmp.title', { period: c.periodePrecedente })}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t('business.pay.cmp.item')}</th>
+            <th scope="col">{t('business.pay.cmp.current')}</th>
+            <th scope="col">{t('business.pay.cmp.previous')}</th>
+            <th scope="col">{t('business.pay.cmp.gap')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-cmp="effectif">
+            <th scope="row">{t('business.pay.cmp.effectif')}</th>
+            <td>{c.effectif.actuel}</td>
+            <td>{c.effectif.precedent}</td>
+            <td>{c.effectif.ecart}</td>
+          </tr>
+          {rows.map((k) => (
+            <tr key={k} data-cmp={k}>
+              <th scope="row">{t(`business.pay.cmp.${k}`)}</th>
+              <td>{money(c[k].actuel)}</td>
+              <td>{money(c[k].precedent)}</td>
+              <td>
+                {money(c[k].ecart)}
+                {c[k].ecartPct !== null ? ` (${c[k].ecartPct} %)` : ''}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** complement 3: checks the integrity seal printed on a bulletin. */
+function SealCheck({ currency }) {
+  const { t, i18n } = useTranslation();
+  const [seal, setSeal] = useState('');
+  const [result, setResult] = useState(null);
+  return (
+    <details className="trade-details" id="payroll-seal-check">
+      <summary>{t('business.pay.verifyTitle')}</summary>
+      <p className="inv-muted">{t('business.pay.verifyHelp')}</p>
+      <form
+        className="business-form-row"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            setResult(await api.post('/fin/entreprise/paie/verifier', { seal: seal.trim().toLowerCase() }));
+          } catch {
+            setResult({ valide: false });
+          }
+        }}
+      >
+        <label>
+          {t('business.pay.verifyField')}
+          <input id="payroll-seal-input" value={seal} maxLength={64} onChange={(e) => setSeal(e.target.value)} />
+        </label>
+        <Button type="submit" variant="secondary">
+          {t('business.pay.verify')}
+        </Button>
+      </form>
+      {result && (
+        <p className={result.valide ? 'form-success' : 'form-error'} role="status" id="payroll-seal-result" data-valid={result.valide ? 'yes' : 'no'}>
+          {result.valide ? t('business.pay.sealOk', { name: result.salarie, period: result.periode, net: formatAmount(i18n.language, result.net, currency) }) : t('business.pay.sealKo')}
+        </p>
+      )}
+    </details>
   );
 }

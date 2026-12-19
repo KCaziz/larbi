@@ -89,6 +89,7 @@ const PUBLIC = new Set([
   'GET /api/tools/fiscal-social',
   'POST /api/tools/fiscal-social/:kind(ifu|cnas|casnos)',
   'GET /api/tools/pays', // R45-A: the public page « Pays et risques » (FATF, EU list, agreements)
+  'GET /api/signatures/:id([0-9a-f-]{36})', // 2026-12-19: a simple electronic signature checked by its identifier
   // Multi-criteria comparison and job-offer comparator (P4-12): pure compute
   // from the body, no stored data read or written.
   'GET /api/tools/comparaisons',

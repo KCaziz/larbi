@@ -16,7 +16,7 @@ import Notice from '../../components/ui/Notice.jsx';
 const KINDS = ['auxiliaire', 'principal'];
 const ROLES = ['approvisionnement', 'production', 'distribution', 'administration'];
 const BASES = ['usage', 'produced', 'sold', 'revenue'];
-const EMPTY = { products: [], centres: [], reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 } };
+const EMPTY = { products: [], centres: [], activities: [], reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 } };
 
 // The manual's case « PMI, deux produits » (9.2), to start from and to check the method on known figures.
 const MANUAL_CASE = {
@@ -28,6 +28,11 @@ const MANUAL_CASE = {
     { id: 'MAINT', name: 'Maintenance', kind: 'auxiliaire', role: 'production', primary: 30000, unit: null, basis: 'usage', usage: {}, keys: { PROD: 20000, DIST: 10000 } },
     { id: 'PROD', name: 'Production', kind: 'principal', role: 'production', primary: 60000, unit: 'heure', basis: 'usage', usage: { A: 1000, B: 600 }, keys: {} },
     { id: 'DIST', name: 'Distribution', kind: 'principal', role: 'distribution', primary: 20000, unit: 'unité vendue', basis: 'sold', usage: {}, keys: {} },
+  ],
+  // 9.3 « Méthode ABC », the manual's separate exercise on the same two products.
+  activities: [
+    { id: 'REGL', name: 'Réglages', driver: 'réglage', cost: 24000, usage: { A: 8, B: 4 } },
+    { id: 'CMD', name: 'Commandes', driver: 'commande', cost: 36000, usage: { A: 40, B: 80 } },
   ],
   reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 },
 };
@@ -103,7 +108,7 @@ export function CostModelSection({ currency, canWrite, run }) {
                     </td>
                   ))}
                   <td>
-                    <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, products: d.products.filter((x) => x.id !== p.id), centres: d.centres.map((c) => ({ ...c, usage: Object.fromEntries(Object.entries(c.usage ?? {}).filter(([k]) => k !== p.id)) })) }))}>
+                    <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, products: d.products.filter((x) => x.id !== p.id), centres: d.centres.map((c) => ({ ...c, usage: Object.fromEntries(Object.entries(c.usage ?? {}).filter(([k]) => k !== p.id)) })), activities: (d.activities ?? []).map((a) => ({ ...a, usage: Object.fromEntries(Object.entries(a.usage ?? {}).filter(([k]) => k !== p.id)) })) }))}>
                       <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </td>
@@ -204,6 +209,41 @@ export function CostModelSection({ currency, canWrite, run }) {
         {data.centres.length < 20 && (
           <Button type="button" variant="ghost" onClick={() => edit((d) => ({ ...d, centres: [...d.centres, { id: nextId('C'), name: t('business.erp.costs.newCentre'), kind: 'principal', role: 'production', primary: 0, unit: null, basis: 'usage', usage: {}, keys: {} }] }))}>
             <Plus size={14} aria-hidden="true" /> {t('business.erp.costs.addCentre')}
+          </Button>
+        )}
+      </fieldset>
+
+      <fieldset className="business-fieldset" disabled={!canWrite} id="cost-model-abc-inputs">
+        <legend>{t('business.erp.costs.abc.title')}</legend>
+        <p className="inv-muted">{t('business.erp.costs.abc.intro')}</p>
+        {(data.activities ?? []).map((a, i) => (
+          <div key={a.id} className="business-form-row" data-activity={a.id}>
+            <label>
+              {fieldLabel(t('business.erp.costs.abc.name'))}
+              <input value={a.name} maxLength={120} onChange={(e) => edit((d) => ((d.activities[i].name = e.target.value), d))} />
+            </label>
+            <label>
+              {fieldLabel(t('business.erp.costs.abc.driver'))}
+              <input value={a.driver} maxLength={60} onChange={(e) => edit((d) => ((d.activities[i].driver = e.target.value), d))} />
+            </label>
+            <label>
+              {fieldLabel(t('business.erp.costs.abc.cost'))}
+              <input type="number" min={0} step="any" value={a.cost} onChange={(e) => edit((d) => ((d.activities[i].cost = Math.max(0, num(e.target.value))), d))} />
+            </label>
+            {data.products.map((p) => (
+              <label key={p.id}>
+                {fieldLabel(t('business.erp.costs.abc.usageOf', { product: p.name }))}
+                <input type="number" min={0} step="any" value={a.usage?.[p.id] ?? 0} onChange={(e) => edit((d) => ((d.activities[i].usage = { ...(d.activities[i].usage ?? {}), [p.id]: Math.max(0, num(e.target.value)) }), d))} />
+              </label>
+            ))}
+            <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, activities: d.activities.filter((x) => x.id !== a.id) }))}>
+              <Trash2 size={14} aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+        {(data.activities ?? []).length < 20 && (
+          <Button type="button" variant="ghost" id="cost-model-abc-add" onClick={() => edit((d) => ({ ...d, activities: [...(d.activities ?? []), { id: nextId('A'), name: t('business.erp.costs.abc.newActivity'), driver: '', cost: 0, usage: {} }] }))}>
+            <Plus size={14} aria-hidden="true" /> {t('business.erp.costs.abc.add')}
           </Button>
         )}
       </fieldset>
@@ -335,6 +375,56 @@ export function CostModelSection({ currency, canWrite, run }) {
             </tbody>
           </table>
           <p className="inv-muted">{t('business.erp.costs.convention')}</p>
+        </>
+      )}
+
+      {calc.abc && (
+        <>
+          <table className="doc-table" id="cost-model-abc">
+            <caption>{t('business.erp.costs.abc.result')}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t('business.erp.costs.abc.name')}</th>
+                <th scope="col">{t('business.erp.costs.abc.driver')}</th>
+                <th scope="col">{t('business.erp.costs.abc.volume')}</th>
+                <th scope="col">{t('business.erp.costs.abc.unitCost')}</th>
+                {calc.abc.products.map((p) => (
+                  <th scope="col" key={p.id}>
+                    {p.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {calc.abc.activities.map((a) => (
+                <tr key={a.id} data-abc-activity={a.id}>
+                  <th scope="row">{a.name}</th>
+                  <td>{a.driver || '—'}</td>
+                  <td>{a.volume}</td>
+                  <td>{a.unitCost === null ? t('business.erp.costs.abc.noVolume') : money(a.unitCost)}</td>
+                  {calc.abc.products.map((p) => (
+                    <td key={p.id}>{money(a.perProduct[p.id])}</td>
+                  ))}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row" colSpan={4}>
+                  {t('business.erp.costs.abc.total')}
+                </th>
+                {calc.abc.products.map((p) => (
+                  <td key={p.id} data-abc-product={p.id}>
+                    {money(p.abc)}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+          <p id="cost-model-abc-control" data-balanced={calc.abc.controls.balanced ? 'true' : 'false'} className={calc.abc.controls.balanced ? 'inv-muted' : 'business-document-warning'}>
+            {calc.abc.controls.balanced
+              ? t('business.erp.costs.abc.balanced', { total: money(calc.abc.controls.total) })
+              : t('business.erp.costs.abc.unbalanced', { total: money(calc.abc.controls.total), charged: money(calc.abc.controls.charged), activities: calc.abc.controls.notCharged.map((id) => calc.abc.activities.find((a) => a.id === id)?.name ?? id).join(', ') })}
+          </p>
+          <p className="inv-muted">{t('business.erp.costs.abc.convention')}</p>
         </>
       )}
     </section>

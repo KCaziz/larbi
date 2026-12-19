@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
-import { createContact, createDocument, createItem } from './finBusiness.service.js';
+import { createContact, createDocument, createItem, underIfu } from './finBusiness.service.js';
 import { importEntries } from './finLedger.service.js';
 import { fractionDigits } from './invoice.service.js';
 import { createContactSchema, createDocumentSchema, createItemSchema } from '../validation/finBusiness.schemas.js';
@@ -367,6 +367,8 @@ export async function checkImport(prisma, ctx, { type, correspondance, lignes })
     if (amountExcl === null || amountExcl === undefined) return reject(ligne, 'montantHT', 'amount', value(row, 'montantHT'));
     const taxAmount = parseMoney(value(row, 'tva'), decimals);
     if (taxAmount === null) return reject(ligne, 'tva', 'amount', value(row, 'tva'));
+    // Under the IFU a sale carries no VAT (createDocument refuses it): the check says so before the import.
+    if (kind === 'sale' && taxAmount > 0 && underIfu(ctx.business)) return reject(ligne, 'tva', 'noVatUnderIfu', value(row, 'tva'));
     const body = { docType: 'invoice', kind, number: value(row, 'numero'), label: value(row, 'libelle'), issuedAt, dueAt, amountExcl, taxAmount: taxAmount ?? 0, currency };
     const result = createDocumentSchema.safeParse(body);
     if (!result.success) {

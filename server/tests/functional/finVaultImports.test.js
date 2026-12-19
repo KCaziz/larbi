@@ -120,8 +120,18 @@ describe('ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 — imports', () => {
     assert.equal(view.historique.length, 1);
   });
 
+  test('under the IFU, an imported sale with VAT is refused at the check, not only at the import', async () => {
+    const { ok } = await setUp('PUB-05');
+    const read = await ok('POST', '/imports/lire?type=factures', undefined, csvForm('Sens;N° facture;Date;Libellé;Montant HT;TVA\nvente;F-9;15/01/2026;Janvier;1000;190\nvente;F-10;16/01/2026;Février;500;0\n'));
+    const report = (await ok('POST', '/imports/verifier', { type: 'factures', correspondance: read.correspondance, lignes: read.lignes })).rapport;
+    assert.equal(report.acceptees, 1);
+    assert.deepEqual(report.rejets.map((r) => r.raison), ['noVatUnderIfu']);
+  });
+
   test('Excel invoices: amounts, dates, currency, a new third party created; entries must balance; rights by type', async () => {
     const { ok, call } = await setUp();
+    // Its sales carry VAT: under the real regime (under the IFU they could not).
+    await ok('PUT', '/fiscalite/regime', { regime: 'reel' });
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Factures');
     sheet.addRow(['Sens', 'N° facture', 'Date', 'Échéance', 'Client', 'Libellé', 'Montant HT', 'TVA', 'Devise']);

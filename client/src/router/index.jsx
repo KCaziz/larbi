@@ -478,6 +478,8 @@ const publicPages = () => [
       // ECR-0151 (2026-12-07): a report shared by a short link.
       { path: 'rapport-partage/:secret', lazy: lazyPage(() => import('../pages/rapports/SharedReportPage.jsx')) },
       { path: 'verification/:number', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },
+      // 2026-12-19: a simple electronic signature, checked by its identifier.
+      { path: 'signature/:id', lazy: lazyPage(() => import('../pages/signatures/VerifySignaturePage.jsx')) },
       // Public tools and learning pages (P8-02): a visitor reads them here,
       // a signed-in person is sent to the same page inside the application.
       {

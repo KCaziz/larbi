@@ -1,4 +1,4 @@
-import { AlertTriangle, Briefcase, Calculator, FileCheck2, FileSearch, History, Landmark, Users } from 'lucide-react';
+import { AlertTriangle, Briefcase, Calculator, ClipboardList, FileCheck2, FileSearch, History, Landmark, Stamp, Users } from 'lucide-react';
 
 // R23: the accounting firm's tabs.
 // 2026-12-12: each tab also has its address in the accounting firms' space (/cabinet/<slug>).
@@ -12,4 +12,7 @@ export const FIRM_TABS = [
   { key: 'financing', slug: 'financement', icon: Landmark },
   { key: 'journal', slug: 'journal', icon: History },
   { key: 'team', slug: 'equipe', icon: Users },
+  // complement 3 (2026-12-19): missions, time and fees; the closing circuit with its two visas.
+  { key: 'missions', slug: 'missions', icon: ClipboardList },
+  { key: 'closing', slug: 'cloture', icon: Stamp },
 ];

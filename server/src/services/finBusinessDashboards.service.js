@@ -13,6 +13,7 @@ import { steeringOverview } from './finProductionSteer.service.js';
 import { recurringBoard } from './finRecurring.service.js';
 import { CASNOS, IFU_AE } from '../constants/finFiscalSocialRules.js';
 import { OPEN_WORK_ORDER } from '../constants/finProduction.js';
+import { moreIndicators } from './finMoreIndicators.service.js';
 
 /**
  * R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
@@ -180,10 +181,11 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
   if (want('aeSeuil', 'aeProvision', 'aeCotisations')) {
     const year = now.getUTCFullYear();
     const invoices = await prisma.finBusinessDocument.findMany({
-      where: { businessId: business.id, kind: 'sale', docType: { in: ['invoice', 'credit_note'] }, state: 'issued', deletedAt: null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, currency },
-      select: { docType: true, amountExcl: true },
+      where: { businessId: business.id, kind: 'sale', docType: { in: ['invoice', 'credit_note'] }, state: 'issued', archivedAt: null, deletedAt: null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, currency },
+      select: { docType: true, amountExcl: true, taxAmount: true },
     });
-    const revenue = invoices.length ? sum(invoices, (d) => (d.docType === 'credit_note' ? -d.amountExcl : d.amountExcl)) : null;
+    // The same turnover as the register (finRegister.service.js): invoiced, credit notes deducted, tax included.
+    const revenue = invoices.length ? sum(invoices, (d) => (d.docType === 'credit_note' ? -1 : 1) * (d.amountExcl + d.taxAmount)) : null;
     const inputs = { annee: year, factures_emises: invoices.length, ca_annee: revenue, plafond: IFU_AE.ceiling };
     const warnings = ['Règle provisoire : taux et plafond de la LF 2026, à confirmer.'];
     out.aeSeuil = computed('E118', revenue === null ? null : Math.round((revenue / IFU_AE.ceiling) * 10000) / 10000, { inputs, currency, warnings, now });
@@ -241,6 +243,7 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
   const needed = new Set(boards.flatMap((board) => board.indicateurs.map((i) => i.source).filter(Boolean)));
   const bag = {
     ...(await moreFigures(prisma, ctx, needed, { modules, plan, now })),
+    ...(await moreIndicators(prisma, ctx, needed, { modules, operations, patrimony, now })),
     ...dashboard,
     ...dashboard.pilotage,
     besoin13: plan.besoin,

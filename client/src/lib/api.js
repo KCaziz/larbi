@@ -261,6 +261,11 @@ export function errorKey(err, overrides = {}) {
   // P10-06: two refusals that say what to do, wherever they happen.
   const reason = err instanceof ApiError ? err.details?.reason : null;
   if (reason === 'oneScreen') return 'errors.oneScreen';
+  // complement 3: a firm that requires two-factor sign-in.
+  if (reason === 'mfaRequiredByFirm') return 'errors.mfaRequiredByFirm';
+  if (reason === 'mfaOwnFirst') return 'firm.mfa.ownFirst';
+  // complement 3: the fees in the firm's own books.
+  if (reason === 'noFirmBooks' || reason === 'nothingToInvoice' || reason === 'feesUnknown') return `firm.books.errors.${reason}`;
   // R25-01: a module that is not part of the organisation's public.
   if (reason === 'moduleNotForPublic') return 'errors.moduleNotForPublic';
   // R27: an account type of a space that is not open; a closed international solution.

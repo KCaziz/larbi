@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
+import { newSecret, otpauthUri, verifyTotp } from '../utils/totp.js';
 import { SESSION_COOKIE, clearSessionCookie, setSessionCookie, verifySession } from '../services/token.service.js';
 import { createSession, hasOpenSession, revokeOtherSessions, revokeSession } from '../services/session.service.js';
 import { isSubscriber } from '../services/subscription.service.js';
@@ -8,6 +9,7 @@ import { requestReset, resetPassword } from '../services/passwordReset.service.j
 import { isSelectableAccountType } from '../services/accountTypes.service.js';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
 import { profileKindOf } from '../constants/activityProfile.js';
+import { openSecret, sealSecret } from '../utils/secretBox.js';
 import { ensureOwnFirm, fullName, identityOf, needsProIdentity, saveProIdentity, assertIdentity } from '../services/userIdentity.service.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
 
@@ -36,7 +38,7 @@ export function toPublicUser(user) {
 const publicUser = async (user) => {
   const spaces = await spacesOf(prisma, user);
   // 2026-12-12: the identity given, and what is still missing before entering.
-  return { ...toPublicUser(user), spaces, solutions: await solutionsOf(prisma, user, spaces), ...(await identityOf(prisma, user, spaces)) };
+  return { ...toPublicUser(user), mfa: Boolean(user.mfaEnabledAt), spaces, solutions: await solutionsOf(prisma, user, spaces), ...(await identityOf(prisma, user, spaces)) };
 };
 
 export async function register(req, res, next) {
@@ -88,6 +90,12 @@ export async function login(req, res, next) {
     // Checked after the password (never before): a wrong password must never
     // reveal that the account exists and is merely suspended.
     if (user.status === 'suspended') throw new HttpError(403, 'Account suspended');
+    // complement 3: with two-factor sign-in on, the code of the authenticator app comes with the password (asked
+    // only once the password is right, so it reveals nothing to someone without it).
+    if (user.mfaEnabledAt) {
+      if (!req.body.code) throw new HttpError(401, 'A one-time code is required', { reason: 'mfaRequired' });
+      if (!verifyTotp(openSecret(user.mfaSecret), req.body.code)) throw new HttpError(401, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    }
     // P10-06: without a subscription, one screen at a time — the new sign-in
     // is refused while another screen is open (after the password, like the
     // suspension: it must not reveal anything to someone without it).
@@ -263,6 +271,47 @@ export async function putIdentity(req, res, next) {
       return updated;
     });
     res.json({ user: await publicUser(user) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ---- complement 3: two-factor sign-in --------------------------------------------------------
+
+/** A new secret, kept pending until the first code proves the app reads it. */
+export async function postMfaSetup(req, res, next) {
+  try {
+    if (req.user.mfaEnabledAt) throw new HttpError(409, 'Two-factor sign-in is already on', { reason: 'mfaAlreadyOn' });
+    const secret = newSecret();
+    await prisma.user.update({ where: { id: req.user.id }, data: { mfaPendingSecret: sealSecret(secret) } });
+    res.json({ secret, uri: otpauthUri(secret, req.user.email) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function postMfaEnable(req, res, next) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user.mfaPendingSecret || !verifyTotp(openSecret(user.mfaPendingSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: sealSecret(openSecret(user.mfaPendingSecret)), mfaPendingSecret: null, mfaEnabledAt: new Date() } });
+    res.json({ mfa: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** Turning it off asks for the password and a current code; refused while a firm of the person requires it. */
+export async function postMfaDisable(req, res, next) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user.mfaEnabledAt) throw new HttpError(409, 'Two-factor sign-in is off', { reason: 'mfaOff' });
+    if (!(await bcrypt.compare(req.body.password, user.passwordHash))) throw new HttpError(422, 'Wrong password', { reason: 'wrongPassword' });
+    if (!verifyTotp(openSecret(user.mfaSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
+    const required = await prisma.finPartnerSpaceMember.count({ where: { userId: user.id, space: { active: true, requireMfa: true } } });
+    if (required > 0) throw new HttpError(409, 'A firm you belong to requires it', { reason: 'mfaRequiredByFirm' });
+    await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null } });
+    res.json({ mfa: false });
   } catch (err) {
     next(err);
   }

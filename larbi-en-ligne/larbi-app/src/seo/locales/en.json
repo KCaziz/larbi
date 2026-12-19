@@ -545,7 +545,11 @@
       "forgot": "Forgot your password?",
       "createAccount": "Create an account",
       "errorRequired": "Please enter your email and password.",
-      "invalidCredentials": "Incorrect email or password."
+      "invalidCredentials": "Incorrect email or password.",
+      "mfaLabel": "Authenticator app code",
+      "mfaHelp": "Your account is protected by two-factor sign-in: enter the 6-digit code shown by your app.",
+      "mfaMissing": "Enter the 6-digit code.",
+      "mfaInvalid": "Wrong or expired code: enter the code shown now."
     },
     "register": {
       "title": "Create an account",
@@ -650,6 +654,22 @@
         "saved": "Your password has been changed.",
         "tooShort": "The new password must be at least 8 characters long.",
         "mismatch": "The two passwords do not match."
+      },
+      "mfa": {
+        "title": "Two-factor sign-in",
+        "on": "On: at each sign-in, the code of your authenticator app is asked after the password.",
+        "off": "Off. An accounting firm may require it of its members.",
+        "start": "Turn on two-factor sign-in",
+        "step1": "In your authenticator app (Google Authenticator, Microsoft Authenticator, FreeOTP…), add an account with this key, then enter the 6-digit code it shows:",
+        "openApp": "Open in the app (on this phone)",
+        "code": "6-digit code",
+        "enable": "Confirm and turn on",
+        "enabled": "Two-factor sign-in is on.",
+        "disable": "Turn off",
+        "disabled": "Two-factor sign-in is off.",
+        "invalid": "Wrong or expired code: enter the code shown now.",
+        "wrongPassword": "Wrong password.",
+        "requiredByFirm": "A firm you belong to requires it: it cannot be turned off."
       }
     },
     "dashboard": {
@@ -810,7 +830,8 @@
     "solutionClosed": "This solution is not open on your account.",
     "solutionRequired": "Choose the solution to open.",
     "typeOtherSpace": "This account type has no space on your account yet. First create its organisation (or open its space from « My spaces »), then change type.",
-    "budgetNameTaken": "You already have a budget with this name over this period. Choose another name."
+    "budgetNameTaken": "You already have a budget with this name over this period. Choose another name.",
+    "mfaRequiredByFirm": "This firm requires two-factor sign-in: turn it on in your profile to open its space."
   },
   "state": {
     "loading": "Loading…",
@@ -1691,7 +1712,13 @@
       "suspend": "Suspend",
       "reactivate": "Reactivate",
       "loadError": "Could not load the users.",
-      "emptyTitle": "No user matches this search"
+      "emptyTitle": "No user matches this search",
+      "mfa": {
+        "column": "Two-factor sign-in",
+        "reset": "Reset",
+        "off": "off",
+        "confirm": "Turn off two-factor sign-in for {{name}}? Only if the person lost their authenticator app and their identity was checked."
+      }
     },
     "accountTypes": {
       "intro": "These categories are offered at registration. An administrator can add one at any time, with no technical work.",
@@ -3437,7 +3464,10 @@
       "projectApprove": "approve the reference budget and accept a milestone",
       "projectMilestoneDates": "give the project milestones a due date",
       "projectCommitted": "record the committed orders and contracts",
-      "projectGain": "give the expected yearly gain"
+      "projectGain": "give the expected yearly gain",
+      "projectRemaining": "enter the project’s rest to do not yet committed",
+      "businessProduction": "close work orders with their quantities, and enter the workshops' capacity",
+      "businessRecurring": "create a recurring contract with its amount and frequency"
     },
     "days_one": "{{count, number}} day",
     "days_other": "{{count, number}} days"
@@ -6051,7 +6081,8 @@
         "targetNotAllowed": "This status is not a possible path from your current status.",
         "noTarget": "List the steps of a status first.",
         "statusUnknown": "This status is not in the list.",
-        "cardEndsBeforeIssue": "The card's end date must come after its issue date."
+        "cardEndsBeforeIssue": "The card's end date must come after its issue date.",
+        "noVatUnderIfu": "Under the IFU, a sale carries no VAT. Leave the VAT amount empty."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -6097,7 +6128,8 @@
       "depositPrompt": "Down payment, excluding tax (VAT follows the quote’s rate):",
       "depositOk": "Down-payment invoice issued: it will be deducted from the final invoice.",
       "fromProforma": "From pro forma {{number}}",
-      "depositsDeducted": "Down payments already invoiced and deducted: {{list}}."
+      "depositsDeducted": "Down payments already invoiced and deducted: {{list}}.",
+      "noVatUnderIfu": "Under the IFU, a sale carries no VAT: the invoiced amount is the total amount."
     },
     "pilot": {
       "tabsLabel": "Parts of the business space",
@@ -6666,7 +6698,12 @@
       "rateOptional": "Without a rate, this item stays in its currency and is left out of the consolidated total.",
       "addHolding": "Add",
       "holdingCreated": "Added to the patrimony.",
-      "projectsTitleBusiness": "Financial projects"
+      "projectsTitleBusiness": "Financial projects",
+      "hypothesis": "Rests on the hypothesis",
+      "noHypothesis": "No hypothesis",
+      "restsOn": "rests on “{{statement}}” ({{status}})",
+      "blocked": "Blocked",
+      "blockedBy": "blocked: the hypothesis “{{statement}}” was invalidated on {{date}} — {{result}}"
     },
     "tools": {
       "years": "{{n}} year(s)",
@@ -7336,7 +7373,9 @@
         "negativeGross": "Gross is negative: check the absence deduction.",
         "negativeNet": "Net is negative: check the deductions.",
         "belowMinimumWage": "The base salary is below the minimum wage. Tick “Part time” if that is the case.",
-        "noBaseSalary": "No base salary: enter it in the payroll conditions."
+        "noBaseSalary": "No base salary: enter it in the payroll conditions.",
+        "nightPremiumMissing": "Night hours without a premium rate: set it in the employer file.",
+        "holidayPremiumMissing": "Public holiday hours without a premium rate: set it in the employer file."
       },
       "runsTitle": "Monthly payroll runs",
       "prepare": "Prepare the month’s payroll",
@@ -7347,7 +7386,8 @@
       "statuses": {
         "draft": "Being prepared",
         "validated": "Validated",
-        "closed": "Closed"
+        "closed": "Closed",
+        "controlled": "Checked"
       },
       "open": "Open",
       "hide": "Hide",
@@ -7391,7 +7431,35 @@
       "accessRemoved": "Access removed.",
       "annualYear": "Year",
       "annualDownload": "Annual statement of salaries (CSV)",
-      "annualFailed": "The file could not be prepared."
+      "annualFailed": "The file could not be prepared.",
+      "control": "Check the run",
+      "controlled": "Run checked.",
+      "controlNote": "Check note (justified gaps, optional)",
+      "otherControls": "Someone other than the preparer checks the run.",
+      "controlledOn": "Checked on {{date}}",
+      "cmp": {
+        "none": "No previous run to compare.",
+        "title": "Comparison with {{period}}",
+        "item": "Item",
+        "current": "This run",
+        "previous": "Previous run",
+        "gap": "Gap",
+        "effectif": "Headcount",
+        "brut": "Gross",
+        "net": "Net pay",
+        "cotisations": "Employee contributions",
+        "cotisationsEmployeur": "Employer contributions",
+        "irg": "IRG withheld"
+      },
+      "printHours": "Hours of the month: {{overtime}} overtime h, {{night}} night h, {{holiday}} public holiday h.",
+      "printSeal": "Payslip controlled on {{controlled}} and validated on {{validated}} by two different people. Integrity seal (SHA-256), to check in FINCLUDIA → Payroll → “Check a payslip”:",
+      "printNoSeal": "Payslip not sealed: the run is not validated yet.",
+      "verifyTitle": "Check a payslip",
+      "verifyHelp": "Paste the seal printed at the bottom of the payslip: FINCLUDIA says whether it matches a validated payslip of this organisation, and which.",
+      "verifyField": "Payslip seal",
+      "verify": "Check",
+      "sealOk": "Valid seal: payslip of {{name}}, period {{period}}, net {{net}}.",
+      "sealKo": "This seal matches no validated payslip of this organisation: the document may have been altered."
     },
     "ledger": {
       "title": "Accounting",
@@ -7409,7 +7477,8 @@
         "closing": "Closing and reconciliation",
         "assets": "Fixed assets",
         "bank": "Bank",
-        "official": "Official statements"
+        "official": "Official statements",
+        "annual": "Annual closing and visas"
       },
       "counts": "Drafts: {{drafts}} · validated: {{validated}}",
       "propose": "Propose the missing entries",
@@ -7744,7 +7813,7 @@
         "equityOk": "The closing equity (EF07) is the balance sheet’s.",
         "equityGap": "Gap of {{amount}} between the equity of EF07 and the balance sheet’s.",
         "tftConvention": "Conventions used: treasury = accounts 50 (except 509) to 54, overdrafts deducted; acquisitions without deductible VAT (the VAT stays in the receivables), corrected by the debts on fixed assets (404, 405); disposals = gross value out − depreciation reversed + gain − loss; dividends paid = debits of 457; loans = movements of accounts 16 and 17 (the principal, not the interest).",
-        "notAutomated": "The income statement by function (EF04), the cash flow statement by the direct method (EF05) and the annex (AN01 to AN06) are not produced automatically: they need information outside the general ledger (functions, receipts by nature, notes). The models are on the « Official SCF » page.",
+        "notAutomated": "The written notes (accounting rules and methods, events after the closing, off-balance-sheet commitments) are not in the books: they remain to be drafted. The models are on the « Official SCF » page.",
         "tft": {
           "operationnelles": "Cash flows from operating activities",
           "resultat": "Net result of the year",
@@ -7787,12 +7856,158 @@
           "resultat": "Net result of the year",
           "autres": "Other movements (change of method, corrections, appropriations)",
           "cloture": "Closing balance"
-        }
+        },
+        "ef04": "EF04 — Income statement by function",
+        "ef05": "EF05 — Cash flow statement (direct method)",
+        "functionOk": "Income statement by function: same net result as the income statement by nature.",
+        "functionGap": "Income statement by function: a gap of {{amount}} with the income statement by nature.",
+        "directOk": "Cash flows (direct method): they explain the whole change of the treasury.",
+        "directGap": "Cash flows (direct method): a gap of {{amount}} with the actual change of the treasury.",
+        "functionConvention": "Allocation by function used (the model says it depends on how the entity is organised): cost of sales = purchases consumed (60) less production stored (72) and capitalised (73); commercial costs = advertising and public relations (623); administrative charges = other external services (61, 62 except 623), personnel (63), taxes (64), depreciation and provisions (68); other operating income = 74, 75, 78; other operating charges = 65. To be adjusted by the accountant if the entity tracks its costs by function.",
+        "directConvention": "Direct method: each movement of the treasury (accounts 50 except 509, 51 to 54) is classified by the other accounts of its entry; the VAT follows the main counterpart (the VAT of a machine paid in cash is part of the acquisition). An account this rule does not place stays visible under “Other operating flows”.",
+        "tcrf": {
+          "chiffreAffaires": "Revenue",
+          "coutVentes": "Cost of sales",
+          "margeBrute": "Gross margin",
+          "autresProduits": "Other operating income",
+          "coutsCommerciaux": "Selling costs",
+          "chargesAdministratives": "Administrative expenses",
+          "autresCharges": "Other operating expenses",
+          "resultatOperationnel": "Operating result",
+          "dontPersonnel": "Detail by nature: personnel costs",
+          "dontAmortissements": "Detail by nature: depreciation",
+          "produitsFinanciers": "Financial income",
+          "chargesFinancieres": "Financial expenses",
+          "resultatAvantImpot": "Ordinary result before tax",
+          "impotsExigibles": "Current taxes on ordinary results",
+          "impotsDifferes": "Deferred taxes (changes) on ordinary results",
+          "resultatOrdinaire": "Net result of ordinary activities",
+          "chargesExtraordinaires": "Extraordinary expenses",
+          "produitsExtraordinaires": "Extraordinary income",
+          "resultatNet": "Net result for the year"
+        },
+        "tftd": {
+          "operationnelles": "Cash flows from operating activities",
+          "encaissementsClients": "Cash received from customers",
+          "versementsFournisseursPersonnel": "Cash paid to suppliers and employees",
+          "interetsPayes": "Interest and other financial costs paid",
+          "impotsResultatPayes": "Income taxes paid",
+          "autresOperationnels": "Other operating flows (accounts not classified)",
+          "avantExtraordinaires": "Cash flows before extraordinary items",
+          "extraordinaires": "Cash flows from extraordinary items",
+          "A": "Net cash flows from operating activities (A)",
+          "investissement": "Cash flows from investing activities",
+          "acquisitionsCorporelles": "Payments for tangible or intangible fixed assets",
+          "cessionsCorporelles": "Proceeds from disposals of tangible or intangible fixed assets",
+          "acquisitionsFinancieres": "Payments for financial fixed assets",
+          "cessionsFinancieres": "Proceeds from disposals of financial fixed assets",
+          "interetsEncaisses": "Interest received on financial investments",
+          "dividendesRecus": "Dividends and shares of results received",
+          "B": "Net cash flows from investing activities (B)",
+          "financement": "Cash flows from financing activities",
+          "emissionActions": "Proceeds from issuing shares",
+          "dividendesVerses": "Dividends and other distributions paid",
+          "encaissementsEmprunts": "Proceeds from borrowings",
+          "remboursementsEmprunts": "Repayments of borrowings or similar debts",
+          "C": "Net cash flows from financing activities (C)",
+          "incidenceChange": "Effect of exchange rate changes on cash and cash equivalents",
+          "variation": "Change in cash for the period (A+B+C)",
+          "ouverture": "Cash and cash equivalents at the opening of the year",
+          "cloture": "Cash and cash equivalents at the closing of the year",
+          "variationReelle": "Change in cash observed"
+        },
+        "annex": {
+          "title": "Notes to the financial statements — tables AN01 to AN06",
+          "intro": "The tables the text proposes (pp. 37–38), filled with what the books contain. What the books cannot give is marked “to complete”, never 0. The written notes (rules and methods, subsequent events, commitments) remain to be drafted.",
+          "toComplete": "to complete",
+          "none": "No amount in the books for this table.",
+          "columns": {
+            "ouverture": "Start of year",
+            "augmentations": "Increases",
+            "diminutions": "Decreases",
+            "cloture": "End of year",
+            "dotations": "Charges for the year",
+            "sorties": "Decreases / disposals",
+            "pertes": "Impairment losses of the year",
+            "reprises": "Reversals of the year",
+            "capitauxPropres": "Equity",
+            "capital": "Of which capital",
+            "quotePart": "Share held (%)",
+            "resultat": "Result of the last year",
+            "prets": "Loans and advances granted",
+            "dividendes": "Dividends received",
+            "valeurComptable": "Carrying amount of the shares",
+            "unAn": "One year or less",
+            "unACinqAns": "Over one year and up to 5 years",
+            "plusCinqAns": "Over 5 years",
+            "total": "Total"
+          },
+          "rows": {
+            "incorporelles": "Intangible fixed assets",
+            "corporelles": "Tangible fixed assets",
+            "participations": "Participations",
+            "autresFinanciers": "Other non-current financial assets",
+            "goodwill": "Goodwill",
+            "total": "Total",
+            "pensions": "Provisions for pensions and similar obligations",
+            "impots": "Provisions for taxes",
+            "litiges": "Provisions for disputes",
+            "autresProvisions": "Other provisions",
+            "creances": "Receivables",
+            "prets": "Loans",
+            "clients": "Customers",
+            "impotsCreances": "Taxes",
+            "autresDebiteurs": "Other debtors",
+            "totalCreances": "Total receivables",
+            "dettes": "Debts",
+            "emprunts": "Borrowings",
+            "fournisseurs": "Suppliers",
+            "impotsDettes": "Taxes",
+            "autresCrediteurs": "Other creditors",
+            "totalDettes": "Total debts"
+          },
+          "an01": {
+            "title": "AN01 — Changes in fixed assets and non-current financial assets",
+            "note": "Gross values: acquisitions are the debits of the year, disposals the credits."
+          },
+          "an02": {
+            "title": "AN02 — Depreciation table",
+            "note": "Totals of accounts 28; useful lives and rates are to be given in a note."
+          },
+          "an03": {
+            "title": "AN03 — Impairment of fixed assets and other non-current assets",
+            "note": "Totals of accounts 29."
+          },
+          "an04": {
+            "title": "AN04 — Participations (subsidiaries and associates)",
+            "note": "One line per participation account; each subsidiary's or associate's own figures (equity, result, share) are to be completed from its own accounts."
+          },
+          "an05": {
+            "title": "AN05 — Provisions table",
+            "note": "Accounts 15: charges as credits, reversals as debits."
+          },
+          "an06": {
+            "title": "AN06 — Maturities of receivables and debts at closing",
+            "note": "Current receivables and debts (class 4) fall due within one year; the split of borrowings and loans by maturity is to be completed from their repayment schedules."
+          }
+        },
+        "unclassified": "Direct method: accounts the classification rule does not place (counted in “Other operating flows”):"
       },
       "fromSchema": "Start from an accounting scheme",
       "noSchema": "— None (free entry) —",
       "loadingSchemas": "Open the list of 185 schemes",
-      "schemaHint": "Debit accounts: {{debit}}; credit: {{credit}}. Enter the amounts of your document."
+      "schemaHint": "Debit accounts: {{debit}}; credit: {{credit}}. Enter the amounts of your document.",
+      "proposal": {
+        "button": "Post to the books ({{scheme}})",
+        "buttonHint": "Open the entry form with scheme {{scheme}} and the amounts of this operation",
+        "notice": "Entry proposed from {{source}}, following scheme {{scheme}} of the manual. Check the accounts and amounts, then save the draft and validate it like any entry: nothing is posted by itself.",
+        "sources": {
+          "invoice": "sales invoice {{number}}",
+          "purchase": "purchase invoice {{number}}",
+          "payroll": "the {{number}} payroll",
+          "import": "import operation {{number}}"
+        }
+      }
     },
     "staff": {
       "timeTitle": "Working time",
@@ -7872,7 +8087,11 @@
       "candidate": "Candidate",
       "addCandidate": "Add",
       "candidateAdded": "Candidate added.",
-      "closeVacancy": "Close the position"
+      "closeVacancy": "Close the position",
+      "night": "Of which night hours (optional)",
+      "holiday": "Of which public holiday hours (optional)",
+      "nightOf": "{{hours}} night h",
+      "holidayOf": "{{hours}} holiday h"
     },
     "risk": {
       "title": "Risk register",
@@ -9161,6 +9380,126 @@
         "total": "Total: {{total}} %",
         "validateKeys": "Validate the key",
         "keysSaved": "Allocation key validated."
+      },
+      "costs": {
+        "title": "Full costs and analytic result",
+        "intro": "The cost calculation of a year: the auxiliary centres' costs are distributed 100 % to the principal centres, each principal centre is charged to the products by its unit of work, then come the purchase cost, production cost, full cost and analytic result of each product, reconciled with the result of the books. It is a management calculation: it posts no entry.",
+        "year": "Financial year",
+        "example": "Start from the manual's « SME, two products » case",
+        "products": "Products",
+        "remove": "Remove",
+        "newProduct": "New product",
+        "addProduct": "Add a product",
+        "productFields": {
+          "name": "Product",
+          "produced": "Units produced",
+          "sold": "Units sold",
+          "price": "Unit selling price excl. tax",
+          "openingUnits": "Opening stock (units)",
+          "openingValue": "Opening stock (value)",
+          "materials": "Materials used",
+          "labour": "Direct labour",
+          "otherDirect": "Other direct costs"
+        },
+        "centres": "Cost centres",
+        "centresHint": "An auxiliary centre (maintenance, energy…) is distributed to the principal centres by its key; a principal centre is charged to the products by its unit of work. The role says which cost it adds to: purchasing to the purchase cost, production to the production cost, distribution and administration to the full cost.",
+        "centreFields": {
+          "name": "Centre",
+          "kind": "Type",
+          "role": "Role",
+          "primary": "Costs (primary distribution)",
+          "unit": "Unit of work",
+          "basis": "Charged to the products by"
+        },
+        "kinds": {
+          "auxiliaire": "auxiliary",
+          "principal": "principal"
+        },
+        "roles": {
+          "approvisionnement": "Purchasing",
+          "production": "Production",
+          "distribution": "Distribution",
+          "administration": "Administration"
+        },
+        "bases": {
+          "usage": "Units of work used by each product",
+          "produced": "Units produced",
+          "sold": "Units sold",
+          "revenue": "Revenue"
+        },
+        "usageOf": "Units of work of {{product}}",
+        "keyTo": "Key towards {{centre}}",
+        "noPrincipal": "Add a principal centre first to distribute this centre.",
+        "newCentre": "New centre",
+        "addCentre": "Add a centre",
+        "reconciliationInputs": "Differences with the general accounts",
+        "save": "Save the calculation",
+        "saved": "Cost calculation saved.",
+        "unsaved": "Unsaved changes: the results shown are those of the last saved version.",
+        "distribution": "Distribution of the centres",
+        "results": "Costs and result by product",
+        "cols": {
+          "centre": "Centre",
+          "primary": "Primary",
+          "secondary": "Secondary",
+          "units": "Units of work",
+          "unitCost": "Cost per unit",
+          "line": "Calculation",
+          "total": "Total"
+        },
+        "rows": {
+          "materials": "Materials used",
+          "labour": "Direct labour",
+          "otherDirect": "Other direct costs",
+          "indirectPurchase": "Indirect purchasing costs",
+          "purchaseCost": "Purchase cost of materials",
+          "indirectProduction": "Indirect production costs",
+          "productionCost": "Production cost",
+          "unitProductionCost": "Unit production cost",
+          "soldProductionCost": "Production cost of goods sold",
+          "finalStock": "Closing stock",
+          "distribution": "Distribution and administration costs",
+          "revient": "Full cost of goods sold",
+          "revenue": "Revenue",
+          "result": "Analytic result",
+          "marginRate": "Result / revenue"
+        },
+        "noChargeLost": "No cost lost: the centres' {{amount}} is entirely charged to the products.",
+        "chargeLost": "Costs not charged: {{centres}} (distribution key or units of work missing).",
+        "accountsCheck": "Check: {{revenue}} of sales + {{stock}} of stock variation − {{charges}} of incorporated costs = {{result}}.",
+        "soldMore": "A product has more units sold than available: check the opening stock and the production.",
+        "reconciliation": "Reconciliation with the result of the books",
+        "rec": {
+          "nonIncorporables": "Non-incorporable costs",
+          "supplementaires": "Notional costs",
+          "autresDifferences": "Other differences (inventory, valuation)",
+          "analytic": "Analytic result",
+          "minusNonIncorporables": "− non-incorporable costs",
+          "plusSupplementaires": "+ notional costs",
+          "accounting": "Reconstructed accounting result",
+          "books": "Result of the year's books (validated classes 6 and 7)",
+          "noBooks": "no validated entry in the year",
+          "gap": "Difference to explain"
+        },
+        "convention": "The closing stock is valued at the average production cost (opening stock + production); distribution costs are not part of the stock. The result of the books also includes financial and extraordinary operations and tax: the difference is read with them.",
+        "abc": {
+          "title": "ABC method: cost per activity",
+          "intro": "A separate exercise from full costing: each indirect activity is charged to the products by its driver (number of set-ups, orders…).",
+          "name": "Activity",
+          "driver": "Driver",
+          "cost": "Activity cost",
+          "usageOf": "Drivers used by {{product}}",
+          "newActivity": "New activity",
+          "add": "Add an activity",
+          "result": "Cost per activity (ABC)",
+          "volume": "Driver volume",
+          "unitCost": "Driver cost",
+          "noVolume": "Zero volume: not charged",
+          "total": "ABC cost per product",
+          "balanced": "Check: the whole cost of the activities ({{total}}) is charged to the products.",
+          "unbalanced": "Check: {{charged}} charged out of {{total}}. Activities with no driver volume: {{activities}}.",
+          "convention": "The driver must explain how resources are consumed; a revenue-based key is never applied instead."
+        }
       }
     },
     "prk": {
@@ -9605,7 +9944,396 @@
     },
     "validationCanvas": "The full Business Model Canvas (9 blocks) is kept in the project file; it takes up this value proposition.",
     "validationCanvasLink": "Open the project file",
-    "reportsOfficial": "Official financial statements (EF01 to EF07)"
+    "reportsOfficial": "Official financial statements (EF01 to EF07)",
+    "statementsShortcut": {
+      "title": "Financial statements",
+      "introSmall": "Your small entity statements (PE01 to PE04) are built from your invoices, your payments and the closing inventory.",
+      "introOfficial": "The official SCF statements (balance sheet, income statement, cash flows, equity) are drawn from your books.",
+      "small": "Small entity statements (PE01 to PE04)",
+      "official": "Official SCF statements (EF01 to EF07)"
+    },
+    "hrFile": {
+      "notComputed": "not computed",
+      "dashTitle": "HR dashboard",
+      "from": "From",
+      "to": "To",
+      "site": "Establishment / site",
+      "allSites": "All",
+      "period": "Period from {{from}} to {{to}}",
+      "leave": "Remaining leave",
+      "leaveValue": "{{days}} days for {{n}} employees",
+      "payroll": "Payroll (gross of validated runs)",
+      "employerCost": "Employer cost",
+      "debts": "Social and tax debts (validated books)",
+      "debtsValue": "social bodies {{social}} · IRG withheld {{irg}}",
+      "noBooks": "no payroll entry in the books",
+      "amountsHidden": "Amounts are reserved for payroll and finance.",
+      "byCentre": "Employer cost by cost centre",
+      "centre": "Centre",
+      "noCentre": "Not assigned",
+      "deadlines": "Next deadlines",
+      "decl": {
+        "G50": "Payroll IRG (G50) — {{period}}",
+        "DAC": "CNAS contribution return (DAC) — {{period}}",
+        "DAS": "Annual salary return (DAS) — {{period}}"
+      },
+      "deadlinesNote": "Reference calendar: preparing, filing and paying are separate. Penalties are not computed.",
+      "filesToComplete": "{{n}} employee file(s) to complete: {{names}}",
+      "employerTitle": "Employer file",
+      "employerSummary": "{{n}} active employee(s): {{period}} CNAS return, {{days}} days after the period.",
+      "periodicity": {
+        "trimestrielle": "quarterly",
+        "mensuelle": "monthly"
+      },
+      "checkRight": "Self-employed or micro-importer: check your right to employ before hiring.",
+      "complete": "Employer file complete.",
+      "missing": "To complete: {{list}}",
+      "show": "Open the employer file",
+      "hide": "Close the employer file",
+      "employer": {
+        "cnasNumber": "CNAS employer number",
+        "cnasAgency": "CNAS agency",
+        "cnasSince": "Employer registration date",
+        "affiliationProof": "Registration certificate reference",
+        "convention": "Collective agreement",
+        "establishment": "Establishment",
+        "managerStatus": "Manager’s social status",
+        "managerMandate": "Manager’s mandate, shares and pay",
+        "rightToEmploy": "I have checked my right to employ",
+        "nightPremium": "Night hours premium, in % (agreement)",
+        "holidayPremium": "Public holiday hours premium, in % (agreement)"
+      },
+      "managerStatuses": {
+        "a_qualifier": "To be qualified",
+        "cnas": "Employee (CNAS)",
+        "casnos": "Self-employed (CASNOS)"
+      },
+      "managerNote": "The manager is never treated as an employee automatically: the status depends on the mandate, the shares and subordination.",
+      "save": "Save the employer file",
+      "saved": "Employer file saved.",
+      "version": "Version {{n}}",
+      "dossier": "Employee file",
+      "saveDossier": "Save the file",
+      "dossierSaved": "Employee file saved.",
+      "groups": {
+        "identity": "Identity",
+        "contract": "Contract",
+        "affiliation": "CNAS registration",
+        "assignment": "Assignment and payment",
+        "integration": "Onboarding",
+        "departure": "Departure"
+      },
+      "fields": {
+        "birthDate": "Date of birth",
+        "address": "Address",
+        "phone": "Phone",
+        "nationality": "Nationality",
+        "cddReason": "Fixed-term reason",
+        "cddEndsAt": "Fixed-term end",
+        "trialEndsAt": "End of trial period",
+        "classification": "Classification",
+        "weeklyHours": "Hours per week",
+        "affiliatedAt": "CNAS declaration date",
+        "affiliationProof": "Acknowledgement reference",
+        "site": "Site",
+        "service": "Department",
+        "costCentre": "Cost centre",
+        "bankName": "Bank",
+        "rib": "Bank account (RIB)",
+        "medicalAt": "Medical check",
+        "safetyTrainingAt": "Safety training",
+        "equipmentAt": "Equipment handed over",
+        "rulesAt": "Internal rules handed over",
+        "exitReason": "Reason for leaving",
+        "noticeDays": "Notice (days)",
+        "finalPayAt": "Final pay settled on",
+        "certificateAt": "Work certificate handed over on",
+        "socialExitAt": "Exit declared to CNAS on"
+      },
+      "exitReasons": {
+        "demission": "Resignation",
+        "fin_cdd": "End of fixed term",
+        "licenciement": "Dismissal",
+        "rupture": "Mutual termination",
+        "retraite": "Retirement",
+        "deces": "Death",
+        "autre": "Other"
+      },
+      "alerts": {
+        "cddTerms": "Fixed term: the reason and end date are missing.",
+        "affiliation": "CNAS declaration not entered.",
+        "affiliationProof": "CNAS acknowledgement missing.",
+        "integration": "Onboarding incomplete (medical check, safety, equipment, rules).",
+        "trialDates": "The trial period ends before the start date.",
+        "ribDuplicate": "This bank account already belongs to another employee.",
+        "departure": "Departure: reason, final pay, certificate or CNAS exit to enter."
+      },
+      "turnoverPeriod": "Turnover over the period",
+      "absenteeismPeriod": "Absenteeism over the period",
+      "premiumNote": "No night or public holiday premium is set by law: enter those of your collective agreement. Without a rate, the hours stay on the payslip and an anomaly says so; nothing is invented.",
+      "history": {
+        "title": "Contract history and amendments",
+        "none": "No change of the contract recorded.",
+        "amendment": "amendment signed on {{date}}: {{subject}}",
+        "hidden": "changed (amount restricted to payroll)",
+        "yes": "yes",
+        "no": "no",
+        "add": "Record an amendment",
+        "signedAt": "Signed on",
+        "subject": "Subject of the amendment",
+        "newSalary": "New base salary (optional)",
+        "save": "Record the amendment",
+        "saved": "Amendment recorded in the contract history.",
+        "fields": {
+          "contract": "Contract type",
+          "position": "Position",
+          "department": "Department",
+          "baseSalary": "Base salary",
+          "partTime": "Part time",
+          "startedAt": "Entry",
+          "endedAt": "Exit",
+          "managerName": "Manager"
+        }
+      }
+    },
+    "closing": {
+      "notComputed": "not entered",
+      "title": "Annual closing circuit",
+      "intro": "Pre-check of the books, review by cycles, two visas with a firm (or the holder’s approval without one), filing with an acknowledgement, then payment and archiving. FINCLUDIA prepares and tracks: it files nothing with the administration.",
+      "year": "Financial year",
+      "statuses": {
+        "saisie": "Entries and documents",
+        "revue": "Accounting review",
+        "visa1": "Visa 1 given",
+        "visa2": "Visa 2 given",
+        "autorise": "Filing authorised",
+        "depose": "Filed",
+        "rejete": "Filing rejected",
+        "archive": "Archived"
+      },
+      "current": "Current step: {{status}} ({{mode}})",
+      "modes": {
+        "cabinet": "with a mandated firm",
+        "autonome": "without a firm"
+      },
+      "declaration": "Annual return ({{regime}}): {{form}}",
+      "noRegime": "Tax regime not confirmed: the return cannot be chosen.",
+      "autonomous": "Without a mandated firm, the holder approves after the review. No professional visa is simulated; if a professional must intervene for your entity, mandate a firm.",
+      "fingerprintChanged": "Validated entries changed since the last visa: the visas are void and the file is back in review.",
+      "rejected": "Filing rejected: {{reason}}",
+      "precontrol": "Pre-check of the books",
+      "noBlocking": "Nothing blocking ({{n}} validated entries).",
+      "findings": {
+        "noEntries": "No validated entry in the year.",
+        "unbalanced": "{{n}} unbalanced entry(ies).",
+        "invalidAccount": "{{n}} entry(ies) on an account outside the chart.",
+        "drafts": "{{n}} draft(s) to validate or delete.",
+        "draftInClosedPeriod": "A draft is dated in a closed month.",
+        "regimeUnknown": "The tax regime is not confirmed on the company file.",
+        "trialBalance": "The trial balance of the year is not balanced (gap {{gap}}).",
+        "duplicates": "{{n}} probable duplicate entry(ies) (same journal, date, amount and label): confirm or reject.",
+        "suspense": "Suspense account 471 is not cleared ({{gap}}).",
+        "bankNotReconciled": "Cash accounts never reconciled in the year: {{accounts}}.",
+        "monthsOpen": "{{n}} month(s) of the year are not closed."
+      },
+      "cycles": "Review by cycles ({{done}}/{{total}})",
+      "cycleNames": {
+        "achats": "Purchases and suppliers",
+        "ventes": "Sales and customers",
+        "stocks": "Inventory",
+        "immobilisations": "Fixed assets",
+        "tresorerie": "Cash and financing",
+        "paie": "Payroll and social",
+        "capitaux": "Equity and tax"
+      },
+      "cycleHints": {
+        "achats": "invoices not received, prepaid expenses, payables, VAT",
+        "ventes": "accrued income, advances, receivables, impairments, cut-off",
+        "stocks": "physical count, valuation, gaps, impairment",
+        "immobilisations": "acquisitions, disposals, depreciation",
+        "tresorerie": "bank, cash, loans, interest, exchange",
+        "paie": "charges, CNAS/CASNOS debts, IRG, leave",
+        "capitaux": "capital, appropriation, provisions, taxes"
+      },
+      "cycleStates": {
+        "a_faire": "To do",
+        "fait": "Reviewed",
+        "sans_objet": "Not applicable"
+      },
+      "responsable": "Person in charge",
+      "conclusion": "Conclusion",
+      "cycleState": "State",
+      "saveCycle": "Save the cycle",
+      "visas": "Visas and approval",
+      "visa1": "Visa 1 — accounting review (reviewer, not the preparer)",
+      "visa2": "Visa 2 — validation by a verified chartered accountant",
+      "approval": "Holder’s approval",
+      "signedOn": "given on {{date}}",
+      "waiting": "waiting",
+      "notApplicable": "not applicable (no firm)",
+      "submit": "Submit for review",
+      "submitted": "File submitted for review.",
+      "signVisa1": "Give visa 1",
+      "signVisa2": "Give visa 2",
+      "visaComment": "Visa comment (optional)",
+      "visaDone": "Visa recorded.",
+      "otherExpert": "Visa 2 is given by an expert other than visa 1 and the preparer.",
+      "expertOnly": "Visa 2 is reserved to a chartered accountant whose title was verified.",
+      "approve": "Approve and authorise the filing",
+      "approved": "Filing authorised.",
+      "sendBack": "Send back to review",
+      "returnReason": "Reason for sending back",
+      "returned": "File sent back to review; visas are void.",
+      "recordRejection": "Record a rejection of the filing",
+      "rejectReason": "Reason for the rejection",
+      "takeBack": "Correct and resume the review",
+      "archive": "Archive",
+      "archiveConfirm": "Archiving locks the year’s file. Continue?",
+      "archived": "File archived.",
+      "dueAmount": "Tax due per the return",
+      "saveDue": "Save the amount due",
+      "saved": "Saved.",
+      "filingNote": "A filing is recorded only with its reference and acknowledgement: an attempt does not count.",
+      "filingRef": "Filing reference",
+      "filingProof": "Acknowledgement (reference or link)",
+      "filedAt": "Filing date",
+      "recordFiling": "Record the filing",
+      "filed": "Filing recorded.",
+      "filedInfo": "Filed on {{date}}, reference {{ref}}.",
+      "payment": "Payment",
+      "paymentState": "Due {{due}} · paid {{paid}} · left {{left}}",
+      "filedNotPaid": "Filed does not mean paid: payment is tracked apart (partial, late, regularisation).",
+      "payAmount": "Amount paid",
+      "paidAt": "Payment date",
+      "payRef": "Receipt reference",
+      "recordPayment": "Record the payment",
+      "paid": "Payment recorded.",
+      "history": "History ({{n}})",
+      "actions": {
+        "soumettre": "submission",
+        "cycle": "cycle",
+        "preparer": "preparation",
+        "visa1": "visa 1",
+        "visa2": "visa 2",
+        "approuver": "approval",
+        "deposer": "filing",
+        "rejeter": "rejection",
+        "reprendre": "resumption",
+        "retour": "sent back to review",
+        "visas_annules": "visas void (books changed)",
+        "payer": "payment",
+        "archiver": "archiving"
+      },
+      "sides": {
+        "org": "company",
+        "firm": "firm"
+      }
+    },
+    "tasks": {
+      "title": "Organisation tasks",
+      "intro": "Your tasks, the référentiel actions still to do and the tax obligations of the next 30 days, in one place. A référentiel action turned into a task is ticked in the checklist when the task is done. Obligations stay in the tax calendar: they are not copied here.",
+      "counts": "{{open}} open, {{late}} late, {{done}} done",
+      "fromChecklist": "référentiel action {{id}}",
+      "late": "late",
+      "status": "Task status",
+      "statuses": {
+        "todo": "To do",
+        "doing": "In progress",
+        "done": "Done"
+      },
+      "delete": "Delete the task",
+      "newTitle": "New task",
+      "owner": "Owner (optional)",
+      "due": "Due date (optional)",
+      "add": "Add",
+      "created": "Task added.",
+      "saved": "Task updated.",
+      "deleted": "Task deleted.",
+      "obligationsTitle": "Tax obligations within 30 days and late",
+      "obligationsNote": "Read from the tax calendar: a task never moves a legal due date.",
+      "openCalendar": "Open the tax calendar",
+      "checklistTitle": "Référentiel actions to do ({{count}})",
+      "makeTask": "Make it a task",
+      "showAll": "See the {{count}} actions",
+      "showLess": "See less",
+      "openChecklist": "Open the company file checklist",
+      "checklistOwner": "Only the holder keeps the référentiel checklist: they handle the tasks that come from it.",
+      "conflict": "The task changed meanwhile: reload the page."
+    },
+    "register": {
+      "title": "Register of receipts and expenses",
+      "intro": "The register kept by an entity without full accounts (level C01 of the reference framework): each settlement of a sale invoice is a receipt, each settlement of a purchase invoice an expense, a refund on a credit note a negative line. Nothing is entered twice.",
+      "year": "Year",
+      "csv": "Export the register (CSV)",
+      "summary": "Summary of the year",
+      "turnover": "Invoiced turnover (credit notes deducted)",
+      "collected": "Receipts collected",
+      "spent": "Expenses paid",
+      "balance": "Balance (receipts − expenses)",
+      "ceiling": "Share of the ceiling ({{ceiling}})",
+      "ifu": "Indicative IFU of the year",
+      "ifuNature": "Activity nature to be set in the profile",
+      "casnos": "CASNOS: annual flat amount",
+      "ifuRate": "IFU: {{base}} × {{rate}} = {{computed}}.",
+      "ifuMinimum": "IFU: {{base}} × {{rate}} = {{computed}}, below the minimum: the minimum of {{minimum}} applies.",
+      "over": "The invoiced turnover exceeds the regime's ceiling.",
+      "indicative": "Indicative amounts: the tax due is the one in the return. The flat CASNOS is an option; under the ordinary scheme it is 15% of the income.",
+      "receipts": "Receipts",
+      "expenses": "Expenses",
+      "date": "Date",
+      "piece": "Document",
+      "label": "Description",
+      "party": "Party",
+      "method": "Method",
+      "amount": "Amount",
+      "cumul": "Running total",
+      "none": "No settlement this year.",
+      "refund": "refund on credit note",
+      "c02Note": "An auto-entrepreneur keeps this register, not the small entities' statements (PE01 to PE04, level C02), unless that framework applies to them.",
+      "c02Show": "Show the PE01 to PE04 statements anyway"
+    },
+    "signature": {
+      "title": "Electronic signatures",
+      "none": "No signature yet.",
+      "signThis": "Sign this document",
+      "sign": "Sign",
+      "how": "How to sign",
+      "modes": {
+        "trace": "Signature drawn on screen",
+        "nom": "Typed name"
+      },
+      "drawHere": "Draw your signature here",
+      "clear": "Clear",
+      "typedName": "Name of the signer",
+      "password": "Your password",
+      "code": "Two-factor code (if enabled)",
+      "consent": "By signing, you confirm you have read this document and approve it. FINCLUDIA keeps the document's fingerprint, the date, your IP address and your device.",
+      "valid": "Valid signature: the document has not changed since.",
+      "invalid": "The document has changed since this signature.",
+      "verifyLink": "Check this signature",
+      "confirmations": {
+        "password": "confirmed by password",
+        "mfa": "confirmed by two-factor authentication"
+      },
+      "notSignable": {
+        "document": "A draft invoice is not signed: issue it first.",
+        "bulletin": "A payslip is signed once the payroll is validated."
+      },
+      "level": "Simple electronic signature (law no. 15-04): it proves who signed, when, and that the content has not changed. It is not a qualified electronic signature, which requires a certificate from an accredited provider.",
+      "imageOf": "Signature of {{name}}",
+      "printed": "Electronically signed by {{name}} on {{date}} ({{how}}).",
+      "printedCheck": "Check: {{url}}",
+      "errors": {
+        "wrongPassword": "Wrong password.",
+        "mfaRequired": "Two-factor authentication is on: enter the code from your app.",
+        "mfaInvalid": "Wrong two-factor code.",
+        "notSignable": "This document cannot be signed yet.",
+        "alreadySigned": "You already signed this version of the document.",
+        "signatureImage": "Draw your signature before signing.",
+        "nameMissing": "Enter the name of the signer.",
+        "failed": "The signature could not be saved."
+      }
+    }
   },
   "creditSim": {
     "title": "Credit simulator",
@@ -11158,6 +11886,14 @@
       "accountingSchemes": {
         "title": "SCF accounting schemes: 185 standard entries",
         "description": "Standard entries of the Algerian SCF by operation: purchases, sales, inventory, payroll, fixed assets, financing, import-export, VAT, closing."
+      },
+      "verifySignature": {
+        "title": "Check an electronic signature",
+        "description": "Check who signed a FINCLUDIA document, when, and whether it has changed since."
+      },
+      "sharedLink": {
+        "title": "Shared document",
+        "description": "A document shared by its link on FINCLUDIA."
       }
     },
     "templates": {
@@ -11295,7 +12031,8 @@
       "spaces": "Partner spaces",
       "offers": "Offers",
       "requests": "Requests",
-      "seats": "Institutional offers"
+      "seats": "Institutional offers",
+      "qualities": "Professional titles"
     },
     "offersTitle": "Partners’ offers",
     "offersIntro": "What organisations consult in their space (Projects and funding). Link each offer to the space of the financer that receives the requests.",
@@ -11354,6 +12091,16 @@
       "cancel": "Cancel the invoice",
       "cancelPrompt": "Reason for cancelling (at least 3 characters):",
       "cancelled": "Invoice cancelled."
+    },
+    "qualities": {
+      "title": "Professional titles to verify",
+      "intro": "A firm member declares a title (licensed accountant, chartered accountant, statutory auditor) and a reference. Check it with the professional body before accepting: it opens visa 2 and audit missions.",
+      "none": "No title waiting.",
+      "ref": "Reference: {{ref}}",
+      "approve": "Verified",
+      "refuse": "Refuse",
+      "verified": "Title verified.",
+      "refused": "Title refused."
     }
   },
   "adminForum": {
@@ -11522,7 +12269,16 @@
       "placesTaken_one": "{{count}} beneficiary already holds a place in this cohort: you cannot go below.",
       "placesTaken_other": "{{count}} beneficiaries already hold a place in this cohort: you cannot go below.",
       "accountNotFound": "No FINCLUDIA account with this e-mail address.",
-      "alreadyMember": "This account is already in the firm."
+      "alreadyMember": "This account is already in the firm.",
+      "webhookUrlInvalid": "The address must start with https:// and contain no credentials.",
+      "webhookUrlPrivate": "A private or local network address is refused.",
+      "webhookUrlUnresolved": "This address matches no server.",
+      "tooManyTokens": "You already have {{max}} active tokens: revoke one first.",
+      "tooManyWebhooks": "The firm already has {{max}} webhooks.",
+      "alreadyDelivered": "This delivery was already received.",
+      "tokenNotFound": "Token not found.",
+      "webhookNotFound": "Webhook not found.",
+      "deliveryNotFound": "Delivery not found."
     },
     "noneWhat": "The partner space is for the bodies working with FINCLUDIA:",
     "noneHow": "To access it, the FINCLUDIA administration creates your body’s space, then adds you with the e-mail address of your account. The space then appears here.",
@@ -12064,12 +12820,16 @@
       "financing": "Financing file",
       "journal": "Log",
       "team": "Team",
-      "books": "Accounting"
+      "books": "Accounting",
+      "missions": "Missions and time",
+      "closing": "Closing and visas"
     },
     "roles": {
       "manager": "Firm manager",
       "controller": "Controller",
-      "member": "Collaborator"
+      "member": "Collaborator",
+      "expert": "Chartered accountant (visa 2)",
+      "auditor": "Statutory auditor (read only)"
     },
     "roleLabel": "Role in the firm",
     "roleOf": "Role of {{name}}",
@@ -12085,12 +12845,16 @@
     "scopes": {
       "documents": "documents",
       "finance": "figures and accounting",
-      "financing": "financing file"
+      "financing": "financing file",
+      "payroll": "payroll",
+      "filing": "filing of returns"
     },
     "scopesLong": {
       "documents": "Supporting documents: the firm asks for and checks them",
       "finance": "Figures and accounting: the firm reads cash, entries and reconciliations",
-      "financing": "Financing file: the firm prepares a passport that only you publish"
+      "financing": "Financing file: the firm prepares a passport that only you publish",
+      "payroll": "Payroll and social (payslips, CNAS, CASNOS)",
+      "filing": "Filing of returns after visa and authorisation"
     },
     "piecesLine": "Documents: {{asked}} asked, {{provided}} provided, {{validated}} validated, {{late}} late",
     "completeness": "completeness {{value}} %",
@@ -12255,7 +13019,17 @@
       "datesOutOfOrder": "The mandate ends before it starts.",
       "firmNotFound": "This firm no longer exists.",
       "invalidTransition": "This request already has an answer.",
-      "ageUnknown": "Give your age range in Settings to open a client’s accounting."
+      "ageUnknown": "Give your age range in Settings to open a client’s accounting.",
+      "expertRequired": "Visa 2 is reserved to a chartered accountant whose title is verified.",
+      "secondPersonRequired": "Another person must act.",
+      "cyclesOpen": "Every cycle needs a conclusion.",
+      "precontrolBlocking": "Blocking findings remain in the pre-check.",
+      "visasVoided": "The books changed after the visa: the file is back in review.",
+      "filingProofRequired": "The filing reference and acknowledgement are needed.",
+      "approvalRequired": "The holder must authorise the filing first.",
+      "auditorRequired": "An audit is led by a verified statutory auditor.",
+      "timePending": "Time entries are still waiting for validation.",
+      "visasRequired": "The two visas come first."
     },
     "addMember": "Add a team member",
     "addMemberHint": "They must already have a FINCLUDIA account; the firm space opens for them.",
@@ -12265,7 +13039,192 @@
     "memberAdded": "Team member added.",
     "memberRemoved": "Team member removed.",
     "removeMember": "Remove {{name}}",
-    "removeConfirm": "Remove {{name}} from the firm? Their clients will become unassigned."
+    "removeConfirm": "Remove {{name}} from the firm? Their clients will become unassigned.",
+    "closingNoClient": "No company gave you a mandate covering the accounting.",
+    "noFilingScope": "This mandate does not cover the filing: the company files itself after its authorisation.",
+    "home": {
+      "title": "Firm home",
+      "clients": "Active files",
+      "in7": "Deadlines within 7 days",
+      "in30": "Deadlines within 30 days",
+      "late": "Late",
+      "missingPieces": "Requested documents not received",
+      "visas": "Closing files waiting",
+      "kinds": {
+        "piece": "document",
+        "task": "task",
+        "mission": "end of mission"
+      },
+      "load": "Load of the month",
+      "loadOf": "{{name}} {{done}} h validated, {{waiting}} h waiting",
+      "timeByClient": "Time spent this month (validated)",
+      "timeOf": "{{client}} {{hours}} h"
+    },
+    "quality": {
+      "title": "My professional title",
+      "none": "No title declared.",
+      "pending": "{{quality}} — waiting for the platform’s check.",
+      "verified": "{{quality}} — verified.",
+      "kind": "Title",
+      "ref": "Registration or licence reference",
+      "note": "No title is granted on a mere declaration: the platform checks the reference before opening visa 2 or audit missions.",
+      "submit": "Declare for verification",
+      "saved": "Title declared; verification pending.",
+      "kinds": {
+        "comptable": "Licensed accountant",
+        "expert_comptable": "Chartered accountant",
+        "cac": "Statutory auditor"
+      },
+      "badgeVerified": "{{quality}} verified",
+      "badgePending": "{{quality}} to verify"
+    },
+    "missions": {
+      "intro": "A mission has its scope, planning, time and fees, apart from the company’s books: nothing is written in its accounting.",
+      "pickClient": "Choose a company to create a mission.",
+      "none": "No mission.",
+      "new": "New mission",
+      "kind": "Type",
+      "titleField": "Title",
+      "lead": "Mission lead",
+      "from": "Start",
+      "to": "Planned end",
+      "feeMode": "Fees",
+      "feeModes": {
+        "forfait": "Fixed fee",
+        "temps": "Time spent"
+      },
+      "feeAmount": "Fixed fee amount",
+      "hourlyRate": "Hourly rate",
+      "firstTask": "First task",
+      "taskDue": "Due date",
+      "plannedHours": "Planned hours",
+      "create": "Create the mission",
+      "created": "Mission created.",
+      "kinds": {
+        "tenue": "Bookkeeping",
+        "revision": "Review",
+        "comptes": "Preparing the accounts",
+        "fiscalite": "Tax",
+        "paie": "Payroll",
+        "conseil": "Advice",
+        "audit": "Audit (statutory auditor)"
+      },
+      "statuses": {
+        "planned": "Planned",
+        "in_progress": "In progress",
+        "review": "In review",
+        "delivered": "Delivered",
+        "closed": "Closed"
+      },
+      "status": "Mission state",
+      "figures": "Lead: {{lead}} · {{done}} h validated, {{waiting}} h waiting, {{planned}} h planned · fees {{fees}} · {{late}} late task(s)",
+      "notComputed": "not computed",
+      "details": "Tasks ({{tasks}}) and time ({{entries}})",
+      "closingNote": "Report of the work (documents returned, fees settled)",
+      "closedNote": "Closed on {{date}}: {{note}}",
+      "saved": "Mission saved.",
+      "tasks": "Tasks",
+      "addTask": "Add a task",
+      "hours": "{{n}} h",
+      "time": "Time spent",
+      "timeStatuses": {
+        "submitted": "To validate",
+        "validated": "Validated",
+        "rejected": "Rejected"
+      },
+      "validate": "Validate",
+      "reject": "Reject",
+      "day": "Day",
+      "hoursField": "Hours",
+      "activity": "Activity",
+      "recordTime": "Record time",
+      "timeRecorded": "Time recorded; the mission lead validates it."
+    },
+    "mfa": {
+      "required": "This firm requires two-factor sign-in: a member who has not turned it on in their profile can no longer open the firm’s space.",
+      "notRequired": "Two-factor sign-in is not required of this firm’s members.",
+      "toggle": "Require two-factor sign-in of every member (turn it on for yourself first, in your profile)",
+      "memberOn": "2FA on",
+      "memberOff": "2FA off",
+      "ownFirst": "Turn two-factor sign-in on for yourself first, in your profile."
+    },
+    "books": {
+      "current": "The fees are invoiced in the books of “{{name}}”: the invoice is created there as a draft, to issue from its sales after checking the VAT.",
+      "elsewhere": "The fees are invoiced in an organisation held by the firm manager.",
+      "none": "No organisation is named as the firm’s books: the manager picks one they hold, to invoice the fees.",
+      "choose": "The firm’s books",
+      "invoiced": "Already invoiced: {{done}} · left to invoice: {{left}}",
+      "invoice": "Invoice {{amount}} (draft)",
+      "drafted": "Draft invoice created in the firm’s books: check the VAT, then issue it from its sales.",
+      "errors": {
+        "noFirmBooks": "The manager must first name the organisation that keeps the firm’s books.",
+        "nothingToInvoice": "Everything is already invoiced for this mission.",
+        "feesUnknown": "The fees cannot be computed: set the mission’s fixed fee or hourly rate."
+      }
+    },
+    "api": {
+      "title": "API and webhooks",
+      "intro": "A management software of the firm reads its clients’ files with a token. The token acts with your rights: the same clients, the same mandates, nothing more. Without a mandate in force, that file does not exist for it.",
+      "secretOnceToken": "Copy this token now: it will never be shown again.",
+      "secretOnceWebhook": "Copy this secret now: it verifies the signature of the deliveries and will not be shown again.",
+      "newToken": "New token",
+      "tokenName": "Token name",
+      "tokenDays": "Validity in days",
+      "scopes": "Token scope",
+      "createToken": "Create the token",
+      "noToken": "No token.",
+      "revoked": "Revoked on {{date}}",
+      "expires": "Expires on {{date}}",
+      "noExpiry": "No expiry",
+      "lastUsed": "last used: {{date}}",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this token? The software using it will be refused immediately.",
+      "tokenCreated": "Token created.",
+      "tokenRevoked": "Token revoked.",
+      "usage": "Address: /api/v1/cabinet (entities, accounts, entries, invoices, trial balance, statements, filings, documents, periods), with the header “Authorization: Bearer <token>”. Entries sent arrive as drafts and must be validated in the books.",
+      "webhooks": "Webhooks",
+      "webhooksIntro": "The firm is told of the events of the files it follows. Each delivery is signed (header X-Fincludia-Signature, HMAC-SHA256) and carries a unique id (X-Fincludia-Delivery) so it is processed once.",
+      "webhookUrl": "Receiving address (https)",
+      "events": "Events",
+      "createWebhook": "Add the webhook",
+      "webhookCreated": "Webhook added.",
+      "active": "Active",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this webhook and its delivery log?",
+      "deliveries": "Delivery log",
+      "when": "Date",
+      "status": "Status",
+      "error": "Error",
+      "retry": "Send again",
+      "retried": "Delivery sent again.",
+      "deliveryStatus": {
+        "pending": "In progress",
+        "ok": "Received",
+        "failed": "Failed"
+      },
+      "event": {
+        "entry_created": "Entry created",
+        "entry_validated": "Entry validated",
+        "period_closed": "Period closed",
+        "declaration_visa_2": "Chartered accountant’s visa 2",
+        "regulation_updated": "Regulatory rule published"
+      },
+      "scope": {
+        "entities": "Clients (under mandate)",
+        "accounts": "Chart of accounts",
+        "entries.read": "Read entries",
+        "entries.write": "Send entries (as drafts, to validate)",
+        "invoices": "Invoices",
+        "trial-balance": "Trial balance",
+        "statements": "Financial statements (presented, not certified)",
+        "declarations": "Filing calendar",
+        "documents": "Requested documents",
+        "periods": "Periods and years"
+      }
+    }
   },
   "tax": {
     "title": "Taxes",
@@ -12414,7 +13373,10 @@
       "valeurNette": "Net value",
       "resultatComptable": "Accounting result",
       "reintegrations": "Add-backs",
-      "deductions": "Deductions"
+      "deductions": "Deductions",
+      "encaisse": "Receipts collected",
+      "ifuIndicatif": "Indicative IFU",
+      "depensesPayees": "Expenses paid"
     },
     "label": {
       "title": "Startup label",
@@ -12436,7 +13398,10 @@
       "date": "Activity start date",
       "save": "Save the date",
       "saved": "Activity start date saved."
-    }
+    },
+    "returnNoteRegister": "Prepared from the register of receipts and expenses (invoices and settlements of the year): a draft to check before filling in the official forms.",
+    "emptyYearRegister": "No invoice or settlement in {{year}}: the return is empty.",
+    "overCeiling": "The turnover exceeds the regime's ceiling ({{ceiling}})."
   },
   "regWatch": {
     "title": "Regulatory watch",
@@ -13779,7 +14744,8 @@
       "unbalanced": "Unbalanced entry (debit ≠ credit)",
       "duplicateNumber": "Number already used",
       "duplicateItem": "Item already there",
-      "contactKindMismatch": "Third party of the wrong type"
+      "contactKindMismatch": "Third party of the wrong type",
+      "noVatUnderIfu": "Sale with VAT under the IFU: a sale under the IFU carries no VAT"
     }
   },
   "reports": {
@@ -14852,7 +15818,9 @@
         "jalons": "Milestones",
         "couts": "Costs",
         "risques": "Risks",
-        "tableau": "Dashboard"
+        "tableau": "Dashboard",
+        "etapes": "Steps",
+        "previsionnel": "Forecast"
       },
       "spaceTool": {
         "jalons": "The weighted milestones of the project, declared then accepted.",
@@ -14980,12 +15948,175 @@
       "chooseModel": "Choose a model",
       "applyModel": "Switch to this model",
       "bmcProposition": "Value proposition from the validation workshop (version {{version}})",
-      "bmcTakeUp": "Take it up in the « Segments » and « Value proposition » blocks"
+      "bmcTakeUp": "Take it up in the « Segments » and « Value proposition » blocks",
+      "steps": {
+        "progress": "{{done}} step(s) done out of {{total}} (steps without object excluded).",
+        "fromModel": "Take the steps of model {{model}}",
+        "status": "State of step “{{step}}”",
+        "statuses": {
+          "a_faire": "To do",
+          "en_cours": "In progress",
+          "fait": "Done",
+          "sans_objet": "Not applicable"
+        },
+        "open": "Open: {{tab}}",
+        "proof": "Expected proof: {{proof}}",
+        "reason": "Reason (required for a step not applicable)",
+        "reasonMissing": "Give the reason of each step set “not applicable” before saving.",
+        "obligationsTitle": "Regulatory obligations",
+        "obligationsRule": "Returns, contributions and legal deadlines are not recreated in the project: they are those of the organisation’s tax calendar (one obligation = file + rule + period), shared by all its projects. Moving an activity or a milestone of the chronogram never moves a legal deadline.",
+        "obligationsOpen": "See the organisation’s tax calendar"
+      },
+      "composition": {
+        "title": "Composition: combined models and extensions",
+        "hint": "Combine the main model with one or two others (for instance an exporting manufacturer: GP09 + GP12) and add the useful extensions. What they propose is added once to the file; the main model does not change.",
+        "models": "Combined models",
+        "none": "No combined model.",
+        "add": "Combine with",
+        "combine": "Combine",
+        "remove": "Remove {{model}} from the composition (its content stays in the file)",
+        "extensions": "Extensions",
+        "shared": "The obligations (tax identification, bank account, returns, closing) stay unique at the organisation’s level and shared by the combined models; each operation keeps its contract, its supporting documents and its margin follow-up; the costs stay the project’s and are never counted twice."
+      },
+      "extensions": {
+        "employeur": "Employer",
+        "innovation": "Innovation",
+        "investissement": "Investment",
+        "international": "Import / export",
+        "devises": "Currencies and exchange",
+        "qualite": "Quality",
+        "sous_traitance": "Subcontracting",
+        "financement": "Financing"
+      },
+      "dependencies": {
+        "intro": "An activity can wait for other activities to finish: if one of them slips, the next ones slip too. The window entered stays the reference; a loop (A waits for B which waits for A) is refused. Legal deadlines are not in this chronogram and never move.",
+        "after_one": "Waits for {{count}} activity",
+        "after_other": "Waits for {{count}} activities",
+        "cycle": "would create a loop",
+        "shift": "Pushed back by the activities it waits for: {{start}}–{{end}} instead of {{from}}–{{to}} (reference)"
+      },
+      "swotVersions": {
+        "title": "Previous versions of the SWOT",
+        "none": "No previous version: the SWOT has not been changed since it was first saved.",
+        "replaced": "Replaced on {{date}} by {{by}}"
+      },
+      "forecast": {
+        "intro": "The project's forecast, separate from the actual accounts: 36 months in three scenarios (cautious, central, favourable), or the length of the operation for a short project, and the 13-week rolling cash. These are assumptions: nothing is posted, sold or paid.",
+        "start": "Start the forecast",
+        "none": "No forecast for this project.",
+        "hypotheses": "Assumptions (amounts excluding tax, in the project's currency)",
+        "fields": {
+          "horizon": "Length (months, 36 at most)",
+          "startAt": "First month",
+          "growth": "Monthly volume growth (%)",
+          "openingCash": "Opening cash",
+          "minCash": "Minimum cash (alert threshold)",
+          "price": "Net unit selling price excl. tax",
+          "quantity": "Quantity sold in the first month",
+          "variableCost": "Unit variable cost",
+          "fixedCosts": "Fixed costs per month",
+          "capex": "Investment in the first month",
+          "funding": "Contributions and loans in the first month",
+          "collectionDelay": "Collection delay on sales",
+          "paymentDelay": "Payment delay on costs"
+        },
+        "months_one": "{{count}} month",
+        "months_other": "{{count}} months",
+        "factor": {
+          "volume": "Volumes, {{scenario}} scenario (factor)",
+          "cost": "Costs, {{scenario}} scenario (factor)"
+        },
+        "scenarios": {
+          "prudent": "Cautious",
+          "central": "Central",
+          "favorable": "Favourable"
+        },
+        "summary": "Summary over {{count}} months",
+        "indicator": "Indicator",
+        "rows": {
+          "revenue": "Forecast revenue",
+          "result": "Balance before tax and depreciation",
+          "marginRate": "Variable margin rate",
+          "breakEven": "Monthly break-even (revenue)",
+          "breakEvenUnits": "Break-even (units per month)",
+          "closingCash": "Cash at the end of the period",
+          "lowest": "Lowest cash",
+          "firstAlert": "Falls below minimum cash",
+          "bfr": "Working capital need at the end",
+          "runway": "Runway"
+        },
+        "notComputed": "not computed",
+        "lowestAt": "{{cash}} (month {{month}})",
+        "alertAt": "from month {{month}}",
+        "noAlert": "never",
+        "noBurn": "no net consumption",
+        "runwayMonths_one": "{{value}} month",
+        "runwayMonths_other": "{{value}} months",
+        "convention": "Break-even = fixed costs / variable margin rate; units = fixed costs / unit margin. Cash = opening balance + receipts − payments, sales collected and costs paid after their delay. Working capital need = sales not yet collected − costs not yet paid, excluding cash. Runway = available cash (opening + contributions − investment) / average monthly net consumption. IFU, IBS and contributions are not included: they are computed by the organisation's taxation.",
+        "monthly": "Month-by-month detail",
+        "scenario": "Scenario shown",
+        "cols": {
+          "month": "Month",
+          "revenue": "Revenue",
+          "variable": "Variable costs",
+          "fixed": "Fixed costs",
+          "result": "Balance",
+          "receipts": "Receipts",
+          "payments": "Payments",
+          "cash": "Cash",
+          "week": "Week",
+          "from": "Start"
+        },
+        "monthN": "Month {{n}}",
+        "weekN": "W{{n}}",
+        "weeksTitle": "13-week rolling cash",
+        "weeksIntro": "From today, drawn from the central scenario: each week carries its share of the month it starts in. A dash marks a week outside the forecast period. The organisation's actual cash stays in its steering.",
+        "clear": "Delete the forecast",
+        "realTitle": "Real 13-week cash (project invoices)",
+        "realIntro": "From the {{count}} invoices linked to the project’s cost centre: real opening balance {{start}} (received − paid), then what is still due on each invoice at its due date. Open purchase orders, without a date, are not placed.",
+        "realNone": "No invoice is linked to the project’s cost centre: the real 13-week cash is not computed.",
+        "realOverdue": "Of which overdue and unpaid, placed in week 1: {{receipts}} to collect, {{payments}} to pay.",
+        "realLater": "Beyond 13 weeks: {{receipts}} to collect, {{payments}} to pay."
+      }
     },
     "guide": {
       "intro": "The single reference for project management: the twelve business models (GP01 to GP12) with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
       "models": "The twelve business models",
       "method": "The method"
+    },
+    "finalCost": {
+      "title": "Estimated final cost and analytic link",
+      "intro": "Method of the project management référentiel: estimated final cost = realised + remaining committed + rest to do not yet committed; the variance is measured against the reference budget. A commitment is neither an expense nor a payment: nothing is counted twice.",
+      "figure": "Estimated final cost",
+      "variance": "Variance to the reference budget",
+      "varianceLine": "Variance: {{amount}} against the reference budget of {{budget}}.",
+      "remaining": "Rest to do not yet committed",
+      "remainingHint": "Your estimate of what remains to spend and is not yet ordered.",
+      "key": "Analytic key (cost centre)",
+      "noKey": "None",
+      "save": "Save",
+      "keyLine": "Invoices tied to the project by the cost centre “{{centre}}”:",
+      "sales": "Sales excl. VAT",
+      "purchases": "Purchases excl. VAT",
+      "received": "Received",
+      "paid": "Paid out",
+      "otherCurrencies": "{{n}} document(s) in another currency, counted apart.",
+      "keyNote": "To tie an invoice to the project, assign it to this cost centre in the organisation’s cost accounting. Orders and entries are not tied yet.",
+      "noKeyYet": "No analytic key: choose a cost centre to tie its invoices and their payments to the project."
+    },
+    "export": "Export the project file (CSV)",
+    "exportFailed": "The export could not be downloaded. Try again.",
+    "closedNote": "Project closed: the organisation's returns, contributions and documents remain due until proven; closing the project cancels none of them. The export of the file and its journal stay available.",
+    "links": {
+      "title": "Linked orders and entries",
+      "intro": "The purchase orders and validated entries that name this project. A commitment is neither a cost nor a payment: these amounts are shown next to the project's costs, without being added to them.",
+      "orders": "Orders",
+      "openOrders": "Approved orders not settled: {{amount}}",
+      "entries": "Validated entries",
+      "charges": "Expenses (class 6): {{amount}}",
+      "products": "Income (class 7): {{amount}}",
+      "none": "No order or entry names this project.",
+      "project": "Project"
     }
   },
   "aeFormalities": {
@@ -15574,7 +16705,25 @@
     "reason": "reason:",
     "stateOf": "State of action {{id}}",
     "reasonLabel": "Reason for N/A",
-    "saveNa": "Mark N/A"
+    "saveNa": "Mark N/A",
+    "form": {
+      "title": "Legal form",
+      "label": "Form in the reference guide",
+      "none": "Not chosen",
+      "defaultHint": "Taken from the form declared at registration: change it if the organisation has another form.",
+      "tax": "Taxation",
+      "after": "Obligations after creation",
+      "regimeMismatch": "The declared tax regime ({{declared}}) does not match this form, which falls under: {{expected}}. The tax calendar is computed on the declared regime.",
+      "or": " or ",
+      "noRegime": "No tax regime is declared: the tax calendar is not computed until it is.",
+      "openTax": "Open taxation",
+      "progress": "Steps done: {{faites}} of {{applicables}} applicable ({{avancement}} %) · N/A: {{na}}",
+      "proof": "Proof: {{proof}}",
+      "openForms": "See the 21 legal forms of the reference guide",
+      "saved": "Legal form saved."
+    },
+    "publicPath": "Path",
+    "publicObligations": "Obligations"
   },
   "countries": {
     "title": "High-risk countries and trade agreements",
@@ -15947,5 +17096,23 @@
     "first": "Create your first project",
     "openSpace": "Open the Projects space",
     "dossierOf": "File of the project « {{name}} »"
+  },
+  "signatureVerify": {
+    "title": "Check an electronic signature",
+    "intro": "Who signed, when, and whether the document is still the one that was signed.",
+    "unknown": "No signature matches this identifier.",
+    "valid": "Valid signature: the document has not changed since it was signed.",
+    "invalid": "Invalid signature: the document was changed after it was signed.",
+    "signer": "Signer",
+    "organisation": "Organisation",
+    "date": "Date",
+    "object": "Document",
+    "objects": {
+      "document": "Business document (quote, invoice, credit note, purchase)",
+      "bulletin": "Payslip"
+    },
+    "confirmation": "Confirmation",
+    "fingerprint": "Fingerprint (SHA-256)",
+    "level": "Simple electronic signature (law no. 15-04 of 1 February 2015), not qualified."
   }
 }

@@ -26,6 +26,8 @@ async function setUp() {
     assert.ok(res.status < 400, `${method} ${path} → ${res.status} ${JSON.stringify(res.body).slice(0, 300)}`);
     return res.body;
   };
+  // Its invoices carry VAT: a micro-enterprise above the IFU threshold, under the real regime.
+  await ok('PUT', '/fiscalite/regime', { regime: 'reel' });
   return { owner, businessId, as, call, ok };
 }
 

@@ -1,3 +1,4 @@
+import { emitFirmEvent } from './finFirmApi.service.js';
 import { env } from '../config/env.js';
 import { REG_EDITABLE, REG_THEMES, REG_UPCOMING_DAYS } from '../constants/finRegWatch.js';
 import { spaceOfPublic } from '../constants/userSpaces.js';
@@ -298,6 +299,7 @@ export async function publishRule(prisma, admin, id) {
   const published = await ruleOr404(prisma, id);
   const reached = await announce(prisma, published);
   await event(prisma, id, admin.id, 'notified', String(reached));
+  emitFirmEvent(prisma, 'regulation.updated', { data: { ruleId: id, ruleKey: published.ruleKey, version: published.version ?? null } });
   return getRuleAdmin(prisma, id);
 }
 

@@ -200,7 +200,9 @@ export const MANDATE_SCOPE_OF = {
 // (`X-Cabinet`) and which organisation (`X-Organisation`). It acts as the
 // external accountant, for these actions only.
 export const FIRM_HEADER = 'x-cabinet';
-export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write'];
+// test.txt C4 (2026-12-16): and the small entities' statements (PE01 to PE04)
+// of the publics without full books, which the firm usually prepares.
+export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write', 'smallbooks.read', 'smallbooks.write'];
 
 export const permissionsOf = (role) => Object.keys(PERMISSIONS).filter((action) => PERMISSIONS[action].includes(role));
 

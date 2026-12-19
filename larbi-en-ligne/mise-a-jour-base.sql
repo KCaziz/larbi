@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-16 (dernière migration : 20270108130000_cost_model).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-19 (dernière migration : 20270111130000_signatures).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11683,3 +11683,282 @@ CREATE TABLE IF NOT EXISTS `fin_business_cost_models` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ALTER TABLE `fin_business_cost_models` ADD CONSTRAINT `fin_business_cost_models_businessId_fkey` FOREIGN KEY IF NOT EXISTS (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4616434968c31ca12ec3fb0dcf540d0023088b6673d7c827904d7f7202cbbe03', NOW(3), '20270108130000_cost_model', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270108130000_cost_model');
+-- 20270109120000_payroll_firm_closing
+-- complement 3 (2026-12-19): payroll and HR, the accounting firms' spaces, the validation circuit of the accounts.
+
+-- 01 Paie et RH, step 03 « Contrôle : contrôleur distinct », before the approval (step 04).
+ALTER TABLE `fin_payroll_runs` ADD COLUMN IF NOT EXISTS `controlledById` VARCHAR(191) NULL;
+ALTER TABLE `fin_payroll_runs` ADD COLUMN IF NOT EXISTS `controlledAt` DATETIME(3) NULL;
+ALTER TABLE `fin_payroll_runs` ADD COLUMN IF NOT EXISTS `controlNote` VARCHAR(300) NULL;
+ALTER TABLE `fin_payroll_runs` DROP CONSTRAINT IF EXISTS `chk_payroll_status`;
+ALTER TABLE `fin_payroll_runs` ADD CONSTRAINT `chk_payroll_status` CHECK (`status` IN ('draft', 'controlled', 'validated', 'closed'));
+ALTER TABLE `fin_payroll_runs` DROP CONSTRAINT IF EXISTS `chk_payroll_controller`;
+ALTER TABLE `fin_payroll_runs` ADD CONSTRAINT `chk_payroll_controller` CHECK (`controlledById` IS NULL OR `controlledById` <> `preparedById`);
+-- 01, steps 01 and 02: the employer file and the employee's individual file.
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `employerFile` JSON NULL;
+ALTER TABLE `fin_business_employees` ADD COLUMN IF NOT EXISTS `dossier` JSON NULL;
+
+-- 02 Espace cabinet: the mandate covers payroll and filing apart; the professional quality, verified, never self-declared.
+ALTER TABLE `fin_firm_mandates` ADD COLUMN IF NOT EXISTS `payroll` BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE `fin_firm_mandates` ADD COLUMN IF NOT EXISTS `filing` BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE `fin_partner_space_members` ADD COLUMN IF NOT EXISTS `quality` VARCHAR(20) NULL;
+ALTER TABLE `fin_partner_space_members` ADD COLUMN IF NOT EXISTS `qualityRef` VARCHAR(80) NULL;
+ALTER TABLE `fin_partner_space_members` ADD COLUMN IF NOT EXISTS `qualityVerifiedAt` DATETIME(3) NULL;
+ALTER TABLE `fin_partner_space_members` ADD COLUMN IF NOT EXISTS `qualityVerifiedById` VARCHAR(191) NULL;
+
+-- 02, part 04: the missions, their planning, the time spent and the fees.
+CREATE TABLE IF NOT EXISTS `fin_firm_missions` (
+    `id` VARCHAR(191) NOT NULL,
+    `mandateId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(20) NOT NULL,
+    `title` VARCHAR(160) NOT NULL,
+    `status` VARCHAR(12) NOT NULL DEFAULT 'planned',
+    `startsAt` DATETIME(3) NULL,
+    `endsAt` DATETIME(3) NULL,
+    `leadMemberId` VARCHAR(191) NULL,
+    `feeMode` VARCHAR(10) NOT NULL DEFAULT 'forfait',
+    `feeAmount` DOUBLE NULL,
+    `hourlyRate` DOUBLE NULL,
+    `tasks` JSON NOT NULL,
+    `closingNote` VARCHAR(500) NULL,
+    `closedAt` DATETIME(3) NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    INDEX `fin_firm_missions_mandateId_idx`(`mandateId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_firm_missions` ADD CONSTRAINT `fin_firm_missions_mandateId_fkey` FOREIGN KEY IF NOT EXISTS (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_firm_time_entries` (
+    `id` VARCHAR(191) NOT NULL,
+    `missionId` VARCHAR(191) NOT NULL,
+    `memberId` VARCHAR(191) NOT NULL,
+    `day` DATETIME(3) NOT NULL,
+    `hours` DOUBLE NOT NULL,
+    `activity` VARCHAR(120) NOT NULL,
+    `status` VARCHAR(10) NOT NULL DEFAULT 'submitted',
+    `validatedById` VARCHAR(191) NULL,
+    `validatedAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX `fin_firm_time_entries_missionId_idx`(`missionId`),
+    INDEX `fin_firm_time_entries_memberId_idx`(`memberId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_firm_time_entries` ADD CONSTRAINT `fin_firm_time_entries_missionId_fkey` FOREIGN KEY IF NOT EXISTS (`missionId`) REFERENCES `fin_firm_missions`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- 03 Workflow de validation: the closing file of a year, its two visas on one version, its filing and its payment.
+CREATE TABLE IF NOT EXISTS `fin_closing_files` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `year` INTEGER NOT NULL,
+    `status` VARCHAR(14) NOT NULL DEFAULT 'saisie',
+    `cycles` JSON NOT NULL,
+    `controls` JSON NULL,
+    `controlledAt` DATETIME(3) NULL,
+    `visa1ById` VARCHAR(191) NULL,
+    `visa1At` DATETIME(3) NULL,
+    `visa1Fingerprint` CHAR(64) NULL,
+    `visa1Comment` VARCHAR(500) NULL,
+    `visa2ById` VARCHAR(191) NULL,
+    `visa2At` DATETIME(3) NULL,
+    `visa2Fingerprint` CHAR(64) NULL,
+    `visa2Comment` VARCHAR(500) NULL,
+    `approvedById` VARCHAR(191) NULL,
+    `approvedAt` DATETIME(3) NULL,
+    `approvedFingerprint` CHAR(64) NULL,
+    `declaration` VARCHAR(12) NULL,
+    `filedAt` DATETIME(3) NULL,
+    `filingRef` VARCHAR(80) NULL,
+    `filingProof` VARCHAR(300) NULL,
+    `rejectReason` VARCHAR(500) NULL,
+    `dueAmount` DOUBLE NULL,
+    `paidAmount` DOUBLE NOT NULL DEFAULT 0,
+    `payments` JSON NOT NULL,
+    `archivedAt` DATETIME(3) NULL,
+    `version` INTEGER NOT NULL DEFAULT 1,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    UNIQUE INDEX `fin_closing_files_businessId_year_key`(`businessId`, `year`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_closing_files` ADD CONSTRAINT `fin_closing_files_businessId_fkey` FOREIGN KEY IF NOT EXISTS (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_closing_files` DROP CONSTRAINT IF EXISTS `chk_closing_two_visas`;
+ALTER TABLE `fin_closing_files` ADD CONSTRAINT `chk_closing_two_visas` CHECK (`visa2ById` IS NULL OR `visa1ById` IS NULL OR `visa2ById` <> `visa1ById`);
+
+CREATE TABLE IF NOT EXISTS `fin_closing_events` (
+    `id` VARCHAR(191) NOT NULL,
+    `fileId` VARCHAR(191) NOT NULL,
+    `actorId` VARCHAR(191) NOT NULL,
+    `actorKind` VARCHAR(10) NOT NULL,
+    `action` VARCHAR(30) NOT NULL,
+    `fromStatus` VARCHAR(14) NULL,
+    `toStatus` VARCHAR(14) NULL,
+    `fingerprint` CHAR(64) NULL,
+    `comment` VARCHAR(500) NULL,
+    `proof` VARCHAR(300) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX `fin_closing_events_fileId_idx`(`fileId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_closing_events` ADD CONSTRAINT `fin_closing_events_fileId_fkey` FOREIGN KEY IF NOT EXISTS (`fileId`) REFERENCES `fin_closing_files`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2bd65a937bfcea681612b1233aa2be34704f1876b4aae381830118c1f1750e0e', NOW(3), '20270109120000_payroll_firm_closing', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270109120000_payroll_firm_closing');
+
+-- 20270109130000_firm_roles
+-- complement 3, 05 « Droits et confidentialité »: the expert (visa 2) and the statutory auditor (read only) join the firm's roles.
+ALTER TABLE `fin_partner_space_members` DROP CONSTRAINT IF EXISTS `chk_partner_member_role`;
+ALTER TABLE `fin_partner_space_members` ADD CONSTRAINT `chk_partner_member_role` CHECK (`role` IN ('manager', 'controller', 'member', 'expert', 'auditor'));
+ALTER TABLE `fin_partner_space_members` DROP CONSTRAINT IF EXISTS `chk_partner_member_quality`;
+ALTER TABLE `fin_partner_space_members` ADD CONSTRAINT `chk_partner_member_quality` CHECK (`quality` IS NULL OR `quality` IN ('comptable', 'expert_comptable', 'cac'));
+ALTER TABLE `fin_closing_files` DROP CONSTRAINT IF EXISTS `chk_closing_status`;
+ALTER TABLE `fin_closing_files` ADD CONSTRAINT `chk_closing_status` CHECK (`status` IN ('saisie', 'revue', 'visa1', 'visa2', 'autorise', 'depose', 'rejete', 'archive'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'dfd72cc5d5628ecb0e4f9d2e5997e273ef05007c98e3571b4c4f71d5132b4193', NOW(3), '20270109130000_firm_roles', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270109130000_firm_roles');
+
+-- 20270110120000_org_tasks
+-- test.txt « partiel » (2026-12-19): the tasks of an organisation. A task may come from an action of the
+-- référentiel's checklist (origin = its id): finishing it ticks the action. Tax obligations are never copied
+-- here: they stay in the tax calendar.
+CREATE TABLE IF NOT EXISTS `fin_business_tasks` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `title` VARCHAR(200) NOT NULL,
+  `origin` VARCHAR(40) NULL,
+  `owner` VARCHAR(120) NULL,
+  `dueAt` DATETIME(3) NULL,
+  `status` VARCHAR(16) NOT NULL DEFAULT 'todo',
+  `note` VARCHAR(500) NULL,
+  `doneAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `version` INTEGER NOT NULL DEFAULT 1,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_business_tasks_businessId_status_idx`(`businessId`, `status`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `chk_business_task_status` CHECK (`status` IN ('todo', 'doing', 'done'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_business_tasks` DROP FOREIGN KEY IF EXISTS `fin_business_tasks_businessId_fkey`;
+ALTER TABLE `fin_business_tasks` ADD CONSTRAINT `fin_business_tasks_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '919029b0aaf6f6b31aaad4616b05cc19c45c11200ffb1f369b3181b7547e099f', NOW(3), '20270110120000_org_tasks', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270110120000_org_tasks');
+
+-- 20270110130000_payroll_hours
+-- complement 3, « Paie et RH »: the night hours and the hours worked on a public holiday, entered with the day's
+-- time sheet. Their premium is the collective agreement's, set in the employer file; the bulletin keeps the hours.
+ALTER TABLE `fin_business_timesheets` ADD COLUMN IF NOT EXISTS `nightHours` DOUBLE NOT NULL DEFAULT 0;
+ALTER TABLE `fin_business_timesheets` ADD COLUMN IF NOT EXISTS `holidayHours` DOUBLE NOT NULL DEFAULT 0;
+ALTER TABLE `fin_payroll_slips` ADD COLUMN IF NOT EXISTS `nightHours` DOUBLE NOT NULL DEFAULT 0;
+ALTER TABLE `fin_payroll_slips` ADD COLUMN IF NOT EXISTS `holidayHours` DOUBLE NOT NULL DEFAULT 0;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '56e030be979aeecd36abf6d15296fdd2d7c8390e2323e41723bea74a59cb1af0', NOW(3), '20270110130000_payroll_hours', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270110130000_payroll_hours');
+
+-- 20270110140000_mfa
+-- complement 3, espace cabinet: two-factor sign-in (one-time codes, RFC 6238). A firm may require it of all its
+-- members: without it, the firm's space stays closed to them.
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `mfaSecret` VARCHAR(64) NULL;
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `mfaPendingSecret` VARCHAR(64) NULL;
+ALTER TABLE `users` ADD COLUMN IF NOT EXISTS `mfaEnabledAt` DATETIME(3) NULL;
+ALTER TABLE `fin_partner_spaces` ADD COLUMN IF NOT EXISTS `requireMfa` BOOLEAN NOT NULL DEFAULT false;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '4c8b80762acc9433d2728be649dd6e56ab3690ce9ff9147a8537373e7d821603', NOW(3), '20270110140000_mfa', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270110140000_mfa');
+
+-- 20270110150000_firm_books
+-- complement 3, espace cabinet (« facturation des honoraires dans la comptabilité du cabinet »): the organisation
+-- whose books are the firm's own. A mission's fees are invoiced there, as a draft the firm issues itself.
+ALTER TABLE `fin_partner_spaces` ADD COLUMN IF NOT EXISTS `ownBusinessId` VARCHAR(191) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'e97a4964f5d08ac023ace0cd9422f3857dfb7a2afccf25b9c0452db7a395e828', NOW(3), '20270110150000_firm_books', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270110150000_firm_books');
+
+-- 20270110160000_firm_api
+-- complement 3, espace cabinet partie 06: API tokens of a firm's members, webhooks and their deliveries.
+CREATE TABLE IF NOT EXISTS `fin_firm_api_tokens` (
+  `id` VARCHAR(191) NOT NULL,
+  `spaceId` VARCHAR(191) NOT NULL,
+  `userId` VARCHAR(191) NOT NULL,
+  `name` VARCHAR(80) NOT NULL,
+  `prefix` VARCHAR(12) NOT NULL,
+  `tokenHash` VARCHAR(64) NOT NULL,
+  `scopes` JSON NOT NULL,
+  `expiresAt` DATETIME(3) NULL,
+  `revokedAt` DATETIME(3) NULL,
+  `lastUsedAt` DATETIME(3) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_firm_api_tokens_tokenHash_key`(`tokenHash`),
+  INDEX `fin_firm_api_tokens_spaceId_idx`(`spaceId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_firm_api_tokens_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fin_firm_api_tokens_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_firm_webhooks` (
+  `id` VARCHAR(191) NOT NULL,
+  `spaceId` VARCHAR(191) NOT NULL,
+  `url` VARCHAR(500) NOT NULL,
+  `secret` VARCHAR(80) NOT NULL,
+  `events` JSON NOT NULL,
+  `active` BOOLEAN NOT NULL DEFAULT true,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_firm_webhooks_spaceId_idx`(`spaceId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_firm_webhooks_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_firm_webhook_deliveries` (
+  `id` VARCHAR(191) NOT NULL,
+  `webhookId` VARCHAR(191) NOT NULL,
+  `eventId` VARCHAR(191) NOT NULL,
+  `event` VARCHAR(40) NOT NULL,
+  `businessId` VARCHAR(191) NULL,
+  `payload` JSON NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'pending',
+  `httpStatus` INTEGER NULL,
+  `error` VARCHAR(300) NULL,
+  `attempts` INTEGER NOT NULL DEFAULT 0,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `deliveredAt` DATETIME(3) NULL,
+  UNIQUE INDEX `fin_firm_webhook_deliveries_webhookId_eventId_key`(`webhookId`, `eventId`),
+  INDEX `fin_firm_webhook_deliveries_webhookId_createdAt_idx`(`webhookId`, `createdAt`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `chk_firm_delivery_status` CHECK (`status` IN ('pending', 'ok', 'failed')),
+  CONSTRAINT `fin_firm_webhook_deliveries_webhookId_fkey` FOREIGN KEY (`webhookId`) REFERENCES `fin_firm_webhooks`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Entries received from a firm's software arrive as drafts, to validate.
+ALTER TABLE `fin_ledger_entries` DROP CONSTRAINT IF EXISTS `chk_ledger_source`;
+ALTER TABLE `fin_ledger_entries` ADD CONSTRAINT `chk_ledger_source` CHECK (`source` IN ('manual', 'auto', 'import', 'api'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '58d56a605b2b6cbda63b1c64b25808fe7f86be190e05bd07bdf9b63f54cbd7c8', NOW(3), '20270110160000_firm_api', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270110160000_firm_api');
+
+-- 20270111120000_sealed_secrets
+-- 2026-12-19: the two-factor and webhook secrets are stored encrypted (AES-256-GCM, « v1:… »): longer columns.
+ALTER TABLE `users` MODIFY `mfaSecret` VARCHAR(255) NULL;
+ALTER TABLE `users` MODIFY `mfaPendingSecret` VARCHAR(255) NULL;
+ALTER TABLE `fin_firm_webhooks` MODIFY `secret` VARCHAR(255) NOT NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ef5fdfe45ffe96c1e1afd8951a973e1fe45d50b2da5775aab04cd8b84ffcde56', NOW(3), '20270111120000_sealed_secrets', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270111120000_sealed_secrets');
+
+-- 20270111130000_signatures
+-- 2026-12-19: simple electronic signatures with their proof (fingerprint of the signed content, signer, date,
+-- confirmation by password or two-factor code, address and device). Not a qualified signature (loi 15-04).
+CREATE TABLE IF NOT EXISTS `fin_signatures` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `objectType` VARCHAR(16) NOT NULL,
+  `objectId` VARCHAR(36) NOT NULL,
+  `fingerprint` CHAR(64) NOT NULL,
+  `signerId` VARCHAR(191) NOT NULL,
+  `signerName` VARCHAR(160) NOT NULL,
+  `signerRole` VARCHAR(40) NULL,
+  `mode` VARCHAR(8) NOT NULL,
+  `image` MEDIUMTEXT NULL,
+  `confirmation` VARCHAR(8) NOT NULL,
+  `ip` VARCHAR(64) NULL,
+  `userAgent` VARCHAR(255) NULL,
+  `signedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`id`),
+  INDEX `fin_signatures_businessId_objectType_objectId_idx` (`businessId`, `objectType`, `objectId`),
+  INDEX `fin_signatures_signerId_idx` (`signerId`),
+  CONSTRAINT `fin_signatures_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fin_signatures_signerId_fkey` FOREIGN KEY (`signerId`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `chk_signature_object` CHECK (`objectType` IN ('document', 'bulletin')),
+  CONSTRAINT `chk_signature_mode` CHECK (`mode` IN ('trace', 'nom')),
+  CONSTRAINT `chk_signature_confirmation` CHECK (`confirmation` IN ('password', 'mfa'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'e39a0576347af9482772851e6f6ee01e0faf1a25e188f31f9c5a5395bbb42e20', NOW(3), '20270111130000_signatures', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270111130000_signatures');

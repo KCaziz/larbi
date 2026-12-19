@@ -15,6 +15,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { OfficialStatements } from './OfficialStatements.jsx';
+import { ClosingFile } from './ClosingFile.jsx';
 import { useAccountLabel } from '../../lib/scfLabels.js';
 import { useOrgProjects } from './useOrgProjects.js';
 import { ledgerAccountOf, loadSchemas } from '../outils/schemaChapters.js';
@@ -25,7 +26,7 @@ import { ledgerAccountOf, loadSchemas } from '../outils/schemaChapters.js';
 // statements are simplified and never certified.
 
 const JOURNALS = ['VT', 'AC', 'BQ', 'CA', 'PA', 'OD', 'AN'];
-const VIEWS = ['entries', 'balance', 'statements', 'official', 'assets', 'bank', 'chart', 'import', 'closing'];
+const VIEWS = ['entries', 'balance', 'statements', 'official', 'assets', 'bank', 'chart', 'import', 'closing', 'annual'];
 const today = () => new Date().toISOString().slice(0, 10);
 const yearStart = () => `${new Date().getUTCFullYear()}-01-01`;
 
@@ -80,6 +81,8 @@ export function LedgerSection({ business, can, run }) {
           {view === 'chart' && <Chart business={business} data={data} write={write} run={reload} />}
           {view === 'import' && <Import write={write} run={reload} />}
           {view === 'closing' && <Closing business={business} data={data} write={write} run={reload} />}
+          {/* complement 3: the annual closing circuit (review by cycles, two visas, filing, payment). */}
+          {view === 'annual' && <ClosingFile base="/fin/entreprise/cloture" currency={business.currency} run={run} />}
         </>
       )}
     </section>

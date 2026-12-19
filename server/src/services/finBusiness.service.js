@@ -4,6 +4,7 @@ import { HttpError } from '../utils/httpError.js';
 import { buildBusinessDashboard, creditNotesOf, documentSettlement, documentTotal, foreignTotal, isIssuedInvoice } from './finBusinessView.service.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { checkCreditLimit, journalCreditOverride } from './finCustomers.service.js';
+import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
 
 /**
  * L'espace entreprise (P7-02) : accès à la base.
@@ -265,6 +266,15 @@ async function reverseStock(tx, business, invoice, credit) {
 }
 const linesTotal = (rows) => rows.reduce((sum, row) => sum + row.amount, 0);
 
+// Under the IFU (general or auto-entrepreneur), the organisation is outside the VAT: its sales carry none
+// (manual 11.1 « factures TTC », référentiel J12 / F01). A purchase keeps the VAT it was charged: an expense.
+export const underIfu = (business) => (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
+function assertNoVatUnderIfu(business, kind, taxAmount) {
+  if (kind === 'sale' && underIfu(business) && Number(taxAmount ?? 0) > 0) {
+    throw new HttpError(422, 'A sale under the IFU carries no VAT', { reason: 'noVatUnderIfu' });
+  }
+}
+
 async function assertNumberFree(prisma, businessId, kind, docType, number) {
   const existing = await prisma.finBusinessDocument.findFirst({ where: { businessId, kind, docType, number } });
   if (existing) throw new HttpError(409, 'This document number already exists', { reason: 'duplicateNumber' });
@@ -278,6 +288,7 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
     throw new HttpError(422, 'Unknown document kind', { reason: 'unknownKind' });
   }
+  assertNoVatUnderIfu(business, fields.kind, fields.taxAmount);
   // La devise du document est celle de l'entreprise : le moteur ne convertit
   // jamais sans taux daté, et un tableau de bord mêlant deux devises ne
   // pourrait additionner rien du tout. Le refus le dit, plutôt que de laisser
@@ -437,6 +448,7 @@ export async function updateDocument(prisma, ctx, id, body, ifMatch) {
     throw new HttpError(409, 'An issued document is corrected by a credit note', { reason: 'documentIsFinal' });
   }
   if (body.contactId) await assertContactBelongs(prisma, business.id, body.contactId, document.kind);
+  if ('taxAmount' in body) assertNoVatUnderIfu(business, document.kind, body.taxAmount);
   const merged = { ...document, ...body };
   if ((merged.dueAt && merged.dueAt < merged.issuedAt) || (merged.validUntil && merged.validUntil < merged.issuedAt)) {
     throw new HttpError(422, 'A due or validity date cannot precede the issue date', { reason: 'datesOutOfOrder' });
@@ -1075,6 +1087,7 @@ export async function createDeposit(prisma, ctx, quoteId, body) {
   if (body.amountExcl > left) throw new HttpError(422, 'More than what the quote is still worth', { reason: 'depositExceedsQuote', max: left });
   // The tax of the down payment: the quote's own rate, unless it is said.
   const taxAmount = body.taxAmount ?? (quote.amountExcl > 0 ? Math.round((body.amountExcl * quote.taxAmount) / quote.amountExcl) : 0);
+  assertNoVatUnderIfu(business, quote.kind, taxAmount);
   const issuedAt = body.issuedAt ?? startOfToday();
   return withFreshNumber(
     () =>

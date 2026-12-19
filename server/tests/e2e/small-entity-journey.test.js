@@ -38,6 +38,8 @@ describe('the statements of the small entities, end to end', { skip: findChrome(
     };
     const doc = (kind, issuedAt, amountExcl, taxAmount = 0) => ({ kind, ...(kind === 'purchase' ? { number: 'F-2207' } : {}), label: 'Marchandises', issuedAt, amountExcl: DA(amountExcl), taxAmount: DA(taxAmount), currency: 'DZD' });
     const pay = (value, receivedAt) => ({ value: DA(value), receivedAt, currency: 'DZD' });
+    // Its sales carry VAT: a micro-enterprise above the IFU threshold, under the real regime.
+    await ok('PUT', '/fiscalite/regime', { regime: 'reel' });
     const s0 = (await ok('POST', '/documents', doc('sale', `${y - 1}-12-15`, 100000))).document;
     await ok('POST', `/documents/${s0.id}/reglements`, pay(100000, `${y}-02-10`));
     const s1 = (await ok('POST', '/documents', doc('sale', `${y}-03-01`, 300000, 57000))).document;

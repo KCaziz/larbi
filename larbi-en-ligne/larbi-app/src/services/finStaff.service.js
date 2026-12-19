@@ -47,7 +47,7 @@ export async function staffOverview(prisma, ctx, { month } = {}) {
       return {
         ...e,
         timesheets: e.timesheets.map((s) => ({ ...s, peutDecider: manage && s.status === 'submitted' && s.createdById !== me })),
-        heures: { travaillees: approved.reduce((sum, s) => sum + s.hours, 0), supplementaires: approved.reduce((sum, s) => sum + s.overtimeHours, 0), enAttente: e.timesheets.filter((s) => s.status === 'submitted').length },
+        heures: { travaillees: approved.reduce((sum, s) => sum + s.hours, 0), supplementaires: approved.reduce((sum, s) => sum + s.overtimeHours, 0), nuit: approved.reduce((sum, s) => sum + (s.nightHours ?? 0), 0), feries: approved.reduce((sum, s) => sum + (s.holidayHours ?? 0), 0), enAttente: e.timesheets.filter((s) => s.status === 'submitted').length },
       };
     }),
     formations: trainings.map((t) => ({ ...t, cost: amounts ? t.cost : undefined, salarie: t.employee?.fullName ?? null, employee: undefined })),
@@ -64,9 +64,10 @@ export async function recordTimesheet(prisma, ctx, employeeId, body) {
   const day = new Date(`${body.workedOn.slice(0, 10)}T00:00:00.000Z`);
   if (day < new Date(employee.startedAt) || (employee.endedAt && day > new Date(employee.endedAt))) throw new HttpError(422, 'Outside the contract', { reason: 'outsideContract' });
   if ((body.overtimeHours ?? 0) > body.hours) throw new HttpError(422, 'Overtime is part of the hours', { reason: 'overtimeAboveHours' });
+  if ((body.nightHours ?? 0) > body.hours || (body.holidayHours ?? 0) > body.hours) throw new HttpError(422, 'Night and holiday hours are part of the hours', { reason: 'overtimeAboveHours' });
   const existing = await prisma.finBusinessTimesheet.findFirst({ where: { employeeId, workedOn: day } });
   if (existing && existing.status !== 'submitted') throw new HttpError(409, 'Already decided', { reason: 'timesheetDecided' });
-  const data = { hours: body.hours, overtimeHours: body.overtimeHours ?? 0, note: body.note ?? null, createdById: ctx.member.userId };
+  const data = { hours: body.hours, overtimeHours: body.overtimeHours ?? 0, nightHours: body.nightHours ?? 0, holidayHours: body.holidayHours ?? 0, note: body.note ?? null, createdById: ctx.member.userId };
   return prisma.$transaction(async (tx) => {
     const sheet = existing ? await tx.finBusinessTimesheet.update({ where: { id: existing.id }, data }) : await tx.finBusinessTimesheet.create({ data: { employeeId, workedOn: day, ...data } });
     await log(tx, ctx, 'timesheet.recorded', employeeId, { day: body.workedOn.slice(0, 10) });

@@ -25,6 +25,8 @@ export const env = {
   port: Number(process.env.PORT) || 4000,
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
+  // The key of the secrets stored encrypted (two-factor, webhooks); derived from JWT_SECRET when absent.
+  secretsKey: process.env.SECRETS_KEY || null,
   jwtExpiresInSeconds: Number(process.env.JWT_EXPIRES_IN_SECONDS) || 60 * 60 * 24 * 7,
   corsOrigin: (process.env.CORS_ORIGIN || 'http://localhost:5173')
     .split(',')

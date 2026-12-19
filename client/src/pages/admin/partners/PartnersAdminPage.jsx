@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Handshake, Inbox, Mail, Store, Ticket, Trash2, UserPlus, Users } from 'lucide-react';
+import { BadgeCheck, Building2, Handshake, Inbox, Mail, Store, Ticket, Trash2, UserPlus, Users } from 'lucide-react';
 import { InstitutionSeatsAdmin } from './InstitutionSeatsAdmin.jsx';
 import { api, errorKey } from '../../../lib/api.js';
 import { useApi } from '../../../lib/useApi.js';
@@ -32,6 +32,8 @@ const PARTS = [
   { key: 'requests', icon: Inbox },
   // ECR-0143 (2026-12-07): the institutional offers and their invoices.
   { key: 'seats', icon: Ticket },
+  // complement 3 (2026-12-19): the professional qualities declared in the firms, verified here.
+  { key: 'qualities', icon: BadgeCheck },
 ];
 const empty = { partnerName: '', partnerType: 'bank', title: '', description: '', authorization: '', verifiedAt: '', wilayas: '', publics: [], conditions: '', fees: '', sourceUrl: '', contactEmail: '', validUntil: '' };
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
@@ -112,6 +114,7 @@ export default function PartnersAdminPage() {
       {part === 'offers' && <Offers offers={offers} spaces={spaces} run={run} />}
       {part === 'requests' && <Requests requests={requests} run={run} />}
       {part === 'seats' && <InstitutionSeatsAdmin run={run} />}
+      {part === 'qualities' && <Qualities run={run} />}
     </>
   );
 }
@@ -498,5 +501,44 @@ function SpaceCard({ space: sp, run, reload }) {
         </Button>
       </div>
     </li>
+  );
+}
+
+// ---- complement 3: the professional qualities to verify ------------------------------------
+
+function Qualities({ run }) {
+  const { t } = useTranslation();
+  const list = useApi('/admin/partenaires/qualites');
+  const rows = list.data?.qualites ?? [];
+  if (list.status === 'loading' && !list.data) return <LoadingState />;
+  return (
+    <section className="partners-part" aria-labelledby="partners-qualities-title">
+      <h2 id="partners-qualities-title">{t('adminPartners.qualities.title')}</h2>
+      <p className="inv-muted">{t('adminPartners.qualities.intro')}</p>
+      {rows.length === 0 ? (
+        <p className="business-empty">{t('adminPartners.qualities.none')}</p>
+      ) : (
+        <ul className="business-documents" id="admin-qualities">
+          {rows.map((q) => (
+            <li key={q.id} className="business-document">
+              <div className="business-document-head">
+                <strong>{q.nom || q.email}</strong>
+                <span>{q.cabinet}</span>
+                <span className="inv-badge">{t(`firm.quality.kinds.${q.qualite}`)}</span>
+                <span className="inv-muted">{t('adminPartners.qualities.ref', { ref: q.reference })}</span>
+              </div>
+              <div className="inv-actions">
+                <Button type="button" variant="secondary" onClick={() => run(() => api.post(`/admin/partenaires/qualites/${q.id}`, { approve: true }), 'adminPartners.qualities.verified', list.reload)}>
+                  {t('adminPartners.qualities.approve')}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => run(() => api.post(`/admin/partenaires/qualites/${q.id}`, { approve: false }), 'adminPartners.qualities.refused', list.reload)}>
+                  {t('adminPartners.qualities.refuse')}
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

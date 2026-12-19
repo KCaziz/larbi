@@ -27,6 +27,28 @@ import {
   postFirmMember,
   deleteFirmMember,
   putPiece,
+  putFirmMfa,
+  putFirmQuality,
+  getFirmMissions,
+  postFirmMission,
+  putFirmMission,
+  postFirmTime,
+  getFirmBooks,
+  putFirmBooks,
+  postFirmInvoice,
+  getFirmApiTokens,
+  postFirmApiToken,
+  deleteFirmApiToken,
+  getFirmWebhooks,
+  postFirmWebhook,
+  putFirmWebhook,
+  deleteFirmWebhook,
+  postFirmWebhookRetry,
+  postFirmTimeStep,
+  getFirmClosing,
+  postFirmClosingStep,
+  getOrgClosing,
+  postOrgClosingStep,
 } from '../controllers/finAccountingFirm.controller.js';
 import {
   firmAssignSchema,
@@ -39,10 +61,21 @@ import {
   firmPieceDecisionSchema,
   firmPieceSchema,
   firmReviewSchema,
+  firmBooksSchema,
+  firmApiTokenSchema,
+  firmWebhookSchema,
+  firmWebhookUpdateSchema,
+  firmMfaSchema,
+  firmQualitySchema,
+  firmMissionSchema,
+  firmMissionUpdateSchema,
+  firmTimeSchema,
+  closingStepSchema,
 } from '../validation/finBusiness.schemas.js';
 import { Router } from 'express';
-import { getAnalytics, getDepots, getSalesOrders, postCostCenter, postDelivery, postDepot, postInventory, postSalesInvoice, postSalesOrder, postSalesOrderStep, postTransfer, putAllocationKeys, putAssignment, putMinStock } from '../controllers/finErp.controller.js';
-import { allocationKeysSchema, analyticsQuerySchema, assignmentSchema, costCenterSchema, createSalesOrderSchema, deliverySchema, depotSchema, inventorySchema, minStockSchema, salesInvoiceSchema, salesOrderStepSchema, transferSchema } from '../validation/finPurchasing.schemas.js';
+import { emptyBodySchema } from '../validation/finNotification.schemas.js';
+import { getAnalytics, getCostModelOf, putCostModel, getDepots, getSalesOrders, postCostCenter, postDelivery, postDepot, postInventory, postSalesInvoice, postSalesOrder, postSalesOrderStep, postTransfer, putAllocationKeys, putAssignment, putMinStock } from '../controllers/finErp.controller.js';
+import { allocationKeysSchema, analyticsQuerySchema, assignmentSchema, costModelQuerySchema, costModelSchema, costCenterSchema, createSalesOrderSchema, deliverySchema, depotSchema, inventorySchema, minStockSchema, salesInvoiceSchema, salesOrderStepSchema, transferSchema } from '../validation/finPurchasing.schemas.js';
 import { getPurchasing, postPurchaseInvoice, postPurchaseOrder, postPurchaseOrderStep, postReception, putSupplierRisk, putSupplierTerms } from '../controllers/finPurchasing.controller.js';
 import { createPurchaseOrderSchema, purchaseInvoiceSchema, purchaseOrderStepSchema, purchasingQuerySchema, receptionSchema, supplierRiskSchema, supplierTermsSchema } from '../validation/finPurchasing.schemas.js';
 import { getCapacityCsv, getProduction, getSimulation, getSteering, postBom, postBomValidation, postConsumption, postDowntime, postCapexProject, postQualityCheck, postSite, postWorkOrder, postWorkOrderStep, putCapacityPlan, putEnergyReading, putCapexProject, putQualityCost, putSite } from '../controllers/finProduction.controller.js';
@@ -68,6 +101,9 @@ import {
   deletePartnerRequest,
   getCampaigns,
   getEmployees,
+  getEmployerFileOf,
+  putEmployerFile,
+  getHrDashboard,
   getForumThread,
   getForumThreads,
   getPartnerOffers,
@@ -91,6 +127,8 @@ import {
   getPatrimony,
   getProjects,
   putProjectDossier,
+  getProjectSwotVersions,
+  getProjectExport,
   postExpense,
   postExpenseStep,
   postHolding,
@@ -193,6 +231,7 @@ import {
   putBankLine,
   postPayrollRun,
   getPayrollRun,
+  postPayrollSealCheck,
   deletePayrollRun,
   putPayslip,
   postPayrollStep,
@@ -237,6 +276,8 @@ import {
   forumThreadSchema,
   forumQuerySchema,
   hrQuerySchema,
+  employerFileSchema,
+  hrDashboardQuerySchema,
   offerQuerySchema,
   partnerRequestSchema,
   updateCampaignSchema,
@@ -296,6 +337,8 @@ import {
   payrollAccessSchema,
   yearQuerySchema,
   smallEntityClosingSchema,
+  signatureQuerySchema,
+  signatureSchema,
   staffQuerySchema,
   timesheetSchema,
   skillSchema,
@@ -312,6 +355,8 @@ import {
   bankMatchSchema,
   payslipUpdateSchema,
   payrollRunSchema,
+  payrollSealSchema,
+  payrollStepSchema,
   ledgerQuerySchema,
   ledgerEntrySchema,
   ledgerEntryUpdateSchema,
@@ -327,15 +372,16 @@ import {
   activityStartSchema,
   taxFilingSchema,
 } from '../validation/finBusiness.schemas.js';
-import { deleteTaxFiling, getAnnualReturn, getTaxCalendar, postTaxFiling, putActivityStart, putStartupLabel, putTaxRegime } from '../controllers/finTax.controller.js';
+import { getSignatures, postSignature } from '../controllers/finSignature.controller.js';
+import { deleteTaxFiling, getAnnualReturn, getRegister, getTaxCalendar, postTaxFiling, putActivityStart, putStartupLabel, putTaxRegime } from '../controllers/finTax.controller.js';
 import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
 import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
 import { getBusinessJourney, putBusinessJourneyStep } from '../controllers/finBusinessJourney.controller.js';
 import { getAeFormalities, putAeFormalities, putAeStep } from '../controllers/finAeFormalities.controller.js';
 import { aeFormalitiesSchema, aeStepSchema } from '../validation/finBusiness.schemas.js';
-import { getChecklist, putChecklistAction, putChecklistPublics } from '../controllers/finReferentiel.controller.js';
-import { checklistActionSchema, checklistPublicsSchema } from '../validation/finBusiness.schemas.js';
+import { deleteOrgTaskOf, getChecklist, getOrgTasks, postOrgTask, putChecklistAction, putChecklistForm, putChecklistPublics, putOrgTask } from '../controllers/finReferentiel.controller.js';
+import { checklistActionSchema, checklistFormSchema, checklistPublicsSchema, orgTaskSchema, orgTaskUpdateSchema } from '../validation/finBusiness.schemas.js';
 import { creationStepSchema, hypothesisSchema, hypothesisUpdateSchema, milestoneSchema, milestoneUpdateSchema } from '../validation/finStartupValidation.schemas.js';
 import { getCapTable, getCapTableCsv, getModelCsv, getModels, getProposition, postCancelIssue, postModel, postProposition, postShareholder, postShareIssue, postSimulateIssue, postTestPrice, putCapital, putModel, removeModel } from '../controllers/finStartupModel.controller.js';
 import { getSupplyPlan, postProposal, postSupplyOffer, putItemSettings, removeSupplyOffer } from '../controllers/finSupply.controller.js';
@@ -501,6 +547,8 @@ router.get('/entreprise/analytique', validateQuery(analyticsQuerySchema), asyncR
 router.post('/entreprise/analytique/centres', validateBody(costCenterSchema), once, asyncRoute(postCostCenter));
 router.put('/entreprise/analytique/affectations', validateBody(assignmentSchema), asyncRoute(putAssignment));
 router.put('/entreprise/analytique/cles', validateBody(allocationKeysSchema), asyncRoute(putAllocationKeys));
+router.get('/entreprise/analytique/couts-complets', validateQuery(costModelQuerySchema), asyncRoute(getCostModelOf));
+router.put('/entreprise/analytique/couts-complets', validateQuery(costModelQuerySchema), validateBody(costModelSchema), asyncRoute(putCostModel));
 router.get('/entreprise/budgets', validateQuery(budgetQuerySchema), asyncRoute(getBudgets));
 router.put('/entreprise/budgets', validateBody(setBudgetSchema), asyncRoute(putBudget));
 router.get('/entreprise/tresorerie', validateQuery(cashPlanQuerySchema), asyncRoute(getCashPlan));
@@ -532,6 +580,8 @@ router.get('/entreprise/projets', asyncRoute(getProjects));
 router.post('/entreprise/projets', validateBody(createProjectSchema), once, asyncRoute(postProject));
 router.put('/entreprise/projets/:id', validateBody(updateProjectSchema), asyncRoute(putProject));
 router.put('/entreprise/projets/:id/dossier', validateBody(projectDossierSchema), asyncRoute(putProjectDossier));
+router.get('/entreprise/projets/:id/dossier/swot-versions', asyncRoute(getProjectSwotVersions));
+router.get('/entreprise/projets/:id/export', asyncRoute(getProjectExport));
 // R42 (2026-12-09), ECR-0178: the reference budget, approved by a manager.
 router.post('/entreprise/projets/:id/budget/approuver', once, asyncRoute(postProjectBudgetApproval));
 router.post('/entreprise/projets/:id/jalons', validateBody(createMilestoneSchema), once, asyncRoute(postMilestone));
@@ -720,7 +770,13 @@ router.put('/entreprise/demarches/etapes/:key', validateBody(aeStepSchema), asyn
 // R44-07: the checklists of the « Référentiel Algérie 2026 ».
 router.get('/entreprise/checklist', asyncRoute(getChecklist));
 router.put('/entreprise/checklist/publics', validateBody(checklistPublicsSchema), asyncRoute(putChecklistPublics));
+router.put('/entreprise/checklist/forme', validateBody(checklistFormSchema), asyncRoute(putChecklistForm));
 router.put('/entreprise/checklist/actions/:action', validateBody(checklistActionSchema), asyncRoute(putChecklistAction));
+// test.txt « partiel » (2026-12-19): the organisation's tasks.
+router.get('/entreprise/taches', asyncRoute(getOrgTasks));
+router.post('/entreprise/taches', validateBody(orgTaskSchema), asyncRoute(postOrgTask));
+router.put('/entreprise/taches/:task', validateBody(orgTaskUpdateSchema), asyncRoute(putOrgTask));
+router.delete('/entreprise/taches/:task', asyncRoute(deleteOrgTaskOf));
 // R25: an accounting firm validates the regulatory rules submitted (DRT-013).
 router.get('/partenaire/espaces/:id/veille', asyncRoute(getFirmRules));
 router.post('/partenaire/espaces/:id/veille/:sub/:decision(approuver|rejeter)', validateBody(regDecisionSchema), asyncRoute(postFirmDecision));
@@ -772,6 +828,10 @@ router.get('/entreprise/paie/declaration-annuelle', validateQuery(yearQuerySchem
 router.get('/mes-bulletins', asyncRoute(getMyPayslips));
 // Lot H: timesheets, skills, training plan, recruitment (ECR-0274 to 0277).
 router.get('/entreprise/rh', validateQuery(staffQuerySchema), asyncRoute(getStaff));
+// complement 3, Paie et RH: the employer file and the HR dashboard.
+router.get('/entreprise/rh/employeur', asyncRoute(getEmployerFileOf));
+router.put('/entreprise/rh/employeur', validateBody(employerFileSchema), asyncRoute(putEmployerFile));
+router.get('/entreprise/rh/tableau-de-bord', validateQuery(hrDashboardQuerySchema), asyncRoute(getHrDashboard));
 router.post('/entreprise/rh/salaries/:id/temps', validateBody(timesheetSchema), asyncRoute(postTimesheet));
 router.post('/entreprise/rh/salaries/:id/temps/:sub/:step(approuver|refuser)', asyncRoute(postTimesheetStep));
 router.post('/entreprise/rh/salaries/:id/competences', validateBody(skillSchema), asyncRoute(postSkill));
@@ -786,9 +846,11 @@ router.delete('/entreprise/rh/postes/:id/candidats/:sub', asyncRoute(deleteCandi
 router.post('/entreprise/paie/simulation', validateBody(payslipSchema), asyncRoute(postPayslipSimulation));
 router.post('/entreprise/paie/lots', validateBody(payrollRunSchema), once, asyncRoute(postPayrollRun));
 router.get('/entreprise/paie/lots/:id', asyncRoute(getPayrollRun));
+// complement 3: checks the integrity seal printed on a bulletin.
+router.post('/entreprise/paie/verifier', validateBody(payrollSealSchema), asyncRoute(postPayrollSealCheck));
 router.delete('/entreprise/paie/lots/:id', asyncRoute(deletePayrollRun));
 router.put('/entreprise/paie/lots/:id/bulletins/:sub', validateBody(payslipUpdateSchema), asyncRoute(putPayslip));
-router.post('/entreprise/paie/lots/:id/:step(recalculer|valider|rouvrir|cloturer)', asyncRoute(postPayrollStep));
+router.post('/entreprise/paie/lots/:id/:step(recalculer|controler|valider|rouvrir|cloturer)', validateBody(payrollStepSchema), asyncRoute(postPayrollStep));
 router.get('/entreprise/compta', validateQuery(ledgerQuerySchema), asyncRoute(getLedger));
 router.get('/entreprise/compta/etats-officiels', validateQuery(yearQuerySchema), asyncRoute(getOfficialStatements));
 // test.txt C1 / C2 (2026-12-16): the small entities' cash accounting — PE01 to PE04 and the closing inventory.
@@ -821,6 +883,10 @@ router.put('/entreprise/fiscalite/debut-activite', validateBody(activityStartSch
 router.post('/entreprise/fiscalite/declarations', validateBody(taxFilingSchema), asyncRoute(postTaxFiling));
 router.delete('/entreprise/fiscalite/declarations/:id', asyncRoute(deleteTaxFiling));
 router.get('/entreprise/fiscalite/liasse', validateQuery(taxQuerySchema), asyncRoute(getAnnualReturn));
+router.get('/entreprise/registre', validateQuery(taxQuerySchema), asyncRoute(getRegister));
+// 2026-12-19: simple electronic signatures of documents and payslips.
+router.get('/entreprise/signatures', validateQuery(signatureQuerySchema), asyncRoute(getSignatures));
+router.post('/entreprise/signatures', validateBody(signatureSchema), once, asyncRoute(postSignature));
 
 // R25 (2026-12-01): la veille réglementaire — the published rules that concern
 // the organisation, the reading receipt, the subscription to the bulletin.
@@ -868,5 +934,31 @@ router.post('/partenaire/espaces/:id/cabinet/revues/:sub/validation', asyncRoute
 router.get('/partenaire/espaces/:id/cabinet/clients/:sub/passeports', asyncRoute(getClientPassports));
 router.post('/partenaire/espaces/:id/cabinet/clients/:sub/passeports', validateBody(passportSchema), once, asyncRoute(postClientPassport));
 router.get('/partenaire/espaces/:id/cabinet/journal', asyncRoute(getFirmJournal));
+// complement 3 (2026-12-19): quality, missions and time, the closing circuit (organisation and firm).
+router.put('/partenaire/espaces/:id/cabinet/qualite', validateBody(firmQualitySchema), asyncRoute(putFirmQuality));
+// complement 3: the firm requires two-factor sign-in of its members.
+router.put('/partenaire/espaces/:id/cabinet/securite', validateBody(firmMfaSchema), asyncRoute(putFirmMfa));
+router.get('/partenaire/espaces/:id/cabinet/missions', asyncRoute(getFirmMissions));
+router.post('/partenaire/espaces/:id/cabinet/missions', validateBody(firmMissionSchema), once, asyncRoute(postFirmMission));
+router.put('/partenaire/espaces/:id/cabinet/missions/:sub', validateBody(firmMissionUpdateSchema), asyncRoute(putFirmMission));
+router.post('/partenaire/espaces/:id/cabinet/missions/:sub/temps', validateBody(firmTimeSchema), once, asyncRoute(postFirmTime));
+// complement 3: the fees in the firm's own books.
+router.get('/partenaire/espaces/:id/cabinet/livres', asyncRoute(getFirmBooks));
+router.put('/partenaire/espaces/:id/cabinet/livres', validateBody(firmBooksSchema), asyncRoute(putFirmBooks));
+// complement 3, part 06: API tokens (each member, acting with their own rights) and webhooks (the manager).
+router.get('/partenaire/espaces/:id/cabinet/api/jetons', asyncRoute(getFirmApiTokens));
+router.post('/partenaire/espaces/:id/cabinet/api/jetons', validateBody(firmApiTokenSchema), once, asyncRoute(postFirmApiToken));
+router.delete('/partenaire/espaces/:id/cabinet/api/jetons/:sub', asyncRoute(deleteFirmApiToken));
+router.get('/partenaire/espaces/:id/cabinet/api/webhooks', asyncRoute(getFirmWebhooks));
+router.post('/partenaire/espaces/:id/cabinet/api/webhooks', validateBody(firmWebhookSchema), once, asyncRoute(postFirmWebhook));
+router.put('/partenaire/espaces/:id/cabinet/api/webhooks/:sub', validateBody(firmWebhookUpdateSchema), asyncRoute(putFirmWebhook));
+router.delete('/partenaire/espaces/:id/cabinet/api/webhooks/:sub', asyncRoute(deleteFirmWebhook));
+router.post('/partenaire/espaces/:id/cabinet/api/envois/:sub/renvoyer', validateBody(emptyBodySchema), asyncRoute(postFirmWebhookRetry));
+router.post('/partenaire/espaces/:id/cabinet/missions/:sub/facturer', validateBody(emptyBodySchema), once, asyncRoute(postFirmInvoice));
+router.post('/partenaire/espaces/:id/cabinet/missions/:sub/temps/:entry/:step(valider|rejeter)', asyncRoute(postFirmTimeStep));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})', asyncRoute(getFirmClosing));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})/:step(cycle|soumettre|visa1|visa2|retour|deposer)', validateBody(closingStepSchema), asyncRoute(postFirmClosingStep));
+router.get('/entreprise/cloture/:year(\\d{4})', asyncRoute(getOrgClosing));
+router.post('/entreprise/cloture/:year(\\d{4})/:step(cycle|preparer|soumettre|approuver|deposer|rejeter|reprendre|retour|payer|archiver)', validateBody(closingStepSchema), asyncRoute(postOrgClosingStep));
 
 export default router;

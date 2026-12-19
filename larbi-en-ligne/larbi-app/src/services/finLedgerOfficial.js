@@ -1,6 +1,7 @@
 import { BALANCE_ASSETS, BALANCE_LIABILITIES, INCOME_STATEMENT } from '../constants/scfStatements.js';
 import { afterCut, cutDate } from './finLedger.service.js';
 import { chartOf, trialBalance } from './finLedgerView.js';
+import { DIRECT_LINES, annexTables, directCashFlows, incomeByFunction } from './finLedgerOfficialMore.js';
 
 /**
  * R45-D (2026-12-15) — the financial statements in the models the State published (arrêté du 26 juillet 2008, JO
@@ -205,7 +206,10 @@ async function yearOf(prisma, businessId, entries, chart, year) {
   const movements = trialBalance(validated, { from: start.toISOString(), to: end.toISOString() }, chart);
   const income = incomeStatement(movements);
   const flows = cashFlows(movements.comptes, income.result);
-  return { sheet, income, flows, equity: equityChanges(movements.comptes, income.result), empty: !validated.some((e) => new Date(e.date) >= start) };
+  // test.txt C3: EF04, EF05 and the annex, from the same entries.
+  const byFunction = incomeByFunction(movements);
+  const direct = directCashFlows(validated, { from: start, to: end }, flows.ouverture, flows.cloture);
+  return { sheet, income, flows, byFunction, direct, annex: annexTables(movements), equity: equityChanges(movements.comptes, income.result), empty: !validated.some((e) => new Date(e.date) >= start) };
 }
 
 /** Pairs the lines of N and N−1 (same models, same order). */
@@ -232,6 +236,10 @@ export async function officialStatements(prisma, ctx, { year } = {}) {
       nature === 'titre' ? { cle: key, nature } : { cle: key, nature, niveau: level, montant: n.flows[key], montantN1: n1.flows[key] },
     ),
     variationCapitaux: { n1: n1.equity, n: n.equity },
+    // test.txt C3: EF04 (by function), EF05 (direct method), the annex tables of year N.
+    compteResultatFonction: pair(n.byFunction.lines, n1.byFunction.lines, ['montant']),
+    fluxTresorerieDirect: DIRECT_LINES.map(([key, nature = 'ligne']) => (nature === 'titre' ? { cle: key, nature } : { cle: key, nature, montant: n.direct.values[key], montantN1: n1.direct.values[key] })),
+    annexe: n.annex,
     controles: {
       totalActif: n.sheet.totalActif,
       totalPassif: n.sheet.totalPassif,
@@ -241,6 +249,10 @@ export async function officialStatements(prisma, ctx, { year } = {}) {
       // R45: the change the flows explain against the real change of the treasury; the equity of EF07 against EF02.
       ecartTresorerie: n.flows.variationReelle - n.flows.variation,
       ecartCapitaux: n.equity.find((l) => l.cle === 'cloture').total - (n.sheet.lines.passif.find((l) => l.cle === 'totalI')?.montant ?? 0),
+      // test.txt C3: the same result by function as by nature; the direct method explains the treasury.
+      ecartFonction: n.byFunction.result - n.income.result,
+      ecartTresorerieDirecte: n.direct.values.variationReelle - n.direct.values.variation,
+      comptesNonClasses: n.direct.others,
     },
   };
 }

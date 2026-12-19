@@ -152,6 +152,34 @@ function Accounts() {
           </Button>
         ),
     },
+    {
+      // complement 3: a member who lost the phone of their authenticator app is let in again.
+      key: 'mfa',
+      header: t('admin.users.mfa.column'),
+      render: (u) =>
+        u.mfa ? (
+          <Button
+            variant="ghost"
+            disabled={savingId === u.id || u.id === me.id}
+            onClick={async () => {
+              if (!window.confirm(t('admin.users.mfa.confirm', { name: u.name || u.email }))) return;
+              setSavingId(u.id);
+              try {
+                await api.post(`/admin/users/${u.id}/mfa/reinitialiser`, {});
+                list.reload();
+              } catch (err) {
+                setRowError({ id: u.id, text: t(errorKey(err)) });
+              } finally {
+                setSavingId(null);
+              }
+            }}
+          >
+            {t('admin.users.mfa.reset')}
+          </Button>
+        ) : (
+          <span className="inv-muted">{t('admin.users.mfa.off')}</span>
+        ),
+    },
   ];
 
   return (

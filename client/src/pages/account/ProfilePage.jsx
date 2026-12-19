@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, Mail, SlidersHorizontal, Tag, UserRound } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth.js';
 import { useApi } from '../../lib/useApi.js';
-import { ApiError, errorKey } from '../../lib/api.js';
+import { ApiError, api, errorKey } from '../../lib/api.js';
 import { accountTypeLabel, typeReached, useAccountTypes } from '../../lib/accountTypes.js';
 import Button from '../../components/ui/Button.jsx';
 import PageHeader from '../../components/layout/PageHeader.jsx';
@@ -206,7 +206,93 @@ export default function ProfilePage() {
       </div>
       <EditProfile />
       <ChangePassword />
+      <TwoFactor />
     </div>
     </>
+  );
+}
+
+/** complement 3: two-factor sign-in with an authenticator app (one-time codes). */
+function TwoFactor() {
+  const { t } = useTranslation();
+  const { user, refresh } = useAuth();
+  const [setup, setSetup] = useState(null);
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [status, setStatus] = useState(null);
+  const fail = (err) => {
+    const reason = err instanceof ApiError ? err.details?.reason : null;
+    const known = { mfaInvalid: 'account.profile.mfa.invalid', wrongPassword: 'account.profile.mfa.wrongPassword', mfaRequiredByFirm: 'account.profile.mfa.requiredByFirm' };
+    setStatus({ type: 'error', text: t(known[reason] ?? errorKey(err)) });
+  };
+  const act = async (call, okKey) => {
+    setStatus(null);
+    try {
+      await call();
+      setCode('');
+      setPassword('');
+      setSetup(null);
+      await refresh?.();
+      setStatus({ type: 'success', text: t(okKey) });
+    } catch (err) {
+      fail(err);
+    }
+  };
+  return (
+    <details className="form-card form-card-sm account-edit account-toggle" id="account-mfa">
+      <summary>
+        <h3>{t('account.profile.mfa.title')}</h3>
+        <ChevronDown className="account-toggle-chevron" size={18} strokeWidth={1.9} aria-hidden="true" />
+      </summary>
+      <p className="form-hint" id="account-mfa-state" data-mfa={user.mfa ? 'on' : 'off'}>
+        {user.mfa ? t('account.profile.mfa.on') : t('account.profile.mfa.off')}
+      </p>
+      {!user.mfa && !setup && (
+        <Button
+          type="button"
+          id="account-mfa-start"
+          onClick={async () => {
+            setStatus(null);
+            try {
+              setSetup(await api.post('/auth/mfa/preparer', {}));
+            } catch (err) {
+              fail(err);
+            }
+          }}
+        >
+          {t('account.profile.mfa.start')}
+        </Button>
+      )}
+      {!user.mfa && setup && (
+        <form className="form-stack" onSubmit={(e) => { e.preventDefault(); act(() => api.post('/auth/mfa/activer', { code: code.trim() }), 'account.profile.mfa.enabled'); }} noValidate>
+          <p>{t('account.profile.mfa.step1')}</p>
+          <p>
+            <code id="account-mfa-secret">{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</code>
+          </p>
+          <p className="form-hint">
+            <a href={setup.uri}>{t('account.profile.mfa.openApp')}</a>
+          </p>
+          <div className="form-field">
+            <label htmlFor="mfa-code">{fieldLabel(t('account.profile.mfa.code'))}</label>
+            <input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} />
+          </div>
+          <Button type="submit">{t('account.profile.mfa.enable')}</Button>
+        </form>
+      )}
+      {user.mfa && (
+        <form className="form-stack" onSubmit={(e) => { e.preventDefault(); act(() => api.post('/auth/mfa/desactiver', { password, code: code.trim() }), 'account.profile.mfa.disabled'); }} noValidate>
+          <div className="form-field">
+            <label htmlFor="mfa-off-password">{fieldLabel(t('account.profile.edit.currentPassword'))}</label>
+            <input id="mfa-off-password" type="password" maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+          </div>
+          <div className="form-field">
+            <label htmlFor="mfa-off-code">{fieldLabel(t('account.profile.mfa.code'))}</label>
+            <input id="mfa-off-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} />
+          </div>
+          <Button type="submit" variant="secondary">{t('account.profile.mfa.disable')}</Button>
+        </form>
+      )}
+      <Status status={status} />
+    </details>
   );
 }

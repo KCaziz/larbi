@@ -249,7 +249,7 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
           </Button>
         )}
       </div>
-      <p className="inv-muted inv-note">{t('tax.returnNote')}</p>
+      <p className="inv-muted inv-note">{t(ret.data?.source === 'registre' ? 'tax.returnNoteRegister' : 'tax.returnNote')}</p>
       {!ret.data ? (
         ret.status === 'error' ? null : <LoadingState />
       ) : !ret.data.modele ? (
@@ -257,7 +257,7 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
       ) : (
         <>
           <p className="inv-muted inv-note">{t(`tax.models.${ret.data.modele}`)}</p>
-          {ret.data.vide && <p className="business-empty">{t('tax.emptyYear', { year: returnYear })}</p>}
+          {ret.data.vide && <p className="business-empty">{t(ret.data.source === 'registre' ? 'tax.emptyYearRegister' : 'tax.emptyYear', { year: returnYear })}</p>}
           <ReturnTables ret={ret.data} money={money} />
         </>
       )}
@@ -305,8 +305,13 @@ function ReturnTables({ ret, money }) {
   if (ret.modele === 'g12') {
     return (
       <>
-        <Figures title={t('tax.tables.turnover')} rows={[['realise', tab.chiffreAffaires.realise], ['anneePrecedente', tab.chiffreAffaires.anneePrecedente]]} money={money} />
-        <Detail title={t('tax.tables.turnoverDetail')} rows={tab.chiffreAffaires.detail} money={money} />
+        <Figures
+          title={t('tax.tables.turnover')}
+          rows={[['realise', tab.chiffreAffaires.realise], ['anneePrecedente', tab.chiffreAffaires.anneePrecedente], ...(ret.source === 'registre' ? [['encaisse', tab.chiffreAffaires.encaisse]] : []), ...(ret.ifu?.montant != null ? [['ifuIndicatif', ret.ifu.montant]] : [])]}
+          money={money}
+        />
+        {ret.source === 'registre' && ret.seuil?.depasse && <p className="business-document-warning">{t('tax.overCeiling', { ceiling: money(ret.seuil.plafond) })}</p>}
+        {ret.source !== 'registre' && <Detail title={t('tax.tables.turnoverDetail')} rows={tab.chiffreAffaires.detail} money={money} />}
       </>
     );
   }

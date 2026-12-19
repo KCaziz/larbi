@@ -19,6 +19,7 @@ import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { CLIENT_CATEGORIES, CustomersSection, withCreditApproval } from './Customers.jsx';
 import { PostEntryButton } from './PostEntryButton.jsx';
+import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
 import { proposalOfDocument } from './entryProposal.js';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
@@ -28,6 +29,7 @@ import { proposalOfDocument } from './entryProposal.js';
 // can take now, and the person's role allows.
 
 const REASONS = [
+  'noVatUnderIfu',
   // ECR-0051: the move to a larger structure.
   'profileRequired',
   'targetNotAllowed',
@@ -283,6 +285,10 @@ const REASONS = [
   'cardEndsBeforeIssue',
 ];
 
+// The publics under the IFU when their organisation names no regime (server: DEFAULT_REGIME_OF_PUBLIC).
+const QUOTE_LIKE_TYPES = ['quote', 'proforma'];
+const IFU_BY_DEFAULT = { 'PUB-02': 'ifu', 'PUB-05': 'ifu' };
+
 export function invoicingError(t, err) {
   const reason = err instanceof ApiError ? err.details?.reason : null;
   if (REASONS.includes(reason)) return t(`business.inv.errors.${reason}`, err.details ?? {});
@@ -522,6 +528,8 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
   const fileInput = useRef(null);
   const set = (field) => (event) => setForm((previous) => ({ ...previous, [field]: event.target.value }));
   const purchase = type === 'purchase';
+  // Under the IFU (auto-entrepreneur, micro-enterprise), a sale carries no VAT: the field is not offered.
+  const noVat = !purchase && (business.taxRegime ?? IFU_BY_DEFAULT[business.publicKey]) === 'ifu';
   // R25-04: a pro forma follows the path of a quote.
   const quote = type === 'quote' || type === 'proforma';
   const wanted = purchase ? 'supplier' : 'client';
@@ -534,7 +542,7 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
     return price === null || !(quantity > 0) ? null : Math.round(price * quantity);
   });
   const excl = purchase ? toMinorUnits(form.amountExcl, currency, { allowZero: true }) : lineAmounts.every((a) => a !== null) ? lineAmounts.reduce((s, a) => s + a, 0) : null;
-  const tax = form.taxAmount ? toMinorUnits(form.taxAmount, currency, { allowZero: true }) : 0;
+  const tax = !noVat && form.taxAmount ? toMinorUnits(form.taxAmount, currency, { allowZero: true }) : 0;
 
   const submit = async (draft) => {
     const body = {
@@ -768,7 +776,13 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
       )}
 
       <div className="business-form-row">
-        <AmountField id="business-tax" label={t('business.taxAmount')} currency={currency} value={form.taxAmount} onChange={(value) => setForm((p) => ({ ...p, taxAmount: value }))} hint={t('business.inv.taxHint')} />
+        {noVat ? (
+          <p className="inv-muted" id="business-no-vat">
+            {t('business.inv.noVatUnderIfu')}
+          </p>
+        ) : (
+          <AmountField id="business-tax" label={t('business.taxAmount')} currency={currency} value={form.taxAmount} onChange={(value) => setForm((p) => ({ ...p, taxAmount: value }))} hint={t('business.inv.taxHint')} />
+        )}
         {!purchase && (
           <AmountField id="business-cost" label={t('business.inv.cost')} currency={business.currency} value={form.costExcl} onChange={(value) => setForm((p) => ({ ...p, costExcl: value }))} hint={t('business.inv.costHint')} />
         )}
@@ -1096,6 +1110,8 @@ function DocumentCard({ doc, business, can, run }) {
       {doc.disputedAt && <p className="business-document-warning">{t('business.inv.disputed', { date: formatDate(i18n.language, doc.disputedAt) })}</p>}
       {/* test.txt A5: the manual's scheme, proposed on the invoice itself. */}
       <PostEntryButton proposal={proposalOfDocument(doc, business.publicKey)} can={can} className="inv-post-entry" />
+      {/* 2026-12-19: the simple electronic signatures of the document. */}
+      {(doc.state !== 'draft' || QUOTE_LIKE_TYPES.includes(doc.docType)) && <SignaturePanel objet="document" id={doc.id} canSign={can('documents.write')} />}
 
       {issued && settlement.outstanding > 0 && can('payments.write') && (
         <NewPayment doc={doc} run={run} />
@@ -1263,6 +1279,7 @@ function PrintSheet({ doc, business, onDone }) {
 
         {doc.related?.number && <p className="print-small">{t('business.inv.fromQuote', { number: doc.related.number })}</p>}
         {doc.note && <p className="print-small">{doc.note}</p>}
+        <SignatureProof objet="document" id={doc.id} />
       </article>
     </div>,
     document.body,

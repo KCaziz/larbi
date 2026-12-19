@@ -126,3 +126,13 @@ export const paymentOrderLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: { message: 'Too many attempts, please try again later' } },
 });
+
+// complement 3, part 06: the API of a firm's software, counted by token (not by address: one office, many machines).
+export const firmApiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: Number(process.env.FIRM_API_RATE_LIMIT) || 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `firm-api:${(req.get('authorization') ?? '').slice(7, 19) || 'none'}`,
+  message: { error: { message: 'Too many requests, please slow down' } },
+});

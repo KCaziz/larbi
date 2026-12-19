@@ -29,10 +29,11 @@ import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
 import { PayrollSection } from './Payroll.jsx';
 import { StaffSection } from './Staff.jsx';
 import { LedgerSection } from './Ledger.jsx';
-import { SmallEntityStatements } from './SmallEntityStatements.jsx';
+import { CashBooks } from './Register.jsx';
 import { OrgProjects } from './OrgProjects.jsx';
 import { OfficialStatements } from './OfficialStatements.jsx';
 import { StatementsShortcut } from './StatementsShortcut.jsx';
+import { OrgTasks } from './OrgTasks.jsx';
 import { SchemaLinks } from './SchemaLinks.jsx';
 import { ProjectModelLinks } from './ProjectModelLinks.jsx';
 import { TaxSection } from './Tax.jsx';
@@ -320,6 +321,12 @@ function BusinessSpace({ space }) {
                     </nav>
                   )}
                   <StatementsShortcut can={can} tabs={tabs} home={spaceByKey(space).home} />
+                  <OrgTasks
+                    canWrite={can('journey.write')}
+                    canChecklist={can('org.update')}
+                    companyHref={tabs.includes('company') ? `${spaceByKey(space).home}/${TAB_SLUGS.company}` : null}
+                    taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null}
+                  />
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
                   {entreprise.publicKey ? <PublicDashboards /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
 
@@ -404,7 +411,7 @@ function BusinessSpace({ space }) {
           )}
           {current === 'hr' && (
             <>
-              <HrSection can={can} run={run} />
+              <HrSection business={entreprise} can={can} run={run} />
               <StaffSection business={entreprise} can={can} run={run} />
             </>
           )}
@@ -415,7 +422,7 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
           {/* test.txt C1 / C2 (2026-12-16): the cash accounting of the small entities (PE01 to PE04) — under Comptabilité,
               or under the reports of a public without it (micro-importer). */}
-          {can('smallbooks.read') && (current === 'accounting' || current === 'reports') && <SmallEntityStatements business={entreprise} can={can} run={run} />}
+          {can('smallbooks.read') && (current === 'accounting' || current === 'reports') && <CashBooks business={entreprise} can={can} run={run} />}
           {/* 2026-12-15: the project model of the organisation's public, on its home. */}
           {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} />}
 

@@ -44,8 +44,19 @@ const toRow = (u, labels) => ({
   accessLevel: u.accessLevel,
   role: u.role,
   status: u.status,
+  mfa: Boolean(u.mfaEnabledAt),
   createdAt: u.createdAt,
 });
+
+// complement 3: a member who lost the phone of their authenticator app is let in again by an administrator, who
+// turns two-factor sign-in off for them (they turn it on again at once if a firm requires it). Logged on the server.
+export async function resetUserMfa(req, res) {
+  const user = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, mfaEnabledAt: true } });
+  if (!user) throw new HttpError(404, 'Not found');
+  await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null } });
+  console.info(`[admin] two-factor sign-in reset for user ${user.id} by ${req.user.id}`);
+  res.json({ mfa: false });
+}
 
 export async function listUsers(req, res) {
   const { page, limit } = req.query;

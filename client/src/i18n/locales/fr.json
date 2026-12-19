@@ -545,7 +545,11 @@
       "forgot": "Mot de passe oublié ?",
       "createAccount": "Créer un compte",
       "errorRequired": "Merci de renseigner votre email et votre mot de passe.",
-      "invalidCredentials": "Email ou mot de passe incorrect."
+      "invalidCredentials": "Email ou mot de passe incorrect.",
+      "mfaLabel": "Code de l’application d’authentification",
+      "mfaHelp": "Votre compte est protégé par la double authentification : saisissez le code à 6 chiffres affiché par votre application.",
+      "mfaMissing": "Saisissez le code à 6 chiffres.",
+      "mfaInvalid": "Code incorrect ou expiré : saisissez le code affiché maintenant."
     },
     "register": {
       "title": "Créer un compte",
@@ -650,6 +654,22 @@
         "saved": "Votre mot de passe a été changé.",
         "tooShort": "Le nouveau mot de passe doit contenir au moins 8 caractères.",
         "mismatch": "Les deux mots de passe ne correspondent pas."
+      },
+      "mfa": {
+        "title": "Double authentification",
+        "on": "Activée : à chaque connexion, le code de votre application d’authentification est demandé après le mot de passe.",
+        "off": "Désactivée. Un cabinet comptable peut l’exiger de ses collaborateurs.",
+        "start": "Activer la double authentification",
+        "step1": "Dans votre application d’authentification (Google Authenticator, Microsoft Authenticator, FreeOTP…), ajoutez un compte avec cette clé, puis saisissez le code à 6 chiffres qu’elle affiche :",
+        "openApp": "Ouvrir dans l’application (sur ce téléphone)",
+        "code": "Code à 6 chiffres",
+        "enable": "Confirmer et activer",
+        "enabled": "Double authentification activée.",
+        "disable": "Désactiver",
+        "disabled": "Double authentification désactivée.",
+        "invalid": "Code incorrect ou expiré : saisissez le code affiché maintenant.",
+        "wrongPassword": "Mot de passe incorrect.",
+        "requiredByFirm": "Un cabinet dont vous êtes membre l’exige : elle ne peut pas être désactivée."
       }
     },
     "dashboard": {
@@ -810,7 +830,8 @@
     "solutionClosed": "Cette solution n’est pas ouverte sur votre compte.",
     "solutionRequired": "Choisissez la solution à ouvrir.",
     "typeOtherSpace": "Ce type de compte n’a pas encore d’espace sur votre compte. Créez d’abord son organisation (ou ouvrez son espace depuis « Mes espaces »), puis changez de type.",
-    "budgetNameTaken": "Vous avez déjà un budget de ce nom sur cette période. Choisissez un autre nom."
+    "budgetNameTaken": "Vous avez déjà un budget de ce nom sur cette période. Choisissez un autre nom.",
+    "mfaRequiredByFirm": "Ce cabinet exige la double authentification : activez-la dans votre profil pour ouvrir son espace."
   },
   "state": {
     "loading": "Chargement…",
@@ -1691,7 +1712,13 @@
       "suspend": "Suspendre",
       "reactivate": "Réactiver",
       "loadError": "Impossible de charger les utilisateurs.",
-      "emptyTitle": "Aucun utilisateur ne correspond à cette recherche"
+      "emptyTitle": "Aucun utilisateur ne correspond à cette recherche",
+      "mfa": {
+        "column": "Double authentification",
+        "reset": "Réinitialiser",
+        "off": "non activée",
+        "confirm": "Désactiver la double authentification de {{name}} ? À faire seulement si la personne a perdu son application d’authentification et que son identité a été vérifiée."
+      }
     },
     "accountTypes": {
       "intro": "Ces catégories sont proposées à l'inscription. Un administrateur peut en ajouter à tout moment, sans intervention technique.",
@@ -6055,7 +6082,8 @@
         "targetNotAllowed": "Ce statut n'est pas un parcours possible depuis votre statut actuel.",
         "noTarget": "Listez d'abord les démarches d'un statut.",
         "statusUnknown": "Ce statut n'est pas dans la liste.",
-        "cardEndsBeforeIssue": "La date de fin de la carte doit venir après sa date de délivrance."
+        "cardEndsBeforeIssue": "La date de fin de la carte doit venir après sa date de délivrance.",
+        "noVatUnderIfu": "Sous l’IFU, une vente ne porte pas de TVA. Laissez le montant de TVA vide."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6101,7 +6129,8 @@
       "depositPrompt": "Montant de l’acompte, hors taxes (la TVA suit le taux du devis) :",
       "depositOk": "Facture d’acompte émise : elle sera déduite de la facture finale.",
       "fromProforma": "Issue de la pro forma {{number}}",
-      "depositsDeducted": "Acomptes déjà facturés et déduits : {{list}}."
+      "depositsDeducted": "Acomptes déjà facturés et déduits : {{list}}.",
+      "noVatUnderIfu": "Sous l’IFU, une vente ne porte pas de TVA : le montant facturé est le montant total."
     },
     "pilot": {
       "tabsLabel": "Parties de l’espace entreprise",
@@ -7345,7 +7374,9 @@
         "negativeGross": "Le brut est négatif : vérifiez la retenue pour absence.",
         "negativeNet": "Le net est négatif : vérifiez les retenues.",
         "belowMinimumWage": "Le salaire de base est sous le salaire minimum. Cochez « Temps partiel » si c’est le cas.",
-        "noBaseSalary": "Aucun salaire de base : renseignez-le dans les conditions de paie."
+        "noBaseSalary": "Aucun salaire de base : renseignez-le dans les conditions de paie.",
+        "nightPremiumMissing": "Heures de nuit sans taux de majoration : renseignez-le dans le dossier employeur.",
+        "holidayPremiumMissing": "Heures de jour férié sans taux de majoration : renseignez-le dans le dossier employeur."
       },
       "runsTitle": "Lots de paie mensuels",
       "prepare": "Préparer la paie du mois",
@@ -7356,7 +7387,8 @@
       "statuses": {
         "draft": "En préparation",
         "validated": "Validé",
-        "closed": "Clôturé"
+        "closed": "Clôturé",
+        "controlled": "Contrôlé"
       },
       "open": "Ouvrir",
       "hide": "Masquer",
@@ -7400,7 +7432,35 @@
       "accessRemoved": "Accès retiré.",
       "annualYear": "Année",
       "annualDownload": "État annuel des salaires (CSV)",
-      "annualFailed": "Le fichier n’a pas pu être préparé."
+      "annualFailed": "Le fichier n’a pas pu être préparé.",
+      "control": "Contrôler le lot",
+      "controlled": "Lot contrôlé.",
+      "controlNote": "Note de contrôle (écarts justifiés, facultatif)",
+      "otherControls": "Une autre personne que celle qui l’a préparé contrôle le lot.",
+      "controlledOn": "Contrôlé le {{date}}",
+      "cmp": {
+        "none": "Pas de lot précédent à comparer.",
+        "title": "Comparaison avec {{period}}",
+        "item": "Élément",
+        "current": "Ce lot",
+        "previous": "Lot précédent",
+        "gap": "Écart",
+        "effectif": "Effectif",
+        "brut": "Brut",
+        "net": "Net à payer",
+        "cotisations": "Cotisations salariales",
+        "cotisationsEmployeur": "Cotisations patronales",
+        "irg": "IRG retenu"
+      },
+      "printHours": "Heures du mois : {{overtime}} h supplémentaires, {{night}} h de nuit, {{holiday}} h de jour férié.",
+      "printSeal": "Bulletin contrôlé le {{controlled}} et validé le {{validated}} par deux personnes distinctes. Sceau d’intégrité (SHA-256), vérifiable dans FINCLUDIA → Paie → « Vérifier un bulletin » :",
+      "printNoSeal": "Bulletin non scellé : le lot n’est pas encore validé.",
+      "verifyTitle": "Vérifier un bulletin",
+      "verifyHelp": "Collez le sceau imprimé en bas du bulletin : FINCLUDIA dit s’il correspond à un bulletin validé de cette organisation, et lequel.",
+      "verifyField": "Sceau du bulletin",
+      "verify": "Vérifier",
+      "sealOk": "Sceau valide : bulletin de {{name}}, période {{period}}, net {{net}}.",
+      "sealKo": "Ce sceau ne correspond à aucun bulletin validé de cette organisation : le document a pu être modifié."
     },
     "ledger": {
       "title": "Comptabilité",
@@ -7418,7 +7478,8 @@
         "closing": "Clôture et rapprochement",
         "assets": "Immobilisations",
         "bank": "Banque",
-        "official": "États officiels"
+        "official": "États officiels",
+        "annual": "Clôture annuelle et visas"
       },
       "counts": "Brouillons : {{drafts}} · validées : {{validated}}",
       "propose": "Proposer les écritures manquantes",
@@ -8027,7 +8088,11 @@
       "candidate": "Candidat",
       "addCandidate": "Ajouter",
       "candidateAdded": "Candidat ajouté.",
-      "closeVacancy": "Fermer le poste"
+      "closeVacancy": "Fermer le poste",
+      "night": "Dont heures de nuit (facultatif)",
+      "holiday": "Dont heures de jour férié (facultatif)",
+      "nightOf": "{{hours}} h de nuit",
+      "holidayOf": "{{hours}} h de jour férié"
     },
     "risk": {
       "title": "Registre des risques",
@@ -9417,7 +9482,25 @@
           "noBooks": "aucune écriture validée sur l’exercice",
           "gap": "Écart à expliquer"
         },
-        "convention": "Le stock final est valorisé au coût de production moyen (stock initial + production) ; les coûts de distribution n’entrent pas dans le stock. Le résultat des livres comprend aussi les opérations financières et exceptionnelles et l’impôt : l’écart se lit avec elles."
+        "convention": "Le stock final est valorisé au coût de production moyen (stock initial + production) ; les coûts de distribution n’entrent pas dans le stock. Le résultat des livres comprend aussi les opérations financières et exceptionnelles et l’impôt : l’écart se lit avec elles.",
+        "abc": {
+          "title": "Méthode ABC : coût par activité",
+          "intro": "Exercice distinct des coûts complets : chaque activité indirecte est imputée aux produits selon son inducteur (nombre de réglages, de commandes…).",
+          "name": "Activité",
+          "driver": "Inducteur",
+          "cost": "Coût de l’activité",
+          "usageOf": "Inducteurs consommés par {{product}}",
+          "newActivity": "Nouvelle activité",
+          "add": "Ajouter une activité",
+          "result": "Coût par activité (ABC)",
+          "volume": "Volume de l’inducteur",
+          "unitCost": "Coût de l’inducteur",
+          "noVolume": "Volume nul : non imputé",
+          "total": "Coût ABC par produit",
+          "balanced": "Contrôle : tout le coût des activités ({{total}}) est imputé aux produits.",
+          "unbalanced": "Contrôle : {{charged}} imputés sur {{total}}. Activités sans volume d’inducteur : {{activities}}.",
+          "convention": "Le choix de l’inducteur doit expliquer la consommation des ressources ; une clé par chiffre d’affaires n’est jamais appliquée à la place."
+        }
       }
     },
     "prk": {
@@ -9869,6 +9952,388 @@
       "introOfficial": "Les états officiels du SCF (bilan, compte de résultat, flux de trésorerie, capitaux propres) sont tirés de votre comptabilité.",
       "small": "États de la petite entité (PE01 à PE04)",
       "official": "États officiels SCF (EF01 à EF07)"
+    },
+    "hrFile": {
+      "notComputed": "non calculé",
+      "dashTitle": "Tableau de bord RH",
+      "from": "Du",
+      "to": "Au",
+      "site": "Établissement / site",
+      "allSites": "Tous",
+      "period": "Période du {{from}} au {{to}}",
+      "leave": "Congés restants",
+      "leaveValue": "{{days}} jours pour {{n}} salariés",
+      "payroll": "Masse salariale (brut des lots validés)",
+      "employerCost": "Coût employeur",
+      "debts": "Dettes sociales et fiscales (livres validés)",
+      "debtsValue": "organismes sociaux {{social}} · IRG retenu {{irg}}",
+      "noBooks": "aucune écriture de paie dans les livres",
+      "amountsHidden": "Les montants sont réservés à la paie et à la finance.",
+      "byCentre": "Coût employeur par centre de coût",
+      "centre": "Centre",
+      "noCentre": "Non affecté",
+      "deadlines": "Prochaines échéances",
+      "decl": {
+        "G50": "IRG salaires (G50) — {{period}}",
+        "DAC": "Déclaration de cotisations CNAS (DAC) — {{period}}",
+        "DAS": "Déclaration annuelle des salaires (DAS) — {{period}}"
+      },
+      "deadlinesNote": "Calendrier de référence : préparation, dépôt et paiement sont distincts. Les pénalités ne sont pas calculées.",
+      "filesToComplete": "{{n}} dossier(s) salarié à compléter : {{names}}",
+      "employerTitle": "Dossier employeur",
+      "employerSummary": "{{n}} salarié(s) actif(s) : déclaration CNAS {{period}}, {{days}} jours après la période.",
+      "periodicity": {
+        "trimestrielle": "trimestrielle",
+        "mensuelle": "mensuelle"
+      },
+      "checkRight": "Auto-entrepreneur ou micro-importateur : vérifiez votre droit d’employer avant d’embaucher.",
+      "complete": "Dossier employeur complet.",
+      "missing": "À compléter : {{list}}",
+      "show": "Ouvrir le dossier employeur",
+      "hide": "Fermer le dossier employeur",
+      "employer": {
+        "cnasNumber": "Numéro employeur CNAS",
+        "cnasAgency": "Agence CNAS",
+        "cnasSince": "Date d’affiliation employeur",
+        "affiliationProof": "Référence de l’attestation d’affiliation",
+        "convention": "Convention collective",
+        "establishment": "Établissement",
+        "managerStatus": "Statut social du dirigeant",
+        "managerMandate": "Mandat, parts et rémunération du dirigeant",
+        "rightToEmploy": "J’ai vérifié mon droit d’employer",
+        "nightPremium": "Majoration des heures de nuit, en % (convention)",
+        "holidayPremium": "Majoration des heures de jour férié, en % (convention)"
+      },
+      "managerStatuses": {
+        "a_qualifier": "À qualifier",
+        "cnas": "Salarié (CNAS)",
+        "casnos": "Non salarié (CASNOS)"
+      },
+      "managerNote": "Le dirigeant n’est jamais assimilé automatiquement à un salarié : son statut dépend de son mandat, de ses parts et du lien de subordination.",
+      "save": "Enregistrer le dossier employeur",
+      "saved": "Dossier employeur enregistré.",
+      "version": "Version {{n}}",
+      "dossier": "Dossier salarié",
+      "saveDossier": "Enregistrer le dossier",
+      "dossierSaved": "Dossier salarié enregistré.",
+      "groups": {
+        "identity": "Identité",
+        "contract": "Contrat",
+        "affiliation": "Affiliation CNAS",
+        "assignment": "Affectation et paiement",
+        "integration": "Intégration",
+        "departure": "Départ"
+      },
+      "fields": {
+        "birthDate": "Date de naissance",
+        "address": "Adresse",
+        "phone": "Téléphone",
+        "nationality": "Nationalité",
+        "cddReason": "Motif du CDD",
+        "cddEndsAt": "Terme du CDD",
+        "trialEndsAt": "Fin de période d’essai",
+        "classification": "Classification",
+        "weeklyHours": "Heures par semaine",
+        "affiliatedAt": "Date de déclaration à la CNAS",
+        "affiliationProof": "Référence de l’accusé",
+        "site": "Site",
+        "service": "Service",
+        "costCentre": "Centre de coût",
+        "bankName": "Banque",
+        "rib": "RIB",
+        "medicalAt": "Visite médicale",
+        "safetyTrainingAt": "Formation sécurité",
+        "equipmentAt": "Remise des équipements",
+        "rulesAt": "Règlement intérieur remis",
+        "exitReason": "Motif du départ",
+        "noticeDays": "Préavis (jours)",
+        "finalPayAt": "Solde de tout compte payé le",
+        "certificateAt": "Certificat de travail remis le",
+        "socialExitAt": "Sortie déclarée à la CNAS le"
+      },
+      "exitReasons": {
+        "demission": "Démission",
+        "fin_cdd": "Fin de CDD",
+        "licenciement": "Licenciement",
+        "rupture": "Rupture d’un commun accord",
+        "retraite": "Retraite",
+        "deces": "Décès",
+        "autre": "Autre"
+      },
+      "alerts": {
+        "cddTerms": "CDD : le motif et le terme sont à renseigner.",
+        "affiliation": "Déclaration à la CNAS non renseignée.",
+        "affiliationProof": "Accusé de déclaration CNAS manquant.",
+        "integration": "Intégration incomplète (visite médicale, sécurité, équipements, règlement).",
+        "trialDates": "La période d’essai finit avant l’entrée.",
+        "ribDuplicate": "Ce RIB est déjà celui d’un autre salarié.",
+        "departure": "Départ : motif, solde, certificat ou sortie CNAS à renseigner."
+      },
+      "turnoverPeriod": "Rotation sur la période",
+      "absenteeismPeriod": "Absentéisme sur la période",
+      "premiumNote": "Aucune majoration de nuit ou de jour férié n’est fixée par la loi : indiquez celles de votre convention collective. Sans taux, les heures sont gardées sur le bulletin et une anomalie le signale ; rien n’est inventé.",
+      "history": {
+        "title": "Historique du contrat et avenants",
+        "none": "Aucune modification du contrat enregistrée.",
+        "amendment": "avenant signé le {{date}} : {{subject}}",
+        "hidden": "modifié (montant réservé à la paie)",
+        "yes": "oui",
+        "no": "non",
+        "add": "Enregistrer un avenant",
+        "signedAt": "Signé le",
+        "subject": "Objet de l’avenant",
+        "newSalary": "Nouveau salaire de base (facultatif)",
+        "save": "Enregistrer l’avenant",
+        "saved": "Avenant enregistré dans l’historique du contrat.",
+        "fields": {
+          "contract": "Type de contrat",
+          "position": "Poste",
+          "department": "Service",
+          "baseSalary": "Salaire de base",
+          "partTime": "Temps partiel",
+          "startedAt": "Entrée",
+          "endedAt": "Sortie",
+          "managerName": "Responsable"
+        }
+      }
+    },
+    "closing": {
+      "notComputed": "non renseigné",
+      "title": "Circuit de clôture annuelle",
+      "intro": "Pré-contrôle des livres, révision par cycles, deux visas avec un cabinet (ou l’approbation du titulaire sans cabinet), dépôt avec accusé, puis paiement et archivage. FINCLUDIA prépare et suit : il ne dépose rien auprès de l’administration.",
+      "year": "Exercice",
+      "statuses": {
+        "saisie": "Saisie et pièces",
+        "revue": "Revue comptable",
+        "visa1": "Visa 1 donné",
+        "visa2": "Visa 2 donné",
+        "autorise": "Dépôt autorisé",
+        "depose": "Déposé",
+        "rejete": "Dépôt rejeté",
+        "archive": "Archivé"
+      },
+      "current": "Étape actuelle : {{status}} ({{mode}})",
+      "modes": {
+        "cabinet": "avec un cabinet mandaté",
+        "autonome": "sans cabinet"
+      },
+      "declaration": "Déclaration annuelle ({{regime}}) : {{form}}",
+      "noRegime": "Régime fiscal non confirmé : la déclaration ne peut pas être choisie.",
+      "autonomous": "Sans cabinet mandaté, le titulaire approuve lui-même après la revue. Aucun visa professionnel n’est simulé ; si l’intervention d’un professionnel est obligatoire pour votre entité, mandatez un cabinet.",
+      "fingerprintChanged": "Les écritures validées ont changé depuis le dernier visa : les visas sont annulés et le dossier revient en revue.",
+      "rejected": "Dépôt rejeté : {{reason}}",
+      "precontrol": "Pré-contrôle des livres",
+      "noBlocking": "Aucun point bloquant ({{n}} écritures validées).",
+      "findings": {
+        "noEntries": "Aucune écriture validée sur l’exercice.",
+        "unbalanced": "{{n}} écriture(s) déséquilibrée(s).",
+        "invalidAccount": "{{n}} écriture(s) sur un compte hors nomenclature.",
+        "drafts": "{{n}} brouillon(s) restent à valider ou supprimer.",
+        "draftInClosedPeriod": "Un brouillon est daté dans un mois clôturé.",
+        "regimeUnknown": "Le régime fiscal n’est pas confirmé sur la fiche de l’entreprise.",
+        "trialBalance": "La balance de l’exercice n’est pas équilibrée (écart {{gap}}).",
+        "duplicates": "{{n}} écriture(s) en double probable (même journal, date, montant et libellé) : à confirmer ou rejeter.",
+        "suspense": "Le compte d’attente 471 n’est pas soldé ({{gap}}).",
+        "bankNotReconciled": "Comptes de trésorerie jamais rapprochés sur l’exercice : {{accounts}}.",
+        "monthsOpen": "{{n}} mois de l’exercice ne sont pas clôturés."
+      },
+      "cycles": "Révision par cycles ({{done}}/{{total}})",
+      "cycleNames": {
+        "achats": "Achats et fournisseurs",
+        "ventes": "Ventes et clients",
+        "stocks": "Stocks",
+        "immobilisations": "Immobilisations",
+        "tresorerie": "Trésorerie et financement",
+        "paie": "Paie et social",
+        "capitaux": "Capitaux et fiscalité"
+      },
+      "cycleHints": {
+        "achats": "factures non parvenues, charges constatées d’avance, dettes, TVA",
+        "ventes": "produits à recevoir, avances, créances, dépréciations, séparation des exercices",
+        "stocks": "inventaire physique, valorisation, écarts, pertes de valeur",
+        "immobilisations": "acquisitions, sorties, amortissements",
+        "tresorerie": "banque, caisse, emprunts, intérêts, change",
+        "paie": "charges, dettes CNAS/CASNOS, IRG, congés",
+        "capitaux": "capital, affectation, provisions, impôts"
+      },
+      "cycleStates": {
+        "a_faire": "À faire",
+        "fait": "Revu",
+        "sans_objet": "Sans objet"
+      },
+      "responsable": "Responsable",
+      "conclusion": "Conclusion",
+      "cycleState": "État",
+      "saveCycle": "Enregistrer le cycle",
+      "visas": "Visas et approbation",
+      "visa1": "Visa 1 — revue comptable (réviseur, distinct du préparateur)",
+      "visa2": "Visa 2 — validation par un expert-comptable vérifié",
+      "approval": "Approbation du titulaire",
+      "signedOn": "donné le {{date}}",
+      "waiting": "en attente",
+      "notApplicable": "sans objet (sans cabinet)",
+      "submit": "Soumettre à la revue",
+      "submitted": "Dossier soumis à la revue.",
+      "signVisa1": "Donner le visa 1",
+      "signVisa2": "Donner le visa 2",
+      "visaComment": "Commentaire du visa (facultatif)",
+      "visaDone": "Visa enregistré.",
+      "otherExpert": "Le visa 2 est donné par un autre expert que le visa 1 et le préparateur.",
+      "expertOnly": "Le visa 2 est réservé à un expert-comptable dont la qualité a été vérifiée.",
+      "approve": "Approuver et autoriser le dépôt",
+      "approved": "Dépôt autorisé.",
+      "sendBack": "Renvoyer en revue",
+      "returnReason": "Motif du renvoi en revue",
+      "returned": "Dossier renvoyé en revue ; les visas sont annulés.",
+      "recordRejection": "Enregistrer un rejet du dépôt",
+      "rejectReason": "Motif du rejet",
+      "takeBack": "Corriger et reprendre la revue",
+      "archive": "Archiver",
+      "archiveConfirm": "Archiver verrouille le dossier de l’exercice. Continuer ?",
+      "archived": "Dossier archivé.",
+      "dueAmount": "Impôt dû selon la déclaration",
+      "saveDue": "Enregistrer le montant dû",
+      "saved": "Enregistré.",
+      "filingNote": "Le dépôt n’est enregistré qu’avec sa référence et son accusé : une simple tentative ne compte pas.",
+      "filingRef": "Référence du dépôt",
+      "filingProof": "Accusé de réception (référence ou lien)",
+      "filedAt": "Date du dépôt",
+      "recordFiling": "Enregistrer le dépôt",
+      "filed": "Dépôt enregistré.",
+      "filedInfo": "Déposé le {{date}}, référence {{ref}}.",
+      "payment": "Paiement",
+      "paymentState": "Dû {{due}} · payé {{paid}} · reste {{left}}",
+      "filedNotPaid": "Déposé ne veut pas dire payé : le paiement est suivi à part (partiel, retard, régularisation).",
+      "payAmount": "Montant payé",
+      "paidAt": "Date du paiement",
+      "payRef": "Référence de la quittance",
+      "recordPayment": "Enregistrer le paiement",
+      "paid": "Paiement enregistré.",
+      "history": "Historique ({{n}})",
+      "actions": {
+        "soumettre": "soumission",
+        "cycle": "cycle",
+        "preparer": "préparation",
+        "visa1": "visa 1",
+        "visa2": "visa 2",
+        "approuver": "approbation",
+        "deposer": "dépôt",
+        "rejeter": "rejet",
+        "reprendre": "reprise",
+        "retour": "renvoi en revue",
+        "visas_annules": "visas annulés (livres modifiés)",
+        "payer": "paiement",
+        "archiver": "archivage"
+      },
+      "sides": {
+        "org": "entreprise",
+        "firm": "cabinet"
+      }
+    },
+    "tasks": {
+      "title": "Tâches de l’organisation",
+      "intro": "Vos tâches, les actions du référentiel qu’il reste à faire et les obligations fiscales des 30 prochains jours, au même endroit. Une action du référentiel devenue tâche est cochée dans la checklist quand la tâche est faite. Les obligations restent dans le calendrier fiscal : elles ne sont pas recopiées ici.",
+      "counts": "{{open}} ouverte(s), {{late}} en retard, {{done}} faite(s)",
+      "fromChecklist": "action {{id}} du référentiel",
+      "late": "en retard",
+      "status": "État de la tâche",
+      "statuses": {
+        "todo": "À faire",
+        "doing": "En cours",
+        "done": "Faite"
+      },
+      "delete": "Supprimer la tâche",
+      "newTitle": "Nouvelle tâche",
+      "owner": "Responsable (facultatif)",
+      "due": "Échéance (facultatif)",
+      "add": "Ajouter",
+      "created": "Tâche ajoutée.",
+      "saved": "Tâche mise à jour.",
+      "deleted": "Tâche supprimée.",
+      "obligationsTitle": "Obligations fiscales à 30 jours et en retard",
+      "obligationsNote": "Lues dans le calendrier fiscal : une tâche ne déplace jamais une échéance légale.",
+      "openCalendar": "Ouvrir le calendrier fiscal",
+      "checklistTitle": "Actions du référentiel à faire ({{count}})",
+      "makeTask": "En faire une tâche",
+      "showAll": "Voir les {{count}} actions",
+      "showLess": "Voir moins",
+      "openChecklist": "Ouvrir la checklist de la fiche entreprise",
+      "checklistOwner": "Seul le titulaire tient la checklist du référentiel : il fait les tâches qui en viennent.",
+      "conflict": "La tâche a été modifiée entre-temps : rechargez la page."
+    },
+    "register": {
+      "title": "Registre des recettes et des dépenses",
+      "intro": "Le registre que tient une entité sans comptabilité complète (niveau C01 du référentiel) : chaque règlement d’une facture de vente est une recette, chaque règlement d’une facture d’achat une dépense, un remboursement sur avoir une ligne négative. Rien n’est saisi deux fois.",
+      "year": "Année",
+      "csv": "Exporter le registre (CSV)",
+      "summary": "Synthèse de l’année",
+      "turnover": "Chiffre d’affaires facturé (avoirs déduits)",
+      "collected": "Recettes encaissées",
+      "spent": "Dépenses payées",
+      "balance": "Solde (recettes − dépenses)",
+      "ceiling": "Part du plafond ({{ceiling}})",
+      "ifu": "IFU indicatif de l’année",
+      "ifuNature": "Nature d’activité à préciser dans le profil",
+      "casnos": "CASNOS : forfait annuel",
+      "ifuRate": "IFU : {{base}} × {{rate}} = {{computed}}.",
+      "ifuMinimum": "IFU : {{base}} × {{rate}} = {{computed}}, inférieur au minimum : le minimum de {{minimum}} s’applique.",
+      "over": "Le chiffre d’affaires facturé dépasse le plafond du régime.",
+      "indicative": "Montants indicatifs : l’impôt dû est celui de la déclaration. La CASNOS au forfait est une option ; au régime ordinaire, elle est de 15 % du revenu.",
+      "receipts": "Recettes",
+      "expenses": "Dépenses",
+      "date": "Date",
+      "piece": "Pièce",
+      "label": "Libellé",
+      "party": "Tiers",
+      "method": "Mode",
+      "amount": "Montant",
+      "cumul": "Cumul",
+      "none": "Aucun règlement cette année.",
+      "refund": "remboursement sur avoir",
+      "c02Note": "Un auto-entrepreneur tient ce registre, pas les états des petites entités (PE01 à PE04, niveau C02), sauf si ce cadre lui est applicable.",
+      "c02Show": "Afficher quand même les états PE01 à PE04"
+    },
+    "signature": {
+      "title": "Signatures électroniques",
+      "none": "Aucune signature pour l’instant.",
+      "signThis": "Signer ce document",
+      "sign": "Signer",
+      "how": "Comment signer",
+      "modes": {
+        "trace": "Signature tracée à l’écran",
+        "nom": "Nom saisi"
+      },
+      "drawHere": "Tracez votre signature ici",
+      "clear": "Effacer",
+      "typedName": "Nom du signataire",
+      "password": "Votre mot de passe",
+      "code": "Code de double authentification (si activée)",
+      "consent": "En signant, vous confirmez avoir lu ce document et l’approuver. FINCLUDIA garde l’empreinte du document, la date, votre adresse IP et votre appareil.",
+      "valid": "Signature valide : le document n’a pas changé depuis.",
+      "invalid": "Le document a changé depuis cette signature.",
+      "verifyLink": "Vérifier cette signature",
+      "confirmations": {
+        "password": "confirmée par mot de passe",
+        "mfa": "confirmée par double authentification"
+      },
+      "notSignable": {
+        "document": "Un brouillon de facture ne se signe pas : émettez-la d’abord.",
+        "bulletin": "Un bulletin se signe une fois la paie validée."
+      },
+      "level": "Signature électronique simple (loi n° 15-04) : elle prouve qui a signé, quand, et que le contenu n’a pas changé. Ce n’est pas une signature électronique qualifiée, qui exige un certificat d’un prestataire agréé.",
+      "imageOf": "Signature de {{name}}",
+      "printed": "Signé électroniquement par {{name}} le {{date}} ({{how}}).",
+      "printedCheck": "Vérification : {{url}}",
+      "errors": {
+        "wrongPassword": "Mot de passe incorrect.",
+        "mfaRequired": "La double authentification est activée : saisissez le code de votre application.",
+        "mfaInvalid": "Code de double authentification incorrect.",
+        "notSignable": "Ce document ne peut pas encore être signé.",
+        "alreadySigned": "Vous avez déjà signé cette version du document.",
+        "signatureImage": "Tracez votre signature avant de signer.",
+        "nameMissing": "Saisissez le nom du signataire.",
+        "failed": "La signature n’a pas pu être enregistrée."
+      }
     }
   },
   "creditSim": {
@@ -11422,6 +11887,14 @@
       "accountingSchemes": {
         "title": "Schémas comptables SCF : 185 écritures types",
         "description": "Les écritures types du SCF algérien par opération : achats, ventes, stocks, paie, immobilisations, financement, import-export, TVA, clôture."
+      },
+      "verifySignature": {
+        "title": "Vérifier une signature électronique",
+        "description": "Vérifiez qui a signé un document FINCLUDIA, quand, et s’il n’a pas changé depuis."
+      },
+      "sharedLink": {
+        "title": "Document partagé",
+        "description": "Un document partagé par son lien sur FINCLUDIA."
       }
     },
     "templates": {
@@ -11559,7 +12032,8 @@
       "spaces": "Espaces partenaires",
       "offers": "Offres",
       "requests": "Demandes",
-      "seats": "Offres institutionnelles"
+      "seats": "Offres institutionnelles",
+      "qualities": "Qualités professionnelles"
     },
     "offersTitle": "Offres des partenaires",
     "offersIntro": "Ce que les organisations consultent dans leur espace (Projets et financement). Rattachez chaque offre à l’espace du financeur qui reçoit les demandes.",
@@ -11618,6 +12092,16 @@
       "cancel": "Annuler la facture",
       "cancelPrompt": "Motif de l'annulation (3 caractères au moins) :",
       "cancelled": "Facture annulée."
+    },
+    "qualities": {
+      "title": "Qualités professionnelles à vérifier",
+      "intro": "Un membre de cabinet déclare sa qualité (comptable agréé, expert-comptable, commissaire aux comptes) et sa référence. Vérifiez-la auprès de l’ordre ou de l’organisme compétent avant de l’accepter : elle ouvre le visa 2 et les missions d’audit.",
+      "none": "Aucune qualité en attente.",
+      "ref": "Référence : {{ref}}",
+      "approve": "Vérifiée",
+      "refuse": "Refuser",
+      "verified": "Qualité vérifiée.",
+      "refused": "Qualité refusée."
     }
   },
   "adminForum": {
@@ -11786,7 +12270,16 @@
       "placesTaken_one": "{{count}} bénéficiaire occupe déjà une place dans cette cohorte : impossible de descendre en dessous.",
       "placesTaken_other": "{{count}} bénéficiaires occupent déjà une place dans cette cohorte : impossible de descendre en dessous.",
       "accountNotFound": "Aucun compte FINCLUDIA avec cette adresse e-mail.",
-      "alreadyMember": "Ce compte fait déjà partie du cabinet."
+      "alreadyMember": "Ce compte fait déjà partie du cabinet.",
+      "webhookUrlInvalid": "L’adresse doit commencer par https:// et ne pas contenir d’identifiants.",
+      "webhookUrlPrivate": "Une adresse de réseau privé ou local est refusée.",
+      "webhookUrlUnresolved": "Cette adresse ne correspond à aucun serveur.",
+      "tooManyTokens": "Vous avez déjà {{max}} jetons actifs : révoquez-en un d’abord.",
+      "tooManyWebhooks": "Le cabinet a déjà {{max}} webhooks.",
+      "alreadyDelivered": "Cet envoi a déjà été reçu.",
+      "tokenNotFound": "Jeton introuvable.",
+      "webhookNotFound": "Webhook introuvable.",
+      "deliveryNotFound": "Envoi introuvable."
     },
     "noneWhat": "L’espace partenaire sert aux organismes qui travaillent avec FINCLUDIA :",
     "noneHow": "Pour y accéder, l’administration de FINCLUDIA crée l’espace de votre organisme, puis vous y ajoute avec l’adresse e-mail de votre compte. L’espace apparaît alors ici.",
@@ -12328,12 +12821,16 @@
       "financing": "Dossier financeur",
       "journal": "Journal",
       "team": "Équipe",
-      "books": "Comptabilité"
+      "books": "Comptabilité",
+      "missions": "Missions et temps",
+      "closing": "Clôture et visas"
     },
     "roles": {
       "manager": "Gestionnaire du cabinet",
       "controller": "Contrôleur",
-      "member": "Collaborateur"
+      "member": "Collaborateur",
+      "expert": "Expert-comptable (visa 2)",
+      "auditor": "Commissaire aux comptes (lecture seule)"
     },
     "roleLabel": "Rôle dans le cabinet",
     "roleOf": "Rôle de {{name}}",
@@ -12349,12 +12846,16 @@
     "scopes": {
       "documents": "pièces",
       "finance": "chiffres et comptabilité",
-      "financing": "dossier de financement"
+      "financing": "dossier de financement",
+      "payroll": "paie",
+      "filing": "dépôt des déclarations"
     },
     "scopesLong": {
       "documents": "Pièces justificatives : le cabinet demande et contrôle les pièces",
       "finance": "Chiffres et comptabilité : le cabinet lit la trésorerie, les écritures et les rapprochements",
-      "financing": "Dossier de financement : le cabinet prépare un passeport, que vous seul publiez"
+      "financing": "Dossier de financement : le cabinet prépare un passeport, que vous seul publiez",
+      "payroll": "Paie et social (bulletins, CNAS, CASNOS)",
+      "filing": "Dépôt des déclarations après visa et autorisation"
     },
     "piecesLine": "Pièces : {{asked}} demandées, {{provided}} fournies, {{validated}} validées, {{late}} en retard",
     "completeness": "complétude {{value}} %",
@@ -12519,7 +13020,17 @@
       "datesOutOfOrder": "La fin du mandat est avant son début.",
       "firmNotFound": "Ce cabinet n'existe plus.",
       "invalidTransition": "Cette demande a déjà une réponse.",
-      "ageUnknown": "Indiquez votre tranche d’âge dans Paramètres pour ouvrir la comptabilité d’un client."
+      "ageUnknown": "Indiquez votre tranche d’âge dans Paramètres pour ouvrir la comptabilité d’un client.",
+      "expertRequired": "Le visa 2 est réservé à un expert-comptable dont la qualité est vérifiée.",
+      "secondPersonRequired": "Une autre personne doit agir.",
+      "cyclesOpen": "Chaque cycle doit avoir une conclusion.",
+      "precontrolBlocking": "Des points bloquants restent dans le pré-contrôle.",
+      "visasVoided": "Les livres ont changé après le visa : le dossier revient en revue.",
+      "filingProofRequired": "La référence et l’accusé du dépôt sont nécessaires.",
+      "approvalRequired": "Le titulaire doit d’abord autoriser le dépôt.",
+      "auditorRequired": "Un audit est dirigé par un commissaire aux comptes vérifié.",
+      "timePending": "Des temps attendent encore leur validation.",
+      "visasRequired": "Les deux visas viennent d’abord."
     },
     "addMember": "Ajouter un collaborateur",
     "addMemberHint": "Le collaborateur doit déjà avoir un compte FINCLUDIA ; l’espace Cabinet s’ouvre pour lui.",
@@ -12529,7 +13040,192 @@
     "memberAdded": "Collaborateur ajouté.",
     "memberRemoved": "Collaborateur retiré.",
     "removeMember": "Retirer {{name}}",
-    "removeConfirm": "Retirer {{name}} du cabinet ? Ses clients redeviendront non affectés."
+    "removeConfirm": "Retirer {{name}} du cabinet ? Ses clients redeviendront non affectés.",
+    "closingNoClient": "Aucune entreprise ne vous a donné un mandat couvrant la comptabilité.",
+    "noFilingScope": "Ce mandat ne couvre pas le dépôt : l’entreprise dépose elle-même après son autorisation.",
+    "home": {
+      "title": "Accueil du cabinet",
+      "clients": "Dossiers actifs",
+      "in7": "Échéances à 7 jours",
+      "in30": "Échéances à 30 jours",
+      "late": "En retard",
+      "missingPieces": "Pièces demandées non reçues",
+      "visas": "Dossiers de clôture en attente",
+      "kinds": {
+        "piece": "pièce",
+        "task": "tâche",
+        "mission": "fin de mission"
+      },
+      "load": "Charge du mois",
+      "loadOf": "{{name}} {{done}} h validées, {{waiting}} h en attente",
+      "timeByClient": "Temps passé ce mois (validé)",
+      "timeOf": "{{client}} {{hours}} h"
+    },
+    "quality": {
+      "title": "Ma qualité professionnelle",
+      "none": "Aucune qualité déclarée.",
+      "pending": "{{quality}} — en attente de vérification par la plateforme.",
+      "verified": "{{quality}} — vérifiée.",
+      "kind": "Qualité",
+      "ref": "Référence d’inscription ou d’agrément",
+      "note": "Aucun titre n’est attribué sur simple déclaration : la plateforme vérifie la référence avant d’ouvrir le visa 2 ou les missions d’audit.",
+      "submit": "Déclarer pour vérification",
+      "saved": "Qualité déclarée ; vérification en attente.",
+      "kinds": {
+        "comptable": "Comptable agréé",
+        "expert_comptable": "Expert-comptable",
+        "cac": "Commissaire aux comptes"
+      },
+      "badgeVerified": "{{quality}} vérifié",
+      "badgePending": "{{quality}} à vérifier"
+    },
+    "missions": {
+      "intro": "Une mission a son périmètre, son planning, son temps et ses honoraires, indépendants des livres de l’entreprise : rien n’est écrit dans sa comptabilité.",
+      "pickClient": "Choisissez une entreprise pour créer une mission.",
+      "none": "Aucune mission.",
+      "new": "Nouvelle mission",
+      "kind": "Type",
+      "titleField": "Intitulé",
+      "lead": "Chef de mission",
+      "from": "Début",
+      "to": "Fin prévue",
+      "feeMode": "Honoraires",
+      "feeModes": {
+        "forfait": "Forfait",
+        "temps": "Au temps passé"
+      },
+      "feeAmount": "Montant du forfait",
+      "hourlyRate": "Taux horaire",
+      "firstTask": "Première tâche",
+      "taskDue": "Échéance",
+      "plannedHours": "Heures prévues",
+      "create": "Créer la mission",
+      "created": "Mission créée.",
+      "kinds": {
+        "tenue": "Tenue",
+        "revision": "Révision",
+        "comptes": "Établissement des comptes",
+        "fiscalite": "Fiscalité",
+        "paie": "Paie",
+        "conseil": "Conseil",
+        "audit": "Audit (commissaire aux comptes)"
+      },
+      "statuses": {
+        "planned": "Planifiée",
+        "in_progress": "En cours",
+        "review": "En revue",
+        "delivered": "Livrée",
+        "closed": "Clôturée"
+      },
+      "status": "État de la mission",
+      "figures": "Chef : {{lead}} · {{done}} h validées, {{waiting}} h en attente, {{planned}} h prévues · honoraires {{fees}} · {{late}} tâche(s) en retard",
+      "notComputed": "non calculés",
+      "details": "Tâches ({{tasks}}) et temps ({{entries}})",
+      "closingNote": "Bilan des travaux (remise des pièces, solde des honoraires)",
+      "closedNote": "Clôturée le {{date}} : {{note}}",
+      "saved": "Mission enregistrée.",
+      "tasks": "Tâches",
+      "addTask": "Ajouter une tâche",
+      "hours": "{{n}} h",
+      "time": "Temps passé",
+      "timeStatuses": {
+        "submitted": "À valider",
+        "validated": "Validé",
+        "rejected": "Rejeté"
+      },
+      "validate": "Valider",
+      "reject": "Rejeter",
+      "day": "Jour",
+      "hoursField": "Heures",
+      "activity": "Activité",
+      "recordTime": "Saisir le temps",
+      "timeRecorded": "Temps saisi ; le chef de mission le valide."
+    },
+    "mfa": {
+      "required": "Ce cabinet exige la double authentification : un membre qui ne l’a pas activée dans son profil ne peut plus ouvrir l’espace du cabinet.",
+      "notRequired": "La double authentification n’est pas exigée des membres de ce cabinet.",
+      "toggle": "Exiger la double authentification de tous les membres (activez-la d’abord pour vous-même, dans votre profil)",
+      "memberOn": "2FA activée",
+      "memberOff": "2FA non activée",
+      "ownFirst": "Activez d’abord la double authentification pour vous-même, dans votre profil."
+    },
+    "books": {
+      "current": "Les honoraires sont facturés dans les livres de « {{name}} » : la facture y est créée en brouillon, à émettre depuis ses ventes après vérification de la TVA.",
+      "elsewhere": "Les honoraires sont facturés dans une organisation tenue par le gérant du cabinet.",
+      "none": "Aucune organisation n’est désignée pour les livres du cabinet : le gérant en choisit une parmi celles qu’il tient, pour facturer les honoraires.",
+      "choose": "Livres du cabinet",
+      "invoiced": "Déjà facturé : {{done}} · reste à facturer : {{left}}",
+      "invoice": "Facturer {{amount}} (brouillon)",
+      "drafted": "Facture brouillon créée dans les livres du cabinet : vérifiez la TVA, puis émettez-la depuis ses ventes.",
+      "errors": {
+        "noFirmBooks": "Le gérant doit d’abord désigner l’organisation qui tient les livres du cabinet.",
+        "nothingToInvoice": "Tout est déjà facturé pour cette mission.",
+        "feesUnknown": "Les honoraires ne sont pas calculables : indiquez le forfait ou le taux horaire de la mission."
+      }
+    },
+    "api": {
+      "title": "API et webhooks",
+      "intro": "Un logiciel de gestion du cabinet lit les dossiers de ses clients avec un jeton. Le jeton agit avec vos droits : les mêmes clients, les mêmes mandats, rien de plus. Sans mandat en vigueur, ce dossier n’existe pas pour lui.",
+      "secretOnceToken": "Copiez ce jeton maintenant : il ne sera plus jamais affiché.",
+      "secretOnceWebhook": "Copiez ce secret maintenant : il sert à vérifier la signature des envois et ne sera plus affiché.",
+      "newToken": "Nouveau jeton",
+      "tokenName": "Nom du jeton",
+      "tokenDays": "Validité en jours",
+      "scopes": "Portée du jeton",
+      "createToken": "Créer le jeton",
+      "noToken": "Aucun jeton.",
+      "revoked": "Révoqué le {{date}}",
+      "expires": "Expire le {{date}}",
+      "noExpiry": "Sans expiration",
+      "lastUsed": "dernière utilisation : {{date}}",
+      "revoke": "Révoquer",
+      "revokeConfirm": "Révoquer ce jeton ? Le logiciel qui l’utilise sera refusé immédiatement.",
+      "tokenCreated": "Jeton créé.",
+      "tokenRevoked": "Jeton révoqué.",
+      "usage": "Adresse : /api/v1/cabinet (entités, comptes, écritures, factures, balance, états, déclarations, pièces, périodes), avec l’en-tête « Authorization: Bearer <jeton> ». Les écritures envoyées arrivent en brouillon et doivent être validées dans les livres.",
+      "webhooks": "Webhooks",
+      "webhooksIntro": "Le cabinet est prévenu des événements des dossiers qu’il suit. Chaque envoi est signé (en-tête X-Fincludia-Signature, HMAC-SHA256) et porte un identifiant unique (X-Fincludia-Delivery) pour ne le traiter qu’une fois.",
+      "webhookUrl": "Adresse de réception (https)",
+      "events": "Événements",
+      "createWebhook": "Ajouter le webhook",
+      "webhookCreated": "Webhook ajouté.",
+      "active": "Actif",
+      "paused": "En pause",
+      "pause": "Mettre en pause",
+      "resume": "Réactiver",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer ce webhook et son journal d’envois ?",
+      "deliveries": "Journal des envois",
+      "when": "Date",
+      "status": "Statut",
+      "error": "Erreur",
+      "retry": "Renvoyer",
+      "retried": "Envoi relancé.",
+      "deliveryStatus": {
+        "pending": "En cours",
+        "ok": "Reçu",
+        "failed": "Échec"
+      },
+      "event": {
+        "entry_created": "Écriture créée",
+        "entry_validated": "Écriture validée",
+        "period_closed": "Période clôturée",
+        "declaration_visa_2": "Visa 2 de l’expert-comptable",
+        "regulation_updated": "Règle réglementaire publiée"
+      },
+      "scope": {
+        "entities": "Clients (sous mandat)",
+        "accounts": "Plan de comptes",
+        "entries.read": "Lire les écritures",
+        "entries.write": "Envoyer des écritures (en brouillon, à valider)",
+        "invoices": "Factures",
+        "trial-balance": "Balance",
+        "statements": "États financiers (présentés, non certifiés)",
+        "declarations": "Calendrier des déclarations",
+        "documents": "Pièces demandées",
+        "periods": "Périodes et exercices"
+      }
+    }
   },
   "tax": {
     "title": "Fiscalité",
@@ -12678,7 +13374,10 @@
       "valeurNette": "Valeur nette",
       "resultatComptable": "Résultat comptable",
       "reintegrations": "Réintégrations",
-      "deductions": "Déductions"
+      "deductions": "Déductions",
+      "encaisse": "Recettes encaissées",
+      "ifuIndicatif": "IFU indicatif",
+      "depensesPayees": "Dépenses payées"
     },
     "label": {
       "title": "Label Startup",
@@ -12700,7 +13399,10 @@
       "date": "Date de début d’activité",
       "save": "Enregistrer la date",
       "saved": "Date de début d’activité enregistrée."
-    }
+    },
+    "returnNoteRegister": "Préparée depuis le registre des recettes et des dépenses (factures et règlements de l’année) : un brouillon à vérifier avant de remplir les formulaires officiels.",
+    "emptyYearRegister": "Aucune facture ni aucun règlement en {{year}} : la déclaration est vide.",
+    "overCeiling": "Le chiffre d’affaires dépasse le plafond du régime ({{ceiling}})."
   },
   "regWatch": {
     "title": "Veille réglementaire",
@@ -14043,7 +14745,8 @@
       "unbalanced": "Pièce déséquilibrée (débit ≠ crédit)",
       "duplicateNumber": "Numéro déjà utilisé",
       "duplicateItem": "Article déjà présent",
-      "contactKindMismatch": "Tiers du mauvais type"
+      "contactKindMismatch": "Tiers du mauvais type",
+      "noVatUnderIfu": "Vente avec TVA sous l’IFU : une vente sous l’IFU ne porte pas de TVA"
     }
   },
   "reports": {
@@ -15369,7 +16072,12 @@
         "weekN": "S{{n}}",
         "weeksTitle": "Trésorerie glissante sur 13 semaines",
         "weeksIntro": "À partir d’aujourd’hui, tirée du scénario central : chaque semaine porte sa part du mois où elle commence. Un tiret signale une semaine hors de la période du prévisionnel. La trésorerie réelle de l’organisation reste dans son pilotage.",
-        "clear": "Supprimer le prévisionnel"
+        "clear": "Supprimer le prévisionnel",
+        "realTitle": "Trésorerie réelle à 13 semaines (factures du projet)",
+        "realIntro": "À partir des {{count}} factures rattachées au centre de coûts du projet : solde réel de départ {{start}} (encaissé − payé), puis ce qui reste dû sur chaque facture à sa date d’échéance. Les commandes ouvertes, sans date, ne sont pas placées.",
+        "realNone": "Aucune facture n’est rattachée au centre de coûts du projet : la trésorerie réelle à 13 semaines n’est pas calculée.",
+        "realOverdue": "Dont échu et non réglé, placé en semaine 1 : {{receipts}} à encaisser, {{payments}} à payer.",
+        "realLater": "Au-delà de 13 semaines : {{receipts}} à encaisser, {{payments}} à payer."
       }
     },
     "guide": {
@@ -16389,5 +17097,23 @@
     "first": "Créer votre premier projet",
     "openSpace": "Ouvrir l'espace Projets",
     "dossierOf": "Dossier du projet « {{name}} »"
+  },
+  "signatureVerify": {
+    "title": "Vérifier une signature électronique",
+    "intro": "Qui a signé, quand, et si le document est toujours celui qui a été signé.",
+    "unknown": "Aucune signature ne correspond à cet identifiant.",
+    "valid": "Signature valide : le document n’a pas changé depuis la signature.",
+    "invalid": "Signature non valide : le document a été modifié après la signature.",
+    "signer": "Signataire",
+    "organisation": "Organisation",
+    "date": "Date",
+    "object": "Document",
+    "objects": {
+      "document": "Pièce commerciale (devis, facture, avoir, achat)",
+      "bulletin": "Bulletin de paie"
+    },
+    "confirmation": "Confirmation",
+    "fingerprint": "Empreinte (SHA-256)",
+    "level": "Signature électronique simple (loi n° 15-04 du 1er février 2015), non qualifiée."
   }
 }

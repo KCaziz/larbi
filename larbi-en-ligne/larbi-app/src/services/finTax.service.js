@@ -5,6 +5,7 @@ import { journal } from './finOrganization.service.js';
 import { afterCut, cutDate } from './finLedger.service.js';
 import { chartOf, statements, trialBalance } from './finLedgerView.js';
 import { listAssets } from './finLedgerClose.service.js';
+import { registerFigures } from './finRegister.service.js';
 
 /**
  * R24 (2026-11-30) — the tax side of the books, for the organisation AND its
@@ -205,14 +206,27 @@ export async function annualReturn(prisma, ctx, { year } = {}) {
   const cut = await cutDate(prisma, ctx.business.id, to);
   const states = statements(trialBalance(afterCut(entries, cut), { to }, chart));
   const kind = regime ? RETURN_OF_REGIME[regime] : null;
+  const booked = entries.some((e) => new Date(e.date) >= from && new Date(e.date) <= to);
+  // 2026-12-19: an organisation that keeps no accounts (C01: the register of receipts and expenses — auto-entrepreneur,
+  // IFU micro-enterprise, liberal profession) declares from its register, not from ledger accounts it does not have.
+  const reg = !booked && (kind === 'g12' || kind === 'g13') ? await registerFigures(prisma, ctx.business, y) : null;
   const base = {
     annee: y,
     regime,
     modele: kind,
-    vide: entries.filter((e) => new Date(e.date) >= from && new Date(e.date) <= to).length === 0,
+    source: reg ? 'registre' : 'comptabilite',
+    vide: reg ? reg.vide : !booked,
     aVerifier: (await provisional(new Date())).length > 0,
     devise: ctx.business.currency,
   };
+  if (kind === 'g12' && reg) {
+    return { ...base, tableaux: { chiffreAffaires: { realise: reg.chiffreAffaires.facture, anneePrecedente: reg.chiffreAffaires.anneePrecedente, encaisse: reg.chiffreAffaires.encaisse, detail: [] } }, ifu: reg.ifu, seuil: reg.seuil };
+  }
+  if (kind === 'g13' && reg) {
+    // BNC: the receipts collected less the expenses paid in the year.
+    const groups = [{ rubrique: 'depensesPayees', montant: reg.totaux.depenses }];
+    return { ...base, tableaux: { recettes: { total: reg.totaux.recettes, detail: [] }, depenses: { total: reg.totaux.depenses, rubriques: groups }, resultat: { beneficeNet: reg.totaux.solde } } };
+  }
   if (kind === 'g12') {
     const turnover = sumOf(year_, ['70'], 'credit');
     const before = trialBalance(movements, { from: new Date(Date.UTC(y - 1, 0, 1)), to: new Date(Date.UTC(y - 1, 11, 31, 23, 59, 59)) }, chart).comptes;

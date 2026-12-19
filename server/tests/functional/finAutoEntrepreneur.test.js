@@ -1,0 +1,145 @@
+import '../helpers/setup-env.js';
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { boot } from '../helpers/server.js';
+
+// 2026-12-19 — « pour les auto-entrepreneurs la comptabilisation se fait mal »: an organisation without accounts
+// (C01) keeps a register of receipts and expenses; its sales carry no VAT under the IFU; its G12 is declared from that
+// register, not from ledger accounts it does not have. Every figure below is worked by hand.
+
+let t;
+before(async () => {
+  t = await boot();
+  await t.reset();
+});
+after(() => t.close());
+
+const y = new Date().getUTCFullYear() - 1;
+const DA = (n) => n * 100;
+const fig = (r) => ({ ca: r.chiffreAffaires.facture, encaisse: r.totaux.recettes, depenses: r.totaux.depenses, solde: r.totaux.solde });
+
+async function organisation(publicKey) {
+  const owner = await t.adult();
+  const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Samia AE', currency: 'DZD', publicKey } });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  let n = 0;
+  const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: { 'X-Organisation': created.body.entreprise.id, 'Idempotency-Key': `ae-${n++}` }, json });
+  const ok = async (method, path, json) => {
+    const res = await call(method, path, json);
+    assert.ok(res.status < 400, `${method} ${path} → ${res.status} ${JSON.stringify(res.body).slice(0, 300)}`);
+    return res.body;
+  };
+  return { call, ok };
+}
+const sale = (issuedAt, amount, taxAmount = 0) => ({ kind: 'sale', label: 'Prestation', issuedAt, amountExcl: DA(amount), taxAmount: DA(taxAmount), currency: 'DZD' });
+const purchase = (issuedAt, excl, tax, number) => ({ kind: 'purchase', number, label: 'Matériel', issuedAt, amountExcl: DA(excl), taxAmount: DA(tax), currency: 'DZD' });
+const pay = (value, receivedAt, method = 'virement') => ({ value: DA(value), receivedAt, currency: 'DZD', method });
+
+describe('auto-entrepreneur — register, no VAT, G12 from the register', () => {
+  test('a sale under the IFU carries no VAT; a purchase keeps the VAT it was charged', async () => {
+    const { call } = await organisation('PUB-02');
+    const refused = await call('POST', '/documents', sale(`${y}-03-01`, 400000, 76000));
+    assert.equal(refused.status, 422);
+    assert.equal(refused.body.error.details.reason, 'noVatUnderIfu');
+    const bought = await call('POST', '/documents', purchase(`${y}-03-02`, 84000, 16000, 'F-1'));
+    assert.equal(bought.status, 201, JSON.stringify(bought.body));
+  });
+
+  test('the register and the G12 on the case worked by hand', async () => {
+    const { ok } = await organisation('PUB-02');
+    // Invoiced the year before, collected this year: a receipt of the year, not its turnover.
+    const s0 = (await ok('POST', '/documents', sale(`${y - 1}-12-20`, 200000))).document;
+    await ok('POST', `/documents/${s0.id}/reglements`, pay(200000, `${y}-01-15`, 'especes'));
+    const a = (await ok('POST', '/documents', sale(`${y}-03-01`, 400000))).document;
+    await ok('POST', `/documents/${a.id}/reglements`, pay(250000, `${y}-03-20`));
+    const b = (await ok('POST', '/documents', sale(`${y}-06-01`, 600000))).document;
+    await ok('POST', `/documents/${b.id}/avoirs`, { issuedAt: `${y}-06-05`, amountExcl: DA(50000) });
+    await ok('POST', `/documents/${b.id}/reglements`, pay(550000, `${y}-06-10`));
+    const p = (await ok('POST', '/documents', purchase(`${y}-04-01`, 84000, 16000, 'F-2'))).document;
+    await ok('POST', `/documents/${p.id}/reglements`, pay(100000, `${y}-04-05`, 'cheque'));
+
+    const r = await ok('GET', `/registre?year=${y}`);
+    // CA = 400 000 + 600 000 − 50 000; receipts = 200 000 + 250 000 + 550 000; expenses = the purchase paid TTC.
+    assert.deepEqual(fig(r), { ca: DA(950000), encaisse: DA(1000000), depenses: DA(100000), solde: DA(900000) });
+    assert.equal(r.chiffreAffaires.anneePrecedente, DA(200000));
+    assert.deepEqual(r.recettes.map((l) => [l.date, l.montant, l.cumul]), [
+      [`${y}-01-15`, DA(200000), DA(200000)],
+      [`${y}-03-20`, DA(250000), DA(450000)],
+      [`${y}-06-10`, DA(550000), DA(1000000)],
+    ]);
+    assert.equal(r.depenses[0].mode, 'cheque');
+    // IFU auto-entrepreneur: 950 000 × 0,5 % = 4 750, below the minimum of 10 000.
+    assert.equal(r.ifu.avantMinimum, DA(4750));
+    assert.equal(r.ifu.montant, DA(10000));
+    assert.equal(r.seuil.plafond, DA(5000000));
+    assert.equal(r.seuil.part, 0.19);
+    assert.equal(r.seuil.depasse, false);
+    assert.equal(r.casnos.forfait, DA(24000));
+
+    const g12 = await ok('GET', `/fiscalite/liasse?year=${y}`);
+    assert.equal(g12.modele, 'g12');
+    assert.equal(g12.source, 'registre');
+    assert.equal(g12.vide, false);
+    assert.equal(g12.tableaux.chiffreAffaires.realise, DA(950000), 'the turnover is no longer 0');
+    assert.equal(g12.tableaux.chiffreAffaires.anneePrecedente, DA(200000));
+    assert.equal(g12.ifu.montant, DA(10000));
+
+    const csv = await t.request('GET', `/fin/entreprise/registre?year=${y}&format=csv`, { user: undefined });
+    assert.ok([401, 403].includes(csv.status), 'the register is not public');
+  });
+
+  test('above the minimum and above the ceiling', async () => {
+    const { ok } = await organisation('PUB-02');
+    await ok('POST', '/documents', sale(`${y}-02-01`, 3000000));
+    const r = await ok('GET', `/registre?year=${y}`);
+    // 3 000 000 × 0,5 % = 15 000, above the minimum.
+    assert.equal(r.ifu.montant, DA(15000));
+    assert.equal(r.totaux.recettes, 0, 'nothing collected yet');
+    await ok('POST', '/documents', sale(`${y}-09-01`, 2200000));
+    const over = await ok('GET', `/registre?year=${y}`);
+    assert.equal(over.chiffreAffaires.facture, DA(5200000));
+    assert.equal(over.seuil.depasse, true);
+  });
+});
+
+describe('other organisations without accounts', () => {
+  test('a liberal profession (BNC) declares its receipts less its expenses paid', async () => {
+    const { ok } = await organisation('PUB-01');
+    const s = (await ok('POST', '/documents', sale(`${y}-05-01`, 300000, 57000))).document;
+    await ok('POST', `/documents/${s.id}/reglements`, pay(357000, `${y}-05-20`));
+    const p = (await ok('POST', '/documents', purchase(`${y}-05-02`, 50000, 0, 'F-3'))).document;
+    await ok('POST', `/documents/${p.id}/reglements`, pay(50000, `${y}-05-03`));
+    const g13 = await ok('GET', `/fiscalite/liasse?year=${y}`);
+    assert.equal(g13.modele, 'g13');
+    assert.equal(g13.source, 'registre');
+    assert.equal(g13.tableaux.recettes.total, DA(357000));
+    assert.equal(g13.tableaux.depenses.total, DA(50000));
+    assert.equal(g13.tableaux.resultat.beneficeNet, DA(307000));
+  });
+
+  test('an IFU micro-enterprise: no VAT on sales; the IFU at the rate of the nature of the activity', async () => {
+    const { call, ok } = await organisation('PUB-05');
+    assert.equal((await call('POST', '/documents', sale(`${y}-02-01`, 100000, 19000))).body.error.details.reason, 'noVatUnderIfu');
+    await ok('POST', '/documents', sale(`${y}-02-01`, 100000));
+    const r = await ok('GET', `/registre?year=${y}`);
+    // The test account declared a service activity: 100 000 × 12 % = 12 000, below the minimum of 30 000.
+    assert.equal(r.ifu.bareme, 'general');
+    assert.equal(r.ifu.taux, 0.12);
+    assert.equal(r.ifu.avantMinimum, DA(12000));
+    assert.equal(r.ifu.montant, DA(30000));
+    assert.equal(r.seuil.plafond, DA(8000000));
+  });
+});
+
+describe('the indicative IFU', () => {
+  test('rates by nature, minimum, and no rate without the nature', async () => {
+    const { indicativeIfu } = await import('../../src/services/finRegister.service.js');
+    assert.equal(indicativeIfu({ publicKey: 'PUB-05', nature: 'commerce' }, DA(1000000)).montant, DA(50000));
+    assert.equal(indicativeIfu({ publicKey: 'PUB-05', nature: 'services' }, DA(1000000)).montant, DA(120000));
+    assert.equal(indicativeIfu({ publicKey: 'PUB-05', nature: 'commerce' }, DA(400000)).montant, DA(30000));
+    const unknown = indicativeIfu({ publicKey: 'PUB-05', nature: null }, DA(1000000));
+    assert.equal(unknown.montant, null);
+    assert.equal(unknown.manque, 'nature');
+    assert.equal(indicativeIfu({ publicKey: 'PUB-02', nature: 'services' }, DA(4000000)).montant, DA(20000));
+  });
+});

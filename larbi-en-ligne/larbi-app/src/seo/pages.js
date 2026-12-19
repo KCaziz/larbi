@@ -411,6 +411,10 @@ export async function resolvePage(pathname) {
   const noindex = NOINDEX_PAGES.find((entry) => entry.path === base);
   if (noindex) return plainPage(lang, base, noindex.id);
   if (/^\/verification\/[^/]+$/.test(base)) return plainPage(lang, base, 'verify');
+  // 2026-12-19: a signature checked by its identifier; a shared report and an investor pack opened by their link —
+  // real pages (200), never indexed.
+  if (/^\/signature\/[^/]+$/.test(base)) return plainPage(lang, base, 'verifySignature');
+  if (/^\/(rapport-partage|dossier-investisseur)\/[^/]+$/.test(base)) return plainPage(lang, base, 'sharedLink');
 
   const entry = STATIC_PAGES.find((p) => p.path === base);
   let result = entry ? await staticPage(lang, base, entry) : null;

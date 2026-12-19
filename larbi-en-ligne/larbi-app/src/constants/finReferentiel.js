@@ -18,8 +18,23 @@ export const MAX_CHECKLIST_PUBLICS = 6;
 // Column « État »: « À faire » (no entry stored), done, or not applicable — « N/A si non applicable, avec motif ».
 export const CHECKLIST_STATES = ['a_faire', 'fait', 'na'];
 
-/** Whether an action identifier exists in the référentiel (P05-09 yes, P05-10 no). */
+// test.txt D4 (2026-12-16): « les obligations après création de chaque forme (J01–J21) … alimentent la checklist ».
+// Each legal form of the référentiel has six creation steps, tracked like the actions of a public: « J03-01 » to « J03-06 ».
+export const FORM_STEP_COUNT = 6;
+export const REFERENTIEL_FORMS = Array.from({ length: 21 }, (_, i) => `J${String(i + 1).padStart(2, '0')}`);
+
+// The tax regimes (constants/finTaxRules.js) the « Fiscalité » column of a form allows: a company (IBS) is at the
+// real regime; an auto-entrepreneur at the IFU; an individual at the IFU or the real regime of the person. A form
+// whose regime depends on its members or on a qualification (SCS, GIE, association, cooperative…) is not checked.
+export const FORM_REGIMES = {
+  J01: ['ifu', 'irg'], J02: ['reel'], J03: ['reel'], J04: ['irg', 'reel'], J06: ['reel'], J07: ['reel'], J08: ['reel'], J09: ['reel'],
+  J12: ['ifu'], J14: ['ifu', 'bnc', 'irg'],
+};
+
+/** Whether an action identifier exists in the référentiel (P05-09 yes, P05-10 no; J03-06 yes, J03-07 no). */
 export function isChecklistAction(id) {
+  const step = /^(J\d\d)-(\d\d)$/.exec(String(id));
+  if (step) return REFERENTIEL_FORMS.includes(step[1]) && Number(step[2]) >= 1 && Number(step[2]) <= FORM_STEP_COUNT;
   const match = /^(P\d\d)-(\d\d)$/.exec(String(id));
   if (!match) return false;
   const count = CHECKLIST_COUNTS[match[1]];

@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { annualReturn, markFiled, returnCsv, setActivityStart, setRegime, setStartupLabel, taxCalendar, unmarkFiled } from '../services/finTax.service.js';
+import { register, registerCsv } from '../services/finRegister.service.js';
 
 // R24: the tax calendar and the annual return of an organisation — for its own
 // accountants and, under a « finance » mandate, for its accounting firm.
@@ -38,4 +39,15 @@ export async function getAnnualReturn(req, res) {
     return res.send(returnCsv(ret));
   }
   return res.json(ret);
+}
+
+// 2026-12-19: the register of receipts and expenses (C01) of an organisation that keeps no accounts.
+export async function getRegister(req, res) {
+  const r = await register(prisma, await resolve(req, 'smallbooks.read'), req.query);
+  if (req.query.format === 'csv') {
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition', `attachment; filename="fincludia-registre-${r.annee}.csv"`);
+    return res.send(registerCsv(r));
+  }
+  return res.json(r);
 }

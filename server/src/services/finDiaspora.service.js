@@ -45,6 +45,44 @@ function linksOf(project) {
   };
 }
 
+// test.txt « partiel » (2026-12-19), B5: the project's 13-week cash from its REAL invoices — those of its analytic
+// key, in the project's currency. It starts from what was actually received minus paid, then places what is still
+// due on each invoice at its due date (overdue in week 1, flagged); what falls after 13 weeks is counted apart.
+// Open purchase orders are commitments without a date: shown, never placed.
+export function realRollingCash(project, now = new Date()) {
+  const docs = (project.costCenter?.documents ?? []).filter((d) => d.state === 'issued' && ['invoice', 'credit_note'].includes(d.docType) && d.currency === project.currency);
+  if (docs.length === 0) return null;
+  const day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const sign = (d) => (d.docType === 'credit_note' ? -1 : 1);
+  const paidOf = (d) => (d.payments ?? []).filter((p) => !p.deletedAt).reduce((s, p) => s + p.value, 0);
+  let start = 0;
+  const weeks = Array.from({ length: 13 }, (_, w) => ({ week: w + 1, from: new Date(day0.getTime() + w * 7 * 86_400_000).toISOString().slice(0, 10), receipts: 0, payments: 0, cash: 0 }));
+  const overdue = { receipts: 0, payments: 0 };
+  const later = { receipts: 0, payments: 0 };
+  for (const d of docs) {
+    const paid = paidOf(d) * sign(d);
+    start += d.kind === 'sale' ? paid : -paid;
+    const left = Math.round(((d.amountExcl + d.taxAmount) * sign(d) - paid) * 100) / 100;
+    if (Math.abs(left) < 0.5) continue;
+    const key = d.kind === 'sale' ? 'receipts' : 'payments';
+    const due = new Date(d.dueAt ?? d.issuedAt);
+    const index = Math.floor((due.getTime() - day0.getTime()) / (7 * 86_400_000));
+    if (index < 0) {
+      overdue[key] += left;
+      weeks[0][key] += left;
+    } else if (index < 13) weeks[index][key] += left;
+    else later[key] += left;
+  }
+  let cash = Math.round(start);
+  for (const w of weeks) {
+    w.receipts = Math.round(w.receipts);
+    w.payments = Math.round(w.payments);
+    cash += w.receipts - w.payments;
+    w.cash = cash;
+  }
+  return { depart: Math.round(start), semaines: weeks, enRetard: { receipts: Math.round(overdue.receipts), payments: Math.round(overdue.payments) }, auDela: { receipts: Math.round(later.receipts), payments: Math.round(later.payments) }, factures: docs.length };
+}
+
 const activeShare = (memberId, now = new Date()) => ({
   memberId,
   revokedAt: null,
@@ -85,6 +123,7 @@ function present(project, access, ctx) {
     ...own,
     costCenter,
     rattachements: linksOf(project),
+    tresorerieReelle: realRollingCash(project),
     acces: access,
     expenses: view.lignes.map((e) => ({
       ...e,

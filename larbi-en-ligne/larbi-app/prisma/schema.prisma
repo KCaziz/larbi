@@ -26,6 +26,12 @@ model User {
   id                   String                @id @default(uuid())
   email                String                @unique @db.VarChar(254)
   passwordHash         String
+  // complement 3: two-factor sign-in (TOTP). The pending secret waits for its first code.
+  mfaSecret            String?               @db.VarChar(255)
+  mfaPendingSecret     String?               @db.VarChar(255)
+  mfaEnabledAt         DateTime?
+  firmApiTokens        FinFirmApiToken[]        @relation("FirmApiTokens")
+  signatures           FinSignature[]           @relation("Signatures")
   name                 String
   // 2026-12-12: first and last name, asked of every account (`name` is « Prénom Nom »).
   firstName            String?               @db.VarChar(60)
@@ -2708,6 +2714,8 @@ model FinBusiness {
   aeFormalities        Json?
   // R44-07 (2026-12-12): the checklists of the « Référentiel Algérie 2026 » — the publics retained and each action's state.
   checklist            Json?
+  // complement 3, 01 « Activation et dossier employeur »: CNAS employer number, agency, convention, the manager's status.
+  employerFile         Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
   scope                String                         @default("business") @db.VarChar(20)
@@ -2771,7 +2779,11 @@ model FinBusiness {
   salesOrders          FinBusinessSalesOrder[]
   salesDeliveries      FinBusinessSalesDelivery[]
   costCenters          FinBusinessCostCenter[]
+  costModels           FinBusinessCostModel[]
+  closingFiles         FinClosingFile[]
+  tasks                FinBusinessTask[]
   allocationKeys       FinBusinessAllocationKey[]
+  signatures           FinSignature[]
 
   @@index([userId])
   @@map("fin_businesses")
@@ -3211,34 +3223,45 @@ model FinBusinessProject {
   // R45-C (2026-12-15): the project file — model GP01 to GP12, mode, the tools chosen in their order of priority,
   // and the work of each tool (constants/finProjectDossier.js).
   dossier            Json?
+  // test.txt B5: the rest to do not yet committed, and the analytic key (a cost centre) tying invoices to the project.
+  remainingToDo      Float?
+  costCenterId       String?
+  costCenter         FinBusinessCostCenter?        @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
   version            Int                           @default(1)
   createdAt          DateTime                      @default(now())
   updatedAt          DateTime                      @updatedAt
   milestones         FinBusinessProjectMilestone[]
   expenses           FinBusinessProjectExpense[]
   shares             FinBusinessProjectShare[]
+  purchaseOrders     FinBusinessPurchaseOrder[]
+  ledgerEntries      FinLedgerEntry[]
 
   @@index([businessId])
+  @@index([costCenterId])
   @@map("fin_business_projects")
 }
 
 // P13-05, lot E: a weighted milestone, declared then accepted (ECR-0375).
 model FinBusinessProjectMilestone {
-  id           String             @id @default(uuid())
+  id           String                 @id @default(uuid())
   projectId    String
-  project      FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  label        String             @db.VarChar(200)
+  project      FinBusinessProject     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label        String                 @db.VarChar(200)
   weight       Int
   dueAt        DateTime?
-  status       String             @default("planned") @db.VarChar(12)
-  proofRef     String?            @db.VarChar(160)
+  status       String                 @default("planned") @db.VarChar(12)
+  proofRef     String?                @db.VarChar(160)
   declaredById String?
   decidedById  String?
   decidedAt    DateTime?
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  // test.txt B6, GP-T08: the hypothesis of the validation workshop the milestone rests on; invalidated, it blocks it.
+  hypothesisId String?
+  hypothesis   FinBusinessHypothesis? @relation(fields: [hypothesisId], references: [id], onDelete: SetNull)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
 
   @@index([projectId])
+  @@index([hypothesisId])
   @@map("fin_business_project_milestones")
 }
 
@@ -3461,6 +3484,8 @@ model FinBusinessEmployee {
   userId             String?
   user               User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
   socialNumber       String?                @db.VarChar(30)
+  // complement 3, 01 « Dossier individuel »: contract details, affiliation, assignment, integration, departure.
+  dossier            Json?
   timesheets         FinBusinessTimesheet[]
   skills             FinBusinessSkill[]
   trainings          FinBusinessTraining[]
@@ -3909,21 +3934,25 @@ model FinExchangeRate {
 // P13-05, lot G, second part: the monthly payroll run (ECR-0268), on default
 // rules until confirmed (provisional), validated by another person.
 model FinPayrollRun {
-  id            String           @id @default(uuid())
-  businessId    String
-  business      FinBusiness      @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  period        String           @db.Char(7)
-  status        String           @default("draft") @db.VarChar(12)
-  provisional   Boolean          @default(true)
-  rules         Json
-  preparedById  String
-  validatedById String?
-  validatedAt   DateTime?
-  closedAt      DateTime?
-  version       Int              @default(1)
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  slips         FinPayrollSlip[]
+  id             String           @id @default(uuid())
+  businessId     String
+  business       FinBusiness      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  period         String           @db.Char(7)
+  status         String           @default("draft") @db.VarChar(12)
+  provisional    Boolean          @default(true)
+  rules          Json
+  preparedById   String
+  validatedById  String?
+  validatedAt    DateTime?
+  // complement 3, 01 « Contrôle : contrôleur distinct » (CHECK: never the preparer).
+  controlledById String?
+  controlledAt   DateTime?
+  controlNote    String?          @db.VarChar(300)
+  closedAt       DateTime?
+  version        Int              @default(1)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  slips          FinPayrollSlip[]
 
   @@unique([businessId, period])
   @@map("fin_payroll_runs")
@@ -3945,6 +3974,8 @@ model FinPayrollSlip {
   irregularBonuses Float               @default(0)
   irgIrregular     Float               @default(0)
   overtimeHours    Float               @default(0)
+  nightHours       Float               @default(0)
+  holidayHours     Float               @default(0)
   gross            Float               @default(0)
   contributionBase Float               @default(0)
   employeeContrib  Float               @default(0)
@@ -3994,26 +4025,30 @@ model FinLedgerMapping {
 
 // An accounting entry (ECR-0244, 0247): manual, proposed or imported; draft then validated.
 model FinLedgerEntry {
-  id            String          @id @default(uuid())
+  id            String              @id @default(uuid())
   businessId    String
-  business      FinBusiness     @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  journal       String          @db.VarChar(4)
-  number        String          @db.VarChar(40)
+  business      FinBusiness         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  journal       String              @db.VarChar(4)
+  number        String              @db.VarChar(40)
   date          DateTime
-  label         String          @db.VarChar(200)
-  status        String          @default("draft") @db.VarChar(12)
-  source        String          @default("manual") @db.VarChar(10)
-  sourceKey     String?         @db.VarChar(80)
+  label         String              @db.VarChar(200)
+  status        String              @default("draft") @db.VarChar(12)
+  source        String              @default("manual") @db.VarChar(10)
+  sourceKey     String?             @db.VarChar(80)
   createdById   String
   validatedById String?
   validatedAt   DateTime?
-  version       Int             @default(1)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  // test.txt B5: the project this entry concerns (analytic key; never changes the entry's accounts).
+  projectId     String?
+  project       FinBusinessProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  version       Int                 @default(1)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
   lines         FinLedgerLine[]
 
   @@unique([businessId, sourceKey])
   @@index([businessId, date])
+  @@index([projectId])
   @@map("fin_ledger_entries")
 }
 
@@ -4075,6 +4110,9 @@ model FinBusinessTimesheet {
   workedOn      DateTime
   hours         Float
   overtimeHours Float               @default(0)
+  // complement 3: night hours and hours on a public holiday (their premium is the agreement's).
+  nightHours    Float               @default(0)
+  holidayHours  Float               @default(0)
   note          String?             @db.VarChar(300)
   status        String              @default("submitted") @db.VarChar(12)
   createdById   String
@@ -4219,6 +4257,13 @@ model FinPartnerSpace {
   licences            Int                      @default(0)
   anonymityThreshold  Int                      @default(5)
   active              Boolean                  @default(true)
+  // complement 3: the firm requires two-factor sign-in of its members.
+  requireMfa          Boolean                  @default(false)
+  // complement 3: the organisation whose books are the firm's own (its fees are invoiced there).
+  ownBusinessId       String?
+  // complement 3, part 06: the firm's API tokens and webhooks.
+  apiTokens           FinFirmApiToken[]
+  webhooks            FinFirmWebhook[]
   createdAt           DateTime                 @default(now())
   updatedAt           DateTime                 @updatedAt
   members             FinPartnerSpaceMember[]
@@ -4230,16 +4275,21 @@ model FinPartnerSpace {
 }
 
 model FinPartnerSpaceMember {
-  id        String          @id @default(uuid())
-  spaceId   String
-  space     FinPartnerSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                  String          @id @default(uuid())
+  spaceId             String
+  space               FinPartnerSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   // R23: in an accounting firm, « manager » (DRT-021: assigns the clients),
   // « controller » (DRT-008: reviews and validates, never their own work) or
   // « member » (a collaborator). The other kinds of space keep « member ».
-  role      String          @default("member") @db.VarChar(12)
-  createdAt DateTime        @default(now())
+  role                String          @default("member") @db.VarChar(12)
+  // complement 3, 02: « comptable / expert-comptable / CAC » — declared, verified by the platform (« aucun titre attribué par auto-déclaration »).
+  quality             String?         @db.VarChar(20)
+  qualityRef          String?         @db.VarChar(80)
+  qualityVerifiedAt   DateTime?
+  qualityVerifiedById String?
+  createdAt           DateTime        @default(now())
 
   @@unique([spaceId, userId])
   @@index([userId])
@@ -4725,6 +4775,9 @@ model FinFirmMandate {
   documents        Boolean          @default(true)
   finance          Boolean          @default(false)
   financing        Boolean          @default(false)
+  // complement 3, 02 « Mandat : … dépôt, paie » — two scopes apart.
+  payroll          Boolean          @default(false)
+  filing           Boolean          @default(false)
   purpose          String           @db.VarChar(240)
   startsAt         DateTime
   endsAt           DateTime?
@@ -4739,6 +4792,7 @@ model FinFirmMandate {
   pieces           FinFirmPiece[]
   anomalies        FinFirmAnomaly[]
   reviews          FinFirmReview[]
+  missions         FinFirmMission[]
 
   @@index([spaceId])
   @@index([businessId])
@@ -5000,17 +5054,18 @@ model DataRequest {
 // criterion that says it holds, and what was observed; the milestones of the
 // project are dated and ticked.
 model FinBusinessHypothesis {
-  id         String    @id @default(uuid())
-  businessId String
-  kind       String    @db.VarChar(12)
-  statement  String    @db.VarChar(500)
-  test       String?   @db.VarChar(500)
-  criterion  String?   @db.VarChar(300)
-  result     String?   @db.VarChar(1000)
-  status     String    @default("a_tester") @db.VarChar(12)
-  testedAt   DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id                String                        @id @default(uuid())
+  businessId        String
+  kind              String                        @db.VarChar(12)
+  statement         String                        @db.VarChar(500)
+  test              String?                       @db.VarChar(500)
+  criterion         String?                       @db.VarChar(300)
+  result            String?                       @db.VarChar(1000)
+  status            String                        @default("a_tester") @db.VarChar(12)
+  testedAt          DateTime?
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+  projectMilestones FinBusinessProjectMilestone[]
 
   @@index([businessId])
   @@map("fin_business_hypotheses")
@@ -5498,38 +5553,42 @@ model FinBusinessCapexProject {
 
 // ECR-0259 « Créer ; approuver ; recevoir ; annuler » — « Engagement = quantité commandée × coût engagé ».
 model FinBusinessPurchaseOrder {
-  id           String                         @id @default(uuid())
-  businessId   String
-  business     FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  contactId    String
-  contact      FinBusinessContact             @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  id            String                         @id @default(uuid())
+  businessId    String
+  business      FinBusiness                    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId     String
+  contact       FinBusinessContact             @relation(fields: [contactId], references: [id], onDelete: Restrict)
   // BC-YYYY-NNNN
-  number       String                         @db.VarChar(20)
+  number        String                         @db.VarChar(20)
   // draft | approved | partial | received | cancelled (CHECK)
-  status       String                         @default("draft") @db.VarChar(10)
-  orderedAt    DateTime
-  expectedAt   DateTime?
-  paymentTerms String?                        @db.VarChar(14)
+  status        String                         @default("draft") @db.VarChar(10)
+  orderedAt     DateTime
+  expectedAt    DateTime?
+  paymentTerms  String?                        @db.VarChar(14)
   // The expense family, for the budget left (EXPENSE_CATEGORIES).
-  category     String?                        @db.VarChar(30)
-  project      String?                        @db.VarChar(120)
-  costCenter   String?                        @db.VarChar(60)
-  note         String?                        @db.VarChar(300)
-  createdById  String?
-  approvedById String?
-  approvedAt   DateTime?
-  cancelledAt  DateTime?
-  cancelReason String?                        @db.VarChar(300)
-  version      Int                            @default(1)
-  createdAt    DateTime                       @default(now())
-  updatedAt    DateTime                       @updatedAt
-  lines        FinBusinessPurchaseOrderLine[]
-  receptions   FinBusinessReception[]
-  invoices     FinBusinessDocument[]
+  category      String?                        @db.VarChar(30)
+  project       String?                        @db.VarChar(120)
+  // test.txt B5: the project of the organisation this order serves (the text above stays for the older orders).
+  projectId     String?
+  linkedProject FinBusinessProject?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  costCenter    String?                        @db.VarChar(60)
+  note          String?                        @db.VarChar(300)
+  createdById   String?
+  approvedById  String?
+  approvedAt    DateTime?
+  cancelledAt   DateTime?
+  cancelReason  String?                        @db.VarChar(300)
+  version       Int                            @default(1)
+  createdAt     DateTime                       @default(now())
+  updatedAt     DateTime                       @updatedAt
+  lines         FinBusinessPurchaseOrderLine[]
+  receptions    FinBusinessReception[]
+  invoices      FinBusinessDocument[]
 
   @@unique([businessId, number])
   @@index([businessId, status])
   @@index([contactId])
+  @@index([projectId])
   @@map("fin_business_purchase_orders")
 }
 
@@ -5719,6 +5778,132 @@ model FinBusinessSalesDelivery {
 }
 
 // ECR-0263 / ECR-0230 « Créer centre ; Affecter » — a cost centre, a project or a product line.
+// test.txt D1 (2026-12-16): the full-cost calculation of a year (SCF manual, chapter 09 « Comptabilité analytique »):
+// the centres (auxiliary, principal), their distribution keys and units of work, the products and their direct costs.
+// A management calculation, never an entry: it is reconciled with the books, not posted.
+// complement 3, 02 part 04 « Gestion des missions et honoraires »: a mission of a mandate, its planning (tasks), the
+// time spent and the fees — the firm's own business, never the client's books.
+model FinFirmMission {
+  id           String             @id @default(uuid())
+  mandateId    String
+  mandate      FinFirmMandate     @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  kind         String             @db.VarChar(20)
+  title        String             @db.VarChar(160)
+  status       String             @default("planned") @db.VarChar(12)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  leadMemberId String?
+  feeMode      String             @default("forfait") @db.VarChar(10)
+  feeAmount    Float?
+  hourlyRate   Float?
+  tasks        Json
+  closingNote  String?            @db.VarChar(500)
+  closedAt     DateTime?
+  createdById  String
+  version      Int                @default(1)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  timeEntries  FinFirmTimeEntry[]
+
+  @@index([mandateId])
+  @@map("fin_firm_missions")
+}
+
+model FinFirmTimeEntry {
+  id            String         @id @default(uuid())
+  missionId     String
+  mission       FinFirmMission @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  memberId      String
+  day           DateTime
+  hours         Float
+  activity      String         @db.VarChar(120)
+  // submitted | validated | rejected — « validation chef de mission ».
+  status        String         @default("submitted") @db.VarChar(10)
+  validatedById String?
+  validatedAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  @@index([missionId])
+  @@index([memberId])
+  @@map("fin_firm_time_entries")
+}
+
+// complement 3, 03 « Circuit de validation des dossiers comptables »: the closing file of a year — pre-control, review
+// by cycles, visa 1, visa 2 (another person, the same version), the holder's authorisation, the filing with its
+// acknowledgement or rejection, the payments, the archiving. A visa names the fingerprint of the books it covered: a
+// later change of the validated entries voids it.
+model FinClosingFile {
+  id                  String            @id @default(uuid())
+  businessId          String
+  business            FinBusiness       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year                Int
+  status              String            @default("saisie") @db.VarChar(14)
+  cycles              Json
+  controls            Json?
+  controlledAt        DateTime?
+  visa1ById           String?
+  visa1At             DateTime?
+  visa1Fingerprint    String?           @db.Char(64)
+  visa1Comment        String?           @db.VarChar(500)
+  visa2ById           String?
+  visa2At             DateTime?
+  visa2Fingerprint    String?           @db.Char(64)
+  visa2Comment        String?           @db.VarChar(500)
+  approvedById        String?
+  approvedAt          DateTime?
+  approvedFingerprint String?           @db.Char(64)
+  declaration         String?           @db.VarChar(12)
+  filedAt             DateTime?
+  filingRef           String?           @db.VarChar(80)
+  filingProof         String?           @db.VarChar(300)
+  rejectReason        String?           @db.VarChar(500)
+  dueAmount           Float?
+  paidAmount          Float             @default(0)
+  payments            Json
+  archivedAt          DateTime?
+  version             Int               @default(1)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  events              FinClosingEvent[]
+
+  @@unique([businessId, year])
+  @@map("fin_closing_files")
+}
+
+model FinClosingEvent {
+  id          String         @id @default(uuid())
+  fileId      String
+  file        FinClosingFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  actorId     String
+  // org | firm
+  actorKind   String         @db.VarChar(10)
+  action      String         @db.VarChar(30)
+  fromStatus  String?        @db.VarChar(14)
+  toStatus    String?        @db.VarChar(14)
+  fingerprint String?        @db.Char(64)
+  comment     String?        @db.VarChar(500)
+  proof       String?        @db.VarChar(300)
+  createdAt   DateTime       @default(now())
+
+  @@index([fileId])
+  @@map("fin_closing_events")
+}
+
+model FinBusinessCostModel {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year        Int
+  data        Json
+  version     Int         @default(1)
+  updatedById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, year])
+  @@map("fin_business_cost_models")
+}
+
 model FinBusinessCostCenter {
   id            String                     @id @default(uuid())
   businessId    String
@@ -5732,6 +5917,7 @@ model FinBusinessCostCenter {
   createdAt     DateTime                   @default(now())
   documents     FinBusinessDocument[]
   keys          FinBusinessAllocationKey[]
+  projects      FinBusinessProject[]
 
   @@unique([businessId, name])
   @@map("fin_business_cost_centers")
@@ -6349,4 +6535,114 @@ model TradeCountryChange {
 
   @@index([iso, createdAt])
   @@map("trade_country_changes")
+}
+
+// test.txt « partiel » (2026-12-19): the tasks of an organisation (origin = a checklist action of the référentiel).
+model FinBusinessTask {
+  id          String      @id @default(cuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  title       String      @db.VarChar(200)
+  origin      String?     @db.VarChar(40)
+  owner       String?     @db.VarChar(120)
+  dueAt       DateTime?
+  // todo | doing | done
+  status      String      @default("todo") @db.VarChar(16)
+  note        String?     @db.VarChar(500)
+  doneAt      DateTime?
+  createdById String
+  version     Int         @default(1)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId, status])
+  @@map("fin_business_tasks")
+}
+
+// complement 3, espace cabinet partie 06 « API, jetons à portée limitée »: a token acts with the rights of the member
+// who made it (the same mandates, the same scopes), never more. Only its sha256 is kept.
+model FinFirmApiToken {
+  id         String          @id @default(uuid())
+  spaceId    String
+  space      FinPartnerSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User            @relation("FirmApiTokens", fields: [userId], references: [id], onDelete: Cascade)
+  name       String          @db.VarChar(80)
+  prefix     String          @db.VarChar(12)
+  tokenHash  String          @unique @db.VarChar(64)
+  scopes     Json
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime        @default(now())
+
+  @@index([spaceId])
+  @@map("fin_firm_api_tokens")
+}
+
+// « Webhooks signés, idempotence, journal d'erreurs ».
+model FinFirmWebhook {
+  id          String                   @id @default(uuid())
+  spaceId     String
+  space       FinPartnerSpace          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  url         String                   @db.VarChar(500)
+  secret      String                   @db.VarChar(255)
+  events      Json
+  active      Boolean                  @default(true)
+  createdById String
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  deliveries  FinFirmWebhookDelivery[]
+
+  @@index([spaceId])
+  @@map("fin_firm_webhooks")
+}
+
+model FinFirmWebhookDelivery {
+  id          String         @id @default(uuid())
+  webhookId   String
+  webhook     FinFirmWebhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       String         @db.VarChar(40)
+  businessId  String?
+  payload     Json
+  // pending | ok | failed (CHECK)
+  status      String         @default("pending") @db.VarChar(10)
+  httpStatus  Int?
+  error       String?        @db.VarChar(300)
+  attempts    Int            @default(0)
+  createdAt   DateTime       @default(now())
+  deliveredAt DateTime?
+
+  @@unique([webhookId, eventId])
+  @@index([webhookId, createdAt])
+  @@map("fin_firm_webhook_deliveries")
+}
+
+// 2026-12-19: a simple electronic signature and its proof (fin_signatures, migration 20270111130000_signatures).
+model FinSignature {
+  id           String      @id @default(uuid())
+  businessId   String
+  business     FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // document (quote, invoice, credit note, purchase) | bulletin (a payslip of a validated run)
+  objectType   String      @db.VarChar(16)
+  objectId     String      @db.VarChar(36)
+  // SHA-256 of the signed content: a later change of the content no longer matches.
+  fingerprint  String      @db.Char(64)
+  signerId     String
+  signer       User        @relation("Signatures", fields: [signerId], references: [id], onDelete: Restrict)
+  signerName   String      @db.VarChar(160)
+  signerRole   String?     @db.VarChar(40)
+  // trace (drawn on screen, PNG) | nom (typed name)
+  mode         String      @db.VarChar(8)
+  image        String?     @db.MediumText
+  // password | mfa — what the signer proved at the moment of signing
+  confirmation String      @db.VarChar(8)
+  ip           String?     @db.VarChar(64)
+  userAgent    String?     @db.VarChar(255)
+  signedAt     DateTime    @default(now())
+
+  @@index([businessId, objectType, objectId])
+  @@index([signerId])
+  @@map("fin_signatures")
 }

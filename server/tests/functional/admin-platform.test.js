@@ -83,9 +83,11 @@ describe('users administration (P3-16)', () => {
     assert.equal(res.status, 200);
     assert.ok(res.body.users.some((u) => u.id === target.id));
     assert.ok(!res.text.includes('passwordHash'));
+    // complement 3: whether two-factor sign-in is on (a yes/no), never its secret.
+    assert.ok(!res.text.includes('mfaSecret'));
     assert.deepEqual(
       Object.keys(res.body.users[0]).sort(),
-      ['accessLevel', 'accountType', 'accountTypeLabel', 'createdAt', 'email', 'id', 'name', 'role', 'status'].sort(),
+      ['accessLevel', 'accountType', 'accountTypeLabel', 'createdAt', 'email', 'id', 'mfa', 'name', 'role', 'status'].sort(),
     );
   });
 

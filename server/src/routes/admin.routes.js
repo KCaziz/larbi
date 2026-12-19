@@ -105,7 +105,8 @@ import {
   updateAccountType,
 } from '../controllers/admin/accountTypes.controller.js';
 import { createAccountTypeSchema, updateAccountTypeSchema } from '../validation/accountTypes.schemas.js';
-import { getUser, listUsers, updateUser } from '../controllers/admin/users.controller.js';
+import { getUser, listUsers, resetUserMfa, updateUser } from '../controllers/admin/users.controller.js';
+import { emptyBodySchema } from '../validation/finNotification.schemas.js';
 import { updateUserSchema, usersQuerySchema } from '../validation/users.schemas.js';
 import { listSettings, upsertSettingRoute } from '../controllers/admin/settings.controller.js';
 import { upsertSettingSchema } from '../validation/settings.schemas.js';
@@ -212,6 +213,9 @@ import { exchangeRateSchema } from '../validation/finAccount.schemas.js';
 import { listIncidents } from '../services/techIncidents.service.js';
 import { getCountries, getCountryHistory, putCountry, putLists, removeCountry } from '../controllers/tradeCountries.controller.js';
 import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountries.schemas.js';
+import { prisma as adminPrisma } from '../config/prisma.js';
+import { pendingQualities, verifyQuality } from '../services/finFirmMission.service.js';
+import { firmQualityDecisionSchema } from '../validation/finBusiness.schemas.js';
 
 // CMS administration API. EVERY route below requires an authenticated admin,
 // checked here on the server (the React admin area is only a convenience).
@@ -317,6 +321,7 @@ router.delete('/account-types/:id', asyncRoute(deleteAccountType));
 router.get('/users', validateQuery(usersQuerySchema), asyncRoute(listUsers));
 router.get('/users/:id', asyncRoute(getUser));
 router.patch('/users/:id', validateBody(updateUserSchema), asyncRoute(updateUser));
+router.post('/users/:id/mfa/reinitialiser', validateBody(emptyBodySchema), asyncRoute(resetUserMfa));
 
 // Platform settings (P3-16)
 router.get('/settings', asyncRoute(listSettings));
@@ -450,6 +455,9 @@ router.post('/partenaires/espaces', validateBody(partnerSpaceSchema), asyncRoute
 router.patch('/partenaires/espaces/:id', validateBody(partnerSpaceUpdateSchema), asyncRoute(patchPartnerSpace));
 router.post('/partenaires/espaces/:id/membres', validateBody(partnerSpaceMemberSchema), asyncRoute(postPartnerSpaceMember));
 router.delete('/partenaires/espaces/:id/membres/:member', asyncRoute(deletePartnerSpaceMember));
+// complement 3, 02: the platform verifies a declared professional quality (never self-declared).
+router.get('/partenaires/qualites', asyncRoute(async (req, res) => res.json({ qualites: (await pendingQualities(adminPrisma)).map((m) => ({ id: m.id, cabinet: m.space.name, nom: m.user.name, email: m.user.email, qualite: m.quality, reference: m.qualityRef, role: m.role })) })));
+router.post('/partenaires/qualites/:member', validateBody(firmQualityDecisionSchema), asyncRoute(async (req, res) => res.json({ membre: await verifyQuality(adminPrisma, req.user.id, req.params.member, req.body) })));
 // ECR-0143 (2026-12-07): the institutional offers and the payments of their invoices.
 router.get('/partenaires/places/offres', asyncRoute(getSeatOffers));
 router.post('/partenaires/places/offres', validateBody(seatOfferSchema), asyncRoute(postSeatOffer));

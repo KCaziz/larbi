@@ -43,6 +43,8 @@ const pay = (value, receivedAt) => ({ value: DA(value), receivedAt, currency: 'D
 describe('test.txt C2 — PE01 to PE04 of a small entity', () => {
   test('the statements from the invoices and the closing inventory, on the case worked by hand', async () => {
     const { ok, call } = await organisation();
+    // A micro-enterprise above the IFU threshold, under the real regime: its sales carry VAT.
+    await ok('PUT', '/fiscalite/regime', { regime: 'reel' });
     const s0 = (await ok('POST', '/documents', doc('sale', `${y - 1}-12-15`, 100000))).document;
     await ok('POST', `/documents/${s0.id}/reglements`, pay(100000, `${y}-02-10`));
     const s1 = (await ok('POST', '/documents', doc('sale', `${y}-03-01`, 300000, 57000))).document;

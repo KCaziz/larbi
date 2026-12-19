@@ -9,6 +9,11 @@ import { ledgerOverview } from './finLedger.service.js';
 import { taxCalendar } from './finTax.service.js';
 import { analyticsOverview } from './finErp.service.js';
 import { financingCandidates } from './finPassport.service.js';
+import { steeringOverview } from './finProductionSteer.service.js';
+import { recurringBoard } from './finRecurring.service.js';
+import { CASNOS, IFU_AE } from '../constants/finFiscalSocialRules.js';
+import { OPEN_WORK_ORDER } from '../constants/finProduction.js';
+import { moreIndicators } from './finMoreIndicators.service.js';
 
 /**
  * R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
@@ -53,6 +58,24 @@ function operationsFigures(operations, currency, now) {
     opsMarge: computed('E075', margins.length ? sum(margins, (c) => c.marge.resultat) : null, { inputs: { ...inputs, calculables: margins.length }, currency, now }),
     opsTauxMarge: computed('E076', sales > 0 ? sum(margins, (c) => c.marge.resultat) / sales : null, { inputs: { ...inputs, ventes: sales }, currency, now }),
     opsPieces: computed('E077', required > 0 ? accepted / required : null, { inputs: { ...inputs, attendues: required, acceptees: accepted }, currency, now }),
+    ...unitFigures(operations, currency, now),
+  };
+}
+
+// test.txt D2: the micro-importer's unit figures (« coût rendu par lot »), from the lots its receptions made.
+function unitFigures(operations, currency, now) {
+  const lots = operations.flatMap((op) => op.calcul.lots ?? []);
+  const received = sum(lots, (l) => l.received ?? 0);
+  const losses = sum(lots, (l) => l.losses ?? 0);
+  const costed = operations.filter((op) => (op.calcul.lots ?? []).length > 0 && op.calcul.coutRendu.resultat !== null && op.calcul.coutRendu.resultat !== undefined);
+  const netUnits = sum(costed, (op) => sum(op.calcul.lots, (l) => l.net ?? 0));
+  const sold = operations.filter((op) => op.calcul.marge.resultat !== null && op.calcul.marge.resultat !== undefined && (op.calcul.lots ?? []).length > 0);
+  const unitsSold = sum(sold, (op) => sum(op.calcul.lots, (l) => l.outs ?? 0));
+  const inputs = { devise: currency, lots: lots.length, unites_recues: received };
+  return {
+    opsCoutUnitaire: computed('E132', netUnits > 0 ? Math.round(sum(costed, (op) => op.calcul.coutRendu.resultat) / netUnits) : null, { inputs: { ...inputs, unites_nettes: netUnits }, currency, now }),
+    opsMargeUnitaire: computed('E133', unitsSold > 0 ? Math.round(sum(sold, (op) => op.calcul.marge.resultat) / unitsSold) : null, { inputs: { ...inputs, unites_vendues: unitsSold }, currency, now }),
+    opsAvarie: computed('E134', received > 0 ? Math.round((losses / received) * 10000) / 10000 : null, { inputs: { ...inputs, pertes: losses }, currency, now }),
   };
 }
 
@@ -154,6 +177,53 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
     const a = await analyticsOverview(prisma, ctx);
     out.coutsCentres = computed('E107', a.centres.length ? a.centres.reduce((sum, c) => sum + c.coutsDirects, 0) : null, { inputs: { mois: a.mois, centres: a.centres.length }, currency, now });
   }
+  // test.txt D2: the auto-entrepreneur's threshold and its indicative tax and social provision.
+  if (want('aeSeuil', 'aeProvision', 'aeCotisations')) {
+    const year = now.getUTCFullYear();
+    const invoices = await prisma.finBusinessDocument.findMany({
+      where: { businessId: business.id, kind: 'sale', docType: { in: ['invoice', 'credit_note'] }, state: 'issued', archivedAt: null, deletedAt: null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, currency },
+      select: { docType: true, amountExcl: true, taxAmount: true },
+    });
+    // The same turnover as the register (finRegister.service.js): invoiced, credit notes deducted, tax included.
+    const revenue = invoices.length ? sum(invoices, (d) => (d.docType === 'credit_note' ? -1 : 1) * (d.amountExcl + d.taxAmount)) : null;
+    const inputs = { annee: year, factures_emises: invoices.length, ca_annee: revenue, plafond: IFU_AE.ceiling };
+    const warnings = ['Règle provisoire : taux et plafond de la LF 2026, à confirmer.'];
+    out.aeSeuil = computed('E118', revenue === null ? null : Math.round((revenue / IFU_AE.ceiling) * 10000) / 10000, { inputs, currency, warnings, now });
+    out.aeProvision = computed('E119', revenue === null ? null : Math.max(Math.round(revenue * IFU_AE.rate), IFU_AE.minimum) + CASNOS.aeFlat, { inputs: { ...inputs, taux_ifu: IFU_AE.rate, minimum_ifu: IFU_AE.minimum, forfait_casnos: CASNOS.aeFlat }, currency, warnings, now });
+    out.aeCotisations = computed('E120', CASNOS.aeFlat, { inputs: { annee: year, forfait_casnos: CASNOS.aeFlat }, currency, warnings, now });
+  }
+  // test.txt D2: the PMI's capacity, scrap, work orders and standard costs (production steering of the month).
+  const PMI = ['pmiUtilisation', 'pmiRebut', 'pmiCoutMatiereUnitaire', 'pmiEcartStandard', 'pmiCapex', 'pmiOfOuverts', 'pmiOfRetard', 'pmiUnitesPrevues', 'pmiUnitesConformes'];
+  if (want(...PMI) && modules.includes('production')) {
+    const steer = await steeringOverview(prisma, ctx);
+    const c = steer.consolide ?? {};
+    const inputs = { mois: steer.mois };
+    const share = (v) => (v === null || v === undefined ? null : Math.round(v * 100) / 10000);
+    out.pmiUtilisation = computed('E121', share(c.utilisationCapacite), { inputs: { ...inputs, ateliers: steer.capacite?.length ?? 0 }, currency, now });
+    out.pmiRebut = computed('E122', share(c.tauxRebut), { inputs, currency, now });
+    out.pmiCoutMatiereUnitaire = computed('E127', c.coutMatiereUnitaire ?? null, { inputs, currency, now });
+    out.pmiEcartStandard = computed('E128', c.ecartCoutStandard ?? null, { inputs, currency, now });
+    out.pmiCapex = computed('E129', c.projets?.nombre ? c.projets.budget : null, { inputs: { ...inputs, projets: c.projets?.nombre ?? 0 }, currency, now });
+    const orders = await prisma.finBusinessWorkOrder.findMany({ where: { businessId: business.id }, select: { status: true, dueAt: true, targetQuantity: true, goodQuantity: true, closedAt: true } });
+    const open = orders.filter((o) => OPEN_WORK_ORDER.includes(o.status));
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const closed = orders.filter((o) => o.status === 'done' && o.closedAt && new Date(o.closedAt) >= monthStart);
+    const oInputs = { ordres: orders.length, ouverts: open.length };
+    out.pmiOfOuverts = computed('E123', orders.length ? open.length : null, { inputs: oInputs, currency, now });
+    out.pmiOfRetard = computed('E124', orders.length ? open.filter((o) => new Date(o.dueAt) < now).length : null, { inputs: oInputs, currency, now });
+    out.pmiUnitesPrevues = computed('E125', open.length ? sum(open, (o) => o.targetQuantity) : null, { inputs: oInputs, currency, now });
+    out.pmiUnitesConformes = computed('E126', closed.length ? sum(closed, (o) => o.goodQuantity ?? 0) : null, { inputs: { ...oInputs, clotures_du_mois: closed.length }, currency, now });
+  }
+  // test.txt D2: the startup's recurring revenue and its churn.
+  if (want('mrr', 'attrition') && modules.includes('recurring')) {
+    const board = await recurringBoard(prisma, ctx, now);
+    const yearAgo = new Date(now.getTime() - 365 * 86_400_000);
+    const ended = board.contrats.filter((c) => c.statut === 'termine' && (!c.fin || new Date(c.fin) >= yearAgo)).length;
+    const active = board.indicateurs.contratsActifs;
+    const inputs = { contrats: board.contrats.length, actifs: active, termines_12_mois: ended };
+    out.mrr = computed('E131', board.indicateurs.mrr, { inputs, currency, now });
+    out.attrition = computed('E130', active + ended > 0 ? Math.round((ended / (active + ended)) * 10000) / 10000 : null, { inputs, currency, now });
+  }
   return out;
 }
 
@@ -173,6 +243,7 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
   const needed = new Set(boards.flatMap((board) => board.indicateurs.map((i) => i.source).filter(Boolean)));
   const bag = {
     ...(await moreFigures(prisma, ctx, needed, { modules, plan, now })),
+    ...(await moreIndicators(prisma, ctx, needed, { modules, operations, patrimony, now })),
     ...dashboard,
     ...dashboard.pilotage,
     besoin13: plan.besoin,

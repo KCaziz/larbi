@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
@@ -26,8 +27,11 @@ const monthBounds = (period) => {
  * on the calendar days of presence when the person entered or left during the
  * month, the unpaid leave approved in the month (base / 30 per day), and the
  * overtime hours approved in the timesheets (hourly rate + 50 %). Default rules.
+ * complement 3: the night hours and the hours worked on a public holiday add their premium (the collective
+ * agreement's rate, from the employer file) to the bonuses; with hours but no rate, nothing is invented: the
+ * bulletin carries the hours and an anomaly asks for the rate.
  */
-export function startingVariables(employee, absences, period, timesheets = []) {
+export function startingVariables(employee, absences, period, timesheets = [], premiums = {}) {
   const { start, end, days } = monthBounds(period);
   const from = new Date(employee.startedAt) > start ? new Date(employee.startedAt) : start;
   const until = employee.endedAt && new Date(employee.endedAt) < end ? new Date(new Date(employee.endedAt).getTime() + DAY) : end;
@@ -37,13 +41,25 @@ export function startingVariables(employee, absences, period, timesheets = []) {
   const unpaid = absences.filter((a) => a.kind === 'sans_solde' && a.status === 'approved' && new Date(a.startsAt) >= start && new Date(a.startsAt) < end).reduce((sum, a) => sum + a.days, 0);
   const overtimeHours = timesheets.filter((s) => s.status === 'approved' && new Date(s.workedOn) >= start && new Date(s.workedOn) < end).reduce((sum, s) => sum + s.overtimeHours, 0);
   const overtime = Math.round((base / OVERTIME.monthlyHours) * (1 + OVERTIME.premium) * overtimeHours);
-  return { baseSalary, overtime, overtimeHours, bonuses: 0, irregularBonuses: 0, nonContributable: 0, absenceDeduction: Math.min(baseSalary, Math.round((base * unpaid) / 30)), netDeductions: 0 };
+  const month = timesheets.filter((s) => s.status === 'approved' && new Date(s.workedOn) >= start && new Date(s.workedOn) < end);
+  const nightHours = month.reduce((sum, s) => sum + (s.nightHours ?? 0), 0);
+  const holidayHours = month.reduce((sum, s) => sum + (s.holidayHours ?? 0), 0);
+  const hourly = base / OVERTIME.monthlyHours;
+  const premiumOf = (hours, rate) => (hours > 0 && rate !== null && rate !== undefined ? Math.round(hourly * (rate / 100) * hours) : 0);
+  const missingRates = [...(nightHours > 0 && premiums.night == null ? ['nightPremiumMissing'] : []), ...(holidayHours > 0 && premiums.holiday == null ? ['holidayPremiumMissing'] : [])];
+  return { baseSalary, overtime, overtimeHours, nightHours, holidayHours, missingRates, bonuses: premiumOf(nightHours, premiums.night) + premiumOf(holidayHours, premiums.holiday), irregularBonuses: 0, nonContributable: 0, absenceDeduction: Math.min(baseSalary, Math.round((base * unpaid) / 30)), netDeductions: 0 };
 }
 
 const slipData = (variables, rules, partTime) => {
-  const result = payslip({ ...variables, partTime }, rules);
+  const { missingRates = [], nightHours, holidayHours, ...rest } = variables;
+  const result = payslip({ ...rest, partTime }, rules);
   const { anomalies, ...figures } = result;
-  return { ...figures, anomalies, ...(variables.overtimeHours !== undefined ? { overtimeHours: variables.overtimeHours } : {}) };
+  return {
+    ...figures,
+    anomalies: [...anomalies, ...missingRates],
+    ...(variables.overtimeHours !== undefined ? { overtimeHours: variables.overtimeHours } : {}),
+    ...(nightHours !== undefined ? { nightHours, holidayHours } : {}),
+  };
 };
 
 const rulesSnapshot = (rules) => ({
@@ -56,7 +72,36 @@ const rulesSnapshot = (rules) => ({
   provisoires: rules.provisoires.filter((key) => key.startsWith('PAIE-')),
 });
 
-function runView(run, ctx) {
+// complement 3, 01 part 06 step 03 « Comparer mois précédent, effectif, brut, net, cotisations, IRG ».
+function comparison(run, previous) {
+  if (!previous) return null;
+  const now = sumSlips(run.slips);
+  const before = sumSlips(previous.slips);
+  const line = (key) => ({ actuel: now[key], precedent: before[key], ecart: now[key] - before[key], ecartPct: before[key] ? Math.round(((now[key] - before[key]) / before[key]) * 10000) / 100 : null });
+  return {
+    periodePrecedente: previous.period,
+    effectif: { actuel: run.slips.length, precedent: previous.slips.length, ecart: run.slips.length - previous.slips.length },
+    brut: line('gross'),
+    net: line('net'),
+    cotisations: line('employeeContrib'),
+    cotisationsEmployeur: line('employerContrib'),
+    irg: line('irg'),
+  };
+}
+
+// complement 3 « bulletins en PDF signé »: once the run is validated, each bulletin carries a seal — the SHA-256 of
+// its figures, its period, its organisation and the people who controlled and validated it. The printed bulletin
+// shows it: a copy whose figures were changed no longer matches. It is an integrity seal, not a qualified electronic
+// signature (that needs an accredited provider).
+const SEALED = ['validated', 'closed'];
+const SEAL_FIELDS = ['employeeId', 'baseSalary', 'overtime', 'overtimeHours', 'nightHours', 'holidayHours', 'bonuses', 'irregularBonuses', 'nonContributable', 'absenceDeduction', 'netDeductions', 'gross', 'contributionBase', 'employeeContrib', 'taxable', 'irg', 'irgIrregular', 'net', 'employerContrib', 'socialWorks', 'employerCost'];
+export function slipSeal(run, slip) {
+  if (!SEALED.includes(run.status)) return null;
+  const payload = JSON.stringify({ run: run.id, business: run.businessId, period: run.period, controlledBy: run.controlledById ?? null, validatedBy: run.validatedById, validatedAt: run.validatedAt, slip: slip.id, figures: SEAL_FIELDS.map((k) => slip[k] ?? null) });
+  return createHash('sha256').update(payload).digest('hex');
+}
+
+function runView(run, ctx, previous = null) {
   const totals = sumSlips(run.slips);
   const currency = ctx.business.currency;
   const warnings = run.provisional ? [PROVISIONAL] : [];
@@ -64,11 +109,14 @@ function runView(run, ctx) {
   const headcount = run.slips.length;
   return {
     ...run,
-    slips: run.slips.map((s) => ({ ...s, nom: s.employee?.fullName, matricule: s.employee?.employeeNumber ?? null, poste: s.employee?.position, employee: undefined })),
+    slips: run.slips.map((s) => ({ ...s, nom: s.employee?.fullName, matricule: s.employee?.employeeNumber ?? null, poste: s.employee?.position, employee: undefined, sceau: slipSeal(run, s) })),
     totaux: totals,
     masse: computed('E043', run.slips.length ? totals.employerCost : null, { inputs, currency, warnings }),
     declarations: declarations(run.period, run.slips, headcount, run.rules),
-    peutValider: run.status === 'draft' && run.preparedById !== ctx.member.userId && run.slips.length > 0,
+    // complement 3: the control by another person than the preparer, then the approval (never by the preparer).
+    peutControler: run.status === 'draft' && run.preparedById !== ctx.member.userId && run.slips.length > 0,
+    peutValider: run.status === 'controlled' && run.preparedById !== ctx.member.userId,
+    comparaison: comparison(run, previous),
     anomalies: run.slips.reduce((n, s) => n + (s.anomalies?.length ?? 0), 0),
   };
 }
@@ -79,7 +127,7 @@ const runInclude = { slips: { include: { employee: { select: { fullName: true, e
 export async function payrollOverview(prisma, ctx) {
   const rules = await employerRules();
   const runs = await prisma.finPayrollRun.findMany({ where: { businessId: ctx.business.id }, orderBy: { period: 'desc' }, take: 24, include: runInclude });
-  const views = runs.map((r) => runView(r, ctx));
+  const views = runs.map((r, i) => runView(r, ctx, runs.slice(i + 1).find((p) => p.status !== 'draft') ?? null));
   const kept = views.filter((r) => r.status !== 'draft').slice(0, 12);
   const currency = ctx.business.currency;
   const total = kept.reduce((sum, r) => sum + r.totaux.employerCost, 0);
@@ -114,7 +162,9 @@ async function findRun(prisma, ctx, id) {
 }
 
 export async function getRun(prisma, ctx, id) {
-  return runView(await findRun(prisma, ctx, id), ctx);
+  const run = await findRun(prisma, ctx, id);
+  const previous = await prisma.finPayrollRun.findFirst({ where: { businessId: ctx.business.id, period: { lt: run.period }, status: { not: 'draft' } }, orderBy: { period: 'desc' }, include: runInclude });
+  return runView(run, ctx, previous);
 }
 
 /** Prepares the run of a month: one bulletin per person under contract that month. */
@@ -125,10 +175,12 @@ export async function createRun(prisma, ctx, { period }) {
   const employees = await prisma.finBusinessEmployee.findMany({ where: { businessId: ctx.business.id, startedAt: { lt: end }, OR: [{ endedAt: null }, { endedAt: { gte: start } }] }, include: { absences: true, timesheets: true }, orderBy: { fullName: 'asc' } });
   if (employees.length === 0) throw new HttpError(422, 'Nobody under contract this month', { reason: 'noEmployee' });
   const rules = await employerRules(start);
+  const file = (await prisma.finBusiness.findUnique({ where: { id: ctx.business.id }, select: { employerFile: true } }))?.employerFile ?? {};
+  const premiums = { night: file.nightPremium ?? null, holiday: file.holidayPremium ?? null };
   return prisma.$transaction(async (tx) => {
     const run = await tx.finPayrollRun.create({ data: { businessId: ctx.business.id, period, status: 'draft', provisional: rules.paieProvisoire, rules: rulesSnapshot(rules), preparedById: ctx.member.userId } });
     for (const e of employees) {
-      await tx.finPayrollSlip.create({ data: { runId: run.id, employeeId: e.id, ...slipData(startingVariables(e, e.absences, period, e.timesheets), rules, e.partTime) } });
+      await tx.finPayrollSlip.create({ data: { runId: run.id, employeeId: e.id, ...slipData(startingVariables(e, e.absences, period, e.timesheets, premiums), rules, e.partTime) } });
     }
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.prepared', objectType: 'payrollRun', objectId: run.id, details: { period, slips: employees.length } });
     return run;
@@ -155,15 +207,17 @@ export async function updateSlip(prisma, ctx, runId, slipId, body) {
  * valider: by another person than the one who prepared it, never with a negative net;
  * rouvrir: a validated run back to draft; cloturer: a validated run is closed for good.
  */
-export async function moveRun(prisma, ctx, id, step, ifMatch) {
+export async function moveRun(prisma, ctx, id, step, ifMatch, body = {}) {
   const run = await findRun(prisma, ctx, id);
   if (ifMatch !== undefined) checkVersion(run, ifMatch);
-  const allowed = { recalculer: ['draft'], valider: ['draft'], rouvrir: ['validated'], cloturer: ['validated'] }[step];
+  // complement 3: « 03 Contrôle — contrôleur distinct » comes before « 04 Approbation ».
+  const allowed = { recalculer: ['draft'], controler: ['draft'], valider: ['controlled'], rouvrir: ['controlled', 'validated'], cloturer: ['validated'] }[step];
   if (!allowed.includes(run.status)) throw new HttpError(409, 'This step does not apply now', { reason: 'invalidTransition', state: run.status });
-  if (step === 'valider' && run.preparedById === ctx.member.userId) throw new HttpError(409, 'Another person validates', { reason: 'secondPersonRequired' });
-  if (step === 'valider' && run.slips.some((s) => s.net < 0 || s.gross < 0)) throw new HttpError(422, 'A bulletin has a negative amount', { reason: 'negativeSlip' });
+  if ((step === 'controler' || step === 'valider') && run.preparedById === ctx.member.userId) throw new HttpError(409, 'Another person validates', { reason: 'secondPersonRequired' });
+  if (step === 'controler' && run.slips.length === 0) throw new HttpError(422, 'Nothing to control', { reason: 'noEmployee' });
+  if ((step === 'controler' || step === 'valider') && run.slips.some((s) => s.net < 0 || s.gross < 0)) throw new HttpError(422, 'A bulletin has a negative amount', { reason: 'negativeSlip' });
   const now = new Date();
-  return prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     let data;
     if (step === 'recalculer') {
       const rules = await employerRules(monthBounds(run.period).start);
@@ -172,14 +226,16 @@ export async function moveRun(prisma, ctx, id, step, ifMatch) {
         await tx.finPayrollSlip.update({ where: { id: s.id }, data: slipData(Object.fromEntries(VARIABLES.map((k) => [k, s[k]])), rules, employee.partTime) });
       }
       data = { rules: rulesSnapshot(rules), provisional: rules.paieProvisoire };
-    } else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: now };
-    else if (step === 'rouvrir') data = { status: 'draft', validatedById: null, validatedAt: null };
+    } else if (step === 'controler') data = { status: 'controlled', controlledById: ctx.member.userId, controlledAt: now, controlNote: body.note?.trim() || null };
+    else if (step === 'valider') data = { status: 'validated', validatedById: ctx.member.userId, validatedAt: now };
+    else if (step === 'rouvrir') data = { status: 'draft', validatedById: null, validatedAt: null, controlledById: null, controlledAt: null, controlNote: null };
     else data = { status: 'closed', closedAt: now };
     const { count } = await tx.finPayrollRun.updateMany({ where: { id, status: run.status, version: run.version }, data: { ...data, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'stateChanged' });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: `payroll.${step}`, objectType: 'payrollRun', objectId: id, details: { period: run.period } });
-    return tx.finPayrollRun.findUnique({ where: { id } });
   });
+  // The whole view (with the comparison and who may act next), as the screen reads it.
+  return getRun(prisma, ctx, id);
 }
 
 export async function discardRun(prisma, ctx, id) {
@@ -261,4 +317,14 @@ export async function annualStatement(prisma, ctx, year) {
   const header = ['annee', 'matricule', 'numero_securite_sociale', 'nom', 'mois_payes', 'brut', 'assiette_cotisations', 'cotisations_salariales', 'imposable', 'irg_retenu', 'net'];
   const lines = [...rows.values()].map((r) => [year, r.matricule, r.secu, r.nom, r.mois, money(r.brut), money(r.assiette), money(r.cotisations), money(r.imposable), money(r.irg), money(r.net)].map(csvCell).join(';'));
   return `\uFEFF${[header.join(';'), ...lines].join('\r\n')}\r\n`;
+}
+
+/** complement 3: checks a seal printed on a bulletin against the organisation's validated runs. */
+export async function verifySeal(prisma, ctx, seal) {
+  const runs = await prisma.finPayrollRun.findMany({ where: { businessId: ctx.business.id, status: { in: SEALED } }, include: runInclude });
+  for (const run of runs) {
+    const slip = run.slips.find((s) => slipSeal(run, s) === seal);
+    if (slip) return { valide: true, periode: run.period, salarie: slip.employee?.fullName ?? null, net: slip.net, valideLe: run.validatedAt };
+  }
+  return { valide: false };
 }

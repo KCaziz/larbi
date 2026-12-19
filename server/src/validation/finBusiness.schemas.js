@@ -626,6 +626,59 @@ export const partnerRequestSchema = z
   })
   .strict();
 
+// complement 3, 02: the individual file of an employee (every field optional; null clears it).
+const dayText = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const employeeDossierSchema = z
+  .object({
+    birthDate: dayText.nullable().optional(),
+    address: optionalText(300),
+    phone: optionalText(40),
+    nationality: optionalText(80),
+    cddReason: optionalText(200),
+    cddEndsAt: dayText.nullable().optional(),
+    trialEndsAt: dayText.nullable().optional(),
+    classification: optionalText(80),
+    weeklyHours: z.number().min(0).max(80).nullable().optional(),
+    affiliatedAt: dayText.nullable().optional(),
+    affiliationProof: optionalText(120),
+    site: optionalText(120),
+    service: optionalText(120),
+    costCentre: optionalText(60),
+    bankName: optionalText(120),
+    rib: z.string().trim().regex(/^[0-9 ]{20,30}$/).nullable().optional(),
+    medicalAt: dayText.nullable().optional(),
+    safetyTrainingAt: dayText.nullable().optional(),
+    equipmentAt: dayText.nullable().optional(),
+    rulesAt: dayText.nullable().optional(),
+    exitReason: z.enum(['demission', 'fin_cdd', 'licenciement', 'rupture', 'retraite', 'deces', 'autre']).nullable().optional(),
+    noticeDays: z.number().int().min(0).max(365).nullable().optional(),
+    finalPayAt: dayText.nullable().optional(),
+    certificateAt: dayText.nullable().optional(),
+    socialExitAt: dayText.nullable().optional(),
+  })
+  .strict();
+
+// complement 3, 01: the employer file.
+export const employerFileSchema = z
+  .object({
+    version: z.number().int().min(0),
+    cnasNumber: optionalText(40),
+    cnasAgency: optionalText(120),
+    cnasSince: dayText.nullable().optional(),
+    affiliationProof: optionalText(120),
+    convention: optionalText(200),
+    establishment: optionalText(160),
+    managerStatus: z.enum(['cnas', 'casnos', 'a_qualifier']).nullable().optional(),
+    managerMandate: optionalText(300),
+    rightToEmploy: z.boolean().nullable().optional(),
+    // complement 3: the premiums of the collective agreement, in % of the hourly rate (none is set by law).
+    nightPremium: z.number().min(0).max(300).nullable().optional(),
+    holidayPremium: z.number().min(0).max(300).nullable().optional(),
+  })
+  .strict();
+
+export const hrDashboardQuerySchema = z.object({ from: isoDate.optional(), to: isoDate.optional(), site: z.string().trim().min(1).max(120).optional() }).strict();
+
 export const employeeSchema = z
   .object({
     fullName: shortText(160),
@@ -641,10 +694,14 @@ export const employeeSchema = z
     employeeNumber: optionalText(30),
     baseSalary: amount.optional().nullable(),
     partTime: z.boolean().optional(),
+    dossier: employeeDossierSchema.optional(),
   })
   .strict();
 
+// complement 3, « Paie et RH » (dossier salarié): a change of the contract may be an amendment (« avenant »),
+// signed on a date with its subject; it is kept in the employee's contract history with the fields it changed.
 export const updateEmployeeSchema = employeeSchema
+  .extend({ amendment: z.object({ signedAt: dayText, subject: shortText(200) }).strict().optional() })
   .partial()
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
@@ -738,6 +795,8 @@ export const payrollConditionsSchema = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 export const payrollRunSchema = z.object({ period }).strict();
+// complement 3: a step of the run, with the controller's note (« écarts justifiés »); an empty body is accepted.
+export const payrollStepSchema = z.preprocess((v) => v ?? {}, z.object({ note: optionalText(300) }).strict());
 
 const accountCode = z
   .string()
@@ -819,7 +878,10 @@ export const smallEntityClosingSchema = z
   })
   .strict();
 export const staffQuerySchema = z.object({ month: period.optional() }).strict();
-export const timesheetSchema = z.object({ workedOn: day, hours: z.number().min(0).max(24), overtimeHours: z.number().min(0).max(24).optional(), note: optionalText(300) }).strict();
+export const payrollSealSchema = z.object({ seal: z.string().regex(/^[0-9a-f]{64}$/) }).strict();
+export const timesheetSchema = z
+  .object({ workedOn: day, hours: z.number().min(0).max(24), overtimeHours: z.number().min(0).max(24).optional(), nightHours: z.number().min(0).max(24).optional(), holidayHours: z.number().min(0).max(24).optional(), note: optionalText(300) })
+  .strict();
 export const skillSchema = z.object({ skill: shortText(120), level: z.number().int().min(1).max(4) }).strict();
 export const trainingSchema = z.object({ title: shortText(160), provider: optionalText(160), employeeId: z.string().uuid().optional().nullable(), plannedAt: day, cost: amount.optional().nullable() }).strict();
 export const trainingStatusSchema = z.object({ status: z.enum(TRAINING_STATUSES) }).strict();
@@ -839,7 +901,7 @@ export const bankMatchSchema = z.object({ lineId: z.string().uuid().nullable() }
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const partnerSpaceSchema = z.object({ name: shortText(160), kind: z.enum(SPACE_KINDS), licences: z.number().int().min(0).max(1_000_000).optional(), anonymityThreshold: z.number().int().min(1).max(100).optional() }).strict();
 export const partnerSpaceUpdateSchema = z.object({ name: shortText(160).optional(), licences: z.number().int().min(0).max(1_000_000).optional(), anonymityThreshold: z.number().int().min(1).max(100).optional(), active: z.boolean().optional() }).strict();
-export const partnerSpaceMemberSchema = z.object({ email: z.string().trim().email().max(254), role: z.enum(['manager', 'controller', 'member']).optional() }).strict();
+export const partnerSpaceMemberSchema = z.object({ email: z.string().trim().email().max(254), role: z.enum(['manager', 'controller', 'member', 'expert', 'auditor']).optional() }).strict();
 export const platformLinkSchema = z.object({ spaceId: z.string().uuid().nullable() }).strict();
 export const campaignReportSchema = z.object({ from: isoDay, to: isoDay }).strict();
 export const partnerAnswerSchema = z.object({ body: z.string().trim().min(1).max(3000), replyToId: z.string().uuid().optional().nullable() }).strict();
@@ -965,6 +1027,8 @@ export const firmMandateSchema = z
     documents: z.boolean(),
     finance: z.boolean(),
     financing: z.boolean(),
+    payroll: z.boolean().optional(),
+    filing: z.boolean().optional(),
     purpose: shortText(240),
     startsAt: isoDay.optional(),
     endsAt: isoDay.nullable().optional(),
@@ -976,8 +1040,66 @@ export const firmDossierSchema = z
   .object({ dossierStatus: z.enum(['to_start', 'in_progress', 'review', 'done']).optional(), assignedMemberId: z.string().uuid().nullable().optional() })
   .strict()
   .refine((body) => body.dossierStatus !== undefined || body.assignedMemberId !== undefined, { message: 'Nothing to change' });
-export const firmMemberRoleSchema = z.object({ role: z.enum(['manager', 'controller', 'member']) }).strict();
-export const firmMemberAddSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), role: z.enum(['manager', 'controller', 'member']) }).strict();
+const FIRM_ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
+export const firmMemberRoleSchema = z.object({ role: z.enum(FIRM_ROLES) }).strict();
+export const firmMemberAddSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), role: z.enum(FIRM_ROLES) }).strict();
+// complement 3 (2026-12-19), 02 « Espace cabinet » and 03 « Circuit de validation ».
+export const firmBooksSchema = z.object({ businessId: z.string().uuid().nullable() }).strict();
+export const firmMfaSchema = z.object({ requireMfa: z.boolean() }).strict();
+export const firmQualitySchema = z.object({ quality: z.enum(['comptable', 'expert_comptable', 'cac']), ref: shortText(80) }).strict();
+export const firmQualityDecisionSchema = z.object({ approve: z.boolean() }).strict();
+const missionTask = z.object({ id: z.string().max(20).optional(), title: shortText(200), dueAt: isoDay.nullable().optional(), assigneeId: z.string().uuid().nullable().optional(), plannedHours: z.number().min(0).max(10000).nullable().optional(), done: z.boolean().optional() }).strict();
+export const firmMissionSchema = z
+  .object({
+    mandateId: z.string().uuid(),
+    kind: z.enum(['tenue', 'revision', 'comptes', 'fiscalite', 'paie', 'conseil', 'audit']),
+    title: shortText(160),
+    startsAt: isoDay.nullable().optional(),
+    endsAt: isoDay.nullable().optional(),
+    leadMemberId: z.string().uuid().nullable().optional(),
+    feeMode: z.enum(['forfait', 'temps']),
+    feeAmount: amount.nullable().optional(),
+    hourlyRate: amount.nullable().optional(),
+    tasks: z.array(missionTask).max(100).optional(),
+  })
+  .strict();
+export const firmMissionUpdateSchema = z
+  .object({
+    version: z.number().int().min(1).optional(),
+    title: shortText(160).optional(),
+    startsAt: isoDay.nullable().optional(),
+    endsAt: isoDay.nullable().optional(),
+    leadMemberId: z.string().uuid().nullable().optional(),
+    feeMode: z.enum(['forfait', 'temps']).optional(),
+    feeAmount: amount.nullable().optional(),
+    hourlyRate: amount.nullable().optional(),
+    tasks: z.array(missionTask).max(100).optional(),
+    status: z.enum(['planned', 'in_progress', 'review', 'delivered', 'closed']).optional(),
+    closingNote: z.string().trim().min(3).max(2000).optional(),
+  })
+  .strict()
+  .refine((b) => Object.keys(b).some((k) => k !== 'version'), { message: 'Nothing to change' });
+export const firmTimeSchema = z.object({ day: isoDay, hours: z.number().positive().max(24), activity: shortText(200) }).strict();
+export const closingStepSchema = z.preprocess(
+  (v) => v ?? {},
+  z
+    .object({
+      version: z.number().int().min(0).optional(),
+      key: z.enum(['achats', 'ventes', 'stocks', 'immobilisations', 'tresorerie', 'paie', 'capitaux']).optional(),
+      state: z.enum(['a_faire', 'fait', 'sans_objet']).optional(),
+      responsable: z.string().trim().max(120).nullable().optional(),
+      conclusion: z.string().trim().max(2000).nullable().optional(),
+      comment: z.string().trim().max(500).optional(),
+      reason: z.string().trim().min(3).max(500).optional(),
+      reference: z.string().trim().min(1).max(80).optional(),
+      proof: z.string().trim().min(1).max(300).optional(),
+      filedAt: isoDay.optional(),
+      dueAmount: amount.nullable().optional(),
+      amount: z.number().int().positive().max(MAX_STORED_AMOUNT).optional(),
+      paidAt: isoDay.optional(),
+    })
+    .strict(),
+);
 export const firmPieceSchema = z
   .object({ mandateId: z.string().uuid(), period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), dueAt: isoDay.nullable().optional() })
   .strict();
@@ -1010,5 +1132,39 @@ export const aeStepSchema = z.object({ done: z.boolean() }).strict();
 // R44-07: the publics of the référentiel retained, and the state of one action of its checklists.
 export const checklistPublicsSchema = z.object({ publics: z.array(z.enum(REFERENTIEL_PUBLICS)).min(1).max(MAX_CHECKLIST_PUBLICS) }).strict();
 export const checklistFormSchema = z.object({ forme: z.enum(REFERENTIEL_FORMS).nullable() }).strict();
+// test.txt « partiel » (2026-12-19): a task of the organisation.
+export const orgTaskSchema = z
+  .object({ title: z.string().trim().min(1).max(200), origin: z.string().max(40).optional().nullable(), owner: optionalText(120), dueAt: z.coerce.date().optional().nullable(), note: optionalText(500) })
+  .strict();
+export const orgTaskUpdateSchema = z
+  .object({ version: z.number().int().min(1), title: z.string().trim().min(1).max(200).optional(), owner: optionalText(120), dueAt: z.coerce.date().optional().nullable(), note: optionalText(500), status: z.enum(['todo', 'doing', 'done']).optional() })
+  .strict();
 export const checklistActionSchema = z.object({ etat: z.enum(CHECKLIST_STATES), note: optionalText(300) }).strict();
 
+
+// complement 3, espace cabinet partie 06: API tokens, webhooks, and the calls of a firm's software.
+const API_SCOPE_LIST = ['entities', 'accounts', 'entries.read', 'entries.write', 'invoices', 'trial-balance', 'statements', 'declarations', 'documents', 'periods'];
+const WEBHOOK_EVENT_LIST = ['entry.created', 'entry.validated', 'period.closed', 'declaration.visa_2', 'regulation.updated'];
+export const firmApiTokenSchema = z.object({ name: shortText(80), scopes: z.array(z.enum(API_SCOPE_LIST)).min(1).max(API_SCOPE_LIST.length), days: z.number().int().min(1).max(730).nullable().optional() }).strict();
+export const firmWebhookSchema = z.object({ url: z.string().trim().url().max(500), events: z.array(z.enum(WEBHOOK_EVENT_LIST)).min(1).max(WEBHOOK_EVENT_LIST.length) }).strict();
+export const firmWebhookUpdateSchema = z.object({ active: z.boolean().optional(), events: z.array(z.enum(WEBHOOK_EVENT_LIST)).min(1).max(WEBHOOK_EVENT_LIST.length).optional() }).strict();
+const apiDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const apiRangeQuerySchema = z.object({ from: apiDay.optional(), to: apiDay.optional(), status: z.enum(['draft', 'validated']).optional(), journal: z.enum(LEDGER_JOURNALS).optional(), year: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
+// An entry sent by a software: the screen's entry, plus its own reference to refuse a second import of it.
+export const apiEntrySchema = ledgerEntrySchema.extend({ externalId: optionalText(80) });
+
+// 2026-12-19: simple electronic signatures.
+const signable = z.enum(['document', 'bulletin']);
+export const signatureQuerySchema = z.object({ objet: signable, id: z.string().uuid() }).strict();
+export const signatureSchema = z
+  .object({
+    objet: signable,
+    id: z.string().uuid(),
+    mode: z.enum(['trace', 'nom']),
+    trace: z.string().max(200_000).optional(),
+    nom: z.string().trim().min(2).max(160).optional(),
+    password: z.string().min(1).max(200),
+    code: z.string().regex(/^\d{6}$/).optional(),
+  })
+  .strict()
+  .refine((b) => (b.mode === 'trace' ? Boolean(b.trace) : Boolean(b.nom)), { message: 'The drawn signature or the typed name', path: ['mode'] });

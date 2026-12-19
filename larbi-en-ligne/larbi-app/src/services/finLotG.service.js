@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
+import { contractHistoryLine, dossierAlerts, dossierView, mergeDossier } from './finHrFile.service.js';
 
 /**
  * P13-05, lot G (2026-11-24) — the modules that need no regulatory value:
@@ -140,6 +141,8 @@ export async function listEmployees(prisma, ctx, query = {}) {
       ...e,
       // DRT-005: the salary is an amount; only those who read payroll see it.
       baseSalary: ctx.permissions.includes('payroll.read') ? e.baseSalary : undefined,
+      dossier: dossierView(e, ctx),
+      alertes: dossierAlerts(e, employees),
       conges: leaveBalance(e, e.absences),
       absences: e.absences.map((a) => ({ ...a, peutDecider: a.status === 'requested' && a.createdById !== me && ctx.permissions.includes('hr.manage') })),
     })),
@@ -149,8 +152,10 @@ export async function listEmployees(prisma, ctx, query = {}) {
 
 export async function createEmployee(prisma, ctx, body) {
   if (body.baseSalary !== undefined && !ctx.permissions.includes('payroll.manage')) throw new HttpError(403, 'The salary belongs to payroll', { reason: 'roleForbidden' });
+  const data = { ...body };
+  if (body.dossier) data.dossier = mergeDossier({ dossier: null }, body.dossier, ctx);
   return prisma.$transaction(async (tx) => {
-    const employee = await tx.finBusinessEmployee.create({ data: { businessId: ctx.business.id, ...body } });
+    const employee = await tx.finBusinessEmployee.create({ data: { businessId: ctx.business.id, ...data } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'employee.created', objectType: 'employee', objectId: employee.id, details: {} });
     return employee;
   });
@@ -168,7 +173,15 @@ export async function updateEmployee(prisma, ctx, id, body, ifMatch) {
   if (body.baseSalary !== undefined && !ctx.permissions.includes('payroll.manage')) throw new HttpError(403, 'The salary belongs to payroll', { reason: 'roleForbidden' });
   if (body.endedAt && new Date(body.endedAt) < new Date(body.startedAt ?? employee.startedAt)) throw new HttpError(422, 'An exit follows the entry', { reason: 'datesOutOfOrder' });
   return prisma.$transaction(async (tx) => {
-    const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...body, version: { increment: 1 } } });
+    const { amendment: _amendment, ...data } = body;
+    if (body.dossier) data.dossier = mergeDossier(employee, body.dossier, ctx);
+    // complement 3: every change of the contract, and every amendment, is kept in the contract history.
+    const line = contractHistoryLine(employee, body, ctx);
+    if (line) {
+      const base = data.dossier ?? employee.dossier ?? {};
+      data.dossier = { ...base, historique: [...(base.historique ?? []), line] };
+    }
+    const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: body.endedAt ? 'employee.left' : 'employee.updated', objectType: 'employee', objectId: id, details: { fields: Object.keys(body) } });
     return updated;
   });

@@ -105,7 +105,10 @@ export const changePasswordSchema = z
 export const forgotPasswordSchema = z.object({ email, locale: z.enum(['fr', 'en', 'ar']).optional() }).strict();
 export const resetPasswordSchema = z.object({ token: z.string().min(10).max(300), password: z.string().min(8).max(72) }).strict();
 
-export const loginSchema = z.object({ email, password: z.string().min(1).max(72) }).strict();
+export const loginSchema = z.object({ email, password: z.string().min(1).max(72), code: z.string().regex(/^\d{6}$/).optional() }).strict();
+// complement 3: two-factor sign-in.
+export const mfaCodeSchema = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
+export const mfaDisableSchema = z.object({ password: z.string().min(1).max(72), code: z.string().regex(/^\d{6}$/) }).strict();
 
 // R22: opening another space.
 export const openSpaceSchema = z

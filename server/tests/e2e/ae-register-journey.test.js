@@ -1,0 +1,81 @@
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { Browser, findChrome, startSite } from '../helpers/browser.js';
+import { boot } from '../helpers/server.js';
+import { SERVER_DIR } from '../helpers/env.js';
+
+// 2026-12-19 (« pour les auto-entrepreneurs la comptabilisation se fait mal »): an auto-entrepreneur invoices without
+// VAT, finds the register of its receipts and expenses with the IFU worked by hand, and its G12 is no longer at 0.
+
+const fr = JSON.parse(readFileSync(path.resolve(SERVER_DIR, '../client/src/i18n/locales/fr.json'), 'utf8'));
+const R = fr.business.register;
+const y = new Date().getUTCFullYear();
+const DA = (n) => n * 100;
+
+describe('the auto-entrepreneur register, end to end', { skip: findChrome() ? false : 'no Chrome/Chromium found (set CHROME_PATH)' }, () => {
+  let t;
+  let site;
+  let b;
+  const digits = (selector) => b.ev(`(document.querySelector(${JSON.stringify(selector)})?.textContent ?? '').replace(/\\D/g, '')`);
+
+  before(async () => {
+    t = await boot();
+    await t.reset();
+    const owner = await t.adult({ name: 'Samia Conseil', finCurrency: 'DZD', finOnboardedAt: new Date() });
+    const ae = (await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Samia AE', currency: 'DZD', publicKey: 'PUB-02' } })).body.entreprise.id;
+    let n = 0;
+    const ok = async (method, p, json) => {
+      const res = await t.request(method, `/fin/entreprise${p}`, { user: owner, headers: { 'X-Organisation': ae, 'Idempotency-Key': `ae-e2e-${n++}` }, json });
+      assert.ok(res.status < 400, `${method} ${p} → ${res.status} ${JSON.stringify(res.body).slice(0, 200)}`);
+      return res.body;
+    };
+    const day = (m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const a = (await ok('POST', '/documents', { kind: 'sale', label: 'Site vitrine', issuedAt: day(1, 5), amountExcl: DA(400000), taxAmount: 0, currency: 'DZD' })).document;
+    await ok('POST', `/documents/${a.id}/reglements`, { value: DA(250000), receivedAt: day(1, 20), currency: 'DZD', method: 'virement' });
+    const p = (await ok('POST', '/documents', { kind: 'purchase', number: 'F-77', label: 'Ordinateur', issuedAt: day(1, 6), amountExcl: DA(84000), taxAmount: DA(16000), currency: 'DZD' })).document;
+    await ok('POST', `/documents/${p.id}/reglements`, { value: DA(100000), receivedAt: day(1, 7), currency: 'DZD', method: 'cheque' });
+
+    site = await startSite(t.baseUrl);
+    b = await Browser.launch({ width: 1200, height: 1400 });
+    await b.goto(`${site.url}/a-propos`);
+    await b.ev(`localStorage.setItem('lang', 'fr'); localStorage.setItem('fincludia.organisation', ${JSON.stringify(ae)}); true`);
+    await b.clearCookies();
+    await b.send('Network.setCookie', { name: 'session', value: t.signSession(owner.id), url: site.url, httpOnly: true });
+  });
+
+  after(async () => {
+    await b?.close();
+    site?.stop();
+    await t.close();
+  });
+
+  test('the sale form offers no VAT under the IFU', async () => {
+    await b.goto(`${site.url}/pro/ventes`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-no-vat')", 'the no-VAT note', 20_000));
+    assert.equal(await b.ev("!!document.querySelector('#business-tax')"), false, 'no VAT field on a sale');
+    assert.ok((await b.ev('document.body.textContent')).includes(fr.business.inv.noVatUnderIfu));
+  });
+
+  test('the register, the IFU at its minimum, the PE statements behind C02', async () => {
+    await b.goto(`${site.url}/pro/comptabilite`);
+    assert.ok(await b.waitText(R.title, 20_000), 'the register under Comptabilité');
+    assert.ok(await b.waitFor("!!document.querySelector('#register-summary tr[data-figure=ca] td')", 'the summary', 15_000));
+    assert.equal(await digits('#register-summary tr[data-figure=ca] td'), String(DA(400000)), 'turnover invoiced');
+    assert.equal(await digits('#register-summary tr[data-figure=encaisse] td'), String(DA(250000)), 'receipts collected');
+    assert.equal(await digits('#register-summary tr[data-figure=depenses] td'), String(DA(100000)), 'expenses paid TTC');
+    assert.equal(await digits('#register-summary tr[data-figure=solde] td'), String(DA(150000)));
+    // 400 000 × 0,5 % = 2 000, below the minimum: 10 000.
+    assert.equal(await digits('#register-summary tr[data-figure=ifu] td'), String(DA(10000)));
+    assert.equal(await digits('#register-summary tr[data-figure=casnos] td'), String(DA(24000)));
+    assert.equal(await b.ev("document.querySelectorAll('#register-receipts tr[data-register-line]').length"), 1);
+    assert.equal(await b.ev("document.querySelectorAll('#register-expenses tr[data-register-line]').length"), 1);
+    assert.ok(await b.waitFor("!!document.querySelector('#register-c02')", 'PE states not imposed on an auto-entrepreneur', 5000));
+    assert.equal(await b.ev("!!document.querySelector('#small-pe03')"), false);
+    await b.ev("document.querySelector('#register-title').scrollIntoView(); true");
+    await b.shot('auto-entrepreneur-registre');
+    await b.clickWhere(`e => e.tagName === 'BUTTON' && e.textContent.includes(${JSON.stringify(R.c02Show)})`);
+    assert.ok(await b.waitFor("!!document.querySelector('#small-entity-title')", 'the PE statements on request', 10_000));
+  });
+});

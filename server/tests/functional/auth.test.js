@@ -46,7 +46,7 @@ describe('registration', () => {
     const body = valid();
     const res = await register(body);
     assert.equal(res.status, 201);
-    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'firstName', 'id', 'identity', 'identityMissing', 'lastName', 'name', 'proIdentityRequired', 'profileKind', 'role', 'solutions', 'spaces']);
+    assert.deepEqual(Object.keys(res.body.user).sort(), ['accessLevel', 'accountType', 'email', 'firstName', 'id', 'identity', 'identityMissing', 'lastName', 'mfa', 'name', 'proIdentityRequired', 'profileKind', 'role', 'solutions', 'spaces']);
     assert.equal(res.body.user.role, 'user');
     assert.equal(res.body.user.accessLevel, 'standard');
     assert.ok(!res.text.includes('passwordHash'));

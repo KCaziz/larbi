@@ -383,3 +383,16 @@ export function checkVersion(row, ifMatch) {
     throw new HttpError(412, 'Changed since you read it', { reason: 'versionMismatch', version: row.version });
   }
 }
+
+/**
+ * complement 3: the context of a person on one of their own organisations, outside a request — used by the firm's
+ * space to invoice its fees in its own books. Only an active owner or finance manager, and only for what the
+ * organisation's public opens.
+ */
+export async function ownOrganizationContext(prisma, userId, businessId, action) {
+  const member = await prisma.finOrganizationMember.findFirst({ where: { userId, businessId, status: 'active', role: { in: ['owner', 'finance_manager'] }, business: live }, include: { business: true, mandates: true } });
+  if (!member) throw new HttpError(404, 'Organisation not found', { reason: 'organisationNotFound' });
+  const publicKey = member.business.publicKey ?? null;
+  if (!PERMISSIONS[action]?.includes(member.role) || !actionOpenToRole(action, publicKey, member.role)) throw new HttpError(403, 'Your role does not allow this', { reason: 'roleForbidden', role: member.role });
+  return { business: member.business, member, role: member.role, permissions: permissionsOf(member.role).filter((name) => actionOpenToRole(name, publicKey, member.role)), modules: modulesOf(publicKey) };
+}

@@ -68,7 +68,7 @@ import {
   updateProgram,
   validateReport,
 } from '../services/finPartnerPortal.service.js';
-import { annualStatement, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, setConditions, simulatePayslip, updateSlip } from '../services/finPayrollRun.service.js';
+import { annualStatement, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, setConditions, simulatePayslip, updateSlip, verifySeal } from '../services/finPayrollRun.service.js';
 import { addCandidate, createTraining, createVacancy, decideTimesheet, moveCandidate, recordTimesheet, removeCandidate, removeSkill, setSkill, staffOverview, updateTraining, updateVacancy } from '../services/finStaff.service.js';
 import { autoMatch, bankView, closeYear, createAsset, disposeAsset, importBankStatement, listAssets, matchBankLine, proposeDepreciation } from '../services/finLedgerClose.service.js';
 import {
@@ -89,6 +89,7 @@ import {
   updateEntry,
 } from '../services/finLedger.service.js';
 import { copilot, searchBusiness, simulate, simulatorCatalogue } from '../services/finBusinessTools.service.js';
+import { getEmployerFile, hrDashboard, saveEmployerFile } from '../services/finHrFile.service.js';
 import { addOperationCost, createOperation, listOperations, operationScenario, receiveOperation, setOperationPiece, tradeReferences, updateOperation } from '../services/finTrade.service.js';
 import {
   businessCashPlan,
@@ -541,6 +542,18 @@ export async function getEmployees(req, res) {
   res.json(await listEmployees(prisma, await resolve(req, 'hr.read'), req.query));
 }
 
+export async function getEmployerFileOf(req, res) {
+  res.json(await getEmployerFile(prisma, await resolve(req, 'hr.read')));
+}
+
+export async function putEmployerFile(req, res) {
+  res.json(await saveEmployerFile(prisma, await resolve(req, 'hr.manage'), req.body));
+}
+
+export async function getHrDashboard(req, res) {
+  res.json(await hrDashboard(prisma, await resolve(req, 'hr.read'), req.query));
+}
+
 export async function postEmployee(req, res) {
   res.status(201).json({ salarie: await createEmployee(prisma, await resolve(req, 'hr.manage'), req.body) });
 }
@@ -615,6 +628,10 @@ export async function getPayrollRun(req, res) {
   res.json({ lot: await getRun(prisma, await resolve(req, 'payroll.read'), req.params.id) });
 }
 
+export async function postPayrollSealCheck(req, res) {
+  res.json(await verifySeal(prisma, await resolve(req, 'payroll.read'), req.body.seal));
+}
+
 export async function deletePayrollRun(req, res) {
   res.json(await discardRun(prisma, await resolve(req, 'payroll.manage'), req.params.id));
 }
@@ -624,7 +641,7 @@ export async function putPayslip(req, res) {
 }
 
 export async function postPayrollStep(req, res) {
-  res.json({ lot: await moveRun(prisma, await resolve(req, 'payroll.manage'), req.params.id, req.params.step, req.get('if-match')) });
+  res.json({ lot: await moveRun(prisma, await resolve(req, 'payroll.manage'), req.params.id, req.params.step, req.get('if-match'), req.body ?? {}) });
 }
 
 // ---- accounting (ECR-0108, 0243 to 0250, 0330) ------------------------------------------------------

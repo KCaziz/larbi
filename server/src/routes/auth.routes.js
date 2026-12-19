@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { changePassword, forgotPassword, login, logout, me, postResetPassword, postSpace, putIdentity, register, updateMe } from '../controllers/auth.controller.js';
+import { changePassword, forgotPassword, login, logout, me, postMfaDisable, postMfaEnable, postMfaSetup, postResetPassword, postSpace, putIdentity, register, updateMe } from '../controllers/auth.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { authLimiter, newsletterLimiter, newsletterLinkLimiter } from '../middleware/rateLimit.js';
 import { validateBody } from '../middleware/validate.js';
-import { changePasswordSchema, forgotPasswordSchema, loginSchema, resetPasswordSchema, openSpaceSchema, registerSchema, updateMeSchema, identitySchema } from '../validation/auth.schemas.js';
+import { changePasswordSchema, forgotPasswordSchema, loginSchema, mfaCodeSchema, mfaDisableSchema, resetPasswordSchema, openSpaceSchema, registerSchema, updateMeSchema, identitySchema } from '../validation/auth.schemas.js';
 import { emptyBodySchema } from '../validation/finNotification.schemas.js';
 
 const router = Router();
@@ -22,5 +22,9 @@ router.patch('/me', requireAuth, validateBody(updateMeSchema), updateMe);
 router.put('/me/identite', requireAuth, validateBody(identitySchema), putIdentity);
 router.post('/espaces', requireAuth, validateBody(openSpaceSchema), postSpace);
 router.post('/password', requireAuth, authLimiter, validateBody(changePasswordSchema), changePassword);
+// complement 3: two-factor sign-in.
+router.post('/mfa/preparer', requireAuth, validateBody(emptyBodySchema), postMfaSetup);
+router.post('/mfa/activer', requireAuth, authLimiter, validateBody(mfaCodeSchema), postMfaEnable);
+router.post('/mfa/desactiver', requireAuth, authLimiter, validateBody(mfaDisableSchema), postMfaDisable);
 
 export default router;

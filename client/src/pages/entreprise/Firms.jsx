@@ -14,12 +14,13 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // and gives it a mandate — scope, purpose, dates, explicit consent — and can
 // revoke it at once. The firm's requests for documents are answered here, and
 // its validated reviews are read here; its drafts stay the firm's own.
-const SCOPES = ['documents', 'finance', 'financing'];
+// complement 3, 02: payroll and filing are two scopes apart.
+const SCOPES = ['documents', 'finance', 'financing', 'payroll', 'filing'];
 
 export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
   const { t, i18n } = useTranslation();
   const data = useApi('/fin/entreprise/cabinets');
-  const [form, setForm] = useState({ spaceId: '', documents: true, finance: false, financing: false, purpose: '', startsAt: '', endsAt: '', consent: false });
+  const [form, setForm] = useState({ spaceId: '', documents: true, finance: false, financing: false, payroll: false, filing: false, purpose: '', startsAt: '', endsAt: '', consent: false });
   const [key, setKey] = useState(newIdempotencyKey);
   const [answers, setAnswers] = useState({});
   const [message, setMessage] = useState(null);
@@ -50,6 +51,8 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
             documents: form.documents,
             finance: form.finance,
             financing: form.financing,
+            payroll: form.payroll,
+            filing: form.filing,
             purpose: form.purpose.trim(),
             ...(form.startsAt ? { startsAt: form.startsAt } : {}),
             ...(form.endsAt ? { endsAt: form.endsAt } : {}),
@@ -60,7 +63,7 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
       'firm.mandateGranted',
     );
     if (ok) {
-      setForm({ spaceId: '', documents: true, finance: false, financing: false, purpose: '', startsAt: '', endsAt: '', consent: false });
+      setForm({ spaceId: '', documents: true, finance: false, financing: false, payroll: false, filing: false, purpose: '', startsAt: '', endsAt: '', consent: false });
       setKey(newIdempotencyKey());
     }
   };

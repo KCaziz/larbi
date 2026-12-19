@@ -47,6 +47,14 @@ describe('payroll and accounting on default rules', () => {
     assert.equal(view.provisional, true, 'default rules: provisional');
     assert.equal(view.slips[0].gross, DA(50000));
     assert.equal(view.slips[0].employeeContrib, DA(4500));
+    // complement 3: control by another person than the preparer, compared with the previous run, then approval.
+    assert.equal((await call('POST', `/paie/lots/${run.id}/valider`, {}, hr)).body.error.details.reason, 'invalidTransition', 'the control comes first');
+    assert.equal((await call('POST', `/paie/lots/${run.id}/controler`)).body.error.details.reason, 'secondPersonRequired');
+    const controlled = await call('POST', `/paie/lots/${run.id}/controler`, { note: 'écarts vus' }, hr);
+    assert.equal(controlled.status, 200);
+    assert.equal(controlled.body.lot.status, 'controlled');
+    assert.equal(controlled.body.lot.controlNote, 'écarts vus');
+    assert.equal(controlled.body.lot.comparaison, null, 'no previous run to compare');
     assert.equal((await call('POST', `/paie/lots/${run.id}/valider`)).body.error.details.reason, 'secondPersonRequired');
     assert.equal((await call('POST', `/paie/lots/${run.id}/valider`, {}, hr)).status, 200);
 

@@ -3,7 +3,7 @@ import { KeyRound } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/useAuth.js';
-import { errorKey } from '../../lib/api.js';
+import { ApiError, errorKey } from '../../lib/api.js';
 import { homeAfterSignIn } from '../../config/spaces.js';
 import AuthAside from '../../components/layout/AuthAside.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -11,7 +11,7 @@ import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
-const initialForm = { email: '', password: '' };
+const initialForm = { email: '', password: '', code: '' };
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -23,6 +23,8 @@ export default function LoginPage() {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  // complement 3: two-factor sign-in — the code is asked once the password is right.
+  const [needsCode, setNeedsCode] = useState(false);
 
   // Where the user was headed before being sent here by the route guard.
   // R22: otherwise the account's own space, or the choice when it has several.
@@ -48,10 +50,15 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const signedIn = await login({ email: form.email, password: form.password });
+      const signedIn = await login({ email: form.email, password: form.password, ...(needsCode && form.code ? { code: form.code.trim() } : {}) });
       navigate(location.state?.from ?? homeAfterSignIn(signedIn), { replace: true });
     } catch (err) {
-      setError(t(errorKey(err, { 401: 'auth.login.invalidCredentials' })));
+      const reason = err instanceof ApiError ? err.details?.reason : null;
+      if (reason === 'mfaRequired') {
+        setNeedsCode(true);
+        setError(needsCode ? t('auth.login.mfaMissing') : null);
+      } else if (reason === 'mfaInvalid') setError(t('auth.login.mfaInvalid'));
+      else setError(t(errorKey(err, { 401: 'auth.login.invalidCredentials' })));
       setSubmitting(false);
     }
   };
@@ -88,6 +95,14 @@ export default function LoginPage() {
                 onChange={handleChange}
               />
             </div>
+
+            {needsCode && (
+              <div className="form-field">
+                <label htmlFor="code">{fieldLabel(t('auth.login.mfaLabel'))}</label>
+                <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={form.code} onChange={handleChange} autoFocus />
+                <p className="fin-hint">{t('auth.login.mfaHelp')}</p>
+              </div>
+            )}
 
             {error && (
               <p className="form-status form-status-error" role="alert">

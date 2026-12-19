@@ -16,7 +16,35 @@ export const COST_BASES = ['usage', 'produced', 'sold', 'revenue'];
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0);
-const EMPTY = { products: [], centres: [], reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 } };
+const EMPTY = { products: [], centres: [], activities: [], reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 } };
+
+/**
+ * SCF manual 9.3 « Méthode ABC — coût par activité », a separate exercise: each indirect activity's cost divided by its
+ * driver's volume gives the driver's unit cost, charged to each product by the drivers it consumes. « Contrôle : la
+ * somme des coûts imputés égale le coût des activités » — an activity with a cost and no driver volume is named, never
+ * spread by revenue (« éviter une clé arbitraire par chiffre d'affaires »).
+ */
+export function computeAbc(products, activities = []) {
+  if (activities.length === 0) return null;
+  const rows = activities.map((a) => {
+    const volume = sum(products, (p) => Number(a.usage?.[p.id] ?? 0));
+    const unitCost = volume > 0 ? a.cost / volume : null;
+    return {
+      id: a.id,
+      name: a.name,
+      driver: a.driver,
+      cost: r2(a.cost),
+      volume: r2(volume),
+      unitCost: unitCost === null ? null : r2(unitCost),
+      perProduct: Object.fromEntries(products.map((p) => [p.id, unitCost === null ? null : r2(unitCost * Number(a.usage?.[p.id] ?? 0))])),
+    };
+  });
+  const perProduct = products.map((p) => ({ id: p.id, name: p.name, abc: r2(sum(rows, (a) => a.perProduct[p.id] ?? 0)) }));
+  const total = r2(sum(rows, (a) => a.cost));
+  const charged = r2(sum(perProduct, (p) => p.abc));
+  const notCharged = rows.filter((a) => a.cost > 0 && a.unitCost === null).map((a) => a.id);
+  return { activities: rows, products: perProduct, controls: { total, charged, balanced: Math.abs(total - charged) < 0.05 && notCharged.length === 0, notCharged } };
+}
 
 /** The calculation of one year's model: the centres' distribution, each product's costs, the reconciliation. */
 export function computeCostModel(data) {
@@ -125,6 +153,7 @@ export function computeCostModel(data) {
       autresDifferences: r2(rec.autresDifferences ?? 0),
       accounting: r2(totals.result - (rec.nonIncorporables ?? 0) + (rec.supplementaires ?? 0) + (rec.autresDifferences ?? 0)),
     },
+    abc: computeAbc(products, data.activities ?? []),
     warnings,
   };
 }
@@ -164,13 +193,17 @@ export async function saveCostModel(prisma, ctx, year, body) {
   for (const c of body.data.centres) {
     for (const to of Object.keys(c.keys ?? {})) if (!ids.has(to) || to === c.id) throw new HttpError(422, 'A key names an unknown centre', { reason: 'unknownCentre' });
   }
+  const productIds = new Set(body.data.products.map((p) => p.id));
+  for (const a of body.data.activities ?? []) {
+    for (const to of Object.keys(a.usage ?? {})) if (!productIds.has(to)) throw new HttpError(422, 'A driver names an unknown product', { reason: 'unknownProduct' });
+  }
   const current = await prisma.finBusinessCostModel.findUnique({ where: { businessId_year: { businessId: ctx.business.id, year } } });
   if (current && body.version !== current.version) throw new HttpError(409, 'The model changed meanwhile', { reason: 'versionConflict' });
   const row = await prisma.$transaction(async (tx) => {
     const saved = current
       ? await tx.finBusinessCostModel.update({ where: { id: current.id }, data: { data: body.data, version: { increment: 1 }, updatedById: ctx.member.userId } })
       : await tx.finBusinessCostModel.create({ data: { businessId: ctx.business.id, year, data: body.data, updatedById: ctx.member.userId } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'analytics.costModelSaved', objectType: 'costModel', objectId: saved.id, details: { annee: year, centres: body.data.centres.length, produits: body.data.products.length } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'analytics.costModelSaved', objectType: 'costModel', objectId: saved.id, details: { annee: year, centres: body.data.centres.length, produits: body.data.products.length, activites: body.data.activities?.length ?? 0 } });
     return saved;
   });
   return present(row, year, await booksOfYear(prisma, ctx.business.id, year));

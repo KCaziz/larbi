@@ -1,3 +1,4 @@
+import { emitFirmEvent } from './finFirmApi.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { ASSET_THRESHOLD, AUTO_ACCOUNTS, EXPENSE_ACCOUNT_OF, SCF_CODES } from '../constants/finEmployerRules.js';
 import { computed } from './finance/contract.js';
@@ -157,19 +158,31 @@ export async function setMapping(prisma, ctx, id, { account }) {
 
 // ---- entries (ECR-0244, 0247) ------------------------------------------------------------------
 
+// test.txt B5: an entry may name the project it concerns — one of this organisation's.
+async function checkProject(prisma, ctx, projectId) {
+  if (!projectId) return;
+  const found = await prisma.finBusinessProject.count({ where: { id: projectId, businessId: ctx.business.id } });
+  if (!found) throw new HttpError(422, 'This project is not one of the organisation', { reason: 'projectNotFound' });
+}
+
 export async function createEntry(prisma, ctx, body, { source = 'manual', sourceKey = null, tx: outer = null } = {}) {
   checkLines(body.lines);
   await assertOpen(outer ?? prisma, ctx.business.id, body.date);
+  await checkProject(outer ?? prisma, ctx, body.projectId);
   const write = async (tx) => {
     const number = body.number?.trim() || (await nextNumber(tx, ctx.business.id, body.journal, body.date));
     const entry = await tx.finLedgerEntry.create({
-      data: { businessId: ctx.business.id, journal: body.journal, number, date: new Date(body.date), label: body.label, status: 'draft', source, sourceKey, createdById: ctx.member.userId, lines: { create: linesData(body.lines) } },
+      data: { businessId: ctx.business.id, journal: body.journal, number, date: new Date(body.date), label: body.label, status: 'draft', source, sourceKey, projectId: body.projectId ?? null, createdById: ctx.member.userId, lines: { create: linesData(body.lines) } },
       include: lineInclude,
     });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: `ledger.${source}Entry`, objectType: 'ledgerEntry', objectId: entry.id, details: { journal: body.journal, number } });
     return entry;
   };
-  return outer ? write(outer) : prisma.$transaction(write);
+  if (outer) return write(outer);
+  const entry = await prisma.$transaction(write);
+  // complement 3, part 06: « entry.created » to the firms' webhooks.
+  emitFirmEvent(prisma, 'entry.created', { businessId: ctx.business.id, data: { entryId: entry.id, journal: entry.journal, number: entry.number, date: entry.date, source } });
+  return entry;
 }
 
 async function findEntry(prisma, ctx, id) {
@@ -184,6 +197,7 @@ export async function updateEntry(prisma, ctx, id, body, ifMatch) {
   if (entry.status !== 'draft') throw new HttpError(409, 'A validated entry is reversed, not changed', { reason: 'entryLocked' });
   if (body.lines) checkLines(body.lines);
   await assertOpen(prisma, ctx.business.id, body.date ?? entry.date);
+  await checkProject(prisma, ctx, body.projectId);
   return prisma.$transaction(async (tx) => {
     if (body.lines) await tx.finLedgerLine.deleteMany({ where: { entryId: id } });
     const updated = await tx.finLedgerEntry.update({
@@ -194,6 +208,7 @@ export async function updateEntry(prisma, ctx, id, body, ifMatch) {
         ...(body.date ? { date: new Date(body.date) } : {}),
         ...(body.label ? { label: body.label } : {}),
         ...(body.lines ? { lines: { create: linesData(body.lines) } } : {}),
+        ...(body.projectId !== undefined ? { projectId: body.projectId } : {}),
         version: { increment: 1 },
       },
       include: lineInclude,
@@ -220,12 +235,14 @@ export async function moveEntry(prisma, ctx, id, step) {
     if (entry.status !== 'draft') throw new HttpError(409, 'Already validated', { reason: 'invalidTransition' });
     if (!entryTotals(entry.lines).balanced) throw new HttpError(422, 'Debits and credits differ', { reason: 'unbalanced' });
     await assertOpen(prisma, ctx.business.id, entry.date);
-    return prisma.$transaction(async (tx) => {
+    const validated = await prisma.$transaction(async (tx) => {
       const { count } = await tx.finLedgerEntry.updateMany({ where: { id, status: 'draft' }, data: { status: 'validated', validatedById: ctx.member.userId, validatedAt: new Date(), version: { increment: 1 } } });
       if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'stateChanged' });
       await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'ledger.entryValidated', objectType: 'ledgerEntry', objectId: id, details: { number: entry.number } });
       return tx.finLedgerEntry.findUnique({ where: { id }, include: lineInclude });
     });
+    emitFirmEvent(prisma, 'entry.validated', { businessId: ctx.business.id, data: { entryId: id, journal: entry.journal, number: entry.number, date: entry.date } });
+    return validated;
   }
   if (entry.status !== 'validated') throw new HttpError(409, 'Only a validated entry is reversed', { reason: 'invalidTransition' });
   const reversed = await prisma.finLedgerEntry.findFirst({ where: { businessId: ctx.business.id, sourceKey: `reverse:${id}` } });
@@ -234,7 +251,7 @@ export async function moveEntry(prisma, ctx, id, step) {
   return createEntry(
     prisma,
     ctx,
-    { journal: entry.journal, date: today, label: `Contrepassation ${entry.number}`.slice(0, 200), lines: entry.lines.map((l) => ({ account: l.account, label: l.label, debit: l.credit, credit: l.debit })) },
+    { journal: entry.journal, date: today, label: `Contrepassation ${entry.number}`.slice(0, 200), projectId: entry.projectId ?? null, lines: entry.lines.map((l) => ({ account: l.account, label: l.label, debit: l.credit, credit: l.debit })) },
     { source: 'manual', sourceKey: `reverse:${id}` },
   );
 }
@@ -378,12 +395,14 @@ export async function closePeriod(prisma, ctx, period) {
   if (drafts > 0) throw new HttpError(409, 'Drafts remain in this month', { reason: 'draftsRemain', drafts });
   const existing = await prisma.finLedgerPeriod.findFirst({ where: { businessId, period } });
   if (existing?.status === 'closed') throw new HttpError(409, 'Already closed', { reason: 'periodClosed' });
-  return prisma.$transaction(async (tx) => {
+  const closed = await prisma.$transaction(async (tx) => {
     const data = { status: 'closed', closedById: ctx.member.userId, closedAt: new Date() };
     const row = existing ? await tx.finLedgerPeriod.update({ where: { id: existing.id }, data }) : await tx.finLedgerPeriod.create({ data: { businessId, period, ...data } });
     await journal(tx, { businessId, actorId: ctx.member.userId, action: 'ledger.periodClosed', objectType: 'ledgerPeriod', objectId: row.id, details: { period } });
     return row;
   });
+  emitFirmEvent(prisma, 'period.closed', { businessId, data: { period } });
+  return closed;
 }
 
 export async function reopenPeriod(prisma, ctx, period, { reason }) {

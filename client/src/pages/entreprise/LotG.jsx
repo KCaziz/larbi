@@ -12,6 +12,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { EmployeeDossier, EmployerFile, HrDashboard } from './HrFile.jsx';
 
 // P13-05, lot G (2026-11-24): partners (ECR-0159 to 0161), crowdfunding
 // preparation (ECR-0301 to 0306), human resources without payroll
@@ -409,7 +410,7 @@ function CampaignActions({ campaign, business, run }) {
 const CONTRACTS = ['cdi', 'cdd', 'stage', 'apprenti', 'interim', 'autre'];
 const ABSENCE_KINDS = ['conge', 'maladie', 'formation', 'sans_solde', 'autre'];
 
-export function HrSection({ can, run }) {
+export function HrSection({ business, can, run }) {
   const { t, i18n } = useTranslation();
   const staff = useApi('/fin/entreprise/personnel');
   const manage = can('hr.manage');
@@ -430,21 +431,15 @@ export function HrSection({ can, run }) {
         <LoadingState />
       ) : (
         <>
-          {data && (
-            <div className="fin-figure-grid">
-              <FigureCard label={t('business.g.headcount')} answer={data.indicateurs.effectif} />
-              <FigureCard label={t('business.g.turnover')} answer={data.indicateurs.rotation} />
-              <FigureCard label={t('business.g.absenteeism')} answer={data.indicateurs.absenteisme} />
-            </div>
-          )}
-          {data && <p className="inv-muted inv-note">{t('business.g.movements', { entries: data.indicateurs.entrees, exits: data.indicateurs.sorties })}</p>}
+          <HrDashboard key={staff.data ? JSON.stringify(data.indicateurs) : 'hr'} currency={business?.currency} />
+          <EmployerFile manage={manage} run={run} />
           {manage && <NewEmployee run={reload} />}
           {(data?.salaries ?? []).length === 0 ? (
             <p className="business-empty">{t('business.g.noEmployee')}</p>
           ) : (
             <ul className="business-documents">
               {data.salaries.map((e) => (
-                <Employee key={e.id} e={e} manage={manage} run={reload} lang={i18n.language} />
+                <Employee key={e.id} e={e} manage={manage} canBank={can('payroll.manage')} run={reload} lang={i18n.language} currency={business?.currency} />
               ))}
             </ul>
           )}
@@ -525,9 +520,10 @@ function NewEmployee({ run }) {
   );
 }
 
-function Employee({ e, manage, run, lang }) {
+function Employee({ e, manage, canBank, run, lang, currency }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [file, setFile] = useState(false);
   const [form, setForm] = useState({ kind: 'conge', startsAt: today(), endsAt: today(), days: '1' });
   const [key, setKey] = useState(newIdempotencyKey);
   const base = `/fin/entreprise/personnel/${e.id}`;
@@ -546,6 +542,11 @@ function Employee({ e, manage, run, lang }) {
         <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
           {t('business.g.absences', { n: e.absences.length })}
         </Button>
+        {/* complement 3, 02: the individual file (contract, affiliation, assignment, integration, departure). */}
+        <Button type="button" variant="ghost" aria-expanded={file} onClick={() => setFile(!file)} data-dossier={e.id}>
+          {t('business.hrFile.dossier')}
+          {e.alertes?.length ? ` (${e.alertes.length})` : ''}
+        </Button>
         {manage && !left && (
           <Button
             type="button"
@@ -559,6 +560,7 @@ function Employee({ e, manage, run, lang }) {
           </Button>
         )}
       </div>
+      {file && <EmployeeDossier key={e.version} e={e} manage={manage} canBank={canBank} run={run} currency={currency} />}
       {open && (
         <div className="trade-details">
           <ul className="trade-pieces">

@@ -44,10 +44,12 @@ import finFundingRoutes from './finFunding.routes.js';
 import finNotificationRoutes from './finNotification.routes.js';
 import finBusinessRoutes from './finBusiness.routes.js';
 import finReportsPublicRoutes from './finReportsPublic.routes.js';
+import signaturesPublicRoutes from './signaturesPublic.routes.js';
 import finTrustRoutes from './finTrust.routes.js';
 import finSearchRoutes from './finSearch.routes.js';
 import finPasseportRoutes from './finPasseport.routes.js';
 import { spaceGate } from '../middleware/spaces.js';
+import firmApiRoutes from './firmApi.routes.js';
 import dataRequestsRoutes from './dataRequests.routes.js';
 import regWatchPublicRoutes from './regWatchPublic.routes.js';
 import finInvestorsPublicRoutes from './finInvestorsPublic.routes.js';
@@ -55,6 +57,8 @@ import finInvestorsPublicRoutes from './finInvestorsPublic.routes.js';
 const router = Router();
 
 router.use('/health', healthRoutes);
+// complement 3, part 06: the API of a firm's software (Bearer token, not the session cookie).
+router.use('/v1/cabinet', firmApiRoutes);
 router.use('/incidents', incidentsRoutes);
 router.use('/auth', authRoutes);
 router.use('/admin', adminRoutes);
@@ -67,6 +71,8 @@ router.use('/veille', regWatchPublicRoutes);
 // ECR-0070 (2026-12-07): the investor packs, opened by their recipient through a link.
 router.use('/investisseurs', finInvestorsPublicRoutes);
 router.use('/rapports-partages', finReportsPublicRoutes);
+// 2026-12-19: a simple electronic signature, checked by its identifier.
+router.use('/signatures', signaturesPublicRoutes);
 router.use('/certificates', certificatesRoutes);
 router.use('/blog', blogRoutes);
 router.use('/newsletter', newsletterRoutes);

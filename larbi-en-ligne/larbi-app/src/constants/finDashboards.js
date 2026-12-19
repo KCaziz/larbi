@@ -6,8 +6,12 @@
 // it; `null` is an indicator the platform does not follow yet — shown
 // « non calculé » with what it needs, never as a zero (NULL ≠ 0).
 // Generated from the référentiel; edit the référentiel's mapping, not by hand.
+// test.txt « partiel » (2026-12-19): 32 more indicators answered from data already entered (finMoreIndicators.service.js).
 // R41-04 (2026-12-09): the PME and PMI indicators « pas encore suivis » are now answered (debts, simplified
 // accounting, risk register, projects, tax calendar, financing file, cost centres): see moreFigures().
+// test.txt D2 (2026-12-16): an indicator followed for one public is answered the same way for every public that
+// names it; and the figures the client names per public (auto-entrepreneur threshold and provision, PMI capacity,
+// scrap and work orders, startup MRR and attrition, micro-importation unit cost and damage) are now answered.
 export const PUBLIC_DASHBOARDS = {
   "PUB-01": [
     {
@@ -48,11 +52,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "volumes",
-          "source": null
+          "source": "volumeVentes"
         },
         {
           "cle": "honoraires_moyens",
-          "source": null
+          "source": "honorairesMoyens"
         },
         {
           "cle": "croissance_homogene",
@@ -64,7 +68,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "part_clients_recurrents",
-          "source": null
+          "source": "partClientsRecurrents"
         }
       ]
     },
@@ -89,11 +93,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "paiements_partiels",
-          "source": null
+          "source": "paiementsPartiels"
         },
         {
           "cle": "litiges",
-          "source": null
+          "source": "litiges"
         }
       ]
     },
@@ -102,7 +106,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "couts_directs",
-          "source": null
+          "source": "coutsVariables"
         },
         {
           "cle": "charges_fixes",
@@ -114,7 +118,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "part_couts_personnel",
-          "source": null
+          "source": "partCoutsPersonnel"
         },
         {
           "cle": "marge_contributive",
@@ -143,11 +147,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "reserve_charges",
-          "source": null
+          "source": "reserveMois"
         },
         {
           "cle": "service_dette_previsionnel",
-          "source": null
+          "source": "echeances12Mois"
         },
         {
           "cle": "retour_equipement",
@@ -168,7 +172,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -223,7 +227,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -232,15 +236,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -306,11 +310,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "provision_indicative",
-          "source": null
+          "source": "aeProvision"
         },
         {
           "cle": "progression_seuil",
-          "source": null
+          "source": "aeSeuil"
         }
       ]
     },
@@ -331,7 +335,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "ca_recurrent",
-          "source": null
+          "source": "mrr"
         },
         {
           "cle": "retards",
@@ -339,7 +343,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "avoirs",
-          "source": null
+          "source": "avoirs"
         }
       ]
     },
@@ -348,7 +352,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "charges_par_famille",
-          "source": null
+          "source": "chargesParFamille"
         },
         {
           "cle": "marge_brute_estimee",
@@ -360,15 +364,15 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "resultat_de_gestion",
-          "source": null
+          "source": "resultatGestion"
         },
         {
           "cle": "poids_couts_fixes",
-          "source": null
+          "source": "poidsCoutsFixes"
         },
         {
           "cle": "reserve_cash",
-          "source": null
+          "source": "reserveMois"
         }
       ]
     },
@@ -377,11 +381,11 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances_a_30_jours",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         },
         {
           "cle": "regles_a_valider",
@@ -393,7 +397,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cotisations",
-          "source": null
+          "source": "aeCotisations"
         },
         {
           "cle": "justificatifs",
@@ -406,7 +410,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "stabilite_encaissement",
-          "source": null
+          "source": "stabiliteEncaissement"
         },
         {
           "cle": "concentration_clients",
@@ -443,7 +447,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -498,7 +502,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -507,15 +511,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -822,7 +826,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -931,19 +935,19 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cout_de_revient",
-          "source": null
+          "source": "pmiCoutMatiereUnitaire"
         },
         {
           "cle": "cadence",
-          "source": null
+          "source": "cadence"
         },
         {
           "cle": "utilisation_capacite",
-          "source": null
+          "source": "pmiUtilisation"
         },
         {
           "cle": "taux_rebut",
-          "source": null
+          "source": "pmiRebut"
         },
         {
           "cle": "stocks",
@@ -959,7 +963,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "of_en_retard",
-          "source": null
+          "source": "pmiOfRetard"
         }
       ]
     },
@@ -968,23 +972,23 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "of_ouverts",
-          "source": null
+          "source": "pmiOfOuverts"
         },
         {
           "cle": "unites_prevues",
-          "source": null
+          "source": "pmiUnitesPrevues"
         },
         {
           "cle": "unites_conformes",
-          "source": null
+          "source": "pmiUnitesConformes"
         },
         {
           "cle": "heures_ligne",
-          "source": null
+          "source": "heuresLigne"
         },
         {
           "cle": "capacite_libre",
-          "source": null
+          "source": "capaciteLibre"
         },
         {
           "cle": "goulot_principal",
@@ -997,7 +1001,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "taux_rebut",
-          "source": null
+          "source": "pmiRebut"
         },
         {
           "cle": "heures_retouche",
@@ -1005,7 +1009,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cout_pertes",
-          "source": null
+          "source": "coutPertes"
         },
         {
           "cle": "ecart_matiere",
@@ -1013,7 +1017,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "ecart_cout_unitaire",
-          "source": null
+          "source": "pmiEcartStandard"
         },
         {
           "cle": "marge_produit",
@@ -1030,7 +1034,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "encours",
-          "source": null
+          "source": "pmiOfOuverts"
         },
         {
           "cle": "produits_finis",
@@ -1042,11 +1046,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "ruptures_critiques",
-          "source": null
+          "source": "rupturesCritiques"
         },
         {
           "cle": "fournisseur_dependant",
-          "source": null
+          "source": "fournisseurDependant"
         },
         {
           "cle": "bfr",
@@ -1059,7 +1063,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "capex_planifie",
-          "source": null
+          "source": "pmiCapex"
         },
         {
           "cle": "cash_13_semaines",
@@ -1071,11 +1075,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "economies_energie",
-          "source": null
+          "source": "economiesEnergie"
         },
         {
           "cle": "couts_maintenance",
-          "source": null
+          "source": "coutsMaintenance"
         },
         {
           "cle": "couverture_dette",
@@ -1168,7 +1172,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -1271,19 +1275,19 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "capacite",
-          "source": null
+          "source": "pmiUtilisation"
         },
         {
           "cle": "utilisation",
-          "source": null
+          "source": "pmiUtilisation"
         },
         {
           "cle": "rebut",
-          "source": null
+          "source": "pmiRebut"
         },
         {
           "cle": "cout_unitaire",
-          "source": null
+          "source": "pmiCoutMatiereUnitaire"
         }
       ]
     }
@@ -1302,7 +1306,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -1357,7 +1361,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -1366,15 +1370,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -1405,7 +1409,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "livrables",
-          "source": null
+          "source": "livrables"
         },
         {
           "cle": "dates",
@@ -1449,7 +1453,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -1504,7 +1508,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -1513,15 +1517,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -1552,7 +1556,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "livrables",
-          "source": null
+          "source": "livrables"
         },
         {
           "cle": "dates",
@@ -1586,19 +1590,19 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "mrr",
-          "source": null
+          "source": "mrr"
         },
         {
           "cle": "croissance",
-          "source": null
+          "source": "croissance"
         },
         {
           "cle": "attrition",
-          "source": null
+          "source": "attrition"
         },
         {
           "cle": "cac",
-          "source": null
+          "source": "cac"
         }
       ]
     }
@@ -1617,7 +1621,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "evolution",
-          "source": null
+          "source": "croissance"
         }
       ]
     },
@@ -1672,7 +1676,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "retard",
-          "source": null
+          "source": "projetsEnRetard"
         }
       ]
     },
@@ -1681,15 +1685,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "echeances",
-          "source": null
+          "source": "obligations30"
         },
         {
           "cle": "obligations",
-          "source": null
+          "source": "obligationsEnRetard"
         },
         {
           "cle": "pieces_manquantes",
-          "source": null
+          "source": "piecesManquantes"
         }
       ]
     },
@@ -1741,7 +1745,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "frn",
-          "source": null
+          "source": "fondsDeRoulement"
         },
         {
           "cle": "dso",
@@ -1753,7 +1757,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "dio",
-          "source": null
+          "source": "rotationStock"
         }
       ]
     },
@@ -1762,15 +1766,15 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "liquidite",
-          "source": null
+          "source": "liquidite"
         },
         {
           "cle": "solvabilite",
-          "source": null
+          "source": "solvabilite"
         },
         {
           "cle": "rentabilite",
-          "source": null
+          "source": "rentabiliteNette"
         }
       ]
     },
@@ -1819,11 +1823,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "marge_micro_importation_par_unite",
-          "source": null
+          "source": "opsMargeUnitaire"
         },
         {
           "cle": "cout_rendu_unitaire",
-          "source": null
+          "source": "opsCoutUnitaire"
         },
         {
           "cle": "taux_de_marge_operation",
@@ -1856,7 +1860,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "taux_davarie_du_lot",
-          "source": null
+          "source": "opsAvarie"
         }
       ]
     },
@@ -1925,11 +1929,11 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cout_de_reglement_international",
-          "source": null
+          "source": "coutReglementInternational"
         },
         {
           "cle": "cout_previsionnel_de_transport",
-          "source": null
+          "source": "coutTransportPrevu"
         },
         {
           "cle": "cout_complet_operation_import",
@@ -1942,7 +1946,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "exposition_au_change",
-          "source": null
+          "source": "exposeChange"
         },
         {
           "cle": "impact_stress_de_change",
@@ -1950,7 +1954,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cout_de_reglement_international",
-          "source": null
+          "source": "coutReglementInternational"
         },
         {
           "cle": "ecart_de_tresorerie_commerce_exterieur",
@@ -1975,7 +1979,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "cout_de_reglement_international",
-          "source": null
+          "source": "coutReglementInternational"
         },
         {
           "cle": "taux_de_couverture_garantie",
@@ -2031,7 +2035,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "taux_cloture_actions_projet",
-          "source": null
+          "source": "tauxClotureActions"
         },
         {
           "cle": "tresorerie_projet_diaspora",
@@ -2044,7 +2048,7 @@ export const PUBLIC_DASHBOARDS = {
       "indicateurs": [
         {
           "cle": "patrimoine_brut_diaspora",
-          "source": null
+          "source": "patrimoineBrut"
         },
         {
           "cle": "patrimoine_net_diaspora",
@@ -2077,7 +2081,7 @@ export const PUBLIC_DASHBOARDS = {
         },
         {
           "cle": "taux_cloture_actions_projet",
-          "source": null
+          "source": "tauxClotureActions"
         },
         {
           "cle": "depenses_non_justifiees",

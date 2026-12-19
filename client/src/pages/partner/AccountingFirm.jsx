@@ -12,6 +12,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { FIRM_TABS } from './firmTabs.js';
+import { FirmApi, FirmClosing, FirmHome, FirmMissions, MyQuality } from './FirmExtras.jsx';
 
 // R23 (2026-11-30): the accounting firm's space — « Partenaire comptable » of
 // the professionals' referential (ECR-0129 to 0133). Everything goes through
@@ -21,7 +22,8 @@ import { FIRM_TABS } from './firmTabs.js';
 const TABS = FIRM_TABS;
 const DOSSIER = ['to_start', 'in_progress', 'review', 'done'];
 const PIECE_KINDS = ['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other'];
-const ROLES = ['manager', 'controller', 'member'];
+// complement 3, 05: the expert signs visa 2; the statutory auditor reads only.
+const ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const nameOf = (business) => business?.tradeName || business?.name || '';
 
@@ -37,7 +39,7 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
   if (data.status === 'loading' && !p) return <LoadingState />;
   if (!p) return null;
   const clients = p.clients;
-  const lead = p.moi.role === 'manager' || p.moi.role === 'controller';
+  const lead = p.moi.role === 'manager' || p.moi.role === 'controller' || p.moi.role === 'expert';
   const act = async (action, okKey) => {
     const done = await run(action, okKey);
     if (done) data.reload();
@@ -69,7 +71,9 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
       {tab === 'books' && <Books {...shared} spaceId={spaceId} run={run} />}
       {tab === 'financing' && <Financing {...shared} />}
       {tab === 'journal' && <Journal {...shared} />}
-      {tab === 'team' && <Team {...shared} />}
+      {tab === 'team' && <Team {...shared} run={run} />}
+      {tab === 'missions' && <FirmMissions {...shared} run={run} />}
+      {tab === 'closing' && <FirmClosing {...shared} run={run} />}
     </section>
   );
 }
@@ -142,6 +146,8 @@ function Portfolio({ base, p, clients, act }) {
   const isManager = p.moi.role === 'manager';
   if (clients.length === 0) return <p className="business-empty">{t(p.moi.role === 'member' ? 'firm.noAssigned' : 'firm.noClient')}</p>;
   return (
+    <>
+    <FirmHome p={p} />
     <ul className="business-documents">
       {clients.map((c) => (
         <li key={c.mandateId} className="business-document">
@@ -153,7 +159,7 @@ function Portfolio({ base, p, clients, act }) {
             {c.anomaliesOuvertes > 0 && <span className="inv-badge">{t('firm.openAnomalies', { count: c.anomaliesOuvertes })}</span>}
           </div>
           <p className="inv-muted inv-note">
-            {t('firm.scope')} : {['documents', 'finance', 'financing'].filter((k) => c.portee[k]).map((k) => t(`firm.scopes.${k}`)).join(' · ')} — {c.objet}
+            {t('firm.scope')} : {['documents', 'finance', 'financing', 'payroll', 'filing'].filter((k) => c.portee[k]).map((k) => t(`firm.scopes.${k}`)).join(' · ')} — {c.objet}
           </p>
           <p className="inv-note">
             {t('firm.piecesLine', { asked: c.pieces.demandees, provided: c.pieces.fournies, validated: c.pieces.validees, late: c.pieces.enRetard })}
@@ -186,6 +192,7 @@ function Portfolio({ base, p, clients, act }) {
         </li>
       ))}
     </ul>
+    </>
   );
 }
 
@@ -529,7 +536,7 @@ function Journal({ base, clients, client, setClient }) {
 // 2026-12-12: the manager adds a collaborator by the e-mail of their FINCLUDIA
 // account (the cabinet space opens for them) and removes one; the firm always
 // keeps a manager (the server says so).
-function Team({ base, p, act }) {
+function Team({ base, p, act, run }) {
   const { t } = useTranslation();
   const isManager = p.moi.role === 'manager';
   const [form, setForm] = useState({ email: '', role: 'member' });
@@ -546,6 +553,18 @@ function Team({ base, p, act }) {
   return (
     <>
       <p className="inv-muted inv-note">{t('firm.teamIntro')}</p>
+      <MyQuality base={base} p={p} act={act} />
+      {/* complement 3: the firm may require two-factor sign-in of all its members. */}
+      <div className="trade-details" id="firm-mfa">
+        <p className="inv-muted">{p.cabinet.exigeMfa ? t('firm.mfa.required') : t('firm.mfa.notRequired')}</p>
+        {isManager && (
+          <label className="business-check">
+            <input id="firm-mfa-toggle" type="checkbox" checked={Boolean(p.cabinet.exigeMfa)} onChange={(e) => act(() => api.put(`${base}/securite`, { requireMfa: e.target.checked }), 'firm.saved')} />
+            {t('firm.mfa.toggle')}
+          </label>
+        )}
+      </div>
+      <FirmApi base={base} isManager={isManager} run={run} />
       {isManager && (
         <form className="business-form" onSubmit={add} aria-labelledby="firm-add-member">
           <h4 id="firm-add-member">{t('firm.addMember')}</h4>
@@ -577,6 +596,8 @@ function Team({ base, p, act }) {
             <div className="business-document-head">
               <strong>{m.nom || m.email}</strong>
               <span className="inv-muted">{m.email}</span>
+              <span className="inv-badge" data-mfa={m.mfa ? 'on' : 'off'}>{m.mfa ? t('firm.mfa.memberOn') : t('firm.mfa.memberOff')}</span>
+              {m.qualite && <span className="inv-badge" data-quality={m.qualite}>{t(m.qualiteVerifiee ? 'firm.quality.badgeVerified' : 'firm.quality.badgePending', { quality: t(`firm.quality.kinds.${m.qualite}`) })}</span>}
               {isManager ? (
                 <>
                   <select aria-label={t('firm.roleOf', { name: m.nom || m.email })} value={m.role} onChange={(e) => act(() => api.put(`${base}/membres/${m.id}`, { role: e.target.value }), 'firm.saved')}>

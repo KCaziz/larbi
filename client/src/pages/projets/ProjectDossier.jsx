@@ -168,7 +168,7 @@ function DossierEditor({ project, frame, models, canWrite, run, publicKey }) {
             {active === 'etapes' && <Steps d={d} set={set} canWrite={canWrite} models={models} publicKey={publicKey} />}
             {active === 'checklist' && <Checklist d={d} set={set} canWrite={canWrite} />}
             {active === 'indicateurs' && <Indicators d={d} set={set} canWrite={canWrite} model={model} />}
-            {active === 'previsionnel' && <Forecast d={d} set={set} canWrite={canWrite} currency={project.currency} />}
+            {active === 'previsionnel' && <Forecast d={d} set={set} canWrite={canWrite} currency={project.currency} real={project.tresorerieReelle} />}
             {SPACE_TOOLS[active] && (
               <p>
                 {t(`projectsSpace.dossier.spaceTool.${active}`)}{' '}
@@ -868,7 +868,7 @@ const FORECAST_AMOUNTS = ['openingCash', 'minCash', 'price', 'quantity', 'variab
  * test.txt B5, part 07: the forecast of the project — 36 months (or the length of the operation) in three scenarios,
  * and the 13-week rolling cash. Hypotheses entered here, never the accounts: nothing is posted or paid.
  */
-function Forecast({ d, set, canWrite, currency }) {
+function Forecast({ d, set, canWrite, currency, real = null }) {
   const { t, i18n } = useTranslation();
   const f = d.forecast ?? null;
   const [shown, setShown] = useState('central');
@@ -1051,6 +1051,7 @@ function Forecast({ d, set, canWrite, currency }) {
           </tbody>
         </table>
       </div>
+      <RealWeeks real={real} money={(v) => formatAmount(i18n.language, v, currency)} lang={i18n.language} />
       {canWrite && (
         <Button type="button" variant="ghost" onClick={() => set('forecast', null)}>
           <Trash2 size={14} aria-hidden="true" /> {t('projectsSpace.dossier.forecast.clear')}
@@ -1090,5 +1091,43 @@ function ModelReminder({ model }) {
       {model.link && <p className="inv-muted">{model.link}</p>}
       <Notice variant="info">{t('projectsSpace.dossier.modelNote')}</Notice>
     </details>
+  );
+}
+
+/** test.txt B5: the 13 weeks from the project's real invoices (its analytic key), beside the forecast. */
+function RealWeeks({ real, money, lang }) {
+  const { t } = useTranslation();
+  if (!real) return <p className="inv-muted" id="forecast-real-none">{t('projectsSpace.dossier.forecast.realNone')}</p>;
+  return (
+    <>
+      <h4 className="pilot-subtitle">{t('projectsSpace.dossier.forecast.realTitle')}</h4>
+      <p className="inv-muted">{t('projectsSpace.dossier.forecast.realIntro', { count: real.factures, start: money(real.depart) })}</p>
+      <div className="business-table-wrap">
+        <table className="doc-table" id="forecast-real-weeks">
+          <thead>
+            <tr>
+              {['week', 'from', 'receipts', 'payments', 'cash'].map((key) => (
+                <th key={key} scope="col">
+                  {t(`projectsSpace.dossier.forecast.cols.${key}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {real.semaines.map((w) => (
+              <tr key={w.week}>
+                <th scope="row">{t('projectsSpace.dossier.forecast.weekN', { n: w.week })}</th>
+                <td>{formatDate(lang, w.from)}</td>
+                <td>{money(w.receipts)}</td>
+                <td>{money(w.payments)}</td>
+                <td className={w.cash < 0 ? 'is-negative' : undefined}>{money(w.cash)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {(real.enRetard.receipts !== 0 || real.enRetard.payments !== 0) && <p className="inv-muted">{t('projectsSpace.dossier.forecast.realOverdue', { receipts: money(real.enRetard.receipts), payments: money(real.enRetard.payments) })}</p>}
+      {(real.auDela.receipts !== 0 || real.auDela.payments !== 0) && <p className="inv-muted">{t('projectsSpace.dossier.forecast.realLater', { receipts: money(real.auDela.receipts), payments: money(real.auDela.payments) })}</p>}
+    </>
   );
 }

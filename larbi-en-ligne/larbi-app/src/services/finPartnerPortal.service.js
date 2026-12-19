@@ -20,7 +20,7 @@ import { campaignView } from './finLotG.service.js';
 
 // R23: 'accounting' — an accounting firm (services/finAccountingFirm.service.js).
 export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting'];
-export const MEMBER_ROLES = ['manager', 'controller', 'member'];
+export const MEMBER_ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
 const FINANCER_STATUSES = ['received', 'in_review', 'answered', 'closed'];
 const DAY = 86400000;
 
@@ -65,6 +65,8 @@ export async function spaceOf(prisma, user, spaceId, kind) {
   const member = await prisma.finPartnerSpaceMember.findFirst({ where: { spaceId, userId: user.id, space: { active: true } }, include: { space: true } });
   // 404, not 403: a space one is not a member of does not exist for them.
   if (!member || (kind && member.space.kind !== kind)) throw new HttpError(404, 'Space not found', { reason: 'spaceNotFound' });
+  // complement 3: a firm that requires two-factor sign-in stays closed to a member who has not turned it on.
+  if (member.space.requireMfa && !user.mfaEnabledAt) throw new HttpError(403, 'This firm requires two-factor sign-in', { reason: 'mfaRequiredByFirm' });
   return member.space;
 }
 

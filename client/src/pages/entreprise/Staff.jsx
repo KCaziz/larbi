@@ -82,7 +82,7 @@ export function StaffSection({ business, can, run }) {
 function Timesheet({ employee, manage, run }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ workedOn: today(), hours: '8', overtimeHours: '0' });
+  const [form, setForm] = useState({ workedOn: today(), hours: '8', overtimeHours: '0', nightHours: '0', holidayHours: '0' });
   const base = `/fin/entreprise/rh/salaries/${employee.id}/temps`;
   return (
     <li className="business-document">
@@ -101,6 +101,8 @@ function Timesheet({ employee, manage, run }) {
               <li key={s.id} className={`dia-status-${s.status === 'approved' ? 'validated' : s.status === 'submitted' ? 'submitted' : 'rejected'}`}>
                 <span>
                   {formatDate(i18n.language, s.workedOn)} · {t('business.staff.hoursOf', { hours: s.hours, overtime: s.overtimeHours })}
+                  {s.nightHours > 0 && ` · ${t('business.staff.nightOf', { hours: s.nightHours })}`}
+                  {s.holidayHours > 0 && ` · ${t('business.staff.holidayOf', { hours: s.holidayHours })}`}
                 </span>
                 <span className="dia-actions">
                   <span className="business-document-state">{t(`business.staff.sheetStatuses.${s.status}`)}</span>
@@ -125,7 +127,7 @@ function Timesheet({ employee, manage, run }) {
               className="business-form business-payment"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => api.post(base, { workedOn: form.workedOn, hours: Number(form.hours), overtimeHours: Number(form.overtimeHours || 0) }), 'business.staff.timeRecorded');
+                run(() => api.post(base, { workedOn: form.workedOn, hours: Number(form.hours), overtimeHours: Number(form.overtimeHours || 0), nightHours: Number(form.nightHours || 0), holidayHours: Number(form.holidayHours || 0) }), 'business.staff.timeRecorded');
               }}
             >
               <label>
@@ -139,6 +141,14 @@ function Timesheet({ employee, manage, run }) {
               <label>
                 {fieldLabel(t('business.staff.overtime'))}
                 <input type="number" min="0" max="24" step="0.25" value={form.overtimeHours} onChange={(e) => setForm((p) => ({ ...p, overtimeHours: e.target.value }))} />
+              </label>
+              <label>
+                {fieldLabel(t('business.staff.night'))}
+                <input id="timesheet-night" type="number" min="0" max="24" step="0.25" value={form.nightHours} onChange={(e) => setForm((p) => ({ ...p, nightHours: e.target.value }))} />
+              </label>
+              <label>
+                {fieldLabel(t('business.staff.holiday'))}
+                <input id="timesheet-holiday" type="number" min="0" max="24" step="0.25" value={form.holidayHours} onChange={(e) => setForm((p) => ({ ...p, holidayHours: e.target.value }))} />
               </label>
               <Button type="submit" variant="secondary">
                 <Plus size={16} aria-hidden="true" />

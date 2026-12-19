@@ -1,0 +1,26 @@
+-- 2026-12-19: simple electronic signatures with their proof (fingerprint of the signed content, signer, date,
+-- confirmation by password or two-factor code, address and device). Not a qualified signature (loi 15-04).
+CREATE TABLE IF NOT EXISTS `fin_signatures` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `objectType` VARCHAR(16) NOT NULL,
+  `objectId` VARCHAR(36) NOT NULL,
+  `fingerprint` CHAR(64) NOT NULL,
+  `signerId` VARCHAR(191) NOT NULL,
+  `signerName` VARCHAR(160) NOT NULL,
+  `signerRole` VARCHAR(40) NULL,
+  `mode` VARCHAR(8) NOT NULL,
+  `image` MEDIUMTEXT NULL,
+  `confirmation` VARCHAR(8) NOT NULL,
+  `ip` VARCHAR(64) NULL,
+  `userAgent` VARCHAR(255) NULL,
+  `signedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`id`),
+  INDEX `fin_signatures_businessId_objectType_objectId_idx` (`businessId`, `objectType`, `objectId`),
+  INDEX `fin_signatures_signerId_idx` (`signerId`),
+  CONSTRAINT `fin_signatures_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fin_signatures_signerId_fkey` FOREIGN KEY (`signerId`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `chk_signature_object` CHECK (`objectType` IN ('document', 'bulletin')),
+  CONSTRAINT `chk_signature_mode` CHECK (`mode` IN ('trace', 'nom')),
+  CONSTRAINT `chk_signature_confirmation` CHECK (`confirmation` IN ('password', 'mfa'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
