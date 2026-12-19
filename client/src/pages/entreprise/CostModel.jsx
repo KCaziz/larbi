@@ -29,10 +29,10 @@ const MANUAL_CASE = {
     { id: 'PROD', name: 'Production', kind: 'principal', role: 'production', primary: 60000, unit: 'heure', basis: 'usage', usage: { A: 1000, B: 600 }, keys: {} },
     { id: 'DIST', name: 'Distribution', kind: 'principal', role: 'distribution', primary: 20000, unit: 'unité vendue', basis: 'sold', usage: {}, keys: {} },
   ],
-  // 9.3 « Méthode ABC », the manual's separate exercise on the same two products.
+  // The ABC case of the manual (9.3), on the same two products: settings and orders.
   activities: [
-    { id: 'REGL', name: 'Réglages', driver: 'réglage', cost: 24000, usage: { A: 8, B: 4 } },
-    { id: 'CMD', name: 'Commandes', driver: 'commande', cost: 36000, usage: { A: 40, B: 80 } },
+    { id: 'REG', name: 'Réglages', cost: 24000, driver: 'réglage', volume: null, usage: { A: 8, B: 4 } },
+    { id: 'CMD', name: 'Commandes', cost: 36000, driver: 'commande', volume: null, usage: { A: 40, B: 80 } },
   ],
   reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 },
 };
@@ -47,9 +47,10 @@ export function CostModelSection({ currency, canWrite, run }) {
   const view = useApi(`/fin/entreprise/analytique/couts-complets?annee=${year}`, { keep: true });
   const [draft, setDraft] = useState(null);
   const loaded = view.data;
-  const data = draft ?? loaded?.donnees ?? EMPTY;
+  const stored = draft ?? loaded?.donnees ?? EMPTY;
+  const data = { ...stored, activities: stored.activities ?? [] };
   const money = (v) => (v === null || v === undefined ? '—' : formatAmount(i18n.language, Math.round(v * 100), currency));
-  const edit = (fn) => setDraft((previous) => fn(structuredClone(previous ?? loaded?.donnees ?? EMPTY)));
+  const edit = (fn) => setDraft((previous) => fn(structuredClone({ activities: [], ...(previous ?? loaded?.donnees ?? EMPTY) })));
   const save = async () => {
     const ok = await run(async () => {
       const next = await api.put(`/fin/entreprise/analytique/couts-complets?annee=${year}`, { version: loaded?.version ?? 0, data });
@@ -108,7 +109,7 @@ export function CostModelSection({ currency, canWrite, run }) {
                     </td>
                   ))}
                   <td>
-                    <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, products: d.products.filter((x) => x.id !== p.id), centres: d.centres.map((c) => ({ ...c, usage: Object.fromEntries(Object.entries(c.usage ?? {}).filter(([k]) => k !== p.id)) })), activities: (d.activities ?? []).map((a) => ({ ...a, usage: Object.fromEntries(Object.entries(a.usage ?? {}).filter(([k]) => k !== p.id)) })) }))}>
+                    <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, products: d.products.filter((x) => x.id !== p.id), centres: d.centres.map((c) => ({ ...c, usage: Object.fromEntries(Object.entries(c.usage ?? {}).filter(([k]) => k !== p.id)) })), activities: d.activities.map((a) => ({ ...a, usage: Object.fromEntries(Object.entries(a.usage ?? {}).filter(([k]) => k !== p.id)) })) }))}>
                       <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </td>
@@ -213,36 +214,47 @@ export function CostModelSection({ currency, canWrite, run }) {
         )}
       </fieldset>
 
-      <fieldset className="business-fieldset" disabled={!canWrite} id="cost-model-abc-inputs">
+      {/* test.txt I.9: the ABC method (SCF manual 9.3) — activities, cost drivers and the use of each product. */}
+      <fieldset className="business-fieldset" disabled={!canWrite} id="cost-model-activities">
         <legend>{t('business.erp.costs.abc.title')}</legend>
-        <p className="inv-muted">{t('business.erp.costs.abc.intro')}</p>
-        {(data.activities ?? []).map((a, i) => (
-          <div key={a.id} className="business-form-row" data-activity={a.id}>
-            <label>
-              {fieldLabel(t('business.erp.costs.abc.name'))}
-              <input value={a.name} maxLength={120} onChange={(e) => edit((d) => ((d.activities[i].name = e.target.value), d))} />
-            </label>
-            <label>
-              {fieldLabel(t('business.erp.costs.abc.driver'))}
-              <input value={a.driver} maxLength={60} onChange={(e) => edit((d) => ((d.activities[i].driver = e.target.value), d))} />
-            </label>
-            <label>
-              {fieldLabel(t('business.erp.costs.abc.cost'))}
-              <input type="number" min={0} step="any" value={a.cost} onChange={(e) => edit((d) => ((d.activities[i].cost = Math.max(0, num(e.target.value))), d))} />
-            </label>
-            {data.products.map((p) => (
-              <label key={p.id}>
-                {fieldLabel(t('business.erp.costs.abc.usageOf', { product: p.name }))}
-                <input type="number" min={0} step="any" value={a.usage?.[p.id] ?? 0} onChange={(e) => edit((d) => ((d.activities[i].usage = { ...(d.activities[i].usage ?? {}), [p.id]: Math.max(0, num(e.target.value)) }), d))} />
+        <p className="inv-muted">{t('business.erp.costs.abc.hint')}</p>
+        {data.activities.map((a, i) => (
+          <div key={a.id} className="cost-centre-row" data-activity={a.id}>
+            <div className="business-form-row">
+              <label>
+                {fieldLabel(t('business.erp.costs.abc.fields.name'))}
+                <input value={a.name} maxLength={120} onChange={(e) => edit((d) => ((d.activities[i].name = e.target.value), d))} />
               </label>
-            ))}
-            <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, activities: d.activities.filter((x) => x.id !== a.id) }))}>
-              <Trash2 size={14} aria-hidden="true" />
-            </button>
+              <label>
+                {fieldLabel(t('business.erp.costs.abc.fields.cost'))}
+                <input type="number" min={0} step="any" value={a.cost} onChange={(e) => edit((d) => ((d.activities[i].cost = Math.max(0, num(e.target.value))), d))} />
+              </label>
+              <label>
+                {fieldLabel(t('business.erp.costs.abc.fields.driver'))}
+                <input value={a.driver ?? ''} maxLength={60} onChange={(e) => edit((d) => ((d.activities[i].driver = e.target.value || null), d))} />
+              </label>
+              <label>
+                {fieldLabel(t('business.erp.costs.abc.fields.volume'))}
+                <input type="number" min={0} step="any" value={a.volume ?? ''} onChange={(e) => edit((d) => ((d.activities[i].volume = e.target.value === '' ? null : Math.max(0, num(e.target.value))), d))} />
+              </label>
+              <button type="button" className="icon-button" aria-label={t('business.erp.costs.remove')} onClick={() => edit((d) => ({ ...d, activities: d.activities.filter((x) => x.id !== a.id) }))}>
+                <Trash2 size={14} aria-hidden="true" />
+              </button>
+            </div>
+            {data.products.length > 0 && (
+              <div className="business-form-row">
+                {data.products.map((p) => (
+                  <label key={p.id}>
+                    {fieldLabel(t('business.erp.costs.abc.usageOf', { product: p.name }))}
+                    <input type="number" min={0} step="any" value={a.usage?.[p.id] ?? 0} onChange={(e) => edit((d) => ((d.activities[i].usage = { ...(d.activities[i].usage ?? {}), [p.id]: Math.max(0, num(e.target.value)) }), d))} />
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
         ))}
-        {(data.activities ?? []).length < 20 && (
-          <Button type="button" variant="ghost" id="cost-model-abc-add" onClick={() => edit((d) => ({ ...d, activities: [...(d.activities ?? []), { id: nextId('A'), name: t('business.erp.costs.abc.newActivity'), driver: '', cost: 0, usage: {} }] }))}>
+        {data.activities.length < 20 && (
+          <Button type="button" variant="ghost" onClick={() => edit((d) => ({ ...d, activities: [...d.activities, { id: nextId('A'), name: t('business.erp.costs.abc.newActivity'), cost: 0, driver: null, volume: null, usage: {} }] }))}>
             <Plus size={14} aria-hidden="true" /> {t('business.erp.costs.abc.add')}
           </Button>
         )}
@@ -378,55 +390,96 @@ export function CostModelSection({ currency, canWrite, run }) {
         </>
       )}
 
-      {calc.abc && (
-        <>
-          <table className="doc-table" id="cost-model-abc">
-            <caption>{t('business.erp.costs.abc.result')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('business.erp.costs.abc.name')}</th>
-                <th scope="col">{t('business.erp.costs.abc.driver')}</th>
-                <th scope="col">{t('business.erp.costs.abc.volume')}</th>
-                <th scope="col">{t('business.erp.costs.abc.unitCost')}</th>
-                {calc.abc.products.map((p) => (
-                  <th scope="col" key={p.id}>
-                    {p.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {calc.abc.activities.map((a) => (
-                <tr key={a.id} data-abc-activity={a.id}>
-                  <th scope="row">{a.name}</th>
-                  <td>{a.driver || '—'}</td>
-                  <td>{a.volume}</td>
-                  <td>{a.unitCost === null ? t('business.erp.costs.abc.noVolume') : money(a.unitCost)}</td>
-                  {calc.abc.products.map((p) => (
-                    <td key={p.id}>{money(a.perProduct[p.id])}</td>
-                  ))}
-                </tr>
-              ))}
-              <tr>
-                <th scope="row" colSpan={4}>
-                  {t('business.erp.costs.abc.total')}
-                </th>
-                {calc.abc.products.map((p) => (
-                  <td key={p.id} data-abc-product={p.id}>
-                    {money(p.abc)}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-          <p id="cost-model-abc-control" data-balanced={calc.abc.controls.balanced ? 'true' : 'false'} className={calc.abc.controls.balanced ? 'inv-muted' : 'business-document-warning'}>
-            {calc.abc.controls.balanced
-              ? t('business.erp.costs.abc.balanced', { total: money(calc.abc.controls.total) })
-              : t('business.erp.costs.abc.unbalanced', { total: money(calc.abc.controls.total), charged: money(calc.abc.controls.charged), activities: calc.abc.controls.notCharged.map((id) => calc.abc.activities.find((a) => a.id === id)?.name ?? id).join(', ') })}
-          </p>
-          <p className="inv-muted">{t('business.erp.costs.abc.convention')}</p>
-        </>
-      )}
+      {calc.abc?.activities.length > 0 && <AbcResults abc={calc.abc} products={calc.products} money={money} />}
     </section>
+  );
+}
+
+/** test.txt I.9: the ABC calculation — each activity's cost per driver, each product's share, compared with the centres. */
+function AbcResults({ abc, products, money }) {
+  const { t, i18n } = useTranslation();
+  const centreIndirect = (id) => {
+    const p = products.find((x) => x.id === id);
+    return p ? p.indirectPurchase + p.indirectProduction + p.distribution : null;
+  };
+  return (
+    <>
+      <div className="business-table-wrap">
+        <table className="doc-table" id="cost-model-abc">
+          <caption>{t('business.erp.costs.abc.results')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('business.erp.costs.abc.cols.activity')}</th>
+              <th scope="col">{t('business.erp.costs.abc.cols.cost')}</th>
+              <th scope="col">{t('business.erp.costs.abc.cols.volume')}</th>
+              <th scope="col">{t('business.erp.costs.abc.cols.unitCost')}</th>
+              {abc.products.map((p) => (
+                <th key={p.id} scope="col">
+                  {p.name}
+                </th>
+              ))}
+              <th scope="col">{t('business.erp.costs.abc.cols.unused')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {abc.activities.map((a) => (
+              <tr key={a.id} data-activity={a.id}>
+                <th scope="row">{a.name}</th>
+                <td>{money(a.cost)}</td>
+                <td>{`${formatNumber(i18n.language, a.volume, { digits: 3 })}${a.driver ? ` ${a.driver}` : ''}`}</td>
+                <td>{money(a.unitCost)}</td>
+                {abc.products.map((p) => (
+                  <td key={p.id}>{money(a.byProduct[p.id])}</td>
+                ))}
+                <td>{money(a.unused)}</td>
+              </tr>
+            ))}
+            <tr className="is-total" data-activity="total">
+              <th scope="row">{t('business.erp.costs.abc.total')}</th>
+              <td>{money(abc.total)}</td>
+              <td>—</td>
+              <td>—</td>
+              {abc.products.map((p) => (
+                <td key={p.id}>{money(p.abc)}</td>
+              ))}
+              <td>{money(abc.unused)}</td>
+            </tr>
+            <tr data-activity="direct">
+              <th scope="row">{t('business.erp.costs.abc.direct')}</th>
+              <td colSpan={3} />
+              {abc.products.map((p) => (
+                <td key={p.id}>{money(p.direct)}</td>
+              ))}
+              <td />
+            </tr>
+            <tr data-activity="full">
+              <th scope="row">{t('business.erp.costs.abc.full')}</th>
+              <td colSpan={3} />
+              {abc.products.map((p) => (
+                <td key={p.id}>
+                  {money(p.total)}
+                  {p.unitCost !== null && <span className="inv-muted"> ({t('business.erp.costs.abc.perUnit', { amount: money(p.unitCost) })})</span>}
+                </td>
+              ))}
+              <td />
+            </tr>
+            <tr data-activity="centres">
+              <th scope="row">{t('business.erp.costs.abc.centres')}</th>
+              <td colSpan={3} />
+              {abc.products.map((p) => (
+                <td key={p.id}>{money(centreIndirect(p.id))}</td>
+              ))}
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <Notice variant={abc.noChargeLost ? 'info' : 'warning'}>
+        <span id="cost-model-abc-control">
+          {abc.noChargeLost ? t('business.erp.costs.abc.control', { charged: money(abc.charged), unused: money(abc.unused), total: money(abc.total) }) : t('business.erp.costs.abc.notUsed', { activities: abc.warnings.map((w) => abc.activities.find((a) => a.id === w.activity)?.name ?? w.activity).join(', ') })}
+        </span>
+      </Notice>
+      <p className="inv-muted">{t('business.erp.costs.abc.convention')}</p>
+    </>
   );
 }

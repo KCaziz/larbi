@@ -73,7 +73,7 @@ describe('payroll and HR — employer file, employee file, dashboard', () => {
     assert.equal(file.verifierDroitEmployer, false, 'only AE and micro-importers check their right to employ');
     assert.deepEqual(file.manquants, ['cnasNumber', 'cnasAgency', 'cnasSince', 'affiliationProof', 'managerStatus']);
     assert.equal(file.declarationSociale.periodicite, 'trimestrielle', 'below 10 employees');
-    assert.equal(file.declarationSociale.jours, 15);
+    assert.equal(file.declarationSociale.jours, 30, "30 days after the period (the client, 2026-12-16)");
     const saved = await ae.call('PUT', '/rh/employeur', { version: 0, cnasNumber: '16-123456', cnasAgency: 'Alger', cnasSince: '2026-01-05', affiliationProof: 'ATT-1', managerStatus: 'casnos' });
     assert.equal(saved.status, 200, JSON.stringify(saved.body).slice(0, 200));
     assert.equal(saved.body.complet, true);

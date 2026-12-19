@@ -56,7 +56,7 @@ export const REGULATORY_PARAMS = [
     key: 'PAIE-006',
     group: 'payroll',
     kind: 'text',
-    candidate: 'IRG retenu versé avant le 20 du mois suivant ; cotisations sociales dans les 30 jours après le mois (10 salariés ou plus) ou après le trimestre (moins de 10).',
+    candidate: 'IRG retenu versé avant le 20 du mois suivant ; cotisations sociales dans les 30 jours après le mois (10 salariés ou plus) ou après le trimestre (moins de 10) ; déclaration d’embauche à la CNAS dans les 10 jours suivant le recrutement ; DAS annuelle dans les 30 jours suivant la fin de l’année.',
     source: 'https://cnas.dz/',
   },
   { key: 'SCF-001', group: 'accounting', kind: 'text', candidate: 'Nomenclature des comptes du SCF (classes 1 à 7), comptes principaux, sous-comptes libres sous ces racines.', source: 'https://www.joradp.dz/FTP/jo-francais/2009/F2009019.pdf' },
@@ -68,7 +68,7 @@ export const REGULATORY_PARAMS = [
     group: 'tax',
     kind: 'text',
     candidate:
-      'G50 avant le 20 du mois suivant (G50 ter trimestriel pour l’IFU employeur) ; acomptes IBS les 20 mars, 20 juin et 20 novembre ; déclaration annuelle des résultats et liasse fiscale, G13 et G1 avant le 30 avril de l’année suivante ; solde IBS le 20 mai ; G12 avant le 30 juin, G12 bis avant le 20 janvier suivant ; DAS avant le 31 janvier ; dépôt des comptes au CNRC avant le 31 juillet.',
+      'G50 avant le 20 du mois suivant (G50 ter trimestriel pour l’IFU employeur) ; acomptes IBS les 20 mars, 20 juin et 20 novembre ; déclaration annuelle des résultats et liasse fiscale, G13 et G1 avant le 30 avril de l’année suivante ; solde IBS le 20 mai ; G12 avant le 30 juin, G12 bis avant le 20 janvier suivant ; DAS avant le 30 janvier ; dépôt des comptes au CNRC avant le 31 juillet.',
     source: 'https://www.mfdgi.gov.dz/',
   },
   {

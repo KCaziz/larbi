@@ -161,6 +161,8 @@ export const PERMISSIONS = {
   'smallbooks.read': FINANCE_READERS,
   'smallbooks.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   'transition.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // test.txt I.8: a value entered for an indicator the platform does not compute.
+  'indicators.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
 };
 
 // The scope of mandate each action reaches, for a mandated role.

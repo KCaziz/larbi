@@ -3357,7 +3357,8 @@
       "E037": "La part du personnel partie sur la période.",
       "E038": "La part du temps de travail perdue en absences (hors congés et formations).",
       "E039": "Ce qu’il reste à collecter pour atteindre l’objectif.",
-      "E040": "La part de l’objectif couverte par des engagements confirmés."
+      "E040": "La part de l’objectif couverte par des engagements confirmés.",
+      "SAISIE": "Valeur saisie par l'organisation, avec sa note et sa pièce : elle n'est pas calculée par la plateforme."
     },
     "period": {
       "legend": "Période",
@@ -7320,7 +7321,8 @@
       "reportValidated": "Rapport validé.",
       "otherValidates": "Une autre personne valide.",
       "exportReport": "Exporter (CSV)",
-      "exportFailed": "Le fichier n’a pas pu être téléchargé."
+      "exportFailed": "Le fichier n’a pas pu être téléchargé.",
+      "hireDeclaration": "Déclaration d’embauche à la CNAS : au plus tard le {{date}} (10 jours après le recrutement)."
     },
     "pay": {
       "title": "Paie",
@@ -8636,7 +8638,28 @@
       },
       "heading": "Vos tableaux de bord",
       "notFollowed": "Pas encore suivi dans cet espace : ce chiffre demande des données que la plateforme ne collecte pas encore.",
-      "noData": "Aucune donnée encore saisie pour ce chiffre."
+      "noData": "Aucune donnée encore saisie pour ce chiffre.",
+      "entry": {
+        "open": "Saisir une valeur",
+        "update": "Mettre à jour la valeur",
+        "canEnter": "Cet indicateur n’est pas calculé par la plateforme : saisissez sa valeur du mois.",
+        "entered": "Valeur saisie pour {{period}}",
+        "period": "Mois",
+        "value": "Valeur",
+        "unit": "Unité",
+        "note": "Note (méthode, périmètre)",
+        "proof": "Pièce justificative",
+        "save": "Enregistrer",
+        "valueNeeded": "Indiquez une valeur.",
+        "error": "La valeur n’a pas pu être enregistrée.",
+        "units": {
+          "nombre": "Nombre",
+          "money": "Montant",
+          "ratio": "Pourcentage (%)",
+          "jours": "Jours",
+          "mois": "Mois"
+        }
+      }
     },
     "prod": {
       "title": "Vue d’ensemble",
@@ -9484,22 +9507,33 @@
         },
         "convention": "Le stock final est valorisé au coût de production moyen (stock initial + production) ; les coûts de distribution n’entrent pas dans le stock. Le résultat des livres comprend aussi les opérations financières et exceptionnelles et l’impôt : l’écart se lit avec elles.",
         "abc": {
-          "title": "Méthode ABC : coût par activité",
-          "intro": "Exercice distinct des coûts complets : chaque activité indirecte est imputée aux produits selon son inducteur (nombre de réglages, de commandes…).",
-          "name": "Activité",
-          "driver": "Inducteur",
-          "cost": "Coût de l’activité",
+          "title": "Méthode ABC — coût par activité",
+          "hint": "Chaque activité indirecte (réglages, commandes, contrôles…) est répartie par son inducteur : coût unitaire = coût de l'activité / volume de l'inducteur. Calcul distinct de celui des centres, comparé avec lui.",
+          "fields": {
+            "name": "Activité",
+            "cost": "Coût de l'activité",
+            "driver": "Inducteur (unité)",
+            "volume": "Volume de l’inducteur (si capacité supérieure à l’utilisation)"
+          },
           "usageOf": "Inducteurs consommés par {{product}}",
-          "newActivity": "Nouvelle activité",
           "add": "Ajouter une activité",
-          "result": "Coût par activité (ABC)",
-          "volume": "Volume de l’inducteur",
-          "unitCost": "Coût de l’inducteur",
-          "noVolume": "Volume nul : non imputé",
-          "total": "Coût ABC par produit",
-          "balanced": "Contrôle : tout le coût des activités ({{total}}) est imputé aux produits.",
-          "unbalanced": "Contrôle : {{charged}} imputés sur {{total}}. Activités sans volume d’inducteur : {{activities}}.",
-          "convention": "Le choix de l’inducteur doit expliquer la consommation des ressources ; une clé par chiffre d’affaires n’est jamais appliquée à la place."
+          "newActivity": "Nouvelle activité",
+          "results": "Coûts par activité (méthode ABC)",
+          "cols": {
+            "activity": "Activité",
+            "cost": "Coût",
+            "volume": "Volume de l’inducteur",
+            "unitCost": "Coût unitaire",
+            "unused": "Capacité non utilisée"
+          },
+          "total": "Total imputé",
+          "direct": "Coûts directs (matières, MOD, autres)",
+          "full": "Coût complet ABC",
+          "perUnit": "{{amount}} par unité produite",
+          "centres": "Pour comparaison : charges indirectes par la méthode des centres",
+          "control": "Contrôle : {{charged}} imputés + {{unused}} de capacité non utilisée = {{total}} de coûts d’activités.",
+          "notUsed": "Activités sans inducteur consommé, non imputées : {{activities}}.",
+          "convention": "Le choix de l'inducteur doit expliquer la consommation des ressources ; éviter une clé arbitraire par chiffre d'affaires lorsqu'un inducteur pertinent existe (manuel SCF, 9.3)."
         }
       }
     },
@@ -17047,7 +17081,8 @@
     "placeholder": "Mot, compte, article…",
     "toc": "Sommaire",
     "none": "Aucun passage ne correspond à la recherche.",
-    "frenchOnly": "This text is shown as published, in French: no official translation is available here."
+    "frenchOnly": "This text is shown as published, in French: no official translation is available here.",
+    "translated": "Traduction du document original rédigé en français. En cas de doute, la version française fait foi."
   },
   "scfOfficial": {
     "title": "SCF officiel — textes et modèles",

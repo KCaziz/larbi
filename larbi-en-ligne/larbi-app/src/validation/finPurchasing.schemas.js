@@ -143,9 +143,9 @@ export const costModelSchema = z
               .strict(),
           )
           .max(20),
-        // SCF manual 9.3, the ABC method: indirect activities charged to the products by their driver.
+        // test.txt I.9: the ABC activities (SCF manual 9.3), each with its cost driver and the use of each product.
         activities: z
-          .array(z.object({ id: costId, name: text(120), driver: text(60), cost: costAmount, usage: z.record(costId, costQuantity).default({}) }).strict())
+          .array(z.object({ id: costId, name: text(120), cost: costAmount, driver: optionalText(60), volume: costQuantity.optional().nullable(), usage: z.record(costId, costQuantity).default({}) }).strict())
           .max(20)
           .default([]),
         reconciliation: z.object({ nonIncorporables: costAmount, supplementaires: costAmount, autresDifferences: z.number().finite().min(-1e12).max(1e12) }).strict(),

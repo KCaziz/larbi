@@ -3274,6 +3274,20 @@ exports.Prisma.FinBusinessCostModelScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.FinBusinessIndicatorEntryScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  key: 'key',
+  period: 'period',
+  value: 'value',
+  unit: 'unit',
+  note: 'note',
+  proof: 'proof',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.FinBusinessCostCenterScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
@@ -5869,6 +5883,16 @@ exports.Prisma.FinBusinessCostModelOrderByRelevanceFieldEnum = {
   updatedById: 'updatedById'
 };
 
+exports.Prisma.FinBusinessIndicatorEntryOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  key: 'key',
+  unit: 'unit',
+  note: 'note',
+  proof: 'proof',
+  createdById: 'createdById'
+};
+
 exports.Prisma.FinBusinessCostCenterOrderByRelevanceFieldEnum = {
   id: 'id',
   businessId: 'businessId',
@@ -6403,6 +6427,7 @@ exports.Prisma.ModelName = {
   FinClosingFile: 'FinClosingFile',
   FinClosingEvent: 'FinClosingEvent',
   FinBusinessCostModel: 'FinBusinessCostModel',
+  FinBusinessIndicatorEntry: 'FinBusinessIndicatorEntry',
   FinBusinessCostCenter: 'FinBusinessCostCenter',
   FinBusinessAllocationKey: 'FinBusinessAllocationKey',
   FinBusinessWcSnapshot: 'FinBusinessWcSnapshot',

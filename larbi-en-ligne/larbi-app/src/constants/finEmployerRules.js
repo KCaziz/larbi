@@ -57,10 +57,10 @@ export const IRG_RULES = {
 
 // Calendar by default: the IRG withheld is paid by the 20th of the next month
 // (G50); the social contributions within 30 days after the month (10 employees or
-// more) or after the quarter (fewer than 10).
-// complement 3 (2026-12-19), « Paie et RH » part 07: « CNAS DAC : moins de 10 salariés, trimestrielle ; 10 et plus,
-// mensuelle ; délai de référence 15 jours après période » — the client's answer to the question of the delay (was 30).
-export const PAYROLL_CALENDAR = { irgDay: 20, socialDays: 15, quarterlyBelow: 10 };
+// more) or after the quarter (fewer than 10). test.txt I.2 (the client, 2026-12-16): « la déclaration de l'activité
+// c'est 10 jours après le recrutement » — each hire is declared to the CNAS within 10 days; the monthly declaration
+// within 30 days after the month (the 15 days of the référentiel are not kept); the DAS 30 days after the year.
+export const PAYROLL_CALENDAR = { irgDay: 20, socialDays: 30, quarterlyBelow: 10, hireDeclarationDays: 10 };
 
 // Lot H (default): an overtime hour is paid at the hourly rate (base / 173.33
 // hours) increased by 50 %, the legal minimum.
@@ -83,8 +83,7 @@ export const ASSET_CATEGORIES = {
 
 // Lot H: the fiscal year is the calendar year (SCF default).
 
-// complement 3, 01 part 06: collecte → calcul → contrôle (another person) → approbation → comptabilisation → clôture.
-export const PAYROLL_RUN_STATUSES = ['draft', 'controlled', 'validated', 'closed'];
+export const PAYROLL_RUN_STATUSES = ['draft', 'validated', 'closed'];
 
 // ---- accounting (SCF) ---------------------------------------------------------------------
 

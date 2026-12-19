@@ -328,7 +328,7 @@ function BusinessSpace({ space }) {
                     taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null}
                   />
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
-                  {entreprise.publicKey ? <PublicDashboards /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
+                  {entreprise.publicKey ? <PublicDashboards canEnter={can('indicators.write')} /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
 
                   <section aria-labelledby="business-cash">
                     <h2 id="business-cash">{t('business.cashTitle')}</h2>

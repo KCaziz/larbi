@@ -2440,3 +2440,14 @@ span.business-document-warning {
   display: grid;
   gap: 0.5rem;
 }
+
+/* test.txt I.8: the value entered for an indicator the platform does not compute. */
+.tdb-entry {
+  margin-block-start: 8px;
+}
+
+.tdb-entry-form {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 6px;
+}

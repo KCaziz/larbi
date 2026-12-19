@@ -1064,6 +1064,11 @@ export type FinClosingEvent = $Result.DefaultSelection<Prisma.$FinClosingEventPa
  */
 export type FinBusinessCostModel = $Result.DefaultSelection<Prisma.$FinBusinessCostModelPayload>
 /**
+ * Model FinBusinessIndicatorEntry
+ * 
+ */
+export type FinBusinessIndicatorEntry = $Result.DefaultSelection<Prisma.$FinBusinessIndicatorEntryPayload>
+/**
  * Model FinBusinessCostCenter
  * 
  */
@@ -3451,6 +3456,16 @@ export class PrismaClient<
   get finBusinessCostModel(): Prisma.FinBusinessCostModelDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.finBusinessIndicatorEntry`: Exposes CRUD operations for the **FinBusinessIndicatorEntry** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FinBusinessIndicatorEntries
+    * const finBusinessIndicatorEntries = await prisma.finBusinessIndicatorEntry.findMany()
+    * ```
+    */
+  get finBusinessIndicatorEntry(): Prisma.FinBusinessIndicatorEntryDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.finBusinessCostCenter`: Exposes CRUD operations for the **FinBusinessCostCenter** model.
     * Example usage:
     * ```ts
@@ -4436,6 +4451,7 @@ export namespace Prisma {
     FinClosingFile: 'FinClosingFile',
     FinClosingEvent: 'FinClosingEvent',
     FinBusinessCostModel: 'FinBusinessCostModel',
+    FinBusinessIndicatorEntry: 'FinBusinessIndicatorEntry',
     FinBusinessCostCenter: 'FinBusinessCostCenter',
     FinBusinessAllocationKey: 'FinBusinessAllocationKey',
     FinBusinessWcSnapshot: 'FinBusinessWcSnapshot',
@@ -4484,7 +4500,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finSmallEntityClosing" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finFirmMission" | "finFirmTimeEntry" | "finClosingFile" | "finClosingEvent" | "finBusinessCostModel" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity" | "tradeCountry" | "tradeCountryChange" | "finBusinessTask" | "finFirmApiToken" | "finFirmWebhook" | "finFirmWebhookDelivery" | "finSignature"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finSmallEntityClosing" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finFirmMission" | "finFirmTimeEntry" | "finClosingFile" | "finClosingEvent" | "finBusinessCostModel" | "finBusinessIndicatorEntry" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity" | "tradeCountry" | "tradeCountryChange" | "finBusinessTask" | "finFirmApiToken" | "finFirmWebhook" | "finFirmWebhookDelivery" | "finSignature"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -18348,6 +18364,72 @@ export namespace Prisma {
           }
         }
       }
+      FinBusinessIndicatorEntry: {
+        payload: Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>
+        fields: Prisma.FinBusinessIndicatorEntryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FinBusinessIndicatorEntryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FinBusinessIndicatorEntryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>
+          }
+          findFirst: {
+            args: Prisma.FinBusinessIndicatorEntryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FinBusinessIndicatorEntryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>
+          }
+          findMany: {
+            args: Prisma.FinBusinessIndicatorEntryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>[]
+          }
+          create: {
+            args: Prisma.FinBusinessIndicatorEntryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>
+          }
+          createMany: {
+            args: Prisma.FinBusinessIndicatorEntryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FinBusinessIndicatorEntryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>
+          }
+          update: {
+            args: Prisma.FinBusinessIndicatorEntryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>
+          }
+          deleteMany: {
+            args: Prisma.FinBusinessIndicatorEntryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FinBusinessIndicatorEntryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FinBusinessIndicatorEntryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessIndicatorEntryPayload>
+          }
+          aggregate: {
+            args: Prisma.FinBusinessIndicatorEntryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFinBusinessIndicatorEntry>
+          }
+          groupBy: {
+            args: Prisma.FinBusinessIndicatorEntryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessIndicatorEntryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FinBusinessIndicatorEntryCountArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessIndicatorEntryCountAggregateOutputType> | number
+          }
+        }
+      }
       FinBusinessCostCenter: {
         payload: Prisma.$FinBusinessCostCenterPayload<ExtArgs>
         fields: Prisma.FinBusinessCostCenterFieldRefs
@@ -20859,6 +20941,7 @@ export namespace Prisma {
     finClosingFile?: FinClosingFileOmit
     finClosingEvent?: FinClosingEventOmit
     finBusinessCostModel?: FinBusinessCostModelOmit
+    finBusinessIndicatorEntry?: FinBusinessIndicatorEntryOmit
     finBusinessCostCenter?: FinBusinessCostCenterOmit
     finBusinessAllocationKey?: FinBusinessAllocationKeyOmit
     finBusinessWcSnapshot?: FinBusinessWcSnapshotOmit
@@ -22868,6 +22951,7 @@ export namespace Prisma {
     costModels: number
     closingFiles: number
     tasks: number
+    indicatorEntries: number
     allocationKeys: number
     signatures: number
   }
@@ -22948,6 +23032,7 @@ export namespace Prisma {
     costModels?: boolean | FinBusinessCountOutputTypeCountCostModelsArgs
     closingFiles?: boolean | FinBusinessCountOutputTypeCountClosingFilesArgs
     tasks?: boolean | FinBusinessCountOutputTypeCountTasksArgs
+    indicatorEntries?: boolean | FinBusinessCountOutputTypeCountIndicatorEntriesArgs
     allocationKeys?: boolean | FinBusinessCountOutputTypeCountAllocationKeysArgs
     signatures?: boolean | FinBusinessCountOutputTypeCountSignaturesArgs
   }
@@ -23486,6 +23571,13 @@ export namespace Prisma {
    */
   export type FinBusinessCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FinBusinessTaskWhereInput
+  }
+
+  /**
+   * FinBusinessCountOutputType without action
+   */
+  export type FinBusinessCountOutputTypeCountIndicatorEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessIndicatorEntryWhereInput
   }
 
   /**
@@ -108911,6 +109003,7 @@ export namespace Prisma {
     costModels?: boolean | FinBusiness$costModelsArgs<ExtArgs>
     closingFiles?: boolean | FinBusiness$closingFilesArgs<ExtArgs>
     tasks?: boolean | FinBusiness$tasksArgs<ExtArgs>
+    indicatorEntries?: boolean | FinBusiness$indicatorEntriesArgs<ExtArgs>
     allocationKeys?: boolean | FinBusiness$allocationKeysArgs<ExtArgs>
     signatures?: boolean | FinBusiness$signaturesArgs<ExtArgs>
     _count?: boolean | FinBusinessCountOutputTypeDefaultArgs<ExtArgs>
@@ -109040,6 +109133,7 @@ export namespace Prisma {
     costModels?: boolean | FinBusiness$costModelsArgs<ExtArgs>
     closingFiles?: boolean | FinBusiness$closingFilesArgs<ExtArgs>
     tasks?: boolean | FinBusiness$tasksArgs<ExtArgs>
+    indicatorEntries?: boolean | FinBusiness$indicatorEntriesArgs<ExtArgs>
     allocationKeys?: boolean | FinBusiness$allocationKeysArgs<ExtArgs>
     signatures?: boolean | FinBusiness$signaturesArgs<ExtArgs>
     _count?: boolean | FinBusinessCountOutputTypeDefaultArgs<ExtArgs>
@@ -109127,6 +109221,7 @@ export namespace Prisma {
       costModels: Prisma.$FinBusinessCostModelPayload<ExtArgs>[]
       closingFiles: Prisma.$FinClosingFilePayload<ExtArgs>[]
       tasks: Prisma.$FinBusinessTaskPayload<ExtArgs>[]
+      indicatorEntries: Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>[]
       allocationKeys: Prisma.$FinBusinessAllocationKeyPayload<ExtArgs>[]
       signatures: Prisma.$FinSignaturePayload<ExtArgs>[]
     }
@@ -109588,6 +109683,7 @@ export namespace Prisma {
     costModels<T extends FinBusiness$costModelsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$costModelsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessCostModelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     closingFiles<T extends FinBusiness$closingFilesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$closingFilesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinClosingFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tasks<T extends FinBusiness$tasksArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    indicatorEntries<T extends FinBusiness$indicatorEntriesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$indicatorEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     allocationKeys<T extends FinBusiness$allocationKeysArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$allocationKeysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessAllocationKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     signatures<T extends FinBusiness$signaturesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$signaturesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinSignaturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -111859,6 +111955,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinBusinessTaskScalarFieldEnum | FinBusinessTaskScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusiness.indicatorEntries
+   */
+  export type FinBusiness$indicatorEntriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    where?: FinBusinessIndicatorEntryWhereInput
+    orderBy?: FinBusinessIndicatorEntryOrderByWithRelationInput | FinBusinessIndicatorEntryOrderByWithRelationInput[]
+    cursor?: FinBusinessIndicatorEntryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FinBusinessIndicatorEntryScalarFieldEnum | FinBusinessIndicatorEntryScalarFieldEnum[]
   }
 
   /**
@@ -254483,6 +254603,1040 @@ export namespace Prisma {
 
 
   /**
+   * Model FinBusinessIndicatorEntry
+   */
+
+  export type AggregateFinBusinessIndicatorEntry = {
+    _count: FinBusinessIndicatorEntryCountAggregateOutputType | null
+    _avg: FinBusinessIndicatorEntryAvgAggregateOutputType | null
+    _sum: FinBusinessIndicatorEntrySumAggregateOutputType | null
+    _min: FinBusinessIndicatorEntryMinAggregateOutputType | null
+    _max: FinBusinessIndicatorEntryMaxAggregateOutputType | null
+  }
+
+  export type FinBusinessIndicatorEntryAvgAggregateOutputType = {
+    value: number | null
+  }
+
+  export type FinBusinessIndicatorEntrySumAggregateOutputType = {
+    value: number | null
+  }
+
+  export type FinBusinessIndicatorEntryMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    key: string | null
+    period: Date | null
+    value: number | null
+    unit: string | null
+    note: string | null
+    proof: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessIndicatorEntryMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    key: string | null
+    period: Date | null
+    value: number | null
+    unit: string | null
+    note: string | null
+    proof: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FinBusinessIndicatorEntryCountAggregateOutputType = {
+    id: number
+    businessId: number
+    key: number
+    period: number
+    value: number
+    unit: number
+    note: number
+    proof: number
+    createdById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FinBusinessIndicatorEntryAvgAggregateInputType = {
+    value?: true
+  }
+
+  export type FinBusinessIndicatorEntrySumAggregateInputType = {
+    value?: true
+  }
+
+  export type FinBusinessIndicatorEntryMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    key?: true
+    period?: true
+    value?: true
+    unit?: true
+    note?: true
+    proof?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessIndicatorEntryMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    key?: true
+    period?: true
+    value?: true
+    unit?: true
+    note?: true
+    proof?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FinBusinessIndicatorEntryCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    key?: true
+    period?: true
+    value?: true
+    unit?: true
+    note?: true
+    proof?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FinBusinessIndicatorEntryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessIndicatorEntry to aggregate.
+     */
+    where?: FinBusinessIndicatorEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessIndicatorEntries to fetch.
+     */
+    orderBy?: FinBusinessIndicatorEntryOrderByWithRelationInput | FinBusinessIndicatorEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FinBusinessIndicatorEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessIndicatorEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessIndicatorEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FinBusinessIndicatorEntries
+    **/
+    _count?: true | FinBusinessIndicatorEntryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FinBusinessIndicatorEntryAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FinBusinessIndicatorEntrySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FinBusinessIndicatorEntryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FinBusinessIndicatorEntryMaxAggregateInputType
+  }
+
+  export type GetFinBusinessIndicatorEntryAggregateType<T extends FinBusinessIndicatorEntryAggregateArgs> = {
+        [P in keyof T & keyof AggregateFinBusinessIndicatorEntry]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFinBusinessIndicatorEntry[P]>
+      : GetScalarType<T[P], AggregateFinBusinessIndicatorEntry[P]>
+  }
+
+
+
+
+  export type FinBusinessIndicatorEntryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessIndicatorEntryWhereInput
+    orderBy?: FinBusinessIndicatorEntryOrderByWithAggregationInput | FinBusinessIndicatorEntryOrderByWithAggregationInput[]
+    by: FinBusinessIndicatorEntryScalarFieldEnum[] | FinBusinessIndicatorEntryScalarFieldEnum
+    having?: FinBusinessIndicatorEntryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FinBusinessIndicatorEntryCountAggregateInputType | true
+    _avg?: FinBusinessIndicatorEntryAvgAggregateInputType
+    _sum?: FinBusinessIndicatorEntrySumAggregateInputType
+    _min?: FinBusinessIndicatorEntryMinAggregateInputType
+    _max?: FinBusinessIndicatorEntryMaxAggregateInputType
+  }
+
+  export type FinBusinessIndicatorEntryGroupByOutputType = {
+    id: string
+    businessId: string
+    key: string
+    period: Date
+    value: number
+    unit: string
+    note: string | null
+    proof: string | null
+    createdById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FinBusinessIndicatorEntryCountAggregateOutputType | null
+    _avg: FinBusinessIndicatorEntryAvgAggregateOutputType | null
+    _sum: FinBusinessIndicatorEntrySumAggregateOutputType | null
+    _min: FinBusinessIndicatorEntryMinAggregateOutputType | null
+    _max: FinBusinessIndicatorEntryMaxAggregateOutputType | null
+  }
+
+  type GetFinBusinessIndicatorEntryGroupByPayload<T extends FinBusinessIndicatorEntryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FinBusinessIndicatorEntryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FinBusinessIndicatorEntryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FinBusinessIndicatorEntryGroupByOutputType[P]>
+            : GetScalarType<T[P], FinBusinessIndicatorEntryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FinBusinessIndicatorEntrySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    key?: boolean
+    period?: boolean
+    value?: boolean
+    unit?: boolean
+    note?: boolean
+    proof?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["finBusinessIndicatorEntry"]>
+
+
+
+  export type FinBusinessIndicatorEntrySelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    key?: boolean
+    period?: boolean
+    value?: boolean
+    unit?: boolean
+    note?: boolean
+    proof?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FinBusinessIndicatorEntryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "key" | "period" | "value" | "unit" | "note" | "proof" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusinessIndicatorEntry"]>
+  export type FinBusinessIndicatorEntryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }
+
+  export type $FinBusinessIndicatorEntryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FinBusinessIndicatorEntry"
+    objects: {
+      business: Prisma.$FinBusinessPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      key: string
+      period: Date
+      value: number
+      unit: string
+      note: string | null
+      proof: string | null
+      createdById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["finBusinessIndicatorEntry"]>
+    composites: {}
+  }
+
+  type FinBusinessIndicatorEntryGetPayload<S extends boolean | null | undefined | FinBusinessIndicatorEntryDefaultArgs> = $Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload, S>
+
+  type FinBusinessIndicatorEntryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FinBusinessIndicatorEntryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FinBusinessIndicatorEntryCountAggregateInputType | true
+    }
+
+  export interface FinBusinessIndicatorEntryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FinBusinessIndicatorEntry'], meta: { name: 'FinBusinessIndicatorEntry' } }
+    /**
+     * Find zero or one FinBusinessIndicatorEntry that matches the filter.
+     * @param {FinBusinessIndicatorEntryFindUniqueArgs} args - Arguments to find a FinBusinessIndicatorEntry
+     * @example
+     * // Get one FinBusinessIndicatorEntry
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FinBusinessIndicatorEntryFindUniqueArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryFindUniqueArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FinBusinessIndicatorEntry that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FinBusinessIndicatorEntryFindUniqueOrThrowArgs} args - Arguments to find a FinBusinessIndicatorEntry
+     * @example
+     * // Get one FinBusinessIndicatorEntry
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FinBusinessIndicatorEntryFindUniqueOrThrowArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessIndicatorEntry that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryFindFirstArgs} args - Arguments to find a FinBusinessIndicatorEntry
+     * @example
+     * // Get one FinBusinessIndicatorEntry
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FinBusinessIndicatorEntryFindFirstArgs>(args?: SelectSubset<T, FinBusinessIndicatorEntryFindFirstArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessIndicatorEntry that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryFindFirstOrThrowArgs} args - Arguments to find a FinBusinessIndicatorEntry
+     * @example
+     * // Get one FinBusinessIndicatorEntry
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FinBusinessIndicatorEntryFindFirstOrThrowArgs>(args?: SelectSubset<T, FinBusinessIndicatorEntryFindFirstOrThrowArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FinBusinessIndicatorEntries that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FinBusinessIndicatorEntries
+     * const finBusinessIndicatorEntries = await prisma.finBusinessIndicatorEntry.findMany()
+     * 
+     * // Get first 10 FinBusinessIndicatorEntries
+     * const finBusinessIndicatorEntries = await prisma.finBusinessIndicatorEntry.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const finBusinessIndicatorEntryWithIdOnly = await prisma.finBusinessIndicatorEntry.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FinBusinessIndicatorEntryFindManyArgs>(args?: SelectSubset<T, FinBusinessIndicatorEntryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FinBusinessIndicatorEntry.
+     * @param {FinBusinessIndicatorEntryCreateArgs} args - Arguments to create a FinBusinessIndicatorEntry.
+     * @example
+     * // Create one FinBusinessIndicatorEntry
+     * const FinBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.create({
+     *   data: {
+     *     // ... data to create a FinBusinessIndicatorEntry
+     *   }
+     * })
+     * 
+     */
+    create<T extends FinBusinessIndicatorEntryCreateArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryCreateArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FinBusinessIndicatorEntries.
+     * @param {FinBusinessIndicatorEntryCreateManyArgs} args - Arguments to create many FinBusinessIndicatorEntries.
+     * @example
+     * // Create many FinBusinessIndicatorEntries
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FinBusinessIndicatorEntryCreateManyArgs>(args?: SelectSubset<T, FinBusinessIndicatorEntryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FinBusinessIndicatorEntry.
+     * @param {FinBusinessIndicatorEntryDeleteArgs} args - Arguments to delete one FinBusinessIndicatorEntry.
+     * @example
+     * // Delete one FinBusinessIndicatorEntry
+     * const FinBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.delete({
+     *   where: {
+     *     // ... filter to delete one FinBusinessIndicatorEntry
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FinBusinessIndicatorEntryDeleteArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryDeleteArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FinBusinessIndicatorEntry.
+     * @param {FinBusinessIndicatorEntryUpdateArgs} args - Arguments to update one FinBusinessIndicatorEntry.
+     * @example
+     * // Update one FinBusinessIndicatorEntry
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FinBusinessIndicatorEntryUpdateArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryUpdateArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FinBusinessIndicatorEntries.
+     * @param {FinBusinessIndicatorEntryDeleteManyArgs} args - Arguments to filter FinBusinessIndicatorEntries to delete.
+     * @example
+     * // Delete a few FinBusinessIndicatorEntries
+     * const { count } = await prisma.finBusinessIndicatorEntry.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FinBusinessIndicatorEntryDeleteManyArgs>(args?: SelectSubset<T, FinBusinessIndicatorEntryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FinBusinessIndicatorEntries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FinBusinessIndicatorEntries
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FinBusinessIndicatorEntryUpdateManyArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FinBusinessIndicatorEntry.
+     * @param {FinBusinessIndicatorEntryUpsertArgs} args - Arguments to update or create a FinBusinessIndicatorEntry.
+     * @example
+     * // Update or create a FinBusinessIndicatorEntry
+     * const finBusinessIndicatorEntry = await prisma.finBusinessIndicatorEntry.upsert({
+     *   create: {
+     *     // ... data to create a FinBusinessIndicatorEntry
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FinBusinessIndicatorEntry we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FinBusinessIndicatorEntryUpsertArgs>(args: SelectSubset<T, FinBusinessIndicatorEntryUpsertArgs<ExtArgs>>): Prisma__FinBusinessIndicatorEntryClient<$Result.GetResult<Prisma.$FinBusinessIndicatorEntryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FinBusinessIndicatorEntries.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryCountArgs} args - Arguments to filter FinBusinessIndicatorEntries to count.
+     * @example
+     * // Count the number of FinBusinessIndicatorEntries
+     * const count = await prisma.finBusinessIndicatorEntry.count({
+     *   where: {
+     *     // ... the filter for the FinBusinessIndicatorEntries we want to count
+     *   }
+     * })
+    **/
+    count<T extends FinBusinessIndicatorEntryCountArgs>(
+      args?: Subset<T, FinBusinessIndicatorEntryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FinBusinessIndicatorEntryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FinBusinessIndicatorEntry.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FinBusinessIndicatorEntryAggregateArgs>(args: Subset<T, FinBusinessIndicatorEntryAggregateArgs>): Prisma.PrismaPromise<GetFinBusinessIndicatorEntryAggregateType<T>>
+
+    /**
+     * Group by FinBusinessIndicatorEntry.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessIndicatorEntryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FinBusinessIndicatorEntryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FinBusinessIndicatorEntryGroupByArgs['orderBy'] }
+        : { orderBy?: FinBusinessIndicatorEntryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FinBusinessIndicatorEntryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFinBusinessIndicatorEntryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FinBusinessIndicatorEntry model
+   */
+  readonly fields: FinBusinessIndicatorEntryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FinBusinessIndicatorEntry.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FinBusinessIndicatorEntryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    business<T extends FinBusinessDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDefaultArgs<ExtArgs>>): Prisma__FinBusinessClient<$Result.GetResult<Prisma.$FinBusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FinBusinessIndicatorEntry model
+   */
+  interface FinBusinessIndicatorEntryFieldRefs {
+    readonly id: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly businessId: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly key: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly period: FieldRef<"FinBusinessIndicatorEntry", 'DateTime'>
+    readonly value: FieldRef<"FinBusinessIndicatorEntry", 'Float'>
+    readonly unit: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly note: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly proof: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly createdById: FieldRef<"FinBusinessIndicatorEntry", 'String'>
+    readonly createdAt: FieldRef<"FinBusinessIndicatorEntry", 'DateTime'>
+    readonly updatedAt: FieldRef<"FinBusinessIndicatorEntry", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FinBusinessIndicatorEntry findUnique
+   */
+  export type FinBusinessIndicatorEntryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessIndicatorEntry to fetch.
+     */
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessIndicatorEntry findUniqueOrThrow
+   */
+  export type FinBusinessIndicatorEntryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessIndicatorEntry to fetch.
+     */
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessIndicatorEntry findFirst
+   */
+  export type FinBusinessIndicatorEntryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessIndicatorEntry to fetch.
+     */
+    where?: FinBusinessIndicatorEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessIndicatorEntries to fetch.
+     */
+    orderBy?: FinBusinessIndicatorEntryOrderByWithRelationInput | FinBusinessIndicatorEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessIndicatorEntries.
+     */
+    cursor?: FinBusinessIndicatorEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessIndicatorEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessIndicatorEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessIndicatorEntries.
+     */
+    distinct?: FinBusinessIndicatorEntryScalarFieldEnum | FinBusinessIndicatorEntryScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessIndicatorEntry findFirstOrThrow
+   */
+  export type FinBusinessIndicatorEntryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessIndicatorEntry to fetch.
+     */
+    where?: FinBusinessIndicatorEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessIndicatorEntries to fetch.
+     */
+    orderBy?: FinBusinessIndicatorEntryOrderByWithRelationInput | FinBusinessIndicatorEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessIndicatorEntries.
+     */
+    cursor?: FinBusinessIndicatorEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessIndicatorEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessIndicatorEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessIndicatorEntries.
+     */
+    distinct?: FinBusinessIndicatorEntryScalarFieldEnum | FinBusinessIndicatorEntryScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessIndicatorEntry findMany
+   */
+  export type FinBusinessIndicatorEntryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessIndicatorEntries to fetch.
+     */
+    where?: FinBusinessIndicatorEntryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessIndicatorEntries to fetch.
+     */
+    orderBy?: FinBusinessIndicatorEntryOrderByWithRelationInput | FinBusinessIndicatorEntryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FinBusinessIndicatorEntries.
+     */
+    cursor?: FinBusinessIndicatorEntryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessIndicatorEntries from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessIndicatorEntries.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessIndicatorEntries.
+     */
+    distinct?: FinBusinessIndicatorEntryScalarFieldEnum | FinBusinessIndicatorEntryScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessIndicatorEntry create
+   */
+  export type FinBusinessIndicatorEntryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FinBusinessIndicatorEntry.
+     */
+    data: XOR<FinBusinessIndicatorEntryCreateInput, FinBusinessIndicatorEntryUncheckedCreateInput>
+  }
+
+  /**
+   * FinBusinessIndicatorEntry createMany
+   */
+  export type FinBusinessIndicatorEntryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FinBusinessIndicatorEntries.
+     */
+    data: FinBusinessIndicatorEntryCreateManyInput | FinBusinessIndicatorEntryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FinBusinessIndicatorEntry update
+   */
+  export type FinBusinessIndicatorEntryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FinBusinessIndicatorEntry.
+     */
+    data: XOR<FinBusinessIndicatorEntryUpdateInput, FinBusinessIndicatorEntryUncheckedUpdateInput>
+    /**
+     * Choose, which FinBusinessIndicatorEntry to update.
+     */
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessIndicatorEntry updateMany
+   */
+  export type FinBusinessIndicatorEntryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FinBusinessIndicatorEntries.
+     */
+    data: XOR<FinBusinessIndicatorEntryUpdateManyMutationInput, FinBusinessIndicatorEntryUncheckedUpdateManyInput>
+    /**
+     * Filter which FinBusinessIndicatorEntries to update
+     */
+    where?: FinBusinessIndicatorEntryWhereInput
+    /**
+     * Limit how many FinBusinessIndicatorEntries to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessIndicatorEntry upsert
+   */
+  export type FinBusinessIndicatorEntryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FinBusinessIndicatorEntry to update in case it exists.
+     */
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+    /**
+     * In case the FinBusinessIndicatorEntry found by the `where` argument doesn't exist, create a new FinBusinessIndicatorEntry with this data.
+     */
+    create: XOR<FinBusinessIndicatorEntryCreateInput, FinBusinessIndicatorEntryUncheckedCreateInput>
+    /**
+     * In case the FinBusinessIndicatorEntry was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FinBusinessIndicatorEntryUpdateInput, FinBusinessIndicatorEntryUncheckedUpdateInput>
+  }
+
+  /**
+   * FinBusinessIndicatorEntry delete
+   */
+  export type FinBusinessIndicatorEntryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+    /**
+     * Filter which FinBusinessIndicatorEntry to delete.
+     */
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessIndicatorEntry deleteMany
+   */
+  export type FinBusinessIndicatorEntryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessIndicatorEntries to delete
+     */
+    where?: FinBusinessIndicatorEntryWhereInput
+    /**
+     * Limit how many FinBusinessIndicatorEntries to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessIndicatorEntry without action
+   */
+  export type FinBusinessIndicatorEntryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessIndicatorEntry
+     */
+    select?: FinBusinessIndicatorEntrySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessIndicatorEntry
+     */
+    omit?: FinBusinessIndicatorEntryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessIndicatorEntryInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model FinBusinessCostCenter
    */
 
@@ -292834,6 +293988,23 @@ export namespace Prisma {
   export type FinBusinessCostModelScalarFieldEnum = (typeof FinBusinessCostModelScalarFieldEnum)[keyof typeof FinBusinessCostModelScalarFieldEnum]
 
 
+  export const FinBusinessIndicatorEntryScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    key: 'key',
+    period: 'period',
+    value: 'value',
+    unit: 'unit',
+    note: 'note',
+    proof: 'proof',
+    createdById: 'createdById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FinBusinessIndicatorEntryScalarFieldEnum = (typeof FinBusinessIndicatorEntryScalarFieldEnum)[keyof typeof FinBusinessIndicatorEntryScalarFieldEnum]
+
+
   export const FinBusinessCostCenterScalarFieldEnum: {
     id: 'id',
     businessId: 'businessId',
@@ -296171,6 +297342,19 @@ export namespace Prisma {
   };
 
   export type FinBusinessCostModelOrderByRelevanceFieldEnum = (typeof FinBusinessCostModelOrderByRelevanceFieldEnum)[keyof typeof FinBusinessCostModelOrderByRelevanceFieldEnum]
+
+
+  export const FinBusinessIndicatorEntryOrderByRelevanceFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    key: 'key',
+    unit: 'unit',
+    note: 'note',
+    proof: 'proof',
+    createdById: 'createdById'
+  };
+
+  export type FinBusinessIndicatorEntryOrderByRelevanceFieldEnum = (typeof FinBusinessIndicatorEntryOrderByRelevanceFieldEnum)[keyof typeof FinBusinessIndicatorEntryOrderByRelevanceFieldEnum]
 
 
   export const FinBusinessCostCenterOrderByRelevanceFieldEnum: {
@@ -304415,6 +305599,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelListRelationFilter
     closingFiles?: FinClosingFileListRelationFilter
     tasks?: FinBusinessTaskListRelationFilter
+    indicatorEntries?: FinBusinessIndicatorEntryListRelationFilter
     allocationKeys?: FinBusinessAllocationKeyListRelationFilter
     signatures?: FinSignatureListRelationFilter
   }
@@ -304537,6 +305722,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelOrderByRelationAggregateInput
     closingFiles?: FinClosingFileOrderByRelationAggregateInput
     tasks?: FinBusinessTaskOrderByRelationAggregateInput
+    indicatorEntries?: FinBusinessIndicatorEntryOrderByRelationAggregateInput
     allocationKeys?: FinBusinessAllocationKeyOrderByRelationAggregateInput
     signatures?: FinSignatureOrderByRelationAggregateInput
     _relevance?: FinBusinessOrderByRelevanceInput
@@ -304663,6 +305849,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelListRelationFilter
     closingFiles?: FinClosingFileListRelationFilter
     tasks?: FinBusinessTaskListRelationFilter
+    indicatorEntries?: FinBusinessIndicatorEntryListRelationFilter
     allocationKeys?: FinBusinessAllocationKeyListRelationFilter
     signatures?: FinSignatureListRelationFilter
   }, "id">
@@ -317495,6 +318682,95 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessCostModel"> | Date | string
   }
 
+  export type FinBusinessIndicatorEntryWhereInput = {
+    AND?: FinBusinessIndicatorEntryWhereInput | FinBusinessIndicatorEntryWhereInput[]
+    OR?: FinBusinessIndicatorEntryWhereInput[]
+    NOT?: FinBusinessIndicatorEntryWhereInput | FinBusinessIndicatorEntryWhereInput[]
+    id?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    businessId?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    key?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    period?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    value?: FloatFilter<"FinBusinessIndicatorEntry"> | number
+    unit?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    note?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    proof?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdById?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdAt?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }
+
+  export type FinBusinessIndicatorEntryOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    key?: SortOrder
+    period?: SortOrder
+    value?: SortOrder
+    unit?: SortOrder
+    note?: SortOrderInput | SortOrder
+    proof?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    business?: FinBusinessOrderByWithRelationInput
+    _relevance?: FinBusinessIndicatorEntryOrderByRelevanceInput
+  }
+
+  export type FinBusinessIndicatorEntryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    businessId_key_period?: FinBusinessIndicatorEntryBusinessIdKeyPeriodCompoundUniqueInput
+    AND?: FinBusinessIndicatorEntryWhereInput | FinBusinessIndicatorEntryWhereInput[]
+    OR?: FinBusinessIndicatorEntryWhereInput[]
+    NOT?: FinBusinessIndicatorEntryWhereInput | FinBusinessIndicatorEntryWhereInput[]
+    businessId?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    key?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    period?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    value?: FloatFilter<"FinBusinessIndicatorEntry"> | number
+    unit?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    note?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    proof?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdById?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdAt?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }, "id" | "businessId_key_period">
+
+  export type FinBusinessIndicatorEntryOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    key?: SortOrder
+    period?: SortOrder
+    value?: SortOrder
+    unit?: SortOrder
+    note?: SortOrderInput | SortOrder
+    proof?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FinBusinessIndicatorEntryCountOrderByAggregateInput
+    _avg?: FinBusinessIndicatorEntryAvgOrderByAggregateInput
+    _max?: FinBusinessIndicatorEntryMaxOrderByAggregateInput
+    _min?: FinBusinessIndicatorEntryMinOrderByAggregateInput
+    _sum?: FinBusinessIndicatorEntrySumOrderByAggregateInput
+  }
+
+  export type FinBusinessIndicatorEntryScalarWhereWithAggregatesInput = {
+    AND?: FinBusinessIndicatorEntryScalarWhereWithAggregatesInput | FinBusinessIndicatorEntryScalarWhereWithAggregatesInput[]
+    OR?: FinBusinessIndicatorEntryScalarWhereWithAggregatesInput[]
+    NOT?: FinBusinessIndicatorEntryScalarWhereWithAggregatesInput | FinBusinessIndicatorEntryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string
+    businessId?: StringWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string
+    key?: StringWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string
+    period?: DateTimeWithAggregatesFilter<"FinBusinessIndicatorEntry"> | Date | string
+    value?: FloatWithAggregatesFilter<"FinBusinessIndicatorEntry"> | number
+    unit?: StringWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string
+    note?: StringNullableWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string | null
+    proof?: StringNullableWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FinBusinessIndicatorEntry"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FinBusinessIndicatorEntry"> | Date | string
+  }
+
   export type FinBusinessCostCenterWhereInput = {
     AND?: FinBusinessCostCenterWhereInput | FinBusinessCostCenterWhereInput[]
     OR?: FinBusinessCostCenterWhereInput[]
@@ -329263,6 +330539,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -329383,6 +330660,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -329503,6 +330781,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -329623,6 +330902,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -343715,6 +344995,103 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FinBusinessIndicatorEntryCreateInput = {
+    id?: string
+    key: string
+    period: Date | string
+    value: number
+    unit: string
+    note?: string | null
+    proof?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    business: FinBusinessCreateNestedOneWithoutIndicatorEntriesInput
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    key: string
+    period: Date | string
+    value: number
+    unit: string
+    note?: string | null
+    proof?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    business?: FinBusinessUpdateOneRequiredWithoutIndicatorEntriesNestedInput
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessIndicatorEntryCreateManyInput = {
+    id?: string
+    businessId: string
+    key: string
+    period: Date | string
+    value: number
+    unit: string
+    note?: string | null
+    proof?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type FinBusinessCostCenterCreateInput = {
     id?: string
     name: string
@@ -353397,6 +354774,12 @@ export namespace Prisma {
     none?: FinBusinessTaskWhereInput
   }
 
+  export type FinBusinessIndicatorEntryListRelationFilter = {
+    every?: FinBusinessIndicatorEntryWhereInput
+    some?: FinBusinessIndicatorEntryWhereInput
+    none?: FinBusinessIndicatorEntryWhereInput
+  }
+
   export type FinBusinessAllocationKeyListRelationFilter = {
     every?: FinBusinessAllocationKeyWhereInput
     some?: FinBusinessAllocationKeyWhereInput
@@ -353684,6 +355067,10 @@ export namespace Prisma {
   }
 
   export type FinBusinessTaskOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FinBusinessIndicatorEntryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -362367,6 +363754,68 @@ export namespace Prisma {
   export type FinBusinessCostModelSumOrderByAggregateInput = {
     year?: SortOrder
     version?: SortOrder
+  }
+
+  export type FinBusinessIndicatorEntryOrderByRelevanceInput = {
+    fields: FinBusinessIndicatorEntryOrderByRelevanceFieldEnum | FinBusinessIndicatorEntryOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type FinBusinessIndicatorEntryBusinessIdKeyPeriodCompoundUniqueInput = {
+    businessId: string
+    key: string
+    period: Date | string
+  }
+
+  export type FinBusinessIndicatorEntryCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    key?: SortOrder
+    period?: SortOrder
+    value?: SortOrder
+    unit?: SortOrder
+    note?: SortOrder
+    proof?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessIndicatorEntryAvgOrderByAggregateInput = {
+    value?: SortOrder
+  }
+
+  export type FinBusinessIndicatorEntryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    key?: SortOrder
+    period?: SortOrder
+    value?: SortOrder
+    unit?: SortOrder
+    note?: SortOrder
+    proof?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessIndicatorEntryMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    key?: SortOrder
+    period?: SortOrder
+    value?: SortOrder
+    unit?: SortOrder
+    note?: SortOrder
+    proof?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FinBusinessIndicatorEntrySumOrderByAggregateInput = {
+    value?: SortOrder
   }
 
   export type FinBusinessCostCenterOrderByRelevanceInput = {
@@ -372565,6 +374014,13 @@ export namespace Prisma {
     connect?: FinBusinessTaskWhereUniqueInput | FinBusinessTaskWhereUniqueInput[]
   }
 
+  export type FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinBusinessIndicatorEntryCreateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput> | FinBusinessIndicatorEntryCreateWithoutBusinessInput[] | FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput | FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinBusinessIndicatorEntryCreateManyBusinessInputEnvelope
+    connect?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+  }
+
   export type FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput = {
     create?: XOR<FinBusinessAllocationKeyCreateWithoutBusinessInput, FinBusinessAllocationKeyUncheckedCreateWithoutBusinessInput> | FinBusinessAllocationKeyCreateWithoutBusinessInput[] | FinBusinessAllocationKeyUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: FinBusinessAllocationKeyCreateOrConnectWithoutBusinessInput | FinBusinessAllocationKeyCreateOrConnectWithoutBusinessInput[]
@@ -373114,6 +374570,13 @@ export namespace Prisma {
     connectOrCreate?: FinBusinessTaskCreateOrConnectWithoutBusinessInput | FinBusinessTaskCreateOrConnectWithoutBusinessInput[]
     createMany?: FinBusinessTaskCreateManyBusinessInputEnvelope
     connect?: FinBusinessTaskWhereUniqueInput | FinBusinessTaskWhereUniqueInput[]
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinBusinessIndicatorEntryCreateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput> | FinBusinessIndicatorEntryCreateWithoutBusinessInput[] | FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput | FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinBusinessIndicatorEntryCreateManyBusinessInputEnvelope
+    connect?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
   }
 
   export type FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput = {
@@ -374218,6 +375681,20 @@ export namespace Prisma {
     deleteMany?: FinBusinessTaskScalarWhereInput | FinBusinessTaskScalarWhereInput[]
   }
 
+  export type FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinBusinessIndicatorEntryCreateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput> | FinBusinessIndicatorEntryCreateWithoutBusinessInput[] | FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput | FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinBusinessIndicatorEntryUpsertWithWhereUniqueWithoutBusinessInput | FinBusinessIndicatorEntryUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinBusinessIndicatorEntryCreateManyBusinessInputEnvelope
+    set?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    disconnect?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    delete?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    connect?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    update?: FinBusinessIndicatorEntryUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessIndicatorEntryUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinBusinessIndicatorEntryUpdateManyWithWhereWithoutBusinessInput | FinBusinessIndicatorEntryUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinBusinessIndicatorEntryScalarWhereInput | FinBusinessIndicatorEntryScalarWhereInput[]
+  }
+
   export type FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput = {
     create?: XOR<FinBusinessAllocationKeyCreateWithoutBusinessInput, FinBusinessAllocationKeyUncheckedCreateWithoutBusinessInput> | FinBusinessAllocationKeyCreateWithoutBusinessInput[] | FinBusinessAllocationKeyUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: FinBusinessAllocationKeyCreateOrConnectWithoutBusinessInput | FinBusinessAllocationKeyCreateOrConnectWithoutBusinessInput[]
@@ -375314,6 +376791,20 @@ export namespace Prisma {
     update?: FinBusinessTaskUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessTaskUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinBusinessTaskUpdateManyWithWhereWithoutBusinessInput | FinBusinessTaskUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinBusinessTaskScalarWhereInput | FinBusinessTaskScalarWhereInput[]
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinBusinessIndicatorEntryCreateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput> | FinBusinessIndicatorEntryCreateWithoutBusinessInput[] | FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput | FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinBusinessIndicatorEntryUpsertWithWhereUniqueWithoutBusinessInput | FinBusinessIndicatorEntryUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinBusinessIndicatorEntryCreateManyBusinessInputEnvelope
+    set?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    disconnect?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    delete?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    connect?: FinBusinessIndicatorEntryWhereUniqueInput | FinBusinessIndicatorEntryWhereUniqueInput[]
+    update?: FinBusinessIndicatorEntryUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessIndicatorEntryUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinBusinessIndicatorEntryUpdateManyWithWhereWithoutBusinessInput | FinBusinessIndicatorEntryUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinBusinessIndicatorEntryScalarWhereInput | FinBusinessIndicatorEntryScalarWhereInput[]
   }
 
   export type FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput = {
@@ -383512,6 +385003,20 @@ export namespace Prisma {
     update?: XOR<XOR<FinBusinessUpdateToOneWithWhereWithoutCostModelsInput, FinBusinessUpdateWithoutCostModelsInput>, FinBusinessUncheckedUpdateWithoutCostModelsInput>
   }
 
+  export type FinBusinessCreateNestedOneWithoutIndicatorEntriesInput = {
+    create?: XOR<FinBusinessCreateWithoutIndicatorEntriesInput, FinBusinessUncheckedCreateWithoutIndicatorEntriesInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutIndicatorEntriesInput
+    connect?: FinBusinessWhereUniqueInput
+  }
+
+  export type FinBusinessUpdateOneRequiredWithoutIndicatorEntriesNestedInput = {
+    create?: XOR<FinBusinessCreateWithoutIndicatorEntriesInput, FinBusinessUncheckedCreateWithoutIndicatorEntriesInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutIndicatorEntriesInput
+    upsert?: FinBusinessUpsertWithoutIndicatorEntriesInput
+    connect?: FinBusinessWhereUniqueInput
+    update?: XOR<XOR<FinBusinessUpdateToOneWithWhereWithoutIndicatorEntriesInput, FinBusinessUpdateWithoutIndicatorEntriesInput>, FinBusinessUncheckedUpdateWithoutIndicatorEntriesInput>
+  }
+
   export type FinBusinessCreateNestedOneWithoutCostCentersInput = {
     create?: XOR<FinBusinessCreateWithoutCostCentersInput, FinBusinessUncheckedCreateWithoutCostCentersInput>
     connectOrCreate?: FinBusinessCreateOrConnectWithoutCostCentersInput
@@ -386798,6 +388303,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -386917,6 +388423,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -394309,6 +395816,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -394428,6 +395936,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -420994,6 +422503,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FinBusinessIndicatorEntryCreateWithoutBusinessInput = {
+    id?: string
+    key: string
+    period: Date | string
+    value: number
+    unit: string
+    note?: string | null
+    proof?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput = {
+    id?: string
+    key: string
+    period: Date | string
+    value: number
+    unit: string
+    note?: string | null
+    proof?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FinBusinessIndicatorEntryCreateOrConnectWithoutBusinessInput = {
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+    create: XOR<FinBusinessIndicatorEntryCreateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinBusinessIndicatorEntryCreateManyBusinessInputEnvelope = {
+    data: FinBusinessIndicatorEntryCreateManyBusinessInput | FinBusinessIndicatorEntryCreateManyBusinessInput[]
+    skipDuplicates?: boolean
+  }
+
   export type FinBusinessAllocationKeyCreateWithoutBusinessInput = {
     id?: string
     month: string
@@ -423984,6 +425529,39 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"FinBusinessTask"> | Date | string
   }
 
+  export type FinBusinessIndicatorEntryUpsertWithWhereUniqueWithoutBusinessInput = {
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+    update: XOR<FinBusinessIndicatorEntryUpdateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedUpdateWithoutBusinessInput>
+    create: XOR<FinBusinessIndicatorEntryCreateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinBusinessIndicatorEntryUpdateWithWhereUniqueWithoutBusinessInput = {
+    where: FinBusinessIndicatorEntryWhereUniqueInput
+    data: XOR<FinBusinessIndicatorEntryUpdateWithoutBusinessInput, FinBusinessIndicatorEntryUncheckedUpdateWithoutBusinessInput>
+  }
+
+  export type FinBusinessIndicatorEntryUpdateManyWithWhereWithoutBusinessInput = {
+    where: FinBusinessIndicatorEntryScalarWhereInput
+    data: XOR<FinBusinessIndicatorEntryUpdateManyMutationInput, FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessInput>
+  }
+
+  export type FinBusinessIndicatorEntryScalarWhereInput = {
+    AND?: FinBusinessIndicatorEntryScalarWhereInput | FinBusinessIndicatorEntryScalarWhereInput[]
+    OR?: FinBusinessIndicatorEntryScalarWhereInput[]
+    NOT?: FinBusinessIndicatorEntryScalarWhereInput | FinBusinessIndicatorEntryScalarWhereInput[]
+    id?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    businessId?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    key?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    period?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    value?: FloatFilter<"FinBusinessIndicatorEntry"> | number
+    unit?: StringFilter<"FinBusinessIndicatorEntry"> | string
+    note?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    proof?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdById?: StringNullableFilter<"FinBusinessIndicatorEntry"> | string | null
+    createdAt?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+    updatedAt?: DateTimeFilter<"FinBusinessIndicatorEntry"> | Date | string
+  }
+
   export type FinBusinessAllocationKeyUpsertWithWhereUniqueWithoutBusinessInput = {
     where: FinBusinessAllocationKeyWhereUniqueInput
     update: XOR<FinBusinessAllocationKeyUpdateWithoutBusinessInput, FinBusinessAllocationKeyUncheckedUpdateWithoutBusinessInput>
@@ -424145,6 +425723,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -424264,6 +425843,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -424833,6 +426413,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -424952,6 +426533,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -425499,6 +427081,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -425618,6 +427201,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -425977,6 +427561,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -426096,6 +427681,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -426451,6 +428037,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -426570,6 +428157,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -426890,6 +428478,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -427009,6 +428598,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -427695,6 +429285,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -427814,6 +429405,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -428419,6 +430011,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -428538,6 +430131,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -428807,6 +430401,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -428926,6 +430521,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -429818,6 +431414,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -429937,6 +431534,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -431002,6 +432600,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -431121,6 +432720,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -431799,6 +433399,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -431918,6 +433519,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -432338,6 +433940,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -432457,6 +434060,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -433062,6 +434666,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -433181,6 +434786,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -433844,6 +435450,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -433963,6 +435570,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -434496,6 +436104,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -434615,6 +436224,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -435363,6 +436973,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -435482,6 +437093,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -435914,6 +437526,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -436033,6 +437646,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -436938,6 +438552,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -437057,6 +438672,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -437226,6 +438842,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -437345,6 +438962,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -437732,6 +439350,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -437851,6 +439470,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -438069,6 +439689,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -438188,6 +439809,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -439888,6 +441510,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -440007,6 +441630,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -440535,6 +442159,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -440654,6 +442279,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -441251,6 +442877,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -441370,6 +442997,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -441622,6 +443250,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -441741,6 +443370,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -442089,6 +443719,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -442208,6 +443839,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -442343,6 +443975,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -442462,6 +444095,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -442581,6 +444215,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -442700,6 +444335,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -442835,6 +444471,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -442954,6 +444591,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -443073,6 +444711,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -443192,6 +444831,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -443440,6 +445080,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -443559,6 +445200,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -443797,6 +445439,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -443916,6 +445559,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -444134,6 +445778,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -444253,6 +445898,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -444461,6 +446107,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -444580,6 +446227,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -444715,6 +446363,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -444834,6 +446483,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -444953,6 +446603,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -445072,6 +446723,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -445320,6 +446972,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -445439,6 +447092,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -448059,6 +449713,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -448178,6 +449833,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -448381,6 +450037,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -448500,6 +450157,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -448851,6 +450509,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -448970,6 +450629,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -449105,6 +450765,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -449224,6 +450885,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -449343,6 +451005,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -449462,6 +451125,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -449597,6 +451261,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -449716,6 +451381,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -449835,6 +451501,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -449954,6 +451621,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -450194,6 +451862,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -450313,6 +451982,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -450694,6 +452364,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -450813,6 +452484,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -450948,6 +452620,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -451067,6 +452740,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -451186,6 +452860,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -451305,6 +452980,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -451440,6 +453116,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -451559,6 +453236,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -451926,6 +453604,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -452045,6 +453724,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -452239,6 +453919,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -452358,6 +454039,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -452542,6 +454224,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -452661,6 +454344,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -452824,6 +454508,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -452943,6 +454628,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -453155,6 +454841,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -453274,6 +454961,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -453409,6 +455097,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -453528,6 +455217,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -453647,6 +455337,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -453766,6 +455457,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -453901,6 +455593,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -454020,6 +455713,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -454139,6 +455833,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -454258,6 +455953,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -454418,6 +456114,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -454537,6 +456234,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -459639,6 +461337,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -459758,6 +461457,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -460016,6 +461716,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -460135,6 +461836,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -460615,6 +462317,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -460734,6 +462437,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -460944,6 +462648,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -461063,6 +462768,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -461263,6 +462969,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -461382,6 +463089,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -461555,6 +463263,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -461674,6 +463383,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -461809,6 +463519,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -461928,6 +463639,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -462123,6 +463835,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -462242,6 +463955,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -462693,6 +464407,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -462812,6 +464527,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -463094,6 +464810,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -463213,6 +464930,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -464126,6 +465844,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -464245,6 +465964,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -464615,6 +466335,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -464734,6 +466455,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -465324,6 +467046,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -465443,6 +467166,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -465578,6 +467302,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -465697,6 +467422,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -466443,6 +468169,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -466562,6 +468289,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -466697,6 +468425,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -466816,6 +468545,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -466935,6 +468665,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -467054,6 +468785,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -467189,6 +468921,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -467308,6 +469041,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -467427,6 +469161,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -467546,6 +469281,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -467681,6 +469417,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -467800,6 +469537,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -467919,6 +469657,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -468038,6 +469777,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -468205,6 +469945,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -468324,6 +470065,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -468459,6 +470201,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -468578,6 +470321,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -468734,6 +470478,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -468853,6 +470598,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -468999,6 +470745,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -469118,6 +470865,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -469360,6 +471108,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -469479,6 +471228,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -469794,6 +471544,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -469913,6 +471664,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -470196,6 +471948,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -470315,6 +472068,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -470594,6 +472348,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -470713,6 +472468,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -470848,6 +472604,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -470967,6 +472724,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -471086,6 +472844,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -471205,6 +472964,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -471374,6 +473134,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -471493,6 +473254,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -471628,6 +473390,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -471747,6 +473510,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -471915,6 +473679,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -472034,6 +473799,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -472192,6 +473958,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -472311,6 +474078,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -472743,6 +474511,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -472862,6 +474631,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -473130,6 +474900,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -473249,6 +475020,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -473533,6 +475305,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -473652,6 +475425,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -474086,6 +475860,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -474205,6 +475980,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -474573,6 +476349,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -474692,6 +476469,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -475008,6 +476786,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -475127,6 +476906,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -475317,6 +477097,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -475436,6 +477217,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -475616,6 +477398,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -475735,6 +477518,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -475917,6 +477701,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -476036,6 +477821,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -476208,6 +477994,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -476327,6 +478114,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -476509,6 +478297,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -476628,6 +478417,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -476800,6 +478590,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -476919,6 +478710,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -477054,6 +478846,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -477173,6 +478966,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -477292,6 +479086,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -477411,6 +479206,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -477593,6 +479389,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -477712,6 +479509,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -477884,6 +479682,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -478003,6 +479802,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -478185,6 +479985,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -478304,6 +480105,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -478476,6 +480278,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -478595,6 +480398,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -479072,6 +480876,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -479191,6 +480996,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -479844,6 +481650,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -479963,6 +481770,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -480185,6 +481993,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -480304,6 +482113,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -480722,6 +482532,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -480841,6 +482652,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -481058,6 +482870,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -481177,6 +482990,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -481328,6 +483142,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -481447,6 +483262,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -481633,6 +483449,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -481752,6 +483569,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -482114,6 +483932,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -482233,6 +484052,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -482639,6 +484459,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -482758,6 +484579,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -483254,6 +485076,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -483373,6 +485196,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -483607,6 +485431,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -483726,6 +485551,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -484190,6 +486016,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -484309,6 +486136,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -484480,6 +486308,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -484599,6 +486428,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -484899,6 +486729,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -485018,6 +486849,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -485153,6 +486985,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -485270,6 +487103,503 @@ export namespace Prisma {
     salesOrders?: FinBusinessSalesOrderUncheckedUpdateManyWithoutBusinessNestedInput
     salesDeliveries?: FinBusinessSalesDeliveryUncheckedUpdateManyWithoutBusinessNestedInput
     costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
+    closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
+    tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
+    signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessCreateWithoutIndicatorEntriesInput = {
+    id?: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    startupLabelAt?: Date | string | null
+    startupLabelRenewed?: boolean
+    activityStartedAt?: Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
+    user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
+    taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
+    costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
+    closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
+    tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
+    signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessUncheckedCreateWithoutIndicatorEntriesInput = {
+    id?: string
+    userId: string
+    name: string
+    linkedAccountId?: string | null
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    startupLabelAt?: Date | string | null
+    startupLabelRenewed?: boolean
+    activityStartedAt?: Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateUncheckedCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalUncheckedCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderUncheckedCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueUncheckedCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayUncheckedCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackUncheckedCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocUncheckedCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportUncheckedCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportUncheckedCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderUncheckedCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceUncheckedCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryUncheckedCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportUncheckedCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemUncheckedCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetUncheckedCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionUncheckedCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingUncheckedCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberUncheckedCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateUncheckedCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalUncheckedCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteUncheckedCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomUncheckedCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderUncheckedCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeUncheckedCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostUncheckedCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectUncheckedCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionUncheckedCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotUncheckedCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryUncheckedCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderUncheckedCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
+    costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
+    closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
+    tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
+    signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessCreateOrConnectWithoutIndicatorEntriesInput = {
+    where: FinBusinessWhereUniqueInput
+    create: XOR<FinBusinessCreateWithoutIndicatorEntriesInput, FinBusinessUncheckedCreateWithoutIndicatorEntriesInput>
+  }
+
+  export type FinBusinessUpsertWithoutIndicatorEntriesInput = {
+    update: XOR<FinBusinessUpdateWithoutIndicatorEntriesInput, FinBusinessUncheckedUpdateWithoutIndicatorEntriesInput>
+    create: XOR<FinBusinessCreateWithoutIndicatorEntriesInput, FinBusinessUncheckedCreateWithoutIndicatorEntriesInput>
+    where?: FinBusinessWhereInput
+  }
+
+  export type FinBusinessUpdateToOneWithWhereWithoutIndicatorEntriesInput = {
+    where?: FinBusinessWhereInput
+    data: XOR<FinBusinessUpdateWithoutIndicatorEntriesInput, FinBusinessUncheckedUpdateWithoutIndicatorEntriesInput>
+  }
+
+  export type FinBusinessUpdateWithoutIndicatorEntriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
+    activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
+    user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
+    taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
+    costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
+    closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
+    tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
+    signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessUncheckedUpdateWithoutIndicatorEntriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
+    activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUncheckedUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUncheckedUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUncheckedUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUncheckedUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUncheckedUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUncheckedUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUncheckedUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUncheckedUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUncheckedUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUncheckedUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUncheckedUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUncheckedUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUncheckedUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUncheckedUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUncheckedUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUncheckedUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUncheckedUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUncheckedUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUncheckedUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUncheckedUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUncheckedUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUncheckedUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUncheckedUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUncheckedUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
+    costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
@@ -485391,6 +487721,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -485510,6 +487841,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -485873,6 +488205,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -485992,6 +488325,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -486160,6 +488494,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
 
@@ -486279,6 +488614,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
 
@@ -486445,6 +488781,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
 
@@ -486564,6 +488901,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
@@ -486719,6 +489057,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -486838,6 +489177,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -486973,6 +489313,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -487092,6 +489433,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -487211,6 +489553,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -487330,6 +489673,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -487465,6 +489809,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -487584,6 +489929,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -487703,6 +490049,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -487822,6 +490169,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -488032,6 +490380,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -488151,6 +490500,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -488431,6 +490781,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -488550,6 +490901,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -488709,6 +491061,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -488828,6 +491181,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -489058,6 +491412,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -489177,6 +491532,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -489470,6 +491826,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -489589,6 +491946,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -489974,6 +492332,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -490093,6 +492452,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -490228,6 +492588,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -490347,6 +492708,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -490466,6 +492828,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -490585,6 +492948,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -490758,6 +493122,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -490877,6 +493242,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -491012,6 +493378,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -491131,6 +493498,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -491327,6 +493695,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -491446,6 +493815,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -491810,6 +494180,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -491929,6 +494300,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -492167,6 +494539,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -492286,6 +494659,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -492651,6 +495025,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -492770,6 +495145,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -492943,6 +495319,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -493062,6 +495439,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -493883,6 +496261,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -494002,6 +496381,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -494137,6 +496517,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -494256,6 +496637,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -494751,6 +497133,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
   }
@@ -494870,6 +497253,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
     signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
   }
@@ -495005,6 +497389,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -495124,6 +497509,7 @@ export namespace Prisma {
     costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -495980,6 +498366,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
   }
 
@@ -496099,6 +498486,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
     closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
     tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
   }
 
@@ -496419,6 +498807,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
   }
 
@@ -496538,6 +498927,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
@@ -499561,6 +501951,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -499680,6 +502071,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -501845,6 +504237,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
   }
@@ -501964,6 +504357,7 @@ export namespace Prisma {
     costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
     closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
     tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
     allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
     signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
@@ -507149,6 +509543,19 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type FinBusinessIndicatorEntryCreateManyBusinessInput = {
+    id?: string
+    key: string
+    period: Date | string
+    value: number
+    unit: string
+    note?: string | null
+    proof?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type FinBusinessAllocationKeyCreateManyBusinessInput = {
     id?: string
     costCenterId: string
@@ -510812,6 +513219,45 @@ export namespace Prisma {
     doneAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    period?: DateTimeFieldUpdateOperationsInput | Date | string
+    value?: FloatFieldUpdateOperationsInput | number
+    unit?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    proof?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

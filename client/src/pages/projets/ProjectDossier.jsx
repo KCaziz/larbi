@@ -25,16 +25,17 @@ import './Projects.css';
 // the version read; a hidden tool keeps its work.
 
 function useModels() {
+  const { i18n } = useTranslation();
   const [models, setModels] = useState(null);
   useEffect(() => {
     let alive = true;
-    loadProjectModels()
+    loadProjectModels(i18n.language)
       .then((data) => alive && setModels(data))
       .catch(() => alive && setModels({ models: [], sections: [] }));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [i18n.language]);
   return models;
 }
 

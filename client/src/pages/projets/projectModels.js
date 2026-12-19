@@ -1,7 +1,14 @@
 // R45-C (2026-12-15): the client's « Référentiel unique de gestion de projet » — the twelve business models GP01 to
 // GP12 (steps, checklist, indicators, risks, SWOT, SMART objectives, chronogram) and the method, loaded on demand.
 // The tools mirror server/src/constants/finProjectDossier.js.
-export const loadProjectModels = () => import('../../data/projects/gp.json').then((module) => module.default);
+// I.6 (2026-12-16): in the reader's language — the French text translated into English and Arabic, same ids.
+const contentLang = (language) => (['en', 'ar'].includes(String(language ?? '').slice(0, 2)) ? String(language).slice(0, 2) : 'fr');
+const MODEL_FILES = {
+  fr: () => import('../../data/projects/gp.json'),
+  en: () => import('../../data/projects/gp.en.json'),
+  ar: () => import('../../data/projects/gp.ar.json'),
+};
+export const loadProjectModels = (language) => MODEL_FILES[contentLang(language)]().then((module) => module.default);
 
 export const DOSSIER_TOOLS = ['etapes', 'checklist', 'swot', 'smart', 'bmc', 'chronogramme', 'indicateurs', 'previsionnel'];
 // test.txt B2: the state of a step of the model; « désactiver avec motif » — a step without object says why.

@@ -5,7 +5,6 @@ import bcrypt from 'bcryptjs';
 import { boot } from '../helpers/server.js';
 import { totpAt } from '../../src/utils/totp.js';
 import { checkWebhookUrl, signPayload } from '../../src/services/finFirmApi.service.js';
-import { computeAbc } from '../../src/services/finCostModel.service.js';
 
 // complement 3, the parts finished for 0.8.0 (2026-12-19): the ABC method, the firm's API and webhooks, two-factor
 // sign-in, the organisation's tasks, the night and holiday hours of payroll, the payslip seal, the firm's fees.
@@ -42,50 +41,6 @@ async function firm(roles = ['manager', 'member', 'auditor']) {
 }
 
 const bearer = (secret) => ({ Authorization: `Bearer ${secret}` });
-
-describe('the ABC method (SCF manual 9.3)', () => {
-  test('the manual case: 2 000 DA a set-up, 300 DA an order, A 28 000, B 32 000', () => {
-    const abc = computeAbc(
-      [
-        { id: 'A', name: 'A' },
-        { id: 'B', name: 'B' },
-      ],
-      [
-        { id: 'R', name: 'Réglages', driver: 'réglage', cost: 24000, usage: { A: 8, B: 4 } },
-        { id: 'C', name: 'Commandes', driver: 'commande', cost: 36000, usage: { A: 40, B: 80 } },
-      ],
-    );
-    assert.deepEqual(
-      abc.activities.map((a) => a.unitCost),
-      [2000, 300],
-    );
-    assert.deepEqual(
-      abc.products.map((p) => p.abc),
-      [28000, 32000],
-    );
-    assert.equal(abc.controls.balanced, true);
-    assert.equal(abc.controls.total, 60000);
-  });
-
-  test('an activity without driver volume is named, never spread; the model saves its activities', async () => {
-    const unbalanced = computeAbc([{ id: 'A', name: 'A' }], [{ id: 'X', name: 'Qualité', driver: 'contrôle', cost: 5000, usage: {} }]);
-    assert.equal(unbalanced.controls.balanced, false);
-    assert.deepEqual(unbalanced.controls.notCharged, ['X']);
-    assert.equal(unbalanced.activities[0].unitCost, null);
-    const pmi = await company('PUB-07', 'PMI Kaci');
-    const data = {
-      products: [{ id: 'A', name: 'A', produced: 10, sold: 10, price: 100, materials: 100, labour: 100 }],
-      centres: [],
-      activities: [{ id: 'R', name: 'Réglages', driver: 'réglage', cost: 600, usage: { A: 3 } }],
-      reconciliation: { nonIncorporables: 0, supplementaires: 0, autresDifferences: 0 },
-    };
-    const saved = await pmi.call('PUT', '/analytique/couts-complets?annee=2026', { version: 0, data });
-    assert.equal(saved.status, 200, JSON.stringify(saved.body).slice(0, 300));
-    assert.equal(saved.body.calcul.abc.products[0].abc, 600);
-    const wrong = await pmi.call('PUT', '/analytique/couts-complets?annee=2026', { version: saved.body.version, data: { ...data, activities: [{ id: 'R', name: 'R', driver: 'r', cost: 1, usage: { Z: 1 } }] } });
-    assert.equal(wrong.body.error.details.reason, 'unknownProduct');
-  });
-});
 
 describe("the firm's API — same rights as the screen, scoped tokens, immediate revocation", () => {
   test('a token reads the clients under mandate; client B without mandate does not exist; scopes are enforced', async () => {

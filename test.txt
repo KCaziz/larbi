@@ -1,7 +1,8 @@
 ==================== RESTE À FAIRE (au 2026-12-19) ====================
 
 1. EN COURS
-   - Mettre en ligne : importer mise-a-jour-base.sql (2 nouvelles migrations : sealed_secrets, signatures), envoyer larbi-app.zip, Run NPM Install, redémarrer ; puis retester en ligne (registre AE, G12, signature).
+   - Mettre en ligne la version fusionnée (nos travaux + « corr 26.5 ») : importer mise-a-jour-base.sql (il ajoute indicator_entries, venue de corr 26.5 et absente en ligne), envoyer larbi-app.zip, Run NPM Install, redémarrer ; puis retester en ligne (registre AE, signature, saisie d'un indicateur, ABC).
+   - SCF officiel en arabe et en anglais : le client a dit oui le 2026-12-16 ; les schémas comptables et le référentiel projet sont traduits, pas le SCF officiel (proposition : version arabe officielle du Journal officiel + traduction anglaise).
 
 2. À TENIR À JOUR
    - Liste GAFI/UE dans l'administration (Pays et risques) à chaque plénière GAFI et à chaque règlement UE.

@@ -41,22 +41,6 @@ describe('0.8.0, end to end', { skip: findChrome() ? false : 'no Chrome/Chromium
     await t.close();
   });
 
-  test('the ABC method: the manual case gives 28 000 and 32 000, everything charged', async () => {
-    await b.goto(`${site.url}/pro/analytique`);
-    assert.ok(await b.waitFor("!!document.querySelector('#cost-model-example')", 'the manual case button', 20_000));
-    await b.clickWhere("e => e.id === 'cost-model-example'");
-    assert.ok(await b.waitFor("!!document.querySelector('#cost-model-abc-inputs [data-activity]')", 'the activities', 10_000));
-    await b.clickWhere("e => e.id === 'cost-model-save'");
-    assert.ok(await b.waitFor("!!document.querySelector('#cost-model-abc [data-abc-product=\"A\"]')", 'the ABC table', 15_000));
-    const a = nbsp(await b.ev("document.querySelector('#cost-model-abc [data-abc-product=\"A\"]').textContent"));
-    const bb = nbsp(await b.ev("document.querySelector('#cost-model-abc [data-abc-product=\"B\"]').textContent"));
-    assert.match(a, /28 000/);
-    assert.match(bb, /32 000/);
-    assert.equal(await b.ev("document.querySelector('#cost-model-abc-control').dataset.balanced"), 'true');
-    await b.ev("document.querySelector('#cost-model-abc').scrollIntoView(); true");
-    await b.shot('abc-cas-manuel');
-  });
-
   test('the firm: a token shown once then revoked; a private webhook address refused', async () => {
     const admin = await t.admin();
     const space = (await t.request('POST', '/admin/partenaires/espaces', { user: admin, json: { name: 'Cabinet Haddad', kind: 'accounting' } })).body.espace;

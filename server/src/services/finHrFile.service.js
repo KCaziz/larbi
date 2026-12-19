@@ -49,7 +49,7 @@ function employerView(business, headcount) {
     dossier: Object.fromEntries(EMPLOYER_FIELDS.map((k) => [k, file[k] ?? null])),
     version: file.version ?? 0,
     effectif: headcount,
-    // complement 3, 07: below 10 employees the DAC is quarterly, from 10 monthly; 15 days after the period.
+    // complement 3, 07: below 10 employees the DAC is quarterly, from 10 monthly; 30 days after the period (the client, 2026-12-16).
     declarationSociale: { periodicite: headcount < PAYROLL_CALENDAR.quarterlyBelow ? 'trimestrielle' : 'mensuelle', jours: PAYROLL_CALENDAR.socialDays },
     verifierDroitEmployer: checkRight,
     manquants: missing,

@@ -520,6 +520,17 @@ function NewEmployee({ run }) {
   );
 }
 
+// test.txt I.2 (the client, 2026-12-16): « la déclaration de l'activité c'est 10 jours après le recrutement » — the hire
+// is declared to the CNAS within 10 days (PAYROLL_CALENDAR.hireDeclarationDays); recalled during the 30 days after.
+const HIRE_DECLARATION_DAYS = 10;
+const DAY = 86400000;
+function hireDeclaration(startedAt, now = Date.now()) {
+  const start = new Date(startedAt).getTime();
+  if (Number.isNaN(start)) return null;
+  const due = start + HIRE_DECLARATION_DAYS * DAY;
+  return now <= due + 30 * DAY ? new Date(due).toISOString() : null;
+}
+
 function Employee({ e, manage, canBank, run, lang, currency }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -537,6 +548,11 @@ function Employee({ e, manage, canBank, run, lang, currency }) {
         <span className="inv-badge">{t(`business.g.contracts.${e.contract}`)}</span>
         <span className="business-document-state">{left ? t('business.g.leftOn', { date: formatDate(lang, e.endedAt) }) : t('business.g.since', { date: formatDate(lang, e.startedAt) })}</span>
       </div>
+      {!left && hireDeclaration(e.startedAt) && (
+        <p className="inv-note" data-hire-declaration>
+          {t('business.g.hireDeclaration', { date: formatDate(lang, hireDeclaration(e.startedAt)) })}
+        </p>
+      )}
       <p className="inv-muted inv-note">{t('business.g.leave', { acquired: e.conges.acquired, carry: e.conges.carryOver, taken: e.conges.taken, balance: e.conges.balance })}</p>
       <div className="inv-actions">
         <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>

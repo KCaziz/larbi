@@ -1,0 +1,1 @@
+import{t as e}from"./firmTabs-CCUErKPq.js";import{rt as t}from"./index-bnkgLEbU.js";var n=[...e,{key:`watch`,slug:`veille`,icon:t}],r=e=>n.find(t=>t.slug===(e??``))??null;export{r as n,n as t};

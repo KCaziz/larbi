@@ -21,6 +21,7 @@ const normalise = (text) =>
 
 const SHORT = (language) => (['fr', 'en', 'ar'].includes(String(language).slice(0, 2)) ? String(language).slice(0, 2) : 'fr');
 const scfLoaders = { fr: () => import('../data/scf/fr.json'), en: () => import('../data/scf/en.json'), ar: () => import('../data/scf/ar.json') };
+const schemaLoaders = { fr: () => import('../data/scf/schemas.json'), en: () => import('../data/scf/schemas.en.json'), ar: () => import('../data/scf/schemas.ar.json') };
 const refLoaders = { fr: () => import('../data/referentiel/fr.json'), en: () => import('../data/referentiel/en.json'), ar: () => import('../data/referentiel/ar.json') };
 
 // One load per language for every search bar of the page.
@@ -41,7 +42,7 @@ async function loadLists(lang) {
     import('../data/activities/cnrc.json'),
     refLoaders[lang](),
     api.get('/tools/pays').catch(() => ({ pays: [] })),
-    import('../data/scf/schemas.json'),
+    schemaLoaders[lang](),
   ]);
   const entry = (code, label, extra = '') => ({ code, label, hay: normalise(`${code} ${label} ${extra}`) });
   return {
@@ -51,7 +52,7 @@ async function loadLists(lang) {
     formes: ref.default.forms.map((row) => entry(row.id, row.name)),
     publics: ref.default.publics.map((row) => entry(row.id, row.name)),
     pays: countries.pays.map((row) => entry(row.iso, countryName(row, lang), `${countryName(row, 'fr')} ${countryName(row, 'en')}`)),
-    // R45-D: the 185 accounting schemes of the manual (in French), by operation or by account.
+    // R45-D: the 185 accounting schemes of the manual (in the reader's language since I.6), by operation or by account.
     schemas: schemas.default.schemas.map((row) => entry(row.id, row.title, [...row.debit, ...row.credit].map((l) => `${l.account} ${l.label}`).join(' '))),
   };
 }
