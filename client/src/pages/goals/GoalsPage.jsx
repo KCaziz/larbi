@@ -344,11 +344,11 @@ function ContributionForm({ goal, accounts, run }) {
   const { t } = useTranslation();
   const sources = accounts.filter((account) => !account.archivedAt && !account.liability && account.currency === goal.currency && account.id !== goal.accountId);
   // P11-04: `planned` — a contribution for a later day (like a planned payment).
-  const [state, setState] = useState({ from: sources[0]?.id ?? '', amount: '', date: new Date().toISOString().slice(0, 10), planned: false });
+  const [state, setState] = useState({ from: sources[0]?.id ?? '', amount: '', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), planned: false });
   // 2026-12-05: one key per contribution typed, kept while it is being sent; the button waits.
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   if (sources.length === 0) return <p className="fin-hint">{t('goals.noSourceAccount')}</p>;
   const submit = (event) => {
     event.preventDefault();
@@ -635,7 +635,7 @@ export function CreateGoalForm({ templates, defaultCurrency, onDone, onCancel })
           {/* Optional, as its label says (recette R1-07): without a date the
               goal is kept and followed; what needs a horizon says « non
               calculé » until one is given. */}
-          <DateInput id="new-goal-date" value={form.targetDate} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, targetDate: event.target.value })} />
+          <DateInput id="new-goal-date" value={form.targetDate} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, targetDate: event.target.value })} />
         </div>
         <RateField id="new-goal-rate" label={t('rate.returnLabel')} value={form.rate} period={form.ratePeriod} onChange={(rate) => setForm({ ...form, rate })} onPeriodChange={(ratePeriod) => setForm({ ...form, ratePeriod })} hint={t('goals.rateHint')} />
       </div>

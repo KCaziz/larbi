@@ -446,7 +446,7 @@ function Financing({ base, clients, client, setClient, act }) {
   const chosen = usable.some((c) => c.mandateId === client) ? client : '';
   const list = useApi(chosen ? `${base}/clients/${chosen}/passeports` : null);
   const year = new Date().getFullYear();
-  const [form, setForm] = useState({ from: `${year}-01-01`, to: new Date().toISOString().slice(0, 10), items: ['activity', 'receivables'] });
+  const [form, setForm] = useState({ from: `${year}-01-01`, to: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), items: ['activity', 'receivables'] });
   const toggle = (item) => setForm((f) => ({ ...f, items: f.items.includes(item) ? f.items.filter((i) => i !== item) : [...f.items, item] }));
   return (
     <>

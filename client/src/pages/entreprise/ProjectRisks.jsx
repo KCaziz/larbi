@@ -15,7 +15,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const PATH = '/fin/entreprise/risques-projets';
 const SCALE = [1, 2, 3, 4, 5];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T08:00:00.000Z`).toISOString();
 const optionalLabel = (t, key) => fieldLabel(`${t(key)} (${t('business.prod.optional')})`);
 const FILTERS = ['open', 'escalated', 'incidents', 'closed', 'all'];

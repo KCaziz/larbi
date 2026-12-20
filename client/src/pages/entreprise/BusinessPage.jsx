@@ -1,3 +1,7 @@
+import { marginDetail } from '../../lib/marginDetail.js';
+import { AeSchemes } from './AeSchemes.jsx';
+import { HomeCash, OwnerMoves } from './OwnerMoves.jsx';
+import { AeReport } from './AeReport.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { INTERNATIONAL_SOLUTIONS, spaceByKey, userSolutions } from '../../config/spaces.js';
@@ -16,7 +20,7 @@ import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
-import { CreateOrganisation, IdentitySection, LinkedAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
+import { CreateOrganisation, IdentitySection, LinkedAccountSection, ProAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
 import { AgingSection, InvoicingSection, invoicingError } from './Invoicing.jsx';
 import { BudgetSection, CashPlanSection, SpecialisedHome, SteeringSection, StockSection } from './Pilot.jsx';
 import { TradeSection } from './Trade.jsx';
@@ -330,6 +334,11 @@ function BusinessSpace({ space }) {
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
                   {entreprise.publicKey ? <PublicDashboards canEnter={can('indicators.write')} /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
 
+                  {/* 2026-12-20 (the client: « le besoin d'un public cible n'est pas le besoin d'un autre »): the auto-entrepreneur
+                      reads its own dashboards above; the standard cash, sales and ageing blocks are not repeated for it. */}
+                  {entreprise.publicKey === 'PUB-02' && can('smallbooks.read') && <HomeCash business={entreprise} />}
+                  {entreprise.publicKey === 'PUB-02' && <AeSchemes />}
+                  {entreprise.publicKey !== 'PUB-02' && (
                   <section aria-labelledby="business-cash">
                     <h2 id="business-cash">{t('business.cashTitle')}</h2>
                     <div className="fin-figure-grid">
@@ -342,22 +351,23 @@ function BusinessSpace({ space }) {
                     </div>
                   </section>
 
+                  )}
                   {/* P13-05, lot B: what was sold and what is promised, excluding tax. */}
-                  {dashboard.data && (
+                  {dashboard.data && entreprise.publicKey !== 'PUB-02' && (
                     <section aria-labelledby="business-sales">
                       <h2 id="business-sales">
                         <TrendingUp size={18} aria-hidden="true" /> {t('business.inv.salesTitle')}
                       </h2>
                       <div className="fin-figure-grid">
                         <FigureCard label={t('business.inv.invoiced')} answer={dashboard.data.caFacture} />
-                        <FigureCard label={t('business.inv.margin')} answer={dashboard.data.marge} />
+                        <FigureCard label={t('business.inv.margin')} answer={dashboard.data.marge} detail={marginDetail(dashboard.data.marge, t, i18n.language)} />
                         <FigureCard label={t('business.inv.openQuotes')} answer={dashboard.data.devisEnCours} />
                         {dashboard.data.aRembourser?.resultat > 0 && <FigureCard label={t('business.inv.refundDue')} answer={dashboard.data.aRembourser} />}
                       </div>
                     </section>
                   )}
 
-                  <AgingSection aging={dashboard.data?.balanceAgee} currency={entreprise.currency} />
+                  {entreprise.publicKey !== 'PUB-02' && <AgingSection aging={dashboard.data?.balanceAgee} currency={entreprise.currency} />}
 
                   {dashboard.data?.enRetard?.length > 0 && (
                     <section aria-labelledby="business-late">
@@ -422,7 +432,9 @@ function BusinessSpace({ space }) {
           {current === 'accounting' && can('tax.read') && <TaxSection can={can} run={run} currency={entreprise.currency} />}
           {/* test.txt C1 / C2 (2026-12-16): the cash accounting of the small entities (PE01 to PE04) — under Comptabilité,
               or under the reports of a public without it (micro-importer). */}
-          {can('smallbooks.read') && (current === 'accounting' || current === 'reports') && <CashBooks business={entreprise} can={can} run={run} />}
+          {can('smallbooks.read') && (current === 'accounting' || (current === 'reports' && entreprise.publicKey !== 'PUB-02')) && <CashBooks business={entreprise} can={can} run={run} />}
+          {/* 2026-12-20: the owner's own money and the real cash of the activity, apart from its turnover. */}
+          {current === 'accounting' && can('smallbooks.read') && <OwnerMoves business={entreprise} can={can} run={run} />}
           {/* 2026-12-15: the project model of the organisation's public, on its home. */}
           {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} />}
 
@@ -480,7 +492,9 @@ function BusinessSpace({ space }) {
           )}
 
           {/* ECR-0006 / ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07). */}
-          {current === 'reports' && <ReportsSection business={entreprise} can={can} run={run} />}
+          {/* 2026-12-20 (the client): the auto-entrepreneur's own management report, from its register and its calendar. */}
+          {current === 'reports' && entreprise.publicKey === 'PUB-02' && <AeReport business={entreprise} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
+          {current === 'reports' && entreprise.publicKey !== 'PUB-02' && <ReportsSection business={entreprise} can={can} run={run} />}
           {/* test.txt C4 (2026-12-16): the official statements also from the reports, not only Comptabilité → États officiels. */}
           {current === 'reports' && can('ledger.read') && (
             <section aria-labelledby="reports-official">
@@ -496,22 +510,26 @@ function BusinessSpace({ space }) {
           {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}
 
           {current === 'company' && can('formalities.read') && <AeFormalitiesSection can={can} run={run} tabs={tabs} onOpen={setTab} />}
-          {current === 'company' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
+          {/* 2026-12-20 (the client: « l'identité de l'entreprise n'a rien à faire au niveau de l'espace auto-entrepreneur »):
+              its registration, status and card are its file. */}
+          {current === 'company' && entreprise.publicKey !== 'PUB-02' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
+          {current === 'company' && <ProAccountSection key={`pro-${entreprise.version}`} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}
           {/* R44-07: the checklists of the « Référentiel Algérie 2026 », after the file they rely on. */}
-          {current === 'company' && <ReferentielChecklistSection canWrite={can('org.update')} taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null} />}
+          {current === 'company' && <ReferentielChecklistSection locked={!!entreprise.publicKey} canWrite={can('org.update')} taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null} />}
 
           {/* P13-05, lot A: who works here, with which rights, and what was done. */}
           {current === 'team' && (
             <>
-              {can('members.manage') && <MembersSection />}
-              {/* R23: the accounting firm, under a mandate (PRT-001, DRT-020). */}
-              <FirmsSection canManage={can('mandates.manage')} canAnswer={can('documents.write')} currency={entreprise.currency} />
+              {can('members.manage') && <MembersSection publicKey={entreprise.publicKey} />}
+              {/* R23: the accounting firm, under a mandate (PRT-001, DRT-020). 2026-12-20 (the client): « sans habilitation
+                  de comptable ni de cabinet » for the auto-entrepreneur. */}
+              {entreprise.publicKey !== 'PUB-02' && <FirmsSection canManage={can('mandates.manage')} canAnswer={can('documents.write')} currency={entreprise.currency} />}
               {can('journal.read') && <JournalSection />}
             </>
           )}
           {/* R45-D: the accounting schemes of the compartment's operations, under everything else of the tab. */}
-          <SchemaLinks tab={current} publicKey={entreprise.publicKey} />
+          {!(current === 'home' && entreprise.publicKey === 'PUB-02') && <SchemaLinks tab={current} publicKey={entreprise.publicKey} />}
         </>
       )}
     </>

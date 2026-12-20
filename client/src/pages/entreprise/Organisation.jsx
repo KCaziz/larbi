@@ -25,7 +25,7 @@ const INTERNATIONAL_PUBLICS = ['PUB-08', 'PUB-09', 'PUB-10'];
 export const spaceOfPublic = (key) => (INTERNATIONAL_PUBLICS.includes(key) ? 'international' : 'professionnel');
 export const publicsOfSpace = (space) => PUBLICS.filter((key) => spaceOfPublic(key) === space);
 export const ROLES = ['owner', 'finance_manager', 'accountant_internal', 'accountant_external', 'collaborator', 'project_manager', 'storekeeper', 'hr_manager', 'reader'];
-const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound', 'solutionClosed', 'ownerOnly', 'linkedAccountCurrency'];
+const REASONS = ['roleForbidden', 'mandateRequired', 'lastOwner', 'alreadyMember', 'versionMismatch', 'memberRevoked', 'organisationNotFound', 'solutionClosed', 'ownerOnly', 'linkedAccountCurrency', 'roleNotForPublic'];
 
 // The words of a refusal: the reason the server gave when we know it.
 export function organisationError(t, err) {
@@ -345,7 +345,10 @@ export function IdentitySection({ business, canWrite, onSaved }) {
 }
 
 /** Members and roles (ECR-0003), with the mandates of the roles that need one. */
-export function MembersSection() {
+// 2026-12-20 (the client): « sans habilitation de comptable ni de cabinet » for the auto-entrepreneur.
+export const ROLES_OF_PUBLIC = { 'PUB-02': ['owner', 'finance_manager', 'collaborator', 'reader'] };
+export function MembersSection({ publicKey = null }) {
+  const roles = ROLES_OF_PUBLIC[publicKey] ?? ROLES;
   const { t, i18n } = useTranslation();
   const members = useApi('/fin/entreprise/membres');
   const [message, setMessage] = useState(null);
@@ -405,7 +408,7 @@ export function MembersSection() {
                   value={member.role}
                   onChange={(event) => run(() => api.put(`/fin/entreprise/membres/${member.id}`, { role: event.target.value }, { ifMatch: member.version }), 'business.org.changed')}
                 >
-                  {ROLES.map((role) => (
+                  {(roles.includes(member.role) ? roles : [...roles, member.role]).map((role) => (
                     <option key={role} value={role}>
                       {t(`business.org.roles.${role}`)}
                     </option>
@@ -439,7 +442,7 @@ export function MembersSection() {
           <label>
             {fieldLabel(t('business.org.role'))}
             <select value={invite.role} onChange={(event) => setInvite({ ...invite, role: event.target.value })}>
-              {ROLES.map((role) => (
+              {roles.map((role) => (
                 <option key={role} value={role}>
                   {t(`business.org.roles.${role}`)}
                 </option>
@@ -448,7 +451,7 @@ export function MembersSection() {
           </label>
           <label>
             {fieldLabel(t('business.org.expires'))}
-            <DateInput value={invite.expiresAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setInvite({ ...invite, expiresAt: event.target.value })} />
+            <DateInput value={invite.expiresAt} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} onChange={(event) => setInvite({ ...invite, expiresAt: event.target.value })} />
           </label>
         </div>
         {invite.role === 'accountant_external' && <p className="fin-hint">{t('business.org.mandateNeeded')}</p>}
@@ -511,7 +514,7 @@ function Mandates({ member, run }) {
         </label>
         <label>
           {fieldLabel(t('business.org.endsAt'))}
-          <DateInput value={form.endsAt} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} />
+          <DateInput value={form.endsAt} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} onChange={(event) => setForm({ ...form, endsAt: event.target.value })} />
         </label>
         <Button type="submit" variant="secondary">
           {t('business.org.grant')}
@@ -552,6 +555,64 @@ export function JournalSection() {
           ))}
         </ol>
       )}
+    </section>
+  );
+}
+
+/**
+ * 2026-12-20 (the client: « le compte professionnel doit être le compte professionnel du propriétaire ou du gérant de
+ * l'entreprise, pas un compte associé à la gestion budgétaire »): the bank or CCP account of the activity.
+ */
+export function ProAccountSection({ business, canWrite, onSaved }) {
+  const { t } = useTranslation();
+  const [bank, setBank] = useState(business.proAccountBank ?? '');
+  const [ref, setRef] = useState(business.proAccountRef ?? '');
+  const [message, setMessage] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const k = (key) => t(`business.org.proAccount.${key}`);
+  const save = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await api.put('/fin/entreprise/compte-pro', { proAccountBank: bank.trim() || null, proAccountRef: ref.trim() || null });
+      setMessage({ kind: 'ok', text: k('saved') });
+      onSaved?.();
+    } catch (err) {
+      setMessage({ kind: 'error', text: organisationError(t, err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section aria-labelledby="org-pro-account" id="pro-account">
+      <h2 id="org-pro-account">
+        <Landmark size={18} aria-hidden="true" /> {k('title')}
+      </h2>
+      <p className="business-blocked-intro">{k('intro')}</p>
+      <form className="business-form" onSubmit={save}>
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(k('bank'))}
+            <input value={bank} maxLength={120} onChange={(event) => setBank(event.target.value)} disabled={!canWrite || busy} />
+          </label>
+          <label>
+            {fieldLabel(k('ref'))}
+            <input value={ref} maxLength={40} onChange={(event) => setRef(event.target.value)} disabled={!canWrite || busy} />
+          </label>
+        </div>
+        {message && (
+          <p className={message.kind === 'ok' ? 'form-status' : 'form-error'} role="status">
+            {message.text}
+          </p>
+        )}
+        {canWrite && (
+          <Button type="submit" variant="secondary" disabled={busy}>
+            <Save size={16} aria-hidden="true" />
+            {k('save')}
+          </Button>
+        )}
+      </form>
     </section>
   );
 }

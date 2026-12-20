@@ -16,7 +16,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // at a dated reference rate and at scenario rates; impact = amount × (scenario
 // rate − reference rate). A simulation changes nothing; a scenario can be kept.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 
 export function ProjectFx({ project, base, contribute, run }) {

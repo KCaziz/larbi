@@ -54,9 +54,14 @@ export function documentSettlement(document, payments, documents = []) {
   const total = documentTotal(document);
   // Lot B (FAC-007, CNV-02) : un avoir réduit ce qui est dû sans toucher à la
   // facture. « Solde après règlement partiel » = facture - règlements - avoirs.
-  const credited = creditNotesOf(document, documents).reduce((sum, c) => sum + documentTotal(c), 0);
+  const credits = creditNotesOf(document, documents);
+  const credited = credits.reduce((sum, c) => sum + documentTotal(c), 0);
   const net = total - credited;
-  const outstanding = net - settled;
+  // 2026-12-20 (the client: « l'impact ne doit pas créer de doublon ni donner une fausse réalité des flux »): the money
+  // given back on a credit note (a refund, paid on the credit note) settles what the invoice owed back.
+  const creditIds = new Set(credits.map((c) => c.id));
+  const refunded = payments.filter((p) => creditIds.has(p.documentId) && active(p) && p.currency === document.currency).reduce((sum, p) => sum + p.value, 0);
+  const outstanding = net - settled + refunded;
 
   let state = 'unpaid';
   if (credited > 0 && net <= 0 && settled === 0) state = 'cancelled';
@@ -70,6 +75,7 @@ export function documentSettlement(document, payments, documents = []) {
     credited,
     net,
     settled,
+    refunded,
     outstanding,
     state,
     // Signalé plutôt qu'absorbé : un règlement dans une autre devise est une
@@ -164,13 +170,19 @@ export function buildBusinessDashboard({ business, documents = [], payments = []
 
   // Les règlements se rattachent au sens de LEUR document : un règlement n'est
   // un encaissement que parce qu'il solde une vente.
-  const byDocument = new Map(liveDocuments.map((d) => [d.id, d]));
+  // 2026-12-20: a refund paid on a credit note moves money the other way (a sale refund is cash out).
+  const creditNotes = allDocuments.filter((d) => d.docType === 'credit_note');
+  const byDocument = new Map([...liveDocuments, ...creditNotes].map((d) => [d.id, d]));
   const classified = livePayments
     .map((p) => ({ payment: p, document: byDocument.get(p.documentId) ?? null }))
     .filter((row) => row.document !== null && row.payment.currency === currency);
+  const flow = (row) => {
+    const dir = DOCUMENT_DIRECTION[row.document.kind];
+    return row.document.docType === 'credit_note' ? (dir === 'in' ? 'out' : 'in') : dir;
+  };
 
-  const inflow = classified.filter((row) => DOCUMENT_DIRECTION[row.document.kind] === 'in');
-  const outflow = classified.filter((row) => DOCUMENT_DIRECTION[row.document.kind] === 'out');
+  const inflow = classified.filter((row) => flow(row) === 'in');
+  const outflow = classified.filter((row) => flow(row) === 'out');
 
   const sum = (rows) => rows.reduce((total, row) => total + row.payment.value, 0);
   // Un ensemble vide rend `null`, pas 0 : « rien n'est entré » et « nous ne
@@ -292,7 +304,7 @@ export function invoicingFigures({ allDocuments, settlements, currency, now, fro
   return {
     caFacture: computed('E011', invoiced, { inputs: { ...inputs, factures: periodSales.length, avoirs: periodCredits.length }, currency, now }),
     marge: computed('E012', margin, {
-      inputs: { ...inputs, factures_avec_cout: costed.length, factures_sans_cout: periodSales.length - costed.length },
+      inputs: { ...inputs, factures_avec_cout: costed.length, factures_sans_cout: periodSales.length - costed.length, ventes_ht: sumOf(costed, (row) => row.document.amountExcl - creditsExcl(row.document)), couts: sumOf(costed, (row) => row.document.costExcl) },
       currency,
       now,
     }),

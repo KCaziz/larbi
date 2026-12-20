@@ -21,7 +21,9 @@ import './Watch.css';
 
 const STATES = ['a_faire', 'fait', 'na'];
 
-export function ReferentielChecklistSection({ canWrite, taxHref = null }) {
+// 2026-12-20 (the client: « pour la checklist, retenir juste le public cible, ne pas étaler la base de données »): an
+// organisation with a public keeps the public of its space and only the legal forms of that public.
+export function ReferentielChecklistSection({ canWrite, taxHref = null, locked = false }) {
   const { t, i18n } = useTranslation();
   const referenceBase = useReferenceBase();
   const checklist = useApi('/fin/entreprise/checklist');
@@ -63,6 +65,8 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null }) {
   };
   const saveForm = (forme) => send(() => api.put('/fin/entreprise/checklist/forme', { forme: forme || null }), 'referentielChecklist.form.saved');
   const form = view.forme ? ref.forms.find((row) => row.id === view.forme) : null;
+  const allowedForms = new Set(view.publics.flatMap((key) => publicRow(key)?.formIds ?? []));
+  const formChoices = locked && allowedForms.size ? ref.forms.filter((row) => allowedForms.has(row.id) || row.id === view.forme) : ref.forms;
   const toggle = (key) => setEditing((previous) => (previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]));
 
   // One tracked line: an action of a public or a creation step of the form, « À faire », done or N/A with its reason.
@@ -124,7 +128,7 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null }) {
             <strong>{fieldLabel(t('referentielChecklist.publics'))}</strong> {view.publics.map(nameOf).join(' · ') || t('referentielChecklist.none')}
           </p>
           {view.parDefaut && view.publics.length > 0 && <p className="fin-hint">{t('referentielChecklist.defaultHint')}</p>}
-          {canWrite && (
+          {canWrite && !locked && (
             <Button type="button" variant="ghost" onClick={() => setEditing(view.publics)}>
               <Pencil size={16} aria-hidden="true" /> {t('referentielChecklist.choose')}
             </Button>
@@ -167,7 +171,7 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null }) {
             {fieldLabel(t('referentielChecklist.form.label'))}
             <select id="referentiel-form-select" value={view.forme ?? ''} onChange={(event) => saveForm(event.target.value)}>
               <option value="">{t('referentielChecklist.form.none')}</option>
-              {ref.forms.map((row) => (
+              {formChoices.map((row) => (
                 <option key={row.id} value={row.id}>
                   {row.id} — {row.name}
                 </option>
@@ -222,9 +226,11 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null }) {
             </ol>
           </>
         )}
-        <p className="fin-hint">
-          <Link to={`${referenceBase}/formes`}>{t('referentielChecklist.form.openForms')}</Link>
-        </p>
+        {!locked && (
+          <p className="fin-hint">
+            <Link to={`${referenceBase}/formes`}>{t('referentielChecklist.form.openForms')}</Link>
+          </p>
+        )}
       </div>
 
       {view.suivi.map((progress) => (

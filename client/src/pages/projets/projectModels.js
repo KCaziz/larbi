@@ -227,6 +227,9 @@ export function toggleExtension(dossier, key, on) {
 // 2026-12-15 (the client: « le référentiel de gestion de projet doit avoir des intégrations pour chaque public cible,
 // tout comme les schémas comptables »): the business model of each public. The organisations' publics mirror
 // MODEL_OF_PUBLIC of server/src/constants/finProjectDossier.js.
+// 2026-12-20 (the client: « la gestion de projet doit toucher que celle en ligne avec les projets auto-entrepreneurs »):
+// the models an organisation of this public may use; a public not listed keeps the twelve.
+export const MODELS_OF_PUBLIC = { 'PUB-02': ['GP01'] };
 export const MODEL_OF_PUBLIC = {
   'PUB-01': 'GP07',
   'PUB-02': 'GP01',

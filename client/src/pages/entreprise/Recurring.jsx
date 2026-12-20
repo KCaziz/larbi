@@ -15,7 +15,7 @@ import './Watch.css';
 // ECR-0253 (2026-12-07): facturation récurrente et abonnements. A contract per client, its period and price;
 // « Générer les brouillons » prepares the invoices due, which are checked and issued with the other invoices.
 const PERIODICITIES = ['mensuel', 'trimestriel', 'semestriel', 'annuel'];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 export function RecurringSection({ business, can, run }) {
   const { t, i18n } = useTranslation();

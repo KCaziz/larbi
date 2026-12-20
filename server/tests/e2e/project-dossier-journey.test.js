@@ -92,20 +92,11 @@ describe('the project file, end to end', { skip: findChrome() ? false : 'no Chro
     await b.ev("document.querySelector('.dossier-head').scrollIntoView({ block: 'start' }); true");
     await b.shot('project-dossier');
 
-    // GP-T16: the file moves to GP02; what was written stays, GP02's proposals are added.
-    await b.ev("document.querySelector('.dossier-change-model').open = true; true");
-    await b.ev(`(() => { const s = document.getElementById('dossier-model-change'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'GP02'); s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
-    assert.ok(await button(D.applyModel));
-    assert.ok(await b.waitText(D.unsaved, 10_000), 'the new model is to be saved');
-    assert.ok(await button(D.save));
-    assert.ok(await b.waitFor(`!document.body.innerText.includes(${JSON.stringify(D.unsaved)})`, 'saved', 15_000));
-    const moved = (await t.prisma.finBusinessProject.findUnique({ where: { id: project.id } })).dossier;
-    assert.equal(moved.model, 'GP02');
-    assert.equal(moved.smart.find((o) => o.id === 'O1').measure, 2, 'the measure kept');
-    assert.equal(moved.chrono.startAt, '2027-01-04', 'the chronogram kept');
-    assert.deepEqual(moved.tools, ['swot', 'etapes', 'smart', 'chronogramme', 'couts'], 'the tools kept');
-    assert.ok(moved.smart.length > saved.smart.length || moved.checklist.length > saved.checklist.length, 'GP02 proposes more');
-    assert.ok((await text()).includes('GP02'));
+    // 2026-12-20 (the client: « la gestion de projet ne doit toucher que les projets de l'auto-entrepreneur »): an
+    // auto-entrepreneur is offered GP01 only; the move between models (GP-T16) is tested on the server.
+    const offered = await b.ev("[...document.querySelectorAll('#dossier-model option, #dossier-model-change option')].map((o) => o.value).filter(Boolean)");
+    assert.ok(offered.every((v) => v === 'GP01'), `GP01 only: ${offered.join(',')}`);
+    assert.equal(await b.ev("!!document.querySelector('.dossier-change-model')"), false, 'no other model to move to');
   });
 
   test('B1 / B3: a startup works its project file from its own Projects tab; the canvas takes up its value proposition', async () => {

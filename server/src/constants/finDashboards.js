@@ -2096,4 +2096,25 @@ export const PUBLIC_DASHBOARDS = {
   ]
 };
 
-export const dashboardsOf = (publicKey) => PUBLIC_DASHBOARDS[publicKey] ?? [];
+// 2026-12-20 (the client: « le besoin d'un public cible n'est pas le besoin d'un autre »): the auto-entrepreneur received
+// the boards of both classeurs, several twice (« Charges et marges » and « Charges et marge », « Conformité et statut » and
+// « Conformité ») and one from the liberal professions (TDB-036). Each duplicate is folded into its twin — its own
+// indicators kept once — and the foreign one left out.
+const FOLDED = { 'PUB-02': { 'TDB-029': 'TDB-006', 'TDB-031': 'TDB-008', 'TDB-033': 'TDB-009', 'TDB-035': 'TDB-007', 'TDB-036': null } };
+
+function fold(publicKey, boards) {
+  const map = FOLDED[publicKey];
+  if (!map) return boards;
+  const kept = boards.filter((b) => !(b.id in map)).map((b) => ({ ...b, indicateurs: [...b.indicateurs] }));
+  for (const b of boards.filter((x) => map[x.id])) {
+    const target = kept.find((k) => k.id === map[b.id]);
+    if (!target) continue;
+    for (const ind of b.indicateurs) {
+      const twin = target.indicateurs.some((i) => (ind.source ? i.source === ind.source : i.cle === ind.cle));
+      if (!twin) target.indicateurs.push(ind);
+    }
+  }
+  return kept;
+}
+
+export const dashboardsOf = (publicKey) => fold(publicKey, PUBLIC_DASHBOARDS[publicKey] ?? []);

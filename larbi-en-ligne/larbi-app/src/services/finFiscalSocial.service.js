@@ -74,18 +74,25 @@ export function simulateIfu(input, rules) {
   const other = general ? (input.otherTurnover ?? 0) : 0;
   const turnover = general ? sales + other : input.turnover;
   const scale = general ? rules.ifu.general : rules.ifu.ae;
-  const eligible = turnover <= scale.ceiling;
 
   let tax = null;
   let formula = general ? 'FS-F01' : 'FS-F02';
   let beforeMinimum = null;
+  // 2026-12-20 (the client): the IFU is computed on the net turnover — the invoices collected less the refunds to the
+  // customers and the credit notes, never the expenses; never below 0. A mixed activity shares the net in the
+  // proportion of each part.
+  const refunds = input.refunds ?? 0;
+  const net = Math.max(0, turnover - refunds);
+  // The ceiling too is read against the turnover collected less the refunds and credit notes (the client, 2026-12-20).
+  const eligible = net <= scale.ceiling;
+  const share = turnover > 0 ? net / turnover : 0;
   if (eligible) {
-    beforeMinimum = general ? round(sales * scale.salesRate + other * scale.otherRate) : round(turnover * scale.rate);
+    beforeMinimum = general ? round(sales * share * scale.salesRate + other * share * scale.otherRate) : round(net * scale.rate);
     tax = Math.max(beforeMinimum, scale.minimum);
   }
   const inputs = general
-    ? { salesTurnover: sales, otherTurnover: other, salesRate: scale.salesRate, otherRate: scale.otherRate, minimum: scale.minimum, ceiling: scale.ceiling }
-    : { turnover, rate: scale.rate, minimum: scale.minimum, ceiling: scale.ceiling };
+    ? { salesTurnover: sales, otherTurnover: other, refunds, net, salesRate: scale.salesRate, otherRate: scale.otherRate, minimum: scale.minimum, ceiling: scale.ceiling }
+    : { turnover, refunds, net, rate: scale.rate, minimum: scale.minimum, ceiling: scale.ceiling };
   const warnings = eligible ? [] : ['overCeiling'];
 
   const resultats = {

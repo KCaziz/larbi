@@ -17,7 +17,7 @@ import './Watch.css';
 // ECR-0149 « Choisir un rapport de gestion », ECR-0150 « Sélectionner indicateurs et présentation », ECR-0151
 // « Suivre les rapports produits et partagés » (2026-12-07). Only pre-approved columns: the server checks again.
 const MONEY = new Set(['montantHT', 'tva', 'montantTTC', 'encaisse', 'resteDu', 'montant']);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const yearStart = () => `${new Date().getUTCFullYear()}-01-01`;
 const PERIMETER = {
   ventes: 'client',

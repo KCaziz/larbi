@@ -59,7 +59,7 @@ describe('the formalities of an auto-entrepreneur, end to end', { skip: findChro
     await b.ev('window.scrollTo(0, 0); true');
     await b.shot('ae-formalities');
 
-    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(ids.pme)}); true`);
+    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(ids.pme)}); localStorage.setItem('fincludia.public', 'PUB-06'); true`);
     await b.goto(`${site.url}/pro/fiche`);
     assert.ok(await b.waitFor("!!document.querySelector('#org-identity')", 'the company file of the PME', 20_000));
     assert.ok(!(await text()).includes(A.title), 'no formalities block for a PME');

@@ -4,6 +4,7 @@ import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { declarations, employerRules, payslip, sumSlips } from './finPayrollEngine.js';
 import { OVERTIME } from '../constants/finEmployerRules.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 /**
  * P13-05, lot G, second part — payroll (ECR-0265 to 0271), on default rules
@@ -289,7 +290,7 @@ export async function myPayslips(prisma, user) {
 }
 
 const csvCell = (value) => {
-  const text = value === null || value === undefined ? '' : String(value);
+  const text = value === null || value === undefined ? '' : neutralise(value);
   return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

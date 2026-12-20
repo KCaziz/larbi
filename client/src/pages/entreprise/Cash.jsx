@@ -14,7 +14,7 @@ import './Watch.css';
 
 // ECR-0073 (2026-12-07): tenir la caisse (Micro-entreprises). Open the day with its balance, record the cash
 // in and out, count the drawer at closing: the gap is computed and explained; a closed day is only reversed.
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 export function CashSection({ business, can, run }) {
   const { t, i18n } = useTranslation();

@@ -16,7 +16,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // timesheets approved by another person (approved overtime feeds the payroll),
 // skills, training plan, recruitment.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const CONTRACTS = ['cdi', 'cdd', 'stage', 'apprenti', 'interim', 'autre'];
 const STAGES = ['applied', 'interview', 'offer', 'hired', 'rejected'];
 

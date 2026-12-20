@@ -3,6 +3,7 @@ import { checkVersion, journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
 import { documentSettlement, documentTotal, isIssuedInvoice } from './finBusinessView.service.js';
 import { CLIENT_CATEGORIES, CREDIT_WARNING_SHARE, FOLLOW_UP_AFTER_DAYS } from '../constants/finBusiness.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 /**
  * ECR-0075 (2026-12-07) — clients and their « carnet de dettes ».
@@ -260,7 +261,7 @@ export async function recordCustomerReminder(prisma, ctx, id, body) {
 
 const csvCell = (value) => {
   if (value === null || value === undefined) return '';
-  const text = String(value);
+  const text = neutralise(value);
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 const units = (minor) => (minor === null || minor === undefined ? '' : (minor / 100).toFixed(2).replace('.', ','));

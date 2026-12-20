@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+import { marginDetail } from '../../lib/marginDetail.js';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard } from 'lucide-react';
@@ -21,9 +23,21 @@ const UNITS = ['nombre', 'money', 'ratio', 'jours', 'mois'];
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 export default function PublicDashboards({ canEnter = false }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const boards = useApi('/fin/entreprise/tableaux');
-  const [active, setActive] = useState(null);
+  // 2026-12-20 (« lorsque je reviens en arrière, elle ne me renvoie pas là où j'étais »): the open dashboard is in the
+  // address, so « back » returns to it.
+  const [params, setParams] = useSearchParams();
+  const active = params.get('tdb');
+  const setActive = (id) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('tdb', id);
+        return next;
+      },
+      { preventScrollReset: true },
+    );
   if (boards.status === 'loading' && !boards.data) return <LoadingState />;
   const list = boards.data?.tableaux ?? [];
   if (list.length === 0) return null;
@@ -55,7 +69,7 @@ export default function PublicDashboards({ canEnter = false }) {
           const enterable = !indicator.source && canEnter;
           const form = enterable ? <EntryForm indicator={indicator} onSaved={boards.reload} /> : null;
           return indicator.reponse.formule_id ? (
-            <FigureCard key={indicator.cle} label={t(`business.tdb.ind.${indicator.cle}`)} answer={indicator.reponse}>
+            <FigureCard key={indicator.cle} label={t(`business.tdb.ind.${indicator.cle}`)} answer={indicator.reponse} detail={indicator.source === 'marge' ? marginDetail(indicator.reponse, t, i18n.language) : null}>
               {indicator.reponse.saisie && (
                 <p className="fin-howto" data-entered={indicator.cle}>
                   {t('business.tdb.entry.entered', { period: indicator.reponse.saisie.periode })}

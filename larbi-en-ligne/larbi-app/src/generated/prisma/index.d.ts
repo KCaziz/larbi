@@ -1233,6 +1233,11 @@ export type FinFirmWebhookDelivery = $Result.DefaultSelection<Prisma.$FinFirmWeb
  * 
  */
 export type FinSignature = $Result.DefaultSelection<Prisma.$FinSignaturePayload>
+/**
+ * Model FinBusinessOwnerMove
+ * 
+ */
+export type FinBusinessOwnerMove = $Result.DefaultSelection<Prisma.$FinBusinessOwnerMovePayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -3794,6 +3799,16 @@ export class PrismaClient<
     * ```
     */
   get finSignature(): Prisma.FinSignatureDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.finBusinessOwnerMove`: Exposes CRUD operations for the **FinBusinessOwnerMove** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FinBusinessOwnerMoves
+    * const finBusinessOwnerMoves = await prisma.finBusinessOwnerMove.findMany()
+    * ```
+    */
+  get finBusinessOwnerMove(): Prisma.FinBusinessOwnerMoveDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -4484,7 +4499,8 @@ export namespace Prisma {
     FinFirmApiToken: 'FinFirmApiToken',
     FinFirmWebhook: 'FinFirmWebhook',
     FinFirmWebhookDelivery: 'FinFirmWebhookDelivery',
-    FinSignature: 'FinSignature'
+    FinSignature: 'FinSignature',
+    FinBusinessOwnerMove: 'FinBusinessOwnerMove'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -4500,7 +4516,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finSmallEntityClosing" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finFirmMission" | "finFirmTimeEntry" | "finClosingFile" | "finClosingEvent" | "finBusinessCostModel" | "finBusinessIndicatorEntry" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity" | "tradeCountry" | "tradeCountryChange" | "finBusinessTask" | "finFirmApiToken" | "finFirmWebhook" | "finFirmWebhookDelivery" | "finSignature"
+      modelProps: "user" | "simulationScenario" | "paymentOffer" | "paymentOrder" | "paymentEvent" | "finProfileTransition" | "finConsent" | "toolFavorite" | "learningFavorite" | "finCategory" | "finChange" | "finIncome" | "finAccount" | "finOccurrence" | "finTag" | "finTransaction" | "finOnboarding" | "finBudget" | "finEnvelope" | "finGoal" | "finDebt" | "finDebtPayment" | "finRecurrence" | "finProvision" | "finAsset" | "finSpace" | "finSpaceMember" | "finSpaceInvite" | "finPaperPortfolio" | "finPaperInstrument" | "finPaperTrade" | "finSharedExpense" | "finSharedShare" | "finSettlement" | "finSpaceGoal" | "finSpaceGoalContribution" | "finSpaceGoalShare" | "finChild" | "finSpaceProvision" | "finNotification" | "glossaryTerm" | "glossaryTermRevision" | "miniGuide" | "finIntent" | "finFlow" | "finFlowStep" | "finAuditLog" | "chatbotEntry" | "contactMessage" | "accountType" | "platformSetting" | "formationCategory" | "formation" | "course" | "media" | "enrollment" | "courseProgress" | "certification" | "articleCategory" | "tag" | "article" | "articleTranslation" | "articleTag" | "newsletterSubscriber" | "section" | "lessonBlock" | "lessonRevision" | "quiz" | "quizQuestion" | "quizChoice" | "quizAttempt" | "quizAttemptAnswer" | "comparatorBank" | "comparatorCondition" | "comparatorMeta" | "finBusiness" | "finOrganizationMember" | "finOrganizationMandate" | "finOrganizationJournal" | "finIdempotencyKey" | "finBusinessContact" | "finBusinessDocument" | "finBusinessDocumentLine" | "finBusinessItem" | "finBusinessStockMove" | "finBusinessOperation" | "finBusinessOperationCost" | "finBusinessOperationPiece" | "finBusinessProject" | "finBusinessProjectMilestone" | "finBusinessProjectExpense" | "finBusinessProjectShare" | "finBusinessHolding" | "finBusinessHoldingValue" | "finPartnerOffer" | "finPartnerRequest" | "forumThread" | "forumPost" | "forumReport" | "finBusinessEmployee" | "finBusinessAbsence" | "finBusinessCampaign" | "finBusinessCampaignCommitment" | "finBusinessBudget" | "finBusinessCashPosition" | "finBusinessReminder" | "finBusinessContactReminder" | "finBusinessDataSource" | "finBusinessPayment" | "finPayslip" | "userSession" | "finSpaceBudget" | "finSpaceTask" | "finSpaceInflow" | "finSnapshot" | "finMission" | "finMissionAttempt" | "finPushSubscription" | "finExchangeRate" | "finPayrollRun" | "finPayrollSlip" | "finLedgerAccount" | "finLedgerMapping" | "finLedgerEntry" | "finLedgerLine" | "finLedgerPeriod" | "finLedgerBankCheck" | "finBusinessTimesheet" | "finBusinessSkill" | "finBusinessTraining" | "finBusinessVacancy" | "finBusinessCandidate" | "finLedgerAsset" | "finLedgerYear" | "finLedgerBankLine" | "finPartnerSpace" | "finPartnerSpaceMember" | "finPartnerMessage" | "finPartnerProgram" | "finPartnerCohort" | "finPartnerCohortFormation" | "finPartnerCohortMember" | "finBusinessCampaignReport" | "finAcademyModule" | "finSkillRecord" | "finAcademyCase" | "finCaseRecord" | "finPretest" | "finBusinessRisk" | "finBusinessRiskAction" | "finBusinessRiskReview" | "finBusinessFxScenario" | "finBusinessPassport" | "finBusinessFinancingBatch" | "finBusinessFinancingItem" | "finBusinessShare" | "finBusinessShareAccess" | "finInstitutionSession" | "finInstitutionAttendance" | "finFirmMandate" | "finFirmPiece" | "finFirmAnomaly" | "finFirmReview" | "finFirmEvent" | "finTaxFiling" | "finRegSource" | "finRegRule" | "finRegEvent" | "finRegReceipt" | "finRegSubscription" | "finRegBulletin" | "dataRequest" | "finBusinessHypothesis" | "finBusinessMilestone" | "finBusinessValueProposition" | "finBusinessModelScenario" | "finBusinessCapital" | "finBusinessShareholder" | "finBusinessShareIssue" | "finBusinessRecurringContract" | "finBusinessRecurringRun" | "finBusinessSupplyOffer" | "finSmallEntityClosing" | "finBusinessCashDay" | "finBusinessCashEntry" | "finBusinessProductionSite" | "finBusinessBom" | "finBusinessBomLine" | "finBusinessWorkOrder" | "finBusinessQualityCheck" | "finBusinessDowntime" | "finBusinessCapacityPlan" | "finBusinessQualityCost" | "finBusinessEnergyReading" | "finBusinessCapexProject" | "finBusinessPurchaseOrder" | "finBusinessPurchaseOrderLine" | "finBusinessReception" | "finBusinessReceptionLine" | "finBusinessDepot" | "finBusinessInventory" | "finBusinessInventoryLine" | "finBusinessSalesOrder" | "finBusinessSalesOrderLine" | "finBusinessSalesDelivery" | "finFirmMission" | "finFirmTimeEntry" | "finClosingFile" | "finClosingEvent" | "finBusinessCostModel" | "finBusinessIndicatorEntry" | "finBusinessCostCenter" | "finBusinessAllocationKey" | "finBusinessWcSnapshot" | "finBusinessRoundScenario" | "finBusinessDataRoomDoc" | "finBusinessDataRoomVersion" | "finBusinessInvestorPack" | "finBusinessInvestorPackAccess" | "finBusinessVaultDoc" | "finBusinessVaultVersion" | "finBusinessImport" | "finBusinessReportTemplate" | "finBusinessReport" | "finBusinessReportShare" | "finBusinessReportShareAccess" | "finBusinessProjectRisk" | "finBusinessProjectRiskAction" | "finBusinessTransition" | "finBusinessTransitionItem" | "finInstitutionOffer" | "finInstitutionPurchase" | "finInstitutionAllocation" | "finInstitutionLog" | "finBusinessLoan" | "techIncident" | "userProIdentity" | "tradeCountry" | "tradeCountryChange" | "finBusinessTask" | "finFirmApiToken" | "finFirmWebhook" | "finFirmWebhookDelivery" | "finSignature" | "finBusinessOwnerMove"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -20608,6 +20624,72 @@ export namespace Prisma {
           }
         }
       }
+      FinBusinessOwnerMove: {
+        payload: Prisma.$FinBusinessOwnerMovePayload<ExtArgs>
+        fields: Prisma.FinBusinessOwnerMoveFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FinBusinessOwnerMoveFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FinBusinessOwnerMoveFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>
+          }
+          findFirst: {
+            args: Prisma.FinBusinessOwnerMoveFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FinBusinessOwnerMoveFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>
+          }
+          findMany: {
+            args: Prisma.FinBusinessOwnerMoveFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>[]
+          }
+          create: {
+            args: Prisma.FinBusinessOwnerMoveCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>
+          }
+          createMany: {
+            args: Prisma.FinBusinessOwnerMoveCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FinBusinessOwnerMoveDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>
+          }
+          update: {
+            args: Prisma.FinBusinessOwnerMoveUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>
+          }
+          deleteMany: {
+            args: Prisma.FinBusinessOwnerMoveDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FinBusinessOwnerMoveUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FinBusinessOwnerMoveUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FinBusinessOwnerMovePayload>
+          }
+          aggregate: {
+            args: Prisma.FinBusinessOwnerMoveAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFinBusinessOwnerMove>
+          }
+          groupBy: {
+            args: Prisma.FinBusinessOwnerMoveGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessOwnerMoveGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FinBusinessOwnerMoveCountArgs<ExtArgs>
+            result: $Utils.Optional<FinBusinessOwnerMoveCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -20975,6 +21057,7 @@ export namespace Prisma {
     finFirmWebhook?: FinFirmWebhookOmit
     finFirmWebhookDelivery?: FinFirmWebhookDeliveryOmit
     finSignature?: FinSignatureOmit
+    finBusinessOwnerMove?: FinBusinessOwnerMoveOmit
   }
 
   /* Types for Logging */
@@ -22903,6 +22986,7 @@ export namespace Prisma {
     loans: number
     fxScenarios: number
     taxFilings: number
+    ownerMoves: number
     contacts: number
     documents: number
     payments: number
@@ -22984,6 +23068,7 @@ export namespace Prisma {
     loans?: boolean | FinBusinessCountOutputTypeCountLoansArgs
     fxScenarios?: boolean | FinBusinessCountOutputTypeCountFxScenariosArgs
     taxFilings?: boolean | FinBusinessCountOutputTypeCountTaxFilingsArgs
+    ownerMoves?: boolean | FinBusinessCountOutputTypeCountOwnerMovesArgs
     contacts?: boolean | FinBusinessCountOutputTypeCountContactsArgs
     documents?: boolean | FinBusinessCountOutputTypeCountDocumentsArgs
     payments?: boolean | FinBusinessCountOutputTypeCountPaymentsArgs
@@ -23235,6 +23320,13 @@ export namespace Prisma {
    */
   export type FinBusinessCountOutputTypeCountTaxFilingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FinTaxFilingWhereInput
+  }
+
+  /**
+   * FinBusinessCountOutputType without action
+   */
+  export type FinBusinessCountOutputTypeCountOwnerMovesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessOwnerMoveWhereInput
   }
 
   /**
@@ -108522,6 +108614,8 @@ export namespace Prisma {
     currency: string | null
     fiscalYearStartMonth: number | null
     taxRegime: string | null
+    proAccountBank: string | null
+    proAccountRef: string | null
     startupLabelAt: Date | null
     startupLabelRenewed: boolean | null
     activityStartedAt: Date | null
@@ -108557,6 +108651,8 @@ export namespace Prisma {
     currency: string | null
     fiscalYearStartMonth: number | null
     taxRegime: string | null
+    proAccountBank: string | null
+    proAccountRef: string | null
     startupLabelAt: Date | null
     startupLabelRenewed: boolean | null
     activityStartedAt: Date | null
@@ -108592,6 +108688,8 @@ export namespace Prisma {
     currency: number
     fiscalYearStartMonth: number
     taxRegime: number
+    proAccountBank: number
+    proAccountRef: number
     startupLabelAt: number
     startupLabelRenewed: number
     activityStartedAt: number
@@ -108645,6 +108743,8 @@ export namespace Prisma {
     currency?: true
     fiscalYearStartMonth?: true
     taxRegime?: true
+    proAccountBank?: true
+    proAccountRef?: true
     startupLabelAt?: true
     startupLabelRenewed?: true
     activityStartedAt?: true
@@ -108680,6 +108780,8 @@ export namespace Prisma {
     currency?: true
     fiscalYearStartMonth?: true
     taxRegime?: true
+    proAccountBank?: true
+    proAccountRef?: true
     startupLabelAt?: true
     startupLabelRenewed?: true
     activityStartedAt?: true
@@ -108715,6 +108817,8 @@ export namespace Prisma {
     currency?: true
     fiscalYearStartMonth?: true
     taxRegime?: true
+    proAccountBank?: true
+    proAccountRef?: true
     startupLabelAt?: true
     startupLabelRenewed?: true
     activityStartedAt?: true
@@ -108843,6 +108947,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth: number
     taxRegime: string | null
+    proAccountBank: string | null
+    proAccountRef: string | null
     startupLabelAt: Date | null
     startupLabelRenewed: boolean
     activityStartedAt: Date | null
@@ -108903,6 +109009,8 @@ export namespace Prisma {
     currency?: boolean
     fiscalYearStartMonth?: boolean
     taxRegime?: boolean
+    proAccountBank?: boolean
+    proAccountRef?: boolean
     startupLabelAt?: boolean
     startupLabelRenewed?: boolean
     activityStartedAt?: boolean
@@ -108955,6 +109063,7 @@ export namespace Prisma {
     user?: boolean | UserDefaultArgs<ExtArgs>
     linkedAccount?: boolean | FinBusiness$linkedAccountArgs<ExtArgs>
     taxFilings?: boolean | FinBusiness$taxFilingsArgs<ExtArgs>
+    ownerMoves?: boolean | FinBusiness$ownerMovesArgs<ExtArgs>
     contacts?: boolean | FinBusiness$contactsArgs<ExtArgs>
     documents?: boolean | FinBusiness$documentsArgs<ExtArgs>
     payments?: boolean | FinBusiness$paymentsArgs<ExtArgs>
@@ -109029,6 +109138,8 @@ export namespace Prisma {
     currency?: boolean
     fiscalYearStartMonth?: boolean
     taxRegime?: boolean
+    proAccountBank?: boolean
+    proAccountRef?: boolean
     startupLabelAt?: boolean
     startupLabelRenewed?: boolean
     activityStartedAt?: boolean
@@ -109052,7 +109163,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "startupLabelAt" | "startupLabelRenewed" | "activityStartedAt" | "creationSteps" | "journeySteps" | "aeFormalities" | "checklist" | "employerFile" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
+  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "proAccountBank" | "proAccountRef" | "startupLabelAt" | "startupLabelRenewed" | "activityStartedAt" | "creationSteps" | "journeySteps" | "aeFormalities" | "checklist" | "employerFile" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
   export type FinBusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmMandates?: boolean | FinBusiness$firmMandatesArgs<ExtArgs>
     valuePropositions?: boolean | FinBusiness$valuePropositionsArgs<ExtArgs>
@@ -109085,6 +109196,7 @@ export namespace Prisma {
     user?: boolean | UserDefaultArgs<ExtArgs>
     linkedAccount?: boolean | FinBusiness$linkedAccountArgs<ExtArgs>
     taxFilings?: boolean | FinBusiness$taxFilingsArgs<ExtArgs>
+    ownerMoves?: boolean | FinBusiness$ownerMovesArgs<ExtArgs>
     contacts?: boolean | FinBusiness$contactsArgs<ExtArgs>
     documents?: boolean | FinBusiness$documentsArgs<ExtArgs>
     payments?: boolean | FinBusiness$paymentsArgs<ExtArgs>
@@ -109173,6 +109285,7 @@ export namespace Prisma {
       user: Prisma.$UserPayload<ExtArgs>
       linkedAccount: Prisma.$FinAccountPayload<ExtArgs> | null
       taxFilings: Prisma.$FinTaxFilingPayload<ExtArgs>[]
+      ownerMoves: Prisma.$FinBusinessOwnerMovePayload<ExtArgs>[]
       contacts: Prisma.$FinBusinessContactPayload<ExtArgs>[]
       documents: Prisma.$FinBusinessDocumentPayload<ExtArgs>[]
       payments: Prisma.$FinBusinessPaymentPayload<ExtArgs>[]
@@ -109243,6 +109356,8 @@ export namespace Prisma {
       currency: string
       fiscalYearStartMonth: number
       taxRegime: string | null
+      proAccountBank: string | null
+      proAccountRef: string | null
       startupLabelAt: Date | null
       startupLabelRenewed: boolean
       activityStartedAt: Date | null
@@ -109635,6 +109750,7 @@ export namespace Prisma {
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     linkedAccount<T extends FinBusiness$linkedAccountArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$linkedAccountArgs<ExtArgs>>): Prisma__FinAccountClient<$Result.GetResult<Prisma.$FinAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     taxFilings<T extends FinBusiness$taxFilingsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$taxFilingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinTaxFilingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ownerMoves<T extends FinBusiness$ownerMovesArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$ownerMovesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     contacts<T extends FinBusiness$contactsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     documents<T extends FinBusiness$documentsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     payments<T extends FinBusiness$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, FinBusiness$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -109732,6 +109848,8 @@ export namespace Prisma {
     readonly currency: FieldRef<"FinBusiness", 'String'>
     readonly fiscalYearStartMonth: FieldRef<"FinBusiness", 'Int'>
     readonly taxRegime: FieldRef<"FinBusiness", 'String'>
+    readonly proAccountBank: FieldRef<"FinBusiness", 'String'>
+    readonly proAccountRef: FieldRef<"FinBusiness", 'String'>
     readonly startupLabelAt: FieldRef<"FinBusiness", 'DateTime'>
     readonly startupLabelRenewed: FieldRef<"FinBusiness", 'Boolean'>
     readonly activityStartedAt: FieldRef<"FinBusiness", 'DateTime'>
@@ -110803,6 +110921,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FinTaxFilingScalarFieldEnum | FinTaxFilingScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusiness.ownerMoves
+   */
+  export type FinBusiness$ownerMovesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    where?: FinBusinessOwnerMoveWhereInput
+    orderBy?: FinBusinessOwnerMoveOrderByWithRelationInput | FinBusinessOwnerMoveOrderByWithRelationInput[]
+    cursor?: FinBusinessOwnerMoveWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FinBusinessOwnerMoveScalarFieldEnum | FinBusinessOwnerMoveScalarFieldEnum[]
   }
 
   /**
@@ -117707,6 +117849,7 @@ export namespace Prisma {
     costExcl: number | null
     category: string | null
     costNature: string | null
+    ifuNature: string | null
     operationId: string | null
     number: string | null
     label: string | null
@@ -117754,6 +117897,7 @@ export namespace Prisma {
     costExcl: number | null
     category: string | null
     costNature: string | null
+    ifuNature: string | null
     operationId: string | null
     number: string | null
     label: string | null
@@ -117801,6 +117945,7 @@ export namespace Prisma {
     costExcl: number
     category: number
     costNature: number
+    ifuNature: number
     operationId: number
     number: number
     label: number
@@ -117871,6 +118016,7 @@ export namespace Prisma {
     costExcl?: true
     category?: true
     costNature?: true
+    ifuNature?: true
     operationId?: true
     number?: true
     label?: true
@@ -117918,6 +118064,7 @@ export namespace Prisma {
     costExcl?: true
     category?: true
     costNature?: true
+    ifuNature?: true
     operationId?: true
     number?: true
     label?: true
@@ -117965,6 +118112,7 @@ export namespace Prisma {
     costExcl?: true
     category?: true
     costNature?: true
+    ifuNature?: true
     operationId?: true
     number?: true
     label?: true
@@ -118100,6 +118248,7 @@ export namespace Prisma {
     costExcl: number | null
     category: string | null
     costNature: string | null
+    ifuNature: string | null
     operationId: string | null
     number: string | null
     label: string
@@ -118167,6 +118316,7 @@ export namespace Prisma {
     costExcl?: boolean
     category?: boolean
     costNature?: boolean
+    ifuNature?: boolean
     operationId?: boolean
     number?: boolean
     label?: boolean
@@ -118232,6 +118382,7 @@ export namespace Prisma {
     costExcl?: boolean
     category?: boolean
     costNature?: boolean
+    ifuNature?: boolean
     operationId?: boolean
     number?: boolean
     label?: boolean
@@ -118267,7 +118418,7 @@ export namespace Prisma {
     costCenterId?: boolean
   }
 
-  export type FinBusinessDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"deposit" | "id" | "businessId" | "contactId" | "kind" | "docType" | "state" | "relatedId" | "validUntil" | "costExcl" | "category" | "costNature" | "operationId" | "number" | "label" | "issuedAt" | "dueAt" | "amountExcl" | "taxAmount" | "currency" | "foreignCurrency" | "foreignAmountExcl" | "foreignTaxAmount" | "bookingRate" | "rateDate" | "rateSource" | "disputedAt" | "disputeNote" | "note" | "scope" | "source" | "sourceRef" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt" | "purchaseOrderId" | "salesOrderId" | "costCenterId", ExtArgs["result"]["finBusinessDocument"]>
+  export type FinBusinessDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"deposit" | "id" | "businessId" | "contactId" | "kind" | "docType" | "state" | "relatedId" | "validUntil" | "costExcl" | "category" | "costNature" | "ifuNature" | "operationId" | "number" | "label" | "issuedAt" | "dueAt" | "amountExcl" | "taxAmount" | "currency" | "foreignCurrency" | "foreignAmountExcl" | "foreignTaxAmount" | "bookingRate" | "rateDate" | "rateSource" | "disputedAt" | "disputeNote" | "note" | "scope" | "source" | "sourceRef" | "status" | "confidence" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt" | "purchaseOrderId" | "salesOrderId" | "costCenterId", ExtArgs["result"]["finBusinessDocument"]>
   export type FinBusinessDocumentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     financingItems?: boolean | FinBusinessDocument$financingItemsArgs<ExtArgs>
     business?: boolean | FinBusinessDefaultArgs<ExtArgs>
@@ -118317,6 +118468,7 @@ export namespace Prisma {
       costExcl: number | null
       category: string | null
       costNature: string | null
+      ifuNature: string | null
       operationId: string | null
       number: string | null
       label: string
@@ -118745,6 +118897,7 @@ export namespace Prisma {
     readonly costExcl: FieldRef<"FinBusinessDocument", 'Float'>
     readonly category: FieldRef<"FinBusinessDocument", 'String'>
     readonly costNature: FieldRef<"FinBusinessDocument", 'String'>
+    readonly ifuNature: FieldRef<"FinBusinessDocument", 'String'>
     readonly operationId: FieldRef<"FinBusinessDocument", 'String'>
     readonly number: FieldRef<"FinBusinessDocument", 'String'>
     readonly label: FieldRef<"FinBusinessDocument", 'String'>
@@ -290191,6 +290344,1040 @@ export namespace Prisma {
 
 
   /**
+   * Model FinBusinessOwnerMove
+   */
+
+  export type AggregateFinBusinessOwnerMove = {
+    _count: FinBusinessOwnerMoveCountAggregateOutputType | null
+    _avg: FinBusinessOwnerMoveAvgAggregateOutputType | null
+    _sum: FinBusinessOwnerMoveSumAggregateOutputType | null
+    _min: FinBusinessOwnerMoveMinAggregateOutputType | null
+    _max: FinBusinessOwnerMoveMaxAggregateOutputType | null
+  }
+
+  export type FinBusinessOwnerMoveAvgAggregateOutputType = {
+    value: number | null
+  }
+
+  export type FinBusinessOwnerMoveSumAggregateOutputType = {
+    value: number | null
+  }
+
+  export type FinBusinessOwnerMoveMinAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    kind: string | null
+    value: number | null
+    currency: string | null
+    movedAt: Date | null
+    method: string | null
+    note: string | null
+    byUserId: string | null
+    createdAt: Date | null
+    deletedAt: Date | null
+  }
+
+  export type FinBusinessOwnerMoveMaxAggregateOutputType = {
+    id: string | null
+    businessId: string | null
+    kind: string | null
+    value: number | null
+    currency: string | null
+    movedAt: Date | null
+    method: string | null
+    note: string | null
+    byUserId: string | null
+    createdAt: Date | null
+    deletedAt: Date | null
+  }
+
+  export type FinBusinessOwnerMoveCountAggregateOutputType = {
+    id: number
+    businessId: number
+    kind: number
+    value: number
+    currency: number
+    movedAt: number
+    method: number
+    note: number
+    byUserId: number
+    createdAt: number
+    deletedAt: number
+    _all: number
+  }
+
+
+  export type FinBusinessOwnerMoveAvgAggregateInputType = {
+    value?: true
+  }
+
+  export type FinBusinessOwnerMoveSumAggregateInputType = {
+    value?: true
+  }
+
+  export type FinBusinessOwnerMoveMinAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    value?: true
+    currency?: true
+    movedAt?: true
+    method?: true
+    note?: true
+    byUserId?: true
+    createdAt?: true
+    deletedAt?: true
+  }
+
+  export type FinBusinessOwnerMoveMaxAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    value?: true
+    currency?: true
+    movedAt?: true
+    method?: true
+    note?: true
+    byUserId?: true
+    createdAt?: true
+    deletedAt?: true
+  }
+
+  export type FinBusinessOwnerMoveCountAggregateInputType = {
+    id?: true
+    businessId?: true
+    kind?: true
+    value?: true
+    currency?: true
+    movedAt?: true
+    method?: true
+    note?: true
+    byUserId?: true
+    createdAt?: true
+    deletedAt?: true
+    _all?: true
+  }
+
+  export type FinBusinessOwnerMoveAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessOwnerMove to aggregate.
+     */
+    where?: FinBusinessOwnerMoveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessOwnerMoves to fetch.
+     */
+    orderBy?: FinBusinessOwnerMoveOrderByWithRelationInput | FinBusinessOwnerMoveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FinBusinessOwnerMoveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessOwnerMoves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessOwnerMoves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FinBusinessOwnerMoves
+    **/
+    _count?: true | FinBusinessOwnerMoveCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FinBusinessOwnerMoveAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FinBusinessOwnerMoveSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FinBusinessOwnerMoveMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FinBusinessOwnerMoveMaxAggregateInputType
+  }
+
+  export type GetFinBusinessOwnerMoveAggregateType<T extends FinBusinessOwnerMoveAggregateArgs> = {
+        [P in keyof T & keyof AggregateFinBusinessOwnerMove]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFinBusinessOwnerMove[P]>
+      : GetScalarType<T[P], AggregateFinBusinessOwnerMove[P]>
+  }
+
+
+
+
+  export type FinBusinessOwnerMoveGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FinBusinessOwnerMoveWhereInput
+    orderBy?: FinBusinessOwnerMoveOrderByWithAggregationInput | FinBusinessOwnerMoveOrderByWithAggregationInput[]
+    by: FinBusinessOwnerMoveScalarFieldEnum[] | FinBusinessOwnerMoveScalarFieldEnum
+    having?: FinBusinessOwnerMoveScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FinBusinessOwnerMoveCountAggregateInputType | true
+    _avg?: FinBusinessOwnerMoveAvgAggregateInputType
+    _sum?: FinBusinessOwnerMoveSumAggregateInputType
+    _min?: FinBusinessOwnerMoveMinAggregateInputType
+    _max?: FinBusinessOwnerMoveMaxAggregateInputType
+  }
+
+  export type FinBusinessOwnerMoveGroupByOutputType = {
+    id: string
+    businessId: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date
+    method: string | null
+    note: string | null
+    byUserId: string
+    createdAt: Date
+    deletedAt: Date | null
+    _count: FinBusinessOwnerMoveCountAggregateOutputType | null
+    _avg: FinBusinessOwnerMoveAvgAggregateOutputType | null
+    _sum: FinBusinessOwnerMoveSumAggregateOutputType | null
+    _min: FinBusinessOwnerMoveMinAggregateOutputType | null
+    _max: FinBusinessOwnerMoveMaxAggregateOutputType | null
+  }
+
+  type GetFinBusinessOwnerMoveGroupByPayload<T extends FinBusinessOwnerMoveGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FinBusinessOwnerMoveGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FinBusinessOwnerMoveGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FinBusinessOwnerMoveGroupByOutputType[P]>
+            : GetScalarType<T[P], FinBusinessOwnerMoveGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FinBusinessOwnerMoveSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    businessId?: boolean
+    kind?: boolean
+    value?: boolean
+    currency?: boolean
+    movedAt?: boolean
+    method?: boolean
+    note?: boolean
+    byUserId?: boolean
+    createdAt?: boolean
+    deletedAt?: boolean
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["finBusinessOwnerMove"]>
+
+
+
+  export type FinBusinessOwnerMoveSelectScalar = {
+    id?: boolean
+    businessId?: boolean
+    kind?: boolean
+    value?: boolean
+    currency?: boolean
+    movedAt?: boolean
+    method?: boolean
+    note?: boolean
+    byUserId?: boolean
+    createdAt?: boolean
+    deletedAt?: boolean
+  }
+
+  export type FinBusinessOwnerMoveOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "businessId" | "kind" | "value" | "currency" | "movedAt" | "method" | "note" | "byUserId" | "createdAt" | "deletedAt", ExtArgs["result"]["finBusinessOwnerMove"]>
+  export type FinBusinessOwnerMoveInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    business?: boolean | FinBusinessDefaultArgs<ExtArgs>
+  }
+
+  export type $FinBusinessOwnerMovePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FinBusinessOwnerMove"
+    objects: {
+      business: Prisma.$FinBusinessPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      businessId: string
+      kind: string
+      value: number
+      currency: string
+      movedAt: Date
+      method: string | null
+      note: string | null
+      byUserId: string
+      createdAt: Date
+      deletedAt: Date | null
+    }, ExtArgs["result"]["finBusinessOwnerMove"]>
+    composites: {}
+  }
+
+  type FinBusinessOwnerMoveGetPayload<S extends boolean | null | undefined | FinBusinessOwnerMoveDefaultArgs> = $Result.GetResult<Prisma.$FinBusinessOwnerMovePayload, S>
+
+  type FinBusinessOwnerMoveCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FinBusinessOwnerMoveFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FinBusinessOwnerMoveCountAggregateInputType | true
+    }
+
+  export interface FinBusinessOwnerMoveDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FinBusinessOwnerMove'], meta: { name: 'FinBusinessOwnerMove' } }
+    /**
+     * Find zero or one FinBusinessOwnerMove that matches the filter.
+     * @param {FinBusinessOwnerMoveFindUniqueArgs} args - Arguments to find a FinBusinessOwnerMove
+     * @example
+     * // Get one FinBusinessOwnerMove
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FinBusinessOwnerMoveFindUniqueArgs>(args: SelectSubset<T, FinBusinessOwnerMoveFindUniqueArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FinBusinessOwnerMove that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FinBusinessOwnerMoveFindUniqueOrThrowArgs} args - Arguments to find a FinBusinessOwnerMove
+     * @example
+     * // Get one FinBusinessOwnerMove
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FinBusinessOwnerMoveFindUniqueOrThrowArgs>(args: SelectSubset<T, FinBusinessOwnerMoveFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessOwnerMove that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveFindFirstArgs} args - Arguments to find a FinBusinessOwnerMove
+     * @example
+     * // Get one FinBusinessOwnerMove
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FinBusinessOwnerMoveFindFirstArgs>(args?: SelectSubset<T, FinBusinessOwnerMoveFindFirstArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FinBusinessOwnerMove that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveFindFirstOrThrowArgs} args - Arguments to find a FinBusinessOwnerMove
+     * @example
+     * // Get one FinBusinessOwnerMove
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FinBusinessOwnerMoveFindFirstOrThrowArgs>(args?: SelectSubset<T, FinBusinessOwnerMoveFindFirstOrThrowArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FinBusinessOwnerMoves that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FinBusinessOwnerMoves
+     * const finBusinessOwnerMoves = await prisma.finBusinessOwnerMove.findMany()
+     * 
+     * // Get first 10 FinBusinessOwnerMoves
+     * const finBusinessOwnerMoves = await prisma.finBusinessOwnerMove.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const finBusinessOwnerMoveWithIdOnly = await prisma.finBusinessOwnerMove.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FinBusinessOwnerMoveFindManyArgs>(args?: SelectSubset<T, FinBusinessOwnerMoveFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FinBusinessOwnerMove.
+     * @param {FinBusinessOwnerMoveCreateArgs} args - Arguments to create a FinBusinessOwnerMove.
+     * @example
+     * // Create one FinBusinessOwnerMove
+     * const FinBusinessOwnerMove = await prisma.finBusinessOwnerMove.create({
+     *   data: {
+     *     // ... data to create a FinBusinessOwnerMove
+     *   }
+     * })
+     * 
+     */
+    create<T extends FinBusinessOwnerMoveCreateArgs>(args: SelectSubset<T, FinBusinessOwnerMoveCreateArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FinBusinessOwnerMoves.
+     * @param {FinBusinessOwnerMoveCreateManyArgs} args - Arguments to create many FinBusinessOwnerMoves.
+     * @example
+     * // Create many FinBusinessOwnerMoves
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FinBusinessOwnerMoveCreateManyArgs>(args?: SelectSubset<T, FinBusinessOwnerMoveCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FinBusinessOwnerMove.
+     * @param {FinBusinessOwnerMoveDeleteArgs} args - Arguments to delete one FinBusinessOwnerMove.
+     * @example
+     * // Delete one FinBusinessOwnerMove
+     * const FinBusinessOwnerMove = await prisma.finBusinessOwnerMove.delete({
+     *   where: {
+     *     // ... filter to delete one FinBusinessOwnerMove
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FinBusinessOwnerMoveDeleteArgs>(args: SelectSubset<T, FinBusinessOwnerMoveDeleteArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FinBusinessOwnerMove.
+     * @param {FinBusinessOwnerMoveUpdateArgs} args - Arguments to update one FinBusinessOwnerMove.
+     * @example
+     * // Update one FinBusinessOwnerMove
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FinBusinessOwnerMoveUpdateArgs>(args: SelectSubset<T, FinBusinessOwnerMoveUpdateArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FinBusinessOwnerMoves.
+     * @param {FinBusinessOwnerMoveDeleteManyArgs} args - Arguments to filter FinBusinessOwnerMoves to delete.
+     * @example
+     * // Delete a few FinBusinessOwnerMoves
+     * const { count } = await prisma.finBusinessOwnerMove.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FinBusinessOwnerMoveDeleteManyArgs>(args?: SelectSubset<T, FinBusinessOwnerMoveDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FinBusinessOwnerMoves.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FinBusinessOwnerMoves
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FinBusinessOwnerMoveUpdateManyArgs>(args: SelectSubset<T, FinBusinessOwnerMoveUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FinBusinessOwnerMove.
+     * @param {FinBusinessOwnerMoveUpsertArgs} args - Arguments to update or create a FinBusinessOwnerMove.
+     * @example
+     * // Update or create a FinBusinessOwnerMove
+     * const finBusinessOwnerMove = await prisma.finBusinessOwnerMove.upsert({
+     *   create: {
+     *     // ... data to create a FinBusinessOwnerMove
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FinBusinessOwnerMove we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FinBusinessOwnerMoveUpsertArgs>(args: SelectSubset<T, FinBusinessOwnerMoveUpsertArgs<ExtArgs>>): Prisma__FinBusinessOwnerMoveClient<$Result.GetResult<Prisma.$FinBusinessOwnerMovePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FinBusinessOwnerMoves.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveCountArgs} args - Arguments to filter FinBusinessOwnerMoves to count.
+     * @example
+     * // Count the number of FinBusinessOwnerMoves
+     * const count = await prisma.finBusinessOwnerMove.count({
+     *   where: {
+     *     // ... the filter for the FinBusinessOwnerMoves we want to count
+     *   }
+     * })
+    **/
+    count<T extends FinBusinessOwnerMoveCountArgs>(
+      args?: Subset<T, FinBusinessOwnerMoveCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FinBusinessOwnerMoveCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FinBusinessOwnerMove.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FinBusinessOwnerMoveAggregateArgs>(args: Subset<T, FinBusinessOwnerMoveAggregateArgs>): Prisma.PrismaPromise<GetFinBusinessOwnerMoveAggregateType<T>>
+
+    /**
+     * Group by FinBusinessOwnerMove.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FinBusinessOwnerMoveGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FinBusinessOwnerMoveGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FinBusinessOwnerMoveGroupByArgs['orderBy'] }
+        : { orderBy?: FinBusinessOwnerMoveGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FinBusinessOwnerMoveGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFinBusinessOwnerMoveGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FinBusinessOwnerMove model
+   */
+  readonly fields: FinBusinessOwnerMoveFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FinBusinessOwnerMove.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FinBusinessOwnerMoveClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    business<T extends FinBusinessDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FinBusinessDefaultArgs<ExtArgs>>): Prisma__FinBusinessClient<$Result.GetResult<Prisma.$FinBusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FinBusinessOwnerMove model
+   */
+  interface FinBusinessOwnerMoveFieldRefs {
+    readonly id: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly businessId: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly kind: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly value: FieldRef<"FinBusinessOwnerMove", 'Float'>
+    readonly currency: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly movedAt: FieldRef<"FinBusinessOwnerMove", 'DateTime'>
+    readonly method: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly note: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly byUserId: FieldRef<"FinBusinessOwnerMove", 'String'>
+    readonly createdAt: FieldRef<"FinBusinessOwnerMove", 'DateTime'>
+    readonly deletedAt: FieldRef<"FinBusinessOwnerMove", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FinBusinessOwnerMove findUnique
+   */
+  export type FinBusinessOwnerMoveFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessOwnerMove to fetch.
+     */
+    where: FinBusinessOwnerMoveWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessOwnerMove findUniqueOrThrow
+   */
+  export type FinBusinessOwnerMoveFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessOwnerMove to fetch.
+     */
+    where: FinBusinessOwnerMoveWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessOwnerMove findFirst
+   */
+  export type FinBusinessOwnerMoveFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessOwnerMove to fetch.
+     */
+    where?: FinBusinessOwnerMoveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessOwnerMoves to fetch.
+     */
+    orderBy?: FinBusinessOwnerMoveOrderByWithRelationInput | FinBusinessOwnerMoveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessOwnerMoves.
+     */
+    cursor?: FinBusinessOwnerMoveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessOwnerMoves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessOwnerMoves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessOwnerMoves.
+     */
+    distinct?: FinBusinessOwnerMoveScalarFieldEnum | FinBusinessOwnerMoveScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessOwnerMove findFirstOrThrow
+   */
+  export type FinBusinessOwnerMoveFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessOwnerMove to fetch.
+     */
+    where?: FinBusinessOwnerMoveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessOwnerMoves to fetch.
+     */
+    orderBy?: FinBusinessOwnerMoveOrderByWithRelationInput | FinBusinessOwnerMoveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FinBusinessOwnerMoves.
+     */
+    cursor?: FinBusinessOwnerMoveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessOwnerMoves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessOwnerMoves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessOwnerMoves.
+     */
+    distinct?: FinBusinessOwnerMoveScalarFieldEnum | FinBusinessOwnerMoveScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessOwnerMove findMany
+   */
+  export type FinBusinessOwnerMoveFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * Filter, which FinBusinessOwnerMoves to fetch.
+     */
+    where?: FinBusinessOwnerMoveWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FinBusinessOwnerMoves to fetch.
+     */
+    orderBy?: FinBusinessOwnerMoveOrderByWithRelationInput | FinBusinessOwnerMoveOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FinBusinessOwnerMoves.
+     */
+    cursor?: FinBusinessOwnerMoveWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FinBusinessOwnerMoves from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FinBusinessOwnerMoves.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FinBusinessOwnerMoves.
+     */
+    distinct?: FinBusinessOwnerMoveScalarFieldEnum | FinBusinessOwnerMoveScalarFieldEnum[]
+  }
+
+  /**
+   * FinBusinessOwnerMove create
+   */
+  export type FinBusinessOwnerMoveCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FinBusinessOwnerMove.
+     */
+    data: XOR<FinBusinessOwnerMoveCreateInput, FinBusinessOwnerMoveUncheckedCreateInput>
+  }
+
+  /**
+   * FinBusinessOwnerMove createMany
+   */
+  export type FinBusinessOwnerMoveCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FinBusinessOwnerMoves.
+     */
+    data: FinBusinessOwnerMoveCreateManyInput | FinBusinessOwnerMoveCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FinBusinessOwnerMove update
+   */
+  export type FinBusinessOwnerMoveUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FinBusinessOwnerMove.
+     */
+    data: XOR<FinBusinessOwnerMoveUpdateInput, FinBusinessOwnerMoveUncheckedUpdateInput>
+    /**
+     * Choose, which FinBusinessOwnerMove to update.
+     */
+    where: FinBusinessOwnerMoveWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessOwnerMove updateMany
+   */
+  export type FinBusinessOwnerMoveUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FinBusinessOwnerMoves.
+     */
+    data: XOR<FinBusinessOwnerMoveUpdateManyMutationInput, FinBusinessOwnerMoveUncheckedUpdateManyInput>
+    /**
+     * Filter which FinBusinessOwnerMoves to update
+     */
+    where?: FinBusinessOwnerMoveWhereInput
+    /**
+     * Limit how many FinBusinessOwnerMoves to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessOwnerMove upsert
+   */
+  export type FinBusinessOwnerMoveUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FinBusinessOwnerMove to update in case it exists.
+     */
+    where: FinBusinessOwnerMoveWhereUniqueInput
+    /**
+     * In case the FinBusinessOwnerMove found by the `where` argument doesn't exist, create a new FinBusinessOwnerMove with this data.
+     */
+    create: XOR<FinBusinessOwnerMoveCreateInput, FinBusinessOwnerMoveUncheckedCreateInput>
+    /**
+     * In case the FinBusinessOwnerMove was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FinBusinessOwnerMoveUpdateInput, FinBusinessOwnerMoveUncheckedUpdateInput>
+  }
+
+  /**
+   * FinBusinessOwnerMove delete
+   */
+  export type FinBusinessOwnerMoveDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+    /**
+     * Filter which FinBusinessOwnerMove to delete.
+     */
+    where: FinBusinessOwnerMoveWhereUniqueInput
+  }
+
+  /**
+   * FinBusinessOwnerMove deleteMany
+   */
+  export type FinBusinessOwnerMoveDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FinBusinessOwnerMoves to delete
+     */
+    where?: FinBusinessOwnerMoveWhereInput
+    /**
+     * Limit how many FinBusinessOwnerMoves to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FinBusinessOwnerMove without action
+   */
+  export type FinBusinessOwnerMoveDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FinBusinessOwnerMove
+     */
+    select?: FinBusinessOwnerMoveSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FinBusinessOwnerMove
+     */
+    omit?: FinBusinessOwnerMoveOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FinBusinessOwnerMoveInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -291605,6 +292792,8 @@ export namespace Prisma {
     currency: 'currency',
     fiscalYearStartMonth: 'fiscalYearStartMonth',
     taxRegime: 'taxRegime',
+    proAccountBank: 'proAccountBank',
+    proAccountRef: 'proAccountRef',
     startupLabelAt: 'startupLabelAt',
     startupLabelRenewed: 'startupLabelRenewed',
     activityStartedAt: 'activityStartedAt',
@@ -291741,6 +292930,7 @@ export namespace Prisma {
     costExcl: 'costExcl',
     category: 'category',
     costNature: 'costNature',
+    ifuNature: 'ifuNature',
     operationId: 'operationId',
     number: 'number',
     label: 'label',
@@ -294594,6 +295784,23 @@ export namespace Prisma {
   export type FinSignatureScalarFieldEnum = (typeof FinSignatureScalarFieldEnum)[keyof typeof FinSignatureScalarFieldEnum]
 
 
+  export const FinBusinessOwnerMoveScalarFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    kind: 'kind',
+    value: 'value',
+    currency: 'currency',
+    movedAt: 'movedAt',
+    method: 'method',
+    note: 'note',
+    byUserId: 'byUserId',
+    createdAt: 'createdAt',
+    deletedAt: 'deletedAt'
+  };
+
+  export type FinBusinessOwnerMoveScalarFieldEnum = (typeof FinBusinessOwnerMoveScalarFieldEnum)[keyof typeof FinBusinessOwnerMoveScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -295648,6 +296855,8 @@ export namespace Prisma {
     activity: 'activity',
     currency: 'currency',
     taxRegime: 'taxRegime',
+    proAccountBank: 'proAccountBank',
+    proAccountRef: 'proAccountRef',
     scope: 'scope',
     source: 'source',
     sourceRef: 'sourceRef',
@@ -295739,6 +296948,7 @@ export namespace Prisma {
     relatedId: 'relatedId',
     category: 'category',
     costNature: 'costNature',
+    ifuNature: 'ifuNature',
     operationId: 'operationId',
     number: 'number',
     label: 'label',
@@ -297776,6 +298986,19 @@ export namespace Prisma {
   };
 
   export type FinSignatureOrderByRelevanceFieldEnum = (typeof FinSignatureOrderByRelevanceFieldEnum)[keyof typeof FinSignatureOrderByRelevanceFieldEnum]
+
+
+  export const FinBusinessOwnerMoveOrderByRelevanceFieldEnum: {
+    id: 'id',
+    businessId: 'businessId',
+    kind: 'kind',
+    currency: 'currency',
+    method: 'method',
+    note: 'note',
+    byUserId: 'byUserId'
+  };
+
+  export type FinBusinessOwnerMoveOrderByRelevanceFieldEnum = (typeof FinBusinessOwnerMoveOrderByRelevanceFieldEnum)[keyof typeof FinBusinessOwnerMoveOrderByRelevanceFieldEnum]
 
 
   /**
@@ -305499,6 +306722,8 @@ export namespace Prisma {
     currency?: StringFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntFilter<"FinBusiness"> | number
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
+    proAccountBank?: StringNullableFilter<"FinBusiness"> | string | null
+    proAccountRef?: StringNullableFilter<"FinBusiness"> | string | null
     startupLabelAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
@@ -305551,6 +306776,7 @@ export namespace Prisma {
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     linkedAccount?: XOR<FinAccountNullableScalarRelationFilter, FinAccountWhereInput> | null
     taxFilings?: FinTaxFilingListRelationFilter
+    ownerMoves?: FinBusinessOwnerMoveListRelationFilter
     contacts?: FinBusinessContactListRelationFilter
     documents?: FinBusinessDocumentListRelationFilter
     payments?: FinBusinessPaymentListRelationFilter
@@ -305622,6 +306848,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrderInput | SortOrder
+    proAccountBank?: SortOrderInput | SortOrder
+    proAccountRef?: SortOrderInput | SortOrder
     startupLabelAt?: SortOrderInput | SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrderInput | SortOrder
@@ -305674,6 +306902,7 @@ export namespace Prisma {
     user?: UserOrderByWithRelationInput
     linkedAccount?: FinAccountOrderByWithRelationInput
     taxFilings?: FinTaxFilingOrderByRelationAggregateInput
+    ownerMoves?: FinBusinessOwnerMoveOrderByRelationAggregateInput
     contacts?: FinBusinessContactOrderByRelationAggregateInput
     documents?: FinBusinessDocumentOrderByRelationAggregateInput
     payments?: FinBusinessPaymentOrderByRelationAggregateInput
@@ -305749,6 +306978,8 @@ export namespace Prisma {
     currency?: StringFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntFilter<"FinBusiness"> | number
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
+    proAccountBank?: StringNullableFilter<"FinBusiness"> | string | null
+    proAccountRef?: StringNullableFilter<"FinBusiness"> | string | null
     startupLabelAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
@@ -305801,6 +307032,7 @@ export namespace Prisma {
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     linkedAccount?: XOR<FinAccountNullableScalarRelationFilter, FinAccountWhereInput> | null
     taxFilings?: FinTaxFilingListRelationFilter
+    ownerMoves?: FinBusinessOwnerMoveListRelationFilter
     contacts?: FinBusinessContactListRelationFilter
     documents?: FinBusinessDocumentListRelationFilter
     payments?: FinBusinessPaymentListRelationFilter
@@ -305872,6 +307104,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrderInput | SortOrder
+    proAccountBank?: SortOrderInput | SortOrder
+    proAccountRef?: SortOrderInput | SortOrder
     startupLabelAt?: SortOrderInput | SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrderInput | SortOrder
@@ -305921,6 +307155,8 @@ export namespace Prisma {
     currency?: StringWithAggregatesFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntWithAggregatesFilter<"FinBusiness"> | number
     taxRegime?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
+    proAccountBank?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
+    proAccountRef?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
     startupLabelAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolWithAggregatesFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
@@ -306503,6 +307739,7 @@ export namespace Prisma {
     costExcl?: FloatNullableFilter<"FinBusinessDocument"> | number | null
     category?: StringNullableFilter<"FinBusinessDocument"> | string | null
     costNature?: StringNullableFilter<"FinBusinessDocument"> | string | null
+    ifuNature?: StringNullableFilter<"FinBusinessDocument"> | string | null
     operationId?: StringNullableFilter<"FinBusinessDocument"> | string | null
     number?: StringNullableFilter<"FinBusinessDocument"> | string | null
     label?: StringFilter<"FinBusinessDocument"> | string
@@ -306565,6 +307802,7 @@ export namespace Prisma {
     costExcl?: SortOrderInput | SortOrder
     category?: SortOrderInput | SortOrder
     costNature?: SortOrderInput | SortOrder
+    ifuNature?: SortOrderInput | SortOrder
     operationId?: SortOrderInput | SortOrder
     number?: SortOrderInput | SortOrder
     label?: SortOrder
@@ -306632,6 +307870,7 @@ export namespace Prisma {
     costExcl?: FloatNullableFilter<"FinBusinessDocument"> | number | null
     category?: StringNullableFilter<"FinBusinessDocument"> | string | null
     costNature?: StringNullableFilter<"FinBusinessDocument"> | string | null
+    ifuNature?: StringNullableFilter<"FinBusinessDocument"> | string | null
     operationId?: StringNullableFilter<"FinBusinessDocument"> | string | null
     number?: StringNullableFilter<"FinBusinessDocument"> | string | null
     label?: StringFilter<"FinBusinessDocument"> | string
@@ -306694,6 +307933,7 @@ export namespace Prisma {
     costExcl?: SortOrderInput | SortOrder
     category?: SortOrderInput | SortOrder
     costNature?: SortOrderInput | SortOrder
+    ifuNature?: SortOrderInput | SortOrder
     operationId?: SortOrderInput | SortOrder
     number?: SortOrderInput | SortOrder
     label?: SortOrder
@@ -306750,6 +307990,7 @@ export namespace Prisma {
     costExcl?: FloatNullableWithAggregatesFilter<"FinBusinessDocument"> | number | null
     category?: StringNullableWithAggregatesFilter<"FinBusinessDocument"> | string | null
     costNature?: StringNullableWithAggregatesFilter<"FinBusinessDocument"> | string | null
+    ifuNature?: StringNullableWithAggregatesFilter<"FinBusinessDocument"> | string | null
     operationId?: StringNullableWithAggregatesFilter<"FinBusinessDocument"> | string | null
     number?: StringNullableWithAggregatesFilter<"FinBusinessDocument"> | string | null
     label?: StringWithAggregatesFilter<"FinBusinessDocument"> | string
@@ -321862,6 +323103,94 @@ export namespace Prisma {
     signedAt?: DateTimeWithAggregatesFilter<"FinSignature"> | Date | string
   }
 
+  export type FinBusinessOwnerMoveWhereInput = {
+    AND?: FinBusinessOwnerMoveWhereInput | FinBusinessOwnerMoveWhereInput[]
+    OR?: FinBusinessOwnerMoveWhereInput[]
+    NOT?: FinBusinessOwnerMoveWhereInput | FinBusinessOwnerMoveWhereInput[]
+    id?: StringFilter<"FinBusinessOwnerMove"> | string
+    businessId?: StringFilter<"FinBusinessOwnerMove"> | string
+    kind?: StringFilter<"FinBusinessOwnerMove"> | string
+    value?: FloatFilter<"FinBusinessOwnerMove"> | number
+    currency?: StringFilter<"FinBusinessOwnerMove"> | string
+    movedAt?: DateTimeFilter<"FinBusinessOwnerMove"> | Date | string
+    method?: StringNullableFilter<"FinBusinessOwnerMove"> | string | null
+    note?: StringNullableFilter<"FinBusinessOwnerMove"> | string | null
+    byUserId?: StringFilter<"FinBusinessOwnerMove"> | string
+    createdAt?: DateTimeFilter<"FinBusinessOwnerMove"> | Date | string
+    deletedAt?: DateTimeNullableFilter<"FinBusinessOwnerMove"> | Date | string | null
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }
+
+  export type FinBusinessOwnerMoveOrderByWithRelationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    currency?: SortOrder
+    movedAt?: SortOrder
+    method?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    business?: FinBusinessOrderByWithRelationInput
+    _relevance?: FinBusinessOwnerMoveOrderByRelevanceInput
+  }
+
+  export type FinBusinessOwnerMoveWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FinBusinessOwnerMoveWhereInput | FinBusinessOwnerMoveWhereInput[]
+    OR?: FinBusinessOwnerMoveWhereInput[]
+    NOT?: FinBusinessOwnerMoveWhereInput | FinBusinessOwnerMoveWhereInput[]
+    businessId?: StringFilter<"FinBusinessOwnerMove"> | string
+    kind?: StringFilter<"FinBusinessOwnerMove"> | string
+    value?: FloatFilter<"FinBusinessOwnerMove"> | number
+    currency?: StringFilter<"FinBusinessOwnerMove"> | string
+    movedAt?: DateTimeFilter<"FinBusinessOwnerMove"> | Date | string
+    method?: StringNullableFilter<"FinBusinessOwnerMove"> | string | null
+    note?: StringNullableFilter<"FinBusinessOwnerMove"> | string | null
+    byUserId?: StringFilter<"FinBusinessOwnerMove"> | string
+    createdAt?: DateTimeFilter<"FinBusinessOwnerMove"> | Date | string
+    deletedAt?: DateTimeNullableFilter<"FinBusinessOwnerMove"> | Date | string | null
+    business?: XOR<FinBusinessScalarRelationFilter, FinBusinessWhereInput>
+  }, "id">
+
+  export type FinBusinessOwnerMoveOrderByWithAggregationInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    currency?: SortOrder
+    movedAt?: SortOrder
+    method?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    _count?: FinBusinessOwnerMoveCountOrderByAggregateInput
+    _avg?: FinBusinessOwnerMoveAvgOrderByAggregateInput
+    _max?: FinBusinessOwnerMoveMaxOrderByAggregateInput
+    _min?: FinBusinessOwnerMoveMinOrderByAggregateInput
+    _sum?: FinBusinessOwnerMoveSumOrderByAggregateInput
+  }
+
+  export type FinBusinessOwnerMoveScalarWhereWithAggregatesInput = {
+    AND?: FinBusinessOwnerMoveScalarWhereWithAggregatesInput | FinBusinessOwnerMoveScalarWhereWithAggregatesInput[]
+    OR?: FinBusinessOwnerMoveScalarWhereWithAggregatesInput[]
+    NOT?: FinBusinessOwnerMoveScalarWhereWithAggregatesInput | FinBusinessOwnerMoveScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FinBusinessOwnerMove"> | string
+    businessId?: StringWithAggregatesFilter<"FinBusinessOwnerMove"> | string
+    kind?: StringWithAggregatesFilter<"FinBusinessOwnerMove"> | string
+    value?: FloatWithAggregatesFilter<"FinBusinessOwnerMove"> | number
+    currency?: StringWithAggregatesFilter<"FinBusinessOwnerMove"> | string
+    movedAt?: DateTimeWithAggregatesFilter<"FinBusinessOwnerMove"> | Date | string
+    method?: StringNullableWithAggregatesFilter<"FinBusinessOwnerMove"> | string | null
+    note?: StringNullableWithAggregatesFilter<"FinBusinessOwnerMove"> | string | null
+    byUserId?: StringWithAggregatesFilter<"FinBusinessOwnerMove"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"FinBusinessOwnerMove"> | Date | string
+    deletedAt?: DateTimeNullableWithAggregatesFilter<"FinBusinessOwnerMove"> | Date | string | null
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -330439,6 +331768,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -330491,6 +331822,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -330562,6 +331894,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -330612,6 +331946,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -330681,6 +332016,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -330733,6 +332070,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -330804,6 +332142,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -330854,6 +332194,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -330925,6 +332266,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -330964,6 +332307,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -331005,6 +332350,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -331642,6 +332989,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -331700,6 +333048,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -331752,6 +333101,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -331810,6 +333160,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -331865,6 +333216,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -331910,6 +333262,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -331954,6 +333307,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -348549,6 +349903,103 @@ export namespace Prisma {
     signedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FinBusinessOwnerMoveCreateInput = {
+    id?: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date | string
+    method?: string | null
+    note?: string | null
+    byUserId: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    business: FinBusinessCreateNestedOneWithoutOwnerMovesInput
+  }
+
+  export type FinBusinessOwnerMoveUncheckedCreateInput = {
+    id?: string
+    businessId: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date | string
+    method?: string | null
+    note?: string | null
+    byUserId: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    business?: FinBusinessUpdateOneRequiredWithoutOwnerMovesNestedInput
+  }
+
+  export type FinBusinessOwnerMoveUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveCreateManyInput = {
+    id?: string
+    businessId: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date | string
+    method?: string | null
+    note?: string | null
+    byUserId: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -354510,6 +355961,12 @@ export namespace Prisma {
     none?: FinTaxFilingWhereInput
   }
 
+  export type FinBusinessOwnerMoveListRelationFilter = {
+    every?: FinBusinessOwnerMoveWhereInput
+    some?: FinBusinessOwnerMoveWhereInput
+    none?: FinBusinessOwnerMoveWhereInput
+  }
+
   export type FinBusinessContactListRelationFilter = {
     every?: FinBusinessContactWhereInput
     some?: FinBusinessContactWhereInput
@@ -354894,6 +356351,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type FinBusinessOwnerMoveOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type FinBusinessContactOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -355102,6 +356563,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrder
+    proAccountBank?: SortOrder
+    proAccountRef?: SortOrder
     startupLabelAt?: SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrder
@@ -355148,6 +356611,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrder
+    proAccountBank?: SortOrder
+    proAccountRef?: SortOrder
     startupLabelAt?: SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrder
@@ -355183,6 +356648,8 @@ export namespace Prisma {
     currency?: SortOrder
     fiscalYearStartMonth?: SortOrder
     taxRegime?: SortOrder
+    proAccountBank?: SortOrder
+    proAccountRef?: SortOrder
     startupLabelAt?: SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrder
@@ -355606,6 +357073,7 @@ export namespace Prisma {
     costExcl?: SortOrder
     category?: SortOrder
     costNature?: SortOrder
+    ifuNature?: SortOrder
     operationId?: SortOrder
     number?: SortOrder
     label?: SortOrder
@@ -355664,6 +357132,7 @@ export namespace Prisma {
     costExcl?: SortOrder
     category?: SortOrder
     costNature?: SortOrder
+    ifuNature?: SortOrder
     operationId?: SortOrder
     number?: SortOrder
     label?: SortOrder
@@ -355711,6 +357180,7 @@ export namespace Prisma {
     costExcl?: SortOrder
     category?: SortOrder
     costNature?: SortOrder
+    ifuNature?: SortOrder
     operationId?: SortOrder
     number?: SortOrder
     label?: SortOrder
@@ -365893,6 +367363,62 @@ export namespace Prisma {
     signedAt?: SortOrder
   }
 
+  export type FinBusinessOwnerMoveOrderByRelevanceInput = {
+    fields: FinBusinessOwnerMoveOrderByRelevanceFieldEnum | FinBusinessOwnerMoveOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type FinBusinessOwnerMoveCountOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    currency?: SortOrder
+    movedAt?: SortOrder
+    method?: SortOrder
+    note?: SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type FinBusinessOwnerMoveAvgOrderByAggregateInput = {
+    value?: SortOrder
+  }
+
+  export type FinBusinessOwnerMoveMaxOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    currency?: SortOrder
+    movedAt?: SortOrder
+    method?: SortOrder
+    note?: SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type FinBusinessOwnerMoveMinOrderByAggregateInput = {
+    id?: SortOrder
+    businessId?: SortOrder
+    kind?: SortOrder
+    value?: SortOrder
+    currency?: SortOrder
+    movedAt?: SortOrder
+    method?: SortOrder
+    note?: SortOrder
+    byUserId?: SortOrder
+    createdAt?: SortOrder
+    deletedAt?: SortOrder
+  }
+
+  export type FinBusinessOwnerMoveSumOrderByAggregateInput = {
+    value?: SortOrder
+  }
+
   export type FinCaseRecordCreateNestedManyWithoutUserInput = {
     create?: XOR<FinCaseRecordCreateWithoutUserInput, FinCaseRecordUncheckedCreateWithoutUserInput> | FinCaseRecordCreateWithoutUserInput[] | FinCaseRecordUncheckedCreateWithoutUserInput[]
     connectOrCreate?: FinCaseRecordCreateOrConnectWithoutUserInput | FinCaseRecordCreateOrConnectWithoutUserInput[]
@@ -373678,6 +375204,13 @@ export namespace Prisma {
     connect?: FinTaxFilingWhereUniqueInput | FinTaxFilingWhereUniqueInput[]
   }
 
+  export type FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinBusinessOwnerMoveCreateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput> | FinBusinessOwnerMoveCreateWithoutBusinessInput[] | FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput | FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinBusinessOwnerMoveCreateManyBusinessInputEnvelope
+    connect?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+  }
+
   export type FinBusinessContactCreateNestedManyWithoutBusinessInput = {
     create?: XOR<FinBusinessContactCreateWithoutBusinessInput, FinBusinessContactUncheckedCreateWithoutBusinessInput> | FinBusinessContactCreateWithoutBusinessInput[] | FinBusinessContactUncheckedCreateWithoutBusinessInput[]
     connectOrCreate?: FinBusinessContactCreateOrConnectWithoutBusinessInput | FinBusinessContactCreateOrConnectWithoutBusinessInput[]
@@ -374234,6 +375767,13 @@ export namespace Prisma {
     connectOrCreate?: FinTaxFilingCreateOrConnectWithoutBusinessInput | FinTaxFilingCreateOrConnectWithoutBusinessInput[]
     createMany?: FinTaxFilingCreateManyBusinessInputEnvelope
     connect?: FinTaxFilingWhereUniqueInput | FinTaxFilingWhereUniqueInput[]
+  }
+
+  export type FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput = {
+    create?: XOR<FinBusinessOwnerMoveCreateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput> | FinBusinessOwnerMoveCreateWithoutBusinessInput[] | FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput | FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput[]
+    createMany?: FinBusinessOwnerMoveCreateManyBusinessInputEnvelope
+    connect?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
   }
 
   export type FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput = {
@@ -375007,6 +376547,20 @@ export namespace Prisma {
     update?: FinTaxFilingUpdateWithWhereUniqueWithoutBusinessInput | FinTaxFilingUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinTaxFilingUpdateManyWithWhereWithoutBusinessInput | FinTaxFilingUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinTaxFilingScalarWhereInput | FinTaxFilingScalarWhereInput[]
+  }
+
+  export type FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinBusinessOwnerMoveCreateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput> | FinBusinessOwnerMoveCreateWithoutBusinessInput[] | FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput | FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinBusinessOwnerMoveUpsertWithWhereUniqueWithoutBusinessInput | FinBusinessOwnerMoveUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinBusinessOwnerMoveCreateManyBusinessInputEnvelope
+    set?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    disconnect?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    delete?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    connect?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    update?: FinBusinessOwnerMoveUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessOwnerMoveUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinBusinessOwnerMoveUpdateManyWithWhereWithoutBusinessInput | FinBusinessOwnerMoveUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinBusinessOwnerMoveScalarWhereInput | FinBusinessOwnerMoveScalarWhereInput[]
   }
 
   export type FinBusinessContactUpdateManyWithoutBusinessNestedInput = {
@@ -376119,6 +377673,20 @@ export namespace Prisma {
     update?: FinTaxFilingUpdateWithWhereUniqueWithoutBusinessInput | FinTaxFilingUpdateWithWhereUniqueWithoutBusinessInput[]
     updateMany?: FinTaxFilingUpdateManyWithWhereWithoutBusinessInput | FinTaxFilingUpdateManyWithWhereWithoutBusinessInput[]
     deleteMany?: FinTaxFilingScalarWhereInput | FinTaxFilingScalarWhereInput[]
+  }
+
+  export type FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput = {
+    create?: XOR<FinBusinessOwnerMoveCreateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput> | FinBusinessOwnerMoveCreateWithoutBusinessInput[] | FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput[]
+    connectOrCreate?: FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput | FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput[]
+    upsert?: FinBusinessOwnerMoveUpsertWithWhereUniqueWithoutBusinessInput | FinBusinessOwnerMoveUpsertWithWhereUniqueWithoutBusinessInput[]
+    createMany?: FinBusinessOwnerMoveCreateManyBusinessInputEnvelope
+    set?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    disconnect?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    delete?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    connect?: FinBusinessOwnerMoveWhereUniqueInput | FinBusinessOwnerMoveWhereUniqueInput[]
+    update?: FinBusinessOwnerMoveUpdateWithWhereUniqueWithoutBusinessInput | FinBusinessOwnerMoveUpdateWithWhereUniqueWithoutBusinessInput[]
+    updateMany?: FinBusinessOwnerMoveUpdateManyWithWhereWithoutBusinessInput | FinBusinessOwnerMoveUpdateManyWithWhereWithoutBusinessInput[]
+    deleteMany?: FinBusinessOwnerMoveScalarWhereInput | FinBusinessOwnerMoveScalarWhereInput[]
   }
 
   export type FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput = {
@@ -386193,6 +387761,20 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSignaturesInput, UserUpdateWithoutSignaturesInput>, UserUncheckedUpdateWithoutSignaturesInput>
   }
 
+  export type FinBusinessCreateNestedOneWithoutOwnerMovesInput = {
+    create?: XOR<FinBusinessCreateWithoutOwnerMovesInput, FinBusinessUncheckedCreateWithoutOwnerMovesInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutOwnerMovesInput
+    connect?: FinBusinessWhereUniqueInput
+  }
+
+  export type FinBusinessUpdateOneRequiredWithoutOwnerMovesNestedInput = {
+    create?: XOR<FinBusinessCreateWithoutOwnerMovesInput, FinBusinessUncheckedCreateWithoutOwnerMovesInput>
+    connectOrCreate?: FinBusinessCreateOrConnectWithoutOwnerMovesInput
+    upsert?: FinBusinessUpsertWithoutOwnerMovesInput
+    connect?: FinBusinessWhereUniqueInput
+    update?: XOR<XOR<FinBusinessUpdateToOneWithWhereWithoutOwnerMovesInput, FinBusinessUpdateWithoutOwnerMovesInput>, FinBusinessUncheckedUpdateWithoutOwnerMovesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -388204,6 +389786,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -388255,6 +389839,7 @@ export namespace Prisma {
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -388325,6 +389910,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -388375,6 +389962,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -390608,6 +392196,8 @@ export namespace Prisma {
     currency?: StringFilter<"FinBusiness"> | string
     fiscalYearStartMonth?: IntFilter<"FinBusiness"> | number
     taxRegime?: StringNullableFilter<"FinBusiness"> | string | null
+    proAccountBank?: StringNullableFilter<"FinBusiness"> | string | null
+    proAccountRef?: StringNullableFilter<"FinBusiness"> | string | null
     startupLabelAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
@@ -395717,6 +397307,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -395768,6 +397360,7 @@ export namespace Prisma {
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -395838,6 +397431,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -395888,6 +397483,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -413654,6 +415250,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -413711,6 +415308,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -414473,6 +416071,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -414530,6 +416129,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -420383,6 +421983,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FinBusinessOwnerMoveCreateWithoutBusinessInput = {
+    id?: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date | string
+    method?: string | null
+    note?: string | null
+    byUserId: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput = {
+    id?: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date | string
+    method?: string | null
+    note?: string | null
+    byUserId: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveCreateOrConnectWithoutBusinessInput = {
+    where: FinBusinessOwnerMoveWhereUniqueInput
+    create: XOR<FinBusinessOwnerMoveCreateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinBusinessOwnerMoveCreateManyBusinessInputEnvelope = {
+    data: FinBusinessOwnerMoveCreateManyBusinessInput | FinBusinessOwnerMoveCreateManyBusinessInput[]
+    skipDuplicates?: boolean
+  }
+
   export type FinBusinessContactCreateWithoutBusinessInput = {
     id?: string
     kind: string
@@ -420481,6 +422117,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -420537,6 +422174,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -423903,6 +425541,39 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"FinTaxFiling"> | Date | string
   }
 
+  export type FinBusinessOwnerMoveUpsertWithWhereUniqueWithoutBusinessInput = {
+    where: FinBusinessOwnerMoveWhereUniqueInput
+    update: XOR<FinBusinessOwnerMoveUpdateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedUpdateWithoutBusinessInput>
+    create: XOR<FinBusinessOwnerMoveCreateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedCreateWithoutBusinessInput>
+  }
+
+  export type FinBusinessOwnerMoveUpdateWithWhereUniqueWithoutBusinessInput = {
+    where: FinBusinessOwnerMoveWhereUniqueInput
+    data: XOR<FinBusinessOwnerMoveUpdateWithoutBusinessInput, FinBusinessOwnerMoveUncheckedUpdateWithoutBusinessInput>
+  }
+
+  export type FinBusinessOwnerMoveUpdateManyWithWhereWithoutBusinessInput = {
+    where: FinBusinessOwnerMoveScalarWhereInput
+    data: XOR<FinBusinessOwnerMoveUpdateManyMutationInput, FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessInput>
+  }
+
+  export type FinBusinessOwnerMoveScalarWhereInput = {
+    AND?: FinBusinessOwnerMoveScalarWhereInput | FinBusinessOwnerMoveScalarWhereInput[]
+    OR?: FinBusinessOwnerMoveScalarWhereInput[]
+    NOT?: FinBusinessOwnerMoveScalarWhereInput | FinBusinessOwnerMoveScalarWhereInput[]
+    id?: StringFilter<"FinBusinessOwnerMove"> | string
+    businessId?: StringFilter<"FinBusinessOwnerMove"> | string
+    kind?: StringFilter<"FinBusinessOwnerMove"> | string
+    value?: FloatFilter<"FinBusinessOwnerMove"> | number
+    currency?: StringFilter<"FinBusinessOwnerMove"> | string
+    movedAt?: DateTimeFilter<"FinBusinessOwnerMove"> | Date | string
+    method?: StringNullableFilter<"FinBusinessOwnerMove"> | string | null
+    note?: StringNullableFilter<"FinBusinessOwnerMove"> | string | null
+    byUserId?: StringFilter<"FinBusinessOwnerMove"> | string
+    createdAt?: DateTimeFilter<"FinBusinessOwnerMove"> | Date | string
+    deletedAt?: DateTimeNullableFilter<"FinBusinessOwnerMove"> | Date | string | null
+  }
+
   export type FinBusinessContactUpsertWithWhereUniqueWithoutBusinessInput = {
     where: FinBusinessContactWhereUniqueInput
     update: XOR<FinBusinessContactUpdateWithoutBusinessInput, FinBusinessContactUncheckedUpdateWithoutBusinessInput>
@@ -423986,6 +425657,7 @@ export namespace Prisma {
     costExcl?: FloatNullableFilter<"FinBusinessDocument"> | number | null
     category?: StringNullableFilter<"FinBusinessDocument"> | string | null
     costNature?: StringNullableFilter<"FinBusinessDocument"> | string | null
+    ifuNature?: StringNullableFilter<"FinBusinessDocument"> | string | null
     operationId?: StringNullableFilter<"FinBusinessDocument"> | string | null
     number?: StringNullableFilter<"FinBusinessDocument"> | string | null
     label?: StringFilter<"FinBusinessDocument"> | string
@@ -425624,6 +427296,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -425676,6 +427350,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -425746,6 +427421,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -425796,6 +427473,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -426314,6 +427992,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -426366,6 +428046,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -426436,6 +428117,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -426486,6 +428169,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -426982,6 +428666,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -427034,6 +428720,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -427104,6 +428791,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -427154,6 +428843,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -427462,6 +429152,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -427514,6 +429206,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -427584,6 +429277,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -427634,6 +429329,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -427938,6 +429634,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -427990,6 +429688,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -428060,6 +429759,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -428110,6 +429811,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -428379,6 +430081,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -428431,6 +430135,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -428501,6 +430206,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -428551,6 +430258,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -429186,6 +430894,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -429238,6 +430948,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
@@ -429308,6 +431019,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -429358,6 +431071,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
@@ -429425,6 +431139,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -429481,6 +431196,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -429912,6 +431628,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -429964,6 +431682,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
@@ -430034,6 +431753,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -430084,6 +431805,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
@@ -430302,6 +432024,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -430354,6 +432078,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
@@ -430424,6 +432149,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -430474,6 +432201,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
@@ -430624,6 +432352,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -430681,6 +432410,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -430737,6 +432467,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -430793,6 +432524,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -431315,6 +433047,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -431367,6 +433101,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
@@ -431437,6 +433172,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -431487,6 +433224,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
@@ -431649,6 +433387,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -431706,6 +433445,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -432127,6 +433867,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -432184,6 +433925,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -432316,6 +434058,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -432373,6 +434116,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -432501,6 +434245,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -432553,6 +434299,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -432623,6 +434370,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -432673,6 +434422,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -433300,6 +435050,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -433352,6 +435104,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -433422,6 +435175,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -433472,6 +435227,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -433841,6 +435597,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -433893,6 +435651,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -433963,6 +435722,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -434013,6 +435774,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -434240,6 +436002,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -434297,6 +436060,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -434567,6 +436331,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -434619,6 +436385,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -434689,6 +436456,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -434739,6 +436508,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -434950,6 +436720,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -435007,6 +436778,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -435351,6 +437123,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -435403,6 +437177,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -435473,6 +437248,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -435523,6 +437300,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -435854,6 +437632,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -435911,6 +437690,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -436005,6 +437785,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -436057,6 +437839,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -436127,6 +437910,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -436177,6 +437962,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -436874,6 +438660,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -436926,6 +438714,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -436996,6 +438785,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -437046,6 +438837,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -437427,6 +439219,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -437479,6 +439273,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -437549,6 +439344,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -437599,6 +439396,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -438453,6 +440251,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -438505,6 +440305,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -438575,6 +440376,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -438625,6 +440428,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -438743,6 +440547,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -438795,6 +440601,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -438865,6 +440672,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -438915,6 +440724,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -439251,6 +441061,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -439303,6 +441115,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -439373,6 +441186,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -439423,6 +441238,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -439590,6 +441406,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -439642,6 +441460,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -439712,6 +441531,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -439762,6 +441583,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -441411,6 +443233,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -441463,6 +443287,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -441533,6 +443358,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -441583,6 +443410,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -442060,6 +443888,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -442112,6 +443942,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -442182,6 +444013,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -442232,6 +444065,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -442778,6 +444612,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -442830,6 +444666,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -442900,6 +444737,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -442950,6 +444789,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -443151,6 +444991,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -443203,6 +445045,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -443273,6 +445116,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -443323,6 +445168,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -443620,6 +445466,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -443672,6 +445520,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -443742,6 +445591,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -443792,6 +445643,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -443876,6 +445728,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -443928,6 +445782,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -443998,6 +445853,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -444048,6 +445905,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -444116,6 +445974,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -444168,6 +446028,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -444238,6 +446099,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -444288,6 +446151,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -444372,6 +446236,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -444424,6 +446290,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -444494,6 +446361,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -444544,6 +446413,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -444612,6 +446482,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -444664,6 +446536,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -444734,6 +446607,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -444784,6 +446659,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -444851,6 +446727,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -444908,6 +446785,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -444981,6 +446859,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -445033,6 +446913,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -445103,6 +446984,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -445153,6 +447036,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -445226,6 +447110,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -445283,6 +447168,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -445340,6 +447226,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -445391,6 +447279,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -445462,6 +447351,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -445511,6 +447402,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -445679,6 +447571,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -445730,6 +447624,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -445801,6 +447696,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -445850,6 +447747,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -446008,6 +447906,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -446059,6 +447959,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -446130,6 +448031,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -446179,6 +448082,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -446264,6 +448168,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -446315,6 +448221,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -446386,6 +448293,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -446435,6 +448344,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -446504,6 +448414,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -446556,6 +448468,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
@@ -446626,6 +448539,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -446676,6 +448591,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
@@ -446743,6 +448659,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -446800,6 +448717,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -446873,6 +448791,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -446925,6 +448845,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
@@ -446995,6 +448916,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -447045,6 +448968,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
@@ -447118,6 +449042,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -447175,6 +449100,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -449614,6 +451540,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -449666,6 +451594,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -449736,6 +451665,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -449786,6 +451717,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -449938,6 +451870,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -449990,6 +451924,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -450060,6 +451995,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -450110,6 +452047,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -450410,6 +452348,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -450462,6 +452402,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -450532,6 +452473,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -450582,6 +452525,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -450666,6 +452610,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -450718,6 +452664,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -450788,6 +452735,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -450838,6 +452787,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -450906,6 +452856,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -450958,6 +452910,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -451028,6 +452981,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -451078,6 +453033,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -451162,6 +453118,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -451214,6 +453172,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -451284,6 +453243,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -451334,6 +453295,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -451402,6 +453364,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -451454,6 +453418,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -451524,6 +453489,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -451574,6 +453541,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -451763,6 +453731,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -451815,6 +453785,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -451885,6 +453856,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -451935,6 +453908,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -452265,6 +454239,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -452317,6 +454293,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -452387,6 +454364,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -452437,6 +454416,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -452521,6 +454501,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -452573,6 +454555,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -452643,6 +454626,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -452693,6 +454678,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -452761,6 +454747,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -452813,6 +454801,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -452883,6 +454872,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -452933,6 +454924,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -453017,6 +455009,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -453069,6 +455063,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -453139,6 +455134,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -453189,6 +455186,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -453505,6 +455503,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -453557,6 +455557,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -453627,6 +455628,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -453677,6 +455680,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -453820,6 +455824,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -453872,6 +455878,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -453942,6 +455949,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -453992,6 +456001,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -454125,6 +456135,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -454177,6 +456189,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -454247,6 +456260,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -454297,6 +456312,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -454409,6 +456425,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -454461,6 +456479,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -454531,6 +456550,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -454581,6 +456602,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -454742,6 +456764,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -454794,6 +456818,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -454864,6 +456889,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -454914,6 +456941,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -454998,6 +457026,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -455050,6 +457080,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -455120,6 +457151,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -455170,6 +457203,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -455238,6 +457272,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -455290,6 +457326,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -455360,6 +457397,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -455410,6 +457449,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -455494,6 +457534,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -455546,6 +457588,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -455616,6 +457659,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -455666,6 +457711,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -455734,6 +457780,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -455786,6 +457834,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -455856,6 +457905,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -455906,6 +457957,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -456015,6 +458067,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -456067,6 +458121,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -456137,6 +458192,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -456187,6 +458244,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -461238,6 +463296,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -461289,6 +463349,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -461360,6 +463421,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -461409,6 +463472,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -461617,6 +463681,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -461668,6 +463734,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -461739,6 +463806,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -461788,6 +463857,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -462218,6 +464288,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -462269,6 +464341,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -462340,6 +464413,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -462389,6 +464464,7 @@ export namespace Prisma {
     loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -462549,6 +464625,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -462600,6 +464678,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -462671,6 +464750,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -462720,6 +464801,7 @@ export namespace Prisma {
     loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -462870,6 +464952,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -462921,6 +465005,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -462992,6 +465077,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -463041,6 +465128,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -463164,6 +465252,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -463215,6 +465305,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -463286,6 +465377,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -463335,6 +465428,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -463420,6 +465514,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -463471,6 +465567,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -463542,6 +465639,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -463591,6 +465690,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -463736,6 +465836,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -463787,6 +465889,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -463858,6 +465961,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -463907,6 +466012,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -464033,6 +466139,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -464090,6 +466197,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -464194,6 +466302,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -464251,6 +466360,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -464308,6 +466418,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -464359,6 +466471,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -464430,6 +466543,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -464479,6 +466594,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -464711,6 +466827,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -464762,6 +466880,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -464833,6 +466952,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -464882,6 +467003,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -465745,6 +467867,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -465796,6 +467920,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -465867,6 +467992,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -465916,6 +468043,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -466236,6 +468364,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -466287,6 +468417,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -466358,6 +468489,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -466407,6 +468540,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -466947,6 +469081,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -466998,6 +469134,7 @@ export namespace Prisma {
     fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -467069,6 +469206,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -467118,6 +469257,7 @@ export namespace Prisma {
     loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -467203,6 +469343,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -467254,6 +469396,7 @@ export namespace Prisma {
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -467325,6 +469468,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -467374,6 +469519,7 @@ export namespace Prisma {
     loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -468070,6 +470216,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -468121,6 +470269,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -468192,6 +470341,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -468241,6 +470392,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -468326,6 +470478,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -468377,6 +470531,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -468448,6 +470603,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -468497,6 +470654,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -468566,6 +470724,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -468617,6 +470777,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -468688,6 +470849,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -468737,6 +470900,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -468822,6 +470986,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -468873,6 +471039,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -468944,6 +471111,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -468993,6 +471162,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -469062,6 +471232,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -469113,6 +471285,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -469184,6 +471357,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -469233,6 +471408,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -469318,6 +471494,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469369,6 +471547,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -469440,6 +471619,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469489,6 +471670,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -469558,6 +471740,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -469609,6 +471793,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -469680,6 +471865,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -469729,6 +471916,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -469846,6 +472034,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -469897,6 +472087,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -469968,6 +472159,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -470017,6 +472210,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -470102,6 +472296,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -470153,6 +472349,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -470224,6 +472421,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -470273,6 +472472,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -470379,6 +472579,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -470430,6 +472632,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -470501,6 +472704,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -470550,6 +472755,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -470646,6 +472852,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -470697,6 +472905,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -470768,6 +472977,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -470817,6 +473028,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -471009,6 +473221,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -471060,6 +473274,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -471131,6 +473346,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -471180,6 +473397,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -471445,6 +473663,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -471496,6 +473716,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -471567,6 +473788,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -471616,6 +473839,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -471849,6 +474073,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -471900,6 +474126,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -471971,6 +474198,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -472020,6 +474249,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -472249,6 +474479,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -472301,6 +474533,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -472371,6 +474604,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -472421,6 +474656,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -472505,6 +474741,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -472557,6 +474795,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -472627,6 +474866,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -472677,6 +474918,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -472745,6 +474987,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -472796,6 +475040,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -472867,6 +475112,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -472916,6 +475163,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -473035,6 +475283,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -473086,6 +475336,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -473157,6 +475408,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -473206,6 +475459,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -473291,6 +475545,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -473342,6 +475598,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -473413,6 +475670,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -473462,6 +475721,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -473580,6 +475840,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -473631,6 +475893,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -473702,6 +475965,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -473751,6 +476016,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -473859,6 +476125,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -473911,6 +476179,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -473981,6 +476250,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -474031,6 +476302,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -474412,6 +476684,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -474464,6 +476738,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -474534,6 +476809,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -474584,6 +476861,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -474801,6 +477079,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -474853,6 +477133,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -474923,6 +477204,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -474973,6 +477256,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -475206,6 +477490,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -475258,6 +477544,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -475328,6 +477615,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -475378,6 +477667,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -475761,6 +478051,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -475813,6 +478105,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -475883,6 +478176,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -475933,6 +478228,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -476250,6 +478546,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -476302,6 +478600,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -476372,6 +478671,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -476422,6 +478723,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -476687,6 +478989,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -476739,6 +479043,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -476809,6 +479114,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -476859,6 +479166,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -476998,6 +479306,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -477050,6 +479360,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -477120,6 +479431,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -477170,6 +479483,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -477299,6 +479613,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -477351,6 +479667,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -477421,6 +479738,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -477471,6 +479790,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -477602,6 +479922,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -477654,6 +479976,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -477724,6 +480047,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -477774,6 +480099,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -477895,6 +480221,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -477947,6 +480275,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -478017,6 +480346,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -478067,6 +480398,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -478198,6 +480530,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -478250,6 +480584,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -478320,6 +480655,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -478370,6 +480707,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -478491,6 +480829,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -478543,6 +480883,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -478613,6 +480954,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -478663,6 +481006,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -478747,6 +481091,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -478799,6 +481145,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -478869,6 +481216,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -478919,6 +481268,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -478987,6 +481337,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -479039,6 +481391,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -479109,6 +481462,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -479159,6 +481514,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -479290,6 +481646,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -479342,6 +481700,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -479412,6 +481771,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -479462,6 +481823,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -479583,6 +481945,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -479635,6 +481999,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -479705,6 +482070,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -479755,6 +482122,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -479886,6 +482254,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -479938,6 +482308,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -480008,6 +482379,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480058,6 +482431,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -480179,6 +482553,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -480231,6 +482607,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -480301,6 +482678,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -480351,6 +482730,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -480642,6 +483022,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -480699,6 +483080,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -480777,6 +483159,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480829,6 +483213,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -480899,6 +483284,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480949,6 +483336,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -481551,6 +483939,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -481603,6 +483993,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -481673,6 +484064,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -481723,6 +484116,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -481894,6 +484288,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -481946,6 +484342,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -482016,6 +484413,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -482066,6 +484465,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -482433,6 +484833,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -482485,6 +484887,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -482555,6 +484958,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -482605,6 +485010,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -482771,6 +485177,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -482823,6 +485231,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -482893,6 +485302,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -482943,6 +485354,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -483043,6 +485455,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -483095,6 +485509,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -483165,6 +485580,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -483215,6 +485632,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -483350,6 +485768,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -483402,6 +485822,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -483472,6 +485893,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -483522,6 +485945,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -483833,6 +486257,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -483885,6 +486311,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -483955,6 +486382,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -484005,6 +486434,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -484225,6 +486655,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -484282,6 +486713,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -484360,6 +486792,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -484412,6 +486846,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -484482,6 +486917,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -484532,6 +486969,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -484977,6 +487415,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -485029,6 +487469,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -485099,6 +487540,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -485149,6 +487592,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -485332,6 +487776,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -485384,6 +487830,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -485454,6 +487901,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -485504,6 +487953,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -485917,6 +488367,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -485969,6 +488421,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -486039,6 +488492,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -486089,6 +488544,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -486209,6 +488665,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -486261,6 +488719,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -486331,6 +488790,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -486381,6 +488842,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -486630,6 +489092,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -486682,6 +489146,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -486752,6 +489217,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -486802,6 +489269,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -486886,6 +489354,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -486938,6 +489408,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -487008,6 +489479,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -487058,6 +489531,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -487126,6 +489600,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -487178,6 +489654,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -487248,6 +489725,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -487298,6 +489777,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -487382,6 +489862,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -487434,6 +489916,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -487504,6 +489987,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -487554,6 +490039,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -487622,6 +490108,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -487674,6 +490162,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -487744,6 +490233,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -487794,6 +490285,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -487861,6 +490353,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -487918,6 +490411,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -488106,6 +490600,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -488158,6 +490654,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -488228,6 +490725,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -488278,6 +490777,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -488394,6 +490894,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -488446,6 +490948,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -488516,6 +491019,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -488566,6 +491071,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -488681,6 +491187,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -488733,6 +491241,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -488803,6 +491312,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -488853,6 +491364,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -488958,6 +491470,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -489009,6 +491523,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -489080,6 +491595,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -489129,6 +491646,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -489214,6 +491732,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -489265,6 +491785,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -489336,6 +491857,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -489385,6 +491908,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -489454,6 +491978,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -489505,6 +492031,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -489576,6 +492103,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -489625,6 +492154,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -489710,6 +492240,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -489761,6 +492293,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -489832,6 +492365,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -489881,6 +492416,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -489950,6 +492486,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -490001,6 +492539,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -490072,6 +492611,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -490121,6 +492662,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -490281,6 +492823,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -490332,6 +492876,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -490403,6 +492948,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -490452,6 +492999,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -490682,6 +493230,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -490733,6 +493283,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -490804,6 +493355,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -490853,6 +493406,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -490962,6 +493516,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -491013,6 +493569,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -491084,6 +493641,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -491133,6 +493692,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -491313,6 +493873,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -491364,6 +493926,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -491435,6 +493998,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -491484,6 +494049,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -491727,6 +494293,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -491778,6 +494346,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -491849,6 +494418,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -491898,6 +494469,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -492233,6 +494805,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -492284,6 +494858,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -492355,6 +494930,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -492404,6 +494981,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -492489,6 +495067,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -492540,6 +495120,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -492611,6 +495192,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -492660,6 +495243,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -492729,6 +495313,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -492780,6 +495366,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -492851,6 +495438,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -492900,6 +495489,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -493023,6 +495613,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -493074,6 +495666,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -493145,6 +495738,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -493194,6 +495789,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -493279,6 +495875,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -493330,6 +495928,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -493401,6 +496000,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -493450,6 +496051,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -493596,6 +496198,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -493647,6 +496251,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -493718,6 +496323,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -493767,6 +496374,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -494081,6 +496689,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -494132,6 +496742,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -494203,6 +496814,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -494252,6 +496865,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -494440,6 +497054,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -494491,6 +497107,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -494562,6 +497179,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -494611,6 +497230,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -494926,6 +497546,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -494977,6 +497599,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -495048,6 +497671,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -495097,6 +497722,7 @@ export namespace Prisma {
     loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -495220,6 +497846,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -495271,6 +497899,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -495342,6 +497971,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -495391,6 +498022,7 @@ export namespace Prisma {
     loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -496162,6 +498794,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -496213,6 +498847,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -496284,6 +498919,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -496333,6 +498970,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -496418,6 +499056,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -496469,6 +499109,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -496540,6 +499181,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -496589,6 +499232,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -497034,6 +499678,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -497086,6 +499732,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -497156,6 +499803,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -497206,6 +499855,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -497290,6 +499940,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -497342,6 +499994,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -497412,6 +500065,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -497462,6 +500117,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -498266,6 +500922,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -498318,6 +500976,7 @@ export namespace Prisma {
     user: UserCreateNestedOneWithoutFinBusinessesInput
     linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
     taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
@@ -498388,6 +501047,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -498438,6 +501099,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
     fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
     taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedCreateNestedManyWithoutBusinessInput
     contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
     documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
     payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
@@ -498707,6 +501369,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -498759,6 +501423,7 @@ export namespace Prisma {
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -498829,6 +501494,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -498879,6 +501546,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -499120,6 +501788,514 @@ export namespace Prisma {
     paymentOrders?: PaymentOrderUncheckedUpdateManyWithoutUserNestedInput
     partnerSpaces?: FinPartnerSpaceMemberUncheckedUpdateManyWithoutUserNestedInput
     cohortMemberships?: FinPartnerCohortMemberUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type FinBusinessCreateWithoutOwnerMovesInput = {
+    id?: string
+    name: string
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
+    startupLabelAt?: Date | string | null
+    startupLabelRenewed?: boolean
+    activityStartedAt?: Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioCreateNestedManyWithoutBusinessInput
+    user: UserCreateNestedOneWithoutFinBusinessesInput
+    linkedAccount?: FinAccountCreateNestedOneWithoutLinkedBusinessesInput
+    taxFilings?: FinTaxFilingCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterCreateNestedManyWithoutBusinessInput
+    costModels?: FinBusinessCostModelCreateNestedManyWithoutBusinessInput
+    closingFiles?: FinClosingFileCreateNestedManyWithoutBusinessInput
+    tasks?: FinBusinessTaskCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyCreateNestedManyWithoutBusinessInput
+    signatures?: FinSignatureCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessUncheckedCreateWithoutOwnerMovesInput = {
+    id?: string
+    userId: string
+    name: string
+    linkedAccountId?: string | null
+    tradeName?: string | null
+    publicKey?: string | null
+    sector?: string | null
+    wilaya?: string | null
+    timezone?: string
+    legalForm?: string | null
+    taxId?: string | null
+    tradeRegister?: string | null
+    statisticalId?: string | null
+    activity?: string | null
+    currency: string
+    fiscalYearStartMonth?: number
+    taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
+    startupLabelAt?: Date | string | null
+    startupLabelRenewed?: boolean
+    activityStartedAt?: Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: Date | string | null
+    scope?: string
+    source: string
+    sourceRef?: string | null
+    status: string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: Date | string
+    collectedAt?: Date | string
+    version?: number
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    firmMandates?: FinFirmMandateUncheckedCreateNestedManyWithoutBusinessInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedCreateNestedManyWithoutBusinessInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    capital?: FinBusinessCapitalUncheckedCreateNestedOneWithoutBusinessInput
+    shareholders?: FinBusinessShareholderUncheckedCreateNestedManyWithoutBusinessInput
+    shareIssues?: FinBusinessShareIssueUncheckedCreateNestedManyWithoutBusinessInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedCreateNestedManyWithoutBusinessInput
+    cashDays?: FinBusinessCashDayUncheckedCreateNestedManyWithoutBusinessInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedCreateNestedManyWithoutBusinessInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedCreateNestedManyWithoutBusinessInput
+    investorPacks?: FinBusinessInvestorPackUncheckedCreateNestedManyWithoutBusinessInput
+    vaultDocs?: FinBusinessVaultDocUncheckedCreateNestedManyWithoutBusinessInput
+    imports?: FinBusinessImportUncheckedCreateNestedManyWithoutBusinessInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedCreateNestedManyWithoutBusinessInput
+    reports?: FinBusinessReportUncheckedCreateNestedManyWithoutBusinessInput
+    contactReminders?: FinBusinessContactReminderUncheckedCreateNestedManyWithoutBusinessInput
+    dataSources?: FinBusinessDataSourceUncheckedCreateNestedManyWithoutBusinessInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedCreateNestedManyWithoutBusinessInput
+    cashEntries?: FinBusinessCashEntryUncheckedCreateNestedManyWithoutBusinessInput
+    passports?: FinBusinessPassportUncheckedCreateNestedManyWithoutBusinessInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedCreateNestedManyWithoutBusinessInput
+    shares?: FinBusinessShareUncheckedCreateNestedManyWithoutBusinessInput
+    risks?: FinBusinessRiskUncheckedCreateNestedManyWithoutBusinessInput
+    projectRisks?: FinBusinessProjectRiskUncheckedCreateNestedManyWithoutBusinessInput
+    loans?: FinBusinessLoanUncheckedCreateNestedManyWithoutBusinessInput
+    transition?: FinBusinessTransitionUncheckedCreateNestedOneWithoutBusinessInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedCreateNestedManyWithoutBusinessInput
+    taxFilings?: FinTaxFilingUncheckedCreateNestedManyWithoutBusinessInput
+    contacts?: FinBusinessContactUncheckedCreateNestedManyWithoutBusinessInput
+    documents?: FinBusinessDocumentUncheckedCreateNestedManyWithoutBusinessInput
+    payments?: FinBusinessPaymentUncheckedCreateNestedManyWithoutBusinessInput
+    reminders?: FinBusinessReminderUncheckedCreateNestedManyWithoutBusinessInput
+    items?: FinBusinessItemUncheckedCreateNestedManyWithoutBusinessInput
+    stockMoves?: FinBusinessStockMoveUncheckedCreateNestedManyWithoutBusinessInput
+    budgets?: FinBusinessBudgetUncheckedCreateNestedManyWithoutBusinessInput
+    cashPositions?: FinBusinessCashPositionUncheckedCreateNestedManyWithoutBusinessInput
+    operations?: FinBusinessOperationUncheckedCreateNestedManyWithoutBusinessInput
+    projects?: FinBusinessProjectUncheckedCreateNestedManyWithoutBusinessInput
+    holdings?: FinBusinessHoldingUncheckedCreateNestedManyWithoutBusinessInput
+    partnerRequests?: FinPartnerRequestUncheckedCreateNestedManyWithoutBusinessInput
+    employees?: FinBusinessEmployeeUncheckedCreateNestedManyWithoutBusinessInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedCreateNestedManyWithoutBusinessInput
+    campaigns?: FinBusinessCampaignUncheckedCreateNestedManyWithoutBusinessInput
+    payrollRuns?: FinPayrollRunUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAccounts?: FinLedgerAccountUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerMappings?: FinLedgerMappingUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerEntries?: FinLedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedCreateNestedManyWithoutBusinessInput
+    trainings?: FinBusinessTrainingUncheckedCreateNestedManyWithoutBusinessInput
+    vacancies?: FinBusinessVacancyUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerAssets?: FinLedgerAssetUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerYears?: FinLedgerYearUncheckedCreateNestedManyWithoutBusinessInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedCreateNestedManyWithoutBusinessInput
+    members?: FinOrganizationMemberUncheckedCreateNestedManyWithoutBusinessInput
+    mandates?: FinOrganizationMandateUncheckedCreateNestedManyWithoutBusinessInput
+    journal?: FinOrganizationJournalUncheckedCreateNestedManyWithoutBusinessInput
+    productionSites?: FinBusinessProductionSiteUncheckedCreateNestedManyWithoutBusinessInput
+    boms?: FinBusinessBomUncheckedCreateNestedManyWithoutBusinessInput
+    workOrders?: FinBusinessWorkOrderUncheckedCreateNestedManyWithoutBusinessInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedCreateNestedManyWithoutBusinessInput
+    downtimes?: FinBusinessDowntimeUncheckedCreateNestedManyWithoutBusinessInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedCreateNestedManyWithoutBusinessInput
+    qualityCosts?: FinBusinessQualityCostUncheckedCreateNestedManyWithoutBusinessInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedCreateNestedManyWithoutBusinessInput
+    capexProjects?: FinBusinessCapexProjectUncheckedCreateNestedManyWithoutBusinessInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedCreateNestedManyWithoutBusinessInput
+    receptions?: FinBusinessReceptionUncheckedCreateNestedManyWithoutBusinessInput
+    depots?: FinBusinessDepotUncheckedCreateNestedManyWithoutBusinessInput
+    inventories?: FinBusinessInventoryUncheckedCreateNestedManyWithoutBusinessInput
+    salesOrders?: FinBusinessSalesOrderUncheckedCreateNestedManyWithoutBusinessInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedCreateNestedManyWithoutBusinessInput
+    costCenters?: FinBusinessCostCenterUncheckedCreateNestedManyWithoutBusinessInput
+    costModels?: FinBusinessCostModelUncheckedCreateNestedManyWithoutBusinessInput
+    closingFiles?: FinClosingFileUncheckedCreateNestedManyWithoutBusinessInput
+    tasks?: FinBusinessTaskUncheckedCreateNestedManyWithoutBusinessInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedCreateNestedManyWithoutBusinessInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedCreateNestedManyWithoutBusinessInput
+    signatures?: FinSignatureUncheckedCreateNestedManyWithoutBusinessInput
+  }
+
+  export type FinBusinessCreateOrConnectWithoutOwnerMovesInput = {
+    where: FinBusinessWhereUniqueInput
+    create: XOR<FinBusinessCreateWithoutOwnerMovesInput, FinBusinessUncheckedCreateWithoutOwnerMovesInput>
+  }
+
+  export type FinBusinessUpsertWithoutOwnerMovesInput = {
+    update: XOR<FinBusinessUpdateWithoutOwnerMovesInput, FinBusinessUncheckedUpdateWithoutOwnerMovesInput>
+    create: XOR<FinBusinessCreateWithoutOwnerMovesInput, FinBusinessUncheckedCreateWithoutOwnerMovesInput>
+    where?: FinBusinessWhereInput
+  }
+
+  export type FinBusinessUpdateToOneWithWhereWithoutOwnerMovesInput = {
+    where?: FinBusinessWhereInput
+    data: XOR<FinBusinessUpdateWithoutOwnerMovesInput, FinBusinessUncheckedUpdateWithoutOwnerMovesInput>
+  }
+
+  export type FinBusinessUpdateWithoutOwnerMovesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
+    startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
+    activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
+    user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
+    linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
+    taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUpdateManyWithoutBusinessNestedInput
+    costModels?: FinBusinessCostModelUpdateManyWithoutBusinessNestedInput
+    closingFiles?: FinClosingFileUpdateManyWithoutBusinessNestedInput
+    tasks?: FinBusinessTaskUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUpdateManyWithoutBusinessNestedInput
+    signatures?: FinSignatureUpdateManyWithoutBusinessNestedInput
+  }
+
+  export type FinBusinessUncheckedUpdateWithoutOwnerMovesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    linkedAccountId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeName?: NullableStringFieldUpdateOperationsInput | string | null
+    publicKey?: NullableStringFieldUpdateOperationsInput | string | null
+    sector?: NullableStringFieldUpdateOperationsInput | string | null
+    wilaya?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    legalForm?: NullableStringFieldUpdateOperationsInput | string | null
+    taxId?: NullableStringFieldUpdateOperationsInput | string | null
+    tradeRegister?: NullableStringFieldUpdateOperationsInput | string | null
+    statisticalId?: NullableStringFieldUpdateOperationsInput | string | null
+    activity?: NullableStringFieldUpdateOperationsInput | string | null
+    currency?: StringFieldUpdateOperationsInput | string
+    fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
+    taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
+    startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
+    activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    creationSteps?: NullableJsonNullValueInput | InputJsonValue
+    journeySteps?: NullableJsonNullValueInput | InputJsonValue
+    aeFormalities?: NullableJsonNullValueInput | InputJsonValue
+    checklist?: NullableJsonNullValueInput | InputJsonValue
+    employerFile?: NullableJsonNullValueInput | InputJsonValue
+    createdAsStartupAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    scope?: StringFieldUpdateOperationsInput | string
+    source?: StringFieldUpdateOperationsInput | string
+    sourceRef?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    consentUses?: JsonNullValueInput | InputJsonValue
+    effectiveAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    version?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    firmMandates?: FinFirmMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    valuePropositions?: FinBusinessValuePropositionUncheckedUpdateManyWithoutBusinessNestedInput
+    modelScenarios?: FinBusinessModelScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    capital?: FinBusinessCapitalUncheckedUpdateOneWithoutBusinessNestedInput
+    shareholders?: FinBusinessShareholderUncheckedUpdateManyWithoutBusinessNestedInput
+    shareIssues?: FinBusinessShareIssueUncheckedUpdateManyWithoutBusinessNestedInput
+    recurringContracts?: FinBusinessRecurringContractUncheckedUpdateManyWithoutBusinessNestedInput
+    cashDays?: FinBusinessCashDayUncheckedUpdateManyWithoutBusinessNestedInput
+    wcSnapshots?: FinBusinessWcSnapshotUncheckedUpdateManyWithoutBusinessNestedInput
+    roundScenarios?: FinBusinessRoundScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    dataRoomDocs?: FinBusinessDataRoomDocUncheckedUpdateManyWithoutBusinessNestedInput
+    investorPacks?: FinBusinessInvestorPackUncheckedUpdateManyWithoutBusinessNestedInput
+    vaultDocs?: FinBusinessVaultDocUncheckedUpdateManyWithoutBusinessNestedInput
+    imports?: FinBusinessImportUncheckedUpdateManyWithoutBusinessNestedInput
+    reportTemplates?: FinBusinessReportTemplateUncheckedUpdateManyWithoutBusinessNestedInput
+    reports?: FinBusinessReportUncheckedUpdateManyWithoutBusinessNestedInput
+    contactReminders?: FinBusinessContactReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    dataSources?: FinBusinessDataSourceUncheckedUpdateManyWithoutBusinessNestedInput
+    supplyOffers?: FinBusinessSupplyOfferUncheckedUpdateManyWithoutBusinessNestedInput
+    cashEntries?: FinBusinessCashEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    passports?: FinBusinessPassportUncheckedUpdateManyWithoutBusinessNestedInput
+    financingBatches?: FinBusinessFinancingBatchUncheckedUpdateManyWithoutBusinessNestedInput
+    shares?: FinBusinessShareUncheckedUpdateManyWithoutBusinessNestedInput
+    risks?: FinBusinessRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    projectRisks?: FinBusinessProjectRiskUncheckedUpdateManyWithoutBusinessNestedInput
+    loans?: FinBusinessLoanUncheckedUpdateManyWithoutBusinessNestedInput
+    transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
+    fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
+    taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
+    documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
+    payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+    reminders?: FinBusinessReminderUncheckedUpdateManyWithoutBusinessNestedInput
+    items?: FinBusinessItemUncheckedUpdateManyWithoutBusinessNestedInput
+    stockMoves?: FinBusinessStockMoveUncheckedUpdateManyWithoutBusinessNestedInput
+    budgets?: FinBusinessBudgetUncheckedUpdateManyWithoutBusinessNestedInput
+    cashPositions?: FinBusinessCashPositionUncheckedUpdateManyWithoutBusinessNestedInput
+    operations?: FinBusinessOperationUncheckedUpdateManyWithoutBusinessNestedInput
+    projects?: FinBusinessProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    holdings?: FinBusinessHoldingUncheckedUpdateManyWithoutBusinessNestedInput
+    partnerRequests?: FinPartnerRequestUncheckedUpdateManyWithoutBusinessNestedInput
+    employees?: FinBusinessEmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+    smallEntityClosings?: FinSmallEntityClosingUncheckedUpdateManyWithoutBusinessNestedInput
+    campaigns?: FinBusinessCampaignUncheckedUpdateManyWithoutBusinessNestedInput
+    payrollRuns?: FinPayrollRunUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAccounts?: FinLedgerAccountUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerMappings?: FinLedgerMappingUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerEntries?: FinLedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerPeriods?: FinLedgerPeriodUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankChecks?: FinLedgerBankCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    trainings?: FinBusinessTrainingUncheckedUpdateManyWithoutBusinessNestedInput
+    vacancies?: FinBusinessVacancyUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerAssets?: FinLedgerAssetUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerYears?: FinLedgerYearUncheckedUpdateManyWithoutBusinessNestedInput
+    ledgerBankLines?: FinLedgerBankLineUncheckedUpdateManyWithoutBusinessNestedInput
+    members?: FinOrganizationMemberUncheckedUpdateManyWithoutBusinessNestedInput
+    mandates?: FinOrganizationMandateUncheckedUpdateManyWithoutBusinessNestedInput
+    journal?: FinOrganizationJournalUncheckedUpdateManyWithoutBusinessNestedInput
+    productionSites?: FinBusinessProductionSiteUncheckedUpdateManyWithoutBusinessNestedInput
+    boms?: FinBusinessBomUncheckedUpdateManyWithoutBusinessNestedInput
+    workOrders?: FinBusinessWorkOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityChecks?: FinBusinessQualityCheckUncheckedUpdateManyWithoutBusinessNestedInput
+    downtimes?: FinBusinessDowntimeUncheckedUpdateManyWithoutBusinessNestedInput
+    capacityPlans?: FinBusinessCapacityPlanUncheckedUpdateManyWithoutBusinessNestedInput
+    qualityCosts?: FinBusinessQualityCostUncheckedUpdateManyWithoutBusinessNestedInput
+    energyReadings?: FinBusinessEnergyReadingUncheckedUpdateManyWithoutBusinessNestedInput
+    capexProjects?: FinBusinessCapexProjectUncheckedUpdateManyWithoutBusinessNestedInput
+    purchaseOrders?: FinBusinessPurchaseOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    receptions?: FinBusinessReceptionUncheckedUpdateManyWithoutBusinessNestedInput
+    depots?: FinBusinessDepotUncheckedUpdateManyWithoutBusinessNestedInput
+    inventories?: FinBusinessInventoryUncheckedUpdateManyWithoutBusinessNestedInput
+    salesOrders?: FinBusinessSalesOrderUncheckedUpdateManyWithoutBusinessNestedInput
+    salesDeliveries?: FinBusinessSalesDeliveryUncheckedUpdateManyWithoutBusinessNestedInput
+    costCenters?: FinBusinessCostCenterUncheckedUpdateManyWithoutBusinessNestedInput
+    costModels?: FinBusinessCostModelUncheckedUpdateManyWithoutBusinessNestedInput
+    closingFiles?: FinClosingFileUncheckedUpdateManyWithoutBusinessNestedInput
+    tasks?: FinBusinessTaskUncheckedUpdateManyWithoutBusinessNestedInput
+    indicatorEntries?: FinBusinessIndicatorEntryUncheckedUpdateManyWithoutBusinessNestedInput
+    allocationKeys?: FinBusinessAllocationKeyUncheckedUpdateManyWithoutBusinessNestedInput
+    signatures?: FinSignatureUncheckedUpdateManyWithoutBusinessNestedInput
   }
 
   export type FinCaseRecordCreateManyUserInput = {
@@ -499731,6 +502907,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -501852,6 +505030,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -501903,6 +505083,7 @@ export namespace Prisma {
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     linkedAccount?: FinAccountUpdateOneWithoutLinkedBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -501973,6 +505154,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -502023,6 +505206,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -502093,6 +505277,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -503913,6 +507099,8 @@ export namespace Prisma {
     currency: string
     fiscalYearStartMonth?: number
     taxRegime?: string | null
+    proAccountBank?: string | null
+    proAccountRef?: string | null
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
@@ -504138,6 +507326,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -504189,6 +507379,7 @@ export namespace Prisma {
     fxScenarios?: FinBusinessFxScenarioUpdateManyWithoutBusinessNestedInput
     user?: UserUpdateOneRequiredWithoutFinBusinessesNestedInput
     taxFilings?: FinTaxFilingUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUpdateManyWithoutBusinessNestedInput
@@ -504259,6 +507450,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -504309,6 +507502,7 @@ export namespace Prisma {
     transition?: FinBusinessTransitionUncheckedUpdateOneWithoutBusinessNestedInput
     fxScenarios?: FinBusinessFxScenarioUncheckedUpdateManyWithoutBusinessNestedInput
     taxFilings?: FinTaxFilingUncheckedUpdateManyWithoutBusinessNestedInput
+    ownerMoves?: FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessNestedInput
     contacts?: FinBusinessContactUncheckedUpdateManyWithoutBusinessNestedInput
     documents?: FinBusinessDocumentUncheckedUpdateManyWithoutBusinessNestedInput
     payments?: FinBusinessPaymentUncheckedUpdateManyWithoutBusinessNestedInput
@@ -504379,6 +507573,8 @@ export namespace Prisma {
     currency?: StringFieldUpdateOperationsInput | string
     fiscalYearStartMonth?: IntFieldUpdateOperationsInput | number
     taxRegime?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountBank?: NullableStringFieldUpdateOperationsInput | string | null
+    proAccountRef?: NullableStringFieldUpdateOperationsInput | string | null
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -508802,6 +511998,19 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type FinBusinessOwnerMoveCreateManyBusinessInput = {
+    id?: string
+    kind: string
+    value: number
+    currency: string
+    movedAt: Date | string
+    method?: string | null
+    note?: string | null
+    byUserId: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+  }
+
   export type FinBusinessContactCreateManyBusinessInput = {
     id?: string
     kind: string
@@ -508845,6 +512054,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -510842,6 +514052,45 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FinBusinessOwnerMoveUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveUncheckedUpdateWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FinBusinessOwnerMoveUncheckedUpdateManyWithoutBusinessInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    value?: FloatFieldUpdateOperationsInput | number
+    currency?: StringFieldUpdateOperationsInput | string
+    movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    method?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    byUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type FinBusinessContactUpdateWithoutBusinessInput = {
     id?: StringFieldUpdateOperationsInput | string
     kind?: StringFieldUpdateOperationsInput | string
@@ -510961,6 +514210,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -511017,6 +514267,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -511071,6 +514322,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -513440,6 +516692,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -513612,6 +516865,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -513668,6 +516922,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -513722,6 +516977,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -514184,6 +517440,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -514311,6 +517568,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -514367,6 +517625,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -514421,6 +517680,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -515495,6 +518755,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     number?: string | null
     label: string
     issuedAt: Date | string
@@ -515739,6 +519000,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -515796,6 +519058,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -515850,6 +519113,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -520140,6 +523404,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -520251,6 +523516,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -520308,6 +523574,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -520362,6 +523629,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -520663,6 +523931,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -520781,6 +524050,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -520838,6 +524108,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -520892,6 +524163,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -521115,6 +524387,7 @@ export namespace Prisma {
     costExcl?: number | null
     category?: string | null
     costNature?: string | null
+    ifuNature?: string | null
     operationId?: string | null
     number?: string | null
     label: string
@@ -521197,6 +524470,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
     issuedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -521254,6 +524528,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string
@@ -521308,6 +524583,7 @@ export namespace Prisma {
     costExcl?: NullableFloatFieldUpdateOperationsInput | number | null
     category?: NullableStringFieldUpdateOperationsInput | string | null
     costNature?: NullableStringFieldUpdateOperationsInput | string | null
+    ifuNature?: NullableStringFieldUpdateOperationsInput | string | null
     operationId?: NullableStringFieldUpdateOperationsInput | string | null
     number?: NullableStringFieldUpdateOperationsInput | string | null
     label?: StringFieldUpdateOperationsInput | string

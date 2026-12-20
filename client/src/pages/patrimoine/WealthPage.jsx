@@ -271,7 +271,7 @@ function AssetForm({ t, currency: defaultCurrency, references, run, onDone }) {
   const [label, setLabel] = useState('');
   const [kind, setKind] = useState('account');
   const [amount, setAmount] = useState('');
-  const [valuedAt, setValuedAt] = useState(() => new Date().toISOString().slice(0, 10));
+  const [valuedAt, setValuedAt] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   const [liquidity, setLiquidity] = useState('');
   const [holder, setHolder] = useState('');
   const [error, setError] = useState(null);

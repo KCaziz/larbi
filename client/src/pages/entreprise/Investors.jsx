@@ -17,7 +17,7 @@ import './Watch.css';
 // Startups — capital et investisseurs (2026-12-07): ECR-0068 / ECR-0218 valuation and dilution, ECR-0220 the
 // data room, ECR-0070 the investor pack. Nothing here moves money: FINCLUDIA neither raises nor invests.
 const pct = (v) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(1).replace('.0', '')} %`);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const yearAgo = () => new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
 
 export function InvestorsSection({ business, can, run }) {

@@ -12,9 +12,11 @@ export function StatementsShortcut({ can, tabs, home }) {
   const { t } = useTranslation();
   const official = can('ledger.read');
   const small = can('smallbooks.read');
-  const tab = tabs.includes('reports') ? 'reports' : tabs.includes('accounting') ? 'accounting' : null;
+  // 2026-12-20 (the client: « lorsqu'on clique sur état financier », a standard report came first): a public keeping the
+  // register (C01) goes straight to it, under Comptabilité.
+  const tab = small && tabs.includes('accounting') ? 'accounting' : tabs.includes('reports') ? 'reports' : tabs.includes('accounting') ? 'accounting' : null;
   if (!tab || (!official && !small)) return null;
-  const to = `${home}/${TAB_SLUGS[tab]}`;
+  const to = `${home}/${TAB_SLUGS[tab]}${small && tab === 'accounting' ? '#register' : ''}`;
   return (
     <section className="business-statements-shortcut" aria-labelledby="business-statements-shortcut">
       <h2 id="business-statements-shortcut">{t('business.statementsShortcut.title')}</h2>

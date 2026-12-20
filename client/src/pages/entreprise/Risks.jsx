@@ -18,7 +18,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // scale; a rating without proof is a provisional index; each reassessment is
 // kept. FINCLUDIA rates nothing by itself: the person rates, the server computes.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const CATEGORIES = ['country', 'counterparty', 'transport', 'payment', 'currency', 'other'];
 const SCALE = [1, 2, 3, 4, 5];

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { documentSettlement, documentTotal } from './finBusinessView.service.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 // Rapports (2026-12-07, test.txt section 2):
 //   ECR-0149 « Choisir un rapport de gestion » : catalogue, modèles et paramètres (période, devise, périmètre) ;
@@ -348,7 +349,7 @@ export async function reportDetail(prisma, ctx, id) {
 }
 
 const csvCell = (v) => {
-  const text = v === null || v === undefined ? '' : String(v);
+  const text = v === null || v === undefined ? '' : neutralise(v);
   return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 const COLUMN_LABEL = { mois: 'Mois', trimestre: 'Trimestre', annee: 'Année', sens: 'Sens', tiers: 'Tiers', famille: 'Famille', etat: 'État', anciennete: 'Ancienneté', mode: 'Mode', montantHT: 'Montant HT', tva: 'TVA', montantTTC: 'Montant TTC', encaisse: 'Réglé', resteDu: 'Reste dû', nombre: 'Nombre', montant: 'Montant' };

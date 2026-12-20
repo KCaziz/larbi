@@ -872,3 +872,11 @@
 .income-declaration-summary p {
   margin: 4px 0 0;
 }
+
+/* 2026-12-20: the whole card opens its explanation. */
+.fin-figure-clickable {
+  cursor: pointer;
+}
+.fin-why-detail {
+  font-weight: 600;
+}

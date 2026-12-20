@@ -250,7 +250,7 @@ const CASH = 'cash';
 // (with an optional reason) and starts a copy of one.
 export function Entry({ currency, lookups, draft, onDone, run }) {
   const { t, i18n } = useTranslation();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const source = draft?.transaction ?? null;
   const editing = draft?.mode === 'edit';
   const blank = {

@@ -2699,6 +2699,8 @@ model FinBusiness {
   // R24: the tax regime DECLARED by the organisation (ifu | bnc | reel), which
   // decides its declarations and its annual return; null = by its public.
   taxRegime            String?                        @db.VarChar(8)
+  proAccountBank       String?              @db.VarChar(120)
+  proAccountRef        String?              @db.VarChar(40)
   // R45-E (2026-12-15): the « label Startup » the organisation declares — the day it was obtained and whether it was
   // renewed. While it runs (4 years, 6 if renewed) the tax on the result is exonerated; the declarations stay due.
   startupLabelAt       DateTime?                      @db.Date
@@ -2718,6 +2720,7 @@ model FinBusiness {
   employerFile         Json?
   createdAsStartupAt   DateTime?
   taxFilings           FinTaxFiling[]
+  ownerMoves           FinBusinessOwnerMove[]
   scope                String                         @default("business") @db.VarChar(20)
   source               String                         @db.VarChar(20)
   sourceRef            String?                        @db.VarChar(200)
@@ -2948,6 +2951,7 @@ model FinBusinessDocument {
   // Lot C: what a purchase pays for (our families), and fixed or variable.
   category          String?                    @db.VarChar(30)
   costNature        String?                    @db.VarChar(10)
+  ifuNature         String?                    @db.VarChar(10)
   // Lot D: the international operation this document belongs to.
   operationId       String?
   operation         FinBusinessOperation?      @relation(fields: [operationId], references: [id], onDelete: SetNull)
@@ -6666,4 +6670,23 @@ model FinSignature {
   @@index([businessId, objectType, objectId])
   @@index([signerId])
   @@map("fin_signatures")
+}
+
+// 2026-12-20: the owner's own money put in or taken out, and the opening cash — never receipts nor turnover.
+model FinBusinessOwnerMove {
+  id         String      @id @default(uuid())
+  businessId String
+  business   FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind       String      @db.VarChar(16)
+  value      Float
+  currency   String      @db.VarChar(3)
+  movedAt    DateTime
+  method     String?     @db.VarChar(20)
+  note       String?     @db.VarChar(300)
+  byUserId   String
+  createdAt  DateTime    @default(now())
+  deletedAt  DateTime?
+
+  @@index([businessId, movedAt])
+  @@map("fin_business_owner_moves")
 }

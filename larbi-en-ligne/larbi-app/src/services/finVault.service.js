@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 // ECR-0006 « Coffre des documents » (2026-12-07, test.txt section 2), common to every public.
 //   « Liste versionnée, statut pièce, rattachement objet. » « Téléverser ; Prévisualiser ; Exporter ; Révoquer. »
@@ -231,7 +232,7 @@ export async function revokeVaultDoc(prisma, ctx, id, reason) {
 }
 
 const csvCell = (v) => {
-  const text = v === null || v === undefined ? '' : String(v);
+  const text = v === null || v === undefined ? '' : neutralise(v);
   return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

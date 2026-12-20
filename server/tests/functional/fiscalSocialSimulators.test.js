@@ -42,6 +42,13 @@ describe('IFU', () => {
     let res = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(4_000_000) });
     assert.equal(value(res.body, 'impot'), DA(20_000));
     assert.equal(res.body.resultats.impot.formule_id, 'FS-F02');
+    // 2026-12-20 (the client): only the refunds and credit notes come off the turnover collected — 4 000 000 − 400 000.
+    res = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(4_000_000), refunds: DA(400_000) });
+    assert.equal(value(res.body, 'impot'), DA(18_000));
+    assert.equal((await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(4_000_000), expenses: DA(400_000) })).status, 400, 'no expenses field any more');
+    // The ceiling too: 5 500 000 collected less 600 000 refunded = 4 900 000, under the 5 M ceiling → 24 500.
+    res = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(5_500_000), refunds: DA(600_000) });
+    assert.equal(value(res.body, 'impot'), DA(24_500));
     res = await post('ifu', { regime: 'auto_entrepreneur', year: 2026, turnover: DA(1_000_000), firstYear: true });
     assert.equal(value(res.body, 'impot'), DA(10_000));
     assert.equal(res.body.echeancier, null);

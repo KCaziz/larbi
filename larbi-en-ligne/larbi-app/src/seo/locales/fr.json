@@ -5610,7 +5610,8 @@
         "organisationNotFound": "Cette organisation n’est plus accessible.",
         "solutionClosed": "Cette solution n’est pas ouverte sur votre compte. Ouvrez-la depuis « Mes espaces ».",
         "ownerOnly": "Seul le titulaire peut relier un compte.",
-        "linkedAccountCurrency": "Le compte relié doit être dans la devise de l’organisation."
+        "linkedAccountCurrency": "Le compte relié doit être dans la devise de l’organisation.",
+        "roleNotForPublic": "Ce rôle n’existe pas pour ce public : un auto-entrepreneur n’a ni comptable interne ni cabinet."
       },
       "identityLater": "Le NIF, le registre du commerce et le NIS se remplissent ensuite dans « Fiche de l’entreprise », en haut de votre espace.",
       "identityTitle": "Identité de l’entreprise",
@@ -5643,7 +5644,7 @@
       "solutionsMore": "Autres solutions de cet espace, à ouvrir à part : {{names}}.",
       "solutionsMoreLink": "Mes espaces",
       "linked": {
-        "title": "Compte professionnel",
+        "title": "Lien facultatif avec votre budget personnel",
         "intro": "Reliez un de vos comptes personnels à l’organisation : chaque règlement de facture y devient un mouvement — encaissement d’une vente en revenu, paiement d’un achat en dépense.",
         "account": "Compte relié",
         "none": "Aucun compte relié",
@@ -5654,6 +5655,14 @@
         "removed": "Le compte n’est plus relié.",
         "ownerOnly": "Seul le titulaire peut relier un compte.",
         "isLinked": "Un compte personnel du titulaire est relié : les règlements y sont enregistrés."
+      },
+      "proAccount": {
+        "title": "Compte professionnel de l’activité",
+        "intro": "Le compte bancaire ou CCP du propriétaire ou du gérant, où l’activité encaisse et paie. Il n’est pas relié à votre budget personnel.",
+        "bank": "Banque ou CCP",
+        "ref": "Numéro ou RIB",
+        "save": "Enregistrer",
+        "saved": "Compte professionnel enregistré."
       }
     },
     "title": "Mon entreprise",
@@ -6084,7 +6093,13 @@
         "noTarget": "Listez d'abord les démarches d'un statut.",
         "statusUnknown": "Ce statut n'est pas dans la liste.",
         "cardEndsBeforeIssue": "La date de fin de la carte doit venir après sa date de délivrance.",
-        "noVatUnderIfu": "Sous l’IFU, une vente ne porte pas de TVA. Laissez le montant de TVA vide."
+        "noVatUnderIfu": "Sous l’IFU, une vente ne porte pas de TVA. Laissez le montant de TVA vide.",
+        "amountTooLarge": "Montant trop élevé : une pièce ne peut pas dépasser 100 milliards DA. Vérifiez le nombre de zéros.",
+        "ifuNatureForSales": "Seule une vente a une nature IFU.",
+        "refundTooLarge": "Ce remboursement dépasse ce qui a été encaissé au-delà du nouveau montant de la facture ({{outstanding}} au plus, en centimes).",
+        "openingExists": "Le solde de départ est déjà enregistré. Supprimez-le pour le corriger.",
+        "withdrawalTooLarge": "Ce retrait dépasse la trésorerie de l’activité à cette date.",
+        "moveNotFound": "Ce mouvement n’existe plus."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6131,7 +6146,19 @@
       "depositOk": "Facture d’acompte émise : elle sera déduite de la facture finale.",
       "fromProforma": "Issue de la pro forma {{number}}",
       "depositsDeducted": "Acomptes déjà facturés et déduits : {{list}}.",
-      "noVatUnderIfu": "Sous l’IFU, une vente ne porte pas de TVA : le montant facturé est le montant total."
+      "noVatUnderIfu": "Sous l’IFU, une vente ne porte pas de TVA : le montant facturé est le montant total.",
+      "ifuNature": "Nature de la vente (IFU)",
+      "ifuNatures": {
+        "profile": "Celle de l’activité déclarée",
+        "biens": "Vente ou production de biens (5 %)",
+        "services": "Prestation de services (12 %)"
+      },
+      "paidPart": "Montant encaissé maintenant (laisser vide si la totalité)",
+      "marginDetail": "Ventes HT {{sales}} − coûts {{costs}} = marge {{margin}}. Calculée sur {{withCost}} facture(s) dont le coût est connu ; {{withoutCost}} facture(s) sans coût ne sont pas comptées.",
+      "marginNoCost": "Marge non calculée : aucune des {{count}} facture(s) de vente n’a de coût saisi. Saisissez le coût d’achat sur vos factures pour obtenir la marge.",
+      "collectRest": "Encaisser le reste ({{amount}}) aujourd’hui",
+      "payRest": "Payer le reste ({{amount}}) aujourd’hui",
+      "taxHintIfuPurchase": "Sous l’IFU, la TVA payée sur un achat n’est pas récupérable : elle fait partie de la dépense (montant TTC)."
     },
     "pilot": {
       "tabsLabel": "Parties de l’espace entreprise",
@@ -8201,7 +8228,8 @@
         "receivables": "Créances et dettes",
         "clients": "Concentration des clients",
         "books": "Comptes (résultat, BFR)",
-        "quality": "Qualité des preuves"
+        "quality": "Qualité des preuves",
+        "register": "Registre des recettes et des dépenses {{year}}"
       },
       "prepare": "Préparer le passeport",
       "prepared": "Passeport préparé.",
@@ -8249,7 +8277,8 @@
         "costs": "Coûts déclarés sur la moitié des ventes au moins",
         "books": "Écritures comptables validées",
         "bank": "Au moins un rapprochement bancaire",
-        "documents": "Des pièces sur la période"
+        "documents": "Des pièces sur la période",
+        "register": "Un registre des recettes alimenté par des encaissements"
       },
       "preview": "Voir le contenu",
       "publish": "Publier",
@@ -8280,7 +8309,17 @@
       "openShare": "Ouvrir",
       "shareGone": "Ce partage n’est plus disponible.",
       "identityWhere": "Le NIF et le registre du commerce viennent de « Fiche de l’entreprise » (bouton dans la navigation de votre espace) : remplissez-les là, puis préparez un nouveau passeport.",
-      "discardConfirm": "Supprimer le brouillon du passeport n° {{n}} ?"
+      "discardConfirm": "Supprimer le brouillon du passeport n° {{n}} ?",
+      "register": {
+        "caImposable": "Chiffre d’affaires imposable",
+        "recettes": "Recettes encaissées",
+        "depenses": "Dépenses payées",
+        "solde": "Solde",
+        "ifu": "IFU indicatif",
+        "casnos": "CASNOS",
+        "nonEncaisse": "Factures non encaissées",
+        "plafond": "Part du plafond utilisée"
+      }
     },
     "financing": {
       "title": "Factures à financer",
@@ -10300,7 +10339,7 @@
       "intro": "Le registre que tient une entité sans comptabilité complète (niveau C01 du référentiel) : chaque règlement d’une facture de vente est une recette, chaque règlement d’une facture d’achat une dépense, un remboursement sur avoir une ligne négative. Rien n’est saisi deux fois.",
       "year": "Année",
       "csv": "Exporter le registre (CSV)",
-      "summary": "Synthèse de l’année",
+      "summary": "Recettes et dépenses de l’année (registre)",
       "turnover": "Chiffre d’affaires facturé (avoirs déduits)",
       "collected": "Recettes encaissées",
       "spent": "Dépenses payées",
@@ -10325,7 +10364,50 @@
       "none": "Aucun règlement cette année.",
       "refund": "remboursement sur avoir",
       "c02Note": "Un auto-entrepreneur tient ce registre, pas les états des petites entités (PE01 à PE04, niveau C02), sauf si ce cadre lui est applicable.",
-      "c02Show": "Afficher quand même les états PE01 à PE04"
+      "c02Show": "Afficher quand même les états PE01 à PE04",
+      "receiptsExcl": "Recettes hors taxe",
+      "expensesExcl": "Dépenses hors taxe",
+      "balanceExcl": "Solde hors taxe (bénéfice)",
+      "vatCollected": "TVA collectée encaissée",
+      "vatDeductible": "TVA déductible payée",
+      "vatNet": "TVA à reverser (collectée − déductible)",
+      "ifuBase": "Base de l’IFU : factures encaissées hors taxe {{encaisse}} − remboursements et avoirs {{remboursements}} = {{net}} (jamais en dessous de 0). Les dépenses ne sont pas déduites.",
+      "ifuMixed": "Activité mixte : {{parts}}, soit {{computed}}.",
+      "ifuMixedMinimum": "Activité mixte : {{parts}}, soit {{computed}}, inférieur au minimum : le minimum de {{minimum}} s’applique.",
+      "unpaidNotice": "{{count}} facture(s) de vente non encaissée(s) en totalité au 31 décembre ({{unpaid}} impayée(s), {{partial}} payée(s) en partie) : {{due}} restent dus. Ces montants ne sont pas dans la base de l’IFU de l’année ; ils y entreront l’année de leur encaissement.",
+      "unpaidTitle": "Factures non payées ou payées en partie",
+      "unpaidState": "État",
+      "unpaidTotal": "Montant de la facture",
+      "unpaidCollected": "Encaissé",
+      "unpaidDue": "Reste dû",
+      "unpaidStates": {
+        "impayee": "Non payée",
+        "partielle": "Payée en partie"
+      },
+      "taxableTitle": "Chiffre d’affaires imposable (base de l’IFU)",
+      "taxableCollected": "Factures encaissées (hors taxe)",
+      "taxableRefunds": "Remboursements aux clients et avoirs",
+      "taxableNet": "Chiffre d’affaires imposable",
+      "duePercent": "Part due",
+      "invoicesSummary": "{{count}} facture(s) : {{paid}} payée(s), {{partial}} en partie, {{unpaid}} non payée(s), dont {{overdue}} échue(s) — reste dû {{due}}",
+      "salesInvoices": "Factures de vente de l’année",
+      "purchaseInvoices": "Factures d’achat (fournisseurs) de l’année",
+      "dueDate": "Échéance",
+      "paidAmount": "Réglé",
+      "total": "Montant",
+      "state": "État",
+      "refundPaid": "remboursé le {{date}} : {{amount}} ({{method}})",
+      "refundRecord": "Enregistrer le remboursement",
+      "refundSave": "Enregistrer le remboursement de {{amount}}",
+      "refundSaved": "Remboursement enregistré : il sort de la trésorerie et réduit le chiffre d’affaires imposable.",
+      "invoiceStates": {
+        "payee": "Payée",
+        "partielle": "Payée en partie",
+        "impayee": "Non payée",
+        "echue": "Échue, non payée",
+        "a_rembourser": "À rembourser",
+        "annulee": "Annulée par avoir"
+      }
     },
     "signature": {
       "title": "Signatures électroniques",
@@ -10367,6 +10449,149 @@
         "signatureImage": "Tracez votre signature avant de signer.",
         "nameMissing": "Saisissez le nom du signataire.",
         "failed": "La signature n’a pas pu être enregistrée."
+      }
+    },
+    "aeSchemes": {
+      "title": "Comment chaque opération est comptabilisée",
+      "intro": "L’auto-entrepreneur ne tient pas de comptabilité en partie double : chaque opération va dans son registre des recettes et des dépenses. Voici son effet sur le chiffre d’affaires imposable et sur la trésorerie.",
+      "operation": "Opération",
+      "register": "Registre",
+      "turnover": "Chiffre d’affaires imposable",
+      "cash": "Trésorerie",
+      "manual": "Voir les schémas comptables de l’auto-entrepreneur",
+      "rows": {
+        "sale": {
+          "operation": "Facture émise (sans TVA)",
+          "register": "Rien tant qu’elle n’est pas encaissée ; listée dans les factures non payées",
+          "turnover": "Non, pas avant l’encaissement",
+          "cash": "Aucun effet"
+        },
+        "collect": {
+          "operation": "Encaissement d’une facture (total ou partiel)",
+          "register": "Recette, pour le montant encaissé",
+          "turnover": "Oui, pour le montant encaissé",
+          "cash": "Entrée"
+        },
+        "creditUnpaid": {
+          "operation": "Avoir sur une facture non payée",
+          "register": "Rien : la facture reste due pour moins",
+          "turnover": "Aucun effet",
+          "cash": "Aucun effet"
+        },
+        "refund": {
+          "operation": "Remboursement d’un client (contrat résilié, avoir sur facture payée)",
+          "register": "Ligne négative en recettes",
+          "turnover": "Déduit",
+          "cash": "Sortie"
+        },
+        "purchasePaid": {
+          "operation": "Achat payé (TVA comprise, non récupérable)",
+          "register": "Dépense, TVA comprise",
+          "turnover": "Non déduit",
+          "cash": "Sortie"
+        },
+        "purchaseUnpaid": {
+          "operation": "Achat non encore payé",
+          "register": "Listé dans les factures fournisseurs non payées",
+          "turnover": "Aucun effet",
+          "cash": "Aucun effet tant qu’il n’est pas payé"
+        },
+        "taxes": {
+          "operation": "Paiement de l’IFU et de la CASNOS",
+          "register": "Dépense",
+          "turnover": "Non déduit",
+          "cash": "Sortie"
+        },
+        "personal": {
+          "operation": "Apport ou retrait de votre argent personnel",
+          "register": "Ni recette ni dépense : mouvement du titulaire",
+          "turnover": "Aucun effet",
+          "cash": "Entrée (apport) ou sortie (retrait)"
+        }
+      }
+    },
+    "aeReport": {
+      "title": "Rapport de gestion {{year}} — auto-entrepreneur",
+      "intro": "Établi à partir de votre registre des recettes et des dépenses, de vos factures et de vos échéances. Il est indicatif et ne remplace pas vos déclarations.",
+      "year": "Exercice",
+      "print": "Imprimer",
+      "activity": "Activité de l’année",
+      "invoiced": "Chiffre d’affaires facturé (HT)",
+      "taxable": "Chiffre d’affaires imposable (encaissé HT, moins remboursements et avoirs)",
+      "receipts": "Recettes encaissées",
+      "expenses": "Dépenses payées",
+      "balance": "Solde recettes − dépenses",
+      "salesInvoices": "Factures de vente",
+      "purchaseInvoices": "Factures d’achat",
+      "invoicesLine": "{{count}} facture(s) : {{paid}} payée(s), {{partial}} en partie, {{unpaid}} non payée(s), dont {{overdue}} échue(s)",
+      "obligations": "Obligations fiscales et sociales",
+      "ifu": "IFU indicatif (base {{base}})",
+      "casnos": "CASNOS (forfait annuel)",
+      "totalDue": "Total indicatif à payer",
+      "declarations": "Déclarations de l’année",
+      "declarationsLine": "{{count}} échéance(s), dont {{filed}} déclarée(s)",
+      "calendar": "Échéancier",
+      "form": "Déclaration",
+      "period": "Période",
+      "dueAt": "Date limite",
+      "state": "État",
+      "closing": "Situation de fin d’exercice {{year}}",
+      "cash": "Trésorerie réelle au 31 décembre",
+      "receivables": "Reste à encaisser (clients)",
+      "payables": "Reste à payer (fournisseurs)",
+      "notCollected": "Factures non encaissées au 31 décembre",
+      "notCollectedLine": "{{count}} facture(s), reste dû {{due}} : elles entreront dans le chiffre d’affaires de l’année de leur encaissement.",
+      "growth": "Passage à un niveau supérieur",
+      "ceiling": "Plafond de l’auto-entrepreneur : {{ceiling}}",
+      "advice": "Au-delà du plafond, l’activité doit passer à un autre statut.",
+      "over": "Le plafond est dépassé : passez à un statut supérieur.",
+      "near": "Vous approchez du plafond : préparez le passage à un statut supérieur.",
+      "under": "Vous êtes sous le plafond.",
+      "openTransition": "Voir le passage à un statut supérieur",
+      "openRegister": "Ouvrir le registre"
+    },
+    "ownerMoves": {
+      "title": "Votre argent personnel et la trésorerie de l’activité",
+      "intro": "Le solde de départ, l’argent que vous apportez de vos propres ressources et celui que vous retirez pour vous ne sont ni des recettes ni des dépenses : ils ne changent pas votre chiffre d’affaires, seulement la trésorerie de l’activité.",
+      "list": "Mouvements du titulaire",
+      "date": "Date",
+      "kind": "Nature",
+      "method": "Mode",
+      "note": "Note",
+      "noteOptional": "Note (facultatif)",
+      "amount": "Montant",
+      "actions": "Actions",
+      "none": "Aucun mouvement enregistré.",
+      "delete": "Supprimer ce mouvement",
+      "save": "Enregistrer",
+      "saved": "Mouvement enregistré.",
+      "deleted": "Mouvement supprimé.",
+      "kinds": {
+        "solde_initial": "Solde de départ",
+        "apport": "Apport personnel",
+        "retrait": "Retrait personnel"
+      },
+      "methods": {
+        "bank": "Banque",
+        "ccp": "CCP",
+        "cash": "Espèces",
+        "cheque": "Chèque",
+        "other": "Autre"
+      },
+      "hints": {
+        "solde_initial": "L’argent dont disposait l’activité à son démarrage ou au début de son suivi sur FINCLUDIA. Une seule fois.",
+        "apport": "De l’argent personnel mis dans l’activité (par exemple pour payer un achat). Ce n’est pas une recette.",
+        "retrait": "De l’argent de l’activité pris pour vous. Ce n’est pas une dépense de l’activité."
+      },
+      "cash": {
+        "title": "Trésorerie réelle de l’activité au {{date}}",
+        "depart": "Solde de départ",
+        "apports": "Apports personnels",
+        "encaissements": "Encaissements des clients (remboursements des fournisseurs compris)",
+        "decaissements": "Paiements aux fournisseurs et remboursements aux clients",
+        "retraits": "Retraits personnels",
+        "fin": "Trésorerie de l’activité",
+        "noOpening": "Le solde de départ n’est pas saisi : la trésorerie part de 0."
       }
     }
   },
@@ -13356,7 +13581,8 @@
       "staff": "Charges de personnel",
       "taxes": "Impôts et taxes",
       "fixedAssets": "Immobilisations et amortissements",
-      "taxResult": "Du résultat comptable au résultat fiscal"
+      "taxResult": "Du résultat comptable au résultat fiscal",
+      "vat": "TVA (à part du résultat)"
     },
     "lines": {
       "immoIncorporelles": "Immobilisations incorporelles",
@@ -13411,7 +13637,13 @@
       "deductions": "Déductions",
       "encaisse": "Recettes encaissées",
       "ifuIndicatif": "IFU indicatif",
-      "depensesPayees": "Dépenses payées"
+      "depensesPayees": "Dépenses payées",
+      "tvaCollectee": "TVA collectée encaissée",
+      "tvaDeductible": "TVA déductible payée",
+      "tvaNette": "TVA à reverser",
+      "baseIfuNette": "Chiffre d’affaires imposable (base de l’IFU)",
+      "encaisseHT": "Factures encaissées (hors taxe)",
+      "remboursements": "Remboursements et avoirs"
     },
     "label": {
       "title": "Label Startup",
@@ -13436,7 +13668,8 @@
     },
     "returnNoteRegister": "Préparée depuis le registre des recettes et des dépenses (factures et règlements de l’année) : un brouillon à vérifier avant de remplir les formulaires officiels.",
     "emptyYearRegister": "Aucune facture ni aucun règlement en {{year}} : la déclaration est vide.",
-    "overCeiling": "Le chiffre d’affaires dépasse le plafond du régime ({{ceiling}})."
+    "overCeiling": "Le chiffre d’affaires dépasse le plafond du régime ({{ceiling}}).",
+    "g13ExclNote": "Recettes et dépenses hors taxe : la TVA encaissée est due à l'État et la TVA payée se déduit ; aucune des deux n'entre dans le bénéfice."
   },
   "regWatch": {
     "title": "Veille réglementaire",
@@ -16275,7 +16508,8 @@
       "grossSalary": "Salaire brut mensuel cotisable",
       "employees": "Nombre de salariés à ce salaire",
       "annualIncome": "Revenu annuel de l’activité",
-      "agriculture": "Activité agricole exclusive"
+      "agriculture": "Activité agricole exclusive",
+      "refunds": "Remboursements aux clients et avoirs de l’année"
     },
     "choices": {
       "general": "IFU général",
@@ -16345,7 +16579,8 @@
       "penaltiesNote": "Les deux majorations sont calculées séparément ; leur cumul se vérifie auprès de l’administration fiscale.",
       "exclusionsNote": "Certaines activités sont exclues de l’IFU même sous le plafond (importation pour revente, commerce de gros, promotion immobilière, BTPH…). Vérifiez votre code d’activité.",
       "aeNote": "Il faut la carte d’auto-entrepreneur (ANAE) et une activité de la liste officielle. Aucune TVA n’est facturée.",
-      "checkActivity": "Vérifier mon activité"
+      "checkActivity": "Vérifier mon activité",
+      "refundsHint": "Seuls montants déduits : l’IFU se calcule sur le chiffre d’affaires encaissé moins les remboursements et les avoirs. Les dépenses ne sont pas déduites."
     },
     "cnas": {
       "title": "Simulateur CNAS",

@@ -5,6 +5,7 @@ import { buildBusinessDashboard, creditNotesOf, documentSettlement, documentTota
 import { checkVersion, journal } from './finOrganization.service.js';
 import { checkCreditLimit, journalCreditOverride } from './finCustomers.service.js';
 import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 /**
  * L'espace entreprise (P7-02) : accès à la base.
@@ -168,7 +169,10 @@ async function withFreshNumber(work, numbered) {
       return await work();
     } catch (err) {
       if (err?.code !== 'P2002') throw err;
-      if (!numbered || attempt >= 4) throw new HttpError(409, 'This document number already exists', { reason: 'duplicateNumber' });
+      if (!numbered || attempt >= 9) throw new HttpError(409, 'This document number already exists', { reason: 'duplicateNumber' });
+      // 2026-12-20 (recette en ligne): 8 invoices issued at the same moment, one was refused after 5 tries. A short
+      // random pause lets the next try see the numbers just taken.
+      await new Promise((resolve) => setTimeout(resolve, 5 + Math.random() * 15 * (attempt + 1)));
     }
   }
 }
@@ -269,6 +273,15 @@ const linesTotal = (rows) => rows.reduce((sum, row) => sum + row.amount, 0);
 // Under the IFU (general or auto-entrepreneur), the organisation is outside the VAT: its sales carry none
 // (manual 11.1 « factures TTC », référentiel J12 / F01). A purchase keeps the VAT it was charged: an expense.
 export const underIfu = (business) => (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
+// 2026-12-20 (the client): a ceiling on one document, 100 milliards DA TTC (in centimes). Above it, the amount is a
+// typing error (a few zeros too many), not an invoice.
+export const MAX_DOCUMENT_AMOUNT = 100_000_000_000 * 100;
+function assertDocumentCeiling(amountExcl, taxAmount) {
+  if ((amountExcl ?? 0) + (taxAmount ?? 0) > MAX_DOCUMENT_AMOUNT) {
+    throw new HttpError(422, 'This amount is above the ceiling of a document', { reason: 'amountTooLarge', plafond: MAX_DOCUMENT_AMOUNT });
+  }
+}
+
 function assertNoVatUnderIfu(business, kind, taxAmount) {
   if (kind === 'sale' && underIfu(business) && Number(taxAmount ?? 0) > 0) {
     throw new HttpError(422, 'A sale under the IFU carries no VAT', { reason: 'noVatUnderIfu' });
@@ -327,6 +340,7 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   }
   // Lot C : une famille de dépense classe un achat, et sa nature (fixe ou
   // variable) vient de la famille quand la personne ne la précise pas.
+  if (fields.ifuNature && fields.kind !== 'sale') throw new HttpError(422, 'Only a sale has an IFU nature', { reason: 'ifuNatureForSales' });
   if ((fields.category || fields.costNature) && fields.kind !== 'purchase') {
     throw new HttpError(422, 'Only a purchase has an expense family', { reason: 'categoryForPurchases' });
   }
@@ -368,6 +382,7 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
       rateSource: foreign.rateSource ?? null,
     };
   }
+  assertDocumentCeiling(amounts.amountExcl ?? fields.amountExcl, amounts.taxAmount ?? fields.taxAmount);
 
   return withFreshNumber(
     () =>
@@ -400,9 +415,10 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
         await journalCreditOverride(tx, ctx, creditOverride, document.id, document.number);
         if (reglement) {
           const total = documentTotal(document);
+          if (reglement.value && reglement.value > total) throw new HttpError(422, 'This payment exceeds what is still due', { reason: 'overpayment', outstanding: total });
           if (total > 0) {
             const payment = await tx.finBusinessPayment.create({
-              data: { businessId: business.id, documentId: document.id, value: total, currency: document.currency, receivedAt: reglement.receivedAt, method: reglement.method ?? null, source: 'declared', status: 'active' },
+              data: { businessId: business.id, documentId: document.id, value: reglement.value ?? total, currency: document.currency, receivedAt: reglement.receivedAt, method: reglement.method ?? null, source: 'declared', status: 'active' },
             });
             await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: document.number } });
             await linkedMovement(tx, business, document, payment);
@@ -455,6 +471,7 @@ export async function updateDocument(prisma, ctx, id, body, ifMatch) {
   }
   const { lines, ...rest } = body;
   const rows = lines ? linesData(lines) : null;
+  assertDocumentCeiling(rows ? linesTotal(rows) : body.amountExcl ?? document.amountExcl, body.taxAmount ?? document.taxAmount);
   if (QUOTE_LIKE.includes(document.docType) && body.contactId === null) throw new HttpError(422, 'A quote needs its client', { reason: 'clientRequired' });
 
   return prisma.$transaction(async (tx) => {
@@ -698,9 +715,26 @@ async function linkedMovement(tx, business, document, payment) {
 }
 
 async function settlementOf(prisma, businessId, document) {
-  const payments = await prisma.finBusinessPayment.findMany({ where: { businessId, documentId: document.id, ...activeFilter } });
   const credits = await prisma.finBusinessDocument.findMany({ where: { businessId, docType: 'credit_note', relatedId: document.id, ...activeFilter } });
+  // The refunds paid on its credit notes count too (2026-12-20).
+  const payments = await prisma.finBusinessPayment.findMany({ where: { businessId, documentId: { in: [document.id, ...credits.map((c) => c.id)] }, ...activeFilter } });
   return documentSettlement(document, payments, credits);
+}
+
+async function createRefund(prisma, ctx, credit, body) {
+  const { business } = ctx;
+  const invoice = await findDocument(prisma, business.id, credit.relatedId);
+  if (invoice.foreignCurrency || body.rate || body.rateDate) throw new HttpError(422, 'A refund in another currency is not supported', { reason: 'rateNotApplicable' });
+  if (body.currency !== invoice.currency) throw new HttpError(422, 'A payment uses the currency of its document', { reason: 'currencyMismatch', expected: invoice.currency });
+  if (new Date(body.receivedAt) < new Date(credit.issuedAt)) throw new HttpError(422, 'A refund cannot predate its credit note', { reason: 'paymentBeforeIssue' });
+  const settlement = await settlementOf(prisma, business.id, invoice);
+  const refundable = Math.max(0, -settlement.outstanding);
+  if (body.value > refundable) throw new HttpError(422, 'This refund exceeds what is owed back', { reason: 'refundTooLarge', outstanding: refundable });
+  return prisma.$transaction(async (tx) => {
+    const payment = await tx.finBusinessPayment.create({ data: { businessId: business.id, documentId: credit.id, ...body, source: 'declared', status: 'active' } });
+    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: credit.number, refund: true } });
+    return { ...payment, linkedTransactionId: null };
+  });
 }
 
 export async function createPayment(prisma, ctx, documentId, body) {
@@ -708,6 +742,9 @@ export async function createPayment(prisma, ctx, documentId, body) {
   const document = await findDocument(prisma, business.id, documentId);
   // FAC-001/FAC-003 : un devis ou un brouillon n'appelle aucun paiement ; un
   // avoir se règle par sa facture.
+  // 2026-12-20 (the client): a refund to a customer (or from a supplier) is paid on its credit note, for what the
+  // invoice had collected beyond its new value — never more.
+  if (document.docType === 'credit_note' && document.relatedId && !document.archivedAt && !document.deletedAt) return createRefund(prisma, ctx, document, body);
   if (!isIssuedInvoice(document)) throw new HttpError(409, 'Only an issued invoice is paid', { reason: 'notIssued' });
 
   // « Le règlement est dans la devise de son document » référence une colonne
@@ -815,7 +852,7 @@ export async function createReminder(prisma, ctx, documentId, body) {
 
 const csvCell = (value) => {
   if (value === null || value === undefined) return '';
-  const text = value instanceof Date ? value.toISOString().slice(0, 10) : String(value);
+  const text = value instanceof Date ? value.toISOString().slice(0, 10) : neutralise(value);
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 const toUnits = (minor) => (minor / 100).toFixed(2);

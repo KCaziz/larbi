@@ -30,6 +30,12 @@ import { proposalOfDocument } from './entryProposal.js';
 
 const REASONS = [
   'noVatUnderIfu',
+  'refundTooLarge',
+  'openingExists',
+  'withdrawalTooLarge',
+  'moveNotFound',
+  'amountTooLarge',
+  'ifuNatureForSales',
   // ECR-0051: the move to a larger structure.
   'profileRequired',
   'targetNotAllowed',
@@ -295,7 +301,7 @@ export function invoicingError(t, err) {
   return organisationError(t, err);
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 // R25-04: a quote or a pro forma.
 const isQuoteLike = (doc) => doc.docType === 'quote' || doc.docType === 'proforma';
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
@@ -515,7 +521,7 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
     field?.closest('form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     field?.focus({ preventScroll: true });
   }, [asked]);
-  const [form, setForm] = useState({ contactId: '', number: '', label: '', issuedAt: today(), dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', category: '', costNature: '', paidNow: false, method: 'especes', operationId: '', currency: business.currency, rate: '', rateDate: today(), rateSource: '' });
+  const [form, setForm] = useState({ contactId: '', number: '', label: '', issuedAt: today(), dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', category: '', costNature: '', ifuNature: '', paidNow: false, paidPart: '', method: 'especes', operationId: '', currency: business.currency, rate: '', rateDate: today(), rateSource: '' });
   // Lot D bis (FAC-013, FAC-014): an invoice in another currency, with its dated
   // rate; the official rate of the Banque d'Algérie is proposed when it is empty.
   const currency = type === 'quote' ? business.currency : form.currency.trim().toUpperCase() || business.currency;
@@ -530,6 +536,8 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
   const purchase = type === 'purchase';
   // Under the IFU (auto-entrepreneur, micro-enterprise), a sale carries no VAT: the field is not offered.
   const noVat = !purchase && (business.taxRegime ?? IFU_BY_DEFAULT[business.publicKey]) === 'ifu';
+  // 2026-12-20: under the general IFU (not the auto-entrepreneur), a sale says goods (5 %) or services (12 %).
+  const mixedIfu = noVat && business.publicKey !== 'PUB-02';
   // R25-04: a pro forma follows the path of a quote.
   const quote = type === 'quote' || type === 'proforma';
   const wanted = purchase ? 'supplier' : 'client';
@@ -571,7 +579,8 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
       ...(!quote && form.operationId ? { operationId: form.operationId } : {}),
       ...(purchase && form.category ? { category: form.category } : {}),
       ...(purchase && form.costNature ? { costNature: form.costNature } : {}),
-      ...(!quote && !draft && !foreign && form.paidNow ? { reglement: { receivedAt: iso(form.issuedAt), method: form.method } } : {}),
+      ...(!purchase && mixedIfu && form.ifuNature ? { ifuNature: form.ifuNature } : {}),
+      ...(!quote && !draft && !foreign && form.paidNow ? { reglement: { receivedAt: iso(form.issuedAt), method: form.method, ...(form.paidPart !== '' ? { value: toMinorUnits(form.paidPart, currency) } : {}) } } : {}),
       ...(foreign ? (() => { const origin = rateOrigin(form, { date: form.issuedAt, max: form.issuedAt }); return { exchange: { rate: rateValue, rateDate: iso(origin.rateDate), rateSource: origin.rateSource } }; })() : {}),
       currency,
     };
@@ -586,7 +595,7 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
     if (await run(create, okKey)) {
       setKey(newIdempotencyKey());
       if (fileInput.current) fileInput.current.value = '';
-      setForm((previous) => ({ ...previous, number: '', label: '', dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', paidNow: false, rate: '', rateSource: '', officialRate: undefined }));
+      setForm((previous) => ({ ...previous, number: '', label: '', dueAt: '', validUntil: '', taxAmount: '', costExcl: '', amountExcl: '', paidNow: false, paidPart: '', rate: '', rateSource: '', officialRate: undefined }));
       setLines([emptyLine()]);
     }
   };
@@ -777,11 +786,23 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
 
       <div className="business-form-row">
         {noVat ? (
-          <p className="inv-muted" id="business-no-vat">
-            {t('business.inv.noVatUnderIfu')}
-          </p>
+          <>
+            <p className="inv-muted" id="business-no-vat">
+              {t('business.inv.noVatUnderIfu')}
+            </p>
+            {mixedIfu && (
+              <label>
+                {fieldLabel(t('business.inv.ifuNature'))}
+                <select id="document-ifu-nature" value={form.ifuNature} onChange={set('ifuNature')}>
+                  <option value="">{t('business.inv.ifuNatures.profile')}</option>
+                  <option value="biens">{t('business.inv.ifuNatures.biens')}</option>
+                  <option value="services">{t('business.inv.ifuNatures.services')}</option>
+                </select>
+              </label>
+            )}
+          </>
         ) : (
-          <AmountField id="business-tax" label={t('business.taxAmount')} currency={currency} value={form.taxAmount} onChange={(value) => setForm((p) => ({ ...p, taxAmount: value }))} hint={t('business.inv.taxHint')} />
+          <AmountField id="business-tax" label={t('business.taxAmount')} currency={currency} value={form.taxAmount} onChange={(value) => setForm((p) => ({ ...p, taxAmount: value }))} hint={t(purchase && (business.taxRegime ?? IFU_BY_DEFAULT[business.publicKey]) === 'ifu' ? 'business.inv.taxHintIfuPurchase' : 'business.inv.taxHint')} />
         )}
         {!purchase && (
           <AmountField id="business-cost" label={t('business.inv.cost')} currency={business.currency} value={form.costExcl} onChange={(value) => setForm((p) => ({ ...p, costExcl: value }))} hint={t('business.inv.costHint')} />
@@ -822,6 +843,8 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
               </select>
             </label>
           )}
+          {/* 2026-12-20 (the client): a part only — the rest stays due, listed with its share. Empty: the whole invoice. */}
+          {form.paidNow && <AmountField id="document-paid-part" label={t('business.inv.paidPart')} currency={currency} value={form.paidPart} onChange={(paidPart) => setForm((p) => ({ ...p, paidPart }))} />}
         </div>
       )}
 
@@ -953,6 +976,9 @@ function DocumentCard({ doc, business, can, run }) {
           </span>
         )}
         {issued && settlement.outstanding < 0 && <span className="business-document-warning">{t('business.inv.toRefund', { amount: money(-settlement.outstanding) })}</span>}
+        {/* 2026-12-20 (the client: « faciliter l'enregistrement de la facturation, de l'encaissement et du décaissement »):
+            the rest of an invoice collected (or paid) today, in one click; a part goes through the form below. */}
+        {issued && !doc.foreignCurrency && settlement.outstanding > 0 && can('payments.write') && <SettleRest doc={doc} rest={settlement.outstanding} run={run} />}
       </div>
 
       {doc.lines?.length > 0 && (
@@ -1307,6 +1333,30 @@ function ForeignSummary({ doc }) {
         <span className="inv-muted">{t(fx.exchangeDifference > 0 ? 'business.inv.fx.gain' : 'business.inv.fx.loss', { amount: base(Math.abs(fx.exchangeDifference)) })}</span>
       )}
     </div>
+  );
+}
+
+function SettleRest({ doc, rest, run }) {
+  const { t, i18n } = useTranslation();
+  const [key] = useState(newIdempotencyKey);
+  const [busy, setBusy] = useState(false);
+  const label = t(doc.kind === 'sale' ? 'business.inv.collectRest' : 'business.inv.payRest', { amount: formatAmount(i18n.language, rest, doc.currency) });
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      disabled={busy}
+      data-settle-rest={doc.id}
+      onClick={async () => {
+        setBusy(true);
+        const body = { value: rest, currency: doc.currency, receivedAt: iso(today()) };
+        await run(() => api.post(`/fin/entreprise/documents/${doc.id}/reglements`, body, { idempotencyKey: key }), 'business.paymentCreated');
+        setBusy(false);
+      }}
+    >
+      <Receipt size={16} aria-hidden="true" />
+      {label}
+    </Button>
   );
 }
 

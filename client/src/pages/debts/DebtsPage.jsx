@@ -345,7 +345,7 @@ function DebtRow({ debt, accounts, budgetCategories, run }) {
 export function LoanForm({ direction, accounts, run }) {
   const { t } = useTranslation();
   const usable = accounts.filter((account) => !account.archivedAt && !account.liability && account.type !== 'AC-09');
-  const [state, setState] = useState({ counterparty: '', accountId: usable[0]?.id ?? '', amount: '', date: new Date().toISOString().slice(0, 10), dueDate: '', instalment: '' });
+  const [state, setState] = useState({ counterparty: '', accountId: usable[0]?.id ?? '', amount: '', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), dueDate: '', instalment: '' });
   const account = usable.find((row) => row.id === state.accountId);
   if (usable.length === 0) return <p className="fin-hint">{t('debts.loans.noAccount')}</p>;
   const submit = (event) => {
@@ -390,7 +390,7 @@ export function LoanForm({ direction, accounts, run }) {
       <AmountField id="loan-amount" label={t('debts.loans.amount')} value={state.amount} currency={account?.currency ?? 'DZD'} onChange={(amount) => setState({ ...state, amount })} required />
       <div className="fin-field">
         <label htmlFor="loan-date">{fieldLabel(t('myMoney.date'))}</label>
-        <DateInput id="loan-date" value={state.date} max={new Date().toISOString().slice(0, 10)} onChange={(event) => setState({ ...state, date: event.target.value })} />
+        <DateInput id="loan-date" value={state.date} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} onChange={(event) => setState({ ...state, date: event.target.value })} />
       </div>
       <div className="fin-field">
         <label htmlFor="loan-due">{fieldLabel(t('debts.loans.dueDate'))}</label>

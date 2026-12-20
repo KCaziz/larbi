@@ -27,7 +27,7 @@ import { ledgerAccountOf, loadSchemas } from '../outils/schemaChapters.js';
 
 const JOURNALS = ['VT', 'AC', 'BQ', 'CA', 'PA', 'OD', 'AN'];
 const VIEWS = ['entries', 'balance', 'statements', 'official', 'assets', 'bank', 'chart', 'import', 'closing', 'annual'];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const yearStart = () => `${new Date().getUTCFullYear()}-01-01`;
 
 export function LedgerSection({ business, can, run }) {

@@ -15,7 +15,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // « attestation pédagogique », no regulatory qualification (PRT-020). Learning
 // figures stay aggregates, above the anonymity threshold.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date, time = '09:00') => new Date(`${date}T${time}:00.000Z`).toISOString();
 const emptyQuestion = () => ({ prompt: '', choices: ['', ''], correct: 0, explanation: '' });
 

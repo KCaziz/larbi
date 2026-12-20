@@ -66,8 +66,9 @@ describe('the auto-entrepreneur register, end to end', { skip: findChrome() ? fa
     assert.equal(await digits('#register-summary tr[data-figure=encaisse] td'), String(DA(250000)), 'receipts collected');
     assert.equal(await digits('#register-summary tr[data-figure=depenses] td'), String(DA(100000)), 'expenses paid TTC');
     assert.equal(await digits('#register-summary tr[data-figure=solde] td'), String(DA(150000)));
-    // 400 000 × 0,5 % = 2 000, below the minimum: 10 000.
-    assert.equal(await digits('#register-summary tr[data-figure=ifu] td'), String(DA(10000)));
+    // Taxable turnover: 250 000 collected, no refund (expenses not deducted) × 0,5 % = 1 250, below the minimum: 10 000.
+    assert.equal(await digits('#register-taxable tr[data-figure=net] td'), String(DA(250000)));
+    assert.equal(await digits('#register-taxable tr[data-figure=ifu] td'), String(DA(10000)));
     assert.equal(await digits('#register-summary tr[data-figure=casnos] td'), String(DA(24000)));
     assert.equal(await b.ev("document.querySelectorAll('#register-receipts tr[data-register-line]').length"), 1);
     assert.equal(await b.ev("document.querySelectorAll('#register-expenses tr[data-register-line]').length"), 1);
@@ -77,5 +78,49 @@ describe('the auto-entrepreneur register, end to end', { skip: findChrome() ? fa
     await b.shot('auto-entrepreneur-registre');
     await b.clickWhere(`e => e.tagName === 'BUTTON' && e.textContent.includes(${JSON.stringify(R.c02Show)})`);
     assert.ok(await b.waitFor("!!document.querySelector('#small-entity-title')", 'the PE statements on request', 10_000));
+  });
+
+  // 2026-12-20: the client's remarks — invoices by state, the owner's money apart, the real cash, its own report and home.
+  test('invoices by state, owner moves, real cash, AE report and home', async () => {
+    await b.goto(`${site.url}/pro/comptabilite`);
+    assert.ok(await b.waitFor("!!document.querySelector('#register-sales tr[data-invoice-state]')", 'the sales invoices', 15_000));
+    assert.equal(await b.ev("document.querySelector('#register-sales tr[data-invoice-state]').dataset.invoiceState"), 'partielle');
+    assert.equal(await b.ev("document.querySelector('#register-purchases tr[data-invoice-state]').dataset.invoiceState"), 'payee');
+    assert.ok(await b.waitFor("!!document.querySelector('#owner-move-form')", 'the owner moves form', 10_000));
+    await b.ev(`(() => {
+      const form = document.querySelector('#owner-move-form');
+      const kind = form.querySelector('select');
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(kind, 'apport'); kind.dispatchEvent(new Event('change', { bubbles: true }));
+      const input = document.querySelector('#owner-move-value');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '30000');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    await b.ev("document.querySelector('#owner-move-form button[type=submit]').click(); true");
+    assert.ok(await b.waitFor("!!document.querySelector('#owner-moves-list tr[data-owner-move=apport]')", 'the money put in, listed', 10_000));
+    // Real cash: 0 + 30 000 put in + 250 000 collected − 100 000 paid = 180 000.
+    assert.ok(await b.waitFor("(document.querySelector('#owner-cash tr[data-cash=fin] td')?.textContent ?? '').replace(/\\D/g, '') === '18000000'", 'the real cash', 10_000));
+    // The turnover did not move: the money put in is not a receipt.
+    assert.equal(await b.ev("document.querySelectorAll('#register-receipts tr[data-register-line]').length"), 1);
+    await b.ev("document.querySelector('#owner-moves').scrollIntoView(); true");
+    await b.shot('auto-entrepreneur-tresorerie');
+
+    await b.goto(`${site.url}/pro/rapports`);
+    assert.ok(await b.waitFor("!!document.querySelector('#ae-report-activity')", 'the AE management report', 15_000));
+    assert.ok(await b.waitFor("!!document.querySelector('#ae-report-closing')", 'its year-end position', 10_000));
+    // The real cash at the year end includes the money put in: 180 000, not the 150 000 of receipts − expenses.
+    assert.ok(await b.waitFor("(document.querySelector('#ae-report-closing tr[data-ae-report=tresorerie] td')?.textContent ?? '').replace(/\\D/g, '') === '18000000'", 'the real cash in the report', 10_000));
+    await b.shot('auto-entrepreneur-rapport');
+
+    await b.goto(`${site.url}/pro`);
+    assert.ok(await b.waitFor("!!document.querySelector('#home-real-cash')", 'the real cash on the home', 15_000));
+    assert.ok(await b.waitFor("!!document.querySelector('#ae-schemes')", 'the AE schemes on the home', 10_000));
+    assert.equal(await b.ev("!!document.querySelector('#business-cash')"), false, 'no standard cash block for the AE');
+    await b.shot('auto-entrepreneur-accueil');
+
+    await b.goto(`${site.url}/pro/fiche`);
+    assert.ok(await b.waitFor("!!document.querySelector('#pro-account')", 'the professional account', 15_000));
+    assert.equal(await b.ev("!!document.querySelector('#org-identity')"), false, 'no company identity in the AE space');
   });
 });

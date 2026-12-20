@@ -15,6 +15,9 @@ export const ifuSchema = z
     turnover: amount.optional(),
     salesTurnover: amount.optional(),
     otherTurnover: amount.optional(),
+    // 2026-12-20 (the client): the refunds to the customers and the credit notes of the year — the only amounts deducted
+    // from the turnover collected; the expenses are not.
+    refunds: amount.optional(),
     firstYear: z.boolean().optional(),
     latePaymentMonths: months.optional(),
     lateFilingMonths: months.optional(),

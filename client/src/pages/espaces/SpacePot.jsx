@@ -18,7 +18,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // not counted until it is confirmed.
 export default function SpacePot({ t, language, spaceId, space, members, canAdmin, run, feedback }) {
   const pot = useApi(`/fin/espaces/${spaceId}/ressources`);
-  const [form, setForm] = useState({ kind: 'contribution', memberId: members.find((m) => m.isMe)?.id ?? '', value: '', date: new Date().toISOString().slice(0, 10), planned: false });
+  const [form, setForm] = useState({ kind: 'contribution', memberId: members.find((m) => m.isMe)?.id ?? '', value: '', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), planned: false });
   const [need, setNeed] = useState('');
   const [proposal, setProposal] = useState(null);
   const [proposalError, setProposalError] = useState(null);

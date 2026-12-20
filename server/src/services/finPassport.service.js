@@ -4,8 +4,10 @@ import { computed } from './finance/contract.js';
 import { journal } from './finOrganization.service.js';
 import { businessDashboard } from './finBusiness.service.js';
 import { ledgerOverview } from './finLedger.service.js';
-import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+import { neutralise } from '../utils/csvSafe.js';
 
+import { registerFigures } from './finRegister.service.js';
 /**
  * P13-05, lot F bis (2026-11-25).
  *
@@ -38,6 +40,21 @@ function completenessOf({ business, documents, payments, sales, validatedEntries
   const months = (to - from) / (30.44 * DAY);
   const invoicedMonths = new Set(sales.map((d) => new Date(d.issuedAt).toISOString().slice(0, 7))).size;
   const costed = sales.filter((d) => d.costExcl !== null && d.costExcl !== undefined).length;
+  // 2026-12-20 (the client: « le passeport financier doit être propre à l'auto-entrepreneur »): it has no trade register
+  // and keeps a register of receipts and expenses, not validated books.
+  const ae = business.publicKey === 'PUB-02';
+  if (ae) {
+    const checks = [
+      { key: 'identity', ok: Boolean(business.taxId) },
+      { key: 'history', ok: months >= 3 && invoicedMonths >= 3 },
+      { key: 'payments', ok: payments.length > 0 },
+      { key: 'register', ok: payments.length > 0 },
+      { key: 'bank', ok: bankChecks > 0 },
+      { key: 'documents', ok: documents.length > 0 },
+    ];
+    const met = checks.filter((c) => c.ok).length;
+    return { checks, index: computed('E063', met / checks.length, { inputs: { controles_remplis: met, controles: checks.length } }), provisional: !(months >= 3 && invoicedMonths >= 3) };
+  }
   const checks = [
     { key: 'identity', ok: Boolean(business.taxId && business.tradeRegister) },
     { key: 'history', ok: months >= 3 && invoicedMonths >= 3 },
@@ -105,7 +122,25 @@ async function snapshot(prisma, ctx, { from, to, items }) {
       partCinqPremiers: computed('E065', total > 0 ? sorted.slice(0, 5).reduce((a, b) => a + b, 0) / total : null, { inputs: { clients: byClient.size } }),
     };
   }
-  if (items.includes('books')) {
+  if (business.publicKey === 'PUB-02') {
+    content.identite.formeJuridique = 'Auto-entrepreneur';
+    content.identite.registreCommerce = null;
+  }
+  if (items.includes('books') && business.publicKey === 'PUB-02') {
+    // The auto-entrepreneur's own figures: its register, its taxable turnover, its IFU and CASNOS, its ceiling.
+    const reg = await registerFigures(prisma, business, new Date(to).getUTCFullYear());
+    content.registre = {
+      annee: reg.annee,
+      caImposable: reg.caImposable?.net ?? null,
+      recettes: reg.totaux.recettes,
+      depenses: reg.totaux.depenses,
+      solde: reg.totaux.solde,
+      ifu: reg.ifu?.montant ?? null,
+      casnos: reg.casnos?.forfait ?? null,
+      partPlafond: reg.seuil?.part ?? null,
+      nonEncaisse: reg.nonEncaissees?.reste ?? 0,
+    };
+  } else if (items.includes('books')) {
     content.comptes = validatedEntries > 0 ? { resultatNet: ledger.etats.resultatNet, bfr: ledger.etats.bfr, provisoire: ledger.provisoire } : null;
   }
   if (items.includes('quality')) {
@@ -313,7 +348,7 @@ export async function moveBatch(prisma, ctx, id, step) {
 }
 
 const csvCell = (value) => {
-  const text = value === null || value === undefined ? '' : String(value);
+  const text = value === null || value === undefined ? '' : neutralise(value);
   return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

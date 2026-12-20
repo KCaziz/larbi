@@ -22,7 +22,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const DRAFT_KEY = 'invoice-draft';
 const MAX_LINES = 100;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const emptyLine = () => ({ description: '', quantity: '1', unitPrice: '', vatRate: '0' });
 const emptyForm = () => ({
   number: '',

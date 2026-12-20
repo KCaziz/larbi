@@ -59,7 +59,7 @@ export function proposalOfPayrollRun(lot) {
 /** The entry a cost line of an import proposes: the goods (E153) or the customs duties (E154). */
 export function proposalOfImportCost(op, line) {
   if (op.kind === 'export' || line.converted === null || line.converted === undefined) return null;
-  const date = day(line.paidAt) ?? new Date().toISOString().slice(0, 10);
+  const date = day(line.paidAt) ?? new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const label = [op.reference, line.label].filter(Boolean).join(' · ');
   if (line.kind === 'goods') return { schemeId: 'E153', journal: 'AC', date, number: '', label, source: { kind: 'import', number: op.reference }, amounts: { 380: line.converted, 401: line.converted } };
   if (line.kind === 'duties') return { schemeId: 'E154', journal: 'BQ', date, number: '', label, source: { kind: 'import', number: op.reference }, amounts: { 380: line.converted, 512: line.converted } };

@@ -310,7 +310,7 @@ function File({ spaceId, id, run, onChange }) {
 function Institution({ spaceId, run }) {
   const { t, i18n } = useTranslation();
   const view = useApi(`/fin/partenaire/espaces/${spaceId}/institution`);
-  const [form, setForm] = useState({ name: '', audience: '', startsAt: new Date().toISOString().slice(0, 10), milestones: '' });
+  const [form, setForm] = useState({ name: '', audience: '', startsAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), milestones: '' });
   const base = `/fin/partenaire/espaces/${spaceId}`;
   const act = async (action, okKey) => {
     const done = await run(action, okKey);

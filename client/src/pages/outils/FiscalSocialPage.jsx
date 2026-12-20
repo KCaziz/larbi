@@ -78,6 +78,7 @@ function bodyOf(screen, v) {
     const body = { regime: v.regime, year: toInt(v.year), firstYear: Boolean(v.firstYear), latePaymentMonths: toInt(v.latePaymentMonths), lateFilingMonths: toInt(v.lateFilingMonths) };
     if (v.regime === 'general') Object.assign(body, { salesTurnover: toCentimes(v.salesTurnover), otherTurnover: toCentimes(v.otherTurnover) });
     else body.turnover = toCentimes(v.turnover);
+    if (toCentimes(v.refunds) !== undefined) body.refunds = toCentimes(v.refunds);
     return body;
   }
   if (screen === 'cnas') return { grossSalary: toCentimes(v.grossSalary), employees: toInt(v.employees) };
@@ -163,6 +164,7 @@ function Simulator({ screen }) {
       choice('regime', ['general', 'auto_entrepreneur']),
       general ? money('salesTurnover', { hint: t('fiscalSocial.ifu.salesHint') }) : money('turnover', { required: true }),
       general ? money('otherTurnover', { hint: t('fiscalSocial.ifu.otherHint') }) : null,
+      money('refunds', { hint: t('fiscalSocial.ifu.refundsHint') }),
       count('year', { required: true, min: 2000, max: 2100 }),
       check('firstYear'),
       count('latePaymentMonths', { max: 120 }),

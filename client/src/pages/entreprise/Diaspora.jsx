@@ -23,7 +23,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // expense does not validate it; a project is shared, never the patrimony.
 // FINCLUDIA moves no money.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const NATURES = ['construction', 'immobilier', 'agriculture', 'commerce', 'industrie', 'services', 'autre'];
 const PROJECT_STATUSES = ['planned', 'active', 'done', 'cancelled'];

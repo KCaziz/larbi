@@ -18,7 +18,7 @@ import { EmployeeDossier, EmployerFile, HrDashboard } from './HrFile.jsx';
 // preparation (ECR-0301 to 0306), human resources without payroll
 // (ECR-0272, 0273, 0278). FINCLUDIA neither lends, nor collects, nor pays.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const PARTNER_TYPES = ['accountant', 'bank', 'leasing', 'insurance', 'microfinance', 'crowdfunding', 'support', 'training', 'institution', 'other'];
 const SHAREABLE = ['profile', 'dashboard', 'receivables', 'cashPlan', 'documents', 'projects'];

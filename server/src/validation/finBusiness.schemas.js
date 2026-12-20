@@ -41,6 +41,14 @@ const currency = z.string().regex(/^[A-Z]{3}$/);
 const shortText = (max) => z.string().trim().min(1).max(max);
 const optionalText = (max) => z.string().trim().max(max).optional().nullable();
 const isoDate = z.coerce.date();
+// 2026-12-20 (recette en ligne): an invoice, a payment or a rate is dated by its day in Algiers (UTC+1, no summer
+// time). A time given with it (« 2027-01-01T00:30:00+01:00 », as a management software sends it) is brought back to
+// that day, so the invoice of 1 January 00:30 belongs to the new year, not to the one before.
+const ALGIERS_OFFSET_MS = 60 * 60 * 1000;
+const dayDate = z.coerce.date().transform((date) => {
+  const local = new Date(date.getTime() + ALGIERS_OFFSET_MS);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()));
+});
 
 export const createBusinessSchema = z
   .object({
@@ -167,9 +175,9 @@ export const createDocumentSchema = z
     approbationPlafond: z.boolean().optional(),
     label: shortText(200),
     contactId: z.string().uuid().optional().nullable(),
-    issuedAt: isoDate,
-    dueAt: isoDate.optional().nullable(),
-    validUntil: isoDate.optional().nullable(),
+    issuedAt: dayDate,
+    dueAt: dayDate.optional().nullable(),
+    validUntil: dayDate.optional().nullable(),
     // Hors taxe et taxe sont déclarés tous les deux. Aucun taux de TVA n'est
     // appliqué ici : le taux appartient au document réel, et le projet
     // n'invente pas de règle fiscale. Avec des lignes, le hors taxe est leur
@@ -185,15 +193,18 @@ export const createDocumentSchema = z
     // Lot C : la famille et la nature d'un achat.
     category: z.enum(EXPENSE_CATEGORIES).optional().nullable(),
     costNature: z.enum(COST_NATURES).optional().nullable(),
-    // Lot C : réglée en totalité à l'enregistrement (caisse, comptant).
+    // 2026-12-20: a sale under the general IFU — goods (5 %) or services (12 %); empty: the activity of the profile.
+    ifuNature: z.enum(['biens', 'services']).optional().nullable(),
+    // Lot C : réglée en totalité à l'enregistrement (caisse, comptant). 2026-12-20 (the client: « faciliter l'enregistrement
+    // de la facturation, de l'encaissement et du décaissement »): or in part — `value`, at most the total.
     reglement: z
-      .object({ receivedAt: isoDate, method: z.enum(BUSINESS_PAYMENT_METHODS).optional().nullable() })
+      .object({ receivedAt: dayDate, method: z.enum(BUSINESS_PAYMENT_METHODS).optional().nullable(), value: z.number().int().positive().optional() })
       .strict()
       .optional(),
     currency,
     // Lot D bis (FAC-013, FAC-014): an invoice in another currency than the
     // organisation's carries the dated rate it is converted at (1 unit = rate).
-    exchange: z.object({ rate: z.number().positive().max(1_000_000), rateDate: isoDate, rateSource: optionalText(120) }).strict().optional(),
+    exchange: z.object({ rate: z.number().positive().max(1_000_000), rateDate: dayDate, rateSource: optionalText(120) }).strict().optional(),
     note: optionalText(300),
   })
   .strict()
@@ -210,9 +221,9 @@ export const updateDocumentSchema = z
   .object({
     label: shortText(200).optional(),
     contactId: z.string().uuid().optional().nullable(),
-    issuedAt: isoDate.optional(),
-    dueAt: isoDate.optional().nullable(),
-    validUntil: isoDate.optional().nullable(),
+    issuedAt: dayDate.optional(),
+    dueAt: dayDate.optional().nullable(),
+    validUntil: dayDate.optional().nullable(),
     lines: lines.optional(),
     amountExcl: amount.optional(),
     taxAmount: amount.optional(),
@@ -226,8 +237,8 @@ export const updateDocumentSchema = z
 // Émettre une facture en brouillon (FAC-003), ou facturer un devis accepté.
 export const issueDocumentSchema = z
   .object({
-    issuedAt: isoDate.optional(),
-    dueAt: isoDate.optional().nullable(),
+    issuedAt: dayDate.optional(),
+    dueAt: dayDate.optional().nullable(),
     approbationPlafond: z.boolean().optional(),
   })
   .strict();
@@ -238,7 +249,7 @@ export const createCreditNoteSchema = z
   .object({
     number: shortText(40).optional(),
     label: shortText(200).optional(),
-    issuedAt: isoDate,
+    issuedAt: dayDate,
     amountExcl: amount,
     taxAmount: amount.optional(),
     note: optionalText(300),
@@ -271,8 +282,8 @@ export const createPaymentSchema = z
     currency,
     // FAC-015: a payment of a foreign-currency invoice, and its dated rate.
     rate: z.number().positive().max(1_000_000).optional(),
-    rateDate: isoDate.optional(),
-    receivedAt: isoDate,
+    rateDate: dayDate.optional(),
+    receivedAt: dayDate,
     method: z.enum(BUSINESS_PAYMENT_METHODS).optional().nullable(),
     note: optionalText(300),
   })
@@ -422,7 +433,7 @@ export const operationCostSchema = z
     currency,
     // DEC-015 : combien d'unités de la devise de l'organisation pour une unité de celle du coût.
     rate: z.number().positive().max(1_000_000).optional().nullable(),
-    rateDate: isoDate.optional().nullable(),
+    rateDate: dayDate.optional().nullable(),
     rateSource: optionalText(120),
     paidAt: isoDate.optional().nullable(),
   })
@@ -431,7 +442,7 @@ export const operationCostSchema = z
 export const operationPieceSchema = z.object({ kind: z.enum(PIECE_KINDS), status: z.enum(PIECE_STATUSES), reference: optionalText(80), note: optionalText(300) }).strict();
 
 export const operationReceptionSchema = z
-  .object({ receivedAt: isoDate, quantityReceived: z.number().positive().max(1_000_000_000), quantityDamaged: z.number().min(0).max(1_000_000_000).optional(), itemId: z.string().uuid().optional(), lotRef: optionalText(60), note: optionalText(300) })
+  .object({ receivedAt: dayDate, quantityReceived: z.number().positive().max(1_000_000_000), quantityDamaged: z.number().min(0).max(1_000_000_000).optional(), itemId: z.string().uuid().optional(), lotRef: optionalText(60), note: optionalText(300) })
   .strict();
 
 export const operationScenarioSchema = z
@@ -440,7 +451,7 @@ export const operationScenarioSchema = z
 
 // ---- lot E (P13-05) : diaspora ------------------------------------------------------
 
-const rateFields = { rate: z.number().positive().max(1_000_000).optional().nullable(), rateDate: isoDate.optional().nullable(), rateSource: optionalText(120) };
+const rateFields = { rate: z.number().positive().max(1_000_000).optional().nullable(), rateDate: dayDate.optional().nullable(), rateSource: optionalText(120) };
 
 // R42 (2026-12-09): the project space of every public — its type, code, client, revenue or gain expected, start.
 const projectSpaceFields = {
@@ -461,7 +472,7 @@ export const createProjectSchema = z
     nature: z.enum(PROJECT_NATURES).optional(),
     ...projectSpaceFields,
     // « Aucun projet : créer depuis modèle »: the milestones of the type's model, created with the project.
-    milestones: z.array(z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: isoDate.optional().nullable() }).strict()).max(12).optional(),
+    milestones: z.array(z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: dayDate.optional().nullable() }).strict()).max(12).optional(),
     location: optionalText(160),
     managerName: optionalText(160),
     budget: amount,
@@ -576,7 +587,7 @@ export const updateProjectSchema = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 
-export const createMilestoneSchema = z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: isoDate.optional().nullable(), hypothesisId: z.string().uuid().optional().nullable() }).strict();
+export const createMilestoneSchema = z.object({ label: shortText(200), weight: z.number().int().min(1).max(100), dueAt: dayDate.optional().nullable(), hypothesisId: z.string().uuid().optional().nullable() }).strict();
 
 // The body of a step: a proof, a note, a payment date — each step reads what it needs.
 export const stepBodySchema = z.object({ proofRef: optionalText(160), note: optionalText(300), paidAt: isoDate.optional() }).strict();
@@ -781,7 +792,7 @@ export const partnerOfferSchema = z
     contactEmail: z.string().trim().email().max(254).optional().nullable(),
     // Lot I: the financer's space that answers the requests.
     spaceId: z.string().uuid().optional().nullable(),
-    validUntil: isoDate.optional().nullable(),
+    validUntil: dayDate.optional().nullable(),
     active: z.boolean().optional(),
   })
   .strict();
@@ -847,6 +858,21 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 export const payrollAccessSchema = z.object({ email: z.string().trim().email().max(254).nullable() }).strict();
 // R24: the tax side. A period is a year, a month (2026-03), a quarter (2026-T1) or (R45) a half-year (2026-S1).
 export const taxQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional(), format: z.enum(['json', 'csv']).optional() }).strict();
+// 2026-12-20: the owner's own money in and out of the activity, and its professional account.
+export const ownerMoveSchema = z
+  .object({
+    kind: z.enum(['solde_initial', 'apport', 'retrait']),
+    value: z.number().int().positive().max(MAX_STORED_AMOUNT),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    movedAt: dayDate,
+    method: z.enum(['cash', 'bank', 'ccp', 'cheque', 'other']).optional(),
+    note: z.string().trim().max(200).optional(),
+  })
+  .strict();
+export const ownerMoveQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional() }).strict();
+export const proAccountSchema = z
+  .object({ proAccountBank: z.string().trim().max(120).nullable().optional(), proAccountRef: z.string().trim().max(40).nullable().optional() })
+  .strict();
 export const taxRegimeSchema = z.object({ regime: z.enum(['ifu', 'bnc', 'irg', 'reel']).nullable() }).strict();
 // R45: the day the activity started (the G8 is due 30 days after it), null removes it.
 export const activityStartSchema = z.object({ startedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable() }).strict();
@@ -964,7 +990,7 @@ export const reassessRiskSchema = z
   .strict()
   .refine((b) => Object.keys(b).length > 0, { message: 'Nothing to change' });
 
-export const riskActionSchema = z.object({ label: shortText(255), ownerName: shortText(160), dueAt: isoDate.optional().nullable() }).strict();
+export const riskActionSchema = z.object({ label: shortText(255), ownerName: shortText(160), dueAt: dayDate.optional().nullable() }).strict();
 
 const fxBase = {
   amount: z.number().int().positive().max(MAX_STORED_AMOUNT),

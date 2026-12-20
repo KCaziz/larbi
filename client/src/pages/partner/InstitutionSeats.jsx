@@ -15,7 +15,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // platform priced, give them to cohorts, see the invoices. Buying gives no access to a learner's data: each
 // learner still accepts in their own account, and the institution sees aggregates only.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 export function InstitutionSeats({ spaceId, run }) {
   const { t, i18n } = useTranslation();

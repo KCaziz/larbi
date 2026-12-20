@@ -125,7 +125,7 @@ export default function AssetDetailPage() {
 function Revalue({ asset, run }) {
   const { t } = useTranslation();
   const [amount, setAmount] = useState(fromMinorUnits(asset.value, asset.currency));
-  const [valuedAt, setValuedAt] = useState(new Date().toISOString().slice(0, 10));
+  const [valuedAt, setValuedAt] = useState(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   const [reason, setReason] = useState('');
   const [error, setError] = useState(null);
 
@@ -146,7 +146,7 @@ function Revalue({ asset, run }) {
       <AmountField id="asset-new-value" label={t('wealth.fields.value')} value={amount} currency={asset.currency} onChange={setAmount} required />
       <div className="fin-field">
         <label htmlFor="asset-new-date">{fieldLabel(t('wealth.fields.valuedAt'))}</label>
-        <DateInput id="asset-new-date" value={valuedAt} max={new Date().toISOString().slice(0, 10)} required onChange={(event) => setValuedAt(event.target.value)} />
+        <DateInput id="asset-new-date" value={valuedAt} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} required onChange={(event) => setValuedAt(event.target.value)} />
         <p className="fin-hint">
           <AlertTriangle size={13} aria-hidden="true" /> {t('wealth.valuedAtHelp')}
         </p>

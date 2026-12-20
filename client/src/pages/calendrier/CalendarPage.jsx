@@ -341,7 +341,7 @@ function OccurrenceActions({ event, day, currency, t, run }) {
           <AmountField id={`occ-amount-${event.sourceId}-${day}`} label={t('calendar.fields.amount')} value={amount} onChange={setAmount} currency={currency} />
           <label htmlFor={`occ-date-${event.sourceId}-${day}`}>
             {fieldLabel(t('calendar.fields.realDate'))}
-            <DateInput id={`occ-date-${event.sourceId}-${day}`} value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
+            <DateInput id={`occ-date-${event.sourceId}-${day}`} value={date} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
           </label>
           <Button
             type="button"
@@ -538,7 +538,7 @@ export function RecurrenceForm({ t, currency, references, accounts = [], run, on
   const [amount, setAmount] = useState('');
   const [frequency, setFrequency] = useState('mensuel');
   const [kind, setKind] = useState('expense');
-  const [nextDate, setNextDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [nextDate, setNextDate] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   const [error, setError] = useState(null);
   const fundsNextValue = fundsNext ?? (Number(nextDate.slice(8, 10)) >= 20);
 

@@ -16,7 +16,9 @@ import './Fincludia.css';
 // "Non calculé" is a first-class state, visibly different from zero: zero is
 // an answer ("you saved nothing"), null is the absence of one ("we don't know
 // yet"), and showing one for the other is lying.
-export default function FigureCard({ label, answer, simulation = false, children }) {
+// 2026-12-20 (the client: « la marge activée ne marche pas en cliquant sur elle »): a click anywhere on the card opens
+// its explanation, and `detail` (optional) says how the figure was obtained, in words and amounts.
+export default function FigureCard({ label, answer, simulation = false, detail = null, children }) {
   const { t, i18n } = useTranslation();
   if (!answer) return null;
 
@@ -36,7 +38,14 @@ export default function FigureCard({ label, answer, simulation = false, children
   const why = t(`fincludia.whyByFormula.${answer.formule_id}`, { defaultValue: t('fincludia.whyGeneric') });
 
   return (
-    <article className={simulation ? 'fin-figure fin-figure-simulation' : 'fin-figure'}>
+    <article
+      className={simulation ? 'fin-figure fin-figure-simulation fin-figure-clickable' : 'fin-figure fin-figure-clickable'}
+      onClick={(event) => {
+        if (event.target.closest('a, button, input, select, textarea, label, summary, form')) return;
+        const details = event.currentTarget.querySelector(':scope > details.fin-why');
+        if (details) details.open = !details.open;
+      }}
+    >
       <h3 className="fin-figure-label">
         {label}
         {/* A fictional figure says so permanently, not on hover: the client's
@@ -54,6 +63,7 @@ export default function FigureCard({ label, answer, simulation = false, children
           <Info size={13} aria-hidden="true" />
         </summary>
         <p className="fin-why-text">{why}</p>
+        {detail && <p className="fin-why-text fin-why-detail">{detail}</p>}
         {answer.avertissements?.length > 0 && (
           <ul className="fin-warnings">
             {answer.avertissements.map((warning) => (

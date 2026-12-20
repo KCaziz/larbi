@@ -23,7 +23,7 @@ export function useOfficialRate(from, to, currentRate, apply) {
         if (!alive || !res?.cours) return;
         applyRef.current({
           rate: String(res.cours.rate),
-          rateDate: res.cours.referenceDate ? String(res.cours.referenceDate).slice(0, 10) : new Date().toISOString().slice(0, 10),
+          rateDate: res.cours.referenceDate ? String(res.cours.referenceDate).slice(0, 10) : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
           // R20: the source is chosen in a list; the official one has its own words there.
           rateSource: i18n.t('fields.rateSources.official'),
           // R21: kept to know, at saving, whether the person changed the rate proposed.
@@ -50,7 +50,7 @@ export function useOfficialRate(from, to, currentRate, apply) {
 export function rateOrigin(state, { date, max } = {}) {
   const typed = Number(String(state.rate ?? '').replace(',', '.'));
   const official = state.officialRate !== undefined && state.officialRate !== null && Number(String(state.officialRate).replace(',', '.')) === typed;
-  const fallback = date || new Date().toISOString().slice(0, 10);
+  const fallback = date || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   let rateDate = official && state.rateDate ? state.rateDate : fallback;
   if (max && rateDate > max) rateDate = max;
   return { rateDate, rateSource: i18n.t(official ? 'fields.rateSources.official' : 'fields.rateSources.entered') };

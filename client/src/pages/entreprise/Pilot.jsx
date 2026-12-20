@@ -19,7 +19,7 @@ import { downloadCsv } from '../../lib/downloadCsv.js';
 // the 13-week cash plan. Every figure is the server's; this page only lays
 // them out.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 export const EXPENSE_CATEGORIES = ['marchandises', 'matieres', 'sous_traitance', 'loyer', 'salaires', 'charges_sociales', 'energie', 'telecom', 'transport', 'honoraires', 'assurance', 'entretien', 'marketing', 'banque', 'impots_taxes', 'equipement', 'autre'];
 

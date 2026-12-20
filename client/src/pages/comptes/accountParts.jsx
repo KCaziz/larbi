@@ -250,7 +250,7 @@ export function AccountEditForm({ account, types = [], onSubmit }) {
 
 export function TransferForm({ accounts, onSubmit }) {
   const { t } = useTranslation();
-  const [state, setState] = useState({ from: accounts[0]?.id ?? '', to: accounts[1]?.id ?? '', amount: '', fee: '', date: new Date().toISOString().slice(0, 10), note: '' });
+  const [state, setState] = useState({ from: accounts[0]?.id ?? '', to: accounts[1]?.id ?? '', amount: '', fee: '', date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), note: '' });
   const [error, setError] = useState(null);
   const source = accounts.find((account) => account.id === state.from);
 

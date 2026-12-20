@@ -1,8 +1,54 @@
-==================== RESTE À FAIRE (au 2026-12-19) ====================
+==================== RESTE À FAIRE (au 2026-12-20) ====================
+Remarques du client du 2026-12-20, vérifiées une à une dans le code.
+État : [À FAIRE] rien n'existe · [PARTIEL] existe mais pas comme le client le veut · [FAIT] déjà en place · [ATTENTE] bloqué par quelqu'un.
 
-1. EN COURS
-   - Mettre en ligne la version fusionnée (nos travaux + « corr 26.5 ») : importer mise-a-jour-base.sql (il ajoute indicator_entries, venue de corr 26.5 et absente en ligne), envoyer larbi-app.zip, Run NPM Install, redémarrer ; puis retester en ligne (registre AE, signature, saisie d'un indicateur, ABC).
-   - SCF officiel en arabe et en anglais : le client a dit oui le 2026-12-16 ; les schémas comptables et le référentiel projet sont traduits, pas le SCF officiel (proposition : version arabe officielle du Journal officiel + traduction anglaise).
+---------------------------------------------------------------------------
+1 à 6. REMARQUES DU CLIENT DU 2026-12-20 — CODÉES ET TESTÉES LE 2026-12-20 (à mettre en ligne)
+---------------------------------------------------------------------------
+[CODÉ, testé] = tests serveur ciblés + parcours écran passés le 2026-12-20 ; dans le zip de 13 h 38.
 
-2. À TENIR À JOUR
-   - Liste GAFI/UE dans l'administration (Pays et risques) à chaque plénière GAFI et à chaque règlement UE.
+1.1  [FAIT, testé] Base de l'IFU : encaissé HT − remboursements − avoirs, aucune autre charge.
+1.2  [CODÉ, testé] Registre : CA imposable et recettes/dépenses dans deux tableaux séparés ; accueil AE : trésorerie
+     réelle à part.
+1.3  [CODÉ, testé] Factures payées en partie : partie payée en recettes, reste dans les non payées avec % dû.
+1.4  [CODÉ, testé] Liste des factures fournisseurs de l'année (payée, en partie, non payée, échue, % dû).
+1.5  [CODÉ, testé] Liste des factures de vente de l'année, mêmes états ; résumé par état.
+1.6  [CODÉ, testé] Remboursement enregistré sur l'avoir (date, montant, mode), une seule ligne au registre, sortie de
+     trésorerie, déduit du CA imposable ; jamais plus que ce que le client a payé en trop.
+1.7  [CODÉ, testé] Trésorerie réelle = solde de départ + apports − retraits + encaissements − paiements (remboursements
+     compris), sur l'accueil AE et dans Comptabilité.
+1.8  [CODÉ, testé] Apports, retraits et solde de départ du titulaire : ni recette, ni dépense, ni CA (tous les publics,
+     onglet Comptabilité). Migration owner_moves.
+1.9  [CODÉ, testé] Compte professionnel (banque/CCP + numéro) sur la fiche ; le lien avec le budget personnel devient
+     facultatif.
+1.10 [CODÉ, testé] Écran d'achat sous l'IFU : « TVA non récupérable, elle fait partie de la dépense ».
+1.11 [FAIT, testé] Plafond comparé au CA encaissé HT − avoirs − remboursements.
+2.1  [CODÉ, testé] Paiement partiel dès la création de la facture ; bouton « Encaisser / Payer le reste aujourd'hui »
+     sur chaque facture ; remboursement depuis l'avoir (1.6).
+3.1  [CODÉ, testé] « États financiers » de l'accueil AE ouvre directement son registre.
+3.2  [CODÉ, testé] Tableaux de bord AE : doublons regroupés (13 → 8 onglets), « Clients et honoraires » retiré ; blocs
+     standard de l'accueil retirés pour l'AE ; « Charges par famille » TTC sous l'IFU.
+3.3  [CODÉ, testé] Marge : toute la carte s'ouvre et montre ventes HT − coûts = marge, et les factures sans coût.
+3.4  [CODÉ, testé] Accueil AE : tableau des schémas de l'AE (chaque opération → registre, CA imposable, trésorerie).
+3.5  [CODÉ, testé] Retour arrière : position dans la page rendue une fois l'écran chargé ; sous-onglet du tableau de
+     bord gardé dans l'adresse. Le formulaire ouvert n'est pas gardé.
+4.1  [CODÉ, testé] Checklist limitée au public de l'organisation et à ses formes.
+4.2  [CODÉ, testé] « Identité de l'entreprise » retirée de l'espace AE.
+4.3  [CODÉ, testé] AE : ni cabinet, ni rôles comptables dans l'Équipe (refusé aussi par le serveur).
+4.4  [CODÉ, testé] Passeport AE : registre, CA imposable, IFU, CASNOS, non encaissé ; plus de RC ni de comptabilité.
+5.1  [CODÉ, testé] Rapport de gestion AE (onglet Rapports) : activité, obligations fiscales et sociales, échéancier,
+     situation de fin d'exercice, passage à un niveau supérieur. Imprimable.
+5.2  [FAIT] Schémas propres à chaque public ; passage à un niveau supérieur.
+6.1  [ATTENTE] Cahier des charges de la gestion de projet, à fournir par vous.
+6.2  [CODÉ, testé] AE : seul le modèle de projet GP01.
+
+À FAIRE ENSUITE : mise en ligne — importer mise-a-jour-base.sql (sale_ifu_nature + owner_moves), envoyer le zip, redémarrer ;
+puis vérification en ligne avec les comptes « test recette ».
+
+---------------------------------------------------------------------------
+7. AUTRES
+---------------------------------------------------------------------------
+7.1 [EN COURS] Mise en ligne : le nouveau zip contient la correction 1.1 ; mise-a-jour-base.sql ajoute sale_ifu_nature. Après envoi : relancer les scripts de recette en ligne.
+7.2 [À FAIRE] SCF officiel en arabe et en anglais (accord du client du 16/12) : demander la version arabe officielle
+    du Journal officiel.
+7.3 [À TENIR À JOUR] Liste GAFI/UE dans l'administration (Pays et risques) à chaque plénière GAFI et règlement UE.

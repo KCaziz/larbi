@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { BMC_BLOCKS, CHRONO_STATUSES, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
 import { TAB_SLUGS, tabGroupsOf, tabLabelKey } from '../entreprise/businessTabs.js';
 import { spaceByKey, spaceOfPublicKey } from '../../config/spaces.js';
 import '../outils/FiscalSocial.css';
@@ -44,10 +44,12 @@ export function ProjectDossier({ project, frame, run, publicKey = null }) {
   const data = useModels();
   const canWrite = project.acces === 'manage' || project.acces === 'contribute';
   if (!data) return <LoadingState />;
+  const allowed = MODELS_OF_PUBLIC[publicKey];
+  const models = allowed ? data.models.filter((m) => allowed.includes(m.id) || m.id === project.dossier?.model) : data.models;
   return project.dossier ? (
-    <DossierEditor key={`${project.id}-${project.version}`} project={project} frame={frame} models={data.models} canWrite={canWrite} run={run} publicKey={publicKey} />
+    <DossierEditor key={`${project.id}-${project.version}`} project={project} frame={frame} models={models} canWrite={canWrite} run={run} publicKey={publicKey} />
   ) : canWrite ? (
-    <StartDossier project={project} frame={frame} models={data.models} run={run} />
+    <StartDossier project={project} frame={{ ...frame, modeleParDefaut: allowed && !allowed.includes(frame.modeleParDefaut) ? allowed[0] : frame.modeleParDefaut }} models={models} run={run} />
   ) : (
     <p className="business-empty">{t('projectsSpace.dossier.none')}</p>
   );
@@ -145,7 +147,7 @@ function DossierEditor({ project, frame, models, canWrite, run, publicKey }) {
       </div>
       {dirty && <p className="business-document-warning" role="status">{t('projectsSpace.dossier.unsaved')}</p>}
       {missingReason && <p className="business-document-warning">{t('projectsSpace.dossier.steps.reasonMissing')}</p>}
-      {canWrite && <ChangeModel d={d} models={models} onChange={(next) => setD((p) => switchModel(p, next))} />}
+      {canWrite && models.some((m) => m.id !== d.model) && <ChangeModel d={d} models={models} onChange={(next) => setD((p) => switchModel(p, next))} />}
       <Composition d={d} models={models} canWrite={canWrite} setD={setD} />
 
       <ToolChooser d={d} set={set} frame={frame} canWrite={canWrite} />

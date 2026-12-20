@@ -307,10 +307,15 @@ function ReturnTables({ ret, money }) {
       <>
         <Figures
           title={t('tax.tables.turnover')}
-          rows={[['realise', tab.chiffreAffaires.realise], ['anneePrecedente', tab.chiffreAffaires.anneePrecedente], ...(ret.source === 'registre' ? [['encaisse', tab.chiffreAffaires.encaisse]] : []), ...(ret.ifu?.montant != null ? [['ifuIndicatif', ret.ifu.montant]] : [])]}
+          rows={[['realise', tab.chiffreAffaires.realise], ['anneePrecedente', tab.chiffreAffaires.anneePrecedente], ...(ret.source === 'registre' ? [['encaisse', tab.chiffreAffaires.encaisse]] : []), ...(ret.ifu?.base ? [['encaisseHT', ret.ifu.base.encaisse], ['remboursements', 0 - ret.ifu.base.remboursements || 0], ['baseIfuNette', ret.ifu.base.net]] : []), ...(ret.ifu?.montant != null ? [['ifuIndicatif', ret.ifu.montant]] : [])]}
           money={money}
         />
         {ret.source === 'registre' && ret.seuil?.depasse && <p className="business-document-warning">{t('tax.overCeiling', { ceiling: money(ret.seuil.plafond) })}</p>}
+        {ret.nonEncaissees?.nombre > 0 && (
+          <p className="business-document-warning" id="g12-unpaid">
+            {t('business.register.unpaidNotice', { count: ret.nonEncaissees.nombre, unpaid: ret.nonEncaissees.impayees, partial: ret.nonEncaissees.partielles, due: money(ret.nonEncaissees.reste) })}
+          </p>
+        )}
         {ret.source !== 'registre' && <Detail title={t('tax.tables.turnoverDetail')} rows={tab.chiffreAffaires.detail} money={money} />}
       </>
     );
@@ -321,6 +326,8 @@ function ReturnTables({ ret, money }) {
         <Figures title={t('tax.tables.receipts')} rows={[['recettes', tab.recettes.total]]} money={money} />
         <Figures title={t('tax.tables.expenses')} rows={tab.depenses.rubriques.map((r) => [r.rubrique, r.montant])} money={money} />
         <Figures title={t('tax.tables.result')} rows={[['depenses', tab.depenses.total], ['beneficeNet', tab.resultat.beneficeNet]]} money={money} />
+        {tab.tva && <Figures title={t('tax.tables.vat')} rows={[['tvaCollectee', tab.tva.collectee], ['tvaDeductible', tab.tva.deductible], ['tvaNette', tab.tva.nette]]} money={money} />}
+        {ret.source === 'registre' && <p className="inv-muted" id="g13-excl-note">{t('tax.g13ExclNote')}</p>}
       </>
     );
   }

@@ -14,7 +14,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // comes back at the next visit while a value is left; « Plus tard » hides it
 // for this visit only.
 const LATER = 'fincludia.regulatory.later';
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 const readLater = () => {
   try {

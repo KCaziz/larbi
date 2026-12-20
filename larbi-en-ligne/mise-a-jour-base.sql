@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-19 (dernière migration : 20270111130000_signatures, plus 20270109120000_indicator_entries ajoutée à la fusion).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270113120000_owner_moves).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -11988,3 +11988,44 @@ SET @c := (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE
 SET @s := IF(@c = 0, 'ALTER TABLE `fin_business_indicator_entries` ADD CONSTRAINT `fin_business_indicator_entries_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE', 'SELECT 1');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'dae79635af5c924a0e47cdf0c61b68266f4dcd05377d20ee68bdb33ffd1a3fac', NOW(3), '20270109120000_indicator_entries', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270109120000_indicator_entries');
+
+-- 20270112120000_sale_ifu_nature
+-- 2026-12-20: a sale under the general IFU says whether it sells goods (5 %) or services (12 %): a mixed activity
+-- is taxed at the rate of each part (empty: the activity declared in the profile).
+ALTER TABLE `fin_business_documents` ADD COLUMN IF NOT EXISTS `ifuNature` VARCHAR(10) NULL;
+ALTER TABLE `fin_business_documents` DROP CONSTRAINT IF EXISTS `fin_business_documents_ifuNature_check`;
+ALTER TABLE `fin_business_documents` ADD CONSTRAINT `fin_business_documents_ifuNature_check` CHECK (`ifuNature` IS NULL OR `ifuNature` IN ('biens', 'services'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'e7b78642b81fc4ea074344c1740f173407ae98d4ff29feaa65b689b896ff16b6', NOW(3), '20270112120000_sale_ifu_nature', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270112120000_sale_ifu_nature');
+
+-- 20270113120000_owner_moves
+-- 2026-12-20 (the client: « faire la distinction entre le compte personnel — transférer de l'argent de ses propres
+-- entrées — et la gestion professionnelle de son chiffre d'affaires » ; « le compte professionnel du propriétaire ou du
+-- gérant de l'entreprise, pas un compte associé à la gestion budgétaire »): the owner's own money put in or taken out,
+-- and the opening cash — never receipts, never turnover — and the organisation's professional account.
+CREATE TABLE IF NOT EXISTS `fin_business_owner_moves` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(16) NOT NULL,
+    `value` DOUBLE NOT NULL,
+    `currency` VARCHAR(3) NOT NULL,
+    `movedAt` DATETIME(3) NOT NULL,
+    `method` VARCHAR(20) NULL,
+    `note` VARCHAR(300) NULL,
+    `byUserId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `deletedAt` DATETIME(3) NULL,
+
+    INDEX `fin_business_owner_moves_businessId_movedAt_idx`(`businessId`, `movedAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_business_owner_moves` DROP CONSTRAINT IF EXISTS `fin_business_owner_moves_kind_check`;
+ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_kind_check` CHECK (`kind` IN ('solde_initial', 'apport', 'retrait'));
+ALTER TABLE `fin_business_owner_moves` DROP CONSTRAINT IF EXISTS `fin_business_owner_moves_value_check`;
+ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_value_check` CHECK (`value` > 0);
+ALTER TABLE `fin_business_owner_moves` DROP FOREIGN KEY IF EXISTS `fin_business_owner_moves_businessId_fkey`;
+ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `proAccountBank` VARCHAR(120) NULL;
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `proAccountRef` VARCHAR(40) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b35cd7f5457487fbefc2e2624aecabfb1d188e7a05d47cad8d27fe506a606654', NOW(3), '20270113120000_owner_moves', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270113120000_owner_moves');

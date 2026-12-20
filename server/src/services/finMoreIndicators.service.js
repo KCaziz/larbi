@@ -4,6 +4,7 @@
 // piece requests. Each is read from what is recorded; nothing is estimated, and an indicator with nothing behind it
 // answers « non calculé », never 0 (NULL ≠ 0).
 import { computed } from './finance/contract.js';
+import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
 import { depotsOverview } from './finErp.service.js';
 import { steeringOverview } from './finProductionSteer.service.js';
 
@@ -63,7 +64,11 @@ export async function moreIndicators(prisma, ctx, needed, { modules, operations 
   const recent = docs.filter((d) => new Date(d.issuedAt) >= yearAgo);
   const sales = recent.filter((d) => d.kind === 'sale' && d.docType === 'invoice');
   const purchases = recent.filter((d) => d.kind === 'purchase');
-  const purchaseTotal = sum(purchases, signed);
+  // 2026-12-20 (the client: « quand on achète on intègre la TVA et elle est non remboursable »): under the IFU the VAT
+  // paid on a purchase is part of its cost, so the charges count TTC; under the real regime it is deductible (HT).
+  const ifu = (business.taxRegime ?? DEFAULT_REGIME_OF_PUBLIC[business.publicKey] ?? null) === 'ifu';
+  const charge = (d) => (ifu ? (d.docType === 'credit_note' ? -1 : 1) * (d.amountExcl + (d.taxAmount ?? 0)) : signed(d));
+  const purchaseTotal = sum(purchases, charge);
 
   if (want('honorairesMoyens', 'volumeVentes')) {
     out.honorairesMoyens = computed('E135', sales.length ? Math.round(sum(sales, (d) => d.amountExcl) / sales.length) : null, { inputs: { ...window, factures: sales.length }, currency, now });
@@ -95,9 +100,9 @@ export async function moreIndicators(prisma, ctx, needed, { modules, operations 
   }
   if (want('chargesParFamille', 'coutsVariables', 'poidsCoutsFixes', 'partCoutsPersonnel', 'fournisseurDependant', 'coutsMaintenance', 'economiesEnergie')) {
     const families = {};
-    for (const d of purchases) families[d.category ?? 'autre'] = (families[d.category ?? 'autre'] ?? 0) + signed(d);
+    for (const d of purchases) families[d.category ?? 'autre'] = (families[d.category ?? 'autre'] ?? 0) + charge(d);
     const known = purchases.length > 0;
-    out.chargesParFamille = computed('E142', known ? purchaseTotal : null, { inputs: { ...window, familles: families }, currency, now });
+    out.chargesParFamille = computed('E142', known ? purchaseTotal : null, { inputs: { ...window, familles: families, base: ifu ? 'ttc' : 'ht' }, currency, now });
     const variable = sum(
       purchases.filter((d) => d.costNature === 'variable'),
       signed,

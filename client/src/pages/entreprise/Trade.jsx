@@ -25,7 +25,7 @@ import { proposalOfImportCost } from './entryProposal.js';
 // keeps the proof; it files nothing with customs and moves no money. Every
 // figure is the server's.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const KINDS = ['micro_import', 'import', 'export'];
 // R45: the agreement claimed for an operation (server/src/constants/finTrade.js) and whether the register gives it to

@@ -5609,7 +5609,8 @@
         "organisationNotFound": "This organisation is no longer accessible.",
         "solutionClosed": "This solution is not open on your account. Open it from « My spaces ».",
         "ownerOnly": "Only the holder can link an account.",
-        "linkedAccountCurrency": "The linked account must be in the organisation’s currency."
+        "linkedAccountCurrency": "The linked account must be in the organisation’s currency.",
+        "roleNotForPublic": "This role does not exist for this public: an auto-entrepreneur has no internal accountant nor accounting firm."
       },
       "identityLater": "The tax ID, trade register and statistical ID are filled in afterwards, in the « Company file » tab.",
       "identityTitle": "Company identity",
@@ -5642,7 +5643,7 @@
       "solutionsMore": "Other solutions of this space, opened separately: {{names}}.",
       "solutionsMoreLink": "My spaces",
       "linked": {
-        "title": "Business account",
+        "title": "Optional link with your personal budget",
         "intro": "Link one of your personal accounts to the organisation: every invoice payment becomes a movement there — a sale received as income, a purchase paid as an expense.",
         "account": "Linked account",
         "none": "No linked account",
@@ -5653,6 +5654,14 @@
         "removed": "The account is no longer linked.",
         "ownerOnly": "Only the holder can link an account.",
         "isLinked": "A personal account of the holder is linked: payments are recorded there."
+      },
+      "proAccount": {
+        "title": "Professional account of the activity",
+        "intro": "The bank or CCP account of the owner or manager, where the activity collects and pays. It is not linked to your personal budget.",
+        "bank": "Bank or CCP",
+        "ref": "Number or RIB",
+        "save": "Save",
+        "saved": "Professional account saved."
       }
     },
     "title": "My business",
@@ -6083,7 +6092,13 @@
         "noTarget": "List the steps of a status first.",
         "statusUnknown": "This status is not in the list.",
         "cardEndsBeforeIssue": "The card's end date must come after its issue date.",
-        "noVatUnderIfu": "Under the IFU, a sale carries no VAT. Leave the VAT amount empty."
+        "noVatUnderIfu": "Under the IFU, a sale carries no VAT. Leave the VAT amount empty.",
+        "amountTooLarge": "Amount too high: a document cannot exceed 100 billion DA. Check the number of zeros.",
+        "ifuNatureForSales": "Only a sale has an IFU nature.",
+        "refundTooLarge": "This refund exceeds what was collected beyond the new invoice amount ({{outstanding}} at most, in cents).",
+        "openingExists": "The opening cash is already recorded. Delete it to correct it.",
+        "withdrawalTooLarge": "This withdrawal exceeds the cash of the activity at that date.",
+        "moveNotFound": "This move no longer exists."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -6130,7 +6145,19 @@
       "depositOk": "Down-payment invoice issued: it will be deducted from the final invoice.",
       "fromProforma": "From pro forma {{number}}",
       "depositsDeducted": "Down payments already invoiced and deducted: {{list}}.",
-      "noVatUnderIfu": "Under the IFU, a sale carries no VAT: the invoiced amount is the total amount."
+      "noVatUnderIfu": "Under the IFU, a sale carries no VAT: the invoiced amount is the total amount.",
+      "ifuNature": "Nature of the sale (IFU)",
+      "ifuNatures": {
+        "profile": "That of the declared activity",
+        "biens": "Sale or production of goods (5 %)",
+        "services": "Services (12 %)"
+      },
+      "paidPart": "Amount collected now (leave empty for the whole)",
+      "marginDetail": "Sales excl. tax {{sales}} − costs {{costs}} = margin {{margin}}. Computed on {{withCost}} invoice(s) with a known cost; {{withoutCost}} invoice(s) without a cost are left out.",
+      "marginNoCost": "Margin not computed: none of the {{count}} sales invoice(s) has a cost. Enter the purchase cost on your invoices to get the margin.",
+      "collectRest": "Collect the rest ({{amount}}) today",
+      "payRest": "Pay the rest ({{amount}}) today",
+      "taxHintIfuPurchase": "Under the IFU, the VAT paid on a purchase is not recoverable: it is part of the expense (amount incl. tax)."
     },
     "pilot": {
       "tabsLabel": "Parts of the business space",
@@ -8200,7 +8227,8 @@
         "receivables": "Receivables and payables",
         "clients": "Client concentration",
         "books": "Books (result, working capital)",
-        "quality": "Quality of the evidence"
+        "quality": "Quality of the evidence",
+        "register": "Register of receipts and expenses {{year}}"
       },
       "prepare": "Prepare the passport",
       "prepared": "Passport prepared.",
@@ -8248,7 +8276,8 @@
         "costs": "Costs declared on at least half of the sales",
         "books": "Validated accounting entries",
         "bank": "At least one bank reconciliation",
-        "documents": "Documents over the period"
+        "documents": "Documents over the period",
+        "register": "A register of receipts fed by collections"
       },
       "preview": "See the content",
       "publish": "Publish",
@@ -8279,7 +8308,17 @@
       "openShare": "Open",
       "shareGone": "This share is no longer available.",
       "identityWhere": "The tax ID and the trade register come from the « Company file » tab: fill them in there, then prepare a new passport.",
-      "discardConfirm": "Delete the draft of passport no. {{n}}?"
+      "discardConfirm": "Delete the draft of passport no. {{n}}?",
+      "register": {
+        "caImposable": "Taxable turnover",
+        "recettes": "Receipts collected",
+        "depenses": "Expenses paid",
+        "solde": "Balance",
+        "ifu": "Indicative IFU",
+        "casnos": "CASNOS",
+        "nonEncaisse": "Invoices not collected",
+        "plafond": "Share of the ceiling used"
+      }
     },
     "financing": {
       "title": "Invoices to finance",
@@ -10299,7 +10338,7 @@
       "intro": "The register kept by an entity without full accounts (level C01 of the reference framework): each settlement of a sale invoice is a receipt, each settlement of a purchase invoice an expense, a refund on a credit note a negative line. Nothing is entered twice.",
       "year": "Year",
       "csv": "Export the register (CSV)",
-      "summary": "Summary of the year",
+      "summary": "Receipts and expenses of the year (register)",
       "turnover": "Invoiced turnover (credit notes deducted)",
       "collected": "Receipts collected",
       "spent": "Expenses paid",
@@ -10324,7 +10363,50 @@
       "none": "No settlement this year.",
       "refund": "refund on credit note",
       "c02Note": "An auto-entrepreneur keeps this register, not the small entities' statements (PE01 to PE04, level C02), unless that framework applies to them.",
-      "c02Show": "Show the PE01 to PE04 statements anyway"
+      "c02Show": "Show the PE01 to PE04 statements anyway",
+      "receiptsExcl": "Receipts excluding VAT",
+      "expensesExcl": "Expenses excluding VAT",
+      "balanceExcl": "Balance excluding VAT (profit)",
+      "vatCollected": "Output VAT collected",
+      "vatDeductible": "Input VAT paid",
+      "vatNet": "VAT to pay (output − input)",
+      "ifuBase": "IFU base: invoices collected excluding tax {{encaisse}} − refunds and credit notes {{remboursements}} = {{net}} (never below 0). Expenses are not deducted.",
+      "ifuMixed": "Mixed activity: {{parts}}, i.e. {{computed}}.",
+      "ifuMixedMinimum": "Mixed activity: {{parts}}, i.e. {{computed}}, below the minimum: the minimum of {{minimum}} applies.",
+      "unpaidNotice": "{{count}} sale invoice(s) not fully collected at 31 December ({{unpaid}} unpaid, {{partial}} partly paid): {{due}} still due. These amounts are not in the IFU base of the year; they will be in the year they are collected.",
+      "unpaidTitle": "Invoices unpaid or partly paid",
+      "unpaidState": "State",
+      "unpaidTotal": "Invoice amount",
+      "unpaidCollected": "Collected",
+      "unpaidDue": "Still due",
+      "unpaidStates": {
+        "impayee": "Unpaid",
+        "partielle": "Partly paid"
+      },
+      "taxableTitle": "Taxable turnover (IFU base)",
+      "taxableCollected": "Invoices collected (excluding tax)",
+      "taxableRefunds": "Refunds to customers and credit notes",
+      "taxableNet": "Taxable turnover",
+      "duePercent": "Share due",
+      "invoicesSummary": "{{count}} invoice(s): {{paid}} paid, {{partial}} partly, {{unpaid}} unpaid, of which {{overdue}} overdue — {{due}} still due",
+      "salesInvoices": "Sales invoices of the year",
+      "purchaseInvoices": "Purchase (supplier) invoices of the year",
+      "dueDate": "Due date",
+      "paidAmount": "Settled",
+      "total": "Amount",
+      "state": "State",
+      "refundPaid": "refunded on {{date}}: {{amount}} ({{method}})",
+      "refundRecord": "Record the refund",
+      "refundSave": "Record the refund of {{amount}}",
+      "refundSaved": "Refund recorded: it leaves the cash and reduces the taxable turnover.",
+      "invoiceStates": {
+        "payee": "Paid",
+        "partielle": "Partly paid",
+        "impayee": "Unpaid",
+        "echue": "Overdue, unpaid",
+        "a_rembourser": "To refund",
+        "annulee": "Cancelled by a credit note"
+      }
     },
     "signature": {
       "title": "Electronic signatures",
@@ -10366,6 +10448,149 @@
         "signatureImage": "Draw your signature before signing.",
         "nameMissing": "Enter the name of the signer.",
         "failed": "The signature could not be saved."
+      }
+    },
+    "aeSchemes": {
+      "title": "How each operation is recorded",
+      "intro": "The auto-entrepreneur keeps no double-entry books: each operation goes into the register of receipts and expenses. Here is its effect on the taxable turnover and on the cash.",
+      "operation": "Operation",
+      "register": "Register",
+      "turnover": "Taxable turnover",
+      "cash": "Cash",
+      "manual": "See the accounting schemes of the auto-entrepreneur",
+      "rows": {
+        "sale": {
+          "operation": "Invoice issued (no VAT)",
+          "register": "Nothing until it is collected; listed among unpaid invoices",
+          "turnover": "No, not before it is collected",
+          "cash": "No effect"
+        },
+        "collect": {
+          "operation": "Invoice collected (fully or partly)",
+          "register": "Receipt, for the amount collected",
+          "turnover": "Yes, for the amount collected",
+          "cash": "In"
+        },
+        "creditUnpaid": {
+          "operation": "Credit note on an unpaid invoice",
+          "register": "Nothing: the invoice stays due for less",
+          "turnover": "No effect",
+          "cash": "No effect"
+        },
+        "refund": {
+          "operation": "Refund to a customer (cancelled contract, credit note on a paid invoice)",
+          "register": "Negative receipt line",
+          "turnover": "Deducted",
+          "cash": "Out"
+        },
+        "purchasePaid": {
+          "operation": "Purchase paid (VAT included, not recoverable)",
+          "register": "Expense, VAT included",
+          "turnover": "Not deducted",
+          "cash": "Out"
+        },
+        "purchaseUnpaid": {
+          "operation": "Purchase not yet paid",
+          "register": "Listed among unpaid supplier invoices",
+          "turnover": "No effect",
+          "cash": "No effect until paid"
+        },
+        "taxes": {
+          "operation": "Payment of the IFU and the CASNOS",
+          "register": "Expense",
+          "turnover": "Not deducted",
+          "cash": "Out"
+        },
+        "personal": {
+          "operation": "Your own money put in or taken out",
+          "register": "Neither receipt nor expense: an owner move",
+          "turnover": "No effect",
+          "cash": "In (money in) or out (withdrawal)"
+        }
+      }
+    },
+    "aeReport": {
+      "title": "Management report {{year}} — auto-entrepreneur",
+      "intro": "Built from your register of receipts and expenses, your invoices and your deadlines. It is indicative and does not replace your returns.",
+      "year": "Year",
+      "print": "Print",
+      "activity": "Activity of the year",
+      "invoiced": "Turnover invoiced (excl. tax)",
+      "taxable": "Taxable turnover (collected excl. tax, less refunds and credit notes)",
+      "receipts": "Receipts collected",
+      "expenses": "Expenses paid",
+      "balance": "Receipts − expenses",
+      "salesInvoices": "Sales invoices",
+      "purchaseInvoices": "Purchase invoices",
+      "invoicesLine": "{{count}} invoice(s): {{paid}} paid, {{partial}} partly, {{unpaid}} unpaid, of which {{overdue}} overdue",
+      "obligations": "Tax and social obligations",
+      "ifu": "Indicative IFU (base {{base}})",
+      "casnos": "CASNOS (yearly lump sum)",
+      "totalDue": "Indicative total to pay",
+      "declarations": "Returns of the year",
+      "declarationsLine": "{{count}} deadline(s), {{filed}} filed",
+      "calendar": "Deadlines",
+      "form": "Return",
+      "period": "Period",
+      "dueAt": "Deadline",
+      "state": "State",
+      "closing": "Year-end position {{year}}",
+      "cash": "Real cash on 31 December",
+      "receivables": "Still to collect (customers)",
+      "payables": "Still to pay (suppliers)",
+      "notCollected": "Invoices not collected on 31 December",
+      "notCollectedLine": "{{count}} invoice(s), {{due}} still due: they will enter the turnover of the year they are collected.",
+      "growth": "Moving to a higher status",
+      "ceiling": "Ceiling of the auto-entrepreneur: {{ceiling}}",
+      "advice": "Beyond the ceiling, the activity must move to another status.",
+      "over": "The ceiling is exceeded: move to a higher status.",
+      "near": "You are close to the ceiling: prepare the move to a higher status.",
+      "under": "You are below the ceiling.",
+      "openTransition": "See moving to a higher status",
+      "openRegister": "Open the register"
+    },
+    "ownerMoves": {
+      "title": "Your own money and the cash of the activity",
+      "intro": "The opening cash, the money you put in from your own resources and the money you take out for yourself are neither receipts nor expenses: they do not change your turnover, only the cash of the activity.",
+      "list": "Owner moves",
+      "date": "Date",
+      "kind": "Kind",
+      "method": "Method",
+      "note": "Note",
+      "noteOptional": "Note (optional)",
+      "amount": "Amount",
+      "actions": "Actions",
+      "none": "No move recorded.",
+      "delete": "Delete this move",
+      "save": "Save",
+      "saved": "Move recorded.",
+      "deleted": "Move deleted.",
+      "kinds": {
+        "solde_initial": "Opening cash",
+        "apport": "Money put in",
+        "retrait": "Money taken out"
+      },
+      "methods": {
+        "bank": "Bank",
+        "ccp": "CCP",
+        "cash": "Cash",
+        "cheque": "Cheque",
+        "other": "Other"
+      },
+      "hints": {
+        "solde_initial": "The money the activity had when it started, or when its follow-up on FINCLUDIA began. Once only.",
+        "apport": "Your own money put into the activity (for instance to pay a purchase). It is not a receipt.",
+        "retrait": "Money of the activity taken for yourself. It is not an expense of the activity."
+      },
+      "cash": {
+        "title": "Real cash of the activity on {{date}}",
+        "depart": "Opening cash",
+        "apports": "Money put in",
+        "encaissements": "Collected from customers (supplier refunds included)",
+        "decaissements": "Paid to suppliers and refunded to customers",
+        "retraits": "Money taken out",
+        "fin": "Cash of the activity",
+        "noOpening": "The opening cash is not entered: the cash starts from 0."
       }
     }
   },
@@ -13355,7 +13580,8 @@
       "staff": "Staff costs",
       "taxes": "Taxes",
       "fixedAssets": "Fixed assets and depreciation",
-      "taxResult": "From the accounting result to the taxable result"
+      "taxResult": "From the accounting result to the taxable result",
+      "vat": "VAT (apart from the result)"
     },
     "lines": {
       "immoIncorporelles": "Intangible assets",
@@ -13410,7 +13636,13 @@
       "deductions": "Deductions",
       "encaisse": "Receipts collected",
       "ifuIndicatif": "Indicative IFU",
-      "depensesPayees": "Expenses paid"
+      "depensesPayees": "Expenses paid",
+      "tvaCollectee": "Output VAT collected",
+      "tvaDeductible": "Input VAT paid",
+      "tvaNette": "VAT to pay",
+      "baseIfuNette": "Taxable turnover (IFU base)",
+      "encaisseHT": "Invoices collected (excluding tax)",
+      "remboursements": "Refunds and credit notes"
     },
     "label": {
       "title": "Startup label",
@@ -13435,7 +13667,8 @@
     },
     "returnNoteRegister": "Prepared from the register of receipts and expenses (invoices and settlements of the year): a draft to check before filling in the official forms.",
     "emptyYearRegister": "No invoice or settlement in {{year}}: the return is empty.",
-    "overCeiling": "The turnover exceeds the regime's ceiling ({{ceiling}})."
+    "overCeiling": "The turnover exceeds the regime's ceiling ({{ceiling}}).",
+    "g13ExclNote": "Receipts and expenses excluding VAT: the VAT collected is owed to the State and the VAT paid is deducted; neither is part of the profit."
   },
   "regWatch": {
     "title": "Regulatory watch",
@@ -16274,7 +16507,8 @@
       "grossSalary": "Monthly gross salary subject to contributions",
       "employees": "Number of employees on this salary",
       "annualIncome": "Annual income from the activity",
-      "agriculture": "Exclusively agricultural activity"
+      "agriculture": "Exclusively agricultural activity",
+      "refunds": "Refunds to customers and credit notes of the year"
     },
     "choices": {
       "general": "General IFU",
@@ -16344,7 +16578,8 @@
       "penaltiesNote": "The two surcharges are computed separately; whether they add up is checked with the tax office.",
       "exclusionsNote": "Some activities are excluded from the IFU even below the ceiling (import for resale, wholesale, property development, construction…). Check your activity code.",
       "aeNote": "You need the auto-entrepreneur card (ANAE) and an activity on the official list. No VAT is invoiced.",
-      "checkActivity": "Check my activity"
+      "checkActivity": "Check my activity",
+      "refundsHint": "The only amounts deducted: the IFU is computed on the turnover collected less refunds and credit notes. Expenses are not deducted."
     },
     "cnas": {
       "title": "CNAS simulator",

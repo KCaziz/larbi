@@ -53,7 +53,7 @@ export default function GoalPlanner({ goal, run }) {
         <h4 id={`plan-date-${goal.id}`}>{t('goals.planner.byDateTitle')}</h4>
         <div className="fin-field">
           <label htmlFor={`plan-date-input-${goal.id}`}>{fieldLabel(t('goals.planner.byDateLabel'))}</label>
-          <DateInput id={`plan-date-input-${goal.id}`} value={date} min={new Date().toISOString().slice(0, 10)} onChange={(event) => setDate(event.target.value)} />
+          <DateInput id={`plan-date-input-${goal.id}`} value={date} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} onChange={(event) => setDate(event.target.value)} />
         </div>
         <p className="goals-planner-result">
           {needed === 0 ? t('goals.planner.alreadyThere') : t('goals.planner.byDateResult', { amount: money(needed), count: months })}

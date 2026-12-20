@@ -374,9 +374,12 @@ import {
   startupLabelSchema,
   activityStartSchema,
   taxFilingSchema,
+  ownerMoveSchema,
+  ownerMoveQuerySchema,
+  proAccountSchema,
 } from '../validation/finBusiness.schemas.js';
 import { getSignatures, postSignature } from '../controllers/finSignature.controller.js';
-import { deleteTaxFiling, getAnnualReturn, getRegister, getTaxCalendar, postTaxFiling, putActivityStart, putStartupLabel, putTaxRegime } from '../controllers/finTax.controller.js';
+import { deleteOwnerMoveRoute, getOwnerMoves, postOwnerMove, putProAccountRoute, deleteTaxFiling, getAnnualReturn, getRegister, getTaxCalendar, postTaxFiling, putActivityStart, putStartupLabel, putTaxRegime } from '../controllers/finTax.controller.js';
 import { getFirmRules, getWatch, getWatchSubscription, postFirmDecision, postWatchRead, putWatchSubscription } from '../controllers/finRegWatch.controller.js';
 import { regDecisionSchema, regSubscriptionSchema } from '../validation/finRegWatch.schemas.js';
 import { getCreation, getValidation, postCreationDone, postHypothesis, putCreationStep, postMilestone as postStartupMilestone, putHypothesis, putMilestone as putStartupMilestone, removeHypothesis, removeMilestone as removeStartupMilestone } from '../controllers/finStartupValidation.controller.js';
@@ -887,6 +890,11 @@ router.post('/entreprise/fiscalite/declarations', validateBody(taxFilingSchema),
 router.delete('/entreprise/fiscalite/declarations/:id', asyncRoute(deleteTaxFiling));
 router.get('/entreprise/fiscalite/liasse', validateQuery(taxQuerySchema), asyncRoute(getAnnualReturn));
 router.get('/entreprise/registre', validateQuery(taxQuerySchema), asyncRoute(getRegister));
+// 2026-12-20: the owner's own money (opening cash, money in, money out) — it moves the cash, never the turnover.
+router.get('/entreprise/mouvements-titulaire', validateQuery(ownerMoveQuerySchema), asyncRoute(getOwnerMoves));
+router.post('/entreprise/mouvements-titulaire', validateBody(ownerMoveSchema), once, asyncRoute(postOwnerMove));
+router.delete('/entreprise/mouvements-titulaire/:id', asyncRoute(deleteOwnerMoveRoute));
+router.put('/entreprise/compte-pro', validateBody(proAccountSchema), asyncRoute(putProAccountRoute));
 // 2026-12-19: simple electronic signatures of documents and payslips.
 router.get('/entreprise/signatures', validateQuery(signatureQuerySchema), asyncRoute(getSignatures));
 router.post('/entreprise/signatures', validateBody(signatureSchema), once, asyncRoute(postSignature));

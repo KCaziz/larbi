@@ -17,7 +17,7 @@ import DateInput from '../../../components/ui/DateInput.jsx';
 export default function CurrencyRatesAdminPage() {
   const { t, i18n } = useTranslation();
   const rates = useApi('/admin/fin/cours');
-  const [form, setForm] = useState({ currency: 'EUR', rate: '', referenceDate: new Date().toISOString().slice(0, 10), source: '' });
+  const [form, setForm] = useState({ currency: 'EUR', rate: '', referenceDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), source: '' });
   const [message, setMessage] = useState(null);
 
   if (rates.status === 'loading' && !rates.data) return <LoadingState />;

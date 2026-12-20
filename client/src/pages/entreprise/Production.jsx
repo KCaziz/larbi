@@ -17,7 +17,7 @@ import { SteeringPart } from './ProductionSteer.jsx';
 // versioned bills of materials (ECR-0111/0235), manufacturing orders (ECR-0112/0234), consumptions by lot
 // (ECR-0113) and quality (ECR-0115/0239). Every figure is the server's; this page lays them out.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T08:00:00.000Z`).toISOString();
 const num = (value) => Number(String(value).replace(',', '.'));
 const fmtQty = (lang, n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat(lang, { maximumFractionDigits: 3 }).format(n));

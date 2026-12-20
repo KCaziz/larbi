@@ -261,7 +261,15 @@ export async function listMembers(prisma, businessId) {
   return members.map(memberView);
 }
 
+// 2026-12-20 (the client: « sans habilitation de comptable ni de cabinet » for the auto-entrepreneur).
+const ROLES_OF_PUBLIC = { 'PUB-02': ['owner', 'finance_manager', 'collaborator', 'reader'] };
+function assertRoleOfPublic(business, role) {
+  const allowed = ROLES_OF_PUBLIC[business.publicKey];
+  if (role && allowed && !allowed.includes(role)) throw new HttpError(422, 'This role does not exist for this public', { reason: 'roleNotForPublic', role });
+}
+
 export async function inviteMember(prisma, ctx, body) {
+  assertRoleOfPublic(ctx.business, body.role);
   const email = body.email.trim().toLowerCase();
   const existing = await prisma.finOrganizationMember.findUnique({ where: { businessId_email: { businessId: ctx.business.id, email } } });
   if (existing && existing.status !== 'revoked') throw new HttpError(409, 'Already a member or invited', { reason: 'alreadyMember' });
@@ -293,6 +301,7 @@ export async function updateMember(prisma, ctx, id, body, ifMatch) {
   const member = await ownMember(prisma, ctx.business.id, id);
   checkVersion(member, ifMatch);
   if (member.status === 'revoked') throw new HttpError(422, 'A revoked member is invited again, not changed', { reason: 'memberRevoked' });
+  if (body.role !== member.role) assertRoleOfPublic(ctx.business, body.role);
   if (member.role === 'owner' && body.role && body.role !== 'owner') await assertAnotherOwner(prisma, ctx.business.id, member.id);
   return prisma.$transaction(async (tx) => {
     const updated = await tx.finOrganizationMember.update({

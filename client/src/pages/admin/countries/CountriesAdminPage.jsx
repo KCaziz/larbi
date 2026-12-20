@@ -18,7 +18,7 @@ const LISTS = ['fatfDate', 'euDate', 'euAnnouncementDate', 'auRegisterDate', 'dg
 const BLANK = {
   iso: '', nameFr: '', nameEn: '', nameAr: '', fatf: 'none', fatfMeasure: '', euListed: false, euSection: '', euChange: 'none',
   euAgreement: false, gzale: false, bilateral: false, zlecafSigned: '', zlecafRatified: '', zlecafDgd: '', note: '', source: '',
-  verifiedAt: new Date().toISOString().slice(0, 10), decision: '',
+  verifiedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), decision: '',
 };
 const formOf = (row) => Object.fromEntries(Object.keys(BLANK).map((key) => [key, row[key] ?? (typeof BLANK[key] === 'boolean' ? false : key === 'decision' ? '' : '')]));
 

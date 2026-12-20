@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { newIdempotencyKey } from '../../lib/organisation.js';
 import { SmallEntityStatements } from './SmallEntityStatements.jsx';
 
 // 2026-12-19 (« pour les auto-entrepreneurs la comptabilisation se fait mal »): the C01 level of the référentiel —
@@ -68,12 +69,65 @@ export function CashBooks({ business, can, run }) {
             <td>{l.piece ?? '—'}</td>
             <td>
               {l.libelle}
-              {l.nature === 'avoir' && <span className="inv-muted"> · {k('refund')}</span>}
+              {(l.nature === 'avoir' || l.nature === 'remboursement') && <span className="inv-muted"> · {k('refund')}</span>}
+              {l.nature === 'remboursement' &&
+                (l.rembourse ? (
+                  <span className="inv-muted" data-refunded={l.avoirId}>
+                    {' '}
+                    · {k('refundPaid', { date: l.rembourse.date, amount: money(l.rembourse.montant), method: l.rembourse.mode ? t(`business.pilot.methods.${l.rembourse.mode}`, { defaultValue: l.rembourse.mode }) : '—' })}
+                  </span>
+                ) : (
+                  can('documents.write') && <RefundForm line={l} currency={business.currency} run={run} onDone={res.reload} />
+                ))}
             </td>
             <td>{l.tiers ?? '—'}</td>
             <td>{l.mode ? t(`business.pilot.methods.${l.mode}`, { defaultValue: l.mode }) : '—'}</td>
             <td>{money(l.montant)}</td>
             <td>{money(l.cumul)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  // 2026-12-20 (the client: « recenser les factures échues, payées, non payées, et les fournisseurs payés, non payés »).
+  const invoices = (id, title, rows, sum) => (
+    <table className="ledger-table" id={id}>
+      <caption>
+        {k(title)} — {k('invoicesSummary', { count: sum.nombre, paid: sum.payees, partial: sum.partielles, unpaid: sum.impayees, overdue: sum.echues, due: money(sum.reste) })}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{k('date')}</th>
+          <th scope="col">{k('piece')}</th>
+          <th scope="col">{k('party')}</th>
+          <th scope="col">{k('dueDate')}</th>
+          <th scope="col">{k('unpaidTotal')}</th>
+          <th scope="col">{k('paidAmount')}</th>
+          <th scope="col">{k('unpaidDue')}</th>
+          <th scope="col">{k('duePercent')}</th>
+          <th scope="col">{k('unpaidState')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length === 0 && (
+          <tr>
+            <td colSpan={9} className="business-empty">
+              {k('none')}
+            </td>
+          </tr>
+        )}
+        {rows.map((l) => (
+          <tr key={l.documentId} data-invoice-state={l.etat}>
+            <td>{l.date}</td>
+            <td>{l.piece ?? '—'}</td>
+            <td>{l.tiers ?? l.libelle}</td>
+            <td>{l.echeance ?? '—'}</td>
+            <td>{money(l.total)}</td>
+            <td>{money(l.regle)}</td>
+            <td>{money(l.reste)}</td>
+            <td>{`${(l.pourcentageDu ?? 0).toLocaleString(i18n.language)} %`}</td>
+            <td>{k(`invoiceStates.${l.etat}`)}</td>
           </tr>
         ))}
       </tbody>
@@ -116,8 +170,13 @@ export function CashBooks({ business, can, run }) {
                   ['encaisse', 'collected', money(r.totaux.recettes)],
                   ['depenses', 'spent', money(r.totaux.depenses)],
                   ['solde', 'balance', money(r.totaux.solde)],
+                  r.tva && ['recettesHT', 'receiptsExcl', money(r.horsTaxe.recettes)],
+                  r.tva && ['depensesHT', 'expensesExcl', money(r.horsTaxe.depenses)],
+                  r.tva && ['soldeHT', 'balanceExcl', money(r.horsTaxe.solde)],
+                  r.tva && ['tvaCollectee', 'vatCollected', money(r.tva.collectee)],
+                  r.tva && ['tvaDeductible', 'vatDeductible', money(r.tva.deductible)],
+                  r.tva && ['tvaNette', 'vatNet', money(r.tva.nette)],
                   r.seuil && ['seuil', 'ceiling', pct(r.seuil.part), { ceiling: money(r.seuil.plafond) }],
-                  r.ifu && ['ifu', 'ifu', r.ifu.montant === null ? k('ifuNature') : money(r.ifu.montant)],
                   r.casnos && ['casnos', 'casnos', money(r.casnos.forfait)],
                 ]
                   .filter(Boolean)
@@ -129,9 +188,32 @@ export function CashBooks({ business, can, run }) {
                   ))}
               </tbody>
             </table>
+            {/* 2026-12-20 (the client): the taxable turnover, apart from the register — the invoices collected, excluding tax,
+                less the refunds and credit notes; the expenses are not deducted. */}
+            {r.ifu && (
+              <table className="ledger-table ledger-official" id="register-taxable">
+                <caption>{k('taxableTitle')}</caption>
+                <tbody>
+                  {[
+                    ['encaisse', 'taxableCollected', money(r.ifu.base.encaisse)],
+                    ['remboursements', 'taxableRefunds', money(0 - r.ifu.base.remboursements || 0)],
+                    ['net', 'taxableNet', money(r.ifu.base.net)],
+                    ['ifu', 'ifu', r.ifu.montant === null ? k('ifuNature') : money(r.ifu.montant)],
+                  ].map(([key, label, value]) => (
+                    <tr key={key} data-figure={key}>
+                      <th scope="row">{k(label)}</th>
+                      <td>{value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             {r.ifu && r.ifu.montant !== null && (
               <p className="inv-muted" id="register-ifu-rule">
-                {k(r.ifu.avantMinimum < r.ifu.minimum ? 'ifuMinimum' : 'ifuRate', { rate: pct(r.ifu.taux), base: money(r.chiffreAffaires.facture), computed: money(r.ifu.avantMinimum), minimum: money(r.ifu.minimum) })}
+                {k('ifuBase', { encaisse: money(r.ifu.base.encaisse), remboursements: money(r.ifu.base.remboursements), net: money(r.ifu.base.net) })}{' '}
+                {r.ifu.ventilation
+                  ? k(r.ifu.avantMinimum < r.ifu.minimum ? 'ifuMixedMinimum' : 'ifuMixed', { parts: r.ifu.ventilation.map((p) => `${money(p.base)} × ${pct(p.taux)} = ${money(p.montant)}`).join(' + '), computed: money(r.ifu.avantMinimum), minimum: money(r.ifu.minimum) })
+                  : k(r.ifu.avantMinimum < r.ifu.minimum ? 'ifuMinimum' : 'ifuRate', { rate: r.ifu.taux === null ? '—' : pct(r.ifu.taux), base: money(r.ifu.base.net), computed: money(r.ifu.avantMinimum), minimum: money(r.ifu.minimum) })}
               </p>
             )}
             {r.seuil?.depasse && (
@@ -140,6 +222,42 @@ export function CashBooks({ business, can, run }) {
               </Notice>
             )}
             <Notice variant="info">{k('indicative')}</Notice>
+            {r.nonEncaissees?.nombre > 0 && (
+              <>
+                <Notice variant="action-needed">{k('unpaidNotice', { count: r.nonEncaissees.nombre, unpaid: r.nonEncaissees.impayees, partial: r.nonEncaissees.partielles, due: money(r.nonEncaissees.reste) })}</Notice>
+                <table className="ledger-table" id="register-unpaid">
+                  <caption>{k('unpaidTitle')}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{k('date')}</th>
+                      <th scope="col">{k('piece')}</th>
+                      <th scope="col">{k('party')}</th>
+                      <th scope="col">{k('unpaidState')}</th>
+                      <th scope="col">{k('unpaidTotal')}</th>
+                      <th scope="col">{k('unpaidCollected')}</th>
+                      <th scope="col">{k('unpaidDue')}</th>
+                      <th scope="col">{k('duePercent')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.nonEncaissees.lignes.map((l) => (
+                      <tr key={l.documentId} data-unpaid={l.etat}>
+                        <td>{l.date}</td>
+                        <td>{l.piece ?? '—'}</td>
+                        <td>{l.tiers ?? '—'}</td>
+                        <td>{k(`unpaidStates.${l.etat}`)}</td>
+                        <td>{money(l.total)}</td>
+                        <td>{money(l.encaisse)}</td>
+                        <td>{money(l.reste)}</td>
+                        <td>{l.pourcentageDu === null ? '—' : `${l.pourcentageDu.toLocaleString(i18n.language)} %`}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+            {r.factures && invoices('register-sales', 'salesInvoices', r.factures.ventes, r.factures.resume.ventes)}
+            {r.factures && invoices('register-purchases', 'purchaseInvoices', r.factures.achats, r.factures.resume.achats)}
             {lines('register-receipts', r.recettes)}
             {lines('register-expenses', r.depenses)}
           </>
@@ -155,5 +273,54 @@ export function CashBooks({ business, can, run }) {
       )}
       {r && (!registerOnly || showStates) && <SmallEntityStatements business={business} can={can} run={run} />}
     </>
+  );
+}
+
+// 2026-12-20 (the client): the money actually given back to a customer after a credit note — recorded on the credit note,
+// it is a cash outflow, and the register keeps one line for it (no double).
+function RefundForm({ line, currency, run, onDone }) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+  const [method, setMethod] = useState('virement');
+  const [key, setKey] = useState(newIdempotencyKey);
+  if (!open)
+    return (
+      <Button type="button" variant="ghost" onClick={() => setOpen(true)} data-refund-open={line.avoirId}>
+        {t('business.register.refundRecord')}
+      </Button>
+    );
+  return (
+    <form
+      className="business-form business-payment"
+      data-refund-form={line.avoirId}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const body = { value: -line.montant, currency, receivedAt: new Date(`${date}T12:00:00Z`).toISOString(), method };
+        if (await run(() => api.post(`/fin/entreprise/documents/${line.avoirId}/reglements`, body, { idempotencyKey: key }), 'business.register.refundSaved')) {
+          setKey(newIdempotencyKey());
+          setOpen(false);
+          onDone();
+        }
+      }}
+    >
+      <label>
+        {fieldLabel(t('business.paymentDate'))}
+        <input type="date" value={date} min={line.date} onChange={(event) => setDate(event.target.value)} required />
+      </label>
+      <label>
+        {fieldLabel(t('business.register.method'))}
+        <select value={method} onChange={(event) => setMethod(event.target.value)}>
+          {['virement', 'especes', 'cheque', 'ccp', 'carte', 'autre'].map((m) => (
+            <option key={m} value={m}>
+              {t(`business.pilot.methods.${m}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Button type="submit" variant="secondary">
+        {t('business.register.refundSave', { amount: formatAmount(i18n.language, -line.montant, currency) })}
+      </Button>
+    </form>
   );
 }

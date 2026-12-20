@@ -79,10 +79,17 @@ describe('R30 — each public, its own dashboards', () => {
     assert.equal(res.status, 200, JSON.stringify(res.body).slice(0, 300));
     const all = res.body.tableaux.flatMap((board) => board.indicateurs);
     const bySource = (source) => all.find((i) => i.source === source);
-    // 1 000 000 DA invoiced out of the 5 000 000 DA ceiling; IFU 0,5 % (minimum 10 000) + CASNOS 24 000.
-    assert.equal(bySource('aeSeuil')?.reponse.resultat, 0.2);
+    // 1 000 000 DA invoiced, nothing collected yet: 0 % of the ceiling (read against the turnover collected,
+    // 2026-12-20); IFU at its minimum 10 000 + CASNOS 24 000.
+    assert.equal(bySource('aeSeuil')?.reponse.resultat, 0);
     assert.equal(bySource('aeProvision')?.reponse.resultat, 3_400_000);
     assert.ok(!bySource('aeSeuil').reponse.nonSuivi);
+    // 2026-12-20: « Charges par famille » is computed once a purchase is entered (it read « non calculé »: the steering's
+    // list of the same name hid it).
+    const buy = await ae.call('POST', '/documents', { kind: 'purchase', number: 'A-1', label: 'Matériel', issuedAt: new Date().toISOString(), amountExcl: 8_400_000, taxAmount: 1_600_000, currency: 'DZD' });
+    assert.equal(buy.status, 201, JSON.stringify(buy.body).slice(0, 200));
+    const again = (await ae.call('GET', '/tableaux')).body.tableaux.flatMap((board) => board.indicateurs);
+    assert.equal(again.find((i) => i.source === 'chargesParFamille')?.reponse.resultat, 10_000_000); // under the IFU the VAT paid is part of the charge (TTC)
 
     const pmi = await organisation('PUB-07');
     const p = await pmi.call('GET', '/tableaux');

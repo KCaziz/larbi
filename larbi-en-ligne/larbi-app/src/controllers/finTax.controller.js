@@ -2,6 +2,7 @@ import { prisma } from '../config/prisma.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { annualReturn, markFiled, returnCsv, setActivityStart, setRegime, setStartupLabel, taxCalendar, unmarkFiled } from '../services/finTax.service.js';
 import { register, registerCsv } from '../services/finRegister.service.js';
+import { createOwnerMove, deleteOwnerMove, listOwnerMoves, putProAccount } from '../services/finOwnerMoves.service.js';
 
 // R24: the tax calendar and the annual return of an organisation — for its own
 // accountants and, under a « finance » mandate, for its accounting firm.
@@ -50,4 +51,21 @@ export async function getRegister(req, res) {
     return res.send(registerCsv(r));
   }
   return res.json(r);
+}
+
+// 2026-12-20: the owner's money in and out of the activity, the real cash, and the professional account.
+export async function getOwnerMoves(req, res) {
+  res.json(await listOwnerMoves(prisma, await resolve(req, 'smallbooks.read'), req.query));
+}
+
+export async function postOwnerMove(req, res) {
+  res.status(201).json({ mouvement: await createOwnerMove(prisma, await resolve(req, 'payments.write'), req.body) });
+}
+
+export async function deleteOwnerMoveRoute(req, res) {
+  res.json(await deleteOwnerMove(prisma, await resolve(req, 'payments.write'), req.params.id));
+}
+
+export async function putProAccountRoute(req, res) {
+  res.json(await putProAccount(prisma, await resolve(req, 'org.update'), req.body));
 }

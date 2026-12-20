@@ -19,7 +19,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // with a financer only with consent, until a date, revocable. FINCLUDIA grants,
 // assigns and transfers nothing.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const ITEMS = ['activity', 'receivables', 'clients', 'books', 'quality'];
 const inDays = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -72,6 +72,36 @@ export function PassportContent({ passport }) {
             <FigureCard label={t('business.passport.f.topFive')} answer={c.clients.partCinqPremiers} />
           </div>
           <p className="inv-muted inv-note">{t('business.passport.clientsNote', { n: c.clients.nombre })}</p>
+        </>
+      )}
+      {/* 2026-12-20: the auto-entrepreneur's passport — its register, not books it does not keep. */}
+      {c.registre && (
+        <>
+          <h4>{t('business.passport.items.register', { year: c.registre.annee })}</h4>
+          <table className="ledger-table ledger-official" id="passport-register">
+            <tbody>
+              {[
+                ['caImposable', c.registre.caImposable],
+                ['recettes', c.registre.recettes],
+                ['depenses', c.registre.depenses],
+                ['solde', c.registre.solde],
+                ['ifu', c.registre.ifu],
+                ['casnos', c.registre.casnos],
+                ['nonEncaisse', c.registre.nonEncaisse],
+              ].map(([key, value]) => (
+                <tr key={key}>
+                  <th scope="row">{t(`business.passport.register.${key}`)}</th>
+                  <td>{value === null || value === undefined ? '—' : formatAmount(i18n.language, value, id.devise)}</td>
+                </tr>
+              ))}
+              {c.registre.partPlafond !== null && (
+                <tr>
+                  <th scope="row">{t('business.passport.register.plafond')}</th>
+                  <td>{`${Math.round(c.registre.partPlafond * 1000) / 10} %`}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </>
       )}
       {'comptes' in c && (

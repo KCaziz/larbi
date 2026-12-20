@@ -18,7 +18,7 @@ import { CostModelSection } from './CostModel.jsx';
 // Lot Q, 2nd part (2026-12-06, public_cible): depots, transfers and counts (ECR-0261), customer orders
 // (ECR-0262), cost centres (ECR-0263, ECR-0230). Every figure is the server's; this page lays them out.
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date) => new Date(`${date}T08:00:00.000Z`).toISOString();
 const num = (value) => Number(String(value).replace(',', '.'));
 const optionalLabel = (t, key) => fieldLabel(`${t(key)} (${t('business.prod.optional')})`);

@@ -14,7 +14,8 @@ import { recurringBoard } from './finRecurring.service.js';
 import { CASNOS, IFU_AE } from '../constants/finFiscalSocialRules.js';
 import { OPEN_WORK_ORDER } from '../constants/finProduction.js';
 import { moreIndicators } from './finMoreIndicators.service.js';
-import { enteredAnswer, latestEntries } from './finIndicatorEntries.service.js';
+import { enteredAnswer, latestEntries } from './finIndicatorEntries.service.js';
+import { registerFigures } from './finRegister.service.js';
 
 /**
  * R30 (2026-12-03), the client: « chaque dashboard est spécifique, pas de
@@ -185,12 +186,16 @@ async function moreFigures(prisma, ctx, needed, { modules, plan, now }) {
       where: { businessId: business.id, kind: 'sale', docType: { in: ['invoice', 'credit_note'] }, state: 'issued', archivedAt: null, deletedAt: null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, currency },
       select: { docType: true, amountExcl: true, taxAmount: true },
     });
-    // The same turnover as the register (finRegister.service.js): invoiced, credit notes deducted, tax included.
-    const revenue = invoices.length ? sum(invoices, (d) => (d.docType === 'credit_note' ? -1 : 1) * (d.amountExcl + d.taxAmount)) : null;
+    // The same turnover as the register (finRegister.service.js): invoiced, credit notes deducted, excluding tax.
+    const revenue = invoices.length ? sum(invoices, (d) => (d.docType === 'credit_note' ? -1 : 1) * d.amountExcl) : null;
+    // The provision takes the IFU of the register: on the invoices collected less the refunds and credit notes (2026-12-20).
+    const reg = await registerFigures(prisma, business, year);
     const inputs = { annee: year, factures_emises: invoices.length, ca_annee: revenue, plafond: IFU_AE.ceiling };
     const warnings = ['Règle provisoire : taux et plafond de la LF 2026, à confirmer.'];
-    out.aeSeuil = computed('E118', revenue === null ? null : Math.round((revenue / IFU_AE.ceiling) * 10000) / 10000, { inputs, currency, warnings, now });
-    out.aeProvision = computed('E119', revenue === null ? null : Math.max(Math.round(revenue * IFU_AE.rate), IFU_AE.minimum) + CASNOS.aeFlat, { inputs: { ...inputs, taux_ifu: IFU_AE.rate, minimum_ifu: IFU_AE.minimum, forfait_casnos: CASNOS.aeFlat }, currency, warnings, now });
+    // The ceiling against the taxable turnover — collected, less the refunds and credit notes (the client, 2026-12-20).
+    const taxable = reg.caImposable?.net ?? 0;
+    out.aeSeuil = computed('E118', revenue === null ? null : Math.round((taxable / IFU_AE.ceiling) * 10000) / 10000, { inputs: { ...inputs, ca_imposable: taxable }, currency, warnings, now });
+    out.aeProvision = computed('E119', revenue === null || reg.ifu?.montant == null ? null : reg.ifu.montant + CASNOS.aeFlat, { inputs: { ...inputs, base_nette_ifu: reg.ifu?.base?.net ?? null, taux_ifu: IFU_AE.rate, minimum_ifu: IFU_AE.minimum, forfait_casnos: CASNOS.aeFlat }, currency, warnings, now });
     out.aeCotisations = computed('E120', CASNOS.aeFlat, { inputs: { annee: year, forfait_casnos: CASNOS.aeFlat }, currency, warnings, now });
   }
   // test.txt D2: the PMI's capacity, scrap, work orders and standard costs (production steering of the month).
@@ -243,9 +248,12 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
     latestEntries(prisma, business.id),
   ]);
   const needed = new Set(boards.flatMap((board) => board.indicateurs.map((i) => i.source).filter(Boolean)));
-  const bag = {
+  const more = {
     ...(await moreFigures(prisma, ctx, needed, { modules, plan, now })),
     ...(await moreIndicators(prisma, ctx, needed, { modules, operations, patrimony, now })),
+  };
+  const bag = {
+    ...more,
     ...dashboard,
     ...dashboard.pilotage,
     besoin13: plan.besoin,
@@ -253,6 +261,10 @@ export async function publicDashboards(prisma, ctx, { from, to } = {}) {
     ...(projects.length ? projectsFigures(projects, currency, now) : {}),
     ...(patrimony ? { patrimoineNet: patrimony.net } : {}),
   };
+  // 2026-12-20: a computed figure is never hidden by a raw list of the same name (the steering's « chargesParFamille »
+  // is the list of families; the dashboard's is the computed E142) — it read « non calculé » with purchases entered.
+  const isAnswer = (v) => v && typeof v === 'object' && 'resultat' in v;
+  for (const [key, value] of Object.entries(more)) if (isAnswer(value) && !isAnswer(bag[key])) bag[key] = value;
   const answer = (indicator) => {
     // test.txt I.8: an indicator the platform does not compute shows the latest value the organisation entered.
     if (!indicator.source && entries.has(indicator.cle)) return enteredAnswer(entries.get(indicator.cle), currency);

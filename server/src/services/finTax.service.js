@@ -6,6 +6,7 @@ import { afterCut, cutDate } from './finLedger.service.js';
 import { chartOf, statements, trialBalance } from './finLedgerView.js';
 import { listAssets } from './finLedgerClose.service.js';
 import { registerFigures } from './finRegister.service.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 /**
  * R24 (2026-11-30) — the tax side of the books, for the organisation AND its
@@ -220,12 +221,13 @@ export async function annualReturn(prisma, ctx, { year } = {}) {
     devise: ctx.business.currency,
   };
   if (kind === 'g12' && reg) {
-    return { ...base, tableaux: { chiffreAffaires: { realise: reg.chiffreAffaires.facture, anneePrecedente: reg.chiffreAffaires.anneePrecedente, encaisse: reg.chiffreAffaires.encaisse, detail: [] } }, ifu: reg.ifu, seuil: reg.seuil };
+    return { ...base, tableaux: { chiffreAffaires: { realise: reg.chiffreAffaires.facture, anneePrecedente: reg.chiffreAffaires.anneePrecedente, encaisse: reg.chiffreAffaires.encaisse, detail: [] } }, ifu: reg.ifu, seuil: reg.seuil, nonEncaissees: reg.nonEncaissees };
   }
   if (kind === 'g13' && reg) {
-    // BNC: the receipts collected less the expenses paid in the year.
-    const groups = [{ rubrique: 'depensesPayees', montant: reg.totaux.depenses }];
-    return { ...base, tableaux: { recettes: { total: reg.totaux.recettes, detail: [] }, depenses: { total: reg.totaux.depenses, rubriques: groups }, resultat: { beneficeNet: reg.totaux.solde } } };
+    // BNC: the receipts collected less the expenses paid in the year, both excluding tax (2026-12-20, the client); the
+    // VAT collected and the VAT deductible are shown apart: they are owed to (or by) the State, not income or cost.
+    const groups = [{ rubrique: 'depensesPayees', montant: reg.horsTaxe.depenses }];
+    return { ...base, tableaux: { recettes: { total: reg.horsTaxe.recettes, detail: [] }, depenses: { total: reg.horsTaxe.depenses, rubriques: groups }, resultat: { beneficeNet: reg.horsTaxe.solde }, tva: reg.tva } };
   }
   if (kind === 'g12') {
     const turnover = sumOf(year_, ['70'], 'credit');
@@ -285,6 +287,6 @@ export function returnCsv(ret) {
     }
   };
   for (const [table, value] of Object.entries(ret.tableaux ?? {})) walk(table, value);
-  const cell = (v) => (/[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const cell = (v) => { const s = neutralise(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return `${lines.map((row) => row.map(cell).join(';')).join('\n')}\n`;
 }

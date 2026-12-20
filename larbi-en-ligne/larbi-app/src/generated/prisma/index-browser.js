@@ -1296,6 +1296,8 @@ exports.Prisma.FinBusinessScalarFieldEnum = {
   currency: 'currency',
   fiscalYearStartMonth: 'fiscalYearStartMonth',
   taxRegime: 'taxRegime',
+  proAccountBank: 'proAccountBank',
+  proAccountRef: 'proAccountRef',
   startupLabelAt: 'startupLabelAt',
   startupLabelRenewed: 'startupLabelRenewed',
   activityStartedAt: 'activityStartedAt',
@@ -1414,6 +1416,7 @@ exports.Prisma.FinBusinessDocumentScalarFieldEnum = {
   costExcl: 'costExcl',
   category: 'category',
   costNature: 'costNature',
+  ifuNature: 'ifuNature',
   operationId: 'operationId',
   number: 'number',
   label: 'label',
@@ -3778,6 +3781,20 @@ exports.Prisma.FinSignatureScalarFieldEnum = {
   signedAt: 'signedAt'
 };
 
+exports.Prisma.FinBusinessOwnerMoveScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  value: 'value',
+  currency: 'currency',
+  movedAt: 'movedAt',
+  method: 'method',
+  note: 'note',
+  byUserId: 'byUserId',
+  createdAt: 'createdAt',
+  deletedAt: 'deletedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4592,6 +4609,8 @@ exports.Prisma.FinBusinessOrderByRelevanceFieldEnum = {
   activity: 'activity',
   currency: 'currency',
   taxRegime: 'taxRegime',
+  proAccountBank: 'proAccountBank',
+  proAccountRef: 'proAccountRef',
   scope: 'scope',
   source: 'source',
   sourceRef: 'sourceRef',
@@ -4665,6 +4684,7 @@ exports.Prisma.FinBusinessDocumentOrderByRelevanceFieldEnum = {
   relatedId: 'relatedId',
   category: 'category',
   costNature: 'costNature',
+  ifuNature: 'ifuNature',
   operationId: 'operationId',
   number: 'number',
   label: 'label',
@@ -6215,6 +6235,16 @@ exports.Prisma.FinSignatureOrderByRelevanceFieldEnum = {
   userAgent: 'userAgent'
 };
 
+exports.Prisma.FinBusinessOwnerMoveOrderByRelevanceFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  kind: 'kind',
+  currency: 'currency',
+  method: 'method',
+  note: 'note',
+  byUserId: 'byUserId'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -6460,7 +6490,8 @@ exports.Prisma.ModelName = {
   FinFirmApiToken: 'FinFirmApiToken',
   FinFirmWebhook: 'FinFirmWebhook',
   FinFirmWebhookDelivery: 'FinFirmWebhookDelivery',
-  FinSignature: 'FinSignature'
+  FinSignature: 'FinSignature',
+  FinBusinessOwnerMove: 'FinBusinessOwnerMove'
 };
 
 /**

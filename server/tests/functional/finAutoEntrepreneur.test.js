@@ -31,7 +31,7 @@ async function organisation(publicKey) {
   };
   return { call, ok };
 }
-const sale = (issuedAt, amount, taxAmount = 0) => ({ kind: 'sale', label: 'Prestation', issuedAt, amountExcl: DA(amount), taxAmount: DA(taxAmount), currency: 'DZD' });
+const sale = (issuedAt, amount, taxAmount = 0, extra = {}) => ({ kind: 'sale', label: 'Prestation', issuedAt, amountExcl: DA(amount), taxAmount: DA(taxAmount), currency: 'DZD', ...extra });
 const purchase = (issuedAt, excl, tax, number) => ({ kind: 'purchase', number, label: 'Matériel', issuedAt, amountExcl: DA(excl), taxAmount: DA(tax), currency: 'DZD' });
 const pay = (value, receivedAt, method = 'virement') => ({ value: DA(value), receivedAt, currency: 'DZD', method });
 
@@ -68,11 +68,16 @@ describe('auto-entrepreneur — register, no VAT, G12 from the register', () => 
       [`${y}-06-10`, DA(550000), DA(1000000)],
     ]);
     assert.equal(r.depenses[0].mode, 'cheque');
-    // IFU auto-entrepreneur: 950 000 × 0,5 % = 4 750, below the minimum of 10 000.
-    assert.equal(r.ifu.avantMinimum, DA(4750));
+    // IFU auto-entrepreneur (2026-12-20, the client): the invoices collected less the refunds and credit notes — the
+    // 100 000 of expenses are NOT deducted. The credit note of 50 000 came before any payment: no refund.
+    // 1 000 000 × 0,5 % = 5 000, below the minimum of 10 000.
+    assert.deepEqual(r.ifu.base, { encaisse: DA(1000000), remboursements: 0, net: DA(1000000) });
+    assert.equal(r.ifu.avantMinimum, DA(5000));
     assert.equal(r.ifu.montant, DA(10000));
     assert.equal(r.seuil.plafond, DA(5000000));
-    assert.equal(r.seuil.part, 0.19);
+    // The ceiling against the taxable turnover (collected, less refunds and credit notes): 1 000 000 / 5 000 000.
+    assert.equal(r.seuil.base, DA(1000000));
+    assert.equal(r.seuil.part, 0.2);
     assert.equal(r.seuil.depasse, false);
     assert.equal(r.casnos.forfait, DA(24000));
 
@@ -93,12 +98,25 @@ describe('auto-entrepreneur — register, no VAT, G12 from the register', () => 
     await ok('POST', '/documents', sale(`${y}-02-01`, 3000000));
     const r = await ok('GET', `/registre?year=${y}`);
     // 3 000 000 × 0,5 % = 15 000, above the minimum.
-    assert.equal(r.ifu.montant, DA(15000));
+    // Nothing collected yet: a net of 0, the minimum.
     assert.equal(r.totaux.recettes, 0, 'nothing collected yet');
-    await ok('POST', '/documents', sale(`${y}-09-01`, 2200000));
-    const over = await ok('GET', `/registre?year=${y}`);
-    assert.equal(over.chiffreAffaires.facture, DA(5200000));
-    assert.equal(over.seuil.depasse, true);
+    assert.equal(r.ifu.montant, DA(10000));
+    const first = (await ok('GET', '/documents')).documents[0];
+    await ok('POST', `/documents/${first.id}/reglements`, pay(3000000, `${y}-02-10`));
+    // 3 000 000 collected: 15 000, above the minimum.
+    assert.equal((await ok('GET', `/registre?year=${y}`)).ifu.montant, DA(15000));
+    const big = (await ok('POST', '/documents', sale(`${y}-09-01`, 2200000))).document;
+    // Invoiced but not collected: the ceiling is not crossed (the client, 2026-12-20: collected, not invoiced).
+    const invoiced = await ok('GET', `/registre?year=${y}`);
+    assert.equal(invoiced.chiffreAffaires.facture, DA(5200000));
+    assert.equal(invoiced.seuil.depasse, false);
+    await ok('POST', `/documents/${big.id}/reglements`, pay(2200000, `${y}-09-15`));
+    assert.equal((await ok('GET', `/registre?year=${y}`)).seuil.depasse, true, '5 200 000 collected');
+    // A credit note of 300 000 on the paid invoice — a refund — brings it back under the ceiling.
+    await ok('POST', `/documents/${big.id}/avoirs`, { issuedAt: `${y}-10-01`, amountExcl: DA(300000) });
+    const back = await ok('GET', `/registre?year=${y}`);
+    assert.equal(back.seuil.base, DA(4900000));
+    assert.equal(back.seuil.depasse, false);
   });
 });
 
@@ -112,17 +130,20 @@ describe('other organisations without accounts', () => {
     const g13 = await ok('GET', `/fiscalite/liasse?year=${y}`);
     assert.equal(g13.modele, 'g13');
     assert.equal(g13.source, 'registre');
-    assert.equal(g13.tableaux.recettes.total, DA(357000));
+    // 2026-12-20 (the client): excluding tax — 357 000 collected = 300 000 + 57 000 of VAT owed to the State.
+    assert.equal(g13.tableaux.recettes.total, DA(300000));
     assert.equal(g13.tableaux.depenses.total, DA(50000));
-    assert.equal(g13.tableaux.resultat.beneficeNet, DA(307000));
+    assert.equal(g13.tableaux.resultat.beneficeNet, DA(250000));
+    assert.deepEqual(g13.tableaux.tva, { collectee: DA(57000), deductible: 0, nette: DA(57000) });
   });
 
   test('an IFU micro-enterprise: no VAT on sales; the IFU at the rate of the nature of the activity', async () => {
     const { call, ok } = await organisation('PUB-05');
     assert.equal((await call('POST', '/documents', sale(`${y}-02-01`, 100000, 19000))).body.error.details.reason, 'noVatUnderIfu');
-    await ok('POST', '/documents', sale(`${y}-02-01`, 100000));
+    const d = (await ok('POST', '/documents', sale(`${y}-02-01`, 100000))).document;
+    await ok('POST', `/documents/${d.id}/reglements`, pay(100000, `${y}-02-05`));
     const r = await ok('GET', `/registre?year=${y}`);
-    // The test account declared a service activity: 100 000 × 12 % = 12 000, below the minimum of 30 000.
+    // The test account declared a service activity: a net of 100 000 × 12 % = 12 000, below the minimum of 30 000.
     assert.equal(r.ifu.bareme, 'general');
     assert.equal(r.ifu.taux, 0.12);
     assert.equal(r.ifu.avantMinimum, DA(12000));
@@ -132,14 +153,37 @@ describe('other organisations without accounts', () => {
 });
 
 describe('the indicative IFU', () => {
-  test('rates by nature, minimum, and no rate without the nature', async () => {
+  test('on the collected turnover less refunds and credit notes, rates by part, mixed activity, minimum', async () => {
     const { indicativeIfu } = await import('../../src/services/finRegister.service.js');
-    assert.equal(indicativeIfu({ publicKey: 'PUB-05', nature: 'commerce' }, DA(1000000)).montant, DA(50000));
-    assert.equal(indicativeIfu({ publicKey: 'PUB-05', nature: 'services' }, DA(1000000)).montant, DA(120000));
-    assert.equal(indicativeIfu({ publicKey: 'PUB-05', nature: 'commerce' }, DA(400000)).montant, DA(30000));
-    const unknown = indicativeIfu({ publicKey: 'PUB-05', nature: null }, DA(1000000));
+    const ifu = (encaisse, remboursements, receipts) => indicativeIfu({ publicKey: 'PUB-05' }, { encaisse: DA(encaisse), remboursements: DA(remboursements), receipts: Object.fromEntries(Object.entries(receipts).map(([k, v]) => [k, DA(v)])) });
+    assert.equal(ifu(1000000, 0, { biens: 1000000 }).montant, DA(50000));
+    assert.equal(ifu(1000000, 0, { services: 1000000 }).montant, DA(120000));
+    assert.equal(ifu(1200000, 200000, { services: 1200000 }).montant, DA(120000), 'net 1 000 000 × 12 %');
+    assert.equal(ifu(400000, 0, { biens: 400000 }).montant, DA(30000), 'minimum');
+    assert.equal(ifu(300000, 500000, { biens: 300000 }).montant, DA(30000), 'a negative net is 0: the minimum');
+    // Mixed (the guide's case): 2 000 000 of goods and 1 000 000 of services collected, nothing paid: 100 000 + 120 000.
+    const mixed = ifu(3000000, 0, { biens: 2000000, services: 1000000 });
+    assert.equal(mixed.montant, DA(220000));
+    assert.deepEqual(mixed.ventilation.map((p) => [p.partie, p.base, p.montant]), [['biens', DA(2000000), DA(100000)], ['services', DA(1000000), DA(120000)]]);
+    // With 600 000 refunded: a net of 2 400 000 shared 2/3 – 1/3 → 1 600 000 × 5 % + 800 000 × 12 % = 80 000 + 96 000.
+    assert.equal(ifu(3000000, 600000, { biens: 2000000, services: 1000000 }).montant, DA(176000));
+    const unknown = ifu(1000000, 0, { inconnue: 1000000 });
     assert.equal(unknown.montant, null);
     assert.equal(unknown.manque, 'nature');
-    assert.equal(indicativeIfu({ publicKey: 'PUB-02', nature: 'services' }, DA(4000000)).montant, DA(20000));
+    assert.equal(indicativeIfu({ publicKey: 'PUB-02' }, { encaisse: DA(4000000), remboursements: 0 }).montant, DA(20000));
+  });
+
+  test('a mixed IFU micro-enterprise: each sale says goods or services', async () => {
+    const { call, ok } = await organisation('PUB-05');
+    const g = (await ok('POST', '/documents', sale(`${y}-03-01`, 2000000, 0, { ifuNature: 'biens' }))).document;
+    const sv = (await ok('POST', '/documents', sale(`${y}-03-02`, 1000000))).document;
+    await ok('POST', `/documents/${g.id}/reglements`, pay(2000000, `${y}-03-10`));
+    await ok('POST', `/documents/${sv.id}/reglements`, pay(1000000, `${y}-03-11`));
+    const r = await ok('GET', `/registre?year=${y}`);
+    assert.deepEqual(r.ifu.encaissementsParPartie, { biens: DA(2000000), services: DA(1000000), inconnue: 0 }, 'the second sale takes the activity of the profile (services)');
+    assert.equal(r.ifu.montant, DA(220000));
+    const g12 = await ok('GET', `/fiscalite/liasse?year=${y}`);
+    assert.equal(g12.ifu.montant, DA(220000));
+    assert.equal((await call('POST', '/documents', { kind: 'purchase', number: 'X-1', label: 'Achat', issuedAt: `${y}-03-01`, amountExcl: DA(10), taxAmount: 0, currency: 'DZD', ifuNature: 'biens' })).body.error.details.reason, 'ifuNatureForSales');
   });
 });

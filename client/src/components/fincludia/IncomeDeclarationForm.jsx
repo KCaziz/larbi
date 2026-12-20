@@ -11,7 +11,7 @@ import { LabelHint, fieldLabel } from '../../lib/fieldLabel.jsx';
 
 const FREQUENCIES = ['mensuel', 'hebdomadaire', 'trimestriel', 'semestriel', 'annuel'];
 const CASH_TYPE = 'AC-01';
-const todayKey = () => new Date().toISOString().slice(0, 10);
+const todayKey = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 // Declaring an income, the same way everywhere (recette R11-13): « Revenus »
 // and « Premiers pas » both use this form. Four questions in order — what,

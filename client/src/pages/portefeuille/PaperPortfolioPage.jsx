@@ -230,7 +230,7 @@ function PositionsSection({ t, language, view, formulas, currency, run, marketPr
 function InstrumentForm({ t, currency, run, onDone }) {
   const [label, setLabel] = useState('');
   const [price, setPrice] = useState('');
-  const [markedAt, setMarkedAt] = useState(() => new Date().toISOString().slice(0, 10));
+  const [markedAt, setMarkedAt] = useState(() => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10));
   const [error, setError] = useState(null);
 
   async function submit(event) {

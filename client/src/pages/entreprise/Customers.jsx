@@ -21,7 +21,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 export const CLIENT_CATEGORIES = ['particulier', 'professionnel', 'revendeur', 'administration', 'autre'];
 const CHANNELS = ['email', 'telephone', 'sms', 'courrier', 'visite', 'autre'];
 const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 /**
  * Send a sale; when the server answers that it takes the client beyond its

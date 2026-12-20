@@ -559,7 +559,7 @@ function ExpenseReceipt({ t, spaceId, expense, run }) {
 }
 
 export function ExpenseForm({ t, spaceId, currency, members, references, run, onDone, confirmRecurrence = false, initialLabel = '', initialValue = '' }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const [label, setLabel] = useState(initialLabel);
   const [value, setValue] = useState(initialValue);
   const [date, setDate] = useState(today);
@@ -755,7 +755,7 @@ export function ExpenseForm({ t, spaceId, currency, members, references, run, on
 }
 
 export function SettlementForm({ t, spaceId, currency, members, run, onDone }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const [fromId, setFromId] = useState(members[0]?.id ?? '');
   const [toId, setToId] = useState(members[1]?.id ?? members[0]?.id ?? '');
   const [value, setValue] = useState('');

@@ -3,7 +3,8 @@ import { journal } from './finOrganization.service.js';
 import { pilotFigures, stockLots, stockValue } from './finBusinessPilot.service.js';
 import { isIssuedInvoice } from './finBusinessView.service.js';
 import { buildProductionView, loadAll } from './finProduction.service.js';
-import { CAPEX_KINDS, CAPEX_STATUSES, DOWNTIME_KINDS, PLANNED_DOWNTIME_KINDS, PRODUCTION_CALENDARS, WORKING_DAYS_DEFAULT } from '../constants/finProduction.js';
+import { CAPEX_KINDS, CAPEX_STATUSES, DOWNTIME_KINDS, PLANNED_DOWNTIME_KINDS, PRODUCTION_CALENDARS, WORKING_DAYS_DEFAULT } from '../constants/finProduction.js';
+import { neutralise } from '../utils/csvSafe.js';
 
 /**
  * Lot P, 2nd part (2026-12-06): the PMI's steering, on the screens of 07_FINCLUDIA_PMI.xlsx.
@@ -536,7 +537,7 @@ export async function capacityCsv(prisma, ctx, query = {}) {
   const data = { ...(await loadSteering(prisma, ctx.business.id)), business: ctx.business };
   const rows = capacityRows(data, buildProductionView(data, { withValues: false }), month);
   const head = ['mois', 'ligne', 'heures_disponibles', 'arrets_planifies', 'arrets_non_planifies', 'heures_utilisees', 'charge_projetee', 'capacite_libre', 'taux_utilisation', 'taux_charge', 'disponibilite', 'utilisation_capacite', 'efficacite_globale', 'goulot'];
-  const cell = (v) => (v === null || v === undefined ? '' : /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const cell = (v) => { if (v === null || v === undefined) return ''; const s = neutralise(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const lines = rows.map((r) => [month, r.nom, r.heuresDisponibles, r.arretsPlanifies, r.arretsNonPlanifies, r.heuresUtilisees, r.chargeProjetee, r.capaciteLibre, r.tauxUtilisation, r.tauxCharge, r.disponibilite, r.utilisationCapacite, r.efficaciteGlobale, r.goulot ? 'oui' : ''].map(cell).join(';'));
   return `﻿${[head.join(';'), ...lines].join('\n')}\n`;
 }

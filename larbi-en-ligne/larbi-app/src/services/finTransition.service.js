@@ -1,4 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
+import { registerFigures } from './finRegister.service.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
 import { confirmedValue } from './regulatoryParams.service.js';
@@ -78,14 +79,18 @@ export function targetsOf(current) {
 
 const yearBounds = (year) => ({ gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) });
 
-/** The turnover of the year from the issued sale invoices, net of the credit notes (HT); null without any. */
+/**
+ * The turnover of the year read against the ceiling; null without any sale invoice. 2026-12-20 (the client: « pour le
+ * plafond, pas facturé : encaissé, avec soustraction des avoirs et des remboursements des contrats annulés »): the
+ * taxable turnover of the register — the invoices collected, excluding tax, less the refunds and credit notes.
+ */
 async function invoicedRevenue(prisma, business, year) {
   const docs = await prisma.finBusinessDocument.findMany({
     where: { businessId: business.id, kind: 'sale', docType: { in: ['invoice', 'credit_note'] }, state: 'issued', currency: business.currency, issuedAt: yearBounds(year), archivedAt: null, deletedAt: null },
     select: { docType: true, amountExcl: true },
   });
   if (!docs.length) return null;
-  return docs.reduce((sum, d) => sum + (d.docType === 'credit_note' ? -d.amountExcl : d.amountExcl), 0);
+  return (await registerFigures(prisma, business, year)).caImposable.net;
 }
 
 /** The regulatory values this screen may use: null when not confirmed (never the candidate). */
