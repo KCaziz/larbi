@@ -6099,7 +6099,14 @@
         "refundTooLarge": "Ce remboursement dépasse ce qui a été encaissé au-delà du nouveau montant de la facture ({{outstanding}} au plus, en centimes).",
         "openingExists": "Le solde de départ est déjà enregistré. Supprimez-le pour le corriger.",
         "withdrawalTooLarge": "Ce retrait dépasse la trésorerie de l’activité à cette date.",
-        "moveNotFound": "Ce mouvement n’existe plus."
+        "moveNotFound": "Ce mouvement n’existe plus.",
+        "costOnlyForDebt": "Seule une dette a un coût et une durée.",
+        "fundsFromPlan": "Les fonds confirmés viennent du plan de financement.",
+        "fundingNotFound": "Cette source n’existe plus.",
+        "formNotForInvest": "Cette forme ne fait pas partie du parcours d’investissement.",
+        "pieceNotInPath": "Cette pièce ne fait pas partie de ce parcours.",
+        "investEntriesMissing": "Renseignez d’abord le type de projet.",
+        "tooManyPublics": "Six publics au plus sont suivis."
       },
       "print": {
         "action": "Imprimer ou enregistrer en PDF",
@@ -6114,7 +6121,8 @@
         "statisticalId": "NIS",
         "amountExcl": "Montant hors taxe",
         "paid": "Déjà réglé",
-        "left": "Reste à payer"
+        "left": "Reste à payer",
+        "ifuMention": "TVA non applicable – régime IFU."
       },
       "fx": {
         "currency": "Devise de la facture",
@@ -6186,7 +6194,9 @@
         "risks": "Dette et couverture",
         "transition": "Évolution du statut",
         "patrimony": "Patrimoine",
-        "investors": "Investisseurs"
+        "investors": "Investisseurs",
+        "formalities": "Démarches",
+        "invest": "Investir en Algérie"
       },
       "homes": {
         "PUB-01": "Profession libérale : honoraires, créances, trésorerie",
@@ -6734,7 +6744,72 @@
       "noHypothesis": "Aucune hypothèse",
       "restsOn": "repose sur « {{statement}} » ({{status}})",
       "blocked": "Bloqué",
-      "blockedBy": "bloqué : l'hypothèse « {{statement}} » a été invalidée le {{date}} — {{result}}"
+      "blockedBy": "bloqué : l'hypothèse « {{statement}} » a été invalidée le {{date}} — {{result}}",
+      "funding": {
+        "title": "Plan de financement",
+        "intro": "Le besoin du projet (budget + fonds de roulement de départ) face à ses sources : ce qui est reçu, confirmé ou seulement prévu. Une source en devise est convertie à son cours daté. FINCLUDIA ne déplace aucun fonds.",
+        "bfr": "Fonds de roulement de départ",
+        "bfrHint": "Stocks, premières charges et délais clients à financer avant les premières recettes.",
+        "saveBfr": "Enregistrer",
+        "need": "Besoin total",
+        "secured": "Reçu + confirmé",
+        "gap": "Financement manquant",
+        "ifPlanned": "Si tout le prévu arrive",
+        "surplus": "Excédent de {{amount}}",
+        "missingRates_one": "Une source en devise n’a pas de cours : les totaux ne sont pas calculés.",
+        "missingRates_other": "{{count}} sources en devise n’ont pas de cours : les totaux ne sont pas calculés.",
+        "mixLine": "Répartition : fonds propres et associés {{own}} · dettes {{debt}} · aides publiques {{grant}}",
+        "instalments": "mensualités des dettes ≈ {{amount}}",
+        "instalment": "≈ {{amount}} par mois ({{rate}} sur {{months}} mois)",
+        "none": "Aucune source pour l’instant : ajoutez l’apport, le crédit ou l’aide prévus.",
+        "expected": "prévu le {{date}}",
+        "statuses": {
+          "planned": "Prévue",
+          "confirmed": "Confirmée",
+          "received": "Reçue"
+        },
+        "kinds": {
+          "apport_devises": "Apport en devises (depuis l’étranger)",
+          "apport_dinars": "Apport en dinars",
+          "associe": "Apport d’un associé",
+          "credit": "Crédit bancaire",
+          "islamique": "Financement islamique",
+          "leasing": "Leasing (crédit-bail)",
+          "aide_publique": "Dispositif public (aide, subvention)",
+          "autre": "Autre source"
+        },
+        "examples": {
+          "apport_devises": "Ex. Épargne en France",
+          "apport_dinars": "Ex. Compte en dinars",
+          "associe": "Ex. Apport de mon frère",
+          "credit": "Ex. Crédit d’investissement",
+          "islamique": "Ex. Mourabaha équipement",
+          "leasing": "Ex. Crédit-bail machine",
+          "aide_publique": "Ex. Dispositif d’aide à la création",
+          "autre": "Ex. Prêt familial"
+        },
+        "delete": "Retirer",
+        "deleteConfirm": "Retirer la source « {{label}} » du plan ?",
+        "deleted": "Source retirée.",
+        "saved": "Source mise à jour.",
+        "added": "Source ajoutée.",
+        "calendarTitle": "Calendrier des entrées",
+        "month": "Mois",
+        "inflows": "Entrées",
+        "cumul": "Cumul",
+        "stillLacking": "Manque encore",
+        "coveredAt": "Besoin couvert en {{month}}.",
+        "notCovered": "Le besoin n’est pas encore couvert par les sources datées.",
+        "undated_one": "1 source sans date n’est pas placée",
+        "undated_other": "{{count}} sources sans date ne sont pas placées",
+        "newTitle": "Ajouter une source",
+        "kind": "Type de source",
+        "expectedAt": "Date prévue (facultatif)",
+        "costRate": "Coût annuel en %",
+        "months": "Durée en mois",
+        "add": "Ajouter la source",
+        "islamicHint": "Mourabaha, ijara… : indiquez la marge annuelle de la banque comme coût ; la mensualité est indicative."
+      }
     },
     "tools": {
       "years": "{{n}} an(s)",
@@ -8320,7 +8395,17 @@
         "ifu": "IFU indicatif",
         "casnos": "CASNOS",
         "nonEncaisse": "Factures non encaissées",
-        "plafond": "Part du plafond utilisée"
+        "plafond": "Part du plafond utilisée",
+        "caFacture": "Chiffre d’affaires facturé net",
+        "marge": "Marge de trésorerie d’activité",
+        "tauxMarge": "Taux de marge",
+        "fluxNets": "Flux nets de trésorerie de l’année",
+        "tresorerie": "Trésorerie à la date de fin",
+        "creances": "Clients : reste à encaisser",
+        "creancesEchues": "dont en retard",
+        "dettes": "Fournisseurs : reste à payer",
+        "dettesEchues": "dont en retard",
+        "excedent": "Excédent après IFU, CASNOS et intérêts"
       }
     },
     "financing": {
@@ -9854,7 +9939,22 @@
         "capitalCertificate": "Attestation de dépôt du capital"
       },
       "labelRequired": "SPAS : réservée aux startups labellisées ; avec le label, exonérée {{years}} ans (+ {{renewal}} si renouvelé).",
-      "labelOption": "Avec un label Startup : exonérée {{years}} ans (+ {{renewal}} si renouvelé)."
+      "labelOption": "Avec un label Startup : exonérée {{years}} ans (+ {{renewal}} si renouvelé).",
+      "evolution": {
+        "title": "Faire évoluer le statut de l’organisation",
+        "intro": "Une fois la décision prise et les démarches faites, l’organisation passe à sa nouvelle structure à une date du mois en cours. C’est la même organisation : ses factures, règlements et soldes continuent.",
+        "target": "Nouvelle structure",
+        "date": "Date d’effet",
+        "reason": "Décision ou motif (par exemple : plafond dépassé, création de la SARL)",
+        "effects": "Effets : les mois avant cette date sont clôturés (l’historique d’auto-entrepreneur, son registre, son rapport et son passeport restent consultables tels quels) ; les factures encore ouvertes se règlent sous le nouveau statut, sans être recopiées ; le régime fiscal et les écrans suivent la nouvelle structure.",
+        "confirm": "Je confirme le passage à « {{target}} » à cette date.",
+        "submit": "Faire évoluer le statut",
+        "done": "Le statut de l’organisation a évolué.",
+        "space": {
+          "PUB-05": "Espace après le changement : Micro-entreprise (moins de 10 personnes et moins de 40 millions DA de chiffre d'affaires, d'après votre profil). Au-delà, l'organisation passe en espace PME.",
+          "PUB-06": "Espace après le changement : PME (10 personnes ou plus, ou plus de 40 millions DA de chiffre d'affaires, d'après votre profil)."
+        }
+      }
     },
     "debt": {
       "title": "Dette et couverture",
@@ -10409,6 +10509,33 @@
         "echue": "Échue, non payée",
         "a_rembourser": "À rembourser",
         "annulee": "Annulée par avoir"
+      },
+      "settle": "Régler",
+      "settlePick": "Choisir {{piece}} pour un règlement groupé",
+      "settleIntro": "Un seul règlement pour {{count}} facture(s), chacune pour son reste dû : {{amount}}.",
+      "settleSave": "Enregistrer le règlement de {{amount}}",
+      "closing": {
+        "title": "Clôture de l’exercice {{year}}",
+        "closed": "Exercice clôturé le {{date}} : plus aucune saisie datée de cette année. Une correction se fait par un nouvel événement (avoir, remboursement) dans une période ouverte.",
+        "open": "Exercice terminé, pas encore clôturé. Vérifiez les points ci-dessous, puis clôturez : vous seul pouvez le faire, sans visa d’un cabinet.",
+        "notOver": "L’exercice n’est pas terminé : il se clôture après le 31 décembre.",
+        "lastReopen": "Dernière réouverture le {{date}} : {{reason}}",
+        "checks": {
+          "opening": "Solde de départ du compte non saisi : la trésorerie part de 0.",
+          "openingOk": "Solde de départ saisi.",
+          "receivables": "Clients : {{amount}} restent à encaisser (ils passent sur l’année suivante).",
+          "receivablesOk": "Aucune créance client ouverte.",
+          "payables": "Fournisseurs : {{amount}} restent à payer.",
+          "payablesOk": "Aucune dette fournisseur ouverte.",
+          "refunds": "{{amount}} restent à rembourser après des avoirs.",
+          "refundsOk": "Aucun remboursement en attente."
+        },
+        "confirm": "Je confirme la clôture de l’exercice {{year}} (le registre, le rapport et les déclarations sont vérifiés).",
+        "close": "Clôturer l’exercice {{year}}",
+        "done": "Exercice clôturé.",
+        "reason": "Motif de la réouverture",
+        "reopen": "Rouvrir l’exercice",
+        "reopenDone": "Exercice rouvert."
       }
     },
     "signature": {
@@ -10539,8 +10666,8 @@
       "state": "État",
       "closing": "Situation de fin d’exercice {{year}}",
       "cash": "Trésorerie réelle au 31 décembre",
-      "receivables": "Reste à encaisser (clients)",
-      "payables": "Reste à payer (fournisseurs)",
+      "receivables": "Clients : reste à encaisser",
+      "payables": "Fournisseurs : reste à payer",
       "notCollected": "Factures non encaissées au 31 décembre",
       "notCollectedLine": "{{count}} facture(s), reste dû {{due}} : elles entreront dans le chiffre d’affaires de l’année de leur encaissement.",
       "growth": "Passage à un niveau supérieur",
@@ -10550,10 +10677,23 @@
       "near": "Vous approchez du plafond : préparez le passage à un statut supérieur.",
       "under": "Vous êtes sous le plafond.",
       "openTransition": "Voir le passage à un statut supérieur",
-      "openRegister": "Ouvrir le registre"
+      "openRegister": "Ouvrir le registre",
+      "management": "Gestion et trésorerie",
+      "collectedNet": "Chiffre d’affaires encaissé net",
+      "expensesNet": "Dépenses d’activité payées nettes (TVA comprise)",
+      "margin": "Marge de trésorerie d’activité (taux)",
+      "noRate": "taux non calculable",
+      "ownerMoney": "Apports / retraits personnels",
+      "loans": "Emprunts reçus / capital remboursé",
+      "paidObligations": "IFU, CASNOS et intérêts payés",
+      "surplus": "Excédent après obligations",
+      "cashOpening": "Trésorerie au début de l’année",
+      "cashFlows": "Entrées / sorties de l’année",
+      "cashEnd": "Trésorerie à la fin de l’année",
+      "cashEndLine": "{{total}} (banque {{bank}}, caisse {{till}}), variation {{change}}"
     },
     "ownerMoves": {
-      "title": "Votre argent personnel et l’argent de l’activité",
+      "title": "Argent personnel et mouvements hors activité",
       "intro": "Votre capital personnel (apports et retraits) est séparé des rentrées de l’activité : il ne change ni votre chiffre d’affaires ni le résultat de l’activité. Le solde de départ n’est à saisir que si votre compte auto-entrepreneur avait déjà un solde.",
       "list": "Mouvements du titulaire",
       "date": "Date",
@@ -10569,9 +10709,16 @@
       "saved": "Mouvement enregistré.",
       "deleted": "Mouvement supprimé.",
       "kinds": {
-        "solde_initial": "Solde du compte auto-entrepreneur (s’il existe)",
+        "solde_initial": "Solde de départ d’un compte (banque/CCP ou caisse)",
         "apport": "Apport personnel",
-        "retrait": "Retrait personnel"
+        "retrait": "Retrait personnel",
+        "emprunt": "Emprunt reçu",
+        "remb_emprunt": "Remboursement du capital emprunté",
+        "interets": "Intérêts et frais financiers",
+        "impot": "Impôt payé (IFU)",
+        "cotisation": "Cotisation CASNOS payée",
+        "vers_caisse": "Transfert de la banque vers la caisse",
+        "vers_banque": "Transfert de la caisse vers la banque"
       },
       "methods": {
         "bank": "Banque",
@@ -10581,9 +10728,16 @@
         "other": "Autre"
       },
       "hints": {
-        "solde_initial": "Seulement si votre compte bancaire ou CCP d’auto-entrepreneur avait déjà un solde au début du suivi. Sinon, ne saisissez rien.",
+        "solde_initial": "Seulement si le compte bancaire, CCP ou la caisse de l’activité avait déjà un solde au début du suivi. Choisissez « Espèces » pour la caisse. Sinon, ne saisissez rien.",
         "apport": "De l’argent personnel mis dans l’activité (par exemple pour payer un achat). Ce n’est pas une recette.",
-        "retrait": "De l’argent de l’activité pris pour vous. Ce n’est pas une dépense de l’activité."
+        "retrait": "De l’argent de l’activité pris pour vous. Ce n’est pas une dépense de l’activité.",
+        "emprunt": "L’argent d’un prêt reçu sur le compte de l’activité. Ce n’est pas une recette.",
+        "remb_emprunt": "La part du capital remboursée sur un prêt. Ce n’est pas une dépense de l’activité ; les intérêts se saisissent à part.",
+        "interets": "Les intérêts et frais d’un prêt ou du compte. Ils sont déduits de l’excédent, pas de la marge d’activité.",
+        "impot": "L’IFU effectivement payé. Il est déduit de l’excédent, pas de la marge d’activité.",
+        "cotisation": "La cotisation CASNOS effectivement payée. Elle est déduite de l’excédent, pas de la marge d’activité.",
+        "vers_caisse": "De l’argent retiré du compte pour la caisse : la trésorerie totale ne change pas.",
+        "vers_banque": "Des espèces de la caisse versées sur le compte : la trésorerie totale ne change pas."
       },
       "cash": {
         "title": "Trésorerie réelle de l’activité au {{date}}",
@@ -10597,13 +10751,22 @@
         "activityPart": "Rentrées et sorties de l’activité",
         "capitalPart": "Capital personnel du titulaire (hors activité)",
         "activite": "Trésorerie issue de l’activité",
-        "capital": "Solde du capital personnel"
+        "capital": "Solde du capital personnel",
+        "financingPart": "Financement et obligations (hors activité)",
+        "emprunt": "Emprunts reçus",
+        "remb_emprunt": "Capital remboursé",
+        "interets": "Intérêts et frais financiers",
+        "impot": "Impôts payés (IFU)",
+        "cotisation": "Cotisations CASNOS payées",
+        "financing": "Solde du financement et des obligations",
+        "banque": "dont banque / CCP",
+        "caisse": "dont caisse"
       }
     },
     "aeActivity": {
       "title": "Votre activité en {{year}}",
-      "invoiced": "Chiffre d’affaires facturé (factures émises, hors taxe)",
-      "collected": "Chiffre d’affaires encaissé (base de l’IFU et du plafond)",
+      "invoiced": "Chiffre d’affaires facturé net (suivi commercial)",
+      "collected": "Chiffre d’affaires encaissé net",
       "toCollect": "Reste à encaisser sur vos factures",
       "ceilingShare": "Part du plafond de {{ceiling}}",
       "explain": "Une facture émise compte d’abord dans le chiffre d’affaires facturé ; elle entre dans le chiffre d’affaires encaissé, qui sert à l’IFU et au plafond, au moment où elle est réglée.",
@@ -10613,6 +10776,201 @@
         "step90": "Alerte : {{pct}} % du plafond de {{ceiling}} ; il ne reste que {{rest}}. Le passage à un statut supérieur est à engager.",
         "reached": "Plafond atteint : {{pct}} % de {{ceiling}}. Toute nouvelle recette le dépasse.",
         "over": "Plafond dépassé de {{over}} ({{pct}} % de {{ceiling}}) : vous sortez du régime de l’auto-entrepreneur, le passage à un statut supérieur est obligatoire."
+      },
+      "cash": "Trésorerie réelle",
+      "cashSplit": "banque {{bank}} · caisse {{till}} · variation {{change}}",
+      "receivables": "Clients : reste à encaisser",
+      "payables": "Fournisseurs : reste à payer",
+      "overdue": "dont échu {{amount}}",
+      "surplus": "Excédent après IFU, CASNOS et intérêts",
+      "toRefund": "À rembourser après un avoir : {{clients}} à vos clients, {{suppliers}} attendus de vos fournisseurs. Le chiffre d’affaires ne baisse qu’au remboursement effectif.",
+      "margin": {
+        "title": "Marge de trésorerie d’activité",
+        "noRate": "taux non calculable",
+        "open": "Voir le détail de la marge",
+        "caption": "Marge de trésorerie d’activité {{year}}",
+        "receipts": "Recettes nettes encaissées (remboursements déduits)",
+        "expenses": "Dépenses d’activité payées, TVA comprise",
+        "rate": "Taux de marge",
+        "explain": "Marge = recettes encaissées nettes − dépenses d’activité payées. Hors IFU, CASNOS, emprunts, investissements et argent personnel : ce n’est pas un bénéfice comptable.",
+        "openRegister": "Ouvrir le registre"
+      },
+      "periodChoice": "Période",
+      "periods": {
+        "annee": "Année en cours",
+        "mois": "Mois en cours",
+        "precedente": "Année précédente",
+        "perso": "Personnalisée"
+      },
+      "from": "Du",
+      "to": "Au",
+      "periodLine": "Du {{from}} au {{to}}, en DA, chiffres à jour au {{date}}. L’IFU et le plafond restent ceux de l’année."
+    },
+    "paymentReference": "Référence bancaire (facultatif)",
+    "paymentReferenceHint": "n° de virement, de chèque…",
+    "statusHistory": {
+      "title": "Évolution du statut",
+      "date": "Date d’effet",
+      "from": "Ancien statut",
+      "to": "Nouveau statut",
+      "reason": "Décision",
+      "note": "L’historique antérieur à chaque date reste consultable tel quel (registre, rapport et passeport d’auto-entrepreneur dans Comptabilité, en choisissant l’année)."
+    },
+    "invest": {
+      "title": "Investir en Algérie",
+      "intro": "Préparez les démarches de votre projet en Algérie depuis l'étranger : le parcours, les pièces à obtenir et les interlocuteurs, selon le type de projet, la forme choisie et votre pays de résidence.",
+      "disclaimer": "Arbre administratif indicatif, établi d'après le Référentiel Algérie 2026 : il ne garantit aucune éligibilité. Les procédures peuvent changer : vérifiez chaque étape auprès de l'organisme concerné.",
+      "choose": "Choisir…",
+      "typeProjet": "Type de projet",
+      "statut": "Avancement du projet",
+      "region": "Wilaya du projet",
+      "apport": "Apport personnel",
+      "paysResidence": "Pays de résidence",
+      "forme": "Forme juridique envisagée",
+      "avantages": "Je compte demander les avantages de l'investissement (enregistrement à l'AAPI)",
+      "see": "Voir les démarches",
+      "saved": "Parcours mis à jour.",
+      "pieceSaved": "Pièce mise à jour.",
+      "readOnlyEmpty": "Le parcours n'a pas encore été préparé par le titulaire.",
+      "missing": "À compléter : {{fields}}.",
+      "empty": "Renseignez le projet puis « Voir les démarches » : le parcours s'affiche ici.",
+      "statuses": {
+        "idee": "Idée",
+        "preparation": "En préparation",
+        "en_cours": "En cours de réalisation",
+        "realise": "Réalisé"
+      },
+      "summary": "{{type}} · wilaya : {{region}} · résidence : {{country}} · {{form}} · apport {{amount}}",
+      "completeness": "Dossier complet à {{value}} — pièces obtenues : {{done}} / {{total}}",
+      "updated": "mis à jour le {{date}}",
+      "pathTitle": "Le parcours, étape par étape",
+      "contactsOf": "Interlocuteurs :",
+      "steps": {
+        "residence": {
+          "title": "Qualifier votre situation",
+          "text": "Nationalité, résidence fiscale et résidence au sens des changes : elles décident de votre compte bancaire, de vos apports et de vos impôts."
+        },
+        "mandataire": {
+          "title": "Désigner un mandataire sur place",
+          "text": "Une procuration (notariée, ou établie au consulat d'Algérie) permet à une personne de confiance d'accomplir les démarches en votre absence."
+        },
+        "secteur": {
+          "title": "Vérifier l'activité et ses restrictions",
+          "text": "Le code d'activité, les activités réglementées et, pour une forme étrangère, la règle des 51 % nationaux résidents dans les secteurs stratégiques et l'import-revente."
+        },
+        "aapi": {
+          "title": "Agence algérienne de promotion de l'investissement",
+          "text": "Pour bénéficier des avantages, l'investissement est enregistré à l'AAPI avant sa réalisation. Sans avantages demandés, cette étape est facultative."
+        },
+        "banque": {
+          "title": "Banque et apports",
+          "text": "Compte en dinars ou en devises, preuve de l'origine des fonds et avis de crédit de chaque apport. Garder ces preuves : elles comptent pour un éventuel transfert futur."
+        },
+        "foncier": {
+          "title": "Terrain ou bien immobilier",
+          "text": "Titre de propriété, acte notarié ou concession ; vérifier sa publication à la conservation foncière avant tout paiement."
+        },
+        "autorisations": {
+          "title": "Autorisations du projet",
+          "text": "Selon le projet : permis de construire, carte d'agriculteur, agrément d'une activité réglementée ou d'un bureau de liaison."
+        },
+        "creation": {
+          "title": "Créer l'entreprise",
+          "text": "Statuts pour une société, inscription au registre du commerce (ou carte d'auto-entrepreneur), puis numéros fiscal (NIF) et statistique (NIS)."
+        },
+        "social": {
+          "title": "Sécurité sociale",
+          "text": "Affiliation du dirigeant non salarié à la CASNOS et, dès le premier salarié, déclaration à la CNAS."
+        },
+        "exploitation": {
+          "title": "Exploitation",
+          "text": "Activer seulement les déclarations du régime retenu, archiver les dépôts et suivre les fonds du projet."
+        }
+      },
+      "pieces": {
+        "passeport": "Passeport ou carte d'identité",
+        "residence_fiscale": "Justificatif de résidence à l'étranger",
+        "procuration": "Procuration au mandataire",
+        "code_activite": "Code d'activité retenu (nomenclature du registre du commerce)",
+        "actionnariat": "Répartition du capital entre associés",
+        "attestation_aapi": "Attestation d'enregistrement AAPI",
+        "liste_biens": "Liste des biens et services de l'investissement",
+        "origine_fonds": "Preuve de l'origine des fonds",
+        "avis_credit": "Avis de crédit bancaire de chaque apport",
+        "titre_foncier": "Titre de propriété ou acte du terrain / du bien",
+        "certificat_urbanisme": "Certificat d'urbanisme",
+        "permis_construire": "Permis de construire",
+        "carte_agriculteur": "Carte d'agriculteur",
+        "agrement_activite": "Agrément, si l'activité est réglementée",
+        "agrement_bureau": "Agrément du bureau de liaison",
+        "statuts": "Statuts de la société",
+        "bail_siege": "Bail ou titre du local (siège)",
+        "registre": "Extrait du registre du commerce",
+        "carte_ae": "Carte d'auto-entrepreneur",
+        "nif_nis": "Numéros d'identification fiscale (NIF) et statistique (NIS)",
+        "affiliation": "Attestation d'affiliation à la sécurité sociale"
+      },
+      "circuitsTitle": "Règles internationales qui s'appliquent",
+      "circuits": {
+        "I01": "Investissement étranger : 100 % étranger possible, 51 % national résident dans les secteurs stratégiques et l'import-revente.",
+        "I02": "Garantie de transfert : un financement extérieur d'au moins 25 % du coût total ; ce n'est pas une autorisation automatique.",
+        "I03": "Enregistrement AAPI avant la réalisation pour bénéficier des avantages.",
+        "I04": "Dividendes aux associés non résidents : résultat distribuable, décision d'assemblée, retenue et convention fiscale."
+      },
+      "contactsTitle": "Vos interlocuteurs",
+      "contacts": {
+        "consulat": "Consulat d'Algérie",
+        "notaire": "Notaire",
+        "aapi": "AAPI",
+        "banque": "Banque",
+        "cnrc": "CNRC (registre du commerce)",
+        "dgi": "Impôts (DGI)",
+        "ons": "ONS (numéro statistique)",
+        "casnos": "CASNOS",
+        "cnas": "CNAS",
+        "anae": "ANAE (auto-entrepreneur)",
+        "apc": "Commune (APC) — urbanisme",
+        "conservation": "Conservation foncière",
+        "dsa": "Direction des services agricoles de la wilaya",
+        "chambre_agriculture": "Chambre d'agriculture",
+        "commerce": "Ministère du Commerce"
+      },
+      "contactRoles": {
+        "consulat": "état civil, procuration établie à l'étranger",
+        "notaire": "actes, statuts, procuration, vente immobilière",
+        "aapi": "enregistrement de l'investissement et avantages",
+        "banque": "compte, apports, preuve de l'origine des fonds",
+        "cnrc": "inscription au registre du commerce",
+        "dgi": "numéro fiscal, régime et déclarations",
+        "ons": "numéro d'identification statistique",
+        "casnos": "sécurité sociale du dirigeant non salarié",
+        "cnas": "sécurité sociale des salariés",
+        "anae": "carte d'auto-entrepreneur",
+        "apc": "certificat d'urbanisme, permis de construire",
+        "conservation": "publication des actes immobiliers",
+        "dsa": "projets et terres agricoles",
+        "chambre_agriculture": "carte d'agriculteur",
+        "commerce": "agrément du bureau de liaison"
+      },
+      "officialSite": "Site officiel",
+      "buildChecklist": "Constituer la checklist",
+      "checklistDone": "Checklist constituée",
+      "checklistBuilt": "La checklist du référentiel suit maintenant ce projet.",
+      "openChecklist": "Ouvrir la checklist",
+      "prepare": "Préparer le dossier",
+      "dossierTitle": "Dossier « Investir en Algérie »",
+      "forms": {
+        "J01": "Entreprise individuelle",
+        "J02": "EURL",
+        "J03": "SARL",
+        "J06": "SPA",
+        "J08": "SPAS",
+        "J09": "SPASU",
+        "J12": "Auto-entrepreneur",
+        "J13": "Artisan",
+        "J18": "Filiale étrangère",
+        "J19": "Succursale étrangère",
+        "J20": "Bureau de liaison"
       }
     }
   },
@@ -13103,7 +13461,8 @@
       "team": "Équipe",
       "books": "Comptabilité",
       "missions": "Missions et temps",
-      "closing": "Clôture et visas"
+      "closing": "Clôture et visas",
+      "exchange": "Échanges et coffre"
     },
     "roles": {
       "manager": "Gestionnaire du cabinet",
@@ -13310,7 +13669,16 @@
       "approvalRequired": "Le titulaire doit d’abord autoriser le dépôt.",
       "auditorRequired": "Un audit est dirigé par un commissaire aux comptes vérifié.",
       "timePending": "Des temps attendent encore leur validation.",
-      "visasRequired": "Les deux visas viennent d’abord."
+      "visasRequired": "Les deux visas viennent d’abord.",
+      "duplicatePiece": "Ce fichier a déjà été envoyé.",
+      "fileRequired": "Choisissez un fichier.",
+      "scopeMissing": "Ce mandat ne couvre pas les documents.",
+      "mandateNotInForce": "Ce mandat n’est pas en vigueur.",
+      "invitationExists": "Une invitation attend déjà une réponse pour cet e-mail.",
+      "invitationNotFound": "Cette invitation n’existe plus.",
+      "pieceNotFound": "Cette pièce n’existe plus.",
+      "roleForbidden": "Réservé au responsable du cabinet ou à un contrôleur.",
+      "mandateNotFound": "Ce mandat n’existe plus."
     },
     "addMember": "Ajouter un collaborateur",
     "addMemberHint": "Le collaborateur doit déjà avoir un compte FINCLUDIA ; l’espace Cabinet s’ouvre pour lui.",
@@ -13505,6 +13873,63 @@
         "documents": "Pièces demandées",
         "periods": "Périodes et exercices"
       }
+    },
+    "files": {
+      "file": "Fichier",
+      "word": "Un mot (facultatif)",
+      "send": "Envoyer le fichier",
+      "duplicate": "Ce fichier a déjà été envoyé (« {{title}} »). Indiquez pourquoi vous l’envoyez de nouveau.",
+      "duplicateReason": "Motif du nouvel envoi",
+      "duplicateKept": "Envoyé de nouveau : {{reason}}",
+      "depositTitle": "Déposer une pièce",
+      "depositHint": "Envoyez vos factures, relevés ou bulletins du mois sans attendre une demande : le cabinet les reçoit à contrôler, et ils sont gardés dans votre coffre.",
+      "labelExample": "Ex. Facture SONELGAZ novembre",
+      "deposit": "Déposer",
+      "depositedByClient": "Déposée sans demande",
+      "open": "Ouvrir le fichier",
+      "openFailed": "Le fichier ne s’ouvre pas.",
+      "noFile": "Sans fichier",
+      "letterNone": "Lettre de mission : pas encore jointe.",
+      "letterKept": "Lettre de mission jointe (gardée dans le coffre).",
+      "letterAdd": "Joindre la lettre signée",
+      "letterReplace": "Remplacer la lettre",
+      "threadTitle": "Messages avec le cabinet",
+      "threadEmpty": "Aucun message pour l’instant.",
+      "message": "Votre message",
+      "sendMessage": "Envoyer",
+      "from": {
+        "client": "Client",
+        "firm": "Cabinet"
+      },
+      "invitationsTitle": "Invitations de cabinets",
+      "accept": "Accepter et donner le mandat",
+      "decline": "Refuser",
+      "holderAnswers": "Le titulaire de l’organisation répond à cette invitation.",
+      "noDocumentsScope": "Ce mandat ne couvre pas les documents : le coffre de l’entreprise reste fermé.",
+      "vaultTitle": "Coffre de l’entreprise",
+      "vaultHint": "Documents en cours et non confidentiels, en lecture seule. Chaque ouverture est inscrite au journal de l’entreprise.",
+      "vaultEmpty": "Aucun document partageable.",
+      "depositedCount_one": "{{count}} pièce déposée à contrôler",
+      "depositedCount_other": "{{count}} pièces déposées à contrôler",
+      "lastClientMessage": "Dernier message de l’entreprise : {{date}}",
+      "inviteTitle": "Inviter un client",
+      "inviteHint": "L’entreprise reçoit l’invitation dans son espace et choisit elle-même ce qu’elle vous ouvre. Rien n’est visible avant son accord.",
+      "inviteEmail": "E-mail de l’entreprise",
+      "inviteEntity": "Entreprise",
+      "inviteContact": "Contact (facultatif)",
+      "inviteMission": "Mission proposée",
+      "invite": "Envoyer l’invitation",
+      "invited": "Invitation envoyée.",
+      "cancelInvitation": "Annuler",
+      "invitationCancelled": "Invitation annulée.",
+      "invitationStatus": {
+        "pending": "En attente",
+        "accepted": "Acceptée",
+        "declined": "Refusée",
+        "cancelled": "Annulée"
+      },
+      "pieceTitle": "Intitulé de la pièce",
+      "threadTitleFirm": "Messages avec l’entreprise"
     }
   },
   "tax": {
@@ -16394,7 +16819,14 @@
         "realIntro": "À partir des {{count}} factures rattachées au centre de coûts du projet : solde réel de départ {{start}} (encaissé − payé), puis ce qui reste dû sur chaque facture à sa date d’échéance. Les commandes ouvertes, sans date, ne sont pas placées.",
         "realNone": "Aucune facture n’est rattachée au centre de coûts du projet : la trésorerie réelle à 13 semaines n’est pas calculée.",
         "realOverdue": "Dont échu et non réglé, placé en semaine 1 : {{receipts}} à encaisser, {{payments}} à payer.",
-        "realLater": "Au-delà de 13 semaines : {{receipts}} à encaisser, {{payments}} à payer."
+        "realLater": "Au-delà de 13 semaines : {{receipts}} à encaisser, {{payments}} à payer.",
+        "financing": {
+          "title": "Plan de financement du projet (prévision, sans effet sur la trésorerie réelle)",
+          "need": "Besoin : investissement + trésorerie minimale",
+          "resources": "Ressources : trésorerie de départ + apports et emprunts",
+          "gap": "Financement manquant",
+          "surplus": "Excédent de financement"
+        }
       }
     },
     "guide": {
@@ -16819,7 +17251,11 @@
         "projectKind": "Votre projet en Algérie",
         "firmKind": "Votre profession",
         "vatStatus": "Assujettissement à la TVA",
-        "accountingRegime": "Régime comptable"
+        "accountingRegime": "Régime comptable",
+        "aeStatus": "Votre situation d’auto-entrepreneur",
+        "aeCardAt": "Date de délivrance de la carte",
+        "aeCardEndAt": "Date de fin de validité de la carte",
+        "casnosStatus": "Affiliation à la CASNOS"
       },
       "hints": {
         "activityCode": "Retrouvez-le dans l'outil « Activités » (nomenclature CNRC ou liste ANAE).",
@@ -16832,7 +17268,9 @@
         "mainCountries": "Par exemple : France, Turquie, Chine.",
         "orderNumber": "Ordre national, chambre ou organisme d'agrément.",
         "vatStatus": "À l’IFU, la TVA est intégrée à l’impôt : pas de TVA à déclarer ni à récupérer.",
-        "accountingRegime": "Registres de recettes et de dépenses pour un auto-entrepreneur ou une activité au forfait, comptabilité de trésorerie pour une petite entité, comptabilité complète pour une société."
+        "accountingRegime": "Registres de recettes et de dépenses pour un auto-entrepreneur ou une activité au forfait, comptabilité de trésorerie pour une petite entité, comptabilité complète pour une société.",
+        "aeStatus": "En projet, l’espace prépare votre démarrage (checklist, budget prévisionnel) sans recette fictive.",
+        "casnosStatus": "La CASNOS est la sécurité sociale des non-salariés ; l’affiliation est obligatoire une fois l’activité commencée."
       },
       "options": {
         "residence": {
@@ -16894,6 +17332,17 @@
           "C02": "Comptabilité de trésorerie (petite entité)",
           "C03": "Comptabilité complète (SCF)",
           "inconnu": "Je ne sais pas"
+        },
+        "aeStatus": {
+          "projet": "Projet : je n’ai pas encore commencé",
+          "en_cours": "Inscription en cours (carte demandée)",
+          "actif": "En activité",
+          "cessation": "Activité arrêtée (cessation)"
+        },
+        "casnosStatus": {
+          "affilie": "Affilié",
+          "en_cours": "Affiliation en cours",
+          "non_affilie": "Pas encore affilié"
         }
       },
       "kinds": {

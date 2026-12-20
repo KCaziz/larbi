@@ -6098,7 +6098,14 @@
         "refundTooLarge": "This refund exceeds what was collected beyond the new invoice amount ({{outstanding}} at most, in cents).",
         "openingExists": "The opening cash is already recorded. Delete it to correct it.",
         "withdrawalTooLarge": "This withdrawal exceeds the cash of the activity at that date.",
-        "moveNotFound": "This move no longer exists."
+        "moveNotFound": "This move no longer exists.",
+        "costOnlyForDebt": "Only a debt has a cost and a duration.",
+        "fundsFromPlan": "The confirmed funds come from the financing plan.",
+        "fundingNotFound": "This source no longer exists.",
+        "formNotForInvest": "This form is not part of the investment path.",
+        "pieceNotInPath": "This document is not part of this path.",
+        "investEntriesMissing": "Describe the type of project first.",
+        "tooManyPublics": "Six publics at most are followed."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -6113,7 +6120,8 @@
         "statisticalId": "Statistical ID",
         "amountExcl": "Amount excluding tax",
         "paid": "Already paid",
-        "left": "Left to pay"
+        "left": "Left to pay",
+        "ifuMention": "VAT not applicable – IFU regime."
       },
       "fx": {
         "currency": "Invoice currency",
@@ -6185,7 +6193,9 @@
         "risks": "Debt and coverage",
         "transition": "Status change",
         "patrimony": "Wealth",
-        "investors": "Investors"
+        "investors": "Investors",
+        "formalities": "Formalities",
+        "invest": "Invest in Algeria"
       },
       "homes": {
         "PUB-01": "Liberal profession: fees, receivables, cash",
@@ -6733,7 +6743,72 @@
       "noHypothesis": "No hypothesis",
       "restsOn": "rests on “{{statement}}” ({{status}})",
       "blocked": "Blocked",
-      "blockedBy": "blocked: the hypothesis “{{statement}}” was invalidated on {{date}} — {{result}}"
+      "blockedBy": "blocked: the hypothesis “{{statement}}” was invalidated on {{date}} — {{result}}",
+      "funding": {
+        "title": "Financing plan",
+        "intro": "The project’s need (budget + starting working capital) against its sources: received, confirmed or only planned. A source in another currency is converted at its dated rate. FINCLUDIA moves no money.",
+        "bfr": "Starting working capital",
+        "bfrHint": "Stock, first costs and customer delays to finance before the first receipts.",
+        "saveBfr": "Save",
+        "need": "Total need",
+        "secured": "Received + confirmed",
+        "gap": "Financing still lacking",
+        "ifPlanned": "If everything planned arrives",
+        "surplus": "Surplus of {{amount}}",
+        "missingRates_one": "A source in another currency has no rate: the totals are not computed.",
+        "missingRates_other": "{{count}} sources in another currency have no rate: the totals are not computed.",
+        "mixLine": "Mix: own funds and partners {{own}} · debt {{debt}} · public schemes {{grant}}",
+        "instalments": "debt instalments ≈ {{amount}}",
+        "instalment": "≈ {{amount}} a month ({{rate}} over {{months}} months)",
+        "none": "No source yet: add the planned contribution, loan or scheme.",
+        "expected": "expected on {{date}}",
+        "statuses": {
+          "planned": "Planned",
+          "confirmed": "Confirmed",
+          "received": "Received"
+        },
+        "kinds": {
+          "apport_devises": "Own funds in foreign currency (from abroad)",
+          "apport_dinars": "Own funds in dinars",
+          "associe": "Partner contribution",
+          "credit": "Bank loan",
+          "islamique": "Islamic financing",
+          "leasing": "Leasing",
+          "aide_publique": "Public scheme (aid, grant)",
+          "autre": "Other source"
+        },
+        "examples": {
+          "apport_devises": "E.g. Savings in France",
+          "apport_dinars": "E.g. Dinar account",
+          "associe": "E.g. My brother’s contribution",
+          "credit": "E.g. Investment loan",
+          "islamique": "E.g. Equipment murabaha",
+          "leasing": "E.g. Machine leasing",
+          "aide_publique": "E.g. Start-up support scheme",
+          "autre": "E.g. Family loan"
+        },
+        "delete": "Remove",
+        "deleteConfirm": "Remove the source “{{label}}” from the plan?",
+        "deleted": "Source removed.",
+        "saved": "Source updated.",
+        "added": "Source added.",
+        "calendarTitle": "Calendar of inflows",
+        "month": "Month",
+        "inflows": "Inflows",
+        "cumul": "Cumulated",
+        "stillLacking": "Still lacking",
+        "coveredAt": "Need covered in {{month}}.",
+        "notCovered": "The need is not yet covered by the dated sources.",
+        "undated_one": "1 undated source is not placed",
+        "undated_other": "{{count}} undated sources are not placed",
+        "newTitle": "Add a source",
+        "kind": "Kind of source",
+        "expectedAt": "Expected date (optional)",
+        "costRate": "Annual cost in %",
+        "months": "Duration in months",
+        "add": "Add the source",
+        "islamicHint": "Murabaha, ijara…: enter the bank’s annual margin as the cost; the instalment is indicative."
+      }
     },
     "tools": {
       "years": "{{n}} year(s)",
@@ -8319,7 +8394,17 @@
         "ifu": "Indicative IFU",
         "casnos": "CASNOS",
         "nonEncaisse": "Invoices not collected",
-        "plafond": "Share of the ceiling used"
+        "plafond": "Share of the ceiling used",
+        "caFacture": "Net invoiced turnover",
+        "marge": "Cash margin of the activity",
+        "tauxMarge": "Margin rate",
+        "fluxNets": "Net cash flow of the year",
+        "tresorerie": "Cash at the end date",
+        "creances": "Customers: still to collect",
+        "creancesEchues": "of which late",
+        "dettes": "Suppliers: still to pay",
+        "dettesEchues": "of which late",
+        "excedent": "Surplus after IFU, CASNOS and interest"
       }
     },
     "financing": {
@@ -9853,7 +9938,22 @@
         "capitalCertificate": "Capital deposit certificate"
       },
       "labelRequired": "SPAS: reserved to labelled startups; with the label, exempt for {{years}} years (+ {{renewal}} if renewed).",
-      "labelOption": "With a Startup label: exempt for {{years}} years (+ {{renewal}} if renewed)."
+      "labelOption": "With a Startup label: exempt for {{years}} years (+ {{renewal}} if renewed).",
+      "evolution": {
+        "title": "Evolve the status of the organisation",
+        "intro": "Once the decision is taken and the steps done, the organisation moves to its new structure from a date of the current month. It is the same organisation: its invoices, payments and balances carry on.",
+        "target": "New structure",
+        "date": "Effective date",
+        "reason": "Decision or reason (e.g. ceiling exceeded, SARL created)",
+        "effects": "Effects: the months before this date are closed (the auto-entrepreneur history, its register, report and passport stay readable as they were); the invoices still open are settled under the new status, without being copied; the tax regime and the screens follow the new structure.",
+        "confirm": "I confirm the move to “{{target}}” from this date.",
+        "submit": "Evolve the status",
+        "done": "The status of the organisation has evolved.",
+        "space": {
+          "PUB-05": "Space after the change: Micro-enterprise (fewer than 10 people and under 40 million DA of turnover, according to your profile). Above that, the organisation moves to the SME space.",
+          "PUB-06": "Space after the change: SME (10 people or more, or over 40 million DA of turnover, according to your profile)."
+        }
+      }
     },
     "debt": {
       "title": "Debt and coverage",
@@ -10408,6 +10508,33 @@
         "echue": "Overdue, unpaid",
         "a_rembourser": "To refund",
         "annulee": "Cancelled by a credit note"
+      },
+      "settle": "Settle",
+      "settlePick": "Pick {{piece}} for a grouped payment",
+      "settleIntro": "One payment for {{count}} invoice(s), each for what it still owes: {{amount}}.",
+      "settleSave": "Record the payment of {{amount}}",
+      "closing": {
+        "title": "Closing of the year {{year}}",
+        "closed": "Year closed on {{date}}: nothing dated in this year can be recorded any more. A correction is a new event (credit note, refund) in an open period.",
+        "open": "Year over, not closed yet. Check the points below, then close it: only you can, with no accountant’s visa.",
+        "notOver": "The year is not over: it is closed after 31 December.",
+        "lastReopen": "Last reopened on {{date}}: {{reason}}",
+        "checks": {
+          "opening": "Opening balance of the account not entered: the cash starts from 0.",
+          "openingOk": "Opening balance entered.",
+          "receivables": "Customers: {{amount}} still to collect (carried to the next year).",
+          "receivablesOk": "No customer receivable open.",
+          "payables": "Suppliers: {{amount}} still to pay.",
+          "payablesOk": "No supplier debt open.",
+          "refunds": "{{amount}} still to refund after credit notes.",
+          "refundsOk": "No refund pending."
+        },
+        "confirm": "I confirm the closing of the year {{year}} (the register, the report and the returns are checked).",
+        "close": "Close the year {{year}}",
+        "done": "Year closed.",
+        "reason": "Reason for reopening",
+        "reopen": "Reopen the year",
+        "reopenDone": "Year reopened."
       }
     },
     "signature": {
@@ -10538,8 +10665,8 @@
       "state": "State",
       "closing": "Year-end position {{year}}",
       "cash": "Real cash on 31 December",
-      "receivables": "Still to collect (customers)",
-      "payables": "Still to pay (suppliers)",
+      "receivables": "Customers: still to collect",
+      "payables": "Suppliers: still to pay",
       "notCollected": "Invoices not collected on 31 December",
       "notCollectedLine": "{{count}} invoice(s), {{due}} still due: they will enter the turnover of the year they are collected.",
       "growth": "Moving to a higher status",
@@ -10549,10 +10676,23 @@
       "near": "You are close to the ceiling: prepare the move to a higher status.",
       "under": "You are below the ceiling.",
       "openTransition": "See moving to a higher status",
-      "openRegister": "Open the register"
+      "openRegister": "Open the register",
+      "management": "Management and cash",
+      "collectedNet": "Net collected turnover",
+      "expensesNet": "Net activity expenses paid (VAT included)",
+      "margin": "Cash margin of the activity (rate)",
+      "noRate": "rate not computable",
+      "ownerMoney": "Personal money in / out",
+      "loans": "Loans received / principal repaid",
+      "paidObligations": "IFU, CASNOS and interest paid",
+      "surplus": "Surplus after obligations",
+      "cashOpening": "Cash at the start of the year",
+      "cashFlows": "In / out during the year",
+      "cashEnd": "Cash at the end of the year",
+      "cashEndLine": "{{total}} (bank {{bank}}, till {{till}}), change {{change}}"
     },
     "ownerMoves": {
-      "title": "Your personal money and the activity’s money",
+      "title": "Personal money and movements outside the activity",
       "intro": "Your personal capital (contributions and withdrawals) is kept apart from the activity’s receipts: it changes neither your turnover nor the activity’s result. Enter an opening balance only if your auto-entrepreneur account already had one.",
       "list": "Owner moves",
       "date": "Date",
@@ -10568,9 +10708,16 @@
       "saved": "Move recorded.",
       "deleted": "Move deleted.",
       "kinds": {
-        "solde_initial": "Auto-entrepreneur account balance (if any)",
+        "solde_initial": "Opening balance of an account (bank/CCP or till)",
         "apport": "Money put in",
-        "retrait": "Money taken out"
+        "retrait": "Money taken out",
+        "emprunt": "Loan received",
+        "remb_emprunt": "Loan principal repaid",
+        "interets": "Interest and bank charges",
+        "impot": "Tax paid (IFU)",
+        "cotisation": "CASNOS contribution paid",
+        "vers_caisse": "Transfer from the bank to the till",
+        "vers_banque": "Transfer from the till to the bank"
       },
       "methods": {
         "bank": "Bank",
@@ -10580,9 +10727,16 @@
         "other": "Other"
       },
       "hints": {
-        "solde_initial": "Only if your auto-entrepreneur bank or CCP account already had a balance when you started. Otherwise, enter nothing.",
+        "solde_initial": "Only if the bank account, CCP or till of the activity already had a balance when you started. Choose “Cash” for the till. Otherwise enter nothing.",
         "apport": "Your own money put into the activity (for instance to pay a purchase). It is not a receipt.",
-        "retrait": "Money of the activity taken for yourself. It is not an expense of the activity."
+        "retrait": "Money of the activity taken for yourself. It is not an expense of the activity.",
+        "emprunt": "The money of a loan received on the activity’s account. It is not a receipt.",
+        "remb_emprunt": "The part of the principal repaid on a loan. It is not an expense of the activity; enter the interest separately.",
+        "interets": "The interest and charges of a loan or of the account. They come off the surplus, not the activity margin.",
+        "impot": "The IFU actually paid. It comes off the surplus, not the activity margin.",
+        "cotisation": "The CASNOS contribution actually paid. It comes off the surplus, not the activity margin.",
+        "vers_caisse": "Money taken from the account into the till: the total cash does not change.",
+        "vers_banque": "Cash from the till paid into the account: the total cash does not change."
       },
       "cash": {
         "title": "Real cash of the activity on {{date}}",
@@ -10596,13 +10750,22 @@
         "activityPart": "Money in and out of the activity",
         "capitalPart": "Owner’s personal capital (outside the activity)",
         "activite": "Cash from the activity",
-        "capital": "Personal capital balance"
+        "capital": "Personal capital balance",
+        "financingPart": "Financing and obligations (outside the activity)",
+        "emprunt": "Loans received",
+        "remb_emprunt": "Principal repaid",
+        "interets": "Interest and bank charges",
+        "impot": "Taxes paid (IFU)",
+        "cotisation": "CASNOS contributions paid",
+        "financing": "Balance of financing and obligations",
+        "banque": "of which bank / CCP",
+        "caisse": "of which till"
       }
     },
     "aeActivity": {
       "title": "Your activity in {{year}}",
-      "invoiced": "Turnover invoiced (invoices issued, excluding tax)",
-      "collected": "Turnover collected (base of the IFU and of the ceiling)",
+      "invoiced": "Net invoiced turnover (commercial follow-up)",
+      "collected": "Net collected turnover",
       "toCollect": "Still to collect on your invoices",
       "ceilingShare": "Share of the {{ceiling}} ceiling",
       "explain": "An issued invoice first counts in the invoiced turnover; it enters the collected turnover, used for the IFU and the ceiling, when it is paid.",
@@ -10612,6 +10775,201 @@
         "step90": "Alert: {{pct}} % of the {{ceiling}} ceiling; only {{rest}} left. The move to a larger status should start.",
         "reached": "Ceiling reached: {{pct}} % of {{ceiling}}. Any new receipt exceeds it.",
         "over": "Ceiling exceeded by {{over}} ({{pct}} % of {{ceiling}}): you leave the auto-entrepreneur regime; moving to a larger status is mandatory."
+      },
+      "cash": "Real cash",
+      "cashSplit": "bank {{bank}} · till {{till}} · change {{change}}",
+      "receivables": "Customers: still to collect",
+      "payables": "Suppliers: still to pay",
+      "overdue": "of which overdue {{amount}}",
+      "surplus": "Surplus after IFU, CASNOS and interest",
+      "toRefund": "To refund after a credit note: {{clients}} to your customers, {{suppliers}} due from your suppliers. The turnover only goes down when the refund is actually paid.",
+      "margin": {
+        "title": "Cash margin of the activity",
+        "noRate": "rate not computable",
+        "open": "See the detail of the margin",
+        "caption": "Cash margin of the activity {{year}}",
+        "receipts": "Net receipts collected (refunds deducted)",
+        "expenses": "Activity expenses paid, VAT included",
+        "rate": "Margin rate",
+        "explain": "Margin = net receipts collected − activity expenses paid. IFU, CASNOS, loans, investments and personal money excluded: it is not an accounting profit.",
+        "openRegister": "Open the register"
+      },
+      "periodChoice": "Period",
+      "periods": {
+        "annee": "Current year",
+        "mois": "Current month",
+        "precedente": "Previous year",
+        "perso": "Custom"
+      },
+      "from": "From",
+      "to": "To",
+      "periodLine": "From {{from}} to {{to}}, in DZD, figures as of {{date}}. The IFU and the ceiling stay those of the year."
+    },
+    "paymentReference": "Bank reference (optional)",
+    "paymentReferenceHint": "transfer or cheque number…",
+    "statusHistory": {
+      "title": "Status evolution",
+      "date": "Effective date",
+      "from": "Former status",
+      "to": "New status",
+      "reason": "Decision",
+      "note": "The history before each date stays readable as it was (the auto-entrepreneur register, report and passport in Accounting, by choosing the year)."
+    },
+    "invest": {
+      "title": "Invest in Algeria",
+      "intro": "Prepare the steps of your project in Algeria from abroad: the path, the documents to obtain and who to see, by type of project, chosen legal form and country of residence.",
+      "disclaimer": "An indicative administrative tree, built on the Algeria 2026 reference: it guarantees no eligibility. Procedures may change: check each step with the body concerned.",
+      "choose": "Choose…",
+      "typeProjet": "Type of project",
+      "statut": "Project progress",
+      "region": "Wilaya of the project",
+      "apport": "Own contribution",
+      "paysResidence": "Country of residence",
+      "forme": "Intended legal form",
+      "avantages": "I intend to ask for the investment advantages (registration with the AAPI)",
+      "see": "See the steps",
+      "saved": "Path updated.",
+      "pieceSaved": "Document updated.",
+      "readOnlyEmpty": "The holder has not prepared the path yet.",
+      "missing": "To complete: {{fields}}.",
+      "empty": "Describe the project then « See the steps »: the path shows here.",
+      "statuses": {
+        "idee": "Idea",
+        "preparation": "Being prepared",
+        "en_cours": "Under way",
+        "realise": "Completed"
+      },
+      "summary": "{{type}} · wilaya: {{region}} · residence: {{country}} · {{form}} · contribution {{amount}}",
+      "completeness": "File {{value}} complete — documents obtained: {{done}} / {{total}}",
+      "updated": "updated on {{date}}",
+      "pathTitle": "The path, step by step",
+      "contactsOf": "Who to see:",
+      "steps": {
+        "residence": {
+          "title": "Qualify your situation",
+          "text": "Nationality, tax residence and residence for exchange control: they decide your bank account, your contributions and your taxes."
+        },
+        "mandataire": {
+          "title": "Appoint a representative on site",
+          "text": "A power of attorney (before a notary, or at the Algerian consulate) lets a trusted person carry out the steps in your absence."
+        },
+        "secteur": {
+          "title": "Check the activity and its restrictions",
+          "text": "The activity code, regulated activities and, for a foreign form, the 51 % resident national rule in strategic sectors and import-resale."
+        },
+        "aapi": {
+          "title": "Algerian Investment Promotion Agency",
+          "text": "To benefit from the advantages, the investment is registered with the AAPI before it is carried out. Without advantages asked, this step is optional."
+        },
+        "banque": {
+          "title": "Bank and contributions",
+          "text": "Account in dinars or foreign currency, proof of the origin of funds and the credit advice of each contribution. Keep these proofs: they count for any future transfer."
+        },
+        "foncier": {
+          "title": "Land or property",
+          "text": "Title deed, notarial deed or concession; check its publication at the land registry before any payment."
+        },
+        "autorisations": {
+          "title": "Authorisations of the project",
+          "text": "Depending on the project: building permit, farmer card, approval of a regulated activity or of a liaison office."
+        },
+        "creation": {
+          "title": "Create the business",
+          "text": "Articles for a company, registration in the trade register (or auto-entrepreneur card), then tax (NIF) and statistical (NIS) numbers."
+        },
+        "social": {
+          "title": "Social security",
+          "text": "Registration of the self-employed manager with the CASNOS and, from the first employee, declaration to the CNAS."
+        },
+        "exploitation": {
+          "title": "Operation",
+          "text": "Activate only the filings of the chosen regime, archive the filings and follow the project's funds."
+        }
+      },
+      "pieces": {
+        "passeport": "Passport or identity card",
+        "residence_fiscale": "Proof of residence abroad",
+        "procuration": "Power of attorney to the representative",
+        "code_activite": "Activity code chosen (trade register nomenclature)",
+        "actionnariat": "Split of the capital between partners",
+        "attestation_aapi": "AAPI registration certificate",
+        "liste_biens": "List of the goods and services of the investment",
+        "origine_fonds": "Proof of the origin of funds",
+        "avis_credit": "Bank credit advice of each contribution",
+        "titre_foncier": "Title deed of the land / property",
+        "certificat_urbanisme": "Planning certificate",
+        "permis_construire": "Building permit",
+        "carte_agriculteur": "Farmer card",
+        "agrement_activite": "Approval, if the activity is regulated",
+        "agrement_bureau": "Approval of the liaison office",
+        "statuts": "Articles of the company",
+        "bail_siege": "Lease or title of the premises (head office)",
+        "registre": "Trade register extract",
+        "carte_ae": "Auto-entrepreneur card",
+        "nif_nis": "Tax (NIF) and statistical (NIS) identification numbers",
+        "affiliation": "Social security registration certificate"
+      },
+      "circuitsTitle": "International rules that apply",
+      "circuits": {
+        "I01": "Foreign investment: 100 % foreign possible, 51 % resident national in strategic sectors and import-resale.",
+        "I02": "Transfer guarantee: external financing of at least 25 % of the total cost; it is not an automatic authorisation.",
+        "I03": "AAPI registration before the investment is carried out to benefit from the advantages.",
+        "I04": "Dividends to non-resident partners: distributable profit, general meeting decision, withholding and tax treaty."
+      },
+      "contactsTitle": "Who to see",
+      "contacts": {
+        "consulat": "Algerian consulate",
+        "notaire": "Notary",
+        "aapi": "AAPI",
+        "banque": "Bank",
+        "cnrc": "CNRC (trade register)",
+        "dgi": "Tax office (DGI)",
+        "ons": "ONS (statistical number)",
+        "casnos": "CASNOS",
+        "cnas": "CNAS",
+        "anae": "ANAE (auto-entrepreneur)",
+        "apc": "Municipality (APC) — planning",
+        "conservation": "Land registry",
+        "dsa": "Wilaya agricultural services directorate",
+        "chambre_agriculture": "Chamber of agriculture",
+        "commerce": "Ministry of Commerce"
+      },
+      "contactRoles": {
+        "consulat": "civil status, power of attorney made abroad",
+        "notaire": "deeds, articles, power of attorney, property sale",
+        "aapi": "registration of the investment and advantages",
+        "banque": "account, contributions, proof of the origin of funds",
+        "cnrc": "registration in the trade register",
+        "dgi": "tax number, regime and filings",
+        "ons": "statistical identification number",
+        "casnos": "social security of the self-employed manager",
+        "cnas": "social security of employees",
+        "anae": "auto-entrepreneur card",
+        "apc": "planning certificate, building permit",
+        "conservation": "publication of property deeds",
+        "dsa": "agricultural projects and land",
+        "chambre_agriculture": "farmer card",
+        "commerce": "approval of the liaison office"
+      },
+      "officialSite": "Official site",
+      "buildChecklist": "Build the checklist",
+      "checklistDone": "Checklist built",
+      "checklistBuilt": "The reference checklist now follows this project.",
+      "openChecklist": "Open the checklist",
+      "prepare": "Prepare the file",
+      "dossierTitle": "File « Invest in Algeria »",
+      "forms": {
+        "J01": "Sole proprietorship",
+        "J02": "EURL",
+        "J03": "SARL",
+        "J06": "SPA",
+        "J08": "SPAS",
+        "J09": "SPASU",
+        "J12": "Auto-entrepreneur",
+        "J13": "Craftsperson",
+        "J18": "Foreign subsidiary",
+        "J19": "Foreign branch",
+        "J20": "Liaison office"
       }
     }
   },
@@ -13102,7 +13460,8 @@
       "team": "Team",
       "books": "Accounting",
       "missions": "Missions and time",
-      "closing": "Closing and visas"
+      "closing": "Closing and visas",
+      "exchange": "Exchanges and vault"
     },
     "roles": {
       "manager": "Firm manager",
@@ -13309,7 +13668,16 @@
       "approvalRequired": "The holder must authorise the filing first.",
       "auditorRequired": "An audit is led by a verified statutory auditor.",
       "timePending": "Time entries are still waiting for validation.",
-      "visasRequired": "The two visas come first."
+      "visasRequired": "The two visas come first.",
+      "duplicatePiece": "This file was already sent.",
+      "fileRequired": "Choose a file.",
+      "scopeMissing": "This mandate does not cover documents.",
+      "mandateNotInForce": "This mandate is not in force.",
+      "invitationExists": "An invitation is already waiting for this e-mail.",
+      "invitationNotFound": "This invitation no longer exists.",
+      "pieceNotFound": "This document no longer exists.",
+      "roleForbidden": "Reserved to the firm manager or a controller.",
+      "mandateNotFound": "This mandate no longer exists."
     },
     "addMember": "Add a team member",
     "addMemberHint": "They must already have a FINCLUDIA account; the firm space opens for them.",
@@ -13504,6 +13872,63 @@
         "documents": "Requested documents",
         "periods": "Periods and years"
       }
+    },
+    "files": {
+      "file": "File",
+      "word": "A note (optional)",
+      "send": "Send the file",
+      "duplicate": "This file was already sent (“{{title}}”). Say why you are sending it again.",
+      "duplicateReason": "Reason for sending again",
+      "duplicateKept": "Sent again: {{reason}}",
+      "depositTitle": "Deposit a document",
+      "depositHint": "Send your invoices, statements or payslips for the month without waiting for a request: the firm receives them to check, and they are kept in your vault.",
+      "labelExample": "E.g. SONELGAZ invoice November",
+      "deposit": "Deposit",
+      "depositedByClient": "Sent without a request",
+      "open": "Open the file",
+      "openFailed": "The file does not open.",
+      "noFile": "No file",
+      "letterNone": "Engagement letter: not attached yet.",
+      "letterKept": "Engagement letter attached (kept in the vault).",
+      "letterAdd": "Attach the signed letter",
+      "letterReplace": "Replace the letter",
+      "threadTitle": "Messages with the firm",
+      "threadEmpty": "No message yet.",
+      "message": "Your message",
+      "sendMessage": "Send",
+      "from": {
+        "client": "Client",
+        "firm": "Firm"
+      },
+      "invitationsTitle": "Invitations from firms",
+      "accept": "Accept and give the mandate",
+      "decline": "Decline",
+      "holderAnswers": "The holder of the organisation answers this invitation.",
+      "noDocumentsScope": "This mandate does not cover documents: the company’s vault stays closed.",
+      "vaultTitle": "Company’s vault",
+      "vaultHint": "Current, non-confidential documents, read only. Each opening is written in the company’s log.",
+      "vaultEmpty": "No shareable document.",
+      "depositedCount_one": "{{count}} deposited document to check",
+      "depositedCount_other": "{{count}} deposited documents to check",
+      "lastClientMessage": "Last message from the company: {{date}}",
+      "inviteTitle": "Invite a client",
+      "inviteHint": "The company receives the invitation in its space and chooses what to open to you. Nothing is visible before it agrees.",
+      "inviteEmail": "Company’s e-mail",
+      "inviteEntity": "Company",
+      "inviteContact": "Contact (optional)",
+      "inviteMission": "Proposed engagement",
+      "invite": "Send the invitation",
+      "invited": "Invitation sent.",
+      "cancelInvitation": "Cancel",
+      "invitationCancelled": "Invitation cancelled.",
+      "invitationStatus": {
+        "pending": "Waiting",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "cancelled": "Cancelled"
+      },
+      "pieceTitle": "Title of the document",
+      "threadTitleFirm": "Messages with the company"
     }
   },
   "tax": {
@@ -16393,7 +16818,14 @@
         "realIntro": "From the {{count}} invoices linked to the project’s cost centre: real opening balance {{start}} (received − paid), then what is still due on each invoice at its due date. Open purchase orders, without a date, are not placed.",
         "realNone": "No invoice is linked to the project’s cost centre: the real 13-week cash is not computed.",
         "realOverdue": "Of which overdue and unpaid, placed in week 1: {{receipts}} to collect, {{payments}} to pay.",
-        "realLater": "Beyond 13 weeks: {{receipts}} to collect, {{payments}} to pay."
+        "realLater": "Beyond 13 weeks: {{receipts}} to collect, {{payments}} to pay.",
+        "financing": {
+          "title": "Project financing plan (forecast, no effect on the actual cash)",
+          "need": "Need: investment + minimum cash",
+          "resources": "Resources: starting cash + contributions and loans",
+          "gap": "Missing financing",
+          "surplus": "Financing surplus"
+        }
       }
     },
     "guide": {
@@ -16818,7 +17250,11 @@
         "projectKind": "Your project in Algeria",
         "firmKind": "Your profession",
         "vatStatus": "VAT liability",
-        "accountingRegime": "Accounting regime"
+        "accountingRegime": "Accounting regime",
+        "aeStatus": "Your auto-entrepreneur situation",
+        "aeCardAt": "Card issue date",
+        "aeCardEndAt": "Card expiry date",
+        "casnosStatus": "CASNOS affiliation"
       },
       "hints": {
         "activityCode": "Find it in the « Activities » tool (CNRC nomenclature or ANAE list).",
@@ -16831,7 +17267,9 @@
         "mainCountries": "For example: France, Turkey, China.",
         "orderNumber": "National order, chamber or approving body.",
         "vatStatus": "Under the IFU, the VAT is part of the tax: no VAT to declare or recover.",
-        "accountingRegime": "Receipts and expenses registers for an auto-entrepreneur or a flat-rate business, cash accounting for a small entity, full accounting for a company."
+        "accountingRegime": "Receipts and expenses registers for an auto-entrepreneur or a flat-rate business, cash accounting for a small entity, full accounting for a company.",
+        "aeStatus": "As a project, the space prepares your start (checklist, forecast budget) without invented receipts.",
+        "casnosStatus": "CASNOS is the social security of the self-employed; affiliation is compulsory once the activity has started."
       },
       "options": {
         "residence": {
@@ -16893,6 +17331,17 @@
           "C02": "Cash accounting (small entity)",
           "C03": "Full accounting (SCF)",
           "inconnu": "I don't know"
+        },
+        "aeStatus": {
+          "projet": "Project: I have not started yet",
+          "en_cours": "Registration in progress (card requested)",
+          "actif": "Active",
+          "cessation": "Activity stopped (cessation)"
+        },
+        "casnosStatus": {
+          "affilie": "Affiliated",
+          "en_cours": "Affiliation in progress",
+          "non_affilie": "Not affiliated yet"
         }
       },
       "kinds": {

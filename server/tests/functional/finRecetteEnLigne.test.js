@@ -130,11 +130,17 @@ test('credit notes and refunds come off the turnover and the receipts (the IFU b
   // Paid in full, then a credit note of 40 000: 40 000 to give back — a refund, a negative receipt.
   const a = (await call('POST', '/documents', sale(`${y}-02-01`, 100000))).body.document;
   await pay(a.id, 100000, `${y}-02-05`);
-  assert.equal((await call('POST', `/documents/${a.id}/avoirs`, { issuedAt: `${y}-03-01`, amountExcl: DA(40000) })).status, 201);
+  const creditA = await call('POST', `/documents/${a.id}/avoirs`, { issuedAt: `${y}-03-01`, amountExcl: DA(40000) });
+  assert.equal(creditA.status, 201);
   // Half paid (50 000 of 100 000), then a credit note of 70 000: 50 000 was still due, so 20 000 to give back.
   const b = (await call('POST', '/documents', sale(`${y}-04-01`, 100000))).body.document;
   await pay(b.id, 50000, `${y}-04-05`);
-  await call('POST', `/documents/${b.id}/avoirs`, { issuedAt: `${y}-05-01`, amountExcl: DA(70000) });
+  const creditB = (await call('POST', `/documents/${b.id}/avoirs`, { issuedAt: `${y}-05-01`, amountExcl: DA(70000) })).body.avoir;
+  // AE correctifs §3 (2026-12-20): only the refund actually paid comes off the receipts — a credit note alone moves no money.
+  const before = (await call('GET', `/registre?year=${y}`)).body;
+  assert.equal(before.recettes.filter((l) => l.nature === 'remboursement').length, 0, 'nothing refunded yet');
+  await pay(creditA.body.avoir.id, 40000, `${y}-03-05`);
+  await pay(creditB.id, 20000, `${y}-05-05`);
   // Unpaid, credit note of 10 000: no money moves, the invoice is due for 90 000.
   const c = (await call('POST', '/documents', sale(`${y}-06-01`, 100000))).body.document;
   await call('POST', `/documents/${c.id}/avoirs`, { issuedAt: `${y}-06-02`, amountExcl: DA(10000) });

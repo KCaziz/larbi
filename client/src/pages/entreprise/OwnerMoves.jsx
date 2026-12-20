@@ -15,6 +15,12 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // juste »). The owner's own money: the opening cash, money put in, money taken out. It moves the real cash of the
 // activity, never its receipts nor its turnover (GET/POST /fin/entreprise/mouvements-titulaire).
 
+// AE correctifs §3 « Autres flux » (2026-12-20): every movement outside the activity, by nature — never through a sale.
+const MOVE_KINDS = ['solde_initial', 'apport', 'retrait', 'emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation', 'vers_caisse', 'vers_banque'];
+const MOVE_OUT = ['retrait', 'remb_emprunt', 'interets', 'impot', 'cotisation'];
+const TRANSFERS = ['vers_caisse', 'vers_banque'];
+const signed = (m) => (MOVE_OUT.includes(m.kind) ? -m.value : m.value);
+
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 /** The real cash of the activity: opening + owner in − owner out + collected − paid. */
@@ -29,6 +35,9 @@ export function CashPosition({ cash, currency, compact = false }) {
   // personal capital: what the owner put in and took out. The total cash comes last.
   const activity = (cash.soldeDepartSaisi ? cash.depart : 0) + (cash.encaissements || 0) - (cash.decaissements || 0);
   const capital = (cash.apports || 0) - (cash.retraits || 0);
+  const n = cash.parNature ?? {};
+  const financing = (n.emprunt || 0) - (n.remb_emprunt || 0) - (n.interets || 0) - (n.impot || 0) - (n.cotisation || 0);
+  const hasFinancing = ['emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation'].some((key) => n[key]);
   const row = (key, value, strong = false) => (
     <tr key={key} data-cash={key}>
       <th scope="row">{strong ? <strong>{k(key)}</strong> : k(key)}</th>
@@ -37,22 +46,41 @@ export function CashPosition({ cash, currency, compact = false }) {
   );
   return (
     <table className="ledger-table" id={compact ? 'home-real-cash' : 'owner-cash'}>
-      <caption>{t('business.ownerMoves.cash.title', { date: String(cash.date).slice(0, 10) })}</caption>
+      <caption>
+        {t('business.ownerMoves.cash.title', {
+          date: String(cash.date).slice(0, 10),
+        })}
+      </caption>
       <tbody>
         <tr className="ledger-section">
-          <th scope="rowgroup" colSpan={2}>{k('activityPart')}</th>
+          <th scope="rowgroup" colSpan={2}>
+            {k('activityPart')}
+          </th>
         </tr>
         {cash.soldeDepartSaisi && row('depart', cash.depart)}
         {row('encaissements', cash.encaissements)}
         {row('decaissements', 0 - cash.decaissements || 0)}
         {row('activite', activity, true)}
         <tr className="ledger-section">
-          <th scope="rowgroup" colSpan={2}>{k('capitalPart')}</th>
+          <th scope="rowgroup" colSpan={2}>
+            {k('capitalPart')}
+          </th>
         </tr>
         {row('apports', cash.apports)}
         {row('retraits', 0 - cash.retraits || 0)}
         {row('capital', capital, true)}
+        {hasFinancing && (
+          <tr className="ledger-section">
+            <th scope="rowgroup" colSpan={2}>
+              {k('financingPart')}
+            </th>
+          </tr>
+        )}
+        {hasFinancing && ['emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation'].filter((key) => n[key]).map((key) => row(key, MOVE_OUT.includes(key) ? -n[key] : n[key]))}
+        {hasFinancing && row('financing', financing, true)}
         {row('fin', cash.fin, true)}
+        {cash.comptes && row('banque', cash.comptes.banque)}
+        {cash.comptes && row('caisse', cash.comptes.caisse)}
       </tbody>
     </table>
   );
@@ -61,21 +89,41 @@ export function CashPosition({ cash, currency, compact = false }) {
 export function OwnerMoves({ business, can, run, year }) {
   const { t, i18n } = useTranslation();
   const res = useApi(year ? `/fin/entreprise/mouvements-titulaire?year=${year}` : '/fin/entreprise/mouvements-titulaire');
-  const [form, setForm] = useState({ kind: 'apport', value: '', movedAt: today(), method: 'bank', note: '' });
+  const [form, setForm] = useState({
+    kind: 'apport',
+    value: '',
+    movedAt: today(),
+    method: 'bank',
+    note: '',
+  });
   const [key, setKey] = useState(newIdempotencyKey);
   const currency = business.currency;
   const money = (v) => formatAmount(i18n.language, v, currency);
   const k = (name, values) => t(`business.ownerMoves.${name}`, values);
   const moves = res.data?.mouvements ?? [];
-  const hasOpening = moves.some((m) => m.kind === 'solde_initial');
   const writable = can('payments.write');
 
   async function submit(event) {
     event.preventDefault();
     const value = toMinorUnits(form.value, currency);
     if (!value) return;
-    const body = { kind: form.kind, value, currency, movedAt: form.movedAt, method: form.method, ...(form.note.trim() ? { note: form.note.trim() } : {}) };
-    if (await run(() => api.post('/fin/entreprise/mouvements-titulaire', body, { idempotencyKey: key }), 'business.ownerMoves.saved')) {
+    const body = {
+      kind: form.kind,
+      value,
+      currency,
+      movedAt: form.movedAt,
+      method: TRANSFERS.includes(form.kind) ? 'bank' : form.method,
+      ...(form.note.trim() ? { note: form.note.trim() } : {}),
+    };
+    if (
+      await run(
+        () =>
+          api.post('/fin/entreprise/mouvements-titulaire', body, {
+            idempotencyKey: key,
+          }),
+        'business.ownerMoves.saved',
+      )
+    ) {
       setKey(newIdempotencyKey());
       setForm((p) => ({ ...p, value: '', note: '' }));
       res.reload();
@@ -119,7 +167,7 @@ export function OwnerMoves({ business, can, run, year }) {
               <td>{k(`kinds.${m.kind}`)}</td>
               <td>{m.method ? k(`methods.${m.method}`) : '—'}</td>
               <td>{m.note ?? '—'}</td>
-              <td>{money(m.kind === 'retrait' ? -m.value : m.value)}</td>
+              <td>{money(signed(m))}</td>
               {writable && (
                 <td>
                   <Button type="button" variant="ghost" onClick={() => remove(m.id)} aria-label={k('delete')}>
@@ -137,13 +185,11 @@ export function OwnerMoves({ business, can, run, year }) {
             <label>
               {fieldLabel(k('kind'))}
               <select value={form.kind} onChange={(event) => setForm((p) => ({ ...p, kind: event.target.value }))}>
-                {['solde_initial', 'apport', 'retrait']
-                  .filter((kind) => kind !== 'solde_initial' || !hasOpening)
-                  .map((kind) => (
-                    <option key={kind} value={kind}>
-                      {k(`kinds.${kind}`)}
-                    </option>
-                  ))}
+                {MOVE_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {k(`kinds.${kind}`)}
+                  </option>
+                ))}
               </select>
             </label>
             <AmountField id="owner-move-value" label={k('amount')} currency={currency} value={form.value} onChange={(value) => setForm((p) => ({ ...p, value }))} required />
@@ -151,16 +197,18 @@ export function OwnerMoves({ business, can, run, year }) {
               {fieldLabel(k('date'))}
               <input type="date" value={form.movedAt} onChange={(event) => setForm((p) => ({ ...p, movedAt: event.target.value }))} required />
             </label>
-            <label>
-              {fieldLabel(k('method'))}
-              <select value={form.method} onChange={(event) => setForm((p) => ({ ...p, method: event.target.value }))}>
-                {['bank', 'ccp', 'cash', 'cheque', 'other'].map((m) => (
-                  <option key={m} value={m}>
-                    {k(`methods.${m}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {!TRANSFERS.includes(form.kind) && (
+              <label>
+                {fieldLabel(k('method'))}
+                <select value={form.method} onChange={(event) => setForm((p) => ({ ...p, method: event.target.value }))}>
+                  {['bank', 'ccp', 'cash', 'cheque', 'other'].map((m) => (
+                    <option key={m} value={m}>
+                      {k(`methods.${m}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               {fieldLabel(k('noteOptional'))}
               <input value={form.note} maxLength={200} onChange={(event) => setForm((p) => ({ ...p, note: event.target.value }))} />

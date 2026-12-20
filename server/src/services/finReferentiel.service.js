@@ -2,6 +2,7 @@ import { HttpError } from '../utils/httpError.js';
 import { CHECKLIST_COUNTS, DEFAULT_REFERENTIEL_PUBLICS, FORM_REGIMES, FORM_STEP_COUNT, LEGACY_PUBLICS, MAX_CHECKLIST_PUBLICS, REFERENTIEL_FORMS, isChecklistAction } from '../constants/finReferentiel.js';
 import { LEGACY_ACTIONS } from '../constants/finReferentielLegacy.js';
 import { journal } from './finOrganization.service.js';
+import { INVEST_FORMS, investPath } from '../constants/finInvestAlgeria.js';
 
 // R44-07 (2026-12-12): the checklists of the « Référentiel Algérie 2026 », kept on the organisation like the
 // auto-entrepreneur's formalities. Stored: { publics: [...] | absent, actions: { 'P05-03': { etat, le, note } } }.
@@ -31,6 +32,8 @@ function stored(row) {
     // test.txt D4: the legal form of the référentiel retained for the organisation (J01–J21), or not chosen yet.
     forme: REFERENTIEL_FORMS.includes(raw.forme) ? raw.forme : null,
     actions: raw.actions && typeof raw.actions === 'object' ? raw.actions : {},
+    // test.txt D1: « Investir en Algérie » — the entries of the path and the pieces obtained.
+    ...(raw.invest && typeof raw.invest === 'object' ? { invest: raw.invest } : {}),
   };
 }
 
@@ -114,4 +117,65 @@ export async function setChecklistForm(prisma, ctx, forme) {
   const next = { ...data, forme: forme ?? null };
   await save(prisma, ctx, next, 'checklist.forme', { forme: next.forme });
   return view(meta, next);
+}
+
+// ---- test.txt D1 (2026-12-20): ECR-0379 « Investir en Algérie » ----------------------------------------------------
+// The entries (type, status, region, contribution, country of residence, form, advantages asked) and the pieces
+// obtained live with the organisation's checklists; the path is computed from them on every reading.
+const REQUIRED_ENTRIES = ['typeProjet', 'statut', 'region', 'apport', 'paysResidence'];
+
+function investView(data) {
+  const invest = data.invest ?? {};
+  const entrees = invest.entrees ?? null;
+  const manquants = REQUIRED_ENTRIES.filter((k) => entrees?.[k] === undefined || entrees?.[k] === null || entrees?.[k] === '');
+  const path = entrees?.typeProjet ? investPath(entrees, invest.pieces ?? {}) : null;
+  const publics = data.publics ?? [];
+  return {
+    entrees,
+    // ETAT « INCOMPLET »: the fields the result needs, named.
+    manquants,
+    parcours: path,
+    // « Constituer checklist » done when the publics of the path are followed.
+    checklistConstituee: path ? path.publics.every((key) => publics.includes(key)) : false,
+    misAJourLe: invest.le ?? null,
+  };
+}
+
+export async function investInAlgeria(prisma, { business }) {
+  const { data } = await load(prisma, business);
+  return investView(data);
+}
+
+export async function setInvestEntries(prisma, ctx, body, now = new Date()) {
+  if (body.forme && !INVEST_FORMS.includes(body.forme)) throw new HttpError(422, 'This form is not one of the investment path', { reason: 'formNotForInvest' });
+  const { data } = await load(prisma, ctx.business);
+  const next = { ...data, invest: { ...(data.invest ?? {}), entrees: body, le: dayOf(now) } };
+  await save(prisma, ctx, next, 'invest.entries', { typeProjet: body.typeProjet, statut: body.statut, forme: body.forme ?? null });
+  return investView(next);
+}
+
+export async function setInvestPiece(prisma, ctx, id, obtenue, now = new Date()) {
+  const { data } = await load(prisma, ctx.business);
+  const view = investView(data);
+  if (!view.parcours?.pieces.some((p) => p.id === id)) throw new HttpError(404, 'Not a piece of this path', { reason: 'pieceNotInPath' });
+  const pieces = { ...(data.invest?.pieces ?? {}) };
+  if (obtenue) pieces[id] = dayOf(now);
+  else delete pieces[id];
+  const next = { ...data, invest: { ...(data.invest ?? {}), pieces } };
+  await save(prisma, ctx, next, 'invest.piece', { piece: id, obtenue });
+  return investView(next);
+}
+
+/** « Constituer checklist »: the référentiel publics of the path (P14, P15 for a foreign form) and its form are followed. */
+export async function buildInvestChecklist(prisma, ctx) {
+  const { meta, data } = await load(prisma, ctx.business);
+  const view = investView(data);
+  if (!view.parcours) throw new HttpError(422, 'The project type comes first', { reason: 'investEntriesMissing' });
+  const current = data.publics ?? DEFAULT_REFERENTIEL_PUBLICS[meta.publicKey] ?? [];
+  const publics = [...new Set([...current, ...view.parcours.publics])].sort();
+  if (publics.length > MAX_CHECKLIST_PUBLICS) throw new HttpError(422, 'Too many publics followed', { reason: 'tooManyPublics' });
+  const forme = data.invest.entrees.forme ?? data.forme;
+  const next = { ...data, publics, forme: REFERENTIEL_FORMS.includes(forme) ? forme : data.forme };
+  await save(prisma, ctx, next, 'invest.checklist', { publics, forme: next.forme });
+  return investView(next);
 }

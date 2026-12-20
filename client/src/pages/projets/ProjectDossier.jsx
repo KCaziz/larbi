@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { BMC_BLOCKS, CHRONO_STATUSES, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
+import { BMC_BLOCKS, CHRONO_STATUSES, MODELS_OF_PUBLIC, PROJECT_MODES, PROJECT_TOOLS, SMART_STATUSES, SPACE_TOOLS, STEP_STATUSES, STEP_TABS, EXTENSION_STEPS, PROJECT_EXTENSIONS, chronoSchedule, wouldCycle, DEFAULT_FORECAST, FORECAST_SCENARIOS, forecastScenario, financingPlan, rollingCash, combineModel, toggleExtension, uncombineModel, dossierFromModel, loadProjectModels, modeOfModel, newId, periodDate, smartResult, switchModel } from './projectModels.js';
 import { TAB_SLUGS, tabGroupsOf, tabLabelKey } from '../entreprise/businessTabs.js';
 import { spaceByKey, spaceOfPublicKey } from '../../config/spaces.js';
 import '../outils/FiscalSocial.css';
@@ -876,6 +876,7 @@ function Forecast({ d, set, canWrite, currency, real = null }) {
   const f = d.forecast ?? null;
   const [shown, setShown] = useState('central');
   const results = useMemo(() => (f ? FORECAST_SCENARIOS.map((key) => forecastScenario(f, key)) : []), [f]);
+  const plan = useMemo(() => (f ? financingPlan(f) : null), [f]);
   const weeks = useMemo(() => (f ? rollingCash(f) : []), [f]);
   const money = (v) => (v === null || v === undefined ? t('projectsSpace.dossier.forecast.notComputed') : formatAmount(i18n.language, Math.round(v * 100), currency));
   if (!f) {
@@ -946,6 +947,20 @@ function Forecast({ d, set, canWrite, currency, real = null }) {
           )}
         </div>
       </fieldset>
+
+      <div className="business-table-wrap">
+        <table className="doc-table" id="forecast-financing">
+          <caption>{t('projectsSpace.dossier.forecast.financing.title')}</caption>
+          <tbody>
+            {[['need', plan.need], ['resources', plan.resources], plan.surplus > 0 ? ['surplus', plan.surplus] : ['gap', plan.gap]].map(([key, value]) => (
+              <tr key={key} data-financing={key}>
+                <th scope="row">{t(`projectsSpace.dossier.forecast.financing.${key}`)}</th>
+                <td className={key === 'gap' && value > 0 ? 'is-negative' : undefined}>{money(value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="business-table-wrap">
         <table className="doc-table" id="forecast-summary">

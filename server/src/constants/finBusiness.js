@@ -370,6 +370,8 @@ export const BUSINESS_FORMULAS = [
   { id: 'E160', fn: 'internationalSettlementCost', unit: 'money', version: 1, label: 'Coût de règlement international', rule: 'Σ frais bancaires des opérations sur 12 mois, convertis au cours saisi', condition: 'Des frais bancaires saisis, avec leur cours' },
   { id: 'E161', fn: 'plannedTransportCost', unit: 'money', version: 1, label: 'Coût prévisionnel de transport', rule: 'Σ coûts de transport des opérations non encore payés', condition: 'Des coûts de transport saisis, avec leur cours' },
   { id: 'E162', fn: 'grossPatrimony', unit: 'money', version: 1, label: 'Patrimoine brut', rule: 'Σ valeurs des biens, converties au cours saisi', condition: 'Au moins un bien valorisé, avec son cours' },
+  // test.txt D2 (2026-12-20, SIM-130 / SIM-180): the financing plan of a project.
+  { id: 'E163', fn: 'projectFundingGap', unit: 'money', version: 1, label: 'Financement manquant du projet', rule: 'max(0, (budget + BFR initial) − (fonds reçus + fonds confirmés))', condition: 'Chaque source en devise avec son cours daté ; une source seulement prévue n’est pas comptée comme acquise' },
 ];
 
 export const BUSINESS_FORMULA_IDS = BUSINESS_FORMULAS.map((f) => f.id);

@@ -1,10 +1,12 @@
-import { AlertTriangle, Briefcase, Calculator, ClipboardList, FileCheck2, FileSearch, History, Landmark, Stamp, Users } from 'lucide-react';
+import { AlertTriangle, Briefcase, MessagesSquare, Calculator, ClipboardList, FileCheck2, FileSearch, History, Landmark, Stamp, Users } from 'lucide-react';
 
 // R23: the accounting firm's tabs.
 // 2026-12-12: each tab also has its address in the accounting firms' space (/cabinet/<slug>).
 export const FIRM_TABS = [
   { key: 'portfolio', slug: '', icon: Briefcase },
   { key: 'pieces', slug: 'pieces', icon: FileCheck2 },
+  // 2026-12-20: the client's vault (through the mandate) and the thread with the client.
+  { key: 'exchange', slug: 'echanges', icon: MessagesSquare },
   { key: 'anomalies', slug: 'anomalies', icon: AlertTriangle },
   { key: 'review', slug: 'revue', icon: FileSearch },
   // R24: the client's SCF books and its taxes, kept from the firm's space.

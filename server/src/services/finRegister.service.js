@@ -13,6 +13,8 @@ import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
 import { CASNOS, IFU_AE, IFU_GENERAL } from '../constants/finFiscalSocialRules.js';
 import { neutralise } from '../utils/csvSafe.js';
 import { documentSettlement } from './finBusinessView.service.js';
+import { cashPosition } from './finOwnerMoves.service.js';
+import { aeClosingState } from './finAeClosing.service.js';
 
 const yearBounds = (year) => [new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999))];
 const active = { archivedAt: null, deletedAt: null };
@@ -41,29 +43,23 @@ export function invoicedTurnover(sales, bounds) {
 }
 
 /**
- * 2026-12-20 (the client: « les remboursements et avoirs sont à débiter sur le chiffre d'affaires »): a credit note on
- * an invoice already collected is money to give back — a refund, a negative line of the register at the date of the
- * credit note, for the part of it the invoice had already collected (a credit note on what was still due moves no money:
- * the invoice simply stays due for less). The same for a supplier credit note on a purchase already paid.
+ * The refunds of a year (FINCLUDIA_PRO_Auto_Entrepreneur_Correctifs §3–4, 2026-12-20: « avoir lié à la facture → réduire
+ * créance non payée ou créer solde à rembourser si déjà encaissé → remboursement effectif lié à l'avoir → mise à jour
+ * unique du CA net et de la trésorerie. Avoir seul sans remboursement : pas de flux fictif »): one negative line per
+ * refund actually paid on a credit note, at its date. A credit note alone moves no money — it lowers what is due or
+ * leaves an amount to refund (« a_rembourser » in the list of invoices). The same for a supplier refund received.
  */
 function refundLines(documents, payments, bounds) {
   const lines = [];
   const byId = new Map(documents.map((d) => [d.id, d]));
-  const credits = documents.filter((d) => d.docType === 'credit_note' && d.relatedId).sort((a, b) => new Date(a.issuedAt) - new Date(b.issuedAt));
-  const creditedBefore = new Map();
-  for (const c of credits) {
-    const invoice = byId.get(c.relatedId);
-    if (!invoice) continue;
-    const ttc = (d) => d.amountExcl + d.taxAmount;
-    const settled = payments.filter((p) => p.documentId === invoice.id && new Date(p.receivedAt) <= new Date(c.issuedAt)).reduce((sum, p) => sum + p.value, 0);
-    const before = creditedBefore.get(invoice.id) ?? 0;
-    creditedBefore.set(invoice.id, before + ttc(c));
-    // What the invoice is worth after this credit note, against what it had collected.
-    const refund = Math.min(ttc(c), Math.max(0, settled - Math.max(0, ttc(invoice) - before - ttc(c))) - Math.max(0, settled - Math.max(0, ttc(invoice) - before)));
-    if (refund <= 0 || !inYear(c.issuedAt, bounds)) continue;
-    const share = ttc(c) > 0 ? c.taxAmount / ttc(c) : 0;
-    const tva = -Math.round(refund * share);
-    lines.push({ documentId: invoice.id, avoirId: c.id, date: isoDay(c.issuedAt), piece: c.number ?? null, nature: 'remboursement', libelle: c.label ?? invoice.label, tiers: invoice.contact?.name ?? null, mode: null, montant: -refund, ht: -refund - tva, tva });
+  for (const p of payments) {
+    const c = byId.get(p.documentId);
+    if (!c || c.docType !== 'credit_note' || !inYear(p.receivedAt, bounds)) continue;
+    const invoice = byId.get(c.relatedId) ?? c;
+    const ttc = c.amountExcl + c.taxAmount;
+    const tva = ttc > 0 ? -Math.round((p.value * c.taxAmount) / ttc) : 0;
+    const date = isoDay(p.receivedAt);
+    lines.push({ documentId: invoice.id, avoirId: c.id, date, piece: c.number ?? null, nature: 'remboursement', libelle: c.label ?? invoice.label, tiers: invoice.contact?.name ?? c.contact?.name ?? null, mode: p.method ?? null, montant: -p.value, ht: -p.value - tva, tva, rembourse: { montant: p.value, date, mode: p.method ?? null } });
   }
   return lines;
 }
@@ -72,12 +68,6 @@ function refundLines(documents, payments, bounds) {
 function registerLines(documents, payments, bounds) {
   const byId = new Map(documents.map((d) => [d.id, d]));
   const lines = [...refundLines(documents, payments, bounds)];
-  // 2026-12-20 (« l'impact ne doit pas créer de doublon »): the money actually given back on a credit note is not a second
-  // line — the refund line (at the credit note's date) says when and how it was paid.
-  for (const line of lines) {
-    const paid = payments.filter((p) => p.documentId === line.avoirId);
-    if (paid.length) line.rembourse = { montant: paid.reduce((s, p) => s + p.value, 0), date: isoDay(paid.map((p) => p.receivedAt).sort().at(-1)), mode: paid.at(-1).method ?? null };
-  }
   for (const p of payments) {
     const d = byId.get(p.documentId);
     if (!d || !inYear(p.receivedAt, bounds) || d.docType === 'credit_note') continue;
@@ -152,7 +142,11 @@ export function indicativeIfu({ publicKey }, { encaisse, remboursements = 0, rec
 }
 
 /** What the register of a year holds: its lines, totals, the turnover against the ceiling, the indicative IFU. */
-export async function registerFigures(prisma, business, year) {
+export async function registerFigures(prisma, business, year, period = null) {
+  // AE correctifs T12: a year wholly before a change of status is read under the status it had then (the AE register,
+  // its IFU and ceiling), the following ones under the new one.
+  const later = await prisma.finBusinessStatusChange.findFirst({ where: { businessId: business.id, effectiveAt: { gt: new Date(Date.UTC(year, 11, 31, 23, 59, 59, 999)) } }, orderBy: { effectiveAt: 'asc' } });
+  if (later) business = { ...business, publicKey: later.fromPublic, taxRegime: later.fromRegime, legalForm: later.fromLegalForm };
   const bounds = yearBounds(year);
   const [documents, payments, identity] = await Promise.all([
     prisma.finBusinessDocument.findMany({
@@ -203,7 +197,9 @@ export async function registerFigures(prisma, business, year) {
         const st = documentSettlement(d, payments, docs.filter((c) => c.docType === 'credit_note'));
         const late = d.dueAt && st.outstanding > 0 && new Date(d.dueAt) < now;
         const etat = st.state === 'cancelled' ? 'annulee' : st.outstanding < 0 ? 'a_rembourser' : st.outstanding === 0 ? 'payee' : late ? 'echue' : st.settled > 0 ? 'partielle' : 'impayee';
-        return { documentId: d.id, piece: d.number ?? null, date: isoDay(d.issuedAt), echeance: d.dueAt ? isoDay(d.dueAt) : null, tiers: d.contact?.name ?? null, libelle: d.label, total: st.net, regle: st.settled - st.refunded, reste: st.outstanding, pourcentageDu: st.net > 0 && st.outstanding > 0 ? Math.round((st.outstanding / st.net) * 1000) / 10 : 0, etat };
+        // The credit note to refund on (the latest one), when money is owed back.
+        const avoir = st.outstanding < 0 ? docs.filter((c) => c.docType === 'credit_note' && c.relatedId === d.id).sort((a, b) => new Date(b.issuedAt) - new Date(a.issuedAt))[0] : null;
+        return { documentId: d.id, piece: d.number ?? null, date: isoDay(d.issuedAt), echeance: d.dueAt ? isoDay(d.dueAt) : null, tiers: d.contact?.name ?? null, libelle: d.label, total: st.net, regle: st.settled - st.refunded, reste: st.outstanding, pourcentageDu: st.net > 0 && st.outstanding > 0 ? Math.round((st.outstanding / st.net) * 1000) / 10 : 0, etat, ...(avoir ? { avoirId: avoir.id, avoirDate: isoDay(avoir.issuedAt) } : {}) };
       })
       .sort((a, b) => a.date.localeCompare(b.date));
   const factures = { ventes: invoicesOf(sales), achats: invoicesOf(purchases) };
@@ -211,6 +207,17 @@ export async function registerFigures(prisma, business, year) {
   factures.resume = { ventes: resume(factures.ventes), achats: resume(factures.achats) };
   const ifu = regime === 'ifu' ? { ...indicativeIfu({ publicKey: business.publicKey }, { encaisse: imposable.encaisse, remboursements: imposable.remboursements, receipts }), encaissementsParPartie: receipts } : null;
   const plafond = ifu?.plafond ?? null;
+  // AE correctifs §2 « Accueil et filtres » (2026-12-20): the management figures of a chosen period (the month, the
+  // year, or from one day to another) — the IFU, the ceiling and the register stay those of the year.
+  const pb = period ? [new Date(`${period.from}T00:00:00.000Z`), new Date(`${period.to}T23:59:59.999Z`)] : bounds;
+  const sumLines = (lines) => lines.reduce((sum, l) => sum + l.montant, 0);
+  const gestion = await managementFigures(prisma, business, pb, {
+    recettes: period ? sumLines(registerLines(sales, payments, pb)) : sommeRecettes,
+    depenses: period ? sumLines(registerLines(purchases, payments, pb)) : sommeDepenses,
+    caFacture: period ? invoicedTurnover(sales, pb) : caFacture,
+    balances: { ventes: openBalances(sales, payments, pb[1]), achats: openBalances(purchases, payments, pb[1]) },
+  });
+  gestion.periode = { debut: isoDay(pb[0]), fin: isoDay(pb[1]) };
   const tvaCollectee = total(recettes, 'tva');
   const tvaDeductible = total(depenses, 'tva');
   return {
@@ -236,13 +243,79 @@ export async function registerFigures(prisma, business, year) {
     nonEncaissees: { lignes: nonEncaissees, nombre: nonEncaissees.length, reste: nonEncaissees.reduce((sum, l) => sum + l.reste, 0), impayees: nonEncaissees.filter((l) => l.etat === 'impayee').length, partielles: nonEncaissees.filter((l) => l.etat === 'partielle').length },
     // The auto-entrepreneur's flat CASNOS (optional: at the ordinary rate, 15 % of the income).
     casnos: business.publicKey === 'PUB-02' ? { forfait: CASNOS.aeFlat, tauxOrdinaire: CASNOS.rate } : null,
+    gestion,
+    cloture: business.publicKey === 'PUB-02' ? await aeClosingState(prisma, business, year) : null,
     vide: recettes.length === 0 && depenses.length === 0 && caFacture === 0,
   };
 }
 
-export async function register(prisma, ctx, { year } = {}) {
+/**
+ * The management figures of a year (FINCLUDIA_PRO_Auto_Entrepreneur_Correctifs §4 and §6, 2026-12-20), all made of the
+ * same confirmed events as the register:
+ * - CA facturé net: invoices issued − credit notes (commercial, never added to the collected turnover);
+ * - CA encaissé net: receipts − refunds actually paid; dépenses nettes: purchases paid TTC − supplier refunds received;
+ * - marge de trésorerie d'activité = CA encaissé net − dépenses nettes, its rate if the turnover is above 0 (not a profit);
+ * - créances / dettes still due (and overdue) at the end of the year, the credits to refund apart;
+ * - the cash: opening (with the opening balances of the year), in, out, end and change, by account (bank, till), the
+ *   movements outside the activity by nature;
+ * - excédent après obligations = marge − IFU paid − CASNOS paid − interest paid; loans and the owner's money apart.
+ */
+/**
+ * What every invoice issued up to the end of the period still owes at that date, whatever its year (AE correctifs §4:
+ * « les soldes de créances/dettes sont calculés à la date de fin de période sur l'historique complet »): its amount
+ * after its credit notes, less what was settled, plus what was refunded, all up to that date. Overdue when its due
+ * date is passed at that date (or today, if earlier).
+ */
+function openBalances(docs, payments, end) {
+  const at = new Date(Math.min(end.getTime(), Date.now()));
+  const credits = docs.filter((c) => c.docType === 'credit_note' && new Date(c.issuedAt) <= end);
+  const paid = payments.filter((p) => new Date(p.receivedAt) <= end);
+  let reste = 0;
+  let echues = 0;
+  let aRembourser = 0;
+  for (const d of docs) {
+    if (d.docType !== 'invoice' || new Date(d.issuedAt) > end) continue;
+    const st = documentSettlement(d, paid, credits);
+    if (st.state === 'cancelled') continue;
+    if (st.outstanding > 0) {
+      reste += st.outstanding;
+      if (d.dueAt && new Date(d.dueAt) < at) echues += st.outstanding;
+    } else if (st.outstanding < 0) aRembourser -= st.outstanding;
+  }
+  return { reste, echues, aRembourser };
+}
+
+async function managementFigures(prisma, business, [from, to], { recettes, depenses, caFacture, balances }) {
+  const [avant, fin, openings] = await Promise.all([
+    cashPosition(prisma, business, new Date(from.getTime() - 1)),
+    cashPosition(prisma, business, to),
+    prisma.finBusinessOwnerMove.findMany({ where: { businessId: business.id, deletedAt: null, kind: 'solde_initial', movedAt: { gte: from, lte: to } }, select: { value: true, method: true } }),
+  ]);
+  const delta = (k) => (fin.parNature[k] ?? 0) - (avant.parNature[k] ?? 0);
+  const openTill = openings.filter((m) => m.method === 'cash').reduce((sum, m) => sum + m.value, 0);
+  const openBank = openings.reduce((sum, m) => sum + m.value, 0) - openTill;
+  const ouverture = { total: avant.fin + openBank + openTill, banque: avant.comptes.banque + openBank, caisse: avant.comptes.caisse + openTill };
+  const entrees = fin.encaissements - avant.encaissements + fin.horsActivite.entrees - avant.horsActivite.entrees;
+  const sorties = fin.decaissements - avant.decaissements + fin.horsActivite.sorties - avant.horsActivite.sorties;
+  const marge = recettes - depenses;
+  const horsActivite = Object.fromEntries(['apport', 'retrait', 'emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation', 'vers_caisse', 'vers_banque'].map((k) => [k, delta(k)]));
+  return {
+    caFactureNet: caFacture,
+    caEncaisseNet: recettes,
+    depensesNettes: depenses,
+    marge: { montant: marge, taux: recettes > 0 ? Math.round((marge / recettes) * 10000) / 100 : null },
+    creances: { reste: balances.ventes.reste, echues: balances.ventes.echues },
+    dettes: { reste: balances.achats.reste, echues: balances.achats.echues },
+    aRembourser: { clients: balances.ventes.aRembourser, fournisseurs: balances.achats.aRembourser },
+    tresorerie: { ouverture, entrees, sorties, fin: { total: fin.fin, banque: fin.comptes.banque, caisse: fin.comptes.caisse }, variation: fin.fin - ouverture.total, soldeDepartSaisi: fin.soldeDepartSaisi },
+    horsActivite,
+    excedent: marge - horsActivite.impot - horsActivite.cotisation - horsActivite.interets,
+  };
+}
+
+export async function register(prisma, ctx, { year, from, to } = {}) {
   const y = Number(year) || new Date().getUTCFullYear();
-  return registerFigures(prisma, ctx.business, y);
+  return registerFigures(prisma, ctx.business, y, from && to ? { from, to } : null);
 }
 
 /** The register as a CSV file (one line per receipt or expense, then the totals). */

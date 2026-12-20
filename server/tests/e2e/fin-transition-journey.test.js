@@ -104,4 +104,25 @@ describe('move to a larger structure, end to end', { skip: findChrome() ? false 
     const v = await t.request('GET', '/fin/entreprise/transition', { user: owner, headers: { 'X-Organisation': ids.org } });
     assert.deepEqual([v.body.profil.chiffreAffaires, v.body.feuille.cible, v.body.feuille.avancement.faits, v.body.feuille.couts.total], [430_000_000, 'sarl', 1, 300_000]);
   });
+
+  // T12 (2026-12-20): the same organisation evolves to a SARL — its AE months are closed, the history stays on its sheet.
+  test('the status evolves on the same organisation', async () => {
+    await b.ev("document.querySelector('#trn-evolution').scrollIntoView({ block: 'start' }); true");
+    await pick('#trn-evolution-target', 'sarl');
+    assert.equal(await b.ev("document.querySelector('#trn-evolution-space')?.dataset.space"), 'PUB-05', 'the space it moves to, announced');
+    await typeIn('#trn-evolution-reason', 'Passage en SARL validé');
+    await b.ev("document.querySelector('#trn-evolution-confirm').click(); true");
+    await b.clickWhere("e => e.tagName === 'BUTTON' && e.type === 'submit' && !!e.closest('#trn-evolution')");
+    assert.ok(await b.waitFor("location.pathname === '/pro'", 'back to the pro space', 20_000));
+    assert.equal(await b.ev("localStorage.getItem('fincludia.public')"), 'PUB-05', 'the space opens on the new public: a TPE, the micro-entreprise space');
+    const g = await t.request('GET', '/fin/entreprise', { user: owner, headers: { 'X-Organisation': ids.org } });
+    assert.equal(g.body.entreprise.id, ids.org, 'the same organisation');
+    assert.equal(g.body.entreprise.publicKey, 'PUB-05');
+    assert.equal(g.body.statuts[0].toStatus, 'sarl');
+    await b.goto(`${site.url}/pro/fiche`);
+    assert.ok(await b.waitFor("!!document.querySelector('#status-history')", 'the status history on the sheet', 20_000));
+    assert.ok(!/business\.(statusHistory|trn)\.|\{\{/.test(await text()), 'no raw key on screen');
+    await b.ev("document.querySelector('#status-history').scrollIntoView({ block: 'start' }); true");
+    await b.shot('transition-evolved');
+  });
 });

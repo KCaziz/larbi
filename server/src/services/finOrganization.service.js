@@ -100,10 +100,14 @@ export async function resolveOrganization(prisma, req, action, options = {}) {
   const ctx = await resolveMember(prisma, req, action, options);
   if (!ctx) return ctx;
   const publicKey = ctx.business.publicKey ?? null;
-  if (!actionOpenToRole(action, publicKey, ctx.role)) {
+  // AE correctifs T12 (2026-12-20): an organisation that evolved from the auto-entrepreneur keeps its AE register and
+  // report (« rapport/passeport AE avant date de transition »), whatever its new public.
+  const keepsRegister = !modulesOf(publicKey).includes('smallbooks') && Boolean(await prisma.finBusinessStatusChange.findFirst({ where: { businessId: ctx.business.id, fromPublic: 'PUB-02' }, select: { id: true } }));
+  const open = (name) => actionOpenToRole(name, publicKey, ctx.role) || (keepsRegister && ACTION_MODULE[name] === 'smallbooks' && ctx.permissions.includes(name));
+  if (!open(action)) {
     throw new HttpError(403, 'This module is not part of this public', { reason: 'moduleNotForPublic', module: ACTION_MODULE[action], publicKey });
   }
-  return { ...ctx, permissions: ctx.permissions.filter((name) => actionOpenToRole(name, publicKey, ctx.role)), modules: modulesOf(publicKey) };
+  return { ...ctx, permissions: ctx.permissions.filter(open), modules: keepsRegister ? [...modulesOf(publicKey), 'smallbooks'] : modulesOf(publicKey) };
 }
 
 async function resolveMember(prisma, req, action, { optional = false } = {}) {

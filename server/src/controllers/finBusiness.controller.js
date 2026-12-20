@@ -1,3 +1,4 @@
+import { closeAeYear, reopenAeYear } from '../services/finAeClosing.service.js';
 import { officialStatements } from '../services/finLedgerOfficial.js';
 import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSmallEntity.service.js';
 import { prisma } from '../config/prisma.js';
@@ -22,7 +23,7 @@ import {
 } from '../constants/finBusiness.js';
 import { MANDATE_SCOPES, ORGANIZATION_PUBLICS, ORGANIZATION_ROLES } from '../constants/finOrganization.js';
 import { projectFrame } from '../constants/finProjects.js';
-import { addExpense, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, projectExport, revokeShare, saveDossier, shareProject, swotVersions, updateProject } from '../services/finDiaspora.service.js';
+import { addExpense, addFunding, deleteFunding, updateFunding, addHoldingValue, addMilestone, approveBudget, createHolding, createProject, listPatrimony, listProjects, moveExpense, moveMilestone, projectExport, revokeShare, saveDossier, shareProject, swotVersions, updateProject } from '../services/finDiaspora.service.js';
 import {
   addCommitment,
   createAbsence,
@@ -108,6 +109,7 @@ import {
   createDeposit,
   createDocument,
   createPayment,
+  createGroupedPayment,
   createReminder,
   discardDocument,
   exportDocuments,
@@ -164,7 +166,9 @@ const resolve = (req, action, options) => resolveOrganization(prisma, req, actio
 // The current organisation, with the person's role and what it allows.
 export async function getBusiness(req, res) {
   const ctx = await resolve(req, 'org.read', { optional: true });
-  res.json({ entreprise: ctx?.business ?? null, role: ctx?.role ?? null, permissions: ctx?.permissions ?? [], modules: ctx?.modules ?? [] });
+  // AE correctifs T12: the statuses the organisation evolved through (same organisation, from a date).
+  const statuts = ctx?.business ? await prisma.finBusinessStatusChange.findMany({ where: { businessId: ctx.business.id }, orderBy: { effectiveAt: 'asc' }, select: { fromStatus: true, toStatus: true, fromPublic: true, toPublic: true, effectiveAt: true, reason: true, createdAt: true } }) : [];
+  res.json({ entreprise: ctx?.business ?? null, role: ctx?.role ?? null, permissions: ctx?.permissions ?? [], modules: ctx?.modules ?? [], statuts });
 }
 
 // A new organisation: every adult may create one, and is its owner.
@@ -293,6 +297,19 @@ export async function getExport(req, res) {
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Content-Disposition', 'attachment; filename="fincludia-pieces.csv"');
   res.send(csv);
+}
+
+// AE correctifs T11: the auto-entrepreneur's year closed (after confirmation) or reopened (with a reason).
+export async function postAeClosing(req, res) {
+  const ctx = await resolve(req, 'smallbooks.read');
+  if (ctx.member?.role !== 'owner') throw new HttpError(403, 'Only the owner closes the year', { reason: 'ownerOnly' });
+  const year = Number(req.params.year);
+  res.json(req.params.step === 'cloturer' ? await closeAeYear(prisma, ctx, year, req.body) : await reopenAeYear(prisma, ctx, year, req.body));
+}
+
+// AE correctifs §3: one payment shared between several invoices.
+export async function postGroupedPayment(req, res) {
+  res.status(201).json(await createGroupedPayment(prisma, await resolve(req, 'payments.write'), req.body));
 }
 
 export async function postPayment(req, res) {
@@ -476,6 +493,17 @@ export async function postMilestone(req, res) {
 
 export async function postMilestoneStep(req, res) {
   res.json({ jalon: await moveMilestone(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.params.step, req.body) });
+}
+
+// test.txt D2 (2026-12-20): the sources of a project's financing plan.
+export async function postProjectFunding(req, res) {
+  res.status(201).json({ source: await addFunding(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
+}
+export async function putProjectFunding(req, res) {
+  res.json({ source: await updateFunding(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+export async function deleteProjectFunding(req, res) {
+  res.json(await deleteFunding(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub));
 }
 
 export async function postExpense(req, res) {

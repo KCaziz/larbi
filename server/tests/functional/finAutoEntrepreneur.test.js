@@ -122,8 +122,11 @@ describe('auto-entrepreneur — register, no VAT, G12 from the register', () => 
     assert.equal(invoiced.seuil.depasse, false);
     await ok('POST', `/documents/${big.id}/reglements`, pay(2200000, `${y}-09-15`));
     assert.equal((await ok('GET', `/registre?year=${y}`)).seuil.depasse, true, '5 200 000 collected');
-    // A credit note of 300 000 on the paid invoice — a refund — brings it back under the ceiling.
-    await ok('POST', `/documents/${big.id}/avoirs`, { issuedAt: `${y}-10-01`, amountExcl: DA(300000) });
+    // A credit note of 300 000 on the paid invoice leaves 300 000 to refund; the refund actually paid brings it back
+    // under the ceiling (AE correctifs §3, 2026-12-20: « avoir seul sans remboursement : pas de flux fictif »).
+    const credit = (await ok('POST', `/documents/${big.id}/avoirs`, { issuedAt: `${y}-10-01`, amountExcl: DA(300000) })).avoir;
+    assert.equal((await ok('GET', `/registre?year=${y}`)).seuil.base, DA(5200000), 'not refunded yet');
+    await ok('POST', `/documents/${credit.id}/reglements`, pay(300000, `${y}-10-05`));
     const back = await ok('GET', `/registre?year=${y}`);
     assert.equal(back.seuil.base, DA(4900000));
     assert.equal(back.seuil.depasse, false);

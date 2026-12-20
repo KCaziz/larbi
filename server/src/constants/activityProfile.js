@@ -27,6 +27,10 @@ export const STARTUP_STAGES = ['idee', 'prototype', 'mvp', 'commercialisation', 
 export const TRADE_FLOWS = ['import', 'export', 'both'];
 export const DIASPORA_PROJECTS = ['creation', 'investissement', 'partenariat', 'transfert'];
 export const FIRM_KINDS = ['expert_comptable', 'commissaire_comptes', 'comptable_agree'];
+// AE correctifs §2 (2026-12-20): « situation : projet / en cours / actif / cessation ; carte ANAE (référence, dates,
+// statut), NIF, affiliation CASNOS ».
+export const AE_STATUSES = ['projet', 'en_cours', 'actif', 'cessation'];
+export const CASNOS_STATUSES = ['affilie', 'en_cours', 'non_affilie'];
 
 // The questions of every professional account. `created`: only once the company exists.
 const COMMON = {
@@ -37,7 +41,7 @@ const COMMON = {
 // What each public adds: `required`, `requiredCreated` (once created), `optional`.
 export const PROFILE_OF_KIND = {
   'PUB-01': { required: ['profession'], optional: ['orderNumber'] },
-  'PUB-02': { requiredCreated: ['aeCard'] },
+  'PUB-02': { required: ['aeStatus'], requiredCreated: ['aeCard'], optional: ['aeCardAt', 'aeCardEndAt', 'casnosStatus'] },
   'PUB-03': { required: ['stage'], optional: ['innovativeLabel'] },
   'PUB-04': { required: ['stage'], optional: ['startupLabel', 'startupLabelAt', 'startupLabelRenewed'] },
   'PUB-08': { requiredCreated: ['microImportCard'], optional: ['mainCountries'] },

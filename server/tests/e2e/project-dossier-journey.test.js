@@ -99,6 +99,30 @@ describe('the project file, end to end', { skip: findChrome() ? false : 'no Chro
     assert.equal(await b.ev("!!document.querySelector('.dossier-change-model')"), false, 'no other model to move to');
   });
 
+  // AE correctifs T10 (2026-12-20): « Créer projet équipement : besoin 200 000, apport 120 000, manque 80 000.
+  // Prévision seule : aucun impact sur CA ou trésorerie. »
+  test('T10: the equipment project — need 200 000, contribution 120 000, 80 000 missing; nothing reaches the real figures', async () => {
+    await b.ev("document.querySelector('.dossier-tools').open = true; true");
+    assert.ok(await b.clickWhere(`e => e.tagName === 'BUTTON' && e.textContent.trim() === ${JSON.stringify(D.tools.previsionnel)} && !!e.closest('.dossier-tool-add')`));
+    assert.ok(await b.clickWhere("e => e.id === 'dossier-tab-previsionnel'"));
+    assert.ok(await b.clickWhere("e => e.id === 'forecast-start'"));
+    await b.waitFor("!!document.getElementById('forecast-capex')", 'the hypotheses');
+    await typeIn('#forecast-capex', '150000');
+    await typeIn('#forecast-minCash', '50000');
+    await typeIn('#forecast-funding', '120000');
+    const cell = (key) => b.ev(`document.querySelector('#forecast-financing [data-financing=${key}] td')?.textContent.replace(/[\\s\\u00a0\\u202f]/g, '') ?? ''`);
+    assert.ok(await b.waitFor("/80/.test(document.querySelector('#forecast-financing [data-financing=gap] td')?.textContent ?? '')", 'the missing financing', 10_000));
+    assert.match(await cell('need'), /^200000/);
+    assert.match(await cell('resources'), /^120000/);
+    assert.match(await cell('gap'), /^80000/);
+    await b.ev("document.querySelector('#forecast-financing').scrollIntoView({ block: 'start' }); true");
+    await b.shot('project-forecast-financing');
+    assert.ok(await button(D.save));
+    assert.ok(await b.waitText(D.saved, 15_000));
+    const reg = await t.request('GET', `/fin/entreprise/registre?year=${new Date().getFullYear()}`, { user: owner, headers: { 'X-Organisation': ids.org } });
+    assert.deepEqual([reg.body.gestion.caEncaisseNet, reg.body.gestion.tresorerie.fin.total], [0, 0], 'a forecast only: no turnover, no cash');
+  });
+
   test('B1 / B3: a startup works its project file from its own Projects tab; the canvas takes up its value proposition', async () => {
     const startup = (await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Startup Nour', currency: 'DZD', publicKey: 'PUB-04' } })).body.entreprise.id;
     const vp = await t.request('POST', '/fin/entreprise/proposition-valeur', { user: owner, headers: { 'X-Organisation': startup, 'Idempotency-Key': 'b3-vp' }, json: { segment: 'Commerçants de quartier', probleme: 'Stocks suivis sur papier', benefice: 'Un inventaire juste en 5 minutes', versionAttendue: 0 } });

@@ -121,10 +121,76 @@ describe('the auto-entrepreneur register, end to end', { skip: findChrome() ? fa
     assert.equal(await b.ev("!!document.querySelector('.schema-links:not(.project-model-links), #ae-schemes')"), false, 'no accounting scheme for the AE');
     assert.ok(await b.waitFor("!!document.querySelector('#home-real-cash tr[data-cash=activite]') && !!document.querySelector('#home-real-cash tr[data-cash=capital]')", 'activity and personal capital apart', 10_000));
     assert.equal(await b.ev("!!document.querySelector('#business-cash')"), false, 'no standard cash block for the AE');
+    // AE correctifs §2/§6 (2026-12-20): the cash margin of the activity, its detail and the real cash, from the register:
+    // 250 000 collected − 100 000 paid = 150 000 (60 %); cash 180 000.
+    assert.ok(await b.waitFor("!!document.querySelector('#ae-activity-figures [data-figure=marge]')", 'the margin tile', 10_000));
+    assert.ok((await digits('#ae-activity-figures [data-figure=marge] dd')).startsWith('15000000'), 'margin 150 000');
+    assert.ok((await b.ev("document.querySelector('#ae-activity-figures [data-figure=marge] dd').textContent")).includes('60 %'), 'rate 60 %');
+    assert.ok((await digits('#ae-activity-figures [data-figure=tresorerie] dd')).startsWith('18000000'), 'cash 180 000');
+    await b.ev("document.querySelector('#ae-margin-detail summary').click(); true");
+    assert.equal(await digits('#ae-margin-detail tr[data-margin=depenses] td'), '10000000', 'the expenses paid TTC in the detail');
+    await b.ev("document.querySelector('#ae-activity').scrollIntoView(); true");
     await b.shot('auto-entrepreneur-accueil');
+    await b.ev("document.querySelector('#ae-margin-open-register').click(); true");
+    assert.ok(await b.waitFor("location.pathname === '/pro/comptabilite'", 'the margin opens the register', 10_000));
+    // The period of the home (AE correctifs §2): kept in the address, so going back keeps it. This month nothing was
+    // collected (everything is in January): 0 and a rate « not computable » (unless the test runs in January).
+    await b.goto(`${site.url}/pro?periode=mois`);
+    assert.ok(await b.waitFor("document.querySelector('#ae-period-kind')?.value === 'mois' && !!document.querySelector('#ae-activity-period')", 'the month chosen', 15_000));
+    if (new Date().getMonth() !== 0) {
+      assert.ok(await b.waitFor(`document.querySelector('#ae-activity-figures [data-figure=marge] dd')?.textContent.includes(${JSON.stringify(fr.business.aeActivity.margin.noRate)})`, 'rate not computable', 10_000));
+    }
+    await b.ev("document.querySelector('#ae-margin-detail summary').click(); true");
+    await b.ev("document.querySelector('#ae-margin-open-register').click(); true");
+    assert.ok(await b.waitFor("location.pathname === '/pro/comptabilite'", 'the register', 10_000));
+    await b.ev('history.back(); true');
+    assert.ok(await b.waitFor("location.search.includes('periode=mois') && document.querySelector('#ae-period-kind')?.value === 'mois'", 'back to the same period', 10_000));
+    await b.goto(`${site.url}/pro`);
 
     await b.goto(`${site.url}/pro/fiche`);
     assert.ok(await b.waitFor("!!document.querySelector('#pro-account')", 'the professional account', 15_000));
     assert.equal(await b.ev("!!document.querySelector('#org-identity')"), false, 'no company identity in the AE space');
+  });
+
+  // AE correctifs §3: one payment for the invoices picked, with its bank reference.
+  test('the rest of an invoice settled by a grouped payment from the register', async () => {
+    await b.goto(`${site.url}/pro/comptabilite`);
+    assert.ok(await b.waitFor("!!document.querySelector('#register-sales input[data-settle-pick]')", 'an open invoice to pick', 15_000));
+    await b.ev("document.querySelector('#register-sales input[data-settle-pick]').click(); true");
+    assert.ok(await b.waitFor("!!document.querySelector('#grouped-payment')", 'the grouped payment form', 10_000));
+    await b.ev(`(() => {
+      const input = document.querySelector('#grouped-payment input:not([type=date])');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'VIR-E2E-1');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    await b.ev("document.querySelector('#grouped-payment button[type=submit]').click(); true");
+    assert.ok(await b.waitFor("document.querySelector('#register-sales tr[data-invoice-state]')?.dataset.invoiceState === 'payee'", 'the invoice paid', 15_000));
+  });
+
+  // AE correctifs T11: the past year closed by its owner after confirming, then reopened with a reason.
+  test('the past year closed, then reopened with a reason', async () => {
+    await b.goto(`${site.url}/pro/comptabilite`);
+    assert.ok(await b.waitFor("!!document.querySelector('#register-year')", 'the year picker', 15_000));
+    await b.ev(`(() => {
+      const select = document.querySelector('#register-year');
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, '${y - 1}');
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    assert.ok(await b.waitFor("!!document.querySelector('#year-closing-confirm') && !!document.querySelector('#year-closing-checks')", 'the closing form and its checks', 15_000));
+    await b.ev("document.querySelector('#year-closing-confirm').click(); true");
+    await b.ev("document.querySelector('#year-closing form button[type=submit]').click(); true");
+    assert.ok(await b.waitFor("document.querySelector('#year-closing')?.dataset.closed === 'yes'", 'the year closed', 15_000));
+    await b.ev("document.querySelector('#year-closing').scrollIntoView(); true");
+    await b.shot('auto-entrepreneur-cloture');
+    await b.ev(`(() => {
+      const input = document.querySelector('#year-closing form input');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Facture oubliée');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+    await b.ev("document.querySelector('#year-closing form button[type=submit]').click(); true");
+    assert.ok(await b.waitFor("document.querySelector('#year-closing')?.dataset.closed === 'no' && document.querySelector('#year-closing').textContent.includes('Facture oubliée')", 'reopened, with its reason', 15_000));
   });
 });

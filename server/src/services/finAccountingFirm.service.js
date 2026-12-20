@@ -197,10 +197,12 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
   const member = await firmMember(prisma, user, spaceId);
   const mandates = await visibleMandates(prisma, member);
   const ids = mandates.map((mandate) => mandate.id);
-  const [pieces, anomalies, members] = await Promise.all([
+  const [pieces, anomalies, members, lastClient] = await Promise.all([
     prisma.finFirmPiece.findMany({ where: { mandateId: { in: ids } } }),
     prisma.finFirmAnomaly.findMany({ where: { mandateId: { in: ids }, status: { not: 'closed' } } }),
     prisma.finPartnerSpaceMember.findMany({ where: { spaceId }, include: { user: { select: { name: true, email: true, mfaEnabledAt: true } } }, orderBy: { createdAt: 'asc' } }),
+    // C8: the last word of each client in its thread (« à lire » on the portfolio).
+    prisma.finFirmMessage.groupBy({ by: ['mandateId'], where: { mandateId: { in: ids }, side: 'client' }, _max: { createdAt: true } }),
   ]);
   const at = now();
   const clients = mandates
@@ -223,7 +225,10 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
           validees: count('validated'),
           anomalies: count('anomaly'),
           enRetard: own.filter((piece) => piece.status === 'requested' && piece.dueAt && piece.dueAt < at).length,
+          // C8: deposited by the client without a request, still to check.
+          deposees: own.filter((piece) => piece.origin === 'client' && piece.status === 'provided').length,
         },
+        dernierMessageClient: lastClient.find((row) => row.mandateId === mandate.id)?._max.createdAt ?? null,
         // « Complétude pièces »: validated over asked, NULL when nothing was asked (never 0 %).
         completude: own.length ? count('validated') / own.length : null,
         anomaliesOuvertes: anomalies.filter((anomaly) => anomaly.mandateId === mandate.id).length,

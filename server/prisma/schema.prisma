@@ -30,8 +30,8 @@ model User {
   mfaSecret            String?               @db.VarChar(255)
   mfaPendingSecret     String?               @db.VarChar(255)
   mfaEnabledAt         DateTime?
-  firmApiTokens        FinFirmApiToken[]        @relation("FirmApiTokens")
-  signatures           FinSignature[]           @relation("Signatures")
+  firmApiTokens        FinFirmApiToken[]     @relation("FirmApiTokens")
+  signatures           FinSignature[]        @relation("Signatures")
   name                 String
   // 2026-12-12: first and last name, asked of every account (`name` is « Prénom Nom »).
   firstName            String?               @db.VarChar(60)
@@ -2634,8 +2634,10 @@ model ComparatorMeta {
 // `userId` is the person who created it; who may do what is in its members
 // (roles), mandates and journal below — never in the public it declares.
 model FinBusiness {
+  statusChanges        FinBusinessStatusChange[]
   // R23: the accounting firms this organisation gave a mandate to.
   firmMandates         FinFirmMandate[]
+  firmInvitations      FinFirmInvitation[]
   // Lot S (2026-12-07): Startups — modèle et capital.
   valuePropositions    FinBusinessValueProposition[]
   modelScenarios       FinBusinessModelScenario[]
@@ -2699,8 +2701,8 @@ model FinBusiness {
   // R24: the tax regime DECLARED by the organisation (ifu | bnc | reel), which
   // decides its declarations and its annual return; null = by its public.
   taxRegime            String?                        @db.VarChar(8)
-  proAccountBank       String?              @db.VarChar(120)
-  proAccountRef        String?              @db.VarChar(40)
+  proAccountBank       String?                        @db.VarChar(120)
+  proAccountRef        String?                        @db.VarChar(40)
   // R45-E (2026-12-15): the « label Startup » the organisation declares — the day it was obtained and whether it was
   // renewed. While it runs (4 years, 6 if renewed) the tax on the result is exonerated; the declarations stay due.
   startupLabelAt       DateTime?                      @db.Date
@@ -3232,6 +3234,8 @@ model FinBusinessProject {
   dossier            Json?
   // test.txt B5: the rest to do not yet committed, and the analytic key (a cost centre) tying invoices to the project.
   remainingToDo      Float?
+  // test.txt D2 (2026-12-20, SIM-130): the initial working capital the project needs on top of its budget.
+  initialWorkingCapital Float?
   costCenterId       String?
   costCenter         FinBusinessCostCenter?        @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
   version            Int                           @default(1)
@@ -3242,10 +3246,38 @@ model FinBusinessProject {
   shares             FinBusinessProjectShare[]
   purchaseOrders     FinBusinessPurchaseOrder[]
   ledgerEntries      FinLedgerEntry[]
+  fundings           FinBusinessProjectFunding[]
 
   @@index([businessId])
   @@index([costCenterId])
   @@map("fin_business_projects")
+}
+
+// test.txt D2 (2026-12-20, SIM-130 / SIM-180 / CMP-062): a source of the project's financing plan — own funds sent
+// from abroad or in dinars, a partner, a bank loan, an Islamic financing, a leasing, a public scheme — with its
+// state (planned, confirmed, received), its expected date and, for a debt, its indicative cost. FINCLUDIA moves no money.
+model FinBusinessProjectFunding {
+  id             String             @id @default(uuid())
+  projectId      String
+  project        FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind           String             @db.VarChar(14)
+  label          String             @db.VarChar(160)
+  amount         Float
+  currency       String             @db.Char(3)
+  rate           Float?
+  rateDate       DateTime?
+  rateSource     String?            @db.VarChar(120)
+  status         String             @default("planned") @db.VarChar(9)
+  expectedAt     DateTime?
+  annualCostRate Float?
+  durationMonths Int?
+  note           String?            @db.VarChar(300)
+  createdById    String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([projectId])
+  @@map("fin_business_project_fundings")
 }
 
 // P13-05, lot E: a weighted milestone, declared then accepted (ECR-0375).
@@ -4258,6 +4290,7 @@ model FinPartnerSpace {
   businessShares      FinBusinessShare[]
   // R23: the mandates organisations gave to this accounting firm.
   firmMandates        FinFirmMandate[]
+  firmInvitations     FinFirmInvitation[]
   id                  String                   @id @default(uuid())
   name                String                   @db.VarChar(160)
   kind                String                   @db.VarChar(12)
@@ -4772,20 +4805,20 @@ model FinInstitutionAttendance {
 // dates, revocable); the firm reaches nothing of it without one in force,
 // checked on every request, and never another client's data.
 model FinFirmMandate {
-  id               String           @id @default(uuid())
+  id               String               @id @default(uuid())
   spaceId          String
-  space            FinPartnerSpace  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  space            FinPartnerSpace      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   businessId       String
-  business         FinBusiness      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business         FinBusiness          @relation(fields: [businessId], references: [id], onDelete: Cascade)
   // What the firm may reach: the supporting documents, the figures and the
   // accounting, the preparation of a financing file (passport).
-  documents        Boolean          @default(true)
-  finance          Boolean          @default(false)
-  financing        Boolean          @default(false)
+  documents        Boolean              @default(true)
+  finance          Boolean              @default(false)
+  financing        Boolean              @default(false)
   // complement 3, 02 « Mandat : … dépôt, paie » — two scopes apart.
-  payroll          Boolean          @default(false)
-  filing           Boolean          @default(false)
-  purpose          String           @db.VarChar(240)
+  payroll          Boolean              @default(false)
+  filing           Boolean              @default(false)
+  purpose          String               @db.VarChar(240)
   startsAt         DateTime
   endsAt           DateTime?
   revokedAt        DateTime?
@@ -4793,42 +4826,108 @@ model FinFirmMandate {
   // The firm's collaborator in charge (FinPartnerSpaceMember.id), set by its manager.
   assignedMemberId String?
   // to_start | in_progress | review | done (CHECK) — « État dossier » of ECR-0129.
-  dossierStatus    String           @default("to_start") @db.VarChar(12)
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  dossierStatus    String               @default("to_start") @db.VarChar(12)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
   pieces           FinFirmPiece[]
+  // 2026-12-20 (02 §02 « Mandat : lettre de mission et autorisation explicite »): the engagement letter, a
+  // document of the client's vault.
+  engagementDocId  String?
+  engagementDoc    FinBusinessVaultDoc? @relation("FirmEngagementLetter", fields: [engagementDocId], references: [id], onDelete: SetNull)
+  messages         FinFirmMessage[]
+  invitation       FinFirmInvitation?
   anomalies        FinFirmAnomaly[]
   reviews          FinFirmReview[]
   missions         FinFirmMission[]
 
   @@index([spaceId])
   @@index([businessId])
+  @@index([engagementDocId])
   @@map("fin_firm_mandates")
+}
+
+// 2026-12-20 (complement 3, 02 §03 « Communication : messagerie dossier, demandes de pièces, commentaires,
+// notifications ; historique horodaté »): one thread per mandate, between the client and the firm. A message
+// may comment a piece. Never edited, never deleted: the timestamped history is the proof.
+model FinFirmMessage {
+  id        String         @id @default(uuid())
+  mandateId String
+  mandate   FinFirmMandate @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  // client | firm (CHECK)
+  side      String         @db.VarChar(6)
+  authorId  String
+  body      String         @db.Text
+  pieceId   String?
+  piece     FinFirmPiece?  @relation(fields: [pieceId], references: [id], onDelete: SetNull)
+  createdAt DateTime       @default(now())
+
+  @@index([mandateId, createdAt])
+  @@index([pieceId])
+  @@map("fin_firm_messages")
+}
+
+// 2026-12-20 (complement 3, 02 §02 « Le dirigeant invite le cabinet ou accepte une invitation ; aucune lecture
+// avant consentement »): the firm invites a client by its e-mail. Nothing is readable until the client accepts
+// and gives the mandate itself (scopes, dates, consent).
+model FinFirmInvitation {
+  id          String          @id @default(uuid())
+  spaceId     String
+  space       FinPartnerSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  email       String          @db.VarChar(254)
+  entityName  String          @db.VarChar(160)
+  contactName String?         @db.VarChar(120)
+  mission     String          @db.VarChar(240)
+  // pending | accepted | declined | cancelled (CHECK)
+  status      String          @default("pending") @db.VarChar(9)
+  createdById String
+  businessId  String?
+  business    FinBusiness?    @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  mandateId   String?         @unique
+  mandate     FinFirmMandate? @relation(fields: [mandateId], references: [id], onDelete: SetNull)
+  decidedById String?
+  decidedAt   DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@index([spaceId, status])
+  @@index([email, status])
+  @@index([businessId])
+  @@map("fin_firm_invitations")
 }
 
 // A supporting document the firm asks for (ECR-0130).
 model FinFirmPiece {
-  id          String         @id @default(uuid())
-  mandateId   String
-  mandate     FinFirmMandate @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  id              String               @id @default(uuid())
+  mandateId       String
+  mandate         FinFirmMandate       @relation(fields: [mandateId], references: [id], onDelete: Cascade)
   // YYYY-MM
-  period      String         @db.VarChar(7)
+  period          String               @db.VarChar(7)
   // invoice | receipt | bank | payroll | tax | other (CHECK)
-  kind        String         @db.VarChar(12)
-  label       String         @db.VarChar(200)
-  dueAt       DateTime?
+  kind            String               @db.VarChar(12)
+  label           String               @db.VarChar(200)
+  dueAt           DateTime?
   // requested | provided | validated | anomaly (CHECK)
-  status      String         @default("requested") @db.VarChar(12)
-  answer      String?        @db.Text
-  answeredAt  DateTime?
-  note        String?        @db.Text
-  createdById String
-  decidedById String?
-  decidedAt   DateTime?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  status          String               @default("requested") @db.VarChar(12)
+  // 2026-12-20 (complement 3, 02 §05 « Client : déposer pièces »): firm (asked by the firm) | client (deposited
+  // by the client unprompted) (CHECK). The file itself is a document of the client's vault (same checks:
+  // content sniffed, size capped, sha256 per version); the piece points to it.
+  origin          String               @default("firm") @db.VarChar(6)
+  vaultDocId      String?
+  vaultDoc        FinBusinessVaultDoc? @relation("FirmPieceFile", fields: [vaultDocId], references: [id], onDelete: SetNull)
+  // doc 03 §02 « Doublons : alerte ; confirmation motivée ou rejet »: the reason given to keep a file already
+  // received (same fingerprint).
+  duplicateReason String?              @db.VarChar(300)
+  messages        FinFirmMessage[]
+  answer          String?              @db.Text
+  answeredAt      DateTime?
+  note            String?              @db.Text
+  createdById     String
+  decidedById     String?
+  decidedAt       DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
 
   @@index([mandateId])
+  @@index([vaultDocId])
   @@map("fin_firm_pieces")
 }
 
@@ -6130,6 +6229,8 @@ model FinBusinessVaultDoc {
   updatedAt    DateTime                  @updatedAt
   file         Media?                    @relation("VaultFile")
   versions     FinBusinessVaultVersion[]
+  firmPieces   FinFirmPiece[]            @relation("FirmPieceFile")
+  engagementOf FinFirmMandate[]          @relation("FirmEngagementLetter")
 
   @@index([businessId, docType])
   @@index([contactId])
@@ -6691,4 +6792,26 @@ model FinBusinessOwnerMove {
 
   @@index([businessId, movedAt])
   @@map("fin_business_owner_moves")
+}
+
+// AE correctifs T12 (2026-12-20): the status changes of an organisation (same organisation, new status from a date).
+model FinBusinessStatusChange {
+  id            String      @id @default(uuid())
+  businessId    String
+  business      FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  fromPublic    String?     @db.VarChar(10)
+  toPublic      String      @db.VarChar(10)
+  fromStatus    String?     @db.VarChar(30)
+  toStatus      String      @db.VarChar(30)
+  fromRegime    String?     @db.VarChar(8)
+  toRegime      String?     @db.VarChar(8)
+  fromLegalForm String?     @db.VarChar(40)
+  toLegalForm   String?     @db.VarChar(40)
+  effectiveAt   DateTime
+  reason        String      @db.VarChar(300)
+  byUserId      String
+  createdAt     DateTime    @default(now())
+
+  @@index([businessId, effectiveAt])
+  @@map("fin_business_status_changes")
 }

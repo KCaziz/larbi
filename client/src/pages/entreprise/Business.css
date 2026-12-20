@@ -1338,6 +1338,14 @@ span.business-document-warning {
   font-weight: 700;
   color: var(--text-h);
 }
+/* AE correctifs (2026-12-20): the rate or the split under a figure, on its own line. */
+.firm-figures dd small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 .firm-items {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -2450,4 +2458,36 @@ span.business-document-warning {
   display: grid;
   gap: 4px;
   margin-block-start: 6px;
+}
+
+/* 2026-12-20: the thread between a client and its accounting firm. */
+.firm-thread {
+  margin-top: 14px;
+}
+.firm-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.firm-message {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--table-head-bg);
+}
+.firm-message.is-mine {
+  align-self: flex-end;
+  background: var(--accent-bg, var(--surface));
+}
+.firm-message p {
+  margin: 4px 0 0;
+}
+.firm-message-input {
+  flex: 1 1 320px;
+}
+.firm-message-input textarea {
+  width: 100%;
 }

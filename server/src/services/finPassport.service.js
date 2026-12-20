@@ -4,7 +4,8 @@ import { computed } from './finance/contract.js';
 import { journal } from './finOrganization.service.js';
 import { businessDashboard } from './finBusiness.service.js';
 import { ledgerOverview } from './finLedger.service.js';
-import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+
 import { neutralise } from '../utils/csvSafe.js';
 
 import { registerFigures } from './finRegister.service.js';
@@ -139,6 +140,18 @@ async function snapshot(prisma, ctx, { from, to, items }) {
       casnos: reg.casnos?.forfait ?? null,
       partPlafond: reg.seuil?.part ?? null,
       nonEncaisse: reg.nonEncaissees?.reste ?? 0,
+      // AE correctifs §6 (2026-12-20): « CA encaissé, marge, flux nets, soldes, créances/dettes et retards » — the same
+      // figures as the home and the register.
+      caFacture: reg.gestion.caFactureNet,
+      marge: reg.gestion.marge.montant,
+      tauxMarge: reg.gestion.marge.taux,
+      fluxNets: reg.gestion.tresorerie.variation,
+      tresorerie: reg.gestion.tresorerie.fin.total,
+      creances: reg.gestion.creances.reste,
+      creancesEchues: reg.gestion.creances.echues,
+      dettes: reg.gestion.dettes.reste,
+      dettesEchues: reg.gestion.dettes.echues,
+      excedent: reg.gestion.excedent,
     };
   } else if (items.includes('books')) {
     content.comptes = validatedEntries > 0 ? { resultatNet: ledger.etats.resultatNet, bfr: ledger.etats.bfr, provisoire: ledger.provisoire } : null;

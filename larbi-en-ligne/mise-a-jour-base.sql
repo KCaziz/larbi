@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270114120000_ibs_activity).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270118120000_project_fundings).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -12020,7 +12020,7 @@ CREATE TABLE IF NOT EXISTS `fin_business_owner_moves` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ALTER TABLE `fin_business_owner_moves` DROP CONSTRAINT IF EXISTS `fin_business_owner_moves_kind_check`;
-ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_kind_check` CHECK (`kind` IN ('solde_initial', 'apport', 'retrait'));
+ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_kind_check` CHECK (`kind` IN ('solde_initial', 'apport', 'retrait', 'emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation', 'vers_caisse', 'vers_banque'));
 ALTER TABLE `fin_business_owner_moves` DROP CONSTRAINT IF EXISTS `fin_business_owner_moves_value_check`;
 ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_value_check` CHECK (`value` > 0);
 ALTER TABLE `fin_business_owner_moves` DROP FOREIGN KEY IF EXISTS `fin_business_owner_moves_businessId_fkey`;
@@ -12035,3 +12035,145 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 -- the activity the IBS rate follows, declared on the tax file.
 ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `ibsActivity` VARCHAR(20) NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '37e5ffa693f5ea373aa9e32c4ed78ae3d9ecc32d53725d75e1ae7788dca80d0b', NOW(3), '20270114120000_ibs_activity', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270114120000_ibs_activity');
+
+-- 20270115120000_owner_move_kinds
+-- 2026-12-20 (FINCLUDIA_PRO_Auto_Entrepreneur_Correctifs §3 « Autres flux »): the movements outside the activity —
+-- loan received and principal repaid, interest, taxes (IFU), social contributions (CASNOS), transfers between the bank
+-- and the till — next to the owner's money in and out and the opening balances.
+ALTER TABLE `fin_business_owner_moves` DROP CONSTRAINT IF EXISTS `fin_business_owner_moves_kind_check`;
+ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_kind_check` CHECK (`kind` IN ('solde_initial', 'apport', 'retrait', 'emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation', 'vers_caisse', 'vers_banque'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '50fb24462f292a83a4cff62b38f6745915ba96e58f5c7389e6ad37ef49a608e2', NOW(3), '20270115120000_owner_move_kinds', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270115120000_owner_move_kinds');
+
+-- 20270116120000_status_changes
+-- AE correctifs T12 (2026-12-20, decision of the user: « la même organisation à qui on fait évoluer son statut »): the
+-- status changes of an organisation — from which public, status and regime to which, from which date, why, by whom.
+-- The history before the date stays as it was (its months are closed); the open invoices and balances carry on.
+CREATE TABLE IF NOT EXISTS `fin_business_status_changes` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `fromPublic` VARCHAR(10) NULL,
+    `toPublic` VARCHAR(10) NOT NULL,
+    `fromStatus` VARCHAR(30) NULL,
+    `toStatus` VARCHAR(30) NOT NULL,
+    `fromRegime` VARCHAR(8) NULL,
+    `toRegime` VARCHAR(8) NULL,
+    `fromLegalForm` VARCHAR(40) NULL,
+    `toLegalForm` VARCHAR(40) NULL,
+    `effectiveAt` DATETIME(3) NOT NULL,
+    `reason` VARCHAR(300) NOT NULL,
+    `byUserId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_business_status_changes_businessId_effectiveAt_idx`(`businessId`, `effectiveAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_business_status_changes` DROP FOREIGN KEY IF EXISTS `fin_business_status_changes_businessId_fkey`;
+ALTER TABLE `fin_business_status_changes` ADD CONSTRAINT `fin_business_status_changes_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '485cc1cafa3c6d0bc81994b97a0c0de0936b66b1834b15f5754b64410429b39f', NOW(3), '20270116120000_status_changes', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270116120000_status_changes');
+
+-- ===== 20270117120000_firm_dossiers =====
+-- 2026-12-20 (complement 3, 02 « Espace cabinet » and 03 « Circuit de validation »): the firm RECEIVES its clients'
+-- files. A piece carries a file of the client's vault (asked by the firm, or deposited by the client unprompted),
+-- with the reason given to keep a duplicate; the mandate carries its engagement letter; one message thread per
+-- mandate; the firm may invite a client, who alone gives the mandate. Written to be imported twice.
+
+ALTER TABLE `fin_firm_pieces` ADD COLUMN IF NOT EXISTS `origin` VARCHAR(6) NOT NULL DEFAULT 'firm';
+ALTER TABLE `fin_firm_pieces` ADD COLUMN IF NOT EXISTS `vaultDocId` VARCHAR(191) NULL;
+ALTER TABLE `fin_firm_pieces` ADD COLUMN IF NOT EXISTS `duplicateReason` VARCHAR(300) NULL;
+CREATE INDEX IF NOT EXISTS `fin_firm_pieces_vaultDocId_idx` ON `fin_firm_pieces`(`vaultDocId`);
+ALTER TABLE `fin_firm_pieces` DROP CONSTRAINT IF EXISTS `chk_firm_piece_origin`;
+ALTER TABLE `fin_firm_pieces` ADD CONSTRAINT `chk_firm_piece_origin` CHECK (`origin` IN ('firm', 'client'));
+ALTER TABLE `fin_firm_pieces` DROP FOREIGN KEY IF EXISTS `fin_firm_pieces_vaultDocId_fkey`;
+ALTER TABLE `fin_firm_pieces` ADD CONSTRAINT `fin_firm_pieces_vaultDocId_fkey` FOREIGN KEY (`vaultDocId`) REFERENCES `fin_business_vault_docs`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `fin_firm_mandates` ADD COLUMN IF NOT EXISTS `engagementDocId` VARCHAR(191) NULL;
+CREATE INDEX IF NOT EXISTS `fin_firm_mandates_engagementDocId_idx` ON `fin_firm_mandates`(`engagementDocId`);
+ALTER TABLE `fin_firm_mandates` DROP FOREIGN KEY IF EXISTS `fin_firm_mandates_engagementDocId_fkey`;
+ALTER TABLE `fin_firm_mandates` ADD CONSTRAINT `fin_firm_mandates_engagementDocId_fkey` FOREIGN KEY (`engagementDocId`) REFERENCES `fin_business_vault_docs`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_firm_messages` (
+    `id` VARCHAR(191) NOT NULL,
+    `mandateId` VARCHAR(191) NOT NULL,
+    `side` VARCHAR(6) NOT NULL,
+    `authorId` VARCHAR(191) NOT NULL,
+    `body` TEXT NOT NULL,
+    `pieceId` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_firm_messages_mandateId_createdAt_idx`(`mandateId`, `createdAt`),
+    INDEX `fin_firm_messages_pieceId_idx`(`pieceId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_firm_messages` DROP CONSTRAINT IF EXISTS `chk_firm_message_side`;
+ALTER TABLE `fin_firm_messages` ADD CONSTRAINT `chk_firm_message_side` CHECK (`side` IN ('client', 'firm'));
+ALTER TABLE `fin_firm_messages` DROP FOREIGN KEY IF EXISTS `fin_firm_messages_mandateId_fkey`;
+ALTER TABLE `fin_firm_messages` ADD CONSTRAINT `fin_firm_messages_mandateId_fkey` FOREIGN KEY (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_firm_messages` DROP FOREIGN KEY IF EXISTS `fin_firm_messages_pieceId_fkey`;
+ALTER TABLE `fin_firm_messages` ADD CONSTRAINT `fin_firm_messages_pieceId_fkey` FOREIGN KEY (`pieceId`) REFERENCES `fin_firm_pieces`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+CREATE TABLE IF NOT EXISTS `fin_firm_invitations` (
+    `id` VARCHAR(191) NOT NULL,
+    `spaceId` VARCHAR(191) NOT NULL,
+    `email` VARCHAR(254) NOT NULL,
+    `entityName` VARCHAR(160) NOT NULL,
+    `contactName` VARCHAR(120) NULL,
+    `mission` VARCHAR(240) NOT NULL,
+    `status` VARCHAR(9) NOT NULL DEFAULT 'pending',
+    `createdById` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NULL,
+    `mandateId` VARCHAR(191) NULL,
+    `decidedById` VARCHAR(191) NULL,
+    `decidedAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `fin_firm_invitations_mandateId_key`(`mandateId`),
+    INDEX `fin_firm_invitations_spaceId_status_idx`(`spaceId`, `status`),
+    INDEX `fin_firm_invitations_email_status_idx`(`email`, `status`),
+    INDEX `fin_firm_invitations_businessId_idx`(`businessId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_firm_invitations` DROP CONSTRAINT IF EXISTS `chk_firm_invitation_status`;
+ALTER TABLE `fin_firm_invitations` ADD CONSTRAINT `chk_firm_invitation_status` CHECK (`status` IN ('pending', 'accepted', 'declined', 'cancelled'));
+ALTER TABLE `fin_firm_invitations` DROP FOREIGN KEY IF EXISTS `fin_firm_invitations_spaceId_fkey`;
+ALTER TABLE `fin_firm_invitations` ADD CONSTRAINT `fin_firm_invitations_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_firm_invitations` DROP FOREIGN KEY IF EXISTS `fin_firm_invitations_businessId_fkey`;
+ALTER TABLE `fin_firm_invitations` ADD CONSTRAINT `fin_firm_invitations_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_firm_invitations` DROP FOREIGN KEY IF EXISTS `fin_firm_invitations_mandateId_fkey`;
+ALTER TABLE `fin_firm_invitations` ADD CONSTRAINT `fin_firm_invitations_mandateId_fkey` FOREIGN KEY (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b2201d4c062a3c44b84f4e040af199f9cca36c81d235d3df0f74e0a8d2d42266', NOW(3), '20270117120000_firm_dossiers', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270117120000_firm_dossiers');
+
+-- ===== 20270118120000_project_fundings =====
+-- 2026-12-20 (test.txt D2, SIM-130 / SIM-180 / CMP-062): the financing plan of a project — its sources (own funds,
+-- partner, loan, Islamic financing, leasing, public scheme), their state and expected date — and the initial working
+-- capital the project needs on top of its budget. Written to be imported twice.
+
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `initialWorkingCapital` DOUBLE NULL;
+
+CREATE TABLE IF NOT EXISTS `fin_business_project_fundings` (
+    `id` VARCHAR(191) NOT NULL,
+    `projectId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(14) NOT NULL,
+    `label` VARCHAR(160) NOT NULL,
+    `amount` DOUBLE NOT NULL,
+    `currency` CHAR(3) NOT NULL,
+    `rate` DOUBLE NULL,
+    `rateDate` DATETIME(3) NULL,
+    `rateSource` VARCHAR(120) NULL,
+    `status` VARCHAR(9) NOT NULL DEFAULT 'planned',
+    `expectedAt` DATETIME(3) NULL,
+    `annualCostRate` DOUBLE NULL,
+    `durationMonths` INTEGER NULL,
+    `note` VARCHAR(300) NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `fin_business_project_fundings_projectId_idx`(`projectId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+ALTER TABLE `fin_business_project_fundings` DROP CONSTRAINT IF EXISTS `chk_project_funding_status`;
+ALTER TABLE `fin_business_project_fundings` ADD CONSTRAINT `chk_project_funding_status` CHECK (`status` IN ('planned', 'confirmed', 'received'));
+ALTER TABLE `fin_business_project_fundings` DROP FOREIGN KEY IF EXISTS `fin_business_project_fundings_projectId_fkey`;
+ALTER TABLE `fin_business_project_fundings` ADD CONSTRAINT `fin_business_project_fundings_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '72dcf863025aff7d1d816982d2f2a094e62f6cb1303ff4f9bd0f4d2b985033d1', NOW(3), '20270118120000_project_fundings', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270118120000_project_fundings');

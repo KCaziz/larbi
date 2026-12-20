@@ -13,6 +13,7 @@ import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { FIRM_TABS } from './firmTabs.js';
 import { FirmApi, FirmClosing, FirmHome, FirmMissions, MyQuality } from './FirmExtras.jsx';
+import { Thread } from '../entreprise/FirmDossier.jsx';
 
 // R23 (2026-11-30): the accounting firm's space — « Partenaire comptable » of
 // the professionals' referential (ECR-0129 to 0133). Everything goes through
@@ -66,6 +67,7 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
       {view && <h3 className="firm-view-title">{t(`firm.tabs.${tab}`)}</h3>}
       {tab === 'portfolio' && <Portfolio {...shared} />}
       {tab === 'pieces' && <Pieces {...shared} />}
+      {tab === 'exchange' && <Exchange {...shared} />}
       {tab === 'anomalies' && <Anomalies {...shared} />}
       {tab === 'review' && <Review {...shared} />}
       {tab === 'books' && <Books {...shared} spaceId={spaceId} run={run} />}
@@ -141,13 +143,20 @@ function ClientBooks({ spaceId, businessId, run }) {
 }
 
 // ---- ECR-0129 ----
-function Portfolio({ base, p, clients, act }) {
+function Portfolio({ base, p, clients, act, lead }) {
   const { t, i18n } = useTranslation();
   const isManager = p.moi.role === 'manager';
-  if (clients.length === 0) return <p className="business-empty">{t(p.moi.role === 'member' ? 'firm.noAssigned' : 'firm.noClient')}</p>;
+  if (clients.length === 0)
+    return (
+      <>
+        <p className="business-empty">{t(p.moi.role === 'member' ? 'firm.noAssigned' : 'firm.noClient')}</p>
+        {lead && <Invitations base={base} act={act} />}
+      </>
+    );
   return (
     <>
     <FirmHome p={p} />
+    {lead && <Invitations base={base} act={act} />}
     <ul className="business-documents">
       {clients.map((c) => (
         <li key={c.mandateId} className="business-document">
@@ -157,6 +166,8 @@ function Portfolio({ base, p, clients, act }) {
             <span className="inv-muted">{t('firm.since', { date: formatDate(i18n.language, c.debut) })}</span>
             <span className="business-document-state">{t(`firm.dossier.${c.etatDossier}`)}</span>
             {c.anomaliesOuvertes > 0 && <span className="inv-badge">{t('firm.openAnomalies', { count: c.anomaliesOuvertes })}</span>}
+            {c.pieces.deposees > 0 && <span className="inv-badge">{t('firm.files.depositedCount', { count: c.pieces.deposees })}</span>}
+            {c.dernierMessageClient && <span className="inv-muted">{t('firm.files.lastClientMessage', { date: formatDate(i18n.language, c.dernierMessageClient) })}</span>}
           </div>
           <p className="inv-muted inv-note">
             {t('firm.scope')} : {['documents', 'finance', 'financing', 'payroll', 'filing'].filter((k) => c.portee[k]).map((k) => t(`firm.scopes.${k}`)).join(' · ')} — {c.objet}
@@ -263,7 +274,14 @@ function Pieces({ base, clients, client, setClient, act }) {
                   {piece.dueAt ? ` · ${t('firm.due', { date: formatDate(i18n.language, piece.dueAt) })}` : ''}
                 </span>
                 <span className="business-document-state">{t(`firm.pieceStatus.${piece.status}`)}</span>
+                {piece.origin === 'client' && <span className="inv-badge">{t('firm.files.depositedByClient')}</span>}
               </div>
+              {piece.vaultDocId && (
+                <Button variant="ghost" onClick={() => api.openFile(`${base}/pieces/${piece.id}/fichier`).catch(() => window.alert(t('firm.files.openFailed')))}>
+                  {t('firm.files.open')}
+                </Button>
+              )}
+              {piece.duplicateReason && <p className="inv-note inv-muted">{t('firm.files.duplicateKept', { reason: piece.duplicateReason })}</p>}
               {piece.answer && <p className="inv-note">{t('firm.answer', { answer: piece.answer })}</p>}
               {piece.note && <p className="inv-note inv-muted">{t('firm.note', { note: piece.note })}</p>}
               {piece.status === 'provided' && (
@@ -285,6 +303,118 @@ function Pieces({ base, clients, client, setClient, act }) {
         </ul>
       )}
     </>
+  );
+}
+
+// ---- 2026-12-20 (complement 3, 02 §02-§05): the client's vault, read through the mandate, and the thread ----
+function Exchange({ base, clients, client, setClient }) {
+  const { t } = useTranslation();
+  const chosen = clients.find((c) => c.mandateId === client) ?? null;
+  return (
+    <>
+      <ClientPicker clients={clients} client={chosen ? client : ''} setClient={setClient} />
+      {chosen ? (
+        <>
+          {chosen.portee.documents ? <ClientVault key={`v${chosen.mandateId}`} base={base} mandateId={chosen.mandateId} /> : <p className="business-empty">{t('firm.files.noDocumentsScope')}</p>}
+          <Thread key={`t${chosen.mandateId}`} path={`${base}/clients/${chosen.mandateId}/messages`} side="firm" />
+        </>
+      ) : (
+        <p className="business-empty">{t('firm.chooseClient')}</p>
+      )}
+    </>
+  );
+}
+
+function ClientVault({ base, mandateId }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/clients/${mandateId}/coffre`);
+  const docs = list.data?.documents ?? [];
+  return (
+    <div id="firm-client-vault">
+      <h3 className="pilot-subtitle">{t('firm.files.vaultTitle')}</h3>
+      <p className="inv-muted inv-note">{t('firm.files.vaultHint')}</p>
+      {docs.length === 0 ? (
+        <p className="business-empty">{t('firm.files.vaultEmpty')}</p>
+      ) : (
+        <ul className="trade-pieces">
+          {docs.map((d) => (
+            <li key={d.id} data-vault-doc={d.id}>
+              <span>
+                <strong>{d.titre}</strong> · {t(`vault.types.${d.type}`, { defaultValue: d.type })}
+                {d.date ? ` · ${formatDate(i18n.language, d.date)}` : ''}
+              </span>
+              {d.fichier ? (
+                <Button variant="ghost" onClick={() => api.openFile(`${base}/clients/${mandateId}/coffre/${d.id}/fichier`).catch(() => window.alert(t('firm.files.openFailed')))}>
+                  {t('firm.files.open')}
+                </Button>
+              ) : (
+                <span className="inv-muted">{t('firm.files.noFile')}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// C6: the firm invites a client by e-mail; nothing is readable before the client gives the mandate itself.
+function Invitations({ base, act }) {
+  const { t, i18n } = useTranslation();
+  const list = useApi(`${base}/invitations`);
+  const [form, setForm] = useState({ email: '', entityName: '', contactName: '', mission: '' });
+  const items = list.data?.invitations ?? [];
+  const send = async (event) => {
+    event.preventDefault();
+    const done = await act(() => api.post(`${base}/invitations`, { email: form.email.trim(), entityName: form.entityName.trim(), mission: form.mission.trim(), ...(form.contactName.trim() ? { contactName: form.contactName.trim() } : {}) }), 'firm.files.invited');
+    if (done) {
+      setForm({ email: '', entityName: '', contactName: '', mission: '' });
+      list.reload();
+    }
+  };
+  return (
+    <form className="business-form" onSubmit={send} id="firm-invite">
+      <h3 className="pilot-subtitle">{t('firm.files.inviteTitle')}</h3>
+      <p className="inv-muted inv-note">{t('firm.files.inviteHint')}</p>
+      <div className="firm-row">
+        <label>
+          {fieldLabel(t('firm.files.inviteEmail'))}
+          <input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required maxLength={254} />
+        </label>
+        <label>
+          {fieldLabel(t('firm.files.inviteEntity'))}
+          <input value={form.entityName} onChange={(e) => setForm((f) => ({ ...f, entityName: e.target.value }))} required maxLength={160} />
+        </label>
+        <label>
+          {fieldLabel(t('firm.files.inviteContact'))}
+          <input value={form.contactName} onChange={(e) => setForm((f) => ({ ...f, contactName: e.target.value }))} maxLength={120} />
+        </label>
+      </div>
+      <label>
+        {fieldLabel(t('firm.files.inviteMission'))}
+        <input value={form.mission} onChange={(e) => setForm((f) => ({ ...f, mission: e.target.value }))} required maxLength={240} placeholder={t('firm.purposeExample')} />
+      </label>
+      <Button type="submit" variant="primary" disabled={!form.email.trim() || !form.entityName.trim() || !form.mission.trim()}>
+        {t('firm.files.invite')}
+      </Button>
+      {items.length > 0 && (
+        <ul className="trade-pieces">
+          {items.map((i) => (
+            <li key={i.id} data-firm-invitation={i.id}>
+              <span>
+                <strong>{i.entite}</strong> · {i.email} · {formatDate(i18n.language, i.le)}
+              </span>
+              <span className="business-document-state">{t(`firm.files.invitationStatus.${i.statut}`)}</span>
+              {i.statut === 'pending' && (
+                <Button type="button" variant="ghost" onClick={async () => (await act(() => api.delete(`${base}/invitations/${i.id}`), 'firm.files.invitationCancelled')) && list.reload()}>
+                  {t('firm.files.cancelInvitation')}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
   );
 }
 

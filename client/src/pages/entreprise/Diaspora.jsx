@@ -246,6 +246,9 @@ function ProjectCard({ project, business, members, run }) {
           )}
           {contribute && project.status !== 'cancelled' && <NewExpense project={project} base={base} run={run} />}
 
+          {/* test.txt D2 (2026-12-20): the financing plan — sources, gap, mix, calendar. */}
+          <FundingPlan project={project} base={base} manage={manage} run={run} />
+
           {/* Lot D bis: the exchange effect on the project (ECR-0378). */}
           <ProjectFx project={project} base={base} contribute={contribute} run={run} />
 
@@ -903,6 +906,224 @@ function NewHolding({ business, run }) {
       <Button type="submit" variant="secondary">
         <Plus size={16} aria-hidden="true" />
         {t('business.dia.addHolding')}
+      </Button>
+    </form>
+  );
+}
+
+// ---- test.txt D2 (2026-12-20): the financing plan of a project (SIM-130, SIM-180, CMP-062) ----
+const FUNDING_KINDS = ['apport_devises', 'apport_dinars', 'associe', 'credit', 'islamique', 'leasing', 'aide_publique', 'autre'];
+const DEBT_KINDS = ['credit', 'islamique', 'leasing'];
+const FUNDING_STATUSES = ['planned', 'confirmed', 'received'];
+
+export function FundingPlan({ project, base, manage, run }) {
+  const { t, i18n } = useTranslation();
+  const plan = project.planFinancement;
+  const money = (value, currency = project.currency) => (value === null || value === undefined ? '—' : formatAmount(i18n.language, value, currency));
+  const pct = (value) => formatRatio(i18n.language, value);
+  const [bfr, setBfr] = useState(project.initialWorkingCapital === null || project.initialWorkingCapital === undefined ? '' : String(project.initialWorkingCapital / 100));
+  if (!plan) return null;
+  const put = (id, body, okKey) => run(() => api.put(`${base}/financements/${id}`, body), okKey);
+  return (
+    <div className="dia-funding" id={`funding-plan-${project.id}`}>
+      <h3 className="pilot-subtitle">
+        <Landmark size={16} aria-hidden="true" /> {t('business.dia.funding.title')}
+      </h3>
+      <p className="inv-muted inv-note">{t('business.dia.funding.intro')}</p>
+      {manage && (
+        <form
+          className="business-form-row"
+          onSubmit={(event) => {
+            event.preventDefault();
+            run(() => api.put(base, { initialWorkingCapital: bfr === '' ? null : toMinorUnits(bfr, project.currency, { allowZero: true }) }, { ifMatch: project.version }), 'business.dia.updated');
+          }}
+        >
+          <AmountField id={`funding-bfr-${project.id}`} label={t('business.dia.funding.bfr')} currency={project.currency} value={bfr} onChange={setBfr} hint={t('business.dia.funding.bfrHint')} />
+          <Button type="submit" variant="ghost">
+            {t('business.dia.funding.saveBfr')}
+          </Button>
+        </form>
+      )}
+      <div className="fin-figure-grid trade-figures">
+        <div className="fin-figure" data-funding="need">
+          <p className="fin-figure-label">{t('business.dia.funding.need')}</p>
+          <strong>{money(plan.besoin)}</strong>
+        </div>
+        <div className="fin-figure" data-funding="secured">
+          <p className="fin-figure-label">{t('business.dia.funding.secured')}</p>
+          <strong>{money(plan.securise)}</strong>
+        </div>
+        <FigureCard label={t('business.dia.funding.gap')} answer={plan.manque} />
+        <div className="fin-figure" data-funding="ifPlanned">
+          <p className="fin-figure-label">{t('business.dia.funding.ifPlanned')}</p>
+          <strong>{plan.manqueSiTout === null ? '—' : plan.excedent > 0 ? t('business.dia.funding.surplus', { amount: money(plan.excedent) }) : money(plan.manqueSiTout)}</strong>
+        </div>
+      </div>
+      {plan.coursManquants > 0 && <p className="form-error">{t('business.dia.funding.missingRates', { count: plan.coursManquants })}</p>}
+      {plan.mix && (
+        <p className="inv-note" data-funding="mix">
+          {t('business.dia.funding.mixLine', { own: pct(plan.mix.own.part), debt: pct(plan.mix.debt.part), grant: pct(plan.mix.grant.part) })}
+          {plan.mensualitesDette ? ` · ${t('business.dia.funding.instalments', { amount: money(plan.mensualitesDette) })}` : ''}
+        </p>
+      )}
+
+      {plan.lignes.length === 0 ? (
+        <p className="business-empty">{t('business.dia.funding.none')}</p>
+      ) : (
+        <ul className="trade-pieces">
+          {plan.lignes.map((l) => (
+            <li key={l.id} data-funding-line={l.id} data-status={l.status}>
+              <span>
+                <strong>{l.label}</strong> · {t(`business.dia.funding.kinds.${l.kind}`)} · {money(l.amount, l.currency)}
+                {l.currency !== project.currency && l.converted !== null ? ` (${money(l.converted)})` : ''}
+                {l.expectedAt ? ` · ${t('business.dia.funding.expected', { date: formatDate(i18n.language, l.expectedAt) })}` : ''}
+                {l.mensualite ? ` · ${t('business.dia.funding.instalment', { amount: money(l.mensualite), rate: pct(l.annualCostRate), months: l.durationMonths })}` : ''}
+              </span>
+              {manage ? (
+                <>
+                  <select aria-label={t('business.trade.status')} value={l.status} onChange={(e) => put(l.id, { status: e.target.value }, 'business.dia.funding.saved')}>
+                    {FUNDING_STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {t(`business.dia.funding.statuses.${st}`)}
+                      </option>
+                    ))}
+                  </select>
+                  <Button type="button" variant="ghost" onClick={() => window.confirm(t('business.dia.funding.deleteConfirm', { label: l.label })) && run(() => api.delete(`${base}/financements/${l.id}`), 'business.dia.funding.deleted')}>
+                    <X size={16} aria-hidden="true" /> {t('business.dia.funding.delete')}
+                  </Button>
+                </>
+              ) : (
+                <span className="business-document-state">{t(`business.dia.funding.statuses.${l.status}`)}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {plan.calendrier.length > 0 && (
+        <>
+          <h4 className="pilot-subtitle">{t('business.dia.funding.calendarTitle')}</h4>
+          <div className="ledger-scroll">
+            <table className="pilot-table" data-funding="calendar">
+              <thead>
+                <tr>
+                  <th scope="col">{t('business.dia.funding.month')}</th>
+                  <th scope="col">{t('business.dia.funding.inflows')}</th>
+                  <th scope="col">{t('business.dia.funding.cumul')}</th>
+                  <th scope="col">{t('business.dia.funding.stillLacking')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {plan.calendrier.map((m) => (
+                  <tr key={m.mois}>
+                    <td>{m.mois}</td>
+                    <td>{money(m.entrees)}</td>
+                    <td>{money(m.cumul)}</td>
+                    <td>{money(m.manque)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="inv-note" data-funding="covered">
+            {plan.couvertLe ? t('business.dia.funding.coveredAt', { month: plan.couvertLe }) : t('business.dia.funding.notCovered')}
+            {plan.sansDate.length > 0 ? ` · ${t('business.dia.funding.undated', { count: plan.sansDate.length })}` : ''}
+          </p>
+        </>
+      )}
+      {manage && <NewFunding project={project} base={base} run={run} />}
+    </div>
+  );
+}
+
+function NewFunding({ project, base, run }) {
+  const { t } = useTranslation();
+  const blank = { kind: 'apport_devises', label: '', amount: '', currency: project.currency, status: 'planned', expectedAt: '', costRate: '', months: '', note: '' };
+  const [form, setForm] = useState(blank);
+  const [rate, setRate] = useState(emptyRate);
+  const [key, setKey] = useState(newIdempotencyKey);
+  const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
+  const currency = form.currency.trim().toUpperCase() || project.currency;
+  const debt = DEBT_KINDS.includes(form.kind);
+  return (
+    <form
+      className="business-form"
+      id={`funding-new-${project.id}`}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const body = {
+          kind: form.kind,
+          label: form.label.trim(),
+          amount: toMinorUnits(form.amount, currency),
+          currency,
+          status: form.status,
+          ...(form.expectedAt ? { expectedAt: iso(form.expectedAt) } : {}),
+          ...(debt && form.costRate !== '' ? { annualCostRate: Number(String(form.costRate).replace(',', '.')) / 100 } : {}),
+          ...(debt && form.months !== '' ? { durationMonths: Number(form.months) } : {}),
+          ...(form.note.trim() ? { note: form.note.trim() } : {}),
+          ...rateBody(rate, currency, project.currency),
+        };
+        if (await run(() => api.post(`${base}/financements`, body, { idempotencyKey: key }), 'business.dia.funding.added')) {
+          setKey(newIdempotencyKey());
+          setForm(blank);
+          setRate(emptyRate());
+        }
+      }}
+    >
+      <h4 className="pilot-subtitle">{t('business.dia.funding.newTitle')}</h4>
+      <div className="business-form-row">
+        <label>
+          {fieldLabel(t('business.dia.funding.kind'))}
+          <select id={`funding-kind-${project.id}`} value={form.kind} onChange={set('kind')}>
+            {FUNDING_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`business.dia.funding.kinds.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {fieldLabel(t('business.label'))}
+          <input id={`funding-label-${project.id}`} value={form.label} onChange={set('label')} maxLength={160} required placeholder={t(`business.dia.funding.examples.${form.kind}`)} />
+        </label>
+        <label>
+          {fieldLabel(t('business.trade.currency'))}
+          <CurrencySelect value={form.currency} onChange={(v) => setForm((p) => ({ ...p, currency: v }))} />
+        </label>
+        <AmountField id={`funding-amount-${project.id}`} label={t('business.trade.amount')} currency={currency} value={form.amount} onChange={(v) => setForm((p) => ({ ...p, amount: v }))} required />
+      </div>
+      <div className="business-form-row">
+        <label>
+          {fieldLabel(t('business.trade.status'))}
+          <select id={`funding-status-${project.id}`} value={form.status} onChange={set('status')}>
+            {FUNDING_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {t(`business.dia.funding.statuses.${st}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {fieldLabel(t('business.dia.funding.expectedAt'))}
+          <DateInput id={`funding-date-${project.id}`} value={form.expectedAt} onChange={set('expectedAt')} />
+        </label>
+        {debt && (
+          <>
+            <label>
+              {fieldLabel(t('business.dia.funding.costRate'))}
+              <input id={`funding-rate-${project.id}`} type="number" min="0" max="100" step="0.01" value={form.costRate} onChange={set('costRate')} />
+            </label>
+            <label>
+              {fieldLabel(t('business.dia.funding.months'))}
+              <input id={`funding-months-${project.id}`} type="number" min="1" max="360" step="1" value={form.months} onChange={set('months')} />
+            </label>
+          </>
+        )}
+      </div>
+      {form.kind === 'islamique' && <p className="inv-muted inv-note">{t('business.dia.funding.islamicHint')}</p>}
+      <RateFields id={`funding-${project.id}`} from={currency} to={project.currency} value={rate} onChange={setRate} />
+      <Button type="submit" variant="secondary">
+        <Plus size={16} aria-hidden="true" /> {t('business.dia.funding.add')}
       </Button>
     </form>
   );

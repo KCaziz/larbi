@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { checkVersion, journal } from './finOrganization.service.js';
-import { patrimonyView, projectView } from './finDiasporaView.service.js';
+import { FUNDING_FAMILY, fundingPlan, patrimonyView, projectView } from './finDiasporaView.service.js';
+import { convert } from './finTradeView.service.js';
 import { PROJECT_NATURES } from '../constants/finDiaspora.js';
 import { projectSpaceOf } from '../constants/finProjects.js';
 
@@ -20,6 +21,8 @@ const projectInclude = {
   // test.txt B5: the analytic key and the invoices it carries, with their payments.
   costCenter: { include: { documents: { where: { deletedAt: null, archivedAt: null }, include: { payments: true } } } },
   expenses: { orderBy: { spentAt: 'desc' } },
+  // test.txt D2: the sources of the financing plan.
+  fundings: { orderBy: [{ expectedAt: 'asc' }, { createdAt: 'asc' }] },
   // test.txt B5: the purchase orders and the validated entries that name the project.
   purchaseOrders: { orderBy: { orderedAt: 'desc' }, include: { lines: { select: { amount: true } } } },
   ledgerEntries: { where: { status: 'validated' }, orderBy: { date: 'desc' }, include: { lines: { select: { account: true, debit: true, credit: true } } } },
@@ -132,6 +135,7 @@ function present(project, access, ctx) {
       declareParMoi: e.createdById === me,
     })),
     calcul: { ...view, lignes: undefined },
+    planFinancement: fundingPlan({ project, fundings: project.fundings ?? [] }),
   };
 }
 
@@ -206,6 +210,8 @@ export async function updateProject(prisma, ctx, id, body, ifMatch) {
   checkVersion(project, ifMatch);
   checkFrame(ctx, body, project);
   await checkCostCenter(prisma, ctx, body);
+  // test.txt D2: with a financing plan, the confirmed funds come from its sources, never typed beside them.
+  if (body.fundsConfirmed !== undefined && project.fundings?.length > 0) throw new HttpError(409, 'The confirmed funds come from the financing plan', { reason: 'fundsFromPlan' });
   // ECR-0178: « révisions versionnées » — a new budget is no longer the approved reference.
   const revised = body.budget !== undefined && body.budget !== project.budget && project.budgetApprovedAt;
   const data = { ...body, ...(revised ? { budgetApprovedAt: null, budgetApprovedById: null } : {}) };
@@ -375,6 +381,68 @@ export async function moveMilestone(prisma, ctx, id, milestoneId, step, body = {
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'stateChanged' });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: `milestone.${rule.to}`, objectType: 'project', objectId: id, details: { label: milestone.label } });
     return tx.finBusinessProjectMilestone.findUnique({ where: { id: milestoneId } });
+  });
+}
+
+// ---- test.txt D2: the financing plan (SIM-130, SIM-180, CMP-062) ------------------------------------------------
+
+/**
+ * Once a project has sources, its « fonds confirmés » IS what they secure (received + confirmed, in the project's
+ * currency): one figure, never typed twice. A source without its rate leaves the figure as it was.
+ */
+async function syncConfirmed(tx, projectId, currency) {
+  const rows = await tx.finBusinessProjectFunding.findMany({ where: { projectId, status: { in: ['confirmed', 'received'] } } });
+  const converted = rows.map((f) => convert(f.amount, f.currency, currency, f.rate));
+  if (converted.some((v) => v === null)) return;
+  await tx.finBusinessProject.update({ where: { id: projectId }, data: { fundsConfirmed: converted.reduce((a, b) => a + b, 0), version: { increment: 1 } } });
+}
+
+function checkFunding(body, currency) {
+  // A debt's cost and duration go together (the instalment needs both); a grant or own funds have none.
+  const debt = FUNDING_FAMILY[body.kind] === 'debt';
+  if (!debt && (body.annualCostRate != null || body.durationMonths != null)) throw new HttpError(422, 'Only a debt has a cost and a duration', { reason: 'costOnlyForDebt' });
+  return assertRate(body, currency);
+}
+
+export async function addFunding(prisma, ctx, id, body) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  const rate = checkFunding(body, project.currency);
+  return prisma.$transaction(async (tx) => {
+    const funding = await tx.finBusinessProjectFunding.create({
+      data: { projectId: id, kind: body.kind, label: body.label, amount: body.amount, currency: body.currency, ...rate, status: body.status, expectedAt: body.expectedAt ?? null, annualCostRate: body.annualCostRate ?? null, durationMonths: body.durationMonths ?? null, note: body.note ?? null, createdById: ctx.member.userId },
+    });
+    await syncConfirmed(tx, id, project.currency);
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'funding.created', objectType: 'project', objectId: id, details: { kind: body.kind, label: body.label, status: body.status } });
+    return funding;
+  });
+}
+
+export async function updateFunding(prisma, ctx, id, fundingId, body) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  const funding = await prisma.finBusinessProjectFunding.findFirst({ where: { id: fundingId, projectId: id } });
+  if (!funding) throw new HttpError(404, 'Source not found', { reason: 'fundingNotFound' });
+  const merged = { ...funding, ...body };
+  const rate = checkFunding(merged, project.currency);
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.finBusinessProjectFunding.update({ where: { id: fundingId }, data: { ...body, ...rate } });
+    await syncConfirmed(tx, id, project.currency);
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'funding.updated', objectType: 'project', objectId: id, details: { label: updated.label, fields: Object.keys(body), ...(body.status && body.status !== funding.status ? { from: funding.status, to: body.status } : {}) } });
+    return updated;
+  });
+}
+
+export async function deleteFunding(prisma, ctx, id, fundingId) {
+  const { project, access } = await accessTo(prisma, ctx, id);
+  need(access, 'manage');
+  const funding = await prisma.finBusinessProjectFunding.findFirst({ where: { id: fundingId, projectId: id } });
+  if (!funding) throw new HttpError(404, 'Source not found', { reason: 'fundingNotFound' });
+  return prisma.$transaction(async (tx) => {
+    await tx.finBusinessProjectFunding.delete({ where: { id: fundingId } });
+    await syncConfirmed(tx, id, project.currency);
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'funding.deleted', objectType: 'project', objectId: id, details: { label: funding.label, kind: funding.kind } });
+    return { id: fundingId };
   });
 }
 

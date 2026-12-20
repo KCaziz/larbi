@@ -88,12 +88,29 @@ export function PassportContent({ passport }) {
                 ['ifu', c.registre.ifu],
                 ['casnos', c.registre.casnos],
                 ['nonEncaisse', c.registre.nonEncaisse],
-              ].map(([key, value]) => (
-                <tr key={key}>
-                  <th scope="row">{t(`business.passport.register.${key}`)}</th>
-                  <td>{value === null || value === undefined ? '—' : formatAmount(i18n.language, value, id.devise)}</td>
+                ['caFacture', c.registre.caFacture],
+                ['marge', c.registre.marge],
+                ['fluxNets', c.registre.fluxNets],
+                ['tresorerie', c.registre.tresorerie],
+                ['creances', c.registre.creances],
+                ['creancesEchues', c.registre.creancesEchues],
+                ['dettes', c.registre.dettes],
+                ['dettesEchues', c.registre.dettesEchues],
+                ['excedent', c.registre.excedent],
+              ]
+                .filter(([, value]) => value !== undefined)
+                .map(([key, value]) => (
+                  <tr key={key} data-passport-register={key}>
+                    <th scope="row">{t(`business.passport.register.${key}`)}</th>
+                    <td>{value === null ? '—' : formatAmount(i18n.language, value, id.devise)}</td>
+                  </tr>
+                ))}
+              {c.registre.tauxMarge !== undefined && (
+                <tr data-passport-register="tauxMarge">
+                  <th scope="row">{t('business.passport.register.tauxMarge')}</th>
+                  <td>{c.registre.tauxMarge === null ? t('business.aeActivity.margin.noRate') : `${String(c.registre.tauxMarge).replace('.', ',')} %`}</td>
                 </tr>
-              ))}
+              )}
               {c.registre.partPlafond !== null && (
                 <tr>
                   <th scope="row">{t('business.passport.register.plafond')}</th>

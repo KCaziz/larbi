@@ -169,3 +169,89 @@ export function patrimonyView({ holdings = [], base, now = new Date() }) {
     net: computed('E035', net, { inputs: { devise: base, biens: assets.length, dettes: debts.length, cours_manquants: missingRates }, currency: base, now }),
   };
 }
+
+/**
+ * test.txt D2 (2026-12-20) — the financing plan of a project (SIM-130 « Besoin financement », SIM-180 « Besoin de
+ * financement projet Algérie », CMP-062 « Apport vs crédit vs subvention »):
+ * - the need: the budget plus the initial working capital;
+ * - the resources by state — received, confirmed, still planned — each in the project's currency at its own dated
+ *   rate (no rate: the totals are « not computable », never a guess);
+ * - the gap on what is secured (received + confirmed) and on everything planned;
+ * - the mix: own funds (sent from abroad, in dinars, partners), debt (loan, Islamic financing, leasing), public schemes;
+ * - the calendar: month by month, what comes in and the cumulated resources against the need — the month the need
+ *   is covered, or « not covered » with what lacks;
+ * - for each debt with a cost and a duration, its indicative monthly instalment (constant, rate per year / 12).
+ */
+export const FUNDING_KINDS = ['apport_devises', 'apport_dinars', 'associe', 'credit', 'islamique', 'leasing', 'aide_publique', 'autre'];
+export const FUNDING_FAMILY = { apport_devises: 'own', apport_dinars: 'own', associe: 'own', credit: 'debt', islamique: 'debt', leasing: 'debt', aide_publique: 'grant', autre: 'other' };
+
+export function instalment(principal, annualRate, months) {
+  if (!(principal > 0) || !(months > 0) || annualRate === null || annualRate === undefined || annualRate < 0) return null;
+  const r = annualRate / 12;
+  return Math.round(r === 0 ? principal / months : (principal * r) / (1 - (1 + r) ** -months));
+}
+
+export function fundingPlan({ project, fundings = [], now = new Date() }) {
+  const currency = project.currency;
+  const lines = fundings.map((f) => {
+    const converted = convert(f.amount, f.currency, currency, f.rate);
+    return { ...f, family: FUNDING_FAMILY[f.kind] ?? 'other', converted, mensualite: FUNDING_FAMILY[f.kind] === 'debt' && converted !== null ? instalment(converted, f.annualCostRate, f.durationMonths) : null };
+  });
+  const missingRates = lines.filter((l) => l.converted === null).length;
+  const total = (rows) => (rows.every((l) => l.converted !== null) ? sum(rows, (l) => l.converted) : null);
+  const need = round2(project.budget + (project.initialWorkingCapital ?? 0));
+  const received = total(lines.filter((l) => l.status === 'received'));
+  const confirmed = total(lines.filter((l) => l.status === 'confirmed'));
+  const planned = total(lines.filter((l) => l.status === 'planned'));
+  const secured = received === null || confirmed === null ? null : received + confirmed;
+  const all = secured === null || planned === null ? null : secured + planned;
+  const gap = secured === null ? null : round2(Math.max(0, need - secured));
+  const gapIfPlanned = all === null ? null : round2(Math.max(0, need - all));
+  const surplus = all === null ? null : round2(Math.max(0, all - need));
+
+  const families = ['own', 'debt', 'grant', 'other'];
+  const mix =
+    all === null || all === 0
+      ? null
+      : Object.fromEntries(families.map((fam) => [fam, { montant: round2(sum(lines.filter((l) => l.family === fam), (l) => l.converted)), part: Math.round((sum(lines.filter((l) => l.family === fam), (l) => l.converted) / all) * 10000) / 10000 }]));
+  const monthlyDebt = lines.some((l) => l.family === 'debt' && l.mensualite === null) ? null : sum(lines.filter((l) => l.family === 'debt'), (l) => l.mensualite);
+
+  // The calendar: a source counts at its expected month (received without a date: now; planned without a date: apart).
+  const month = (d) => new Date(d).toISOString().slice(0, 7);
+  const thisMonth = now.toISOString().slice(0, 7);
+  const dated = lines.filter((l) => l.converted !== null && (l.expectedAt || l.status === 'received'));
+  const undated = lines.filter((l) => l.converted !== null && !l.expectedAt && l.status !== 'received');
+  const byMonth = new Map();
+  for (const l of dated) {
+    const m = l.status === 'received' && !l.expectedAt ? thisMonth : month(l.expectedAt);
+    byMonth.set(m, [...(byMonth.get(m) ?? []), l]);
+  }
+  let cumul = 0;
+  let coveredAt = null;
+  const calendar = [...byMonth.keys()].sort().map((m) => {
+    const rows = byMonth.get(m);
+    const entrees = sum(rows, (l) => l.converted);
+    cumul += entrees;
+    if (coveredAt === null && cumul >= need) coveredAt = m;
+    return { mois: m, entrees: round2(entrees), cumul: round2(cumul), manque: round2(Math.max(0, need - cumul)), sources: rows.map((l) => ({ id: l.id, libelle: l.label, statut: l.status })) };
+  });
+
+  const inputs = { besoin: need, budget: project.budget, bfr_initial: project.initialWorkingCapital ?? 0, sources: lines.length, cours_manquants: missingRates };
+  return {
+    besoin: need,
+    recu: received,
+    confirme: confirmed,
+    prevu: planned,
+    securise: secured,
+    manque: computed('E163', gap, { inputs: { ...inputs, securise: secured }, currency, now }),
+    manqueSiTout: gapIfPlanned,
+    excedent: surplus,
+    mix,
+    mensualitesDette: monthlyDebt === null ? null : round2(monthlyDebt),
+    calendrier: calendar,
+    couvertLe: coveredAt,
+    sansDate: undated.map((l) => ({ id: l.id, libelle: l.label, montant: l.converted })),
+    coursManquants: missingRates,
+    lignes: lines,
+  };
+}

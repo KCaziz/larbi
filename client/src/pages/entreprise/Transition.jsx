@@ -4,7 +4,7 @@ import { ArrowUpRight, Calculator, Compass, ListChecks, Plus } from 'lucide-reac
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatMoney, fromMinorUnits, toMinorUnits } from '../../lib/money.js';
-import { newIdempotencyKey } from '../../lib/organisation.js';
+import { newIdempotencyKey, setPublicWindow } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
@@ -76,7 +76,80 @@ export function TransitionSection({ business, can, run }) {
       </section>
 
       {v.feuille && <Sheet sheet={v.feuille} write={write} money={money} currency={currency} after={after} />}
+      {write && v.evolutions?.length > 0 && <Evolution v={v} run={run} />}
     </>
+  );
+}
+
+const localDay = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+/**
+ * AE correctifs T12 (2026-12-20, the user's decision: « la même organisation à qui on va faire évoluer son statut »):
+ * once the decision is taken, the owner makes the organisation evolve to its new structure from a date of the current
+ * month. The months before are closed (the AE history stays as it was); the open invoices and balances carry on.
+ */
+function Evolution({ v, run }) {
+  const { t } = useTranslation();
+  const k = (key, values) => t(`business.trn.evolution.${key}`, values);
+  const [form, setForm] = useState({ target: v.feuille?.cible && v.evolutions.includes(v.feuille.cible) ? v.feuille.cible : v.evolutions[0], effectiveAt: localDay(), reason: '', confirm: false });
+  const [key] = useState(newIdempotencyKey);
+  const set = (field) => (event) => setForm((p) => ({ ...p, [field]: event.target.type === 'checkbox' ? event.target.checked : event.target.value }));
+  const today = localDay();
+  return (
+    <section aria-labelledby="trn-evolution" id="trn-evolution">
+      <h2 id="trn-evolution">
+        <ArrowUpRight size={18} aria-hidden="true" /> {k('title')}
+      </h2>
+      <p className="business-blocked-intro">{k('intro')}</p>
+      <form
+        className="business-form"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const body = { target: form.target, effectiveAt: form.effectiveAt, reason: form.reason.trim(), confirm: true };
+          let done = null;
+          const ok = await run(async () => {
+            done = await api.post(`${PATH}/evolution`, body, { idempotencyKey: key });
+            return done;
+          }, 'business.trn.evolution.done');
+          // The organisation now belongs to its new public: the space opens on that window, not on the AE one.
+          if (ok) {
+            setPublicWindow(done?.changement?.toPublic ?? null);
+            window.location.assign('/pro');
+          }
+        }}
+      >
+        <label>
+          {fieldLabel(k('target'))}
+          <select id="trn-evolution-target" value={form.target} onChange={set('target')}>
+            {v.evolutions.map((key) => (
+              <option key={key} value={key}>
+                {t(`business.trn.statuses.${key}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {fieldLabel(k('date'))}
+          <input type="date" id="trn-evolution-date" value={form.effectiveAt} min={`${today.slice(0, 7)}-01`} max={today} onChange={set('effectiveAt')} required />
+        </label>
+        <label>
+          {fieldLabel(k('reason'))}
+          <input id="trn-evolution-reason" value={form.reason} minLength={3} maxLength={300} onChange={set('reason')} required />
+        </label>
+        {v.espaceApres && (
+          <p className="fin-hint" id="trn-evolution-space" data-space={v.espaceApres}>
+            {k(`space.${v.espaceApres}`)}
+          </p>
+        )}
+        <p className="fin-hint">{k('effects')}</p>
+        <label className="identity-choice">
+          <input type="checkbox" id="trn-evolution-confirm" checked={form.confirm} onChange={set('confirm')} /> {k('confirm', { target: t(`business.trn.statuses.${form.target}`) })}
+        </label>
+        <Button type="submit" variant="primary" disabled={!form.confirm}>
+          {k('submit')}
+        </Button>
+      </form>
+    </section>
   );
 }
 

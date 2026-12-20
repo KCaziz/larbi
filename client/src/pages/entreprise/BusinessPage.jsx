@@ -1,5 +1,6 @@
 import { marginDetail } from '../../lib/marginDetail.js';
 import { AeActivity } from './AeActivity.jsx';
+import { StatusHistory } from './StatusHistory.jsx';
 import { HomeCash, OwnerMoves } from './OwnerMoves.jsx';
 import { AeReport } from './AeReport.jsx';
 import { useEffect, useState } from 'react';
@@ -27,6 +28,7 @@ import { TradeSection } from './Trade.jsx';
 import { ProductionSection } from './Production.jsx';
 import { AnalyticsSection, ErpTab } from './Erp.jsx';
 import { PatrimonySection } from './Diaspora.jsx';
+import { InvestAlgeriaSection } from './InvestAlgeria.jsx';
 import { ToolsSection } from './Tools.jsx';
 import { CampaignsSection, HrSection, PartnersSection } from './LotG.jsx';
 import { PassportSection, ReceivablesFinancingSection } from './Financing.jsx';
@@ -336,7 +338,7 @@ function BusinessSpace({ space }) {
 
                   {/* 2026-12-20 (the client: « le besoin d'un public cible n'est pas le besoin d'un autre »): the auto-entrepreneur
                       reads its own dashboards above; the standard cash, sales and ageing blocks are not repeated for it. */}
-                  {entreprise.publicKey === 'PUB-02' && can('smallbooks.read') && <AeActivity business={entreprise} dashboard={dashboard.data} />}
+                  {entreprise.publicKey === 'PUB-02' && can('smallbooks.read') && <AeActivity business={entreprise} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
                   {entreprise.publicKey === 'PUB-02' && can('smallbooks.read') && <HomeCash business={entreprise} />}
                   {entreprise.publicKey !== 'PUB-02' && (
                   <section aria-labelledby="business-cash">
@@ -404,6 +406,8 @@ function BusinessSpace({ space }) {
           {current === 'projects' && <OrgProjects business={entreprise} can={can} run={run} />}
           {/* P13-05, lot E: the diaspora's patrimony — a part of its own since R42. */}
           {current === 'patrimony' && <PatrimonySection business={entreprise} canWrite={can('patrimony.write')} run={run} />}
+          {/* test.txt D1 (2026-12-20): ECR-0379 « Investir en Algérie ». */}
+          {current === 'invest' && <InvestAlgeriaSection business={entreprise} canWrite={can('org.update')} run={run} checklistHref={tabs.includes('company') ? `${spaceByKey(space).home}/${TAB_SLUGS.company}` : null} />}
 
           {current === 'funding' && (
             <>
@@ -514,6 +518,7 @@ function BusinessSpace({ space }) {
               its registration, status and card are its file. */}
           {current === 'company' && entreprise.publicKey !== 'PUB-02' && <IdentitySection key={entreprise.version} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
           {current === 'company' && <ProAccountSection key={`pro-${entreprise.version}`} business={entreprise} canWrite={can('org.update')} onSaved={business.reload} />}
+          {current === 'company' && business.data?.statuts?.length > 0 && <StatusHistory statuts={business.data.statuts} />}
           {current === 'company' && <LinkedAccountSection key={`linked-${entreprise.version}`} business={entreprise} isOwner={business.data?.role === 'owner'} onSaved={business.reload} />}
           {/* R44-07: the checklists of the « Référentiel Algérie 2026 », after the file they rely on. */}
           {current === 'company' && <ReferentielChecklistSection locked={!!entreprise.publicKey} canWrite={can('org.update')} taxHref={tabs.includes('accounting') && can('tax.read') ? `${spaceByKey(space).home}/${TAB_SLUGS.accounting}` : null} />}

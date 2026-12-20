@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { assertAeOpen } from './finAeClosing.service.js';
 import { BUSINESS_BLOCKED_STATEMENTS, BUSINESS_CONTACT_KINDS, BUSINESS_DOCUMENT_KINDS, CASH_BASIS_NOTICE, DEFAULT_COST_NATURE, DOCUMENT_NUMBER_PREFIX, QUOTE_LIKE } from '../constants/finBusiness.js';
 import { cashPlan, orderFlows, pilotFigures, stockLots } from './finBusinessPilot.service.js';
 import { HttpError } from '../utils/httpError.js';
@@ -298,6 +300,8 @@ export async function createDocument(prisma, ctx, body, { creditCheck = false, o
   // `stockMoved` (internal, never from a request: the route's schema is strict): the goods already left the
   // stock with their delivery (Lot Q, ECR-0262) — the invoice must not draw them a second time.
   const { docType = 'invoice', draft = false, lines, reglement, exchange, stockEntry, stockMoved = false, approbationPlafond = false, ...fields } = body;
+  // AE correctifs T11: nothing is recorded in a closed year of an auto-entrepreneur.
+  if (!draft) await assertAeOpen(prisma, business, fields.issuedAt, reglement?.receivedAt);
   if (!BUSINESS_DOCUMENT_KINDS.includes(fields.kind)) {
     throw new HttpError(422, 'Unknown document kind', { reason: 'unknownKind' });
   }
@@ -625,6 +629,7 @@ export async function createCreditNote(prisma, ctx, invoiceId, body) {
   const { business } = ctx;
   const invoice = await findDocument(prisma, business.id, invoiceId);
   if (!isIssuedInvoice(invoice)) throw new HttpError(409, 'A credit note corrects an issued invoice', { reason: 'notIssued' });
+  await assertAeOpen(prisma, business, body.issuedAt);
   if (new Date(body.issuedAt) < new Date(invoice.issuedAt)) {
     throw new HttpError(422, 'A credit note cannot predate its invoice', { reason: 'creditBeforeInvoice' });
   }
@@ -721,7 +726,7 @@ async function settlementOf(prisma, businessId, document) {
   return documentSettlement(document, payments, credits);
 }
 
-async function createRefund(prisma, ctx, credit, body) {
+async function createRefund(prisma, ctx, credit, body, sourceRef = null) {
   const { business } = ctx;
   const invoice = await findDocument(prisma, business.id, credit.relatedId);
   if (invoice.foreignCurrency || body.rate || body.rateDate) throw new HttpError(422, 'A refund in another currency is not supported', { reason: 'rateNotApplicable' });
@@ -731,20 +736,66 @@ async function createRefund(prisma, ctx, credit, body) {
   const refundable = Math.max(0, -settlement.outstanding);
   if (body.value > refundable) throw new HttpError(422, 'This refund exceeds what is owed back', { reason: 'refundTooLarge', outstanding: refundable });
   return prisma.$transaction(async (tx) => {
-    const payment = await tx.finBusinessPayment.create({ data: { businessId: business.id, documentId: credit.id, ...body, source: 'declared', status: 'active' } });
+    const payment = await tx.finBusinessPayment.create({ data: { businessId: business.id, documentId: credit.id, ...body, source: 'declared', sourceRef, status: 'active' } });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: credit.number, refund: true } });
     return { ...payment, linkedTransactionId: null };
   });
 }
 
+/**
+ * AE correctifs §3 (2026-12-20): « paiement confirmé une seule fois par ID et référence rapprochée ; ne pas compter le
+ * relevé importé et le paiement manuel comme deux flux ». A payment may carry its bank reference (virement, chèque…):
+ * the same reference is refused a second time.
+ */
+async function assertNewReference(prisma, businessId, sourceRef) {
+  const used = await prisma.finBusinessPayment.findFirst({ where: { businessId, sourceRef, status: 'active', archivedAt: null, deletedAt: null }, select: { id: true, documentId: true } });
+  if (used) throw new HttpError(409, 'This reference is already recorded', { reason: 'duplicatePayment', paymentId: used.id, documentId: used.documentId });
+}
+const referenceRef = (reference) => (reference && reference.trim() ? `ref:${reference.trim()}` : null);
+
 export async function createPayment(prisma, ctx, documentId, body) {
+  const { reference, ...rest } = body;
+  const sourceRef = referenceRef(reference);
+  if (sourceRef) await assertNewReference(prisma, ctx.business.id, sourceRef);
+  return paymentOf(prisma, ctx, documentId, rest, sourceRef);
+}
+
+/**
+ * AE correctifs §3 (2026-12-20): « un règlement peut couvrir plusieurs factures ; somme des affectations ≤ montant ».
+ * One payment received (or made) shared between several invoices: every share is checked against what its invoice
+ * still owes before anything is recorded, then one settlement per invoice, all bearing the same reference.
+ */
+export async function createGroupedPayment(prisma, ctx, body) {
   const { business } = ctx;
+  const { allocations, reference, value, ...common } = body;
+  const ownRef = referenceRef(reference);
+  if (ownRef) await assertNewReference(prisma, business.id, ownRef);
+  const kinds = new Set();
+  for (const a of allocations) {
+    const document = await findDocument(prisma, business.id, a.documentId);
+    if (!isIssuedInvoice(document) || document.foreignCurrency) throw new HttpError(409, 'Only an issued invoice in the organisation currency is shared in a payment', { reason: 'notIssued', documentId: a.documentId });
+    if (common.currency !== document.currency) throw new HttpError(422, 'A payment uses the currency of its document', { reason: 'currencyMismatch', expected: document.currency });
+    if (new Date(common.receivedAt) < new Date(document.issuedAt)) throw new HttpError(422, 'A payment cannot predate its document', { reason: 'paymentBeforeIssue', documentId: a.documentId });
+    const settlement = await settlementOf(prisma, business.id, document);
+    if (a.value > settlement.outstanding) throw new HttpError(422, 'This payment exceeds what is still due', { reason: 'overpayment', documentId: a.documentId, outstanding: settlement.outstanding });
+    kinds.add(document.kind);
+  }
+  if (kinds.size > 1) throw new HttpError(422, 'A payment is either received or made', { reason: 'mixedDirections' });
+  const sourceRef = ownRef ?? `grp:${randomUUID()}`;
+  const reglements = [];
+  for (const a of allocations) reglements.push(await paymentOf(prisma, ctx, a.documentId, { ...common, value: a.value }, sourceRef));
+  return { reference: sourceRef, total: value, reglements };
+}
+
+async function paymentOf(prisma, ctx, documentId, body, sourceRef = null) {
+  const { business } = ctx;
+  await assertAeOpen(prisma, business, body.receivedAt);
   const document = await findDocument(prisma, business.id, documentId);
   // FAC-001/FAC-003 : un devis ou un brouillon n'appelle aucun paiement ; un
   // avoir se règle par sa facture.
   // 2026-12-20 (the client): a refund to a customer (or from a supplier) is paid on its credit note, for what the
   // invoice had collected beyond its new value — never more.
-  if (document.docType === 'credit_note' && document.relatedId && !document.archivedAt && !document.deletedAt) return createRefund(prisma, ctx, document, body);
+  if (document.docType === 'credit_note' && document.relatedId && !document.archivedAt && !document.deletedAt) return createRefund(prisma, ctx, document, body, sourceRef);
   if (!isIssuedInvoice(document)) throw new HttpError(409, 'Only an issued invoice is paid', { reason: 'notIssued' });
 
   // « Le règlement est dans la devise de son document » référence une colonne
@@ -788,6 +839,7 @@ export async function createPayment(prisma, ctx, documentId, body) {
           method: body.method ?? null,
           note: body.note ?? null,
           source: 'declared',
+          sourceRef,
           status: 'active',
         },
       });
@@ -808,7 +860,7 @@ export async function createPayment(prisma, ctx, documentId, body) {
 
   return prisma.$transaction(async (tx) => {
     const payment = await tx.finBusinessPayment.create({
-      data: { businessId: business.id, documentId, ...body, source: 'declared', status: 'active' },
+      data: { businessId: business.id, documentId, ...body, source: 'declared', sourceRef, status: 'active' },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'payment.created', objectType: 'payment', objectId: payment.id, details: { document: document.number } });
     return { ...payment, linkedTransactionId: await linkedMovement(tx, business, document, payment) };

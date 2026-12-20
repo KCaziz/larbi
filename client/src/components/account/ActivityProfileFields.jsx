@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { WILAYAS } from '../../lib/wilayas.js';
-import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_OF_KIND, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from './activityProfile.js';
+import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, AE_STATUSES, CASNOS_STATUSES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_OF_KIND, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from './activityProfile.js';
 
 // R45-B (2026-12-15): « l'ensemble des informations pour chaque public cible » — the référentiel's « Dossier entité »
 // asked at registration: residence, activity, turnover, staff, social status of the holder, regime, start date, then
@@ -17,10 +17,12 @@ const CHOICES = {
   tradeFlow: TRADE_FLOWS,
   projectKind: DIASPORA_PROJECTS,
   firmKind: FIRM_KINDS,
+  aeStatus: AE_STATUSES,
+  casnosStatus: CASNOS_STATUSES,
 };
 const TEXTS = { profession: 100, orderNumber: 40, aeCard: 40, microImportCard: 40, mainCountries: 200, residenceCountry: 60, activityCode: 20 };
 const CHECKS = ['innovativeLabel', 'startupLabel', 'startupLabelRenewed'];
-const HINTS = ['activityCode', 'annualRevenue', 'headcount', 'holderSocial', 'taxRegime', 'vatStatus', 'accountingRegime', 'aeCard', 'microImportCard', 'mainCountries', 'orderNumber'];
+const HINTS = ['aeStatus', 'casnosStatus', 'activityCode', 'annualRevenue', 'headcount', 'holderSocial', 'taxRegime', 'vatStatus', 'accountingRegime', 'aeCard', 'microImportCard', 'mainCountries', 'orderNumber'];
 
 /** Whether this kind of account has questions of its own (the « specific » step). */
 export const hasSpecificFields = (kind) => {
@@ -93,7 +95,7 @@ export default function ActivityProfileFields({ value = {}, onChange, kind, crea
           {hint(key)}
         </div>
       );
-    if (key === 'startedAt' || key === 'startupLabelAt')
+    if (key === 'startedAt' || key === 'startupLabelAt' || key === 'aeCardAt' || key === 'aeCardEndAt')
       return (
         <div className="form-field" key={key}>
           {label(key)}

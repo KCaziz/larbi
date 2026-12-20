@@ -98,8 +98,8 @@ describe('professional identity', () => {
   test('a form without trade register (J12 auto-entrepreneur) needs no RC', async () => {
     const { tradeRegister, ...rest } = COMPANY;
     void tradeRegister;
-    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'auto-entrepreneur', identity: { ...rest, legalForm: 'J12' } });
-    assert.equal(res.status, 201);
+    const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'auto-entrepreneur', identity: { ...rest, legalForm: 'J12', profile: { ...rest.profile, aeStatus: 'actif' } } });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
     const withoutRcSarl = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: rest });
     assert.equal(withoutRcSarl.status, 422);
     assert.deepEqual(withoutRcSarl.body.error.details.fields, ['tradeRegister']);
@@ -232,8 +232,10 @@ describe('R45-B — the activity profile of each public', () => {
     assert.deepEqual(missing(await as('diaspora', { ...base, residence: 'non_resident', wilaya: undefined, residenceCountry: 'France' })), ['profile.projectKind']);
     assert.deepEqual(missing(await as('comptable', base)), ['profile.firmKind']);
     // Once created: the card of the auto-entrepreneur, the order number of the firm.
-    assert.equal((await as('auto-entrepreneur', base)).status, 201, 'not created: no card yet');
-    assert.deepEqual(missing(await as('auto-entrepreneur', base, true)), ['profile.aeCard']);
+    // AE correctifs §2 (2026-12-20): the auto-entrepreneur says its situation (project, in progress, active, ceased).
+    assert.deepEqual(missing(await as('auto-entrepreneur', base)), ['profile.aeStatus']);
+    assert.equal((await as('auto-entrepreneur', { ...base, aeStatus: 'projet' })).status, 201, 'not created: no card yet');
+    assert.deepEqual(missing(await as('auto-entrepreneur', { ...base, aeStatus: 'actif' }, true)), ['profile.aeCard']);
     assert.deepEqual(missing(await as('comptable', { ...base, firmKind: 'expert_comptable' }, true)), ['profile.orderNumber']);
   });
 

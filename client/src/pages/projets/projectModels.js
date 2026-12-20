@@ -344,6 +344,18 @@ export function forecastScenario(f, scenario) {
   };
 }
 
+/**
+ * AE correctifs T10 (2026-12-20) — the project's financing plan, apart from the scenarios: « Achat prévu 150 000 +
+ * besoin de caisse 50 000 ; apport projet 120 000 → besoin 200 000, financement manquant 80 000 ». The need is the
+ * investment plus the minimum cash to keep; the resources are the starting cash plus the contributions and loans; what
+ * is missing is never negative (a surplus is shown as such). A forecast only: nothing reaches the real cash.
+ */
+export function financingPlan(f) {
+  const need = round2(f.capex + f.minCash);
+  const resources = round2(f.openingCash + f.funding);
+  return { need, resources, gap: round2(Math.max(0, need - resources)), surplus: round2(Math.max(0, resources - need)) };
+}
+
 /** The 13-week rolling cash, from the central scenario: each week carries its share of the month it starts in. */
 export function rollingCash(f, start = new Date()) {
   const central = forecastScenario(f, 'central');

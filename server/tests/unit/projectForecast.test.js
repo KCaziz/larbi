@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_FORECAST, forecastScenario, rollingCash } from '../../../client/src/pages/projets/projectModels.js';
+import { DEFAULT_FORECAST, financingPlan, forecastScenario, rollingCash } from '../../../client/src/pages/projets/projectModels.js';
 
 // test.txt B5 (2026-12-16), part 07 « Intégration financière » of the client's project référentiel: the 36-month
 // forecast in three scenarios and the 13-week rolling cash, on the document's own illustration (part 09): 20 missions
@@ -40,5 +40,14 @@ describe('B5 — the project forecast', () => {
     assert.equal(weeks[0].from, '2027-01-04');
     assert.deepEqual([weeks[0].receipts, weeks[0].payments, weeks[0].cash], [22_580.65, 14_677.42, 17_903.23]);
     assert.ok(weeks.every((w) => !w.outside), 'the 13 weeks are inside the 3 months of the forecast');
+  });
+
+  // AE correctifs T10 (2026-12-20): « Achat prévu 150 000 + besoin de caisse 50 000 ; apport projet 120 000 → besoin
+  // 200 000, financement manquant 80 000 » — and the month-1 cash of the forecast shows the same hole.
+  test('T10: the equipment project of an auto-entrepreneur — need 200 000, contribution 120 000, missing 80 000', () => {
+    const f = { ...DEFAULT_FORECAST, horizon: 3, capex: 150_000, minCash: 50_000, funding: 120_000 };
+    assert.deepEqual(financingPlan(f), { need: 200_000, resources: 120_000, gap: 80_000, surplus: 0 });
+    assert.equal(forecastScenario(f, 'central').months[0].cash, -30_000, 'below the 50 000 kept: 80 000 missing');
+    assert.deepEqual(financingPlan({ ...f, funding: 230_000 }), { need: 200_000, resources: 230_000, gap: 0, surplus: 30_000 });
   });
 });

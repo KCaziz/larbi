@@ -289,6 +289,15 @@ const REASONS = [
   'centerTwice',
   'documentNotFound',
   'cardEndsBeforeIssue',
+  // test.txt D2: the financing plan of a project.
+  'costOnlyForDebt',
+  'fundsFromPlan',
+  'fundingNotFound',
+  // test.txt D1: « Investir en Algérie ».
+  'formNotForInvest',
+  'pieceNotInPath',
+  'investEntriesMissing',
+  'tooManyPublics',
 ];
 
 // The publics under the IFU when their organisation names no regime (server: DEFAULT_REGIME_OF_PUBLIC).
@@ -1176,6 +1185,7 @@ function PrintSheet({ doc, business, onDone }) {
   const date = (value) => formatDate(i18n.language, value);
   const title = doc.docType === 'proforma' ? t('business.inv.types.proforma') : isQuoteLike(doc) ? t('business.inv.print.quote') : doc.deposit ? t('business.inv.types.deposit') : doc.kind === 'purchase' ? t('business.inv.types.purchaseInvoice') : t('business.inv.print.invoice');
   const draft = doc.state === 'draft' && doc.docType === 'invoice';
+  const ifuSale = doc.kind === 'sale' && !doc.taxAmount && !fx && (business.taxRegime ?? IFU_BY_DEFAULT[business.publicKey]) === 'ifu';
   const lines = doc.lines?.length > 0 ? doc.lines : [{ id: 'one', label: doc.label, quantity: 1, unitPrice: doc.amountExcl, amount: doc.amountExcl }];
   const settlement = doc.reglement;
   // What is due in the invoice's own currency (FAC-015), else in the organisation's.
@@ -1258,14 +1268,20 @@ function PrintSheet({ doc, business, onDone }) {
 
         <table className="print-totals">
           <tbody>
-            <tr>
-              <th scope="row">{t('business.inv.totalExcl')}</th>
-              <td>{exact(doc.amountExcl, doc.foreignAmountExcl)}</td>
-            </tr>
-            <tr>
-              <th scope="row">{t('business.taxAmount')}</th>
-              <td>{exact(doc.taxAmount, doc.foreignTaxAmount)}</td>
-            </tr>
+            {/* AE correctifs §7 (2026-12-20): under the IFU a sale shows the total to pay and the mention « TVA non
+                applicable – régime IFU » — never a VAT line at 0 %, which would read as an exemption. */}
+            {!ifuSale && (
+              <tr>
+                <th scope="row">{t('business.inv.totalExcl')}</th>
+                <td>{exact(doc.amountExcl, doc.foreignAmountExcl)}</td>
+              </tr>
+            )}
+            {!ifuSale && (
+              <tr>
+                <th scope="row">{t('business.taxAmount')}</th>
+                <td>{exact(doc.taxAmount, doc.foreignTaxAmount)}</td>
+              </tr>
+            )}
             <tr className="print-grand">
               <th scope="row">{t('business.inv.total')}</th>
               <td>{exact(doc.total, (doc.foreignAmountExcl ?? 0) + (doc.foreignTaxAmount ?? 0))}</td>
@@ -1290,6 +1306,11 @@ function PrintSheet({ doc, business, onDone }) {
             )}
           </tbody>
         </table>
+        {ifuSale && (
+          <p className="print-small" id="print-ifu-mention">
+            {t('business.inv.print.ifuMention')}
+          </p>
+        )}
         {fx && (
           <p className="print-small">
             {t('business.inv.fx.printRate', {
@@ -1412,6 +1433,7 @@ function NewLocalPayment({ doc, run }) {
   const { t } = useTranslation();
   const [value, setValue] = useState('');
   const [receivedAt, setReceivedAt] = useState(today());
+  const [reference, setReference] = useState('');
   const [key, setKey] = useState(newIdempotencyKey);
 
   return (
@@ -1419,10 +1441,13 @@ function NewLocalPayment({ doc, run }) {
       className="business-form business-payment"
       onSubmit={async (event) => {
         event.preventDefault();
-        const body = { value: toMinorUnits(value, doc.currency), currency: doc.currency, receivedAt: iso(receivedAt) };
+        // AE correctifs §3: the bank reference (optional) — the same one is refused a second time, so a statement line
+        // already entered by hand is not counted twice.
+        const body = { value: toMinorUnits(value, doc.currency), currency: doc.currency, receivedAt: iso(receivedAt), ...(reference.trim() ? { reference: reference.trim() } : {}) };
         if (await run(() => api.post(`/fin/entreprise/documents/${doc.id}/reglements`, body, { idempotencyKey: key }), 'business.paymentCreated')) {
           setKey(newIdempotencyKey());
           setValue('');
+          setReference('');
         }
       }}
     >
@@ -1430,6 +1455,10 @@ function NewLocalPayment({ doc, run }) {
       <label>
         {fieldLabel(t('business.paymentDate'))}
         <DateInput value={receivedAt} min={doc.issuedAt.slice(0, 10)} onChange={(event) => setReceivedAt(event.target.value)} required />
+      </label>
+      <label>
+        {fieldLabel(t('business.paymentReference'))}
+        <input value={reference} maxLength={60} onChange={(event) => setReference(event.target.value)} placeholder={t('business.paymentReferenceHint')} />
       </label>
       <Button type="submit" variant="secondary">
         <Receipt size={16} aria-hidden="true" />

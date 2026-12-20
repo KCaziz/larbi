@@ -1,54 +1,1808 @@
-==================== RESTE À FAIRE (au 2026-12-20) ====================
-Remarques du client du 2026-12-20, vérifiées une à une dans le code.
-État : [À FAIRE] rien n'existe · [PARTIEL] existe mais pas comme le client le veut · [FAIT] déjà en place · [ATTENTE] bloqué par quelqu'un.
+FINCLUDIA — CE QUI RESTE À FAIRE (audit du 2026-12-20)
+========================================================
 
----------------------------------------------------------------------------
-1 à 6. REMARQUES DU CLIENT DU 2026-12-20 — CODÉES ET TESTÉES LE 2026-12-20 (à mettre en ligne)
----------------------------------------------------------------------------
-[CODÉ, testé] = tests serveur ciblés + parcours écran passés le 2026-12-20 ; dans le zip de 13 h 38.
+Demandes du client du 20/12 :
+  (1) « est-ce qu'on a implémenté les mécanismes de financement (beaucoup plus pour la diaspora) »
+  (2) « les espaces comptables et experts-comptables, tu les as intégrés à part pour recevoir des dossiers
+      de leurs clients ? » → il parle des dossiers à traiter sur la plateforme, d'après les 3 fichiers
+      de complement 3 (01 Paie RH, 02 Espace Cabinet, 03 Workflow de validation comptable).
 
-1.1  [FAIT, testé] Base de l'IFU : encaissé HT − remboursements − avoirs, aucune autre charge.
-1.2  [CODÉ, testé] Registre : CA imposable et recettes/dépenses dans deux tableaux séparés ; accueil AE : trésorerie
-     réelle à part.
-1.3  [CODÉ, testé] Factures payées en partie : partie payée en recettes, reste dans les non payées avec % dû.
-1.4  [CODÉ, testé] Liste des factures fournisseurs de l'année (payée, en partie, non payée, échue, % dû).
-1.5  [CODÉ, testé] Liste des factures de vente de l'année, mêmes états ; résumé par état.
-1.6  [CODÉ, testé] Remboursement enregistré sur l'avoir (date, montant, mode), une seule ligne au registre, sortie de
-     trésorerie, déduit du CA imposable ; jamais plus que ce que le client a payé en trop.
-1.7  [CODÉ, testé] Trésorerie réelle = solde de départ + apports − retraits + encaissements − paiements (remboursements
-     compris), sur l'accueil AE et dans Comptabilité.
-1.8  [CODÉ, testé] Apports, retraits et solde de départ du titulaire : ni recette, ni dépense, ni CA (tous les publics,
-     onglet Comptabilité). Migration owner_moves.
-1.9  [CODÉ, testé] Compte professionnel (banque/CCP + numéro) sur la fiche ; le lien avec le budget personnel devient
-     facultatif.
-1.10 [CODÉ, testé] Écran d'achat sous l'IFU : « TVA non récupérable, elle fait partie de la dépense ».
-1.11 [FAIT, testé] Plafond comparé au CA encaissé HT − avoirs − remboursements.
-2.1  [CODÉ, testé] Paiement partiel dès la création de la facture ; bouton « Encaisser / Payer le reste aujourd'hui »
-     sur chaque facture ; remboursement depuis l'avoir (1.6).
-3.1  [CODÉ, testé] « États financiers » de l'accueil AE ouvre directement son registre.
-3.2  [CODÉ, testé] Tableaux de bord AE : doublons regroupés (13 → 8 onglets), « Clients et honoraires » retiré ; blocs
-     standard de l'accueil retirés pour l'AE ; « Charges par famille » TTC sous l'IFU.
-3.3  [CODÉ, testé] Marge : toute la carte s'ouvre et montre ventes HT − coûts = marge, et les factures sans coût.
-3.4  [CODÉ, testé] Accueil AE : tableau des schémas de l'AE (chaque opération → registre, CA imposable, trésorerie).
-3.5  [CODÉ, testé] Retour arrière : position dans la page rendue une fois l'écran chargé ; sous-onglet du tableau de
-     bord gardé dans l'adresse. Le formulaire ouvert n'est pas gardé.
-4.1  [CODÉ, testé] Checklist limitée au public de l'organisation et à ses formes.
-4.2  [CODÉ, testé] « Identité de l'entreprise » retirée de l'espace AE.
-4.3  [CODÉ, testé] AE : ni cabinet, ni rôles comptables dans l'Équipe (refusé aussi par le serveur).
-4.4  [CODÉ, testé] Passeport AE : registre, CA imposable, IFU, CASNOS, non encaissé ; plus de RC ni de comptabilité.
-5.1  [CODÉ, testé] Rapport de gestion AE (onglet Rapports) : activité, obligations fiscales et sociales, échéancier,
-     situation de fin d'exercice, passage à un niveau supérieur. Imprimable.
-5.2  [FAIT] Schémas propres à chaque public ; passage à un niveau supérieur.
-6.1  [ATTENTE] Cahier des charges de la gestion de projet, à fournir par vous.
-6.2  [CODÉ, testé] AE : seul le modèle de projet GP01.
+Légende : [ ] à faire   [~] partiel, à compléter   [?] à vérifier à l'écran (pas de trace nette dans le code)
 
-À FAIRE ENSUITE : mise en ligne — importer mise-a-jour-base.sql (sale_ifu_nature + owner_moves), envoyer le zip, redémarrer ;
-puis vérification en ligne avec les comptes « test recette ».
 
----------------------------------------------------------------------------
-7. AUTRES
----------------------------------------------------------------------------
-7.1 [EN COURS] Mise en ligne : le nouveau zip contient la correction 1.1 ; mise-a-jour-base.sql ajoute sale_ifu_nature. Après envoi : relancer les scripts de recette en ligne.
-7.2 [À FAIRE] SCF officiel en arabe et en anglais (accord du client du 16/12) : demander la version arabe officielle
-    du Journal officiel.
-7.3 [À TENIR À JOUR] Liste GAFI/UE dans l'administration (Pays et risques) à chaque plénière GAFI et règlement UE.
+0. POURQUOI DES SECTIONS ENTIÈRES ONT ÉTÉ SAUTÉES
+-------------------------------------------------
+- L'audit de couverture du 06-07/12 (AUDIT_COUVERTURE_PUBLICS.md) annonce « 363 écrans couverts, 0 manquant ».
+  Il le dit lui-même : 207 écrans y étaient « couverts par rapprochement » et 87 « jugés sur leurs mots-clés,
+  pas ouverts un par un ». ECR-0379 « Investir en Algérie » y est compté comme couvert alors que l'écran
+  n'existe pas.
+- Seuls les ÉCRANS ont été audités. Les classeurs du client contiennent environ 18 000 lignes identifiées :
+  champs (CHP), états (ETAT), flux (FLX), boutons (ACT), alertes (NOT), indicateurs (IND), formules (CAL),
+  calculs d'écran (MES), simulateurs (SIM), comparateurs (CMP), règles (RGL), copilote (BOT), partenaires (PRT),
+  exigences de production (SRV), recherches (REC), cas de recette (TST). Aucune de ces familles n'a été relue
+  ligne par ligne.
+- Deux familles avaient été cochées « au catalogue » sans fonctionner réellement :
+    • le copilote des espaces pro reconnaît 8 questions ; le client en a écrit 111 (17_COPILOTE) ;
+    • une dizaine de comparateurs calculent vraiment (CMP-001 à 011, CMP-004) ; le client en a écrit 89.
+- Les documents Word ont été traités en reprenant leurs grands titres. Le détail des tableaux (colonne
+  « Contrôle / preuve ») n'a pas été repris : d'où les trous du Cabinet ci-dessous.
+
+Méthode de cet audit :
+  (a) chaque identifiant des 12 classeurs a été cherché dans le code (server/src, client/src, tests,
+      migrations) ;
+  (b) l'intitulé de chaque ligne non citée a été comparé aux textes de l'application ;
+  (c) les domaines Cabinet, Diaspora, comparateurs, copilote, partenaires et financement ont été
+      vérifiés à la main, route par route.
+  Sections 1 à 3 : manques VÉRIFIÉS. Annexe : lignes sans aucune trace, à passer une par une (une partie
+  existe peut-être sous un autre nom ; le reste est à faire).
+
+
+1. CABINETS COMPTABLES ET EXPERTS-COMPTABLES — RECEVOIR ET TRAITER LES DOSSIERS DES CLIENTS
+--------------------------------------------------------------------------------------------
+Déjà en place : espace Cabinet séparé ; annuaire ; mandat donné par le client (périmètres documents,
+finance, financement, paie, dépôt ; dates ; révocation) ; portefeuille ; demande de pièce par le cabinet,
+réponse du client ; contrôles et anomalies ; révision ; missions, temps, facturation des honoraires ;
+clôture avec cycle, visa 1, visa 2, retour, dépôt ; qualité professionnelle validée par l'administration ;
+MFA ; API et webhooks ; journal.
+
+Manques vérifiés (doc 02 « Espace Cabinet », doc 03 « Circuit de validation ») :
+
+C1 [x] Le client envoie des FICHIERS au cabinet. Aujourd'hui la réponse à une demande de pièce est un texte
+    → FAIT 20/12 : réponse avec fichier (PDF/image), gardé au coffre, ouvert par le cabinet et journalisé.
+       (fin_firm_pieces.answer). À faire : joindre un ou plusieurs fichiers à la réponse (même contrôle que
+       le coffre : type, taille, empreinte sha256, version), visibles par le cabinet dans « Pièces ».
+C2 [x] Le client dépose SPONTANÉMENT ses pièces du mois (factures, relevés, bulletins, déclarations), sans
+    → FAIT 20/12 : « Déposer une pièce » sur chaque mandat, origine « déposée sans demande ».
+       demande préalable (doc 02 §05 « Client : déposer pièces, consulter son dossier »). Une rubrique
+       « Mon cabinet » côté organisation : déposer, voir l'état (reçue, validée, anomalie), répondre.
+C3 [x] Le cabinet lit le COFFRE de documents du client quand le mandat couvre « documents » : ajouter
+    → FAIT 20/12 : onglet cabinet « Échanges et coffre », documents non confidentiels, chaque ouverture au journal.
+       vault.read aux actions permises au cabinet (FIRM_ACTIONS, constants/finOrganization.js), lecture seule,
+       journalisée ; les pièces confidentielles restent exclues sauf accord explicite.
+C4 [~] Contrôle de doublon des pièces reçues (référence, montant, date, empreinte) — doc 03 §02 « Doublons ».
+    → EN PARTIE 20/12 : doublon par empreinte du fichier (409 + motif obligatoire). Reste : référence / montant / date.
+C5 [ ] Lien pièce ↔ écriture : une pièce validée se rattache à l'écriture qu'elle justifie ; écriture sans
+       justificatif requis = bloquante (doc 03 §02 « Pièces »).
+C6 [x] Le CABINET INVITE un client (doc 02 §02 « Le dirigeant invite le cabinet ou accepte une
+    → FAIT 20/12 : invitation par e-mail (responsable/contrôleur), le client accepte en choisissant la portée, ou refuse.
+       invitation ») : le cabinet saisit l'entité, le représentant, l'e-mail et la mission envisagée ; le
+       client accepte et choisit le périmètre du mandat. Aucune lecture avant acceptation.
+C7 [x] Messagerie par dossier entre le client et le cabinet (doc 02 §03 « Communication ») : fils
+    → FAIT 20/12 : un fil de messages par mandat, des deux côtés.
+       horodatés, commentaires sur une pièce ou une anomalie, notification interne sans donnée sensible.
+C8 [~] Accueil du cabinet tel que demandé (doc 02 §03) : dossiers actifs, échéances à 7 et 30 jours,
+    → EN PARTIE 20/12 : le portefeuille affiche les pièces déposées à contrôler et le dernier message du client.
+       pièces manquantes, visas en attente, charge par collaborateur ; filtres par collaborateur, régime,
+       exercice, priorité. Vérifier ce que le portefeuille affiche déjà et compléter.
+C9 [ ] Diagnostic et reprise à l'entrée du client (doc 02 §02) : régime déclaré vs confirmé ; balance
+       d'ouverture, journaux, immobilisations, tiers, déclarations antérieures ; contrôle d'équilibre et de
+       doublons.
+C10 [ ] Affectation complète par dossier : chef de mission, collaborateur, réviseur, expert, suppléant ;
+        contrôle de séparation (préparateur ≠ visa 1 ≠ visa 2).
+C11 [ ] Fin de mission (doc 02 §02 « Révocation », §04) : export complet du dossier pour le client, procès-
+        verbal ou accusé de remise, retrait immédiat des droits, conservation légale seulement.
+C12 [ ] Preuve de dépôt en FICHIER (accusé de réception DGI/CNAS) et preuve de paiement, jointes à la
+        clôture (doc 03 §06) ; aujourd'hui la preuve est un texte.
+C13 [x] Lettre de mission jointe au mandat (doc 02 §02 « Mandat ») et mandat distinct pour le dépôt.
+    → FAIT 20/12 : lettre de mission jointe au mandat, gardée au coffre (type contrat). Le dépôt a déjà sa portée « filing ».
+C14 [?] Doc 03 §04 « Arrêté et liasse » : liasse choisie selon le régime confirmé (G4 et tableaux IBS, BIC,
+        G13 BNC, G12/G12 bis IFU, ERA). Vérifier ce que l'étape « deposer » produit réellement.
+C15 [?] Doc 01 « Paie RH » (complement 3) : pas de recontrôle ligne par ligne dans cet audit — à repasser
+        avec la même méthode (tableau par tableau, colonne « Contrôle / preuve »).
+C16 [~] Tests : client A ne voit pas B ; mandat expiré ; import en doublon ; collaborateur sans visa ; export
+    → EN PARTIE 20/12 : A ne voit pas B, mandat révoqué, doublon, collaborateur non affecté — finFirmDossier.test.js + firm-dossier-journey.test.js.
+        de fin de mission ; fichier déposé visible du seul cabinet mandaté (doc 02 §06 « Tests »).
+
+
+2. MÉCANISMES DE FINANCEMENT — SURTOUT POUR LA DIASPORA
+--------------------------------------------------------
+Déjà en place (tous publics) : simulateurs crédit, leasing/crédit-bail, financement islamique, VAN/TRI,
+capacité d'emprunt ; comparateur d'offres bancaires datées ; passeport financier ; dossier investisseurs ;
+financement participatif ; espace financeur (dossiers reçus, messages).
+Diaspora : projets à distance (budget, jalons, dépenses justifiées), reste à financer (budget restant −
+fonds confirmés), effet du change sur un projet, patrimoine multi-devises, partages avec mandataires.
+
+Manques vérifiés (classeur 09_FINCLUDIA_Diaspora et référentiel unique) :
+
+D1 [x] ECR-0379 « Investir en Algérie — préparer les démarches d'investissement » : entrées type de projet,
+    → FAIT 20/12 : onglet « Investir en Algérie » de l'espace Diaspora (/international/investir) : type, avancement, wilaya, apport, pays de résidence, forme, avantages AAPI → parcours en 6 à 10 étapes, pièces à cocher (complétude), règles I01–I04, interlocuteurs avec liens officiels ; « Constituer la checklist » (P14, + P15 si forme étrangère) ; « Préparer le dossier » (impression/PDF). Bâti uniquement sur le Référentiel Algérie 2026 du client.
+       statut, région, apport, documents, pays de résidence → parcours, pièces à obtenir, interlocuteurs
+       (« arbre administratif ») ; boutons Voir démarches, Constituer checklist, Préparer dossier.
+       Interlocuteurs logiques : AAPI et guichet unique, CNRC, DGI, banque (compte devises, domiciliation,
+       transfert), notaire, wilaya ou agence foncière selon le projet. N'existe pas aujourd'hui.
+D2 [x] Plan de financement d'un projet diaspora (SIM-130 « Besoin financement » : capex, BFR initial,
+    → FAIT 20/12 : plan de financement dans le tableau de bord du projet (espace Projets) : sources (apport devises/dinars, associé, crédit, islamique, leasing, dispositif public), état prévu/confirmé/reçu, besoin = budget + BFR initial, manque, mix, mensualités, calendrier des entrées. Les fonds confirmés du projet viennent du plan.
+       apport, subvention confirmée, crédit → gap et mix de fonds ; SIM-180 « Besoin de financement projet
+       Algérie » : budget restant, fonds confirmés, échéances, dépenses → besoin et calendrier de
+       trésorerie). Aujourd'hui seul le « reste à financer » est affiché.
+D3 [ ] CMP-062 « Apport vs crédit vs subvention » : cash, coût, contrôle, dossier ; mêmes horizon et devise.
+D4 [ ] CMP-089 « Canaux de transfert documentés » : devises, frais, taux datés, délais, restrictions publiées
+       → montant net reçu théorique ; FINCLUDIA ne transfère pas de fonds. Le comparateur Algérie Poste
+       (Western Union) existe dans le budget personnel : le réutiliser pour la diaspora.
+D5 [ ] CMP-088 « Projet Algérie : modes de réalisation » : devis, prestataires, budgets, garanties, délais.
+D6 [ ] ECR-0018 « Orientation du besoin financier » (tous publics) : motif, montant, durée, documents →
+       options expliquées, conditions, coûts indicatifs. Aucun moteur d'orientation aujourd'hui.
+D7 [ ] ECR-0184 / CMP-019 / CMP-020 « Comparateur de solutions et dispositifs » : dispositifs publics
+       (ANADE ex-NESDA, ANGEM, CNAC, AAPI) — conditions, montants, pièces. Cités seulement dans des textes.
+D8 [ ] CMP-017 / CMP-061 « Crédit conventionnel vs finance islamique (mourabaha, ijara) » : le simulateur
+       islamique existe, pas la comparaison côte à côte.
+D9 [ ] PRT-032 « Contrôleur indépendant projet diaspora » (auditeur mandaté) et PRT-019 « Banque/financeur »
+       pour le projet diaspora : mandat par projet, dépôt de preuves, rapport.
+D10 [?] RGL-0117 (règlement des changes 26-02 / 2007-01 : comptes devises, opérations) et RGL-0153
+        (simulation de transfert) : paramètres à poser avec leur source, sans transfert réel.
+D11 [?] BOT-070, BOT-109 : questions du copilote pour la diaspora (« Quels paiements ne sont pas
+        justifiés ? »…) — voir section 3.
+
+
+3. AUTRES MANQUES VÉRIFIÉS À LA MAIN
+------------------------------------
+E1 [ ] Copilote des espaces pro : 8 questions reconnues (solde client, facture, cash négatif, gagné, retards,
+       trésorerie, stock, budget) contre 111 intentions BOT du client (17_COPILOTE). Les 110 autres sont
+       dans l'annexe « BOT ».
+E2 [ ] Comparateurs : environ 10 calculent réellement sur 89. Les 21 sans aucune trace sont dans l'annexe
+       « CMP » ; les autres sont à ouvrir un par un pour vérifier qu'ils calculent.
+E3 [ ] ECR-0102 « Cartographie des risques » de la PME : seuls les risques de projet et du commerce
+       international existent, pas la carte des risques de l'entreprise.
+E4 [?] ECR-0092 « Ratios de performance » (PME) et BOT-016 « Quels ratios se dégradent ? ».
+E5 [?] ECR-0105 « Diagnostic du besoin financier » (PME), ECR-0067 « Besoins de capitaux » (startup).
+E6 [?] ECR-0317 « Plan des actions » (CFO).
+E7 [ ] Partenaires sans espace ni flux : assureur (PRT-008), transitaire et transporteur (PRT-025), assureur
+       transport (PRT-026), fournisseur de données de marché (PRT-021), émetteur coté (PRT-017) ;
+       organismes DGI, CNAS, CASNOS (PRT-004, PRT-005) traités comme simples références.
+E8 [ ] Cas de recette du client (27_RECETTES, 272 cas TST) : 6 sont repris dans nos tests. Chacun doit
+       devenir un test automatique avec le résultat attendu du client (annexe « TST »).
+E9 [ ] Indicateurs (12_INDICATEURS, 968) : 355 n'ont aucune trace. Beaucoup sont marqués par le client
+       « définition calculatoire non détaillée : à spécifier avant activation » ; les autres sont à faire.
+E10 [ ] Formules (11_FORMULES, 769 CAL) : 211 sans trace ; calculs d'écran (13_CALCULS_ECRAN, 699 MES) :
+        176 sans trace ; règles (18_REGLES, 156 RGL) : 80 sans trace. À passer une par une (annexe).
+E11 [?] Documents du cahier des charges à relire de la même façon (tableau par tableau) : Référentiel
+        pédagogique, Portefeuille, Spécification des parcours fonctionnels (.odt), Positionnement et charte
+        graphique, Contrat.
+
+
+4. ORDRE DE TRAVAIL PROPOSÉ
+---------------------------
+  1) Cabinet C1, C2, C3, C6, C7 (recevoir les dossiers : c'est la demande du client), puis C4, C5, C8–C13, C16.
+  2) Diaspora D1, D2, D3, D4, puis D5–D9.
+  2 bis) Espace des commissaires aux comptes (F2), puis les fonctions légères des partenaires (F3a à F3d).
+  3) Copilote pro (E1) et comparateurs (E2), domaine par domaine.
+  4) Annexe passée ligne par ligne : chaque ligne devient « fait (où) », « à faire » ou « hors périmètre
+     (motif) ». Commencer par TST (recette), puis CAL, MES, RGL, IND.
+  5) Mettre à jour AUDIT_COUVERTURE_PUBLICS.md avec ce statut, ligne par ligne, plus de « rapprochement ».
+
+
+5. ESPACES DÉDIÉS — CE QUE LE CLIENT A SPÉCIFIÉ ET CE QU'ON FAIT (décidé le 2026-12-20)
+-------------------------------------------------------------------------------------------
+F1 Comptables / experts-comptables : l'espace Cabinet existe. On le complète avec la section 1 (C1 à C16).
+
+F2 [ ] Commissaires aux comptes (CAC) → ON CRÉE UN ESPACE DÉDIÉ.
+   Ce qui existe : un rôle « auditeur » en lecture seule DANS un cabinet, la qualité « cac » et une mission
+   « audit ». Ce que demande le client (complement 3) :
+     doc 02 §05 « CAC : lecture et export des éléments autorisés, espace audit distinct ; aucune écriture ni
+     validation de gestion » ; doc 02 §04 « audit distinct » ; doc 02 §01 qualité CAC vérifiée, jamais
+     auto-déclarée ; doc 03 §05 « CAC lecture autorisée ; aucun visa ou dépôt implicite ».
+   Rien d'autre n'est spécifié (pas d'écran, pas de rapport type). Contenu retenu, selon la loi 10-01 :
+   F2a [ ] espace « Commissariat aux comptes » séparé du cabinet (partner space de type « audit »), ouvert
+           seulement si la qualité CAC est validée par l'administration ;
+   F2b [ ] nomination par l'entreprise : mandat de 3 exercices, date de l'assemblée, révocable ; aucune lecture
+           avant acceptation par le CAC ;
+   F2c [ ] incompatibilité : un CAC ne peut pas être le cabinet qui tient les comptes ou fait les déclarations
+           du même client (refus à la nomination) ;
+   F2d [ ] lecture seule et export : balance, grand livre, états financiers, pièces, coffre, clôtures et visas,
+           journal d'audit ; chaque consultation est journalisée ;
+   F2e [ ] dossier de mission : programme de travail, points relevés, demandes d'information au client (avec
+           réponse et fichier), conclusions et rapport déposés en fichier, horodatés ;
+   F2f [ ] interdits contrôlés côté serveur : aucune écriture, aucun visa, aucun dépôt, aucune validation ;
+   F2g [ ] tests : CAC non validé refusé ; CAC aussi teneur de comptes refusé ; lecture sans mandat refusée ;
+           toute tentative d'écriture refusée (403) ; export journalisé.
+
+F3 Assureurs, transitaires, transporteurs, données de marché → PAS D'ESPACE DÉDIÉ.
+   Le client n'a écrit qu'une ligne par acteur (23_PARTENAIRES) et un droit (DRT-033). Aucun écran, parcours,
+   indicateur ni test. Ce qu'il décrit, ce sont des fonctions légères, qu'on construit à la place :
+   F3a [ ] Transitaire / transporteur (PRT-025, DRT-033) : accès INVITÉ limité à une expédition (ECR-0366) —
+           l'importateur l'invite sur une opération, le transitaire joint preuves de livraison et jalons ; il ne
+           voit ni compte bancaire ni marge ; l'accès s'arrête à la fin de l'expédition.
+   F3b [ ] Assureur transport (PRT-026) : police d'assurance jointe à l'opération d'import-export (assureur,
+           police, garantie, échéance, sinistre éventuel, fichier).
+   F3c [ ] Assureurs (PRT-008) : catalogue des couvertures (garanties, exclusions, coûts, source, date) avec
+           comparateur et demande de devis ; aucune vente d'assurance par FINCLUDIA.
+   F3d [ ] Données de marché (PRT-021) : import administré des cours (source, licence, date) ; un cours périmé est
+           signalé, jamais utilisé en silence.
+   Si un de ces partenaires se présente réellement, on passera alors à un portail dédié.
+
+
+6. NOUVELLES DEMANDES
+--------------------
+G1 [ ] (demande du 2026-12-20) CACHET DE L'ENTREPRISE : chaque organisation créée peut téléverser son cachet
+       (image PNG/JPG, fond transparent conseillé), le remplacer ou le retirer ; seul le titulaire (ou un rôle
+       habilité) le gère, chaque changement journalisé. Le cachet s'imprime automatiquement :
+       - sur les factures, avoirs, devis et proformas créés dans FINCLUDIA (zone signature, en bas) ;
+       - sur les documents officiels qui sortent de la plateforme : passeport financier, rapports de gestion
+         (AE, projet), attestations, états financiers et dossiers imprimés/exportés en PDF.
+       Règles : un document déjà émis garde le cachet de sa date (pas de remplacement rétroactif) ; un
+       document en brouillon ou une simulation ne porte jamais le cachet ; pas de cachet → zone signature vide.
+       Aujourd'hui aucune organisation n'a de cachet ni de logo dans l'application.
+
+ANNEXE — LIGNES DES CLASSEURS DU CLIENT SANS TRACE DANS L'APPLICATION
+======================================================================
+Sources : public_cible/01 à 09, « FINCLUDIA Referentiel Unique Professionnels Commerce Diaspora.xlsx »,
+classeurs du cahier des charges et de complement/. Format : [ ] ID | public | intitulé.
+« Sans trace » = identifiant jamais cité dans le code ET intitulé sans correspondance dans les textes de
+l'application. Certaines lignes existent peut-être sous un autre nom : vérifier avant de développer.
+Non listés ici, car ils découlent des écrans : CHP (3 567 champs), ETAT (3 269), FLX (1 986),
+ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (167). Ils sont à reprendre
+écran par écran au moment de traiter chaque écran.
+
+--- ECR — Écrans : 65 sur 381 sans trace dans l'application ---
+[ ] ECR-0005 | Tous les publics habilités | Centre de correction des données
+[ ] ECR-0009 | Tous les publics habilités | Chatbot guidé et copilote à règles
+[ ] ECR-0010 | Tous les publics habilités | Bibliothèque des simulateurs
+[ ] ECR-0015 | Tous les publics habilités | Paramètres et sécurité
+[ ] ECR-0016 | Tous les publics habilités | Exports et rapports
+[ ] ECR-0018 | Tous les publics habilités | Orientation du besoin financier
+[ ] ECR-0020 | Profession libérale | Paramétrer mon exercice
+[ ] ECR-0022 | Profession libérale | Établir devis et note d'honoraires
+[ ] ECR-0024 | Profession libérale | Encaissements et retards
+[ ] ECR-0026 | Profession libérale | Rentabilité par prestation
+[ ] ECR-0030 | Profession libérale | Investir dans un équipement
+[ ] ECR-0031 | Profession libérale | Comparaison du financement matériel
+[ ] ECR-0052 | Start-uppeur; Startup | Cockpit de la start-up
+[ ] ECR-0054 | Start-uppeur; Startup | Segments et profils clients
+[ ] ECR-0056 | Start-uppeur; Startup | Entretiens et expériences
+[ ] ECR-0065 | Start-uppeur; Startup | Acquisition et rétention
+[ ] ECR-0067 | Start-uppeur; Startup | Besoins de capitaux
+[ ] ECR-0071 | Start-uppeur; Startup | Décisions et expériences
+[ ] ECR-0077 | Micro-entreprise | Recouvrer les créances
+[ ] ECR-0092 | PME | Ratios de performance
+[ ] ECR-0102 | PME | Cartographie des risques
+[ ] ECR-0105 | PME | Diagnostic du besoin financier
+[ ] ECR-0125 | PMI | Simulation nouvel équipement
+[ ] ECR-0134 | Partenaire financier | Consulter les dossiers transmis
+[ ] ECR-0135 | Partenaire financier | Étudier les indicateurs déclarés et rapprochés
+[ ] ECR-0136 | Partenaire financier | Demander une information à l'entrepreneur
+[ ] ECR-0137 | Partenaire financier | Comparer des scénarios fournis par l'entreprise
+[ ] ECR-0139 | Institution | Voir les programmes et cohortes financés
+[ ] ECR-0140 | Institution | Créer et gérer une cohorte
+[ ] ECR-0141 | Institution | Configurer une formation financée
+[ ] ECR-0142 | Institution | Mesurer progression de cohortes
+[ ] ECR-0154 | Formation | Mesurer compréhension d'un sujet
+[ ] ECR-0155 | Formation | Afficher compétences et étapes
+[ ] ECR-0176 | Tous les publics habilités | Budget et prévisions
+[ ] ECR-0183 | Tous les publics habilités | Simulation de financement
+[ ] ECR-0184 | Tous les publics habilités | Comparateur de solutions et dispositifs
+[ ] ECR-0188 | Profession libérale; Auto-entrepreneur;  | Clôture mensuelle et versions
+[ ] ECR-0189 | Profession libérale; Auto-entrepreneur;  | Rapports et exportations
+[ ] ECR-0191 | Profession libérale; Auto-entrepreneur;  | Copilote guidé sans intelligence artificielle
+[ ] ECR-0197 | Profession libérale | Rentabilité horaire
+[ ] ECR-0203 | Auto-entrepreneur | Facturation AE guidée
+[ ] ECR-0223 | Micro-entreprise | Stocks simplifiés
+[ ] ECR-0231 | PME | Dettes, échéanciers et couverture
+[ ] ECR-0255 | Profession libérale; Auto-entrepreneur;  | Avoirs, annulations et régularisations
+[ ] ECR-0264 | Micro-entreprise; PME; PMI | Tableau de pilotage ERP
+[ ] ECR-0285 | Financeur mandaté | Portail financeur et dossier consenti
+[ ] ECR-0293 | INS | Rapports et licences institutionnelles
+[ ] ECR-0310 | Tous les publics habilités | Équipe et invitations
+[ ] ECR-0311 | Tous les publics habilités | Droits et périmètres
+[ ] ECR-0314 | Tous les publics habilités | Clients et commanditaires
+[ ] ECR-0315 | Tous les publics habilités | Affecter un paiement
+[ ] ECR-0317 | Tous les publics habilités | Plan des actions
+[ ] ECR-0318 | Tous les publics habilités | Centre des simulateurs
+[ ] ECR-0319 | Tous les publics habilités | Centre des comparateurs
+[ ] ECR-0320 | Tous les publics habilités | Recherche réglementaire
+[ ] ECR-0322 | Tous les publics habilités | Centre des exports
+[ ] ECR-0324 | Tous les publics habilités | Rapports et tendances
+[ ] ECR-0327 | Tous les publics habilités | Chatbot et copilote guidés
+[ ] ECR-0332 | PME; PMI | Imports et correspondances client
+[ ] ECR-0336 | Institution; Employeur | Inscriptions et participation
+[ ] ECR-0337 | Institution; Employeur | Évaluations et compétences
+[ ] ECR-0345 | Tous les publics habilités | Recherche formalités et lois
+[ ] ECR-0348 | Tous les publics habilités | Clôtures et instantanés mensuels
+[ ] ECR-0349 | Tous les publics habilités | Centre exports et archives
+[ ] ECR-0358 | Micro-importateur; auto-entrepreneur ave | Simuler le besoin de trésorerie import
+
+--- CMP — Comparateurs : 21 sur 89 sans trace dans l'application ---
+[ ] CMP-013 | Profession libérale; Auto-entrepreneur;  | Solutions encaissement / monétique
+[ ] CMP-017 | Profession libérale; Startup; Micro-entr | Mourabaha / Ijara
+[ ] CMP-018 | Micro-entreprise; PME; PMI | Financeancement BFR / fournisseur
+[ ] CMP-019 | Start-uppeur; Micro-entreprise | Dispositifs NESDA
+[ ] CMP-020 | Start-uppeur; Startup; Micro-entreprise; | Dispositifs AAPI
+[ ] CMP-028 | Tous les publics habilités | Formation comptabilité/gestion
+[ ] CMP-029 | Profession libérale; Auto-entrepreneur;  | Modèles facturation compatibles
+[ ] CMP-032 | Comptable; Micro-entreprise; PME; PMI | Logiciels comptables/ERP
+[ ] CMP-036 | Start-uppeur; Startup; Micro-entreprise; | CIP agréés / campagnes publiques
+[ ] CMP-037 | PME; PMI; Startup | Courtiers par domaine
+[ ] CMP-045 | Tous les publics habilités | Logiciels/ERP par fonctionnalité
+[ ] CMP-047 | Tous les publics habilités | Tarif professionnel
+[ ] CMP-055 | Tous les publics habilités | Stocks centralisés
+[ ] CMP-061 | Tous les publics habilités | Crédit conventionnel vs finance islamique
+[ ] CMP-064 | Tous les publics habilités | Tarifs des prestations
+[ ] CMP-065 | Tous les publics habilités | Canaux acquisition startup
+[ ] CMP-066 | Tous les publics habilités | Modèles abonnement/prix unitaire
+[ ] CMP-069 | Tous les publics habilités | Stocks FIFO/CMUP
+[ ] CMP-083 | Micro-importation | Options logistiques par voyage
+[ ] CMP-084 | Commerce international | Incoterms et responsabilités
+[ ] CMP-089 | Diaspora | Canaux de transfert documentés
+
+--- BOT — Intentions du copilote pro : 110 sur 111 sans trace dans l'application ---
+[ ] BOT-001 | Profession libérale; Auto-entrepreneur;  | « Combien me doit le client X ? »
+[ ] BOT-002 | Profession libérale; Auto-entrepreneur;  | « Ma facture a-t-elle été réglée ? »
+[ ] BOT-004 | Tous les publics habilités | « Préparer ma prochaine échéance »
+[ ] BOT-005 | Profession libérale; Auto-entrepreneur;  | « Calculer ma provision »
+[ ] BOT-006 | Tous les publics habilités | « Où est ma trésorerie ? »
+[ ] BOT-007 | Tous les publics habilités | « Quand mon cash devient-il négatif ? »
+[ ] BOT-008 | Profession libérale; Auto-entrepreneur;  | « Quelle facture relancer ? »
+[ ] BOT-009 | Profession libérale; Auto-entrepreneur;  | « Pourquoi ma marge baisse ? »
+[ ] BOT-010 | Profession libérale; Auto-entrepreneur;  | « Puis-je acheter un équipement ? »
+[ ] BOT-011 | Auto-entrepreneur; Micro-entreprise | « Suis-je proche d’un seuil ? »
+[ ] BOT-012 | Auto-entrepreneur; Micro-entreprise | « Comment créer mon entreprise ? »
+[ ] BOT-013 | Profession libérale; Micro-entreprise; P | « Quel est mon seuil de rentabilité ? »
+[ ] BOT-014 | STA | « Combien de mois d’autonomie ? »
+[ ] BOT-015 | Micro-entreprise; PME; PMI | « Pourquoi mon BFR augmente ? »
+[ ] BOT-016 | PME; PMI | « Quels ratios se dégradent ? »
+[ ] BOT-017 | PME; PMI | « Puis-je financer mes factures ? »
+[ ] BOT-018 | PMI | « Quelle machine ralentit l’atelier ? »
+[ ] BOT-019 | PMI | « Pourquoi le coût unitaire monte ? »
+[ ] BOT-020 | Micro-entreprise; PMI | « Quand faut-il commander ? »
+[ ] BOT-021 | Tous les publics habilités | « Comparer les financements »
+[ ] BOT-022 | Tous les publics habilités | « Préparer mon passeport »
+[ ] BOT-023 | Tous les publics habilités | « Quelle est ma prochaine action ? »
+[ ] BOT-024 | Tous les publics habilités | « Je ne trouve pas cette fonction »
+[ ] BOT-025 | Selon extension | « Quels dossiers financeurs ai-je partagés ? »
+[ ] BOT-026 | Écrans C09/C10/C11/FA03 | Facturation
+[ ] BOT-027 | Écrans C13/C14 | Trésorerie
+[ ] BOT-028 | Écrans PME03/ERP08 | 
+[ ] BOT-029 | Écrans C16/C18/C21 | Projet
+[ ] BOT-030 | Écrans FIN01/FIN02 | Crédit professionnel
+[ ] BOT-031 | Écrans FIN03 | Leasing / Ijara
+[ ] BOT-032 | Écrans AC03/AC04 | Facture comptable
+[ ] BOT-033 | Écrans PAY03/PAY04 | Paie
+[ ] BOT-034 | Écrans RH02 | Congés
+[ ] BOT-035 | Écrans ERP05 | Stock
+[ ] BOT-036 | Écrans TR01/TR03 | Commerce extérieur
+[ ] BOT-037 | Écrans CR01/CR03 | Financement participatif
+[ ] BOT-038 | Écrans REG01/REG02 | Veille
+[ ] BOT-039 | Écrans REG04 | Newsletter
+[ ] BOT-040 | Écrans AC10/PAR01 | Comptable client
+[ ] BOT-041 | Écrans PAR04/PAR05 | Cohortes
+[ ] BOT-042 | Écrans C27/C32 | Clôture mensuelle
+[ ] BOT-043 | Selon droits | Quel est mon solde ?
+[ ] BOT-044 | Selon droits | Je veux facturer
+[ ] BOT-045 | Selon droits | Qui doit me payer ?
+[ ] BOT-046 | Selon droits | Créer un projet
+[ ] BOT-047 | Selon droits | Quel jalon est en retard ?
+[ ] BOT-048 | Selon droits | Combien reste-t-il à dépenser ?
+[ ] BOT-049 | Selon droits | Qui est disponible ?
+[ ] BOT-050 | Selon droits | Ma mission est-elle rentable ?
+[ ] BOT-051 | Selon droits | Suis-je proche du plafond ?
+[ ] BOT-052 | Selon droits | 
+[ ] BOT-053 | Selon droits | Quel est mon MRR ?
+[ ] BOT-054 | Selon droits | Combien de mois reste-t-il ?
+[ ] BOT-055 | Selon droits | Pourquoi mon cash est-il immobilisé ?
+[ ] BOT-056 | Selon droits | Prévision 13 semaines
+[ ] BOT-057 | Selon droits | Quelle solution explorer ?
+[ ] BOT-058 | Selon droits | Quels documents sont nécessaires ?
+[ ] BOT-059 | Selon droits | Créer mon rapport mensuel
+[ ] BOT-060 | Selon droits | Clôturer le mois
+[ ] BOT-061 | Selon droits | Importer mon fichier
+[ ] BOT-062 | Selon droits | Je suis perdu
+[ ] BOT-063 | Selon autorisation | Numéro de pièce / Client / Statut / Projet / Date
+[ ] BOT-064 | Selon autorisation | Compte SCF / Libellé / Pièce / Journal / Tiers
+[ ] BOT-065 | Selon autorisation | Article / Nomenclature / Lot / Commande / Fournisseur
+[ ] BOT-066 | Selon autorisation | Salarié autorisé / Période / Bulletin / Centre de coût
+[ ] BOT-067 | Selon autorisation | Matricule / Nom autorisé / Service / Contrat / Compétence
+[ ] BOT-068 | Selon autorisation | Code projet / Lot / Tâche / Jalon / Responsable
+[ ] BOT-069 | Selon autorisation | Voyage / Marchandise / Document / Date / Montant
+[ ] BOT-070 | Selon autorisation | Projet / Devise / Document / Bénéficiaire / Pays
+[ ] BOT-071 | Selon autorisation | Banque/partenaire / Instrument / Objet / Durée / Garanties
+[ ] BOT-072 | Selon autorisation | Partenaire / Campagne / Dossier / Statut
+[ ] BOT-073 | Selon autorisation | Prestataire / Instrument / Mandat / Régime
+[ ] BOT-074 | Selon autorisation | Titre fictif / Classe / Scénario
+[ ] BOT-075 | Selon autorisation | Client autorisé / Pièce / Compte / Écriture / Mandat
+[ ] BOT-076 | Selon autorisation | Programme / Cohorte / Module / Session / Statut
+[ ] BOT-077 | Selon autorisation | Module / Compétence / Niveau / Public
+[ ] BOT-078 | Selon autorisation | Texte / Référence / Autorité / Activité / Régime
+[ ] BOT-079 | Selon autorisation | Sujet / Édition / Thème / Source
+[ ] BOT-080 | Selon autorisation | Mot / Référence / Type / Date / Public
+[ ] BOT-081 | Selon autorisation | Mot-clé / Intention / Question / Thème
+[ ] BOT-082 | Selon autorisation | Organisation / Utilisateur / Import / Clôture / Événement
+[ ] BOT-083 | Selon autorisation | Dossier / Client / Facture / Période
+[ ] BOT-084 | Selon autorisation | Client / Facture / Activité / Date
+[ ] BOT-085 | Selon autorisation | Projet / Client / MRR / Jalon
+[ ] BOT-086 | Selon autorisation | Compte / Client / Poste / Projet / Période
+[ ] BOT-087 | Selon extension | « Quel est mon coût rendu par unité ? »
+[ ] BOT-088 | Selon extension | « Mon client export a-t-il payé ? »
+[ ] BOT-089 | STA | « Quel est mon coût d’acquisition ? »
+[ ] BOT-090 | STA | « Quel effet aurait cette levée ? »
+[ ] BOT-091 | Selon intention | Pourquoi mes encaissements baissent ?
+[ ] BOT-092 | Selon intention | Combien dois-je provisionner ?
+[ ] BOT-093 | Selon intention | Quelle est ma marge ?
+[ ] BOT-094 | Selon intention | Mon entreprise manque-t-elle de cash ?
+[ ] BOT-095 | Selon intention | Pourquoi le BFR augmente ?
+[ ] BOT-096 | Selon intention | Puis-je acheter une machine ?
+[ ] BOT-097 | Selon intention | Combien de mois puis-je tenir ?
+[ ] BOT-098 | Selon intention | Que coûte mon produit ?
+[ ] BOT-099 | Selon intention | Quels documents pour financer ?
+[ ] BOT-100 | Micro-importation | « Comment calculer mon coût rendu ? »
+[ ] BOT-101 | Micro-importation | « Quels justificatifs manquent pour mon opération ? »
+[ ] BOT-102 | Micro-importation | « Quel est mon stock disponible ? »
+[ ] BOT-103 | Micro-importation | « Quel besoin de trésorerie pour mon voyage ? »
+[ ] BOT-104 | Commerce international | « Quels frais sont à ma charge selon l’Incoterm ? »
+[ ] BOT-105 | Commerce international | « Quel impact si le change évolue de 5 % ? »
+[ ] BOT-106 | Commerce international | « Où en sont mes documents d’exportation ? »
+[ ] BOT-107 | Commerce international | « Quelle est ma créance export ? »
+[ ] BOT-108 | Diaspora | « Quel budget reste à mon projet Algérie ? »
+[ ] BOT-109 | Diaspora | « Quels paiements ne sont pas justifiés ? »
+[ ] BOT-110 | Diaspora | « Quel est l’avancement de mes jalons ? »
+[ ] BOT-111 | Diaspora | « Quel est l’impact du change sur mon projet ? »
+
+--- PRT — Partenaires : 9 sur 33 sans trace dans l'application ---
+[ ] PRT-004 |  | Organisme fiscal
+[ ] PRT-005 |  | Organisme social
+[ ] PRT-008 |  | Assureur partenaire
+[ ] PRT-017 |  | Émetteur coté
+[ ] PRT-019 |  | Partenaire financeur
+[ ] PRT-021 |  | Fournisseur données finance
+[ ] PRT-025 |  | Transitaire et transporteur
+[ ] PRT-026 |  | Assureur transport
+[ ] PRT-032 |  | Contrôleur indépendant projet diaspora
+
+--- RGL — Règles : 80 sur 156 sans trace dans l'application ---
+[ ] RGL-0001 | Tous les publics habilités | Une facture émise reçoit un numéro unique et non réutilisable par espace, série et exercice
+[ ] RGL-0003 | Tous les publics habilités | Vérifier vendeur, client, date, numéro, désignations, quantités, prix et taxes selon cas
+[ ] RGL-0004 | Tous les publics habilités | Taux, assiette et exigibilité uniquement via règle officielle datée, validée
+[ ] RGL-0005 | Auto-entrepreneur | Ne pas imposer de calcul séparé de TVA à un profil non assujetti sous IFU
+[ ] RGL-0006 | Tous les publics habilités | Facture émise non modifiable silencieusement
+[ ] RGL-0007 | Tous les publics habilités | Une émission ne génère qu’une créance, même si le message est rejoué
+[ ] RGL-0008 | Tous les publics habilités | Émission ne modifie jamais la trésorerie constatée
+[ ] RGL-0009 | Tous les publics habilités | Marge estimée = revenu de gestion reconnu sur base comparable moins coûts directs
+[ ] RGL-0011 | Tous les publics habilités | Acompte reçu avant émission n’est pas automatiquement un règlement de facture
+[ ] RGL-0012 | Tous les publics habilités | Somme imputation ≤ solde à payer et paiement confirmé
+[ ] RGL-0013 | Tous les publics habilités | Surpaiement non masqué ni absorbé silencieusement
+[ ] RGL-0014 | Tous les publics habilités | Annulation et réédition conformes aux processus de correction; aucune suppression d’une facture émise
+[ ] RGL-0015 | Tous les publics habilités | Avoir référence obligatoirement la facture d’origine
+[ ] RGL-0016 | Tous les publics habilités | L’avoir corrige aussi revenu de gestion et coûts rattachés uniquement selon justificatif
+[ ] RGL-0017 | Tous les publics habilités | Date du jour > échéance et solde positif = facture échue, sauf règle de grâce paramétrée
+[ ] RGL-0019 | Tous les publics habilités | Flux réels jusqu’au jour 0, flux datés attendus seulement après
+[ ] RGL-0020 | Tous les publics habilités | Une facture retardée n’affecte pas les encaissements réels déjà rapprochés
+[ ] RGL-0021 | Tous les publics habilités | Chaque événement validé actualise projections dépendantes seulement
+[ ] RGL-0022 | Tous les publics habilités | Journal tri, filtres, pagination, recherche et export selon droits
+[ ] RGL-0023 | Tous les publics habilités | Document signé/émis immuable en stockage de pièces et horodatage
+[ ] RGL-0025 | Tous les publics habilités | POST/PATCH sur version attendue et clé idempotence
+[ ] RGL-0026 | PME | Consentement préalable, minimisation, lien révocable et traçabilité
+[ ] RGL-0027 | PME | Filtrer litiges, avoirs, cessions antérieures, pièces, clients interdits
+[ ] RGL-0028 | Profession libérale | Pour libéraux réglementés ne jamais extraire secrets cliniques ou professionnels
+[ ] RGL-0029 | Tous les publics habilités | Aucun OCR reposant sur IA tant que politique sans IA maintenue
+[ ] RGL-0030 | Tous les publics habilités | Montants décimaux et règle d’arrondi explicitée par devise/régime
+[ ] RGL-0031 | Tous les publics habilités | Conserver identité acteur, action, date, version, source, avant/après utiles
+[ ] RGL-0033 | Tous les publics habilités | Filtrer droits AVANT calcul de pertinence et pagination
+[ ] RGL-0034 | Tous les publics habilités | Droits de modification des seuils et règles séparés des utilisateurs de facturation
+[ ] RGL-0037 | Startup; Micro-entreprise; PME; PMI | checklist déclaration
+[ ] RGL-0038 | Startup; Micro-entreprise; PME; PMI | provision et accompagnement
+[ ] RGL-0039 | Profession libérale; Micro-entreprise; P | déclaration et calcul indicatif
+[ ] RGL-0044 | Profession libérale; Auto-entrepreneur;  | affiliation et rappels
+[ ] RGL-0045 | Startup; Micro-entreprise; PME; PMI | calendrier;éléments à transmettre
+[ ] RGL-0048 | Auto-entrepreneur | alerte statut sans calcul automatique définitif
+[ ] RGL-0053 | Start-uppeur; Startup | annuaire et critères
+[ ] RGL-0055 | Start-uppeur; Micro-entreprise | orientation dispositif
+[ ] RGL-0056 | Start-uppeur; Micro-entreprise | orientation vers dispositif
+[ ] RGL-0057 | Start-uppeur; Micro-entreprise | orientation à vérifier
+[ ] RGL-0058 | Start-uppeur; Startup; Micro-entreprise; | dossier/recherche antériorité
+[ ] RGL-0059 | Startup; Micro-entreprise; PME; PMI | mapping/contrôles, pas tenue comptable complète
+[ ] RGL-0060 | Profession libérale; Auto-entrepreneur;  | générateur conditionnel
+[ ] RGL-0063 | Tous les publics habilités | comparaison par contrat
+[ ] RGL-0064 | Start-uppeur; Startup; Micro-entreprise; | simulation pédagogique et lien habilité
+[ ] RGL-0065 | Start-uppeur; Startup | orientation, dossier
+[ ] RGL-0066 | Profession libérale; Auto-entrepreneur;  | modèles indicatifs et revue conseil
+[ ] RGL-0067 | PME; PMI; Startup | checklist expertise
+[ ] RGL-0075 | Comptable; PME; PMI; Profession libérale | Assiettes et déductibilité
+[ ] RGL-0078 | Comptable; Profession libérale; Auto-ent | Lien portail à jour et identité fiscale
+[ ] RGL-0079 | Profession libérale; Auto-entrepreneur;  | Mentions, facture, avoir, livraison
+[ ] RGL-0081 | Responsable RH; Startup; PME; PMI | Assiettes déclaratives, historique, lien
+[ ] RGL-0082 | Responsable RH; Startup; PME; PMI | Contrats, repos, congés et temps, versions
+[ ] RGL-0083 | Tous les publics habilités | Accès, profilage, consentement, dossiers RH
+[ ] RGL-0086 | Profession libérale; Auto-entrepreneur;  | Obligations e-fournisseurs
+[ ] RGL-0087 | Financeur mandaté; Startup | Identifier partenaire agréé; FINCLUDIA n’exécute pas paiements
+[ ] RGL-0095 | PME | Télédéclaration via Jibayatic pour concernés
+[ ] RGL-0096 | PME | Suppression de TAP / TLS limitée à certains secteurs
+[ ] RGL-0098 | Start-uppeur; Startup | Exonérations fiscales startups labellisées
+[ ] RGL-0104 | Tous les publics habilités | Formalités traitement de données
+[ ] RGL-0106 | PME | Offres, crowdfunding, investissement selon autorisation
+[ ] RGL-0107 | Tous les publics habilités | Sources des articles/versions année N
+[ ] RGL-0108 | Profession libérale | Professions réglementées
+[ ] RGL-0109 | PME | Sources états/tenue des comptes
+[ ] RGL-0113 | Tous les publics habilités | Traitements/profilage et protection des informations
+[ ] RGL-0114 | PME | Guichet unique investissement / formalités
+[ ] RGL-0118 | CIP | Saisie guidée, redirection officielle
+[ ] RGL-0119 | LAB | Fiches de marchés avec source et date
+[ ] RGL-0122 | PME; PMI | Facture validée : Valider et émettre
+[ ] RGL-0123 | PME; PMI | Paiement partiel : Enregistrer allocation
+[ ] RGL-0124 | PME; PMI | Facture soldée : Solder automatiquement sur allocation
+[ ] RGL-0126 | PME; PMI | Avoir validé : Émettre avoir et affecter
+[ ] RGL-0127 | PME; PMI | Relance client : Générer relance prévisualisée
+[ ] RGL-0130 | PME; PMI | Créance à financer : Proposer factures mobilisables
+[ ] RGL-0131 | PME; PMI | Annulation / correction : Créer écriture corrective traçable
+[ ] RGL-0132 | Micro-importation | Vérification statut
+[ ] RGL-0134 | Micro-importation | Limites cumulées
+[ ] RGL-0137 | Micro-importation | Vente liée au lot
+[ ] RGL-0151 | Diaspora | Valorisation multidevises
+[ ] RGL-0153 | Diaspora | Simulation transfert
+[ ] RGL-0156 | Transversal | Cohérence organisation
+
+--- TST — Cas de recette du client : 177 sur 272 sans trace dans l'application ---
+[ ] TST-00004 |  | Cabinet avec heures productives nulles
+[ ] TST-00005 |  | Libéral soumis à autorisation non confirmée
+[ ] TST-00007 |  | Utilisateur bascule indépendant → microentreprise
+[ ] TST-00015 |  | PMI chute de rendement et rebuts en hausse
+[ ] TST-00018 |  | Financeur après révocation de partage
+[ ] TST-00019 |  | Institution sans consentement individuel
+[ ] TST-00020 |  | Nouvelle règle fiscale non homologuée
+[ ] TST-00021 |  | Chatbot question hors dictionnaire
+[ ] TST-00022 |  | Portefeuille fictif sur cours obsolète
+[ ] TST-00023 |  | Crowdfunding sans agrément partenaire
+[ ] TST-00025 |  | Facture honoraires partiellement réglée
+[ ] TST-00039 |  | Financer machine de 8 M DA
+[ ] TST-00041 |  | Investissement machine et besoin cash
+[ ] TST-00043 |  | Un startuppeur choisit PP puis accède au questionnaire.
+[ ] TST-00044 |  | Première ouverture sans données
+[ ] TST-00045 |  | Champ essentiel manquant
+[ ] TST-00046 |  | Deux utilisateurs modifient la même ressource
+[ ] TST-00047 |  | Utilisateur sans rôle ou mandat adéquat
+[ ] TST-00049 |  | Règle réglementaire absente ou expirée
+[ ] TST-00050 |  | Connecteur ou réseau temporairement indisponible
+[ ] TST-00051 |  | Utilisateur crée sa PME et devient administrateur initial.
+[ ] TST-00052 |  | Un libéral indique son régime et voit la liste d’obligations pertinente.
+[ ] TST-00053 |  | PME connectée visualise marge, cash, BFR, dette et projets.
+[ ] TST-00054 |  | L’AE attribue la relance d’une facture à un collaborateur.
+[ ] TST-00055 |  | Microentreprise examine ventes du mois et retards.
+[ ] TST-00056 |  | Libéral analyse clients les plus lents à payer.
+[ ] TST-00057 |  | Libéral retrouve tous les honoraires d’un dossier.
+[ ] TST-00059 |  | Microentreprise émet une facture et observe les créances augmenter.
+[ ] TST-00060 |  | Le client paie 40 %, la créance se réduit et le tableau se met à jour.
+[ ] TST-00061 |  | PME impute dépense au projet sans double compter le cash.
+[ ] TST-00062 |  | Indépendant constate le décalage facture/cash.
+[ ] TST-00063 |  | Startup anticipe sa date de tension sous scénario prudent.
+[ ] TST-00065 |  | Startup suit deux lancements simultanés.
+[ ] TST-00068 |  | Chef de projet soumet un jalon; directeur valide sa preuve.
+[ ] TST-00071 |  | PME compare crédit et crédit-bail d’un équipement.
+[ ] TST-00072 |  | Auto-entrepreneur compare modes de financement d’un véhicule.
+[ ] TST-00073 |  | Profession libérale ouvre sa déclaration prévue et la source officielle.
+[ ] TST-00074 |  | PMI cherche « amortissement » et trouve règles, formules et procédures.
+[ ] TST-00076 |  | Comptable prépare septembre; dirigeant approuve; rapport est figé.
+[ ] TST-00078 |  | Auto-entrepreneur suit trois clôtures successives et progresse.
+[ ] TST-00079 |  | Un dirigeant demande « Pourquoi mon cash baisse ? », ouvre BFR.
+[ ] TST-00080 |  | Directeur donne accès lecture projet au chef de chantier.
+[ ] TST-00081 |  | PME relance synchronisation comptable après résolution erreur.
+[ ] TST-00082 |  | Contrôleur explique correction post clôture sans suppression.
+[ ] TST-00083 |  | Un avocat suit les honoraires par dossier.
+[ ] TST-00084 |  | Un architecte rattache factures et jalons à une mission.
+[ ] TST-00085 |  | Un professionnel ajuste sa grille d’honoraires.
+[ ] TST-00086 |  | Le titulaire délègue la saisie sans céder validation.
+[ ] TST-00087 |  | Un praticien distingue fiscalité et obligations ordinales.
+[ ] TST-00088 |  | Un professionnel étudie un nouvel équipement.
+[ ] TST-00089 |  | Un AE reçoit un rappel de date carte.
+[ ] TST-00090 |  | Un AE voit le CA cumulatif et évite de mélanger activités.
+[ ] TST-00091 |  | Un prestataire émet une facture conforme au profil.
+[ ] TST-00092 |  | AE sépare dépense personnelle et professionnelle.
+[ ] TST-00093 |  | AE prépare IFU et CASNOS depuis des liens officiels.
+[ ] TST-00094 |  | AE partage un dossier avec un interlocuteur autorisé.
+[ ] TST-00095 |  | Porteur décrit le besoin client.
+[ ] TST-00097 |  | Porteur compare deux tarifs.
+[ ] TST-00102 |  | Startup suit mouvement des revenus contractuels.
+[ ] TST-00103 |  | SaaS mesure rétention, startup non-SaaS choisit autre indicateur.
+[ ] TST-00104 |  | Fondateur compare coût d’acquisition entre canaux.
+[ ] TST-00105 |  | Fondateur voit combien de temps sa trésorerie couvre le plan.
+[ ] TST-00107 |  | Fondateur relie livraison MVP à budget.
+[ ] TST-00108 |  | Startup accorde accès limité à un partenaire.
+[ ] TST-00109 |  | Petit commerce visualise marges par produit.
+[ ] TST-00110 |  | Microentreprise évite confusion achat de stock/coût vendu.
+[ ] TST-00114 |  | Microentreprise examine financement d’un outil.
+[ ] TST-00116 |  | Dirigeant voit ratio de liquidité et causes.
+[ ] TST-00118 |  | PME identifie clients gros CA et faible marge.
+[ ] TST-00120 |  | Dirigeant valide nouvelle prévision.
+[ ] TST-00123 |  | Atelier évalue quantité matière de commande.
+[ ] TST-00124 |  | PMI détermine besoin nouvelle équipe.
+[ ] TST-00125 |  | Atelier identifie énergie comme cause marge.
+[ ] TST-00128 |  | PMI justifie achat machine par arrêts récurrents.
+[ ] TST-00130 |  | Portefeuille comptable des clients : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00131 |  | Plan de comptes SCF et correspondances : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00132 |  | Journaux et écritures comptables : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00133 |  | Balance et grand livre : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00134 |  | Rapprochement bancaire et caisse : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00135 |  | Écritures automatiques et validation : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané véri
+[ ] TST-00136 |  | Clôture comptable et ajustements : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00137 |  | États de gestion et états financiers : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané véri
+[ ] TST-00138 |  | Anomalies comptables et journal de revue : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané 
+[ ] TST-00139 |  | Mandats, délégations et accès dossiers : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00140 |  | Catalogue prestations et tarification : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00141 |  | Facturation récurrente et abonnements : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00142 |  | Relances et vieillissement des créances : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané v
+[ ] TST-00143 |  | Avoirs, annulations et régularisations : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00144 |  | Livre ventes et export comptable : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00145 |  | Catalogue articles, variantes et lots : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00146 |  | Fournisseurs et évaluations : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00147 |  | Demande et commande d’achat : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00148 |  | Réception, retour et contrôle : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00149 |  | Stock et mouvements multi-dépôts : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00150 |  | Ventes et commandes clients : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00151 |  | Coûts et centres analytiques : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00152 |  | Tableau de pilotage ERP : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00153 |  | Fiche salarié et conditions contractuelles : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantan
+[ ] TST-00154 |  | Variables mensuelles de paie : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00155 |  | Simulation de bulletin de paie : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00156 |  | Lot de paie mensuel et contrôles : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00157 |  | Bulletins et mise à disposition sécurisée : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané
+[ ] TST-00158 |  | Déclarations sociales employeur : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00159 |  | Masse salariale et coût employeur : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié
+[ ] TST-00160 |  | Registre du personnel et affectations : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00161 |  | Congés, absences et validations : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00162 |  | Présences et feuilles de temps : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00163 |  | Compétences et fiches de poste : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00164 |  | Plan de formation employeur : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00165 |  | Recrutement et intégration : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00166 |  | Tableau de bord RH et rotation : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00167 |  | Détection du besoin de financement : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00168 |  | Simulateur crédit professionnel : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00169 |  | Simulateur crédit-bail / ijara : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00170 |  | Capacité de financement et couverture : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00171 |  | Comparateur d’offres financières datées : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané v
+[ ] TST-00172 |  | Passeport financier et pièces : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00173 |  | Portail financeur et dossier consenti : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00174 |  | Suivi post-financement : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00175 |  | Portefeuille des dossiers consentis : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérif
+[ ] TST-00176 |  | Demandes de pièces et commentaires : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00177 |  | Programme d’accompagnement professionnel : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané 
+[ ] TST-00178 |  | Tableau des cohortes et formations : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00179 |  | Affecter parcours aux travailleurs : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00180 |  | Mesure d’impact avant / après : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00181 |  | Rapports et licences institutionnelles : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00182 |  | Espace formations et attestations : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié
+[ ] TST-00183 |  | Recherche réglementaire multi-critères : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00184 |  | Veille juridique et changements : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00185 |  | Revue humaine et publication de règle : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00186 |  | Newsletter réglementaire personnalisée : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00187 |  | Éditeur de newsletter et validation : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérif
+[ ] TST-00188 |  | Gestion de sources et fraîcheur : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00190 |  | Saisie absente
+[ ] TST-00196 |  | Fiche opération import-export : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00197 |  | Coût rendu et marge par lot : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00198 |  | Domiciliation et documents bancaires : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané véri
+[ ] TST-00199 |  | Paiement international et garanties : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérif
+[ ] TST-00200 |  | Douane, nomenclature et taxes : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00201 |  | Suivi expéditions et documents : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00202 |  | Risque de change et scénarios : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00203 |  | Prévision trésorerie commerce extérieur : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané v
+[ ] TST-00204 |  | Tableau de bord import-export : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00205 |  | Journal des déplacements : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00206 |  | Valeur marchandises et coût : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00207 |  | Pièces et obligations de voyage : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00208 |  | Portefeuille de projets en Algérie : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00209 |  | Décaissements et preuves : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00210 |  | Suivi multidevise du projet : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00211 |  | Préparation campagne participative : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00212 |  | Simulation levée et dilution : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00213 |  | Vérification statut CIP partenaire : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifi
+[ ] TST-00214 |  | Contrôles et diligences de campagne : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérif
+[ ] TST-00215 |  | Fiche campagne information pédagogique : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00216 |  | Suivi campagne par partenaire habilité : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00217 |  | Rapports et obligations CIP : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00218 |  | Profil et habilitation de l’intermédiaire : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané
+[ ] TST-00219 |  | Mandat client et accord de transmission : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané v
+[ ] TST-00220 |  | Pipeline de mise en relation : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00221 |  | Comparaison des produits du partenaire : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vé
+[ ] TST-00222 |  | Honoraires / commissions et divulgation : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané v
+[ ] TST-00223 |  | Catalogue pédagogique des instruments : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vér
+[ ] TST-00224 |  | Cours et historique public : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00225 |  | Portefeuille fictif et opérations simulées : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantan
+[ ] TST-00226 |  | Rendement, volatilité et diversification : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané 
+[ ] TST-00227 |  | Dividendes, obligations et sukuk : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00228 |  | Scénarios fictifs de stress : un utilisateur autorisé renseigne ou importe les données, contrôle les sorties et enregistre un instantané vérifié.
+[ ] TST-00233 |  | Micro-importation — Réceptionner les marchandises
+[ ] TST-00241 |  | Commerce international — Comparer les Incoterms
+[ ] TST-00250 |  | Commerce international — Piloter les opérations commerciales extérieures
+[ ] TST-00256 |  | Diaspora — Comparer budget et réalisé
+[ ] TST-00263 |  | Règle micro-import non homologuée
+[ ] TST-00265 |  | Facture export payée partiellement
+[ ] TST-00266 |  | Événement versement diaspora provisoire
+[ ] TST-00270 |  | Comparateur Incoterms incomplet
+[ ] TST-00271 |  | Stress change sans opération réelle
+[ ] TST-00272 |  | Partage rapport diaspora limité
+
+--- CAL — Formules : 211 sur 769 sans trace dans l'application ---
+[ ] CAL-0011 |  | BFR opérationnel simple
+[ ] CAL-0020 |  | Liquidité immédiate
+[ ] CAL-0023 |  | Couverture des intérêts
+[ ] CAL-0041 |  | Patrimoine net consolidé
+[ ] CAL-0042 |  | Progression projet
+[ ] CAL-0056 |  | Exposition monétaire
+[ ] CAL-0060 |  | Dilution simple
+[ ] CAL-0062 |  | Concentration d’un placement
+[ ] CAL-0063 |  | Complétude d’une démarche
+[ ] CAL-0070 |  | Rémunération horaire effective
+[ ] CAL-0073 |  | Créance restante
+[ ] CAL-0078 |  | Fraîcheur information
+[ ] CAL-0079 |  | Progression administrative du dossier
+[ ] CAL-0080 |  | 
+[ ] CAL-0086 |  | Créances ouvertes
+[ ] CAL-0091 |  | Variation budget
+[ ] CAL-0098 |  | Alerte personnalisée
+[ ] CAL-0099 |  | Encaissements constatés
+[ ] CAL-0100 |  | Taux impayé échu
+[ ] CAL-0103 |  | Taux de recouvrement des factures échues
+[ ] CAL-0105 |  | Calcul tarif minimum d’équilibre
+[ ] CAL-0111 |  | Écart rapprochement
+[ ] CAL-0117 |  | Écart atterrissage
+[ ] CAL-0125 |  | Budget encore disponible à engager
+[ ] CAL-0132 |  | Marge à terminaison
+[ ] CAL-0133 |  | Jalons à temps
+[ ] CAL-0134 |  | Indice de retard d’exécution
+[ ] CAL-0138 |  | Apport relatif
+[ ] CAL-0139 |  | Besoin à financer
+[ ] CAL-0148 |  | Recherche réglementaire ciblée
+[ ] CAL-0153 |  | Progression discipline
+[ ] CAL-0154 |  | Progression actions
+[ ] CAL-0155 |  | Progression projets
+[ ] CAL-0157 |  | Progression finance
+[ ] CAL-0161 |  | Taux occupation facturable
+[ ] CAL-0170 |  | 
+[ ] CAL-0173 |  | Attrition clients
+[ ] CAL-0181 |  | 
+[ ] CAL-0195 |  | 
+[ ] CAL-0197 |  | 
+[ ] CAL-0204 |  | Rendement matière
+[ ] CAL-0211 |  | Équilibre écriture
+[ ] CAL-0215 |  | Écart rapprochement
+[ ] CAL-0235 |  | Indice compétences
+[ ] CAL-0244 |  | Vieillissement des sources
+[ ] CAL-0248 |  | IRG salaire indicatif
+[ ] CAL-0249 |  | Salaire net indicatif
+[ ] CAL-0251 |  | Fonds à lever
+[ ] CAL-0255 |  | Taux couverture mapping = comptes mappés / comptes importés
+[ ] CAL-0256 |  | Somme débits = somme crédits, contrôle par écriture
+[ ] CAL-0259 |  | Débit = crédit; dédoublonnage sur identifiant événement
+[ ] CAL-0260 |  | Écart balance; contrôles de cohérence
+[ ] CAL-0261 |  | Totaux actifs/passifs, solde bilan, marge, BFR
+[ ] CAL-0262 |  | Taux correction = anomalies corrigées / anomalies constatées
+[ ] CAL-0266 |  | Retard = max(0, date arrêté - échéance) sur solde ouvert
+[ ] CAL-0269 |  | Valeur stock = quantité valorisée × coût unitaire selon méthode
+[ ] CAL-0277 |  | Ancienneté = date arrêté - date entrée
+[ ] CAL-0280 |  | Totaux des bulletins validés, régularisations versionnées
+[ ] CAL-0281 |  | Totaux bulletin réconciliés avec lot validé
+[ ] CAL-0285 |  | Solde congé = droits acquis + report - jours pris validés
+[ ] CAL-0286 |  | Heures validées = somme heures contrôlées
+[ ] CAL-0287 |  | Taux couverture compétences = compétences conformes / requises
+[ ] CAL-0288 |  | Taux complétion = formations terminées / inscriptions
+[ ] CAL-0290 |  | Rotation = départs / effectif moyen; absentéisme = absences / temps théorique
+[ ] CAL-0291 |  | Stock final = initial + achats reçus - ventes livrées
+[ ] CAL-0293 |  | Routage règles dette/cycle/projet/risk
+[ ] CAL-0294 |  | 
+[ ] CAL-0295 |  | Somme flux contractuels actualisés, selon structure
+[ ] CAL-0296 |  | DSCR = cash disponible service dette / service annuel
+[ ] CAL-0297 |  | Coût total + contraintes + compatibilité transparents
+[ ] CAL-0298 |  | Complétude = pièces disponibles / requises au profil
+[ ] CAL-0300 |  | Cumul échéances payées; suivi couverture
+[ ] CAL-0301 |  | Montant restant = cible - engagements déclarés
+[ ] CAL-0303 |  | Règles régulateur, approbation humaine
+[ ] CAL-0312 |  | Activation = actifs / invités; complétion = terminés / démarrés
+[ ] CAL-0314 |  | Variation = score final - score initial par cohorte comparable
+[ ] CAL-0315 |  | Taux utilisation = licences activées / licences disponibles
+[ ] CAL-0316 |  | Score formation = moyenne pondérée évaluations validées
+[ ] CAL-0317 |  | Recherche filtrée sur règles validées et actives
+[ ] CAL-0319 |  | Contrôles date/condition/approbation croisée
+[ ] CAL-0320 |  | Filtrage thèmes/statut/date/consentement
+[ ] CAL-0322 |  | Âge source = date jour - date vérification
+[ ] CAL-0326 |  | Variation mensuelle
+[ ] CAL-0328 |  | Actions exécutées
+[ ] CAL-0333 |  | Poids frais
+[ ] CAL-0337 |  | Créances ouvertes
+[ ] CAL-0338 |  | Projection annuelle CA
+[ ] CAL-0358 |  | Encaissements réels
+[ ] CAL-0359 |  | Créances ouvertes TTC
+[ ] CAL-0369 |  | Assiette cotisable
+[ ] CAL-0370 |  | Cotisation salariale
+[ ] CAL-0371 |  | Cotisation patronale
+[ ] CAL-0376 |  | 
+[ ] CAL-0390 |  | Reste à terminer ETC
+[ ] CAL-0391 |  | Variance à terminaison VAC
+[ ] CAL-0393 |  | 
+[ ] CAL-0394 |  | Churn clients
+[ ] CAL-0395 |  | Churn revenu
+[ ] CAL-0396 |  | 
+[ ] CAL-0397 |  | 
+[ ] CAL-0403 |  | 
+[ ] CAL-0404 |  | 
+[ ] CAL-0405 |  | 
+[ ] CAL-0406 |  | 
+[ ] CAL-0410 |  | Annuité crédit constant
+[ ] CAL-0412 |  | Capacité indicative service dette
+[ ] CAL-0413 |  | Taux achèvement cohorte
+[ ] CAL-0414 |  | Gain moyen pédagogique
+[ ] CAL-0415 |  | Complétude conformité
+[ ] CAL-0417 |  | Taux désabonnement
+[ ] CAL-0418 |  | Fraîcheur des sources
+[ ] CAL-0419 |  | Complétude dossiers
+[ ] CAL-0421 |  | Écart rapprochement
+[ ] CAL-0424 |  | Honoraires potentiels
+[ ] CAL-0426 |  | Réserves professionnelles
+[ ] CAL-0427 |  | Recettes annuelles
+[ ] CAL-0435 |  | Panier moyen
+[ ] CAL-0438 |  | Current ratio
+[ ] CAL-0440 |  | 
+[ ] CAL-0441 |  | Équilibre écriture
+[ ] CAL-0449 |  | Readiness documentaire
+[ ] CAL-0459 |  | Coût actualisé offre
+[ ] CAL-0461 |  | Perte scénario
+[ ] CAL-0462 |  | Taux service
+[ ] CAL-0465 |  | 
+[ ] CAL-0466 |  | Disponibilité équipement
+[ ] CAL-0473 |  | Coût portefeuille
+[ ] CAL-0474 |  | Avancement pondéré
+[ ] CAL-0475 |  | 
+[ ] CAL-0479 |  | Pièces à demander
+[ ] CAL-0483 |  | Taux accompagnement
+[ ] CAL-0485 |  | Kits utilisés
+[ ] CAL-0486 |  | Pertinence documentaire
+[ ] CAL-0487 |  | Applicabilité juridique
+[ ] CAL-0489 |  | Variation de règle
+[ ] CAL-0490 |  | Éligibilité newsletter
+[ ] CAL-0491 |  | Contenu digest
+[ ] CAL-0492 |  | Taux désinscription
+[ ] CAL-0493 |  | Sélection intention
+[ ] CAL-0494 |  | Champs requis
+[ ] CAL-0495 |  | Réponse template
+[ ] CAL-0501 |  | Panier moyen
+[ ] CAL-0504 |  | Taux marque
+[ ] CAL-0507 |  | EBIT de gestion
+[ ] CAL-0512 |  | 
+[ ] CAL-0516 |  | Churn clients
+[ ] CAL-0525 |  | Annuité crédit
+[ ] CAL-0529 |  | Payback simple
+[ ] CAL-0536 |  | Provisions fiscales cumulées
+[ ] CAL-0537 |  | CASNOS estimative
+[ ] CAL-0538 |  | CNAS patronale estimative
+[ ] CAL-0539 |  | Dates et alertes fiscales
+[ ] CAL-0541 |  | Taux d’occupation
+[ ] CAL-0544 |  | Annulations RDV
+[ ] CAL-0545 |  | Productivité cabinet
+[ ] CAL-0547 |  | Recette moyenne par mission
+[ ] CAL-0549 |  | 
+[ ] CAL-0550 |  | ARPA/ARPU mensuel
+[ ] CAL-0556 |  | Expérience validée
+[ ] CAL-0558 |  | Part fondateur post-tour
+[ ] CAL-0559 |  | Cohorte rétention M1
+[ ] CAL-0560 |  | Burn multiple
+[ ] CAL-0562 |  | CMUP
+[ ] CAL-0565 |  | 
+[ ] CAL-0573 |  | Quick ratio
+[ ] CAL-0574 |  | 
+[ ] CAL-0576 |  | 
+[ ] CAL-0577 |  | 
+[ ] CAL-0583 |  | 
+[ ] CAL-0593 |  | EAC Projection à achèvement
+[ ] CAL-0595 |  | VAC Écart à terminaison
+[ ] CAL-0600 |  | Charge ressource
+[ ] CAL-0601 |  | Reste planning
+[ ] CAL-0603 |  | Score capacité gestion
+[ ] CAL-0604 |  | Progression de maturité
+[ ] CAL-0605 |  | Évolution de compétence
+[ ] CAL-0609 |  | Écart forecast
+[ ] CAL-0613 |  | Limite voyages micro-import
+[ ] CAL-0618 |  | Coût rendu = achat converti + frais validés
+[ ] CAL-0620 |  | Matrice comparée selon risque et disponibilité
+[ ] CAL-0622 |  | Écart délai = date arrivée réelle - date prévue
+[ ] CAL-0623 |  | Impact = montant devise × (taux scénario - taux base)
+[ ] CAL-0627 |  | Nombre voyages/mois, comparaison plafond versionné
+[ ] CAL-0628 |  | Coût = valeur convertie + droits + frais validés
+[ ] CAL-0629 |  | Contrôle booléen condition/version, pas décision douane
+[ ] CAL-0634 |  | Taux complétude des preuves exigées
+[ ] CAL-0639 |  | Contrôle fréquence voyages
+[ ] CAL-0644 |  | Patrimoine multi-devise scénarisé
+[ ] CAL-0645 |  | Contrevaleur nette
+[ ] CAL-0648 |  | Dilution théorique
+[ ] CAL-0649 |  | Avancement campagne
+[ ] CAL-0650 |  | Commission courtage indicative
+[ ] CAL-0651 |  | Conversion mise en relation
+[ ] CAL-0658 |  | Taux conversion = dossiers finalisés / reçus
+[ ] CAL-0661 |  | Recherche instrument, sources datées
+[ ] CAL-0664 |  | Performance TWR avec flux, écart-type rendements
+[ ] CAL-0665 |  | Coupon/prix, dividende/prix, risques explicites
+[ ] CAL-0666 |  | Valeur stress = somme(qté × prix × (1+choc))
+[ ] CAL-0667 |  | Score = bonnes réponses / réponses attendues
+[ ] CAL-0668 |  | Couverture préparation campagne
+[ ] CAL-0675 |  | Cohortes actives
+[ ] CAL-0676 |  | Assiduité
+[ ] CAL-0677 |  | Gain connaissance
+[ ] CAL-0678 |  | Cours recommandés
+[ ] CAL-0681 |  | 
+[ ] CAL-0683 |  | Net revenue retention NRR
+[ ] CAL-0685 |  | Dilution tour simple
+[ ] CAL-0691 |  | Trésorerie prévisionnelle
+[ ] CAL-0702 |  | Solde fiscal indicatif
+[ ] CAL-20 |  | Dépense partagée — Montant, payeur, participants, règle — Quote-part, nouveaux soldes
+[ ] CAL-23 |  | Stress test foyer — Revenus, dépenses essentielles, réserve, choc — Nouveau flux, déficit, mois de couverture, objectifs touchés
+
+--- MES — Calculs d’écran : 176 sur 699 sans trace dans l'application ---
+[ ] MES-0005 |  | Fraîcheur information
+[ ] MES-0006 |  | Progression administrative du dossier
+[ ] MES-0007 |  | 
+[ ] MES-0013 |  | Créances ouvertes
+[ ] MES-0018 |  | Variation budget
+[ ] MES-0025 |  | Fraîcheur information
+[ ] MES-0026 |  | Alerte personnalisée
+[ ] MES-0027 |  | 
+[ ] MES-0029 |  | Encaissements constatés
+[ ] MES-0032 |  | Créances ouvertes
+[ ] MES-0034 |  | Taux impayé échu
+[ ] MES-0037 |  | Taux de recouvrement des factures échues
+[ ] MES-0038 |  | Créances ouvertes
+[ ] MES-0042 |  | Taux de recouvrement des factures échues
+[ ] MES-0044 |  | Calcul tarif minimum d’équilibre
+[ ] MES-0046 |  | 
+[ ] MES-0047 |  | Créances ouvertes
+[ ] MES-0050 |  | Créances ouvertes
+[ ] MES-0052 |  | Taux impayé échu
+[ ] MES-0053 |  | Encaissements constatés
+[ ] MES-0054 |  | Taux de recouvrement des factures échues
+[ ] MES-0062 |  | Écart rapprochement
+[ ] MES-0064 |  | Encaissements constatés
+[ ] MES-0073 |  | Écart atterrissage
+[ ] MES-0076 |  | Variation budget
+[ ] MES-0085 |  | Budget encore disponible à engager
+[ ] MES-0086 |  | Variation budget
+[ ] MES-0089 |  | Budget encore disponible à engager
+[ ] MES-0090 |  | Variation budget
+[ ] MES-0105 |  | Marge à terminaison
+[ ] MES-0106 |  | Budget encore disponible à engager
+[ ] MES-0110 |  | Jalons à temps
+[ ] MES-0113 |  | Indice de retard d’exécution
+[ ] MES-0119 |  | Budget encore disponible à engager
+[ ] MES-0124 |  | Indice de retard d’exécution
+[ ] MES-0125 |  | Alerte personnalisée
+[ ] MES-0128 |  | Apport relatif
+[ ] MES-0129 |  | Besoin à financer
+[ ] MES-0138 |  | Apport relatif
+[ ] MES-0139 |  | Besoin à financer
+[ ] MES-0141 |  | Fraîcheur information
+[ ] MES-0143 |  | Progression administrative du dossier
+[ ] MES-0144 |  | Recherche réglementaire ciblée
+[ ] MES-0145 |  | Recherche réglementaire ciblée
+[ ] MES-0146 |  | Fraîcheur information
+[ ] MES-0147 |  | Écart rapprochement
+[ ] MES-0149 |  | Fraîcheur information
+[ ] MES-0157 |  | Écart rapprochement
+[ ] MES-0161 |  | 
+[ ] MES-0167 |  | Fraîcheur information
+[ ] MES-0170 |  | Progression discipline
+[ ] MES-0171 |  | Progression actions
+[ ] MES-0172 |  | Progression projets
+[ ] MES-0174 |  | Progression finance
+[ ] MES-0176 |  | Recherche réglementaire ciblée
+[ ] MES-0177 |  | Alerte personnalisée
+[ ] MES-0180 |  | Écart rapprochement
+[ ] MES-0183 |  | Fraîcheur information
+[ ] MES-0189 |  | 
+[ ] MES-0197 |  | Taux occupation facturable
+[ ] MES-0199 |  | Calcul tarif minimum d’équilibre
+[ ] MES-0201 |  | Taux occupation facturable
+[ ] MES-0205 |  | Progression administrative du dossier
+[ ] MES-0206 |  | Recherche réglementaire ciblée
+[ ] MES-0209 |  | Apport relatif
+[ ] MES-0210 |  | Besoin à financer
+[ ] MES-0216 |  | Progression administrative du dossier
+[ ] MES-0217 |  | Recherche réglementaire ciblée
+[ ] MES-0218 |  | 
+[ ] MES-0223 |  | Créances ouvertes
+[ ] MES-0224 |  | 
+[ ] MES-0230 |  | Progression administrative du dossier
+[ ] MES-0231 |  | Recherche réglementaire ciblée
+[ ] MES-0232 |  | 
+[ ] MES-0233 |  | Créances ouvertes
+[ ] MES-0235 |  | Progression discipline
+[ ] MES-0246 |  | Besoin à financer
+[ ] MES-0247 |  | Variation budget
+[ ] MES-0250 |  | Variation budget
+[ ] MES-0261 |  | Progression administrative du dossier
+[ ] MES-0262 |  | Recherche réglementaire ciblée
+[ ] MES-0264 |  | Apport relatif
+[ ] MES-0265 |  | Besoin à financer
+[ ] MES-0269 |  | 
+[ ] MES-0272 |  | 
+[ ] MES-0273 |  | Attrition clients
+[ ] MES-0288 |  | Apport relatif
+[ ] MES-0289 |  | Besoin à financer
+[ ] MES-0290 |  | Variation budget
+[ ] MES-0305 |  | Calcul tarif minimum d’équilibre
+[ ] MES-0308 |  | 
+[ ] MES-0321 |  | Calcul tarif minimum d’équilibre
+[ ] MES-0322 |  | 
+[ ] MES-0323 |  | Créances ouvertes
+[ ] MES-0325 |  | Taux impayé échu
+[ ] MES-0326 |  | Encaissements constatés
+[ ] MES-0327 |  | Taux de recouvrement des factures échues
+[ ] MES-0330 |  | Apport relatif
+[ ] MES-0331 |  | Besoin à financer
+[ ] MES-0338 |  | Écart rapprochement
+[ ] MES-0351 |  | 
+[ ] MES-0358 |  | 
+[ ] MES-0359 |  | 
+[ ] MES-0380 |  | Écart atterrissage
+[ ] MES-0386 |  | Apport relatif
+[ ] MES-0387 |  | Besoin à financer
+[ ] MES-0391 |  | Variation budget
+[ ] MES-0401 |  | Rendement matière
+[ ] MES-0407 |  | Indice de retard d’exécution
+[ ] MES-0410 |  | Rendement matière
+[ ] MES-0414 |  | 
+[ ] MES-0420 |  | Rendement matière
+[ ] MES-0430 |  | 
+[ ] MES-0436 |  | Rendement matière
+[ ] MES-0443 |  | Équilibre écriture
+[ ] MES-0446 |  | Taux couverture mapping = comptes mappés / comptes importés
+[ ] MES-0447 |  | Équilibre écriture
+[ ] MES-0449 |  | Somme débits = somme crédits, contrôle par écriture
+[ ] MES-0450 |  | Équilibre écriture
+[ ] MES-0455 |  | Équilibre écriture
+[ ] MES-0458 |  | Équilibre écriture
+[ ] MES-0460 |  | Écart rapprochement
+[ ] MES-0462 |  | Débit = crédit; dédoublonnage sur identifiant événement
+[ ] MES-0463 |  | Équilibre écriture
+[ ] MES-0465 |  | Écart balance; contrôles de cohérence
+[ ] MES-0466 |  | Équilibre écriture
+[ ] MES-0468 |  | Écart rapprochement
+[ ] MES-0470 |  | Totaux actifs/passifs, solde bilan, marge, BFR
+[ ] MES-0471 |  | Équilibre écriture
+[ ] MES-0473 |  | Taux correction = anomalies corrigées / anomalies constatées
+[ ] MES-0474 |  | Équilibre écriture
+[ ] MES-0479 |  | Équilibre écriture
+[ ] MES-0483 |  | 
+[ ] MES-0484 |  | Créances ouvertes
+[ ] MES-0487 |  | 
+[ ] MES-0488 |  | Créances ouvertes
+[ ] MES-0489 |  | Retard = max(0, date arrêté - échéance) sur solde ouvert
+[ ] MES-0490 |  | 
+[ ] MES-0491 |  | Créances ouvertes
+[ ] MES-0494 |  | 
+[ ] MES-0495 |  | Créances ouvertes
+[ ] MES-0498 |  | 
+[ ] MES-0499 |  | Créances ouvertes
+[ ] MES-0501 |  | Valeur stock = quantité valorisée × coût unitaire selon méthode
+[ ] MES-0540 |  | Ancienneté = date arrêté - date entrée
+[ ] MES-0551 |  | Totaux des bulletins validés, régularisations versionnées
+[ ] MES-0554 |  | Totaux bulletin réconciliés avec lot validé
+[ ] MES-0571 |  | Solde congé = droits acquis + report - jours pris validés
+[ ] MES-0574 |  | Heures validées = somme heures contrôlées
+[ ] MES-0577 |  | Taux couverture compétences = compétences conformes / requises
+[ ] MES-0580 |  | Indice compétences
+[ ] MES-0581 |  | Taux complétion = formations terminées / inscriptions
+[ ] MES-0589 |  | Rotation = départs / effectif moyen; absentéisme = absences / temps théorique
+[ ] MES-0593 |  | Routage règles dette/cycle/projet/risk
+[ ] MES-0596 |  | 
+[ ] MES-0599 |  | Somme flux contractuels actualisés, selon structure
+[ ] MES-0602 |  | DSCR = cash disponible service dette / service annuel
+[ ] MES-0605 |  | Coût total + contraintes + compatibilité transparents
+[ ] MES-0609 |  | Complétude = pièces disponibles / requises au profil
+[ ] MES-0615 |  | Cumul échéances payées; suivi couverture
+[ ] MES-0627 |  | Activation = actifs / invités; complétion = terminés / démarrés
+[ ] MES-0633 |  | Variation = score final - score initial par cohorte comparable
+[ ] MES-0636 |  | Taux utilisation = licences activées / licences disponibles
+[ ] MES-0639 |  | Score formation = moyenne pondérée évaluations validées
+[ ] MES-0642 |  | Recherche filtrée sur règles validées et actives
+[ ] MES-0643 |  | Vieillissement des sources
+[ ] MES-0645 |  | Vieillissement des sources
+[ ] MES-0646 |  | Contrôles date/condition/approbation croisée
+[ ] MES-0647 |  | Vieillissement des sources
+[ ] MES-0648 |  | Filtrage thèmes/statut/date/consentement
+[ ] MES-0649 |  | Vieillissement des sources
+[ ] MES-0651 |  | Vieillissement des sources
+[ ] MES-0652 |  | Âge source = date jour - date vérification
+[ ] MES-0653 |  | Vieillissement des sources
+[ ] MES-0654 |  | Montant restant = cible - engagements déclarés
+[ ] MES-0656 |  | Règles régulateur, approbation humaine
+
+--- IND — Indicateurs : 355 sur 968 sans trace dans l'application ---
+[ ] IND-0064 | PME | 
+[ ] IND-0065 | PME | 
+[ ] IND-0066 | PME | 
+[ ] IND-0067 | PME | 
+[ ] IND-0072 | PME | 
+[ ] IND-0079 | PME | 
+[ ] IND-0080 | PME | 
+[ ] IND-0081 | PME | 
+[ ] IND-0084 | PME | 
+[ ] IND-0105 | PMI | 
+[ ] IND-0123 | PMI | 
+[ ] IND-0126 | PMI | 
+[ ] IND-0146 | Profession libérale | Portefeuille de missions
+[ ] IND-0153 | Profession libérale | Portefeuille de missions
+[ ] IND-0156 | Profession libérale | Indice de qualité des données
+[ ] IND-0163 | Profession libérale | Indice de qualité des données
+[ ] IND-0178 | Profession libérale | Actions décidées réalisées
+[ ] IND-0187 | Profession libérale | Portefeuille de missions
+[ ] IND-0188 | Profession libérale | Indice de qualité des données
+[ ] IND-0215 | Profession libérale | Portefeuille de missions
+[ ] IND-0218 | Profession libérale | Indice de qualité des données
+[ ] IND-0220 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0226 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0233 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0237 | Auto-entrepreneur | Indice de qualité des données
+[ ] IND-0238 | Auto-entrepreneur | Actions décidées réalisées
+[ ] IND-0239 | Auto-entrepreneur | Progression du pilotage
+[ ] IND-0242 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0244 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0254 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0258 | Auto-entrepreneur | Actions décidées réalisées
+[ ] IND-0260 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0265 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0272 | Auto-entrepreneur | Indice de qualité des données
+[ ] IND-0274 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0277 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0284 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0290 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0295 | Auto-entrepreneur | Indice de qualité des données
+[ ] IND-0296 | Auto-entrepreneur | Actions décidées réalisées
+[ ] IND-0297 | Auto-entrepreneur | Progression du pilotage
+[ ] IND-0300 | Auto-entrepreneur | Commandes livrées
+[ ] IND-0301 | CFO | Vélocité de sprint
+[ ] IND-0303 | CFO | Stade et label
+[ ] IND-0304 | CFO | Indice de qualité des données
+[ ] IND-0305 | CFO | Actions décidées réalisées
+[ ] IND-0306 | CFO | Progression du pilotage
+[ ] IND-0307 | PLT | Stade et label
+[ ] IND-0310 | PLT | Vélocité de sprint
+[ ] IND-0311 | PLT | Prospects convertis
+[ ] IND-0313 | PLT | Churn clients
+[ ] IND-0314 | PLT | Stade et label
+[ ] IND-0317 | PLT | Vélocité de sprint
+[ ] IND-0318 | PLT | Prospects convertis
+[ ] IND-0319 | EDU | Vélocité de sprint
+[ ] IND-0321 | EDU | Stade et label
+[ ] IND-0322 | EDU | Indice de qualité des données
+[ ] IND-0323 | EDU | Actions décidées réalisées
+[ ] IND-0324 | EDU | Progression du pilotage
+[ ] IND-0325 | EDU | Stade et label
+[ ] IND-0328 | EDU | Vélocité de sprint
+[ ] IND-0329 | EDU | Prospects convertis
+[ ] IND-0331 | EDU | Indice de qualité des données
+[ ] IND-0334 | EDU | Vélocité de sprint
+[ ] IND-0335 | EDU | Prospects convertis
+[ ] IND-0337 | CFO | Stade et label
+[ ] IND-0339 | CFO | Investissement et surcoût
+[ ] IND-0342 | CFO | Vélocité de sprint
+[ ] IND-0343 | CFO | Stade et label
+[ ] IND-0344 | CFO | Actions décidées réalisées
+[ ] IND-0345 | CFO | Investissement et surcoût
+[ ] IND-0348 | BOT | Stade et label
+[ ] IND-0351 | BOT | Vélocité de sprint
+[ ] IND-0352 | BOT | Prospects convertis
+[ ] IND-0354 | EDU | Indice de qualité des données
+[ ] IND-0355 | EDU | Vélocité de sprint
+[ ] IND-0357 | EDU | Stade et label
+[ ] IND-0358 | EDU | Actions décidées réalisées
+[ ] IND-0359 | EDU | Progression du pilotage
+[ ] IND-0360 | EDU | Vélocité de sprint
+[ ] IND-0362 | EDU | Stade et label
+[ ] IND-0363 | EDU | Indice de qualité des données
+[ ] IND-0364 | EDU | Actions décidées réalisées
+[ ] IND-0365 | EDU | Progression du pilotage
+[ ] IND-0366 | EDU | Vélocité de sprint
+[ ] IND-0368 | EDU | Stade et label
+[ ] IND-0369 | EDU | Indice de qualité des données
+[ ] IND-0370 | EDU | Actions décidées réalisées
+[ ] IND-0371 | EDU | Progression du pilotage
+[ ] IND-0372 | EDU | Vélocité de sprint
+[ ] IND-0374 | EDU | Stade et label
+[ ] IND-0375 | EDU | Indice de qualité des données
+[ ] IND-0376 | EDU | Actions décidées réalisées
+[ ] IND-0377 | EDU | Progression du pilotage
+[ ] IND-0379 | EDU | Vélocité de sprint
+[ ] IND-0381 | EDU | Stade et label
+[ ] IND-0382 | EDU | Indice de qualité des données
+[ ] IND-0383 | EDU | Actions décidées réalisées
+[ ] IND-0384 | EDU | Progression du pilotage
+[ ] IND-0385 | CFO | Investissement et surcoût
+[ ] IND-0387 | CFO | 
+[ ] IND-0389 | CFO | EBITDA reconstitué
+[ ] IND-0391 | CFO | Investissement et surcoût
+[ ] IND-0393 | CFO | 
+[ ] IND-0395 | CFO | EBITDA reconstitué
+[ ] IND-0397 | CFO | Investissement et surcoût
+[ ] IND-0399 | CFO | 
+[ ] IND-0401 | CFO | EBITDA reconstitué
+[ ] IND-0406 | CFO | Investissement et surcoût
+[ ] IND-0408 | CFO | Indice de qualité des données
+[ ] IND-0409 | CFO | Investissement et surcoût
+[ ] IND-0411 | CFO | 
+[ ] IND-0413 | CFO | EBITDA reconstitué
+[ ] IND-0415 | CFO | Coût à terminaison portefeuille
+[ ] IND-0416 | CFO | Indice de qualité des données
+[ ] IND-0417 | CFO | 
+[ ] IND-0419 | CFO | EBITDA reconstitué
+[ ] IND-0422 | CFO | Investissement et surcoût
+[ ] IND-0423 | CFO | 
+[ ] IND-0425 | CFO | EBITDA reconstitué
+[ ] IND-0427 | CFO | Investissement et surcoût
+[ ] IND-0429 | CFO | Actions décidées réalisées
+[ ] IND-0430 | CFO | 
+[ ] IND-0432 | CFO | EBITDA reconstitué
+[ ] IND-0433 | CFO | Investissement et surcoût
+[ ] IND-0435 | CFO | 
+[ ] IND-0437 | CFO | EBITDA reconstitué
+[ ] IND-0439 | CFO | Coût à terminaison portefeuille
+[ ] IND-0440 | CFO | Investissement et surcoût
+[ ] IND-0442 | CFO | Indice de qualité des données
+[ ] IND-0443 | CFO | 
+[ ] IND-0445 | CFO | Investissement et surcoût
+[ ] IND-0447 | CFO | 
+[ ] IND-0449 | CFO | EBITDA reconstitué
+[ ] IND-0452 | CFO | Investissement et surcoût
+[ ] IND-0453 | CFO | 
+[ ] IND-0455 | CFO | EBITDA reconstitué
+[ ] IND-0457 | CFO | Investissement et surcoût
+[ ] IND-0458 | CFO | Coût à terminaison portefeuille
+[ ] IND-0460 | CFO | 
+[ ] IND-0462 | CFO | EBITDA reconstitué
+[ ] IND-0466 | CFO | Investissement et surcoût
+[ ] IND-0468 | CFO | Indice de qualité des données
+[ ] IND-0472 | EDU | 
+[ ] IND-0474 | EDU | EBITDA reconstitué
+[ ] IND-0475 | EDU | 
+[ ] IND-0476 | PLT | Complétude conformité
+[ ] IND-0478 | PLT | Taux désabonnement
+[ ] IND-0479 | PLT | Fraîcheur des sources
+[ ] IND-0480 | PLT | Complétude dossiers
+[ ] IND-0481 | PLT | Complétude conformité
+[ ] IND-0483 | PLT | Taux désabonnement
+[ ] IND-0484 | PLT | Fraîcheur des sources
+[ ] IND-0485 | PLT | Complétude dossiers
+[ ] IND-0486 | PLT | Complétude conformité
+[ ] IND-0488 | PLT | Taux désabonnement
+[ ] IND-0489 | PLT | Fraîcheur des sources
+[ ] IND-0490 | PLT | Complétude dossiers
+[ ] IND-0491 | PLT | Complétude conformité
+[ ] IND-0493 | PLT | Taux désabonnement
+[ ] IND-0494 | PLT | Fraîcheur des sources
+[ ] IND-0495 | PLT | Complétude dossiers
+[ ] IND-0496 | PLT | Complétude conformité
+[ ] IND-0498 | PLT | Taux désabonnement
+[ ] IND-0499 | PLT | Fraîcheur des sources
+[ ] IND-0500 | PLT | Complétude dossiers
+[ ] IND-0501 | PRJ | Stade et label
+[ ] IND-0504 | PRJ | Vélocité de sprint
+[ ] IND-0505 | PRJ | Prospects convertis
+[ ] IND-0507 | PLT | Complétude conformité
+[ ] IND-0509 | PLT | Taux désabonnement
+[ ] IND-0510 | PLT | Fraîcheur des sources
+[ ] IND-0511 | PLT | Complétude dossiers
+[ ] IND-0512 | PLT | Complétude conformité
+[ ] IND-0514 | PLT | Taux désabonnement
+[ ] IND-0515 | PLT | Fraîcheur des sources
+[ ] IND-0516 | PLT | Complétude dossiers
+[ ] IND-0517 | PLT | Complétude conformité
+[ ] IND-0519 | PLT | Taux désabonnement
+[ ] IND-0520 | PLT | Fraîcheur des sources
+[ ] IND-0521 | PLT | Complétude dossiers
+[ ] IND-0522 | PLT | Complétude conformité
+[ ] IND-0524 | PLT | Taux désabonnement
+[ ] IND-0525 | PLT | Fraîcheur des sources
+[ ] IND-0526 | PLT | Complétude dossiers
+[ ] IND-0527 | PLT | Complétude conformité
+[ ] IND-0529 | PLT | Taux désabonnement
+[ ] IND-0530 | PLT | Fraîcheur des sources
+[ ] IND-0531 | PLT | Complétude dossiers
+[ ] IND-0532 | PLT | Complétude conformité
+[ ] IND-0534 | PLT | Taux désabonnement
+[ ] IND-0535 | PLT | Fraîcheur des sources
+[ ] IND-0536 | PLT | Complétude dossiers
+[ ] IND-0537 | CFO | Fraîcheur des sources
+[ ] IND-0538 | CFO | Indice de qualité des données
+[ ] IND-0539 | CFO | Complétude conformité
+[ ] IND-0541 | CFO | Taux désabonnement
+[ ] IND-0542 | CFO | Complétude dossiers
+[ ] IND-0543 | CFO | Fraîcheur des sources
+[ ] IND-0544 | CFO | Indice de qualité des données
+[ ] IND-0545 | CFO | Actions décidées réalisées
+[ ] IND-0546 | CFO | Complétude conformité
+[ ] IND-0548 | CFO | Taux désabonnement
+[ ] IND-0549 | RGL | Fraîcheur des sources
+[ ] IND-0550 | RGL | Complétude conformité
+[ ] IND-0552 | RGL | Taux désabonnement
+[ ] IND-0553 | RGL | Complétude dossiers
+[ ] IND-0554 | RGL | Fraîcheur des sources
+[ ] IND-0555 | RGL | Complétude conformité
+[ ] IND-0557 | RGL | Taux désabonnement
+[ ] IND-0558 | RGL | Complétude dossiers
+[ ] IND-0559 | FND | Complétude conformité
+[ ] IND-0561 | FND | Taux désabonnement
+[ ] IND-0562 | FND | Fraîcheur des sources
+[ ] IND-0563 | FND | Complétude dossiers
+[ ] IND-0564 | FND | Annuité crédit constant
+[ ] IND-0565 | FND | Complétude conformité
+[ ] IND-0567 | FND | Taux désabonnement
+[ ] IND-0568 | FND | Fraîcheur des sources
+[ ] IND-0569 | FND | Complétude dossiers
+[ ] IND-0570 | FND | Annuité crédit constant
+[ ] IND-0571 | BOT | Fraîcheur des sources
+[ ] IND-0572 | BOT | Complétude conformité
+[ ] IND-0574 | BOT | Taux désabonnement
+[ ] IND-0575 | BOT | Complétude dossiers
+[ ] IND-0576 | BOT | Complétude conformité
+[ ] IND-0578 | BOT | Taux désabonnement
+[ ] IND-0579 | BOT | Fraîcheur des sources
+[ ] IND-0580 | BOT | Complétude dossiers
+[ ] IND-0581 | BOT | Complétude conformité
+[ ] IND-0583 | BOT | Taux désabonnement
+[ ] IND-0584 | BOT | Fraîcheur des sources
+[ ] IND-0585 | BOT | Complétude dossiers
+[ ] IND-0588 | PRJ | Vélocité de sprint
+[ ] IND-0589 | PRJ | Prospects convertis
+[ ] IND-0592 | RGL | Complétude conformité
+[ ] IND-0594 | RGL | Taux désabonnement
+[ ] IND-0595 | RGL | Fraîcheur des sources
+[ ] IND-0596 | RGL | Complétude dossiers
+[ ] IND-0597 | RGL | Complétude conformité
+[ ] IND-0599 | RGL | Taux désabonnement
+[ ] IND-0600 | RGL | Fraîcheur des sources
+[ ] IND-0601 | RGL | Complétude dossiers
+[ ] IND-0602 | BOT | Complétude conformité
+[ ] IND-0604 | BOT | Taux désabonnement
+[ ] IND-0605 | BOT | Fraîcheur des sources
+[ ] IND-0606 | BOT | Complétude dossiers
+[ ] IND-0607 | FND | Fraîcheur des sources
+[ ] IND-0608 | FND | Complétude conformité
+[ ] IND-0610 | FND | Taux désabonnement
+[ ] IND-0611 | FND | Complétude dossiers
+[ ] IND-0612 | FND | Annuité crédit constant
+[ ] IND-0613 | PLT | Complétude conformité
+[ ] IND-0615 | PLT | Taux désabonnement
+[ ] IND-0616 | PLT | Fraîcheur des sources
+[ ] IND-0617 | PLT | Complétude dossiers
+[ ] IND-0623 | FAC | Encaissements réels
+[ ] IND-0629 | FAC | Encaissements réels
+[ ] IND-0635 | FAC | Encaissements réels
+[ ] IND-0641 | FAC | Encaissements réels
+[ ] IND-0647 | FAC | Encaissements réels
+[ ] IND-0716 | PAY | Assiette cotisable
+[ ] IND-0717 | PAY | Cotisation salariale
+[ ] IND-0718 | PAY | Cotisation patronale
+[ ] IND-0722 | PAY | Assiette cotisable
+[ ] IND-0723 | PAY | Cotisation salariale
+[ ] IND-0724 | PAY | Cotisation patronale
+[ ] IND-0727 | PAY | Assiette cotisable
+[ ] IND-0728 | PAY | Cotisation salariale
+[ ] IND-0729 | PAY | Cotisation patronale
+[ ] IND-0733 | PAY | Assiette cotisable
+[ ] IND-0734 | PAY | Cotisation salariale
+[ ] IND-0735 | PAY | Cotisation patronale
+[ ] IND-0739 | RH | 
+[ ] IND-0745 | RH | 
+[ ] IND-0752 | RH | 
+[ ] IND-0757 | RH | 
+[ ] IND-0763 | RH | 
+[ ] IND-0769 | RH | 
+[ ] IND-0775 | PRJ | Stade et label
+[ ] IND-0788 | PRJ | Stade et label
+[ ] IND-0793 | PRJ | Stade et label
+[ ] IND-0799 | PRJ | Stade et label
+[ ] IND-0805 | PRJ | Vélocité de sprint
+[ ] IND-0807 | PRJ | Stade et label
+[ ] IND-0808 | PRJ | Indice de qualité des données
+[ ] IND-0809 | PRJ | Actions décidées réalisées
+[ ] IND-0810 | PRJ | Progression du pilotage
+[ ] IND-0812 | FND | Annuité crédit constant
+[ ] IND-0814 | FND | Capacité indicative service dette
+[ ] IND-0816 | FND | Annuité crédit constant
+[ ] IND-0817 | FND | Capacité indicative service dette
+[ ] IND-0818 | FND | Annuité crédit constant
+[ ] IND-0820 | FND | Capacité indicative service dette
+[ ] IND-0821 | CAB | Coût à terminaison portefeuille
+[ ] IND-0822 | CAB | Progression du pilotage
+[ ] IND-0823 | CAB | 
+[ ] IND-0825 | CAB | EBITDA reconstitué
+[ ] IND-0827 | CAB | Investissement et surcoût
+[ ] IND-0829 | CAB | 
+[ ] IND-0831 | CAB | EBITDA reconstitué
+[ ] IND-0833 | CAB | Investissement et surcoût
+[ ] IND-0835 | CAB | 
+[ ] IND-0837 | CAB | EBITDA reconstitué
+[ ] IND-0842 | CAB | Indice de qualité des données
+[ ] IND-0843 | CAB | Actions décidées réalisées
+[ ] IND-0844 | CAB | Progression du pilotage
+[ ] IND-0845 | INS | Taux achèvement cohorte
+[ ] IND-0846 | INS | Gain moyen pédagogique
+[ ] IND-0847 | INS | Taux achèvement cohorte
+[ ] IND-0848 | INS | Gain moyen pédagogique
+[ ] IND-0849 | INS | Taux achèvement cohorte
+[ ] IND-0850 | INS | Gain moyen pédagogique
+[ ] IND-0851 | INS | Taux achèvement cohorte
+[ ] IND-0852 | INS | Gain moyen pédagogique
+[ ] IND-0853 | EDU | 
+[ ] IND-0855 | EDU | EBITDA reconstitué
+[ ] IND-0857 | EDU | 
+[ ] IND-0858 | EDU | 
+[ ] IND-0859 | EDU | Indice de qualité des données
+[ ] IND-0860 | EDU | Actions décidées réalisées
+[ ] IND-0861 | EDU | Progression du pilotage
+[ ] IND-0865 | RGL | Complétude conformité
+[ ] IND-0868 | RGL | Complétude conformité
+[ ] IND-0869 | RGL | Complétude conformité
+[ ] IND-0871 | NWS | Taux désabonnement
+[ ] IND-0872 | NWS | Taux désabonnement
+[ ] IND-0873 | RCH | Fraîcheur des sources
+[ ] IND-0874 | RCH | Complétude dossiers
+[ ] IND-0875 | RCH | Indice de qualité des données
+[ ] IND-0876 | RCH | 
+[ ] IND-0878 | RCH | EBITDA reconstitué
+[ ] IND-0879 | RCH | Fraîcheur des sources
+[ ] IND-0880 | RCH | Complétude dossiers
+[ ] IND-0881 | RCH | 
+[ ] IND-0883 | RCH | EBITDA reconstitué
+[ ] IND-0885 | RCH | Investissement et surcoût
+[ ] IND-0887 | RCH | Fraîcheur des sources
+[ ] IND-0888 | RCH | Complétude dossiers
+[ ] IND-0889 | RCH | 
+[ ] IND-0891 | BOT | Fraîcheur des sources
+[ ] IND-0892 | BOT | Complétude dossiers
+[ ] IND-0893 | BOT | 
+[ ] IND-0895 | BOT | EBITDA reconstitué
+[ ] IND-0897 | BOT | Investissement et surcoût
+[ ] IND-0899 | PLT | Fraîcheur des sources
+[ ] IND-0900 | PLT | Complétude dossiers
+[ ] IND-0901 | PLT | Fraîcheur des sources
+[ ] IND-0902 | PLT | Complétude dossiers
+[ ] IND-0903 | PLT | Fraîcheur des sources
+[ ] IND-0904 | PLT | Complétude dossiers
+[ ] IND-0905 | PLT | Fraîcheur des sources
+[ ] IND-0906 | PLT | Complétude dossiers
+[ ] IND-0907 | CFD | Couverture préparation campagne
+[ ] IND-0908 | CFD | Couverture préparation campagne
+
+--- SRV — Exigences de production : 145 sur 209 sans trace dans l'application ---
+[ ] SRV-0001 |  | Filtrer chaque requête par organisation + rôle + ressource + mandat; jamais côté client seul
+[ ] SRV-0003 |  | RBAC + ABAC projet/mandat/document, lecture/écriture/validation/export distincts
+[ ] SRV-0005 |  | File d’événements durables, ordre par objet, reprise et anti-doublon
+[ ] SRV-0006 |  | Idempotency-Key sur opérations impactant finance, paie, stock, projet
+[ ] SRV-0007 |  | Version ETag/optimistic locking et conflits 409
+[ ] SRV-0008 |  | Snapshot signé/logué, preuves, validations, verrouillage, réouverture formelle
+[ ] SRV-0009 |  | Écritures contrepassées ou delta, jamais suppression physique
+[ ] SRV-0010 |  | Connecteurs autorisés, mapping, schémas versionnés, quarantaine erreurs
+[ ] SRV-0011 |  | Chiffrement; accès restreint, traces; séparation RH vs finance générale
+[ ] SRV-0012 |  | Finalité, information, consentement/autorisation, droits, conservation, vérification ANPDP
+[ ] SRV-0013 |  | Horodatage serveur, empreinte, version, source, rétention adaptée
+[ ] SRV-0015 |  | Collecte source, diff, attribution, revue juridique, publication, notification
+[ ] SRV-0016 |  | Source+résumé humain+validation+consentement+désabonnement
+[ ] SRV-0018 |  | Formule code/version, entrée source, période, unité, erreur, traçabilité
+[ ] SRV-0019 |  | IRG/CNAS/salaires/temps selon règles datées approuvées
+[ ] SRV-0020 |  | CSV/XLSX/PDF/JSON, manifest de version et droits; asynchrone serveur
+[ ] SRV-0021 |  | Devise origine + taux source/date + double montant + règle arrondi
+[ ] SRV-0022 |  | Logs structurés, taux erreurs, alertes, identifiants correlation
+[ ] SRV-0023 |  | Chiffrement, sauvegardes, restauration testée, reprise après sinistre
+[ ] SRV-0024 |  | OpenAPI v2, sécurité, pagination, filtres, contrats erreurs
+[ ] SRV-0025 |  | Filtres d’autorisation avant recherche/rang, audit de requêtes
+[ ] SRV-0026 |  | Niveau agrégation selon confidentialité; permissions employeur/institution
+[ ] SRV-0027 |  | Axe capacité non confondu scoring solvabilité, poids et méthode transparents
+[ ] SRV-0028 |  | Intentions whitelist, FAQ validées, menu, appel calculateurs; aucune génération
+[ ] SRV-0029 |  | Tests de charge, filtrage fichiers malveillants, contrôle accès, audit externe
+[ ] SRV-0030 |  | Chaque événement validé porte un identifiant stable, version, acteur, date et référence de la source; publication fiable après transaction.
+[ ] SRV-0031 |  | Geler les agrégats, versions de formules, preuves et accès; correction par nouvel ajustement et version.
+[ ] SRV-0032 |  | Stockage coffre fort, rotation, révocation et scopes minimaux pour prestataires comptables, bancaires et services tiers.
+[ ] SRV-0033 |  | Table d’échanges, statut de synchronisation, reprise sur erreur, rapprochement des clés externes et mécanisme anti-doublon.
+[ ] SRV-0034 |  | Quatre étapes: projet, révision juridique, approbation, publication versionnée ; rollback traçable.
+[ ] SRV-0035 |  | Chiffrement et politiques de partage distinctes, interdiction d’export non autorisé, journal des accès.
+[ ] SRV-0036 |  | Le filtrage autorisation précède la recherche et le classement; export et extraits filtrés idem.
+[ ] SRV-0037 |  | Mesurer temps de réponse, conflits de version, file d’événements, latence des tableaux et alertes.
+[ ] SRV-0038 |  | Préférences d’abonnement, validation humaine du contenu, désinscription et historique des diffusions.
+[ ] SRV-0039 |  | Politique de durée selon type de document, droits de suppression/rectification et gel légal lorsque applicable.
+[ ] SRV-0040 |  | Identité & session
+[ ] SRV-0041 |  | Organisations isolées
+[ ] SRV-0042 |  | Autorisations fines
+[ ] SRV-0043 |  | Base transactionnelle
+[ ] SRV-0044 |  | Journal immuable
+[ ] SRV-0045 |  | Synchronisation événementielle
+[ ] SRV-0046 |  | Conflits collaboratifs
+[ ] SRV-0049 |  | Allocations projets
+[ ] SRV-0050 |  | Références projet
+[ ] SRV-0052 |  | Instantanés mensuels
+[ ] SRV-0055 |  | Imports comptables
+[ ] SRV-0056 |  | Moteur réglementaire
+[ ] SRV-0058 |  | Recherche réglementaire
+[ ] SRV-0060 |  | Simulations isolées
+[ ] SRV-0061 |  | Chatbot déterministe
+[ ] SRV-0062 |  | Copilote déterministe
+[ ] SRV-0068 |  | Reprise & sauvegardes
+[ ] SRV-0069 |  | Observabilité
+[ ] SRV-0071 |  | Essais automatisés
+[ ] SRV-0074 |  | Données initiales production
+[ ] SRV-0076 |  | Isolation et gouvernance
+[ ] SRV-0078 |  | Sessions & authentification
+[ ] SRV-0079 |  | Transactions événementielles
+[ ] SRV-0080 |  | Synchronisation multi-utilisateurs
+[ ] SRV-0081 |  | Historique et journal
+[ ] SRV-0083 |  | Clôture mensuelle
+[ ] SRV-0088 |  | Exports sécurisés
+[ ] SRV-0092 |  | Qualité et provenance
+[ ] SRV-0093 |  | Déploiement exploitation
+[ ] SRV-0094 |  | Confidentialité et conservation
+[ ] SRV-0095 |  | Publication barèmes
+[ ] SRV-0097 |  | Isolation multi-organisation
+[ ] SRV-0099 |  | Confidentialité employé
+[ ] SRV-0100 |  | Agrégation cohortes
+[ ] SRV-0101 |  | Excel/CSV/ERP/banque
+[ ] SRV-0102 |  | Bus métier et outbox transactionnelle
+[ ] SRV-0104 |  | Écritures et journaux
+[ ] SRV-0109 |  | Séparation partenaires
+[ ] SRV-0111 |  | Règles versionnées
+[ ] SRV-0113 |  | 
+[ ] SRV-0117 |  | Gestion secrets et chiffrement
+[ ] SRV-0118 |  | Rejouabilité calcul
+[ ] SRV-0119 |  | Contrats OpenAPI et stabilité
+[ ] SRV-0120 |  | Sauvegardes et reprise
+[ ] SRV-0122 |  | Isolation stricte des organisations
+[ ] SRV-0124 |  | Isolation des dossiers sensibles
+[ ] SRV-0125 |  | Pièce comptable non supprimable silencieusement
+[ ] SRV-0126 |  | Idempotence des encaissements
+[ ] SRV-0128 |  | Barèmes versionnés à date effet
+[ ] SRV-0130 |  | Conflits concurrentiels
+[ ] SRV-0132 |  | Téléchargement sécurisé par mandat
+[ ] SRV-0136 |  | Sauvegardes et reprise
+[ ] SRV-0137 |  | Traçabilité des actions critiques
+[ ] SRV-0138 |  | Authentification multi-facteurs, gestion sessions, jetons, réinitialisation sécurisée
+[ ] SRV-0139 |  | Séparation stricte organisations/établissements/cohortes, aucun accès croisé
+[ ] SRV-0140 |  | RBAC + ABAC côté serveur, par dossier, module, champ, action, entité
+[ ] SRV-0141 |  | Mandat client signé/accepté, scope, échéance, révocation, journal consultation
+[ ] SRV-0142 |  | Accès aux cohortes autorisées seulement, agrégats anonymisés; cellule petite masquée
+[ ] SRV-0144 |  | Comptabilisation immuable après validation, écritures équilibrées, journal de correction
+[ ] SRV-0145 |  | Import incrémental, idempotency_key, curseurs, offsets, outbox, événements versionnés
+[ ] SRV-0146 |  | Clôture par entité et exercice, snapshot, rapprochement, corrections post-clôture traçables
+[ ] SRV-0147 |  | Montants Decimal, devise, conversion scénarisée séparée du taux réel
+[ ] SRV-0148 |  | Secrétisation des données salariés, rôles stricts, bulletins chiffrés, rétention
+[ ] SRV-0149 |  | Source officielle, version, dates d’effet, date contrôle, approbateur, état non couvert
+[ ] SRV-0150 |  | Préférences et désinscription, journal des consentements, édition approuvée
+[ ] SRV-0151 |  | Filtre d’accès appliqué avant classement et agrégation; index sécurisé
+[ ] SRV-0152 |  | FSM sans IA, catalogue intents, templates audités, aucun texte généré
+[ ] SRV-0153 |  | Stockage chiffré, antivirus, hash, ACL, signature URL, purge contrôlée
+[ ] SRV-0154 |  | Événements append-only, correlation_id, acteur, source, ancienne/nouvelle version
+[ ] SRV-0155 |  | CSV/XLSX/PDF/JSON asynchrones, ACL, scope, filigrane, audit
+[ ] SRV-0156 |  | OpenAPI, pagination, clé idempotence, erreur stable, quotas
+[ ] SRV-0157 |  | Protection OWASP, chiffrement en transit/repos, secret manager, sauvegardes
+[ ] SRV-0158 |  | Métriques, traces, alertes jobs, détection anomalies synchronisation
+[ ] SRV-0159 |  | RPO/RTO validés, procédure restauration, test de reprise
+[ ] SRV-0160 |  | Contrats, due diligence, registre sous-traitants, périmètre délégué
+[ ] SRV-0161 |  | Gating des modules exécution: licences, contrats, consentement, statut de conformité
+[ ] SRV-0162 |  | Tests de régression formule/regle, jeux d’essais publiés, couverture et recette
+[ ] SRV-0163 |  | Règles de progression, versions quiz, attestations internes non accréditées
+[ ] SRV-0164 |  | Groupes isolés, pseudonymisation, suppression/opt-out, seuil minimisation
+[ ] SRV-0165 |  | Feature flags par persona, statuts juridiques, versions, flux de migration
+[ ] SRV-0166 |  | Vérification signature, retry/backoff, idempotence, accusé réception
+[ ] SRV-0167 |  | Dépendances/événements de tâches, contrôle version, approbations
+[ ] SRV-0168 |  | Services Socle entreprise & identité : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0169 |  | Services Pilotage financier professionnel : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0170 |  | Services Libéral Pro : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0172 |  | Services Startup Factory : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0173 |  | Services MicroPilot : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0179 |  | Services Financement participatif — préparation : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0180 |  | Services ERP PME/PMI : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0182 |  | Services Gestion RH : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0185 |  | Services Portail partenaires & institutions : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0186 |  | Services Formation & progression : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0187 |  | Services Réglementation & veille : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0188 |  | Services Newsletter personnalisée : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0189 |  | Services Copilote sans IA : transactions, validations, permissions, audit, imports, exports, états de période
+[ ] SRV-0190 |  | Ségrégation des objets des trois verticales
+[ ] SRV-0191 |  | Création transactionnelle et idempotente
+[ ] SRV-0192 |  | Moteur règles daté à double validation humaine
+[ ] SRV-0194 |  | Valeurs monétaires décimales et cours horodatés
+[ ] SRV-0195 |  | Conservation des quantités, rapprochement et coût par lot
+[ ] SRV-0198 |  | Matrice documentée version/lieu, non conseil juridique
+[ ] SRV-0200 |  | Partage limité au projet et mandat
+[ ] SRV-0202 |  | Documents chiffrés, anti-malware, signature empreinte
+[ ] SRV-0203 |  | Agrégats par évènement confirmé et horizon
+[ ] SRV-0204 |  | Index autorisé, pagination et quotas
+[ ] SRV-0205 |  | Intents à menus, aucune intelligence artificielle
+[ ] SRV-0206 |  | Versionnement optimiste et reprise sans écrasement
+[ ] SRV-0207 |  | Métriques événements, erreurs et durée des traitements
+[ ] SRV-0208 |  | Sauvegarde chiffrée, restauration testée
+[ ] SRV-0209 |  | Export tenant filtré, journalisé, source et version
+
+--- REC — Recherches : 143 sur 224 sans trace dans l'application ---
+[ ] REC-003 |  | Recherche de clients et fournisseurs — Tiers, identifiants, factures, retards, dépendance
+[ ] REC-006 |  | Recherche de simulateurs — Tous simulateurs d’activité, trésorerie, financement et industrie
+[ ] REC-007 |  | Recherche de financements — Familles et offres vérifiées des partenaires
+[ ] REC-008 |  | Recherche de tâches et alertes — Actions, échéances, incidents, responsables
+[ ] REC-009 |  | Recherche de segments et expérimentations — Segments, hypothèses, preuves et jalons de start-up
+[ ] REC-010 |  | Recherche stock et approvisionnement — Articles, lots, ruptures, fournisseurs et mouvements
+[ ] REC-011 |  | Recherche production industrielle — OF, lignes, composants, incidents, nomenclatures
+[ ] REC-012 |  | Recherche d’indicateurs et formules — Définitions, numérateurs, périodes et tableaux de bord
+[ ] REC-018 |  | Marchés et instruments pédagogiques
+[ ] REC-019 |  | Forum communautaire
+[ ] REC-021 |  | Recherche générale
+[ ] REC-024 |  | Recherche réglementaire
+[ ] REC-029 |  | Recherche campagnes participatives
+[ ] REC-030 |  | Recherche veille/newsletters
+[ ] REC-032 |  | Recherche de identite et statut
+[ ] REC-033 |  | Recherche de clients missions et affaires
+[ ] REC-034 |  | Recherche de planification et feuille de route
+[ ] REC-035 |  | Recherche de execution et operations
+[ ] REC-036 |  | Recherche de finances des projets
+[ ] REC-037 |  | Recherche de performance et conformite
+[ ] REC-038 |  | Recherche de alertes risques et actions
+[ ] REC-039 |  | Recherche de cloture et rapport mensuels
+[ ] REC-040 |  | Recherche de portefeuille des projets professions liberales
+[ ] REC-041 |  | Recherche de execution kanban professions liberales
+[ ] REC-042 |  | Recherche de calendrier et dependances professions liberales
+[ ] REC-043 |  | Recherche de budget et cout final estime professions liberales
+[ ] REC-044 |  | Recherche de jalons livrables et preuves professions liberales
+[ ] REC-045 |  | Recherche de ressources charges et temps professions liberales
+[ ] REC-046 |  | Recherche de risques et demandes de modification professions liberales
+[ ] REC-048 |  | Recherche de identite et statut
+[ ] REC-049 |  | Recherche de clients missions et affaires
+[ ] REC-050 |  | Recherche de planification et feuille de route
+[ ] REC-051 |  | Recherche de execution et operations
+[ ] REC-052 |  | Recherche de finances des projets
+[ ] REC-053 |  | Recherche de performance et conformite
+[ ] REC-054 |  | Recherche de alertes risques et actions
+[ ] REC-055 |  | Recherche de cloture et rapport mensuels
+[ ] REC-057 |  | Recherche de execution kanban auto entrepreneurs
+[ ] REC-058 |  | Recherche de calendrier et dependances auto entrepreneurs
+[ ] REC-059 |  | Recherche de budget et cout final estime auto entrepreneurs
+[ ] REC-060 |  | Recherche de jalons livrables et preuves auto entrepreneurs
+[ ] REC-061 |  | Recherche de ressources charges et temps auto entrepreneurs
+[ ] REC-062 |  | Recherche de risques et demandes de modification auto entrepreneurs
+[ ] REC-063 |  | Recherche de accueil startups et porteurs de startup
+[ ] REC-064 |  | Recherche de identite et statut
+[ ] REC-065 |  | Recherche de clients missions et affaires
+[ ] REC-066 |  | Recherche de planification et feuille de route
+[ ] REC-067 |  | Recherche de execution et operations
+[ ] REC-068 |  | Recherche de finances des projets
+[ ] REC-069 |  | Recherche de performance et conformite
+[ ] REC-070 |  | Recherche de alertes risques et actions
+[ ] REC-071 |  | Recherche de cloture et rapport mensuels
+[ ] REC-072 |  | Recherche de portefeuille des projets startups et porteurs de startup
+[ ] REC-073 |  | Recherche de execution kanban startups et porteurs de startup
+[ ] REC-074 |  | Recherche de calendrier et dependances startups et porteurs de startup
+[ ] REC-075 |  | Recherche de budget et cout final estime startups et porteurs de startup
+[ ] REC-076 |  | Recherche de jalons livrables et preuves startups et porteurs de startup
+[ ] REC-077 |  | Recherche de ressources charges et temps startups et porteurs de startup
+[ ] REC-078 |  | Recherche de risques et demandes de modification startups et porteurs de startup
+[ ] REC-079 |  | Recherche de accueil pme et pmi
+[ ] REC-080 |  | Recherche de identite et statut
+[ ] REC-081 |  | Recherche de clients missions et affaires
+[ ] REC-082 |  | Recherche de planification et feuille de route
+[ ] REC-083 |  | Recherche de execution et operations
+[ ] REC-084 |  | Recherche de finances des projets
+[ ] REC-085 |  | Recherche de cloture et rapport mensuels
+[ ] REC-087 |  | Recherche de execution kanban pme et pmi
+[ ] REC-090 |  | Recherche de jalons livrables et preuves pme et pmi
+[ ] REC-091 |  | Recherche de ressources charges et temps pme et pmi
+[ ] REC-092 |  | Recherche de risques et demandes de modification pme et pmi
+[ ] REC-093 |  | Recherche de assistant de creation de projet
+[ ] REC-094 |  | Recherche de revue mensuelle du projet
+[ ] REC-095 |  | Recherche de connexion
+[ ] REC-099 |  | Recherche de equipe et invitations
+[ ] REC-100 |  | Recherche de droits et perimetres
+[ ] REC-104 |  | Recherche de clients et commanditaires
+[ ] REC-107 |  | Recherche de detail facture
+[ ] REC-108 |  | Recherche de affecter un paiement
+[ ] REC-109 |  | Recherche de saisir depense
+[ ] REC-114 |  | Recherche de recherche reglementaire
+[ ] REC-115 |  | Recherche de fiche regle reglementaire
+[ ] REC-117 |  | Recherche de cloture financiere mensuelle
+[ ] REC-118 |  | Recherche de rapports et tendances
+[ ] REC-121 |  | Recherche de chatbot et copilote guides
+[ ] REC-126 |  | Recherche de edition facture professionnelle
+[ ] REC-128 |  | Recherche de echeancier et reglements
+[ ] REC-129 |  | Recherche de portail client et relances
+[ ] REC-131 |  | Recherche de journaux et ecritures
+[ ] REC-134 |  | Recherche de cloture comptable mensuelle
+[ ] REC-136 |  | Recherche de catalogue articles et nomenclatures
+[ ] REC-137 |  | Recherche de achats et commandes fournisseurs
+[ ] REC-138 |  | Recherche de receptions et stocks
+[ ] REC-140 |  | Recherche de ventes et expeditions
+[ ] REC-142 |  | Recherche de parametrage de paie
+[ ] REC-143 |  | Recherche de elements variables de paie
+[ ] REC-144 |  | Recherche de calcul et validation bulletins
+[ ] REC-147 |  | Recherche de dossier salarie securise
+[ ] REC-148 |  | Recherche de contrats et avenants
+[ ] REC-150 |  | Recherche de temps pointage et capacites
+[ ] REC-151 |  | Recherche de competences et formations
+[ ] REC-152 |  | Recherche de recrutement et integration
+[ ] REC-153 |  | Recherche de portefeuille et selection projet
+[ ] REC-154 |  | Recherche de budget projet detaille
+[ ] REC-156 |  | Recherche de planification et dependances
+[ ] REC-157 |  | Recherche de risques et problemes
+[ ] REC-158 |  | Recherche de feuilles de temps et couts
+[ ] REC-160 |  | Recherche de diagnostic besoin professionnel
+[ ] REC-163 |  | Recherche de suivi demande financeur
+[ ] REC-164 |  | Recherche de portefeuille clients du cabinet
+[ ] REC-165 |  | Recherche de imports et correspondances client
+[ ] REC-166 |  | Recherche de revue et cloture client
+[ ] REC-169 |  | Recherche de inscriptions et participation
+[ ] REC-170 |  | Recherche de evaluations et competences
+[ ] REC-171 |  | Recherche de tableau de bord institutionnel
+[ ] REC-172 |  | Recherche de catalogue formations metiers
+[ ] REC-173 |  | Recherche de plan de progression organisation
+[ ] REC-174 |  | Recherche de bibliotheque reglementaire
+[ ] REC-176 |  | Recherche de veille reglementaire qualifiee
+[ ] REC-177 |  | Recherche de centre des lettres d information
+[ ] REC-178 |  | Recherche de editeur bulletin reglementaire
+[ ] REC-181 |  | Recherche de recherche formalites et lois
+[ ] REC-182 |  | Recherche de assistant guide deterministe
+[ ] REC-183 |  | Recherche de editeur faq et scenarios copilote
+[ ] REC-186 |  | Recherche de clotures et instantanes mensuels
+[ ] REC-187 |  | Recherche de centre exports et archives
+[ ] REC-192 |  | Recherche de risques contreparties et change
+[ ] REC-193 |  | Recherche de voyages et operations
+[ ] REC-194 |  | Recherche de conformite marchandises
+[ ] REC-195 |  | Recherche de suivi multidevise
+[ ] REC-196 |  | Recherche de preparation campagne participative
+[ ] REC-197 |  | Recherche de diligence campagne
+[ ] REC-199 |  | Recherche de tracabilite de mise en relation
+[ ] REC-200 |  | Recherche de intermediation boursiere externe
+[ ] REC-201 |  | Recherche de catalogue de titres fictifs
+[ ] REC-202 |  | Recherche de ordres simules
+[ ] REC-203 |  | Recherche de allocation et risque pedagogique
+[ ] REC-204 |  | Recherche universelle
+[ ] REC-207 |  | Recherche documentaire
+[ ] REC-208 |  | Recherche réglementaire
+[ ] REC-209 |  | Recherche de simulateurs
+[ ] REC-210 |  | Recherche de financements
+[ ] REC-212 |  | Recherche de segments et expérimentations
+[ ] REC-215 |  | Recherche d’indicateurs et formules
+
+--- PAR — Étapes de parcours : 30 sur 199 sans trace dans l'application ---
+[ ] PAR-0028 | PME | 
+[ ] PAR-0043 | PMI | 9 Approvisionner
+[ ] PAR-0048 | Profession libérale | Facturer et encaisser
+[ ] PAR-0049 | Profession libérale | Mesurer la rentabilité
+[ ] PAR-0050 | Profession libérale | Gérer ses projets
+[ ] PAR-0055 | Auto-entrepreneur | Piloter les charges
+[ ] PAR-0056 | Auto-entrepreneur | Rester conforme
+[ ] PAR-0057 | Auto-entrepreneur | Progresser et financer
+[ ] PAR-0058 | Start-uppeur | Définir le problème
+[ ] PAR-0059 | Start-uppeur | Valider le marché
+[ ] PAR-0060 | Start-uppeur | Construire le projet
+[ ] PAR-0061 | Start-uppeur | Piloter exécution
+[ ] PAR-0066 | Startup | Protéger trésorerie
+[ ] PAR-0067 | Startup | Piloter produit
+[ ] PAR-0069 | Startup | Clôturer et partager
+[ ] PAR-0070 | Micro-entreprise | Paramétrer activité
+[ ] PAR-0071 | Micro-entreprise | Configurer produits
+[ ] PAR-0072 | Micro-entreprise | Vendre et facturer
+[ ] PAR-0074 | Micro-entreprise | Gérer un projet
+[ ] PAR-0075 | Micro-entreprise | Financer et clôturer
+[ ] PAR-0078 | PME | Analyser finances
+[ ] PAR-0079 | PME | Prévoir et financer
+[ ] PAR-0080 | PME | Piloter projets
+[ ] PAR-0081 | PME | Clôturer & partager
+[ ] PAR-0082 | PMI | Préparer usine
+[ ] PAR-0083 | PMI | Structurer nomenclatures
+[ ] PAR-0086 | PMI | Exécuter projets
+[ ] PAR-0087 | PMI | Décider et clôturer
+[ ] PAR-0093 | RH | Former et progresser
+[ ] PAR-0121 | Start-uppeur; Startup | 05. Prototype et jalons
+
+--- DEC — Décisions : 9 sur 18 sans trace dans l'application ---
+[ ] DEC-002 |  | Import CSV/XLSX par schéma; mapping compte source→ catégorie financière SCF approuvé; équilibrage et rapprochement bloquant.
+[ ] DEC-003 |  | 37 calculs restants formalisés dans l'onglet 12; source, période, zéro et version obligatoires; tout autre doute déclenche NON_CALCULABLE.
+[ ] DEC-004 |  | Contrat d'hypothèse isolée: ID simulation, entrées typées et unités, période, version de formule, source et sorties, sans journal opérationnel.
+[ ] DEC-006 |  | 4 077 champs avec type, condition, validation, clé API, unité, confidentialité et origine; 12 anomalies de type corrigées.
+[ ] DEC-007 |  | Architecture 3 environnements dev/recette/prod; migration DB, sauvegardes, pipeline CI, métriques, surveillance et plan de retour arrière.
+[ ] DEC-009 |  | Catalogue daté d'offres, garanties, frais, agréments vérifiés et référence partenaire; aucune offre affichée comme disponible si périmée.
+[ ] DEC-010 |  | Dictionnaire d'intentions/filtres, regex exactes/synonymes validés, arbre de dialogue, gabarits et autorisation des fonctions.
+[ ] DEC-011 |  | Contrat données: source, horodatage, version, preuve, finalité, droit, niveau confirmation, durée conservation et révocation.
+[ ] DEC-012 |  | Machine d'états: devis→facture→paiement/avoir; numéro immuable après émission, idempotence et événements exactement une fois logiquement.
+
+--- DRT — Droits : 6 sur 37 sans trace dans l'application ---
+[ ] DRT-009 |  | Courtier / intermédiaire
+[ ] DRT-022 |  | Gestionnaire partenaire
+[ ] DRT-023 |  | Formateur/mentor
+[ ] DRT-026 |  | Administrateur plateforme
+[ ] DRT-033 |  | Transitaire ou logisticien invité
+[ ] DRT-037 |  | Contrôleur projet indépendant
+
+--- TDB — Tableaux de bord : 3 sur 136 sans trace dans l'application ---
+[ ] TDB-103 | FIN | Risque contractuel
+[ ] TDB-117 | CIP | Diligences
+[ ] TDB-119 | BRO | Mise en relation
+
+--- FAC — Cycle facture : 2 sur 17 sans trace dans l'application ---
+[ ] FAC-005 | PME; PMI | Solder automatiquement sur allocation
+[ ] FAC-017 | Diaspora | Valider dépense et justificatif

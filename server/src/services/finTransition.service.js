@@ -238,6 +238,10 @@ export async function transitionView(prisma, ctx, now = new Date()) {
       : null,
     feuillesOuvertes: [...new Set(items.map((i) => i.target))],
     peutModifier: ctx.permissions.includes('transition.write'),
+    // AE correctifs T12: the statuses the organisation evolved to, and what the decision may choose.
+    historique: await statusChanges(prisma, ctx.business),
+    evolutions: targets.filter((key) => EVOLUTION_TARGETS[key]),
+    espaceApres: publicAfter(profile),
   };
 }
 
@@ -339,3 +343,90 @@ export async function simulateTransition(prisma, ctx, body) {
     parcours: [current, ...targetsOf(current)].map((key) => pathOf(key, inputs, r)),
   };
 }
+
+// ---- AE correctifs T12 (2026-12-20): the status evolved on the same organisation -------------------------------------
+// The decision of the user: « la même organisation à qui on fait évoluer son statut ». What each target becomes: its
+// public (its modules), its form on the organisation file and its tax regime (DEFAULTS, to validate: an individual
+// moves to the micro-enterprise / TPE public; a company to the PME public, whose books are the SCF ones).
+export const EVOLUTION_TARGETS = {
+  personne_physique_ifu: { legalForm: 'micro_entreprise', taxRegime: 'ifu' },
+  personne_physique_reel: { legalForm: 'micro_entreprise', taxRegime: 'irg' },
+  eurl: { legalForm: 'entreprise', taxRegime: 'reel' },
+  sarl: { legalForm: 'entreprise', taxRegime: 'reel' },
+  snc: { legalForm: 'entreprise', taxRegime: 'irg' },
+  spas: { legalForm: 'entreprise', taxRegime: 'reel' },
+  spa: { legalForm: 'entreprise', taxRegime: 'reel' },
+};
+// The space the organisation moves to follows its size (loi 17-02 du 10/01/2017, art. 5–10): a very small enterprise
+// (TPE: fewer than 10 people and a turnover under 40 million DA) is a micro-entreprise; above, a PME. The headcount
+// and the turnover come from the transition profile (unknown → the usual case of an AE that grows: a TPE).
+export const TPE_MAX_HEADCOUNT = 9;
+export const TPE_MAX_REVENUE = 4_000_000_000; // 40 000 000 DA, in centimes
+export const publicAfter = (profile) => ((profile?.headcount ?? 0) > TPE_MAX_HEADCOUNT || (profile?.annualRevenue ?? 0) > TPE_MAX_REVENUE ? 'PUB-06' : 'PUB-05');
+const monthStart = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+const ym = (d) => d.toISOString().slice(0, 7);
+
+/**
+ * AE correctifs §7 « Passage niveau supérieur » and T12: « changer statut/parcours après décision ; archive AE, transfert
+ * contrôlé des soldes ouverts, aucune duplication facture/CA/paiement ; rapport/passeport AE avant date de transition,
+ * nouveau parcours ensuite » — « ne pas basculer rétroactivement ni modifier l'historique ».
+ *
+ * The owner confirms the decision and its reason; the new status applies from a date of the current month (never
+ * earlier, never later than today). Every full month before it is closed (the AE history cannot be changed any more);
+ * the invoices, payments and balances still open simply carry on — nothing is copied, so nothing is counted twice. The
+ * change is kept (from, to, date, reason, who) and the register reads the years before it under the old regime.
+ */
+export async function evolveStatus(prisma, ctx, body, now = new Date()) {
+  const { business } = ctx;
+  if (ctx.member?.role !== 'owner') throw new HttpError(403, 'Only the owner changes the status', { reason: 'ownerOnly' });
+  if (body.confirm !== true) throw new HttpError(422, 'The owner confirms the decision', { reason: 'confirmationRequired' });
+  const profile = await load(prisma, ctx);
+  const current = profile?.currentStatus ?? DEFAULT_STATUS_OF_PUBLIC[business.publicKey] ?? null;
+  if (!current) throw new HttpError(422, 'This organisation has no status to evolve from', { reason: 'noCurrentStatus' });
+  if (!targetsOf(current).includes(body.target) || !EVOLUTION_TARGETS[body.target]) throw new HttpError(422, 'Not a structure this status moves to', { reason: 'targetNotAllowed', allowed: targetsOf(current) });
+  const effectiveAt = new Date(`${body.effectiveAt}T00:00:00.000Z`);
+  if (effectiveAt < monthStart(now) || effectiveAt > now) throw new HttpError(422, 'The change applies from a date of the current month, not later than today', { reason: 'effectiveDateOutOfRange' });
+  const closedThere = await prisma.finLedgerPeriod.findFirst({ where: { businessId: business.id, status: 'closed', period: ym(effectiveAt) } });
+  if (closedThere) throw new HttpError(409, 'This period is closed', { reason: 'periodClosed', period: ym(effectiveAt) });
+  const to = { ...EVOLUTION_TARGETS[body.target], publicKey: publicAfter(profile) };
+  // The full months before the date, from the organisation's first month: closed (its history is the AE's).
+  const [firstDoc, firstMove] = await Promise.all([
+    prisma.finBusinessDocument.findFirst({ where: { businessId: business.id, deletedAt: null }, orderBy: { issuedAt: 'asc' }, select: { issuedAt: true } }),
+    prisma.finBusinessOwnerMove.findFirst({ where: { businessId: business.id, deletedAt: null }, orderBy: { movedAt: 'asc' }, select: { movedAt: true } }),
+  ]);
+  const first = new Date(Math.min(new Date(business.createdAt).getTime(), firstDoc ? new Date(firstDoc.issuedAt).getTime() : Infinity, firstMove ? new Date(firstMove.movedAt).getTime() : Infinity));
+  const months = [];
+  for (let m = monthStart(first); m < monthStart(effectiveAt); m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) months.push(ym(m));
+  const existing = months.length ? await prisma.finLedgerPeriod.findMany({ where: { businessId: business.id, period: { in: months } } }) : [];
+  const change = await prisma.$transaction(async (tx) => {
+    for (const period of months) {
+      const row = existing.find((r) => r.period === period);
+      const data = { status: 'closed', closedById: ctx.member.userId, closedAt: now };
+      if (!row) await tx.finLedgerPeriod.create({ data: { businessId: business.id, period, ...data } });
+      else if (row.status !== 'closed') await tx.finLedgerPeriod.update({ where: { id: row.id }, data });
+    }
+    const created = await tx.finBusinessStatusChange.create({
+      data: {
+        businessId: business.id,
+        fromPublic: business.publicKey ?? null,
+        toPublic: to.publicKey,
+        fromStatus: current,
+        toStatus: body.target,
+        fromRegime: business.taxRegime ?? null,
+        toRegime: to.taxRegime,
+        fromLegalForm: business.legalForm ?? null,
+        toLegalForm: to.legalForm,
+        effectiveAt,
+        reason: body.reason.trim(),
+        byUserId: ctx.member.userId,
+      },
+    });
+    await tx.finBusiness.update({ where: { id: business.id }, data: { publicKey: to.publicKey, legalForm: to.legalForm, taxRegime: to.taxRegime } });
+    await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'status.evolved', objectType: 'business', objectId: business.id, details: { from: current, to: body.target, effectiveAt: body.effectiveAt, reason: body.reason.trim() } });
+    return created;
+  });
+  return { changement: change, moisClotures: months.length };
+}
+
+/** The status changes of the organisation, oldest first. */
+export const statusChanges = (prisma, business) => prisma.finBusinessStatusChange.findMany({ where: { businessId: business.id }, orderBy: { effectiveAt: 'asc' } });

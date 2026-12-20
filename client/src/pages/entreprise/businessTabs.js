@@ -1,4 +1,4 @@
-import { Archive, ArrowUpRight, BadgeCent, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Landmark, Lightbulb, ReceiptText, ShieldAlert, ShieldCheck, UserCog, Users, Wallet, Wrench } from 'lucide-react';
+import { Archive, ArrowUpRight, BadgeCent, Compass, FileSpreadsheet, PieChart, Boxes, ShoppingCart, Briefcase, Building2, Calculator, Factory, FileBadge, FolderKanban, Gauge, Globe2, Handshake, House, Landmark, Lightbulb, ReceiptText, ShieldAlert, ShieldCheck, UserCog, Users, Wallet, Wrench } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 
@@ -108,7 +108,8 @@ const TAB_GROUPS_BY_PUBLIC = {
   // 09_FINCLUDIA_Diaspora: the projects in Algeria and the patrimony, then their financing.
   'PUB-10': [
     { key: 'welcome', tabs: ['home'] },
-    { key: 'diaspora', tabs: ['projects', 'patrimony'] },
+    // test.txt D1: « Investir en Algérie » (ECR-0379).
+    { key: 'diaspora', tabs: ['projects', 'invest', 'patrimony'] },
     { key: 'financing', tabs: ['funding'] },
     { key: 'pilotage', tabs: ['steer', 'reports', 'tools', 'watch'] },
     ORGANISATION,
@@ -146,6 +147,7 @@ export const TAB_ICONS = {
   risks: ShieldCheck,
   // R42: the diaspora's patrimony, a part of its own (it was under the projects).
   patrimony: Landmark,
+  invest: Compass,
   // ECR-0051 (2026-12-07): the move to a larger structure (PUB-02, PUB-08).
   transition: ArrowUpRight,
   company: FileBadge,
@@ -166,6 +168,7 @@ export const TAB_SLUGS = {
   trade: 'import-export',
   projects: 'projets',
   patrimony: 'patrimoine',
+  invest: 'investir',
   funding: 'financement',
   hr: 'rh',
   payroll: 'paie',
@@ -187,14 +190,14 @@ export const PROJECT_SPACE_HOME = '/projets';
 // space; the professional space has the rest.
 // R27: import-export too for the PME and the PMI (their public's modules decide).
 // R41-04 (2026-12-09): the projects too for the Micro-entreprise, the PME and the PMI (their modules decide).
-const ONLY_INTERNATIONAL = [];
+const ONLY_INTERNATIONAL = ['invest'];
 const ONLY_PROFESSIONAL = ['validation'];
 export const tabsOfSpace = (space) => Object.keys(TAB_ICONS).filter((key) => (space === 'international' ? !ONLY_PROFESSIONAL.includes(key) : !ONLY_INTERNATIONAL.includes(key)));
 
 // R25-01 (2026-12-02): the parts that are modules of a public
 // (server: constants/finPublicModules.js). The others — home, budget and
 // cash, tools, regulatory watch, file, team — belong to every public.
-export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'patrimony', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
+export const MODULE_TABS = ['validation', 'sales', 'purchasing', 'analytics', 'stock', 'production', 'trade', 'projects', 'patrimony', 'invest', 'funding', 'hr', 'payroll', 'accounting', 'transition'];
 // The parts a public names in its own words (business.pilot.tabsByPublic).
 const OWN_LABELS = {
   'PUB-01': ['sales', 'accounting', 'steer', 'funding'],
@@ -228,6 +231,8 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
     can('org.read') && 'projects',
     // R42: the diaspora's patrimony (PUB-10).
     can('patrimony.read') && 'patrimony',
+    // test.txt D1: « Investir en Algérie », with the diaspora's module (every member reads it).
+    can('org.read') && 'invest',
     // Lot G: partners and crowdfunding; human resources without payroll.
     can('org.read') && 'funding',
     can('hr.read') && 'hr',
@@ -255,7 +260,9 @@ export function allowedTabs(space, permissions = [], hasBusiness = true, modules
     (can('members.manage') || can('journal.read')) && 'team',
   ].filter(Boolean);
   const ofSpace = tabsOfSpace(space);
-  const ofPublic = (key) => !Array.isArray(modules) || modules.length === 0 || !MODULE_TABS.includes(key) || modules.includes(key);
+  // test.txt D1: « Investir en Algérie » comes with the diaspora's patrimony module.
+  const moduleOf = (key) => (key === 'invest' ? 'patrimony' : key);
+  const ofPublic = (key) => !Array.isArray(modules) || modules.length === 0 || !MODULE_TABS.includes(key) || modules.includes(moduleOf(key));
   return tabs.filter((key) => ofSpace.includes(key) && ofPublic(key));
 }
 

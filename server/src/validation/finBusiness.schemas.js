@@ -286,8 +286,24 @@ export const createPaymentSchema = z
     receivedAt: dayDate,
     method: z.enum(BUSINESS_PAYMENT_METHODS).optional().nullable(),
     note: optionalText(300),
+    // AE correctifs §3: the bank reference of the payment — refused a second time (no double).
+    reference: z.string().trim().min(1).max(60).optional(),
   })
   .strict();
+// AE correctifs §3 (2026-12-20): one payment shared between several invoices.
+export const groupedPaymentSchema = z
+  .object({
+    value: positiveAmount,
+    currency,
+    receivedAt: dayDate,
+    method: z.enum(BUSINESS_PAYMENT_METHODS).optional().nullable(),
+    note: optionalText(300),
+    reference: z.string().trim().min(1).max(60).optional(),
+    allocations: z.array(z.object({ documentId: z.string().uuid(), value: positiveAmount }).strict()).min(1).max(50),
+  })
+  .strict()
+  .refine((b) => new Set(b.allocations.map((a) => a.documentId)).size === b.allocations.length, { message: 'One share per invoice', path: ['allocations'] })
+  .refine((b) => b.allocations.reduce((sum, a) => sum + a.value, 0) === b.value, { message: 'The shares add up to the payment', path: ['allocations'] });
 
 export const dashboardQuerySchema = z.object({ from: isoDate.optional(), to: isoDate.optional() }).strict();
 // test.txt I.8: a value entered for an indicator the platform does not compute (valeur null removes it).
@@ -464,6 +480,8 @@ const projectSpaceFields = {
   // test.txt B5: the rest to do not yet committed, and the analytic key (a cost centre of the organisation).
   remainingToDo: amount.optional().nullable(),
   costCenterId: z.string().uuid().optional().nullable(),
+  // test.txt D2: the initial working capital the project needs on top of its budget.
+  initialWorkingCapital: amount.optional().nullable(),
 };
 
 export const createProjectSchema = z
@@ -584,6 +602,26 @@ export const updateProjectSchema = z
     status: z.enum(PROJECT_STATUSES).optional(),
     note: optionalText(300),
   })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
+
+// test.txt D2 (2026-12-20): a source of the project's financing plan.
+const FUNDING_KINDS = ['apport_devises', 'apport_dinars', 'associe', 'credit', 'islamique', 'leasing', 'aide_publique', 'autre'];
+const fundingFields = {
+  kind: z.enum(FUNDING_KINDS),
+  label: shortText(160),
+  amount: amount.refine((v) => v > 0, 'A source is a positive amount'),
+  currency,
+  ...rateFields,
+  status: z.enum(['planned', 'confirmed', 'received']),
+  expectedAt: dayDate.optional().nullable(),
+  annualCostRate: z.number().min(0).max(1).optional().nullable(),
+  durationMonths: z.number().int().min(1).max(360).optional().nullable(),
+  note: optionalText(300),
+};
+export const projectFundingSchema = z.object(fundingFields).strict();
+export const updateProjectFundingSchema = z
+  .object(Object.fromEntries(Object.entries(fundingFields).map(([k, v]) => [k, v.optional()])))
   .strict()
   .refine((body) => Object.keys(body).length > 0, { message: 'Nothing to change' });
 
@@ -851,6 +889,8 @@ export const ledgerChartSchema = z.object({ content: fileContent }).strict();
 export const ledgerAccountSchema = z.object({ code: accountCode, label: shortText(160) }).strict();
 export const ledgerMappingSchema = z.object({ account: accountCode.nullable().or(z.literal('')) }).strict();
 export const ledgerPeriodSchema = z.object({ reason: optionalText(300) }).strict();
+// AE correctifs T11: the auto-entrepreneur closes its year after confirming it, reopens it with a reason.
+export const aeClosingSchema = z.object({ confirm: z.literal(true).optional(), reason: z.string().trim().min(3).max(300).optional() }).strict();
 export const ledgerBankCheckSchema = z.object({ account: accountCode, checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), statementBalance: z.number().int().min(-MAX_STORED_AMOUNT).max(MAX_STORED_AMOUNT), note: optionalText(300) }).strict();
 
 // ---- lot H: payroll access, HR, fixed assets, bank ----------------------------------------------
@@ -858,10 +898,16 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}/);
 export const payrollAccessSchema = z.object({ email: z.string().trim().email().max(254).nullable() }).strict();
 // R24: the tax side. A period is a year, a month (2026-03), a quarter (2026-T1) or (R45) a half-year (2026-S1).
 export const taxQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2100).optional(), format: z.enum(['json', 'csv']).optional() }).strict();
+// AE correctifs (2026-12-20): the register of a year, its management figures over a chosen period (from … to, both given).
+const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const registerQuerySchema = z
+  .object({ year: z.coerce.number().int().min(2000).max(2100).optional(), format: z.enum(['json', 'csv']).optional(), from: ymd.optional(), to: ymd.optional() })
+  .strict()
+  .refine((q) => (q.from === undefined) === (q.to === undefined) && (!q.from || q.from <= q.to), { message: 'from and to go together, from first' });
 // 2026-12-20: the owner's own money in and out of the activity, and its professional account.
 export const ownerMoveSchema = z
   .object({
-    kind: z.enum(['solde_initial', 'apport', 'retrait']),
+    kind: z.enum(['solde_initial', 'apport', 'retrait', 'emprunt', 'remb_emprunt', 'interets', 'impot', 'cotisation', 'vers_caisse', 'vers_banque']),
     value: z.number().int().positive().max(MAX_STORED_AMOUNT),
     currency: z.string().regex(/^[A-Z]{3}$/),
     movedAt: dayDate,
@@ -1073,6 +1119,28 @@ export const firmMandateSchema = z
   })
   .strict();
 export const firmPieceAnswerSchema = z.object({ answer: z.string().trim().min(1).max(2000) }).strict();
+// 2026-12-20: the client's files (multipart text fields) and the thread, the firm's invitations.
+const duplicateReason = z.string().trim().min(3).max(300).optional();
+export const firmPieceFileFieldsSchema = z.object({ answer: z.string().trim().max(2000).optional(), duplicateReason }).strict();
+export const firmDepositFieldsSchema = z.object({ period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), duplicateReason }).strict();
+export const firmMessageSchema = z.object({ body: z.string().trim().min(1).max(4000), pieceId: z.string().uuid().nullable().optional() }).strict();
+export const firmInvitationSchema = z
+  .object({ email: z.string().trim().toLowerCase().email().max(254), entityName: shortText(160), contactName: z.string().trim().min(1).max(120).nullable().optional(), mission: shortText(240) })
+  .strict();
+// Accepting an invitation gives the mandate: the same scopes, dates and consent as a mandate, the firm being the one that invited.
+export const firmInvitationAnswerSchema = z
+  .object({
+    documents: z.boolean().optional(),
+    finance: z.boolean().optional(),
+    financing: z.boolean().optional(),
+    payroll: z.boolean().optional(),
+    filing: z.boolean().optional(),
+    purpose: shortText(240).optional(),
+    startsAt: isoDay.optional(),
+    endsAt: isoDay.nullable().optional(),
+    consent: z.literal(true).optional(),
+  })
+  .strict();
 export const firmDossierSchema = z
   .object({ dossierStatus: z.enum(['to_start', 'in_progress', 'review', 'done']).optional(), assignedMemberId: z.string().uuid().nullable().optional() })
   .strict()
@@ -1168,6 +1236,20 @@ export const aeFormalitiesSchema = z
 export const aeStepSchema = z.object({ done: z.boolean() }).strict();
 // R44-07: the publics of the référentiel retained, and the state of one action of its checklists.
 export const checklistPublicsSchema = z.object({ publics: z.array(z.enum(REFERENTIEL_PUBLICS)).min(1).max(MAX_CHECKLIST_PUBLICS) }).strict();
+// test.txt D1 (2026-12-20): ECR-0379 « Investir en Algérie » — its entries (CHP-03447 to CHP-03452, CHP-03558).
+export const investEntriesSchema = z
+  .object({
+    typeProjet: z.enum(['construction', 'immobilier', 'agriculture', 'commerce', 'industrie', 'services', 'autre']),
+    statut: z.enum(['idee', 'preparation', 'en_cours', 'realise']),
+    region: z.string().trim().min(1).max(160),
+    apport: z.number().int().min(0).max(MAX_STORED_AMOUNT),
+    devise: z.string().regex(/^[A-Z]{3}$/),
+    paysResidence: z.string().regex(/^[A-Z]{2}$/),
+    forme: z.string().regex(/^J\d{2}$/).optional().nullable(),
+    avantages: z.boolean().optional(),
+  })
+  .strict();
+export const investPieceSchema = z.object({ obtenue: z.boolean() }).strict();
 export const checklistFormSchema = z.object({ forme: z.enum(REFERENTIEL_FORMS).nullable() }).strict();
 // test.txt « partiel » (2026-12-19): a task of the organisation.
 export const orgTaskSchema = z

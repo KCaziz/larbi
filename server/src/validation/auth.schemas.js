@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LEGAL_FORMS } from '../constants/proIdentity.js';
-import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from '../constants/activityProfile.js';
+import { ACCOUNTING_REGIMES, ACTIVITY_NATURES, AE_STATUSES, CASNOS_STATUSES, DIASPORA_PROJECTS, FIRM_KINDS, HOLDER_SOCIAL, PROFILE_REGIMES, RESIDENCES, STARTUP_STAGES, TRADE_FLOWS, VAT_STATUSES } from '../constants/activityProfile.js';
 import { optionalNif, optionalNis, optionalSocialSecurity, optionalTradeRegister } from './fieldRules.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
@@ -41,6 +41,10 @@ export const activityProfileSchema = z
     profession: shortText(100),
     orderNumber: shortText(40),
     aeCard: shortText(40),
+    aeStatus: z.enum(AE_STATUSES).optional(),
+    aeCardAt: day.optional().nullable(),
+    aeCardEndAt: day.optional().nullable(),
+    casnosStatus: z.enum(CASNOS_STATUSES).optional(),
     microImportCard: shortText(40),
     stage: z.enum(STARTUP_STAGES).optional(),
     innovativeLabel: z.boolean().optional(),

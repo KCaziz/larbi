@@ -8,6 +8,7 @@ import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { EngagementLetter, FirmInvitations, PieceDeposit, PieceFileAnswer, Thread } from './FirmDossier.jsx';
 
 // R23 (2026-11-30): the organisation and its accounting firm (PRT-001,
 // DRT-020: « jamais d'accès sans mandat client »). The holder chooses a firm
@@ -80,6 +81,8 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
         </p>
       )}
 
+      <FirmInvitations canManage={canManage} onDone={data.reload} />
+
       {mandates.length === 0 ? (
         <p className="business-empty">{t('firm.orgNone')}</p>
       ) : (
@@ -102,6 +105,7 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
                   <X size={16} aria-hidden="true" /> {t('firm.revoke')}
                 </Button>
               )}
+              <EngagementLetter mandate={m} canManage={canManage} onDone={data.reload} />
 
               {m.pieces.length > 0 && (
                 <>
@@ -114,8 +118,16 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
                           {piece.dueAt ? ` · ${t('firm.due', { date: formatDate(i18n.language, piece.dueAt) })}` : ''}
                         </span>
                         <span className="business-document-state">{t(`firm.pieceStatus.${piece.status}`)}</span>
+                        {piece.origin === 'client' && <span className="inv-badge">{t('firm.files.depositedByClient')}</span>}
+                        {piece.vaultDocId && (
+                          <Button variant="ghost" onClick={() => api.openFile(`/fin/entreprise/cabinets/pieces/${piece.id}/fichier`).catch(() => window.alert(t('firm.files.openFailed')))}>
+                            {t('firm.files.open')}
+                          </Button>
+                        )}
                         {piece.note && <span className="inv-muted">{t('firm.note', { note: piece.note })}</span>}
                         {canAnswer && ['requested', 'anomaly'].includes(piece.status) && !m.revokedAt && (
+                          <>
+                          {m.documents && m.enVigueur && <PieceFileAnswer piece={piece} onDone={data.reload} />}
                           <span className="firm-row">
                             <label>
                               {fieldLabel(t('firm.orgAnswer'))}
@@ -125,12 +137,15 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
                               {t('firm.markProvided')}
                             </Button>
                           </span>
+                          </>
                         )}
                       </li>
                     ))}
                   </ul>
                 </>
               )}
+
+              {canAnswer && m.documents && m.enVigueur && !m.revokedAt && <PieceDeposit mandate={m} onDone={data.reload} />}
 
               {m.anomalies.length > 0 && (
                 <>
@@ -157,6 +172,7 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
                   ))}
                 </>
               )}
+              <Thread path={`/fin/entreprise/cabinets/mandats/${m.id}/messages`} side="client" canWrite={canAnswer && !m.revokedAt} />
             </li>
           ))}
         </ul>

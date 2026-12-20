@@ -16,7 +16,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
-import { Expense, Milestone, NewExpense, NewMilestone, ProjectReport, Shares } from '../entreprise/Diaspora.jsx';
+import { Expense, FundingPlan, Milestone, NewExpense, NewMilestone, ProjectReport, Shares } from '../entreprise/Diaspora.jsx';
 import { ProjectFx } from '../entreprise/ProjectFx.jsx';
 import { ProjectRisksSection } from '../entreprise/ProjectRisks.jsx';
 import { invoicingError } from '../entreprise/Invoicing.jsx';
@@ -448,6 +448,8 @@ function Dashboard({ project, org, has, run, members, lang }) {
       )}
       {printing && <ProjectReport project={project} business={org ?? {}} onDone={() => setPrinting(false)} />}
       <ProjectLinks links={project.rattachements} money={money} lang={lang} />
+      {/* test.txt D2 (2026-12-20): the financing plan — sources, gap, mix, calendar. */}
+      {has('funding') && <FundingPlan project={project} base={base} manage={manage} run={run} />}
       {has('fx') && <ProjectFx project={project} base={base} contribute={contribute} run={run} />}
       {manage && <Shares project={project} members={members} base={base} run={run} />}
     </section>

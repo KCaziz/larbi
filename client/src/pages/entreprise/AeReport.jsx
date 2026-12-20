@@ -75,6 +75,37 @@ export function AeReport({ business, onOpen }) {
         </tbody>
       </table>
 
+      {r.gestion && (
+        <table className="ledger-table ledger-official" id="ae-report-management">
+          <caption>{k('management')}</caption>
+          <tbody>
+            {rows([
+              ['encaisseNet', k('collectedNet'), money(r.gestion.caEncaisseNet)],
+              ['depensesNettes', k('expensesNet'), money(r.gestion.depensesNettes)],
+              ['marge', k('margin'), `${money(r.gestion.marge.montant)} (${r.gestion.marge.taux === null ? k('noRate') : `${String(r.gestion.marge.taux).replace('.', ',')} %`})`],
+              ['creances', k('receivables'), money(r.gestion.creances.reste)],
+              ['dettes', k('payables'), money(r.gestion.dettes.reste)],
+              ['apports', k('ownerMoney'), `${money(r.gestion.horsActivite.apport)} / ${money(-r.gestion.horsActivite.retrait)}`],
+              ['financement', k('loans'), `${money(r.gestion.horsActivite.emprunt)} / ${money(-r.gestion.horsActivite.remb_emprunt)}`],
+              ['obligations', k('paidObligations'), money(-(r.gestion.horsActivite.impot + r.gestion.horsActivite.cotisation + r.gestion.horsActivite.interets))],
+              ['excedent', k('surplus'), money(r.gestion.excedent)],
+              ['ouverture', k('cashOpening'), money(r.gestion.tresorerie.ouverture.total)],
+              ['flux', k('cashFlows'), `${money(r.gestion.tresorerie.entrees)} / ${money(-r.gestion.tresorerie.sorties)}`],
+              [
+                'fin',
+                k('cashEnd'),
+                k('cashEndLine', {
+                  total: money(r.gestion.tresorerie.fin.total),
+                  bank: money(r.gestion.tresorerie.fin.banque),
+                  till: money(r.gestion.tresorerie.fin.caisse),
+                  change: money(r.gestion.tresorerie.variation),
+                }),
+              ],
+            ])}
+          </tbody>
+        </table>
+      )}
+
       <table className="ledger-table ledger-official" id="ae-report-obligations">
         <caption>{k('obligations')}</caption>
         <tbody>
