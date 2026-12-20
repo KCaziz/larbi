@@ -24,6 +24,8 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const shortText = (max) => z.string().trim().max(max).optional().nullable();
 export const activityProfileSchema = z
   .object({
+    // 2026-12-20: « pas d'entreprise » — the budget only, no company nor project.
+    noCompany: z.boolean().optional(),
     residence: z.enum(RESIDENCES).optional(),
     wilaya: shortText(60),
     residenceCountry: shortText(60),

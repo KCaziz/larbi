@@ -7,12 +7,12 @@ import { ApiError, errorKey } from '../../lib/api.js';
 import { accountTypeLabel, useAccountTypes } from '../../lib/accountTypes.js';
 import AuthAside from '../../components/layout/AuthAside.jsx';
 import { PUBLIC_OF_ACCOUNT_TYPE, SPACES, homeAfterSignIn } from '../../config/spaces.js';
-import Button from '../../components/ui/Button.jsx';
+import StepForm from '../../components/account/StepForm.jsx';
+import { proIdentitySteps } from '../../components/account/identitySteps.jsx';
 import '../Pages.css';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
-import ProIdentityFields from '../../components/account/ProIdentityFields.jsx';
-import { PRO_IDENTITY_SPACES, emptyIdentity, identityBody, missingIdentityFields } from '../../components/account/proIdentity.js';
+import { PRO_IDENTITY_SPACES, emptyIdentity, identityBody } from '../../components/account/proIdentity.js';
 import { profileKindOf } from '../../components/account/activityProfile.js';
 
 const initialForm = { firstName: '', lastName: '', email: '', password: '', accountType: '' };
@@ -56,17 +56,7 @@ export default function RegisterPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    if (!form.firstName.trim() || !form.lastName.trim() || !form.email || !form.password || !accountType) {
-      setError(t('auth.register.errorRequired'));
-      return;
-    }
-    if (proIdentity && missingIdentityFields(identity, profileKind).length > 0) {
-      setError(t('identity.errorIncomplete'));
-      return;
-    }
+  const handleSubmit = async () => {
     if (form.password.length < 8) {
       setError(t('auth.register.errorPasswordShort'));
       return;
@@ -103,16 +93,15 @@ export default function RegisterPage() {
     }
   };
 
-  return (
-    <section className="auth-page">
-      <div className="auth-split">
-        <AuthAside icon={UserPlus} />
-
-        <div className="auth-main">
-          <h1>{t('auth.register.title')}</h1>
-          <p>{t('auth.register.intro')}</p>
-
-          <form className="form-stack" onSubmit={handleSubmit} noValidate>
+  // 2026-12-20 (the client): the form in themed steps — the account first, then (professional spaces) the company,
+  // the activity and the figures; each step flags its missing fields.
+  const accountStep = {
+    key: 'account',
+    title: t('identity.steps.account'),
+    missing: () =>
+      [!form.firstName.trim() && 'firstName', !form.lastName.trim() && 'lastName', !form.email.trim() && 'email', (!form.password || form.password.length < 8) && 'password', !accountType && 'accountType'].filter(Boolean),
+    content: (
+      <>
             <div className="form-row-2">
               <div className="form-field">
                 <label htmlFor="firstName">{fieldLabel(t('auth.register.firstNameLabel'))}</label>
@@ -193,28 +182,34 @@ export default function RegisterPage() {
                 <small>{t('auth.register.solutionNote')}</small>
               </div>
             )}
+              </>
+    ),
+  };
 
-            {proIdentity && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={typeSpace === 'cabinet'} kind={profileKind} />}
+  return (
+    <section className="auth-page">
+      <div className="auth-split">
+        <AuthAside icon={UserPlus} />
 
-            {error && (
-              <p className="form-status form-status-error" role="alert">
-                {error}
-              </p>
-            )}
+        <div className="auth-main">
+          <h1>{t('auth.register.title')}</h1>
+          <p>{t('auth.register.intro')}</p>
 
-            <Button
-              type="submit"
-              className="btn-lg"
-              disabled={submitting || accountTypes.status !== 'ready'}
-            >
-              {submitting ? t('state.sending') : t('auth.register.submit')}
-            </Button>
-
+          <StepForm
+            steps={[accountStep, ...(proIdentity ? proIdentitySteps({ identity, setIdentity, kind: profileKind, cabinet: typeSpace === 'cabinet', t }) : [])]}
+            onSubmit={handleSubmit}
+            submitting={submitting}
+            submitLabel={t('auth.register.submit')}
+            error={error}
+            setError={setError}
+            disabled={accountTypes.status !== 'ready'}
+            footer={
             <div className="form-links">
               <span>{t('auth.register.alreadyAccount')}</span>
               <Link to="/connexion">{t('auth.register.login')}</Link>
             </div>
-          </form>
+            }
+          />
         </div>
       </div>
     </section>

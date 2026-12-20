@@ -36,6 +36,16 @@ const purchase = (issuedAt, excl, tax, number) => ({ kind: 'purchase', number, l
 const pay = (value, receivedAt, method = 'virement') => ({ value: DA(value), receivedAt, currency: 'DZD', method });
 
 describe('auto-entrepreneur — register, no VAT, G12 from the register', () => {
+  test('the tax file of an auto-entrepreneur: its own regime, no label Startup (the client, 2026-12-20)', async () => {
+    const { ok } = await organisation('PUB-02');
+    const f = await ok('GET', `/fiscalite?year=${y}`);
+    assert.equal(f.codeReferentiel, 'F01AE');
+    assert.equal(f.autoEntrepreneur, true);
+    assert.equal(f.labelApplicable, false);
+    const startup = await organisation('PUB-04');
+    assert.equal((await startup.ok('GET', `/fiscalite?year=${y}`)).labelApplicable, true);
+  });
+
   test('a sale under the IFU carries no VAT; a purchase keeps the VAT it was charged', async () => {
     const { call } = await organisation('PUB-02');
     const refused = await call('POST', '/documents', sale(`${y}-03-01`, 400000, 76000));
@@ -135,6 +145,8 @@ describe('other organisations without accounts', () => {
     assert.equal(g13.tableaux.depenses.total, DA(50000));
     assert.equal(g13.tableaux.resultat.beneficeNet, DA(250000));
     assert.deepEqual(g13.tableaux.tva, { collectee: DA(57000), deductible: 0, nette: DA(57000) });
+    // The gross IRG of the profit by the annual scale: 250 000 is above 240 000 → 23 % × 10 000 = 2 300 DA.
+    assert.equal(g13.tableaux.resultat.irgBrut, DA(2300));
   });
 
   test('an IFU micro-enterprise: no VAT on sales; the IFU at the rate of the nature of the activity', async () => {

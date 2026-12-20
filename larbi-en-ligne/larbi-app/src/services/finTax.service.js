@@ -1,5 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
-import { DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { IBS_INSTALMENT_SHARE, IBS_RATES, DEFAULT_REGIME_OF_PUBLIC, FISCAL_CODE_OF_REGIME, RETURN_OF_REGIME, STARTUP_LABEL, TAX_OBLIGATIONS, TAX_REGIMES, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
 import { confirmedValue } from './regulatoryParams.service.js';
 import { journal } from './finOrganization.service.js';
 import { afterCut, cutDate } from './finLedger.service.js';
@@ -7,6 +7,24 @@ import { chartOf, statements, trialBalance } from './finLedgerView.js';
 import { listAssets } from './finLedgerClose.service.js';
 import { registerFigures } from './finRegister.service.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { IRG_MONTHLY_SCALE } from '../constants/finEmployerRules.js';
+
+/**
+ * The gross IRG of a yearly professional income (centimes), by the annual scale (the monthly scale × 12):
+ * 0 % to 240 000, 23 %, 27 %, 30 %, 33 %, 35 %. The référentiel's case (F02): a profit of 1 100 000 DA gives
+ * 55 200 + 129 600 + 42 000 = 226 800 DA. No salary abatement (the référentiel: « ne pas appliquer les
+ * abattements propres aux salaires »).
+ */
+export function annualIrgGross(income) {
+  let tax = 0;
+  let floor = 0;
+  for (const band of IRG_MONTHLY_SCALE) {
+    const top = band.upTo === null ? Infinity : band.upTo * 12;
+    if (income > floor) tax += (Math.min(income, top) - floor) * band.rate;
+    floor = top;
+  }
+  return Math.round(tax);
+}
 
 /**
  * R24 (2026-11-30) — the tax side of the books, for the organisation AND its
@@ -79,6 +97,35 @@ async function provisional(at) {
   return keys;
 }
 
+/**
+ * 2026-12-20 (the client: « pour ceux qui sont au réel, ils ont bien une TVA déductible et celle qui est collectée »;
+ * référentiel: « TVA nette = TVA exigible collectée − TVA déductible admise », example 38 000 − 19 000 = 19 000): the
+ * VAT of each month of the year from the invoices issued (sales: collected; purchases: deductible; credit notes
+ * deducted), in the organisation's currency, and what is due on the G50 — a credit carried to the next month.
+ * Indicative: the exigibility of services at collection and the exclusions are for the accountant to check.
+ */
+export async function monthlyVat(prisma, business, year) {
+  const docs = await prisma.finBusinessDocument.findMany({
+    where: { businessId: business.id, kind: { in: ['sale', 'purchase'] }, currency: business.currency, archivedAt: null, deletedAt: null, issuedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) }, OR: [{ docType: 'invoice', state: 'issued' }, { docType: 'credit_note' }] },
+    select: { kind: true, docType: true, issuedAt: true, taxAmount: true },
+  });
+  const months = Array.from({ length: 12 }, (_, i) => ({ mois: `${year}-${String(i + 1).padStart(2, '0')}`, collectee: 0, deductible: 0 }));
+  for (const d of docs) {
+    const sign = d.docType === 'credit_note' ? -1 : 1;
+    const m = months[new Date(d.issuedAt).getUTCMonth()];
+    m[d.kind === 'sale' ? 'collectee' : 'deductible'] += sign * (d.taxAmount ?? 0);
+  }
+  let carried = 0;
+  for (const m of months) {
+    m.creditReporte = carried;
+    const net = m.collectee - m.deductible - carried;
+    m.aPayer = Math.max(0, net);
+    carried = Math.max(0, -net);
+    m.creditFin = carried;
+  }
+  return { mois: months, totaux: { collectee: months.reduce((s, m) => s + m.collectee, 0), deductible: months.reduce((s, m) => s + m.deductible, 0), aPayer: months.reduce((s, m) => s + m.aPayer, 0), creditFin: carried } };
+}
+
 /** The tax calendar of a year (ECR-0013, ECR-0027): what, which form, by when, done or not. */
 export async function taxCalendar(prisma, ctx, { year } = {}) {
   const y = Number(year) || new Date().getUTCFullYear();
@@ -118,7 +165,14 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
     regimeDeclare: ctx.business.taxRegime ?? null,
     regimes: TAX_REGIMES,
     // R45-E: the code of the référentiel the regime refers to (F01 IFU, F02 BNC, F04 real), and the label Startup.
-    codeReferentiel: regime ? FISCAL_CODE_OF_REGIME[regime] : null,
+    // 2026-12-20 (the client): an auto-entrepreneur reads its own regime (0.5 %, 10 000 DA, 5 M DA, CASNOS flat
+    // rate), never the general IFU; the label Startup is shown only to a startup (or where one was entered).
+    codeReferentiel: regime ? (ctx.business.publicKey === 'PUB-02' && regime === 'ifu' ? 'F01AE' : FISCAL_CODE_OF_REGIME[regime]) : null,
+    autoEntrepreneur: ctx.business.publicKey === 'PUB-02',
+    activiteIbs: ctx.business.ibsActivity ?? null,
+    // The VAT of the months at the real regime (the BNC reads its VAT on collection in its register; none under the IFU).
+    tvaMensuelle: ['reel', 'irg'].includes(regime) ? await monthlyVat(prisma, ctx.business, y) : null,
+    labelApplicable: ctx.business.publicKey === 'PUB-04' || Boolean(label),
     // R45: the day the activity started (the G8, the IFU's first year); null until declared.
     debutActivite: isoDay(ctx.business.activityStartedAt),
     labelStartup: labelView(label),
@@ -132,10 +186,11 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
 }
 
 /** The organisation declares its regime (the holder, or the firm under mandate). */
-export async function setRegime(prisma, ctx, { regime }) {
-  const business = await prisma.finBusiness.update({ where: { id: ctx.business.id }, data: { taxRegime: regime } });
-  await journal(prisma, { businessId: business.id, actorId: ctx.member.userId, action: 'tax.regime', objectType: 'business', objectId: business.id, details: { regime } });
-  return { regime: regimeOf(business), regimeDeclare: business.taxRegime };
+export async function setRegime(prisma, ctx, { regime, ibsActivity }) {
+  const data = { taxRegime: regime, ...(ibsActivity !== undefined ? { ibsActivity } : {}) };
+  const business = await prisma.finBusiness.update({ where: { id: ctx.business.id }, data });
+  await journal(prisma, { businessId: business.id, actorId: ctx.member.userId, action: 'tax.regime', objectType: 'business', objectId: business.id, details: { regime, ibsActivity: business.ibsActivity } });
+  return { regime: regimeOf(business), regimeDeclare: business.taxRegime, activiteIbs: business.ibsActivity };
 }
 
 /** R45-E: the organisation declares its label Startup (the day obtained, renewed or not), or removes it (null). */
@@ -226,8 +281,15 @@ export async function annualReturn(prisma, ctx, { year } = {}) {
   if (kind === 'g13' && reg) {
     // BNC: the receipts collected less the expenses paid in the year, both excluding tax (2026-12-20, the client); the
     // VAT collected and the VAT deductible are shown apart: they are owed to (or by) the State, not income or cost.
-    const groups = [{ rubrique: 'depensesPayees', montant: reg.horsTaxe.depenses }];
-    return { ...base, tableaux: { recettes: { total: reg.horsTaxe.recettes, detail: [] }, depenses: { total: reg.horsTaxe.depenses, rubriques: groups }, resultat: { beneficeNet: reg.horsTaxe.solde }, tva: reg.tva } };
+    // The depreciation of the year of the fixed assets in the register is an admitted expense (référentiel F02:
+    // « dépenses admises 600 000, amortissements admis 100 000 : bénéfice 1 100 000 »).
+    const assets = await listAssets(prisma, ctx, { year: y });
+    const amortissements = assets.immobilisations.reduce((s, a) => s + (a.dotation || 0), 0);
+    const groups = [{ rubrique: 'depensesPayees', montant: reg.horsTaxe.depenses }, { rubrique: 'amortissements', montant: amortissements }];
+    const spent = reg.horsTaxe.depenses + amortissements;
+    const benefice = reg.horsTaxe.recettes - spent;
+    const irgBrut = annualIrgGross(Math.max(0, benefice));
+    return { ...base, tableaux: { recettes: { total: reg.horsTaxe.recettes, detail: [] }, depenses: { total: spent, rubriques: groups }, resultat: { beneficeNet: benefice, irgBrut, minimumIrg: 1_000_000 }, tva: reg.tva } };
   }
   if (kind === 'g12') {
     const turnover = sumOf(year_, ['70'], 'credit');
@@ -267,10 +329,25 @@ export async function annualReturn(prisma, ctx, { year } = {}) {
         personnelImpots: { personnel: detail(year_, ['63'], 'debit'), impotsTaxes: detail(year_, ['64'], 'debit') },
         immobilisations: { lignes: assets.immobilisations.map((a) => ({ libelle: a.label, compte: a.account, acquisition: a.acquiredAt, cout: a.cost, dotation: a.dotation, cumul: a.cumul, valeurNette: a.valeurNette })), totaux: assets.totaux },
         resultatFiscal: { resultatComptable: states.resultat.resultat, reintegrations: null, deductions: null },
+        ibs: ibsOf(states.resultat.avantImpots, ctx.business.ibsActivity),
       },
     };
   }
   return { ...base, tableaux: null };
+}
+
+/**
+ * 2026-12-20 — the indicative IBS (référentiel F04): the result before tax × the rate of the declared activity (19,
+ * 23 or 26 %); each of the three instalments of the next year is 30 % of it. The fiscal reintegrations and
+ * deductions are not known here: the base is the accounting result, said so on screen. No activity declared: no
+ * rate is chosen in the person's place (« ne pas choisir le taux le plus favorable »).
+ */
+export function ibsOf(resultBeforeTax, activity) {
+  const rate = IBS_RATES[activity] ?? null;
+  const base = Math.max(0, resultBeforeTax ?? 0);
+  if (rate === null) return { activite: null, taux: null, base, montant: null, acompte: null };
+  const montant = Math.round(base * rate);
+  return { activite: activity, taux: rate, base, montant, acompte: Math.round(montant * IBS_INSTALMENT_SHARE) };
 }
 
 /** The annual return as a CSV file (one line per figure), for the accountant's own tools. */
@@ -279,9 +356,11 @@ export function returnCsv(ret) {
   const push = (table, key, amount) => lines.push([table, key, amount === null || amount === undefined ? '' : (amount / 100).toFixed(2)]);
   const walk = (table, value) => {
     if (value === null || value === undefined) return;
+    if (typeof value === 'string') return; // a code (the IBS activity), not an amount
     if (typeof value === 'number') return push(table, '', value);
     if (Array.isArray(value)) return value.forEach((row) => push(table, row.compte ?? row.rubrique ?? row.libelle ?? '', row.montant ?? row.variation ?? row.valeurNette ?? null));
     for (const [key, v] of Object.entries(value)) {
+      if (key === 'taux') continue; // a rate, not an amount
       if (typeof v === 'number' || v === null) push(table, key, v);
       else walk(`${table}.${key}`, v);
     }

@@ -190,9 +190,11 @@ function InputField({ id, input, currency, value, onChange }) {
   if (input.unit === 'money') return <AmountField id={id} label={label} currency={currency} value={value ?? ''} onChange={onChange} required={!input.optional} />;
   return (
     <label>
-      {fieldLabel(label)}
-      {input.unit === 'ratio' ? ' (%)' : ''}
-      {input.optional && <span className="label-tag">{t('fincludia.optional')}</span>}
+      <span className="label-text">
+        {fieldLabel(label)}
+        {input.unit === 'ratio' ? ' (%)' : ''}
+        {input.optional && <span className="label-tag">{t('fincludia.optional')}</span>}
+      </span>
       <input id={id} type="number" step="any" value={value ?? ''} onChange={(e) => onChange(e.target.value)} required={!input.optional} />
     </label>
   );

@@ -271,7 +271,7 @@ function IfuDetails({ answer, amount, date }) {
                 <td>{t('fiscalSocial.ifu.dueOn', { date: date(answer.echeancier.integral.due) })}</td>
                 <td>{amount(answer.echeancier.integral.amount)}</td>
               </tr>
-              {answer.echeancier.fractionne.map((step, index) => (
+              {(answer.echeancier.fractionne ?? []).map((step, index) => (
                 <tr key={step.from}>
                   <th scope="row">{t('fiscalSocial.ifu.instalment', { number: index + 1, share: formatRatio(i18n.language, step.share, { digits: 0 }) })}</th>
                   <td>{step.from === step.to ? t('fiscalSocial.ifu.dueOn', { date: date(step.to) }) : t('fiscalSocial.ifu.window', { from: date(step.from), to: date(step.to) })}</td>
@@ -280,7 +280,7 @@ function IfuDetails({ answer, amount, date }) {
               ))}
             </tbody>
           </table>
-          <p className="fin-hint">{t('fiscalSocial.ifu.splitLost')}</p>
+          <p className="fin-hint">{t(answer.echeancier.minimumNonFractionnable ? 'fiscalSocial.ifu.minimumNotSplit' : 'fiscalSocial.ifu.splitLost')}</p>
         </section>
       )}
 

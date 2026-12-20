@@ -78,8 +78,14 @@ function Assistant() {
   // A DOM event rather than lifted state or a context: the two components have
   // no common ancestor other than the layout, and threading a boolean through
   // it would make every page re-render when the panel opens.
+  // 2026-12-20 (the client): « quand je clique sur Aide & support la section sort, quand je reclique elle rentre » —
+  // the sidebar entry and the top bar button toggle the panel. The latest `close` is read through a ref.
+  const closeRef = useRef(null);
+  closeRef.current = close;
+  const openRef = useRef(open);
+  openRef.current = open;
   useEffect(() => {
-    const onRequest = () => setOpen(true);
+    const onRequest = () => (openRef.current ? closeRef.current?.() : setOpen(true));
     document.addEventListener(ASSISTANT_OPEN_EVENT, onRequest);
     return () => document.removeEventListener(ASSISTANT_OPEN_EVENT, onRequest);
   }, []);

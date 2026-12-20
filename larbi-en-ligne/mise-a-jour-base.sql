@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270113120000_owner_moves).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270114120000_ibs_activity).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -12029,3 +12029,9 @@ ALTER TABLE `fin_business_owner_moves` ADD CONSTRAINT `fin_business_owner_moves_
 ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `proAccountBank` VARCHAR(120) NULL;
 ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `proAccountRef` VARCHAR(40) NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b35cd7f5457487fbefc2e2624aecabfb1d188e7a05d47cad8d27fe506a606654', NOW(3), '20270113120000_owner_moves', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270113120000_owner_moves');
+
+-- 20270114120000_ibs_activity
+-- 2026-12-20 (référentiel 2026 F04: « IBS 19 % production de biens, 23 % BTPH et tourisme, 26 % autres activités »):
+-- the activity the IBS rate follows, declared on the tax file.
+ALTER TABLE `fin_businesses` ADD COLUMN IF NOT EXISTS `ibsActivity` VARCHAR(20) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '37e5ffa693f5ea373aa9e32c4ed78ae3d9ecc32d53725d75e1ae7788dca80d0b', NOW(3), '20270114120000_ibs_activity', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270114120000_ibs_activity');

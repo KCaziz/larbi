@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { fiscalText } from '../outils/regimeGuide.js';
+import { CeilingAlert } from './AeActivity.jsx';
 import '../outils/FiscalSocial.css';
 
 // ECR-0051 (2026-12-07) « Passage à une structure supérieure » (Auto-entrepreneurs, Micro-importation).
@@ -129,6 +130,7 @@ function Threshold({ seuil, money }) {
         <i style={{ insetInlineStart: `${pct(seuil.seuilProche)}%` }} aria-hidden="true" />
       </div>
       <p className="trn-gauge-foot">{seuil.marge >= 0 ? t('business.trn.threshold.margin', { margin: money(seuil.marge) }) : t('business.trn.threshold.over', { over: money(-seuil.marge) })}</p>
+      <CeilingAlert seuil={{ part: seuil.part, plafond: seuil.plafond, base: seuil.chiffreAffaires }} money={money} id="transition-ceiling-alert" />
     </div>
   );
 }
@@ -154,7 +156,7 @@ function ProfileRead({ profil, money }) {
 }
 
 function ProfileForm({ v, currency, after }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const p = v.profil;
   const initial = () => ({
     revenue: p?.chiffreAffaires != null ? fromMinorUnits(p.chiffreAffaires, currency) : '',
@@ -211,7 +213,7 @@ function ProfileForm({ v, currency, after }) {
       </div>
       {invoiced !== null && (
         <p className="trn-prefill">
-          {t('business.trn.invoiced', { amount: fromMinorUnits(invoiced, currency), year: v.prerempli.annee })}{' '}
+          {t('business.trn.invoiced', { amount: formatMoney(i18n.language, invoiced, currency), year: v.prerempli.annee })}{' '}
           <Button type="button" variant="secondary" onClick={() => setForm((f) => ({ ...f, revenue: fromMinorUnits(invoiced, currency), source: 'factures' }))}>
             {t('business.trn.useInvoiced')}
           </Button>

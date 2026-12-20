@@ -102,13 +102,17 @@ export function simulateIfu(input, rules) {
   // F09: the instalments of the year, except the first year (G12 bis only).
   let echeancier = null;
   if (tax !== null && !firstYear) {
+    // 2026-12-20 (référentiel 2026, F09: « 50 % à G12 puis 25 % … ; minimum non fractionnable »): an IFU at its minimum
+    // is paid whole with the G12; it is never split into instalments.
+    const atMinimum = beforeMinimum < scale.minimum;
     const [first, second] = rules.ifu.calendar.instalments.map((step) => round(tax * step.share));
     const amounts = [first, second, tax - first - second];
     echeancier = {
       integral: { amount: tax, due: iso(year, rules.ifu.calendar.g12) },
-      fractionne: rules.ifu.calendar.instalments.map((step, index) => ({ share: step.share, amount: amounts[index], from: iso(year, step.from), to: iso(year, step.to) })),
+      fractionne: atMinimum ? null : rules.ifu.calendar.instalments.map((step, index) => ({ share: step.share, amount: amounts[index], from: iso(year, step.from), to: iso(year, step.to) })),
+      minimumNonFractionnable: atMinimum,
     };
-    resultats.premierVersement = computed('FS-F03', amounts[0], { inputs: { impot: tax, share: rules.ifu.calendar.instalments[0].share }, ...ctx });
+    resultats.premierVersement = computed('FS-F03', atMinimum ? tax : amounts[0], { inputs: { impot: tax, share: atMinimum ? 1 : rules.ifu.calendar.instalments[0].share, minimumNonFractionnable: atMinimum }, ...ctx });
   }
   if (tax !== null && latePaymentMonths > 0) {
     const rate = latePaymentRate(latePaymentMonths);
@@ -153,7 +157,7 @@ export function simulateCnas(input, rules) {
     totalCotisations: computed('FS-F09', total, { inputs: { salariale: slip.employeeContrib, patronale: slip.employerContrib, oeuvresSociales: slip.socialWorks }, ...ctx }),
     irg: computed('FS-F15', irg, { inputs: { imposable: slip.taxable }, ...ctx }),
     salaireNet: computed('FS-F11', slip.net, { inputs: { grossSalary, salariale: slip.employeeContrib, irg }, ...ctx }),
-    coutEmployeur: computed('FS-F10', slip.employerCost, { inputs: { grossSalary, patronale: slip.employerContrib, oeuvresSociales: slip.socialWorks }, ...ctx }),
+    coutEmployeur: computed('FS-F10', slip.employerCost, { inputs: { grossSalary, patronale: slip.employerContrib, oeuvresSocialesSuiviesAPart: slip.socialWorks }, ...ctx }),
   };
   const ordinary = r.employerRate === CNAS_TOTALS.employer && r.employeeRate === CNAS_TOTALS.employee && r.socialWorksRate === CNAS_TOTALS.socialWorks;
   const quarterly = employees < r.calendar.quarterlyBelow;

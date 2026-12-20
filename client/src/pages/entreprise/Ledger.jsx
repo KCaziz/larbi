@@ -309,7 +309,7 @@ function NewEntry({ business, chart, run }) {
             <option value="">{schemas ? t('business.ledger.noSchema') : t('business.ledger.loadingSchemas')}</option>
             {(schemas ?? []).map((s) => (
               <option key={s.id} value={s.id}>
-                {s.id} · {s.title}
+                {s.title}
               </option>
             ))}
           </select>

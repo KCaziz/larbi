@@ -115,7 +115,11 @@ describe('the auto-entrepreneur register, end to end', { skip: findChrome() ? fa
 
     await b.goto(`${site.url}/pro`);
     assert.ok(await b.waitFor("!!document.querySelector('#home-real-cash')", 'the real cash on the home', 15_000));
-    assert.ok(await b.waitFor("!!document.querySelector('#ae-schemes')", 'the AE schemes on the home', 10_000));
+    // 2026-12-20 (the client): the AE's activity block (invoiced, collected, still to collect, margin); no scheme at all.
+    assert.ok(await b.waitFor("!!document.querySelector('#ae-activity-figures [data-figure=facture]')", 'the invoiced turnover on the home', 10_000));
+    assert.ok(await b.waitFor("!!document.querySelector('#ae-activity-figures [data-figure=encaisse]')", 'the collected turnover on the home', 10_000));
+    assert.equal(await b.ev("!!document.querySelector('.schema-links:not(.project-model-links), #ae-schemes')"), false, 'no accounting scheme for the AE');
+    assert.ok(await b.waitFor("!!document.querySelector('#home-real-cash tr[data-cash=activite]') && !!document.querySelector('#home-real-cash tr[data-cash=capital]')", 'activity and personal capital apart', 10_000));
     assert.equal(await b.ev("!!document.querySelector('#business-cash')"), false, 'no standard cash block for the AE');
     await b.shot('auto-entrepreneur-accueil');
 

@@ -40,7 +40,7 @@ export function SchemaCard({ schema }) {
   return (
     <article className="schema-card" id={`schema-${schema.id}`}>
       <h3>
-        <span className="activities-code">{schema.id}</span> {schema.title}
+        {schema.title}
       </h3>
       <div className="schema-sides">
         <div>

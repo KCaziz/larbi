@@ -338,6 +338,18 @@ describe('the project file, end to end', { skip: findChrome() ? false : 'no Chro
     await b.shot('b6-projet-cloture-export');
   });
 
+  // 2026-12-20: « dans /projets quand on change de langue on a 404 » — the address keeps no language prefix.
+  test('changing the language inside /projets keeps the page (no /en/projets)', async () => {
+    await b.goto(`${site.url}/projets/dossier?projet=${project.id}`);
+    await b.waitFor("!!document.querySelector('.language-switcher select')", 'the language switcher', 20_000);
+    for (const lang of ['en', 'ar', 'fr']) {
+      await b.ev(`(() => { const el = document.querySelector('.language-switcher select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, '${lang}'); el.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+      assert.ok(await b.waitFor(`document.documentElement.lang === '${lang}'`, `switched to ${lang}`), lang);
+      assert.equal(await b.ev('location.pathname'), '/projets/dossier', `still /projets/dossier in ${lang}`);
+      assert.ok(await b.ev("!document.querySelector('.not-found, [data-not-found]') && !/404/.test(document.title)"), `no 404 in ${lang}`);
+    }
+  });
+
   test('the référentiel of project management: the twelve models and the method', async () => {
     await b.goto(`${site.url}/projets/referentiel`);
     assert.ok(await b.waitText(fr.projectsSpace.guide.intro, 20_000));

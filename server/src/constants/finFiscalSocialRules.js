@@ -25,6 +25,11 @@ export const IFU_GENERAL = { ceiling: 8_000_000 * DA, salesRate: 0.05, otherRate
 // minimum 10 000 DA sauf disposition spéciale.
 export const IFU_AE = { ceiling: 5_000_000 * DA, rate: 0.005, minimum: 10_000 * DA };
 
+// 2026-12-20 — micro-importation (référentiel 2026, P10, art. 143 LF 2026): « IFU libératoire 0,5 % par opération,
+// assiette : valeur en douane majorée des droits de douane et d'une marge forfaitaire de 30 % ; payé à la mise à la
+// consommation » ; « 1,8 M DA de biens par déplacement, au plus 2/mois ». Not a tax on the sales turnover.
+export const IFU_MICRO_IMPORT = { rate: 0.005, flatMargin: 0.3, goodsPerTrip: 1_800_000 * DA, tripsPerMonth: 2 };
+
 // F09 — paiement : 100 % au 30/06, ou 50 % au 30/06 + 25 % du 1er au 15/09 +
 // 25 % du 1er au 15/12 ; régularisation au 20/01 N+1 (G12 bis). Première année :
 // G12 bis seule. Mois et jours, l'année est celle de la simulation.
@@ -110,11 +115,12 @@ export const FISCAL_SOCIAL_FORMULAS = [
   { id: 'FS-F07', unit: 'money', version: 1, label: 'Cotisations CNAS patronales', rule: 'assiette cotisable × 25 %', condition: 'Taux ordinaire ; régimes réduits et exonérations non appliqués.' },
   { id: 'FS-F08', unit: 'money', version: 1, label: 'Quote-part œuvres sociales', rule: 'assiette cotisable × 0,5 %', condition: 'Comprise dans les 34,5 % ; ne pas l’ajouter une seconde fois.' },
   { id: 'FS-F09', unit: 'money', version: 1, label: 'Total des cotisations CNAS', rule: 'salariales + patronales + œuvres sociales (34,5 %)', condition: 'Ne pas ajouter de nouveau les branches.' },
-  { id: 'FS-F10', unit: 'money', version: 1, label: 'Coût employeur', rule: 'salaire brut + cotisations patronales + œuvres sociales', condition: 'Hors CACOBATPH, taxes de formation et d’apprentissage.' },
+  { id: 'FS-F10', unit: 'money', version: 1, label: 'Coût employeur', rule: 'salaire brut + cotisations patronales (25 %)', condition: 'Fonds des œuvres sociales (0,5 %) suivi à part, selon son financement ; hors CACOBATPH, taxes de formation et d’apprentissage.' },
   { id: 'FS-F11', unit: 'money', version: 1, label: 'Salaire net estimé', rule: 'salaire brut − cotisations salariales − IRG (barème des salaires)', condition: 'Sans prime ni retenue particulière ; le décodeur de fiche de paie détaille un bulletin.' },
   { id: 'FS-F12', unit: 'money', version: 1, label: 'Assiette CASNOS retenue', rule: 'revenu annuel déclaré, ramené entre 12 × SNMG et 20 × 12 × SNMG', condition: 'Assiette légale à confirmer selon la situation.' },
   { id: 'FS-F13', unit: 'money', version: 1, label: 'Cotisation CASNOS', rule: 'assiette retenue × 15 % (7,5 % assurances + 7,5 % retraite)', condition: 'Taux ordinaire des non-salariés.' },
   { id: 'FS-F14', unit: 'money', version: 1, label: 'Forfait CASNOS auto-entrepreneur', rule: '24 000 DA par an', condition: 'Option, non obligatoire : le régime ordinaire à 15 % reste possible.' },
+  { id: 'FS-F16', unit: 'money', version: 1, label: 'IFU micro-importation', rule: '(valeur en douane + droits de douane) × 1,30 × 0,5 %', condition: 'Valeur en douane = marchandise + transport + assurance convertis au cours daté ; droits déclarés depuis l’avis de la douane. Payé au dédouanement (art. 143 LF 2026).' },
   { id: 'FS-F15', unit: 'money', version: 1, label: 'IRG retenu sur le salaire', rule: 'barème mensuel de l’IRG des salaires sur (brut − cotisations salariales)', condition: 'Barème PAIE-005, valeur provisoire tant qu’il n’est pas confirmé.' },
 ];
 

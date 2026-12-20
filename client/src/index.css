@@ -390,8 +390,37 @@ main {
   cursor: not-allowed;
 }
 
-:where(input, select, textarea)[aria-invalid='true'] {
+/* 2026-12-20 (the client): a missing field is seen on the field itself — coloured, its label too, with a « ! » mark
+   (lib/missingFields.js sets aria-invalid). */
+:where(input, select, textarea)[aria-invalid='true'],
+.form-field :is(input, select, textarea)[aria-invalid='true'] {
   border-color: var(--danger);
+  background-color: var(--danger-bg);
+  box-shadow: 0 0 0 2px var(--danger-bg);
+}
+.form-field:has(> [aria-invalid='true'], > * > [aria-invalid='true']) > label,
+.form-field:has(> [aria-invalid='true'], > * > [aria-invalid='true']) > .identity-label,
+[role='radiogroup'][aria-invalid='true'] > .identity-label {
+  color: var(--danger);
+}
+.form-field:has(> [aria-invalid='true'], > * > [aria-invalid='true']) > label::before,
+[role='radiogroup'][aria-invalid='true'] > .identity-label::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  margin-inline-end: 0.35em;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1;
+}
+[role='radiogroup'][aria-invalid='true'] {
+  border-inline-start: 3px solid var(--danger);
+  padding-inline-start: 0.6rem;
 }
 
 :where(input[type='checkbox'], input[type='radio']) {

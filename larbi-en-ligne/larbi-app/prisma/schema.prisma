@@ -2707,6 +2707,8 @@ model FinBusiness {
   startupLabelRenewed  Boolean                        @default(false)
   // R45: the day the activity started (legal trigger): the G8 is due 30 days after it; the IFU's G12 not that year.
   activityStartedAt    DateTime?                      @db.Date
+  // 2026-12-20: the activity the IBS rate follows (production 19 %, btph_tourisme 23 %, autres 26 %); null = not declared.
+  ibsActivity          String?                        @db.VarChar(20)
   // R27: the creation steps a startup being created has ticked (PUB-03), and
   // when it declared itself created and became an operating startup (PUB-04).
   creationSteps        Json?

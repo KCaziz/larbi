@@ -108619,6 +108619,7 @@ export namespace Prisma {
     startupLabelAt: Date | null
     startupLabelRenewed: boolean | null
     activityStartedAt: Date | null
+    ibsActivity: string | null
     createdAsStartupAt: Date | null
     scope: string | null
     source: string | null
@@ -108656,6 +108657,7 @@ export namespace Prisma {
     startupLabelAt: Date | null
     startupLabelRenewed: boolean | null
     activityStartedAt: Date | null
+    ibsActivity: string | null
     createdAsStartupAt: Date | null
     scope: string | null
     source: string | null
@@ -108693,6 +108695,7 @@ export namespace Prisma {
     startupLabelAt: number
     startupLabelRenewed: number
     activityStartedAt: number
+    ibsActivity: number
     creationSteps: number
     journeySteps: number
     aeFormalities: number
@@ -108748,6 +108751,7 @@ export namespace Prisma {
     startupLabelAt?: true
     startupLabelRenewed?: true
     activityStartedAt?: true
+    ibsActivity?: true
     createdAsStartupAt?: true
     scope?: true
     source?: true
@@ -108785,6 +108789,7 @@ export namespace Prisma {
     startupLabelAt?: true
     startupLabelRenewed?: true
     activityStartedAt?: true
+    ibsActivity?: true
     createdAsStartupAt?: true
     scope?: true
     source?: true
@@ -108822,6 +108827,7 @@ export namespace Prisma {
     startupLabelAt?: true
     startupLabelRenewed?: true
     activityStartedAt?: true
+    ibsActivity?: true
     creationSteps?: true
     journeySteps?: true
     aeFormalities?: true
@@ -108952,6 +108958,7 @@ export namespace Prisma {
     startupLabelAt: Date | null
     startupLabelRenewed: boolean
     activityStartedAt: Date | null
+    ibsActivity: string | null
     creationSteps: JsonValue | null
     journeySteps: JsonValue | null
     aeFormalities: JsonValue | null
@@ -109014,6 +109021,7 @@ export namespace Prisma {
     startupLabelAt?: boolean
     startupLabelRenewed?: boolean
     activityStartedAt?: boolean
+    ibsActivity?: boolean
     creationSteps?: boolean
     journeySteps?: boolean
     aeFormalities?: boolean
@@ -109143,6 +109151,7 @@ export namespace Prisma {
     startupLabelAt?: boolean
     startupLabelRenewed?: boolean
     activityStartedAt?: boolean
+    ibsActivity?: boolean
     creationSteps?: boolean
     journeySteps?: boolean
     aeFormalities?: boolean
@@ -109163,7 +109172,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "proAccountBank" | "proAccountRef" | "startupLabelAt" | "startupLabelRenewed" | "activityStartedAt" | "creationSteps" | "journeySteps" | "aeFormalities" | "checklist" | "employerFile" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
+  export type FinBusinessOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "linkedAccountId" | "tradeName" | "publicKey" | "sector" | "wilaya" | "timezone" | "legalForm" | "taxId" | "tradeRegister" | "statisticalId" | "activity" | "currency" | "fiscalYearStartMonth" | "taxRegime" | "proAccountBank" | "proAccountRef" | "startupLabelAt" | "startupLabelRenewed" | "activityStartedAt" | "ibsActivity" | "creationSteps" | "journeySteps" | "aeFormalities" | "checklist" | "employerFile" | "createdAsStartupAt" | "scope" | "source" | "sourceRef" | "status" | "consentUses" | "effectiveAt" | "collectedAt" | "version" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["finBusiness"]>
   export type FinBusinessInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     firmMandates?: boolean | FinBusiness$firmMandatesArgs<ExtArgs>
     valuePropositions?: boolean | FinBusiness$valuePropositionsArgs<ExtArgs>
@@ -109361,6 +109370,7 @@ export namespace Prisma {
       startupLabelAt: Date | null
       startupLabelRenewed: boolean
       activityStartedAt: Date | null
+      ibsActivity: string | null
       creationSteps: Prisma.JsonValue | null
       journeySteps: Prisma.JsonValue | null
       aeFormalities: Prisma.JsonValue | null
@@ -109853,6 +109863,7 @@ export namespace Prisma {
     readonly startupLabelAt: FieldRef<"FinBusiness", 'DateTime'>
     readonly startupLabelRenewed: FieldRef<"FinBusiness", 'Boolean'>
     readonly activityStartedAt: FieldRef<"FinBusiness", 'DateTime'>
+    readonly ibsActivity: FieldRef<"FinBusiness", 'String'>
     readonly creationSteps: FieldRef<"FinBusiness", 'Json'>
     readonly journeySteps: FieldRef<"FinBusiness", 'Json'>
     readonly aeFormalities: FieldRef<"FinBusiness", 'Json'>
@@ -292797,6 +292808,7 @@ export namespace Prisma {
     startupLabelAt: 'startupLabelAt',
     startupLabelRenewed: 'startupLabelRenewed',
     activityStartedAt: 'activityStartedAt',
+    ibsActivity: 'ibsActivity',
     creationSteps: 'creationSteps',
     journeySteps: 'journeySteps',
     aeFormalities: 'aeFormalities',
@@ -296857,6 +296869,7 @@ export namespace Prisma {
     taxRegime: 'taxRegime',
     proAccountBank: 'proAccountBank',
     proAccountRef: 'proAccountRef',
+    ibsActivity: 'ibsActivity',
     scope: 'scope',
     source: 'source',
     sourceRef: 'sourceRef',
@@ -306727,6 +306740,7 @@ export namespace Prisma {
     startupLabelAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
+    ibsActivity?: StringNullableFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
     aeFormalities?: JsonNullableFilter<"FinBusiness">
@@ -306853,6 +306867,7 @@ export namespace Prisma {
     startupLabelAt?: SortOrderInput | SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrderInput | SortOrder
+    ibsActivity?: SortOrderInput | SortOrder
     creationSteps?: SortOrderInput | SortOrder
     journeySteps?: SortOrderInput | SortOrder
     aeFormalities?: SortOrderInput | SortOrder
@@ -306983,6 +306998,7 @@ export namespace Prisma {
     startupLabelAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
+    ibsActivity?: StringNullableFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
     aeFormalities?: JsonNullableFilter<"FinBusiness">
@@ -307109,6 +307125,7 @@ export namespace Prisma {
     startupLabelAt?: SortOrderInput | SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrderInput | SortOrder
+    ibsActivity?: SortOrderInput | SortOrder
     creationSteps?: SortOrderInput | SortOrder
     journeySteps?: SortOrderInput | SortOrder
     aeFormalities?: SortOrderInput | SortOrder
@@ -307160,6 +307177,7 @@ export namespace Prisma {
     startupLabelAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolWithAggregatesFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableWithAggregatesFilter<"FinBusiness"> | Date | string | null
+    ibsActivity?: StringNullableWithAggregatesFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
     journeySteps?: JsonNullableWithAggregatesFilter<"FinBusiness">
     aeFormalities?: JsonNullableWithAggregatesFilter<"FinBusiness">
@@ -331773,6 +331791,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -331899,6 +331918,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -332021,6 +332041,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -332147,6 +332168,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -332271,6 +332293,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -332312,6 +332335,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -332355,6 +332379,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -356568,6 +356593,7 @@ export namespace Prisma {
     startupLabelAt?: SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrder
+    ibsActivity?: SortOrder
     creationSteps?: SortOrder
     journeySteps?: SortOrder
     aeFormalities?: SortOrder
@@ -356616,6 +356642,7 @@ export namespace Prisma {
     startupLabelAt?: SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrder
+    ibsActivity?: SortOrder
     createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -356653,6 +356680,7 @@ export namespace Prisma {
     startupLabelAt?: SortOrder
     startupLabelRenewed?: SortOrder
     activityStartedAt?: SortOrder
+    ibsActivity?: SortOrder
     createdAsStartupAt?: SortOrder
     scope?: SortOrder
     source?: SortOrder
@@ -389791,6 +389819,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -389915,6 +389944,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -392201,6 +392231,7 @@ export namespace Prisma {
     startupLabelAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
     startupLabelRenewed?: BoolFilter<"FinBusiness"> | boolean
     activityStartedAt?: DateTimeNullableFilter<"FinBusiness"> | Date | string | null
+    ibsActivity?: StringNullableFilter<"FinBusiness"> | string | null
     creationSteps?: JsonNullableFilter<"FinBusiness">
     journeySteps?: JsonNullableFilter<"FinBusiness">
     aeFormalities?: JsonNullableFilter<"FinBusiness">
@@ -397312,6 +397343,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -397436,6 +397468,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -427301,6 +427334,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -427426,6 +427460,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -427997,6 +428032,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -428122,6 +428158,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -428671,6 +428708,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -428796,6 +428834,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -429157,6 +429196,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -429282,6 +429322,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -429639,6 +429680,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -429764,6 +429806,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -430086,6 +430129,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -430211,6 +430255,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -430899,6 +430944,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -431024,6 +431070,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -431633,6 +431680,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -431758,6 +431806,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -432029,6 +432078,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -432154,6 +432204,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -433052,6 +433103,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -433177,6 +433229,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -434250,6 +434303,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -434375,6 +434429,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -435055,6 +435110,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -435180,6 +435236,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -435602,6 +435659,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -435727,6 +435785,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -436336,6 +436395,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -436461,6 +436521,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -437128,6 +437189,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -437253,6 +437315,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -437790,6 +437853,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -437915,6 +437979,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -438665,6 +438730,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -438790,6 +438856,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -439224,6 +439291,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -439349,6 +439417,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -440256,6 +440325,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -440381,6 +440451,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -440552,6 +440623,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -440677,6 +440749,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -441066,6 +441139,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -441191,6 +441265,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -441411,6 +441486,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -441536,6 +441612,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -443238,6 +443315,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -443363,6 +443441,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -443893,6 +443972,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -444018,6 +444098,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -444617,6 +444698,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -444742,6 +444824,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -444996,6 +445079,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -445121,6 +445205,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -445471,6 +445556,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -445596,6 +445682,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -445733,6 +445820,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -445858,6 +445946,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -445979,6 +446068,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446104,6 +446194,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446241,6 +446332,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446366,6 +446458,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446487,6 +446580,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446612,6 +446706,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446864,6 +446959,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -446989,6 +447085,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -447231,6 +447328,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -447356,6 +447454,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -447576,6 +447675,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -447701,6 +447801,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -447911,6 +448012,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448036,6 +448138,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448173,6 +448276,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448298,6 +448402,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448419,6 +448524,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448544,6 +448650,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448796,6 +448903,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -448921,6 +449029,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -451545,6 +451654,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -451670,6 +451780,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -451875,6 +451986,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452000,6 +452112,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452353,6 +452466,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452478,6 +452592,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452615,6 +452730,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452740,6 +452856,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452861,6 +452978,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -452986,6 +453104,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -453123,6 +453242,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -453248,6 +453368,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -453369,6 +453490,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -453494,6 +453616,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -453736,6 +453859,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -453861,6 +453985,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -454244,6 +454369,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -454369,6 +454495,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -454506,6 +454633,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -454631,6 +454759,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -454752,6 +454881,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -454877,6 +455007,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -455014,6 +455145,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -455139,6 +455271,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -455508,6 +455641,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -455633,6 +455767,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -455829,6 +455964,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -455954,6 +456090,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -456140,6 +456277,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -456265,6 +456403,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -456430,6 +456569,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -456555,6 +456695,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -456769,6 +456910,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -456894,6 +457036,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457031,6 +457174,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457156,6 +457300,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457277,6 +457422,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457402,6 +457548,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457539,6 +457686,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457664,6 +457812,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457785,6 +457934,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -457910,6 +458060,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -458072,6 +458223,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -458197,6 +458349,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -463301,6 +463454,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -463426,6 +463580,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -463686,6 +463841,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -463811,6 +463967,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -464293,6 +464450,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -464418,6 +464576,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -464630,6 +464789,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -464755,6 +464915,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -464957,6 +465118,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465082,6 +465244,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465257,6 +465420,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465382,6 +465546,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465519,6 +465684,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465644,6 +465810,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465841,6 +466008,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -465966,6 +466134,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -466423,6 +466592,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -466548,6 +466718,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -466832,6 +467003,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -466957,6 +467129,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -467872,6 +468045,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -467997,6 +468171,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -468369,6 +468544,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -468494,6 +468670,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -469086,6 +469263,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -469211,6 +469389,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -469348,6 +469527,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -469473,6 +469653,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470221,6 +470402,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470346,6 +470528,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470483,6 +470666,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470608,6 +470792,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470729,6 +470914,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470854,6 +471040,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -470991,6 +471178,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471116,6 +471304,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471237,6 +471426,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471362,6 +471552,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471499,6 +471690,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471624,6 +471816,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471745,6 +471938,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -471870,6 +472064,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472039,6 +472234,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472164,6 +472360,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472301,6 +472498,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472426,6 +472624,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472584,6 +472783,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472709,6 +472909,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472857,6 +473058,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -472982,6 +473184,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -473226,6 +473429,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -473351,6 +473555,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -473668,6 +473873,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -473793,6 +473999,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474078,6 +474285,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474203,6 +474411,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474484,6 +474693,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474609,6 +474819,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474746,6 +474957,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474871,6 +475083,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -474992,6 +475205,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475117,6 +475331,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475288,6 +475503,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475413,6 +475629,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475550,6 +475767,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475675,6 +475893,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475845,6 +476064,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -475970,6 +476190,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -476130,6 +476351,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -476255,6 +476477,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -476689,6 +476912,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -476814,6 +477038,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -477084,6 +477309,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -477209,6 +477435,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -477495,6 +477722,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -477620,6 +477848,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -478056,6 +478285,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -478181,6 +478411,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -478551,6 +478782,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -478676,6 +478908,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -478994,6 +479227,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -479119,6 +479353,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -479311,6 +479546,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -479436,6 +479672,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -479618,6 +479855,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -479743,6 +479981,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -479927,6 +480166,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480052,6 +480292,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480226,6 +480467,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480351,6 +480593,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480535,6 +480778,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480660,6 +480904,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480834,6 +481079,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -480959,6 +481205,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481096,6 +481343,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481221,6 +481469,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481342,6 +481591,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481467,6 +481717,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481651,6 +481902,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481776,6 +482028,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -481950,6 +482203,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -482075,6 +482329,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -482259,6 +482514,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -482384,6 +482640,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -482558,6 +482815,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -482683,6 +482941,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -483164,6 +483423,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -483289,6 +483549,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -483944,6 +484205,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -484069,6 +484331,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -484293,6 +484556,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -484418,6 +484682,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -484838,6 +485103,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -484963,6 +485229,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -485182,6 +485449,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -485307,6 +485575,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -485460,6 +485729,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -485585,6 +485855,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -485773,6 +486044,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -485898,6 +486170,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -486262,6 +486535,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -486387,6 +486661,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -486797,6 +487072,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -486922,6 +487198,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -487420,6 +487697,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -487545,6 +487823,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -487781,6 +488060,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -487906,6 +488186,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -488372,6 +488653,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -488497,6 +488779,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -488670,6 +488953,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -488795,6 +489079,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489097,6 +489382,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489222,6 +489508,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489359,6 +489646,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489484,6 +489772,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489605,6 +489894,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489730,6 +490020,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489867,6 +490158,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -489992,6 +490284,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -490113,6 +490406,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -490238,6 +490532,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -490605,6 +490900,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -490730,6 +491026,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -490899,6 +491196,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491024,6 +491322,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491192,6 +491491,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491317,6 +491617,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491475,6 +491776,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491600,6 +491902,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491737,6 +492040,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491862,6 +492166,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -491983,6 +492288,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492108,6 +492414,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492245,6 +492552,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492370,6 +492678,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492491,6 +492800,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492616,6 +492926,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492828,6 +493139,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -492953,6 +493265,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -493235,6 +493548,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -493360,6 +493674,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -493521,6 +493836,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -493646,6 +493962,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -493878,6 +494195,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -494003,6 +494321,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -494298,6 +494617,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -494423,6 +494743,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -494810,6 +495131,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -494935,6 +495257,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495072,6 +495395,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495197,6 +495521,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495318,6 +495643,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495443,6 +495769,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495618,6 +495945,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495743,6 +496071,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -495880,6 +496209,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -496005,6 +496335,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -496203,6 +496534,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -496328,6 +496660,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -496694,6 +497027,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -496819,6 +497153,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -497059,6 +497394,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -497184,6 +497520,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -497551,6 +497888,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -497676,6 +498014,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -497851,6 +498190,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -497976,6 +498316,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -498799,6 +499140,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -498924,6 +499266,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -499061,6 +499404,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -499186,6 +499530,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -499683,6 +500028,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -499808,6 +500154,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -499945,6 +500292,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -500070,6 +500418,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -500927,6 +501276,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -501052,6 +501402,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -501374,6 +501725,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -501499,6 +501851,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -501811,6 +502164,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -501936,6 +502290,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -502073,6 +502428,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -502198,6 +502554,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -502912,6 +503269,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -505035,6 +505393,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -505159,6 +505518,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -505282,6 +505642,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -507104,6 +507465,7 @@ export namespace Prisma {
     startupLabelAt?: Date | string | null
     startupLabelRenewed?: boolean
     activityStartedAt?: Date | string | null
+    ibsActivity?: string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -507331,6 +507693,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -507455,6 +507818,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue
@@ -507578,6 +507942,7 @@ export namespace Prisma {
     startupLabelAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     startupLabelRenewed?: BoolFieldUpdateOperationsInput | boolean
     activityStartedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ibsActivity?: NullableStringFieldUpdateOperationsInput | string | null
     creationSteps?: NullableJsonNullValueInput | InputJsonValue
     journeySteps?: NullableJsonNullValueInput | InputJsonValue
     aeFormalities?: NullableJsonNullValueInput | InputJsonValue

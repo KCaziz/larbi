@@ -30,12 +30,18 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     })()`);
   const check = (selector) => b.ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return false; el.click(); return true; })()`);
 
-  // R45-B: the activity profile — residence and wilaya, activity, figures, social status.
+  // 2026-12-20: the form in themed steps — « Suivant » leaves a step once its fields are given.
+  const next = async () => assert.ok(await b.click(fr.forms.next), 'the « Suivant » button');
+  const missingFlags = () => b.ev("document.querySelectorAll('[aria-invalid=\"true\"]').length");
+  // R45-B: the activity profile — residence and wilaya, activity (one step), figures and social status (the next).
   const fillProfile = async () => {
+    await b.waitFor("!!document.querySelector('#identity-profile-residence-resident')", 'the activity step');
     assert.ok(await check('#identity-profile-residence-resident'));
     await b.waitFor("!!document.querySelector('#identity-profile-wilaya')");
     assert.ok(await choose('#identity-profile-wilaya', '16 — Alger'));
     assert.ok(await choose('#identity-profile-activityNature', 'services'));
+    await next();
+    await b.waitFor("!!document.querySelector('#identity-profile-annualRevenue')", 'the figures step');
     await b.type('#identity-profile-annualRevenue', '2500000');
     await b.type('#identity-profile-headcount', '1');
     assert.ok(await choose('#identity-profile-holderSocial', 'casnos'));
@@ -67,11 +73,15 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     await b.type('#lastName', 'Benali');
     await b.type('#email', 'samir.cabinet@example.com');
     await b.type('#password', PASSWORD);
+    await next();
     assert.ok(await b.waitText(fr.identity.pro.legendCabinet), 'the firm identity is asked for an accountant');
+    // An accounting firm has a company to give: no « pas d'entreprise » choice.
+    assert.ok(await b.ev("!document.querySelector('#identity-created-none')"));
 
-    // Nothing chosen: refused in plain language, no account created.
-    assert.ok(await b.click(fr.auth.register.submit));
-    assert.ok(await b.waitText(fr.identity.errorIncomplete));
+    // Nothing chosen: « Suivant » is refused, the question flagged in red, no account created.
+    await next();
+    assert.ok(await b.waitText(fr.forms.missingCount_one.replace('{{count}}', '1')));
+    assert.ok(await b.ev("document.querySelector('#identity-created').getAttribute('aria-invalid') === 'true'"), 'the question is flagged');
 
     assert.ok(await check('#identity-created-yes'));
     await b.waitFor("!!document.querySelector('#identity-companyName')");
@@ -81,12 +91,15 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     await b.type('#identity-statisticalId', '000116001234567');
     await b.type('#identity-socialSecurityNumber', '16 1234567 89');
     assert.ok(await b.waitText(fr.identity.pro.noTradeRegister), 'a liberal profession has no RC');
+    await next();
     // R45-B: the activity, then what an accounting firm adds — its profession and its order number.
-    assert.ok(await b.waitText(fr.identity.profile.legend));
     await fillProfile();
+    await next();
     assert.ok(await b.waitText(fr.identity.profile.kinds.cabinet));
     assert.ok(await b.click(fr.auth.register.submit));
-    assert.ok(await b.waitText(fr.identity.errorIncomplete), 'the profession and the order are asked');
+    assert.ok(await b.waitText(fr.forms.missingCount_other.replace('{{count}}', '2')), 'the profession and the order are asked');
+    assert.equal(await missingFlags(), 2, 'both flagged in red');
+    await b.shot('register-missing-flags');
     assert.ok(await choose('#identity-profile-firmKind', 'expert_comptable'));
     await b.type('#identity-profile-orderNumber', 'OEC-16-0042');
     assert.ok(await b.click(fr.auth.register.submit));
@@ -131,8 +144,10 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
 
     await b.type('#identity-firstName', 'Karim');
     await b.type('#identity-lastName', 'Saadi');
+    await next();
     assert.ok(await check('#identity-created-no'));
     assert.ok(await b.waitText(fr.identity.pro.notCreatedNote));
+    await next();
     await fillProfile();
     assert.ok(await b.click(fr.identity.page.submit));
     assert.ok(await b.waitFor("location.pathname === '/pro'", 'then into the professional space', 15_000));
@@ -145,15 +160,102 @@ describe('identity and accounting firm space, end to end', { skip: findChrome() 
     await b.clearCookies();
     await b.goto(`${site.url}/inscription?type=startup`);
     await b.waitFor("!!document.querySelector('#firstName') && document.querySelector('#accountType').options.length > 0");
+    await b.type('#firstName', 'Yasmine');
+    await b.type('#lastName', 'Ait');
+    await b.type('#email', 'yasmine.startup@example.com');
+    await b.type('#password', PASSWORD);
+    await next();
     assert.ok(await check('#identity-created-no'));
+    await next();
+    // The activity step: abroad, the country.
+    await b.waitFor("!!document.querySelector('#identity-profile-residence-non_resident')");
+    assert.ok(await check('#identity-profile-residence-non_resident'));
+    await b.waitFor("!!document.querySelector('#identity-profile-residenceCountry') && !document.querySelector('#identity-profile-wilaya')", 'abroad: the country');
+    await b.type('#identity-profile-residenceCountry', 'France');
+    assert.ok(await choose('#identity-profile-activityNature', 'services'));
+    await next();
+    await b.waitFor("!!document.querySelector('#identity-profile-annualRevenue')");
+    await b.type('#identity-profile-annualRevenue', '0');
+    await b.type('#identity-profile-headcount', '0');
+    assert.ok(await choose('#identity-profile-holderSocial', 'aucun'));
+    // The accounting regimes are named by their titles, never by an internal code.
+    assert.ok(await b.ev("![...document.querySelectorAll('#identity-profile-accountingRegime option')].some((o) => /C0[1-3]/.test(o.textContent))"), 'no C01–C03 code');
+    await next();
     assert.ok(await b.waitText(fr.identity.profile.kinds['PUB-04']));
     assert.ok(await b.ev("!!document.querySelector('#identity-profile-stage') && !document.querySelector('#identity-profile-startupLabelAt')"));
     assert.ok(await check('#identity-profile-startupLabel'));
     await b.waitFor("!!document.querySelector('#identity-profile-startupLabelAt')", 'the date of the label');
-    assert.ok(await check('#identity-profile-residence-non_resident'));
-    await b.waitFor("!!document.querySelector('#identity-profile-residenceCountry') && !document.querySelector('#identity-profile-wilaya')", 'abroad: the country');
-    await b.ev("document.querySelector('.identity-fieldset:last-of-type').scrollIntoView({ block: 'start' }); true");
+    await b.ev("document.querySelector('.step-form').scrollIntoView({ block: 'start' }); true");
     await b.shot('register-startup-profile');
+  });
+
+  test('2026-12-20: « no company » — nothing more is asked, the account goes straight to its space', async () => {
+    await b.clearCookies();
+    await b.goto(`${site.url}/inscription?type=pme`);
+    await b.waitFor("!!document.querySelector('#firstName') && document.querySelector('#accountType').options.length > 0");
+    await b.type('#firstName', 'Lina');
+    await b.type('#lastName', 'Saadi');
+    await b.type('#email', 'lina.budget@example.com');
+    await b.type('#password', PASSWORD);
+    await next();
+    assert.ok(await check('#identity-created-none'));
+    assert.ok(await b.waitText(fr.identity.pro.noneNote));
+    assert.ok(await b.ev("document.querySelectorAll('.step-form-progress li').length === 2"), 'two steps only: the account and the company');
+    await b.shot('register-no-company');
+    assert.ok(await b.click(fr.auth.register.submit));
+    assert.ok(await b.waitFor("location.pathname !== '/inscription'", 'the account is created', 15_000));
+    const user = await t.prisma.user.findUnique({ where: { email: 'lina.budget@example.com' }, include: { proIdentity: true } });
+    assert.equal(user.proIdentity.companyCreated, false);
+    assert.deepEqual(user.proIdentity.profile, { noCompany: true });
+  });
+
+  test('2026-12-20: « Aide & support » (sidebar) and the top bar button open the help, a second click closes it', async () => {
+    // Still signed in as the account without company, in its space.
+    const panel = () => b.ev("!!document.querySelector('.chatbot-panel')");
+    assert.ok(await b.clickWhere(`e => e.textContent.trim() === ${JSON.stringify(fr.appNav.helpSupport)}`), 'the sidebar entry');
+    assert.ok(await b.waitFor("!!document.querySelector('.chatbot-panel')", 'opened'));
+    assert.ok(await b.clickWhere(`e => e.textContent.trim() === ${JSON.stringify(fr.appNav.helpSupport)}`));
+    assert.ok(await b.waitFor("!document.querySelector('.chatbot-panel')", 'closed by the second click'));
+    assert.ok(await b.clickWhere(`e => e.getAttribute('title') === ${JSON.stringify(fr.nav.assistant)}`), 'the top bar button');
+    assert.ok(await b.waitFor("!!document.querySelector('.chatbot-panel')", 'opened from the top bar'));
+    assert.ok(await b.clickWhere(`e => e.getAttribute('title') === ${JSON.stringify(fr.nav.assistant)}`));
+    assert.ok(await b.waitFor("!document.querySelector('.chatbot-panel')", 'closed from the top bar'));
+    assert.equal(await panel(), false);
+  });
+
+  test('2026-12-20: « facultatif » sits on the right of its label, not under it', async () => {
+    await b.clearCookies();
+    await b.goto(`${site.url}/inscription?type=pme`);
+    await b.waitFor("!!document.querySelector('#firstName') && document.querySelector('#accountType').options.length > 0");
+    await b.type('#firstName', 'Rym');
+    await b.type('#lastName', 'Ouali');
+    await b.type('#email', 'rym.optional@example.com');
+    await b.type('#password', PASSWORD);
+    await next();
+    assert.ok(await check('#identity-created-no'));
+    await next();
+    await b.waitFor("!!document.querySelector('#identity-profile-activityCode')");
+    const sameLine = await b.ev(`(() => {
+      const label = document.querySelector('label[for="identity-profile-activityCode"]');
+      const tag = label.querySelector('.label-tag');
+      const text = label.querySelector('.label-text');
+      if (!tag || !text) return false;
+      const a = text.getBoundingClientRect(), r = tag.getBoundingClientRect();
+      return r.top < a.top + 12 && r.left > a.left + 20;
+    })()`);
+    assert.ok(sameLine, 'the tag is on the label line, on its right');
+    await b.shot('register-optional-tag');
+  });
+
+  test('2026-12-20: a form refused for an empty field flags it in red (any form)', async () => {
+    await b.clearCookies();
+    await b.goto(`${site.url}/connexion`);
+    await b.waitFor("!!document.querySelector('#email')");
+    await b.type('#email', 'quelquun@example.com');
+    assert.ok(await b.click(fr.auth.login.submit));
+    assert.ok(await b.waitFor("document.querySelector('#password')?.getAttribute('aria-invalid') === 'true'", 'the empty password is flagged'));
+    assert.ok(await b.ev("document.querySelector('#email').getAttribute('aria-invalid') !== 'true'"), 'the given e-mail is not');
+    await b.shot('login-missing-flag');
   });
 
   test('no JavaScript error during the whole journey', () => {

@@ -76,7 +76,7 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null, locked =
     return (
       <li key={action.id} className={`referentiel-action is-${entry?.etat ?? 'a_faire'}`}>
         <div className="referentiel-action-text">
-          <span className="activities-code">{action.id}</span> {text}
+          {text}
           {entry && (
             <p className="fin-hint">
               {t(`referentielChecklist.states.${entry.etat}`)} — {formatDate(i18n.language, entry.le)}
@@ -141,7 +141,7 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null, locked =
             <div className="referentiel-choice">
               {ref.publics.map((row) => (
                 <label key={row.id} className="creation-tick">
-                  <input type="checkbox" checked={editing.includes(row.id)} disabled={!editing.includes(row.id) && editing.length >= 6} onChange={() => toggle(row.id)} /> {row.id} — {row.name}
+                  <input type="checkbox" checked={editing.includes(row.id)} disabled={!editing.includes(row.id) && editing.length >= 6} onChange={() => toggle(row.id)} /> {row.name}
                 </label>
               ))}
             </div>
@@ -173,14 +173,14 @@ export function ReferentielChecklistSection({ canWrite, taxHref = null, locked =
               <option value="">{t('referentielChecklist.form.none')}</option>
               {formChoices.map((row) => (
                 <option key={row.id} value={row.id}>
-                  {row.id} — {row.name}
+                  {row.name}
                 </option>
               ))}
             </select>
           </label>
         ) : (
           <p>
-            <strong>{fieldLabel(t('referentielChecklist.form.label'))}</strong> {form ? `${form.id} — ${form.name}` : t('referentielChecklist.form.none')}
+            <strong>{fieldLabel(t('referentielChecklist.form.label'))}</strong> {form ? form.name : t('referentielChecklist.form.none')}
           </p>
         )}
         {view.formeParDefaut && <p className="fin-hint">{t('referentielChecklist.form.defaultHint')}</p>}

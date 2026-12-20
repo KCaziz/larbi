@@ -60,8 +60,9 @@ describe('ECR-0051 — move to a larger structure', () => {
     assert.equal(v.exploration, false);
     // 4.3 M of 5 M: 86 %, near.
     assert.deepEqual([v.seuil.statut, v.seuil.marge, v.seuil.part], ['proche', DA(700_000), 0.86]);
+    assert.equal(v.seuil.palier, 80, 'the warning steps: 70, 80, 90, 100 % and beyond (the client, 2026-12-20)');
     const ae = v.parcours.find((p) => p.actuel);
-    assert.deepEqual(ae.chargesFiscales, { statut: 'estime', montant: DA(21_500), taux: 0.005 });
+    assert.deepEqual(ae.chargesFiscales, { statut: 'estime', montant: DA(21_500), taux: 0.005, minimum: DA(10_000) });
     const sarl = v.parcours.find((p) => p.statut === 'sarl');
     // R45-E: the real regime as the référentiel gives it (F04, IBS), no figure; the label Startup for a company.
     assert.deepEqual([sarl.chargesFiscales, sarl.personne, sarl.responsabilite], [{ statut: 'referentiel', code: 'F04' }, 'morale', 'apports']);
@@ -113,12 +114,13 @@ describe('ECR-0051 — move to a larger structure', () => {
     assert.deepEqual(log.map((l) => l.action), ['transition.profile', 'transition.listed', 'transition.item.updated', 'transition.item.updated', 'transition.item.added', 'transition.listed']);
   });
 
-  test('rules not confirmed: figures blocked; only Auto-entrepreneurs and Micro-importation; roles', async () => {
+  test('rules not confirmed: the référentiel values (the client confirmed them, 2026-12-20); only Auto-entrepreneurs and Micro-importation; roles', async () => {
     await regulatory({ 'PARM-002': null, 'PARM-003': null });
     const { ok, member } = await setUp('PUB-08');
     const v = await ok('PUT', '/transition', { annualRevenue: DA(2_000_000), headcount: 2, currentStatus: 'personne_physique_ifu' });
-    assert.deepEqual(v.seuil, { statut: 'non_publie', regle: 'PARM-003' });
-    assert.deepEqual(v.parcours.find((p) => p.actuel).chargesFiscales, { statut: 'bloque', regles: ['PARM-002'] });
+    // The general IFU: its own ceiling of 8 M DA; no single rate (5 or 12 % by activity), so no estimate here.
+    assert.deepEqual(v.seuil, { statut: 'ok', plafond: DA(8_000_000), chiffreAffaires: DA(2_000_000), part: 0.25, palier: null, marge: DA(6_000_000), seuilProche: 0.8 });
+    assert.deepEqual(v.parcours.find((p) => p.actuel).chargesFiscales, { statut: 'referentiel', code: 'F01' });
     assert.equal(v.parcours.find((p) => p.actuel).activite.employeur, true);
 
     const reader = await member('reader');

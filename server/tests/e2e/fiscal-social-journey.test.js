@@ -94,7 +94,7 @@ describe('IFU, CNAS, CASNOS and activities, end to end', { skip: findChrome() ? 
     assert.ok(await b.waitText(fs.cnas.branchesTitle));
     assert.ok((await valueOf(fs.results.salariale)).includes('5 400'));
     assert.ok((await valueOf(fs.results.patronale)).includes('15 000'));
-    assert.ok((await valueOf(fs.results.coutEmployeur)).includes('75 300'));
+    assert.ok((await valueOf(fs.results.coutEmployeur)).includes('75 000'));
     const text = plain(await b.text());
     assert.ok(text.includes(plain(fs.cnas.branches.accidentsTravail)));
     assert.ok(text.includes(plain(fs.cnas.declaration.trimestrielle.split(':')[0])), 'fewer than 10: quarterly');

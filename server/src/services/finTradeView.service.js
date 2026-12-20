@@ -1,4 +1,5 @@
-import { REQUIRED_PIECES } from '../constants/finTrade.js';
+import { REQUIRED_PIECES } from '../constants/finTrade.js';
+import { IFU_MICRO_IMPORT } from '../constants/finFiscalSocialRules.js';
 import { computed } from './finance/contract.js';
 import { creditNotesOf, isIssuedInvoice } from './finBusinessView.service.js';
 import { stockLots } from './finBusinessPilot.service.js';
@@ -109,6 +110,28 @@ export function operationView({ operation, costs = [], pieces = [], moves = [], 
     droitsDeclares: cost.dutiesDeclared,
     lots,
     ventes: revenue,
+    ...(operation.kind === 'micro_import' && base === 'DZD' ? { ifuMicro: microImportIfu(cost, now) } : {}),
+  };
+}
+
+/**
+ * 2026-12-20: the IFU of a micro-import operation (FS-F16) — 0,5 % of (customs value + customs duties) × 1,30, paid at
+ * clearance; never computed without the goods value converted and the duties declared (DEC-014). The goods value of a
+ * trip is compared with the 1,8 M DA allowed.
+ */
+export function microImportIfu(cost, now = new Date()) {
+  const by = {};
+  for (const line of cost.lines) if (line.converted !== null) by[line.kind] = (by[line.kind] ?? 0) + line.converted;
+  const goods = by.goods ?? null;
+  const customsValue = goods === null || cost.missingRates > 0 ? null : goods + (by.transport ?? 0) + (by.insurance ?? 0);
+  const duties = cost.dutiesDeclared ? (by.duties ?? 0) : null;
+  const assiette = customsValue === null || duties === null ? null : Math.round((customsValue + duties) * (1 + IFU_MICRO_IMPORT.flatMargin));
+  const warnings = [];
+  if (goods !== null && goods > IFU_MICRO_IMPORT.goodsPerTrip) warnings.push('Marchandise au-delà de 1 800 000 DA par déplacement (micro-importation).');
+  return {
+    impot: computed('FS-F16', assiette === null ? null : Math.round(assiette * IFU_MICRO_IMPORT.rate), { inputs: { valeur_en_douane: customsValue, droits: duties, marge_forfaitaire: IFU_MICRO_IMPORT.flatMargin, assiette, taux: IFU_MICRO_IMPORT.rate }, currency: 'DZD', warnings, now }),
+    plafondDeplacement: IFU_MICRO_IMPORT.goodsPerTrip,
+    depassePlafond: goods !== null && goods > IFU_MICRO_IMPORT.goodsPerTrip,
   };
 }
 

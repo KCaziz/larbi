@@ -437,7 +437,7 @@
       "body": "Recherchez une offre par besoin, type ou établissement parmi les données déjà publiques du comparateur. Réservé aux 19 ans et plus, et nécessite un compte."
     },
     "postal": {
-      "title": "Référentiel Algérie Poste / CCP",
+      "title": "Algérie Poste et CCP",
       "body": "Les services CCP, EDAHABIA, BaridiMob et postaux expliqués simplement : à quoi ils servent et comment les utiliser."
     },
     "fiscalSocial": {
@@ -449,7 +449,7 @@
       "body": "Vérifiez si une activité est ouverte à l’auto-entrepreneur, ou son statut au registre du commerce."
     },
     "referentiel": {
-      "title": "Référentiel Algérie 2026",
+      "title": "Guide juridique, fiscal et comptable",
       "body": "Les 21 formes juridiques, les 17 publics avec leurs checklists d’actions, et les circuits du commerce extérieur et de l’investissement."
     }
   },
@@ -3160,7 +3160,7 @@
   "finCategories": {
     "title": "Mes catégories",
     "intro": "Les catégories servent à ranger vos revenus, vos dépenses, vos objectifs, vos biens et vos dettes. Vous pouvez renommer celles ci-dessous, masquer ce qui ne vous concerne pas, et ajouter les vôtres.",
-    "referenceNote": "Le référentiel standard n'est jamais modifié : quand vous renommez une catégorie standard, FINCLUDIA enregistre votre nom à vous et garde le nom d'origine affiché à côté. Rien n'est effacé non plus : une catégorie retirée quitte la liste et reste lisible par ce qui l'utilisait déjà.",
+    "referenceNote": "Les catégories standard ne sont jamais modifiées : quand vous renommez une catégorie standard, FINCLUDIA enregistre votre nom à vous et garde le nom d'origine affiché à côté. Rien n'est effacé non plus : une catégorie retirée quitte la liste et reste lisible par ce qui l'utilisait déjà.",
     "showArchived": "Afficher aussi les catégories masquées",
     "count_one": "{{count}} catégorie",
     "count_other": "{{count}} catégories",
@@ -3189,7 +3189,7 @@
     "deleted": "Catégorie supprimée.",
     "historyField": "{{field}} : « {{before}} » devient « {{after}} »",
     "origin": {
-      "standard": "référentiel",
+      "standard": "standard",
       "own": "ajoutée par vous"
     },
     "scopes": {
@@ -5401,7 +5401,7 @@
       "apprendre": "Apprendre",
       "explorer": "Explorer",
       "formations": "Formations",
-      "references": "Référentiels"
+      "references": "Guides et nomenclatures"
     },
     "explorerHint": "Le comparateur bancaire et les offres d’emploi se consultent pour le moment depuis « Outils ».",
     "references": {
@@ -6583,7 +6583,9 @@
         "gzale": "GZALE (zone arabe de libre-échange)",
         "zlecaf": "ZLECAf (zone de libre-échange continentale africaine)",
         "bilateral": "Accord bilatéral"
-      }
+      },
+      "ifuMicro": "IFU micro-importation (0,5 % au dédouanement)",
+      "tripCeiling": "La marchandise de ce déplacement dépasse 1 800 000 DA, la limite de la micro-importation."
     },
     "dia": {
       "projectsTitle": "Projets suivis à distance",
@@ -7728,12 +7730,12 @@
       "notMatched": "Non pointée",
       "official": {
         "view": "États officiels",
-        "intro": "Les états financiers dans les modèles publiés par l'État (arrêté du 26 juillet 2008, JO n° 19 du 25 mars 2009) : bilan actif (EF01), bilan passif (EF02), compte de résultat par nature (EF03), tableau des flux de trésorerie par la méthode indirecte (EF06) et état de variation des capitaux propres (EF07), pour l'année civile choisie, avec la colonne N−1. Calculés à partir des écritures validées, avec les correspondances de comptes publiées au même JO. Présentés, jamais certifiés : ils ne remplacent pas la liasse déposée par votre comptable.",
+        "intro": "Les états financiers dans les modèles publiés par l'État (arrêté du 26 juillet 2008, JO n° 19 du 25 mars 2009) : bilan actif, bilan passif, compte de résultat par nature, tableau des flux de trésorerie par la méthode indirecte et état de variation des capitaux propres, pour l'année civile choisie, avec la colonne N−1. Calculés à partir des écritures validées, avec les correspondances de comptes publiées au même JO. Présentés, jamais certifiés : ils ne remplacent pas la liasse déposée par votre comptable.",
         "year": "Exercice",
         "empty": "Aucune écriture validée datée de cette année : les montants N ne reprennent que les soldes reportés.",
-        "ef01": "EF01 — Bilan actif",
-        "ef02": "EF02 — Bilan passif",
-        "ef03": "EF03 — Compte de résultat par nature",
+        "ef01": "Bilan actif",
+        "ef02": "Bilan passif",
+        "ef03": "Compte de résultat par nature",
         "heading": "Rubrique",
         "gross": "N brut",
         "amort": "N amort. et prov.",
@@ -7836,12 +7838,12 @@
           "IX": "IX - RÉSULTAT EXTRAORDINAIRE",
           "X": "X - RÉSULTAT NET DE L'EXERCICE"
         },
-        "ef06": "EF06 — Tableau des flux de trésorerie (méthode indirecte)",
-        "ef07": "EF07 — État de variation des capitaux propres",
+        "ef06": "Tableau des flux de trésorerie (méthode indirecte)",
+        "ef07": "État de variation des capitaux propres",
         "cashOk": "Les flux expliquent toute la variation de la trésorerie.",
         "cashGap": "Écart de {{amount}} entre la variation de la trésorerie et les flux : une opération sort des conventions ci-dessous (à analyser).",
-        "equityOk": "Les capitaux propres de clôture (EF07) sont ceux du bilan.",
-        "equityGap": "Écart de {{amount}} entre les capitaux propres de l’EF07 et ceux du bilan.",
+        "equityOk": "Les capitaux propres de clôture de l’état de variation sont ceux du bilan.",
+        "equityGap": "Écart de {{amount}} entre les capitaux propres de l’état de variation et ceux du bilan.",
         "tftConvention": "Conventions retenues : trésorerie = comptes 50 (hors 509) à 54, découverts déduits ; acquisitions hors TVA déductible (la TVA reste dans les créances), corrigées des dettes sur immobilisations (404, 405) ; cessions = valeur brute sortie − amortissements repris + plus-value − moins-value ; dividendes payés = débits du 457 ; emprunts = mouvements des comptes 16 et 17 (le principal, pas les intérêts).",
         "notAutomated": "Les informations écrites de l'annexe (règles et méthodes comptables, événements postérieurs à la clôture, engagements hors bilan) ne sont pas dans les livres : elles restent à rédiger. Les modèles sont sur la page « SCF officiel ».",
         "tft": {
@@ -7887,8 +7889,8 @@
           "autres": "Autres mouvements (changement de méthode, corrections, affectations)",
           "cloture": "Solde à la clôture"
         },
-        "ef04": "EF04 — Compte de résultat par fonction",
-        "ef05": "EF05 — Tableau des flux de trésorerie (méthode directe)",
+        "ef04": "Compte de résultat par fonction",
+        "ef05": "Tableau des flux de trésorerie (méthode directe)",
         "functionOk": "Compte de résultat par fonction : même résultat net que le compte de résultat par nature.",
         "functionGap": "Compte de résultat par fonction : écart de {{amount}} avec le compte de résultat par nature.",
         "directOk": "Flux de trésorerie (méthode directe) : ils expliquent toute la variation de la trésorerie.",
@@ -7947,7 +7949,7 @@
           "variationReelle": "Variation de trésorerie constatée"
         },
         "annex": {
-          "title": "Annexe aux états financiers — tableaux AN01 à AN06",
+          "title": "Annexe aux états financiers",
           "intro": "Les tableaux proposés par le texte (p. 37–38), remplis avec ce que contiennent les livres. Ce que les livres ne peuvent pas donner est marqué « à compléter », jamais 0. Les informations écrites de l'annexe (règles et méthodes, événements postérieurs, engagements) restent à rédiger.",
           "toComplete": "à compléter",
           "none": "Aucun montant dans les livres pour ce tableau.",
@@ -7997,27 +7999,27 @@
             "totalDettes": "Total des dettes"
           },
           "an01": {
-            "title": "AN01 — Évolution des immobilisations et des actifs financiers non courants",
+            "title": "Évolution des immobilisations et des actifs financiers non courants",
             "note": "Valeurs brutes : les acquisitions sont les débits de l'exercice, les sorties les crédits."
           },
           "an02": {
-            "title": "AN02 — Tableau des amortissements",
+            "title": "Tableau des amortissements",
             "note": "Cumuls des comptes 28 ; les durées d'utilité et taux sont à indiquer en note."
           },
           "an03": {
-            "title": "AN03 — Pertes de valeur sur immobilisations et autres actifs non courants",
+            "title": "Pertes de valeur sur immobilisations et autres actifs non courants",
             "note": "Cumuls des comptes 29."
           },
           "an04": {
-            "title": "AN04 — Participations (filiales et entités associées)",
+            "title": "Participations (filiales et entités associées)",
             "note": "Une ligne par compte de participation ; les chiffres de chaque filiale ou entité associée (capitaux propres, résultat, quote-part) sont à compléter à partir de ses propres comptes."
           },
           "an05": {
-            "title": "AN05 — Tableau des provisions",
+            "title": "Tableau des provisions",
             "note": "Comptes 15 : dotations au crédit, reprises au débit."
           },
           "an06": {
-            "title": "AN06 — Échéances des créances et des dettes à la clôture",
+            "title": "Échéances des créances et des dettes à la clôture",
             "note": "Les créances et dettes courantes (classe 4) sont à un an au plus ; la répartition des emprunts et prêts selon leurs échéances est à compléter à partir de leurs tableaux d'amortissement."
           }
         },
@@ -9718,7 +9720,7 @@
       "project": "Projet de développement",
       "projectHint": "Ex. : ouvrir un second atelier, importer en volume",
       "unknown": "Non renseigné",
-      "invoiced": "Vos factures émises de {{year}} totalisent {{amount}} hors taxe, avoirs déduits.",
+      "invoiced": "Vos factures de {{year}} encaissées totalisent {{amount}} hors taxe, avoirs et remboursements déduits : c’est ce montant qui est comparé au plafond.",
       "useInvoiced": "Reprendre ce montant",
       "invalidAmount": "Ce montant n'est pas valide.",
       "doDeclare": "Enregistrer ma situation",
@@ -9902,7 +9904,7 @@
     },
     "smallEntity": {
       "title": "États financiers des petites entités (comptabilité de trésorerie)",
-      "intro": "Votre activité tient une comptabilité de trésorerie, pas la comptabilité SCF complète. Ses états sont les modèles officiels des petites entités : situation de fin d'exercice (PE01 ou PE02), compte de résultat simplifié (PE03) et variation de trésorerie (PE04). Les recettes et les dépenses viennent des règlements de vos factures de vente et d'achat ; le reste vient de l'inventaire de clôture ci-dessous.",
+      "intro": "Votre activité tient une comptabilité de trésorerie, pas la comptabilité SCF complète. Ses états sont les modèles officiels des petites entités : situation de fin d'exercice, compte de résultat simplifié et variation de trésorerie. Les recettes et les dépenses viennent des règlements de vos factures de vente et d'achat ; le reste vient de l'inventaire de clôture ci-dessous.",
       "year": "Exercice",
       "csv": "Exporter en CSV",
       "checks": "Contrôles",
@@ -9911,12 +9913,12 @@
       "fromInvoices": "d'après vos factures",
       "deduced": "déduit",
       "source": "Source : {{source}}.",
-      "pe01": "PE01 — Situation de fin d'exercice (modèle minimal)",
-      "pe02": "PE02 — Situation de fin d'exercice (rubriques significatives)",
-      "pe03": "PE03 — Compte de résultat simplifié",
-      "pe04": "PE04 — Variation de trésorerie au cours de l'exercice",
-      "modelPe01": "Seules la caisse et la banque sont significatives : le modèle minimal PE01 s'applique.",
-      "modelPe02": "Des immobilisations, des stocks, des créances, des emprunts ou des dettes figurent à la clôture : le modèle PE02 s'applique.",
+      "pe01": "Situation de fin d'exercice (modèle minimal)",
+      "pe02": "Situation de fin d'exercice (rubriques significatives)",
+      "pe03": "Compte de résultat simplifié",
+      "pe04": "Variation de trésorerie au cours de l'exercice",
+      "modelPe01": "Seules la caisse et la banque sont significatives : le modèle minimal s'applique.",
+      "modelPe02": "Des immobilisations, des stocks, des créances, des emprunts ou des dettes figurent à la clôture : le modèle s'applique.",
       "capitalNote": "Le capital (avoir de l'exploitant) est déduit : c'est ce que l'actif laisse une fois le résultat, les emprunts et les dettes pris en compte. Il n'est jamais saisi.",
       "cashOk": "La variation de trésorerie est entièrement expliquée par les apports, le solde des recettes et dépenses et les autres mouvements.",
       "cashGap": "Écart de trésorerie non expliqué : {{amount}}. Vérifiez la caisse et la banque de clôture, les apports et les autres mouvements saisis.",
@@ -10018,13 +10020,13 @@
     },
     "validationCanvas": "Le Business Model Canvas complet (9 blocs) se tient dans le dossier de projet ; il reprend cette proposition de valeur.",
     "validationCanvasLink": "Ouvrir le dossier de projet",
-    "reportsOfficial": "États financiers officiels (EF01 à EF07)",
+    "reportsOfficial": "États financiers officiels",
     "statementsShortcut": {
       "title": "États financiers",
-      "introSmall": "Les états de votre petite entité (PE01 à PE04) sont établis à partir de vos factures, de vos règlements et de l'inventaire de clôture.",
+      "introSmall": "Les états de votre petite entité sont établis à partir de vos factures, de vos règlements et de l'inventaire de clôture.",
       "introOfficial": "Les états officiels du SCF (bilan, compte de résultat, flux de trésorerie, capitaux propres) sont tirés de votre comptabilité.",
-      "small": "États de la petite entité (PE01 à PE04)",
-      "official": "États officiels SCF (EF01 à EF07)"
+      "small": "États de la petite entité",
+      "official": "États officiels SCF"
     },
     "hrFile": {
       "notComputed": "non calculé",
@@ -10305,9 +10307,9 @@
     },
     "tasks": {
       "title": "Tâches de l’organisation",
-      "intro": "Vos tâches, les actions du référentiel qu’il reste à faire et les obligations fiscales des 30 prochains jours, au même endroit. Une action du référentiel devenue tâche est cochée dans la checklist quand la tâche est faite. Les obligations restent dans le calendrier fiscal : elles ne sont pas recopiées ici.",
+      "intro": "Vos tâches, les actions de création qu’il reste à faire et les obligations fiscales des 30 prochains jours, au même endroit. Une action devenue tâche est cochée dans la checklist quand la tâche est faite. Les obligations restent dans le calendrier fiscal : elles ne sont pas recopiées ici.",
       "counts": "{{open}} ouverte(s), {{late}} en retard, {{done}} faite(s)",
-      "fromChecklist": "action {{id}} du référentiel",
+      "fromChecklist": "action de la checklist",
       "late": "en retard",
       "status": "État de la tâche",
       "statuses": {
@@ -10326,17 +10328,17 @@
       "obligationsTitle": "Obligations fiscales à 30 jours et en retard",
       "obligationsNote": "Lues dans le calendrier fiscal : une tâche ne déplace jamais une échéance légale.",
       "openCalendar": "Ouvrir le calendrier fiscal",
-      "checklistTitle": "Actions du référentiel à faire ({{count}})",
+      "checklistTitle": "Actions de la checklist à faire ({{count}})",
       "makeTask": "En faire une tâche",
       "showAll": "Voir les {{count}} actions",
       "showLess": "Voir moins",
       "openChecklist": "Ouvrir la checklist de la fiche entreprise",
-      "checklistOwner": "Seul le titulaire tient la checklist du référentiel : il fait les tâches qui en viennent.",
+      "checklistOwner": "Seul le titulaire tient la checklist : il fait les tâches qui en viennent.",
       "conflict": "La tâche a été modifiée entre-temps : rechargez la page."
     },
     "register": {
       "title": "Registre des recettes et des dépenses",
-      "intro": "Le registre que tient une entité sans comptabilité complète (niveau C01 du référentiel) : chaque règlement d’une facture de vente est une recette, chaque règlement d’une facture d’achat une dépense, un remboursement sur avoir une ligne négative. Rien n’est saisi deux fois.",
+      "intro": "Le registre que tient une activité sans comptabilité complète : chaque règlement d’une facture de vente est une recette, chaque règlement d’une facture d’achat une dépense, un remboursement sur avoir une ligne négative. Rien n’est saisi deux fois.",
       "year": "Année",
       "csv": "Exporter le registre (CSV)",
       "summary": "Recettes et dépenses de l’année (registre)",
@@ -10363,8 +10365,8 @@
       "cumul": "Cumul",
       "none": "Aucun règlement cette année.",
       "refund": "remboursement sur avoir",
-      "c02Note": "Un auto-entrepreneur tient ce registre, pas les états des petites entités (PE01 à PE04, niveau C02), sauf si ce cadre lui est applicable.",
-      "c02Show": "Afficher quand même les états PE01 à PE04",
+      "c02Note": "Un auto-entrepreneur tient ce registre, pas les états des petites entités, sauf si ce cadre lui est applicable.",
+      "c02Show": "Afficher quand même les états des petites entités",
       "receiptsExcl": "Recettes hors taxe",
       "expensesExcl": "Dépenses hors taxe",
       "balanceExcl": "Solde hors taxe (bénéfice)",
@@ -10551,8 +10553,8 @@
       "openRegister": "Ouvrir le registre"
     },
     "ownerMoves": {
-      "title": "Votre argent personnel et la trésorerie de l’activité",
-      "intro": "Le solde de départ, l’argent que vous apportez de vos propres ressources et celui que vous retirez pour vous ne sont ni des recettes ni des dépenses : ils ne changent pas votre chiffre d’affaires, seulement la trésorerie de l’activité.",
+      "title": "Votre argent personnel et l’argent de l’activité",
+      "intro": "Votre capital personnel (apports et retraits) est séparé des rentrées de l’activité : il ne change ni votre chiffre d’affaires ni le résultat de l’activité. Le solde de départ n’est à saisir que si votre compte auto-entrepreneur avait déjà un solde.",
       "list": "Mouvements du titulaire",
       "date": "Date",
       "kind": "Nature",
@@ -10567,7 +10569,7 @@
       "saved": "Mouvement enregistré.",
       "deleted": "Mouvement supprimé.",
       "kinds": {
-        "solde_initial": "Solde de départ",
+        "solde_initial": "Solde du compte auto-entrepreneur (s’il existe)",
         "apport": "Apport personnel",
         "retrait": "Retrait personnel"
       },
@@ -10579,19 +10581,38 @@
         "other": "Autre"
       },
       "hints": {
-        "solde_initial": "L’argent dont disposait l’activité à son démarrage ou au début de son suivi sur FINCLUDIA. Une seule fois.",
+        "solde_initial": "Seulement si votre compte bancaire ou CCP d’auto-entrepreneur avait déjà un solde au début du suivi. Sinon, ne saisissez rien.",
         "apport": "De l’argent personnel mis dans l’activité (par exemple pour payer un achat). Ce n’est pas une recette.",
         "retrait": "De l’argent de l’activité pris pour vous. Ce n’est pas une dépense de l’activité."
       },
       "cash": {
         "title": "Trésorerie réelle de l’activité au {{date}}",
-        "depart": "Solde de départ",
+        "depart": "Solde du compte auto-entrepreneur au départ",
         "apports": "Apports personnels",
         "encaissements": "Encaissements des clients (remboursements des fournisseurs compris)",
         "decaissements": "Paiements aux fournisseurs et remboursements aux clients",
         "retraits": "Retraits personnels",
-        "fin": "Trésorerie de l’activité",
-        "noOpening": "Le solde de départ n’est pas saisi : la trésorerie part de 0."
+        "fin": "Trésorerie totale disponible",
+        "noOpening": "Le solde de départ n’est pas saisi : la trésorerie part de 0.",
+        "activityPart": "Rentrées et sorties de l’activité",
+        "capitalPart": "Capital personnel du titulaire (hors activité)",
+        "activite": "Trésorerie issue de l’activité",
+        "capital": "Solde du capital personnel"
+      }
+    },
+    "aeActivity": {
+      "title": "Votre activité en {{year}}",
+      "invoiced": "Chiffre d’affaires facturé (factures émises, hors taxe)",
+      "collected": "Chiffre d’affaires encaissé (base de l’IFU et du plafond)",
+      "toCollect": "Reste à encaisser sur vos factures",
+      "ceilingShare": "Part du plafond de {{ceiling}}",
+      "explain": "Une facture émise compte d’abord dans le chiffre d’affaires facturé ; elle entre dans le chiffre d’affaires encaissé, qui sert à l’IFU et au plafond, au moment où elle est réglée.",
+      "ceiling": {
+        "step70": "Vous avez atteint {{pct}} % du plafond de {{ceiling}} : il reste {{rest}}.",
+        "step80": "Attention : {{pct}} % du plafond de {{ceiling}} est atteint ; il reste {{rest}}. Préparez le passage à un statut supérieur.",
+        "step90": "Alerte : {{pct}} % du plafond de {{ceiling}} ; il ne reste que {{rest}}. Le passage à un statut supérieur est à engager.",
+        "reached": "Plafond atteint : {{pct}} % de {{ceiling}}. Toute nouvelle recette le dépasse.",
+        "over": "Plafond dépassé de {{over}} ({{pct}} % de {{ceiling}}) : vous sortez du régime de l’auto-entrepreneur, le passage à un statut supérieur est obligatoire."
       }
     }
   },
@@ -12121,11 +12142,11 @@
       },
       "referentielForms": {
         "title": "Formes juridiques en Algérie : EI, EURL, SARL, SPA, SAS…",
-        "description": "Les 21 formes et structures du référentiel 2026 : associés, responsabilité, fiscalité, checklist de création et obligations après création."
+        "description": "Les 21 formes juridiques en Algérie : associés, responsabilité, fiscalité, checklist de création et obligations après création."
       },
       "referentielPublics": {
         "title": "Publics et checklists : auto-entrepreneur, PME, startup, exportateur…",
-        "description": "Les 17 publics du référentiel 2026 : qualification, parcours de création, obligations, tableau de bord et checklist d’actions."
+        "description": "Les 17 profils d’activité : qualification, parcours de création, obligations, tableau de bord et checklist d’actions."
       },
       "referentielInternational": {
         "title": "Commerce extérieur et investissement en Algérie",
@@ -12140,7 +12161,7 @@
         "description": "Les comptes du Système comptable financier algérien, classes 1 à 7 : comptes du cadre, sous-comptes et recherche par numéro ou intitulé."
       },
       "scfOfficial": {
-        "title": "SCF officiel : états financiers EF01 à EF07 et annexe",
+        "title": "SCF officiel : états financiers et annexe",
         "description": "Le SCF algérien publié au JO : seuils, modèles des états financiers, correspondances des comptes, annexe, règles d’évaluation et glossaire."
       },
       "accountingSchemes": {
@@ -13504,7 +13525,8 @@
       "ifu": "Déclaration d’existence G n°8, déclaration prévisionnelle G n°12 (30 juin, sauf la première année) et définitive G n°12 bis (20 janvier) ; paiement possible en trois fois (50 %, puis 25 % au 15 septembre et 25 % au 15 décembre) ; G n°50 ter si vous employez du personnel.",
       "bnc": "Déclarations trimestrielles G n°50, acomptes de l’IRG aux 20 mars et 20 juin et solde au 20 mai, déclaration spéciale G n°13 (30 avril) et déclaration du revenu global G n°1 (30 juin).",
       "reel": "Déclarations mensuelles G n°50, acomptes et solde de l’IBS, déclaration annuelle avec la liasse fiscale SCF.",
-      "irg": "Déclarations mensuelles G n°50 et déclaration annuelle des résultats G n°11 (30 avril) : l’IRG au barème est calculé sur le résultat fiscal."
+      "irg": "Déclarations mensuelles G n°50 et déclaration annuelle des résultats G n°11 (30 avril) : l’IRG au barème est calculé sur le résultat fiscal.",
+      "ifuAe": "Déclaration d’existence G n°8, déclaration prévisionnelle G n°12 (30 juin, sauf la première année) et définitive G n°12 bis (20 janvier). IFU de 0,5 % du chiffre d’affaires encaissé hors taxe (avoirs et remboursements déduits), minimum 10 000 DA ; plafond de 5 000 000 DA par an. CASNOS au forfait."
     },
     "calendar": "Échéancier des déclarations",
     "year": "Année",
@@ -13643,7 +13665,12 @@
       "tvaNette": "TVA à reverser",
       "baseIfuNette": "Chiffre d’affaires imposable (base de l’IFU)",
       "encaisseHT": "Factures encaissées (hors taxe)",
-      "remboursements": "Remboursements et avoirs"
+      "remboursements": "Remboursements et avoirs",
+      "amortissements": "Amortissements admis (registre des immobilisations)",
+      "irgBrut": "IRG brut indicatif (barème annuel)",
+      "ibsBase": "Résultat avant impôt (base)",
+      "ibsMontant": "IBS de l’exercice",
+      "ibsAcompte": "Chaque acompte de l’année suivante (30 %)"
     },
     "label": {
       "title": "Label Startup",
@@ -13669,7 +13696,30 @@
     "returnNoteRegister": "Préparée depuis le registre des recettes et des dépenses (factures et règlements de l’année) : un brouillon à vérifier avant de remplir les formulaires officiels.",
     "emptyYearRegister": "Aucune facture ni aucun règlement en {{year}} : la déclaration est vide.",
     "overCeiling": "Le chiffre d’affaires dépasse le plafond du régime ({{ceiling}}).",
-    "g13ExclNote": "Recettes et dépenses hors taxe : la TVA encaissée est due à l'État et la TVA payée se déduit ; aucune des deux n'entre dans le bénéfice."
+    "g13ExclNote": "Recettes et dépenses hors taxe : la TVA encaissée est due à l'État et la TVA payée se déduit ; aucune des deux n'entre dans le bénéfice.",
+    "g13IrgNote": "IRG brut calculé sur le bénéfice par le barème annuel (0 % jusqu’à 240 000 DA, puis 23, 27, 30, 33 et 35 %), sans les abattements propres aux salaires et avant les autres règles du revenu global. Minimum de {{minimum}} ; acomptes aux 20 mars et 20 juin, solde au 20 mai. Un bien inscrit au registre des immobilisations est déduit par ses amortissements : ne le saisissez pas aussi comme dépense.",
+    "ibsActivity": "Activité pour le taux de l’IBS",
+    "ibsActivities": {
+      "none": "Non précisée (aucun taux appliqué)",
+      "production": "Production de biens (19 %)",
+      "btph_tourisme": "Bâtiment, travaux publics, hydraulique, tourisme (23 %)",
+      "autres": "Autres activités (26 %)"
+    },
+    "ibs": {
+      "title": "IBS indicatif au taux de {{rate}} %",
+      "noActivity": "IBS non calculé : précisez l’activité pour le taux de l’IBS sur la fiche fiscale (19, 23 ou 26 %). En cas d’activités mixtes, ventilez selon les règles fiscales.",
+      "note": "Base : résultat comptable avant impôt, sans les réintégrations ni les déductions fiscales, à ajouter par votre comptable. Chacun des trois acomptes de l’année suivante (20 mars, 20 juin, 20 novembre) vaut 30 % de cet IBS ; solde au 20 mai."
+    },
+    "vat": {
+      "title": "TVA de l’année {{year}}, mois par mois (G50)",
+      "month": "Mois",
+      "collected": "TVA collectée",
+      "deductible": "TVA déductible",
+      "carried": "Crédit reporté",
+      "due": "TVA à reverser",
+      "credit": "Crédit à reporter",
+      "note": "TVA à reverser = TVA collectée sur vos factures de vente − TVA déductible sur vos factures d’achat − crédit du mois précédent (avoirs déduits). Indicatif : l’exigibilité des services à l’encaissement et les exclusions sont à vérifier par votre comptable."
+    }
   },
   "regWatch": {
     "title": "Veille réglementaire",
@@ -15858,7 +15908,7 @@
       "costs": "Coûts et engagements",
       "risks": "Risques et arbitrages",
       "dossier": "Dossier du projet",
-      "guide": "Référentiel projet"
+      "guide": "Modèles de projet"
     },
     "types": {
       "mission": "Mission client",
@@ -16054,7 +16104,7 @@
     "dossier": {
       "none": "Ce projet n'a pas encore de dossier.",
       "startTitle": "Démarrer le dossier du projet",
-      "startIntro": "Le dossier part du modèle métier de votre public (référentiel GP01 à GP12) : étapes, SWOT, objectifs SMART, chronogramme, checklist et indicateurs y sont proposés comme hypothèses. Vous gardez ensuite les outils que vous voulez, dans l'ordre que vous voulez, et vous modifiez tout.",
+      "startIntro": "Le dossier part du modèle métier de votre activité : étapes, SWOT, objectifs SMART, chronogramme, checklist et indicateurs y sont proposés comme hypothèses. Vous gardez ensuite les outils que vous voulez, dans l'ordre que vous voulez, et vous modifiez tout.",
       "model": "Modèle métier",
       "mode": "Mode de pilotage",
       "modes": {
@@ -16210,7 +16260,7 @@
       "addIndicator": "Ajouter un indicateur",
       "modelRisks": "Risques prioritaires du modèle : {{risks}}.",
       "modelReminder": "Rappel du modèle {{model}}",
-      "modelNote": "Le modèle propose ; votre dossier en garde sa propre copie et ne suit pas les mises à jour du modèle. Les obligations et échéances exactes viennent des référentiels validés, pas du modèle projet.",
+      "modelNote": "Le modèle propose ; votre dossier en garde sa propre copie et ne suit pas les mises à jour du modèle. Les obligations et échéances exactes viennent du calendrier fiscal de votre organisation, pas du modèle projet.",
       "changeModel": "Changer de modèle",
       "changeModelHint": "Tout ce que vous avez saisi est conservé ; les propositions du nouveau modèle (SWOT, objectifs, activités, checklist, indicateurs) s’ajoutent à la suite, sauf celles déjà présentes. Enregistrez ensuite le dossier.",
       "chooseModel": "Choisir un modèle",
@@ -16237,7 +16287,7 @@
       },
       "composition": {
         "title": "Composition : modèles combinés et extensions",
-        "hint": "Combinez le modèle principal avec un ou deux autres (par exemple une PMI exportatrice : GP09 + GP12) et ajoutez les extensions utiles. Ce qu’ils proposent s’ajoute une seule fois au dossier ; le modèle principal ne change pas.",
+        "hint": "Combinez le modèle principal avec un ou deux autres (par exemple une PMI exportatrice : PMI + exportateur) et ajoutez les extensions utiles. Ce qu’ils proposent s’ajoute une seule fois au dossier ; le modèle principal ne change pas.",
         "models": "Modèles combinés",
         "none": "Aucun modèle combiné.",
         "add": "Combiner avec",
@@ -16348,13 +16398,13 @@
       }
     },
     "guide": {
-      "intro": "Le référentiel unique de gestion de projet : les douze modèles métiers (GP01 à GP12) avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",
+      "intro": "Les douze modèles métiers de gestion de projet, avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",
       "models": "Les douze modèles métiers",
       "method": "La méthode"
     },
     "finalCost": {
       "title": "Coût final estimé et rattachement analytique",
-      "intro": "Méthode du référentiel de gestion de projet : coût final estimé = réalisé + engagé restant + reste à faire non engagé ; l’écart se mesure au budget de référence. Un engagement n’est ni une charge ni un paiement : rien n’est compté deux fois.",
+      "intro": "Coût final estimé = réalisé + engagé restant + reste à faire non engagé ; l’écart se mesure au budget de référence. Un engagement n’est ni une charge ni un paiement : rien n’est compté deux fois.",
       "figure": "Coût final estimé",
       "variance": "Écart au budget de référence",
       "varianceLine": "Écart : {{amount}} par rapport au budget de référence de {{budget}}.",
@@ -16494,7 +16544,7 @@
       "scf-officiel": "SCF officiel",
       "schemas-comptables": "Schémas comptables"
     },
-    "disclaimer": "Estimation indicative d’après le référentiel Algérie 2026 : taux ordinaires, sans exonération ni régime particulier. Elle ne remplace ni l’avis de l’administration fiscale ou de la caisse, ni celui d’un comptable.",
+    "disclaimer": "Estimation indicative aux taux en vigueur en 2026 : taux ordinaires, sans exonération ni régime particulier. Elle ne remplace ni l’avis de l’administration fiscale ou de la caisse, ni celui d’un comptable.",
     "provisional": "Valeurs provisoires : certaines règles utilisées n’ont pas encore été confirmées par l’administration de FINCLUDIA. Le résultat reste à vérifier.",
     "fields": {
       "regime": "Régime",
@@ -16580,7 +16630,8 @@
       "exclusionsNote": "Certaines activités sont exclues de l’IFU même sous le plafond (importation pour revente, commerce de gros, promotion immobilière, BTPH…). Vérifiez votre code d’activité.",
       "aeNote": "Il faut la carte d’auto-entrepreneur (ANAE) et une activité de la liste officielle. Aucune TVA n’est facturée.",
       "checkActivity": "Vérifier mon activité",
-      "refundsHint": "Seuls montants déduits : l’IFU se calcule sur le chiffre d’affaires encaissé moins les remboursements et les avoirs. Les dépenses ne sont pas déduites."
+      "refundsHint": "Seuls montants déduits : l’IFU se calcule sur le chiffre d’affaires encaissé moins les remboursements et les avoirs. Les dépenses ne sont pas déduites.",
+      "minimumNotSplit": "Au minimum, l’IFU n’est pas fractionnable : il se paie en totalité avec la G12, au 30 juin."
     },
     "cnas": {
       "title": "Simulateur CNAS",
@@ -16685,7 +16736,7 @@
     }
   },
   "identity": {
-    "errorIncomplete": "Complétez les champs obligatoires de votre identité.",
+    "errorIncomplete": "Des champs obligatoires manquent : ils sont signalés en rouge.",
     "page": {
       "title": "Complétez votre identité",
       "intro": "Avant d’entrer dans votre espace, indiquez votre prénom et votre nom.",
@@ -16700,7 +16751,7 @@
       "createdQuestionCabinet": "Votre cabinet est-il déjà constitué ?",
       "createdYes": "Oui",
       "createdNo": "Pas encore",
-      "notCreatedNote": "Aucune autre information n’est demandée pour le moment.",
+      "notCreatedNote": "Quelques questions sur votre projet d'activité suivent ; les numéros d'immatriculation viendront une fois l'entreprise créée.",
       "companyName": "Nom de la société",
       "cabinetName": "Nom du cabinet",
       "legalForm": "Statut juridique",
@@ -16711,7 +16762,9 @@
       "socialSecurityHint": "Numéro d’affiliation CNAS ou CASNOS.",
       "tradeRegister": "Numéro du registre du commerce (RC)",
       "optional": "facultatif",
-      "noTradeRegister": "Le registre du commerce n’est pas exigé pour ce statut ; indiquez-le s’il existe."
+      "noTradeRegister": "Le registre du commerce n’est pas exigé pour ce statut ; indiquez-le s’il existe.",
+      "createdNone": "Je n'ai pas d'entreprise : je veux seulement gérer mon budget",
+      "noneNote": "Rien d'autre n'est demandé : vous entrez directement dans votre espace."
     },
     "legalForms": {
       "J01": "Entreprise individuelle (EI)",
@@ -16738,7 +16791,7 @@
     },
     "profile": {
       "legend": "Votre activité",
-      "intro": "Les renseignements du référentiel 2026 pour qualifier votre activité : ils préparent votre fiche entreprise, votre régime fiscal et vos obligations. Vous pourrez les modifier ensuite.",
+      "intro": "Ces renseignements préparent votre fiche entreprise, votre régime fiscal et vos obligations. Vous pourrez les modifier ensuite.",
       "choose": "Choisir…",
       "fields": {
         "residence": "Vous résidez",
@@ -16779,7 +16832,7 @@
         "mainCountries": "Par exemple : France, Turquie, Chine.",
         "orderNumber": "Ordre national, chambre ou organisme d'agrément.",
         "vatStatus": "À l’IFU, la TVA est intégrée à l’impôt : pas de TVA à déclarer ni à récupérer.",
-        "accountingRegime": "C01 registres spécifiques, C02 SCF trésorerie (petites entités), C03 SCF complet (sociétés par défaut)."
+        "accountingRegime": "Registres de recettes et de dépenses pour un auto-entrepreneur ou une activité au forfait, comptabilité de trésorerie pour une petite entité, comptabilité complète pour une société."
       },
       "options": {
         "residence": {
@@ -16837,9 +16890,9 @@
           "inconnu": "Je ne sais pas"
         },
         "accountingRegime": {
-          "C01": "C01 — Registres spécifiques",
-          "C02": "C02 — SCF trésorerie",
-          "C03": "C03 — SCF complet",
+          "C01": "Registres de recettes et de dépenses",
+          "C02": "Comptabilité de trésorerie (petite entité)",
+          "C03": "Comptabilité complète (SCF)",
           "inconnu": "Je ne sais pas"
         }
       },
@@ -16853,22 +16906,30 @@
         "PUB-10": "Diaspora",
         "cabinet": "Cabinet comptable"
       }
+    },
+    "steps": {
+      "you": "Vous",
+      "account": "Votre compte",
+      "company": "Votre entreprise",
+      "cabinet": "Votre cabinet",
+      "activity": "Votre activité",
+      "figures": "Chiffres et statut"
     }
   },
   "referentiel": {
-    "disclaimer": "Repères du référentiel Algérie 2026, à vérifier avec l’administration, la banque ou un professionnel : ils ne remplacent pas les textes officiels.",
+    "disclaimer": "Repères à vérifier avec l’administration, la banque ou un professionnel : ils ne remplacent pas les textes officiels.",
     "search": "Rechercher",
     "count_one": "{{count}} résultat",
     "count_other": "{{count}} résultats",
     "formes": {
       "title": "Formes juridiques et structures",
-      "intro": "Les 21 formes du référentiel juridique, fiscal et comptable 2026 : tableau de décision, checklist de création et obligations après création.",
+      "intro": "Les 21 formes juridiques : tableau de décision, checklist de création et obligations après création.",
       "note": "Ne pas confondre statut fiscal et forme juridique : l’IFU ou le réel est un régime, pas une forme.",
       "placeholder": "SARL, auto-entrepreneur, IBS…"
     },
     "publics": {
       "title": "Publics et checklists",
-      "intro": "Les 17 publics du référentiel : qualification, parcours de création, obligations, tableau de bord, contrôles et checklist d’actions.",
+      "intro": "Les 17 profils d’activité : qualification, parcours de création, obligations, tableau de bord, contrôles et checklist d’actions.",
       "note": "Une entreprise peut cumuler une forme, une taille, un label et une activité internationale : les parcours compatibles se cumulent. Une startup, une PME, une PMI ou la diaspora ne sont pas des formes juridiques.",
       "placeholder": "startup, exportateur, CASNOS…"
     },
@@ -16953,14 +17014,14 @@
     "closestModel": "modèle le plus proche, modifiable dans le dossier"
   },
   "referentielChecklist": {
-    "title": "Checklists du référentiel Algérie 2026",
+    "title": "Checklists de création et de suivi",
     "intro": "Les actions à mener pour les publics de l’organisation, avec leur échéance, leur justificatif et l’interlocuteur. Une action conditionnelle se marque « N/A » avec son motif.",
-    "openReferentiel": "Voir le référentiel",
+    "openReferentiel": "Voir le guide complet",
     "publics": "Publics retenus",
     "none": "aucun",
     "defaultHint": "Choisis d’après le public de l’organisation : à ajuster si elle cumule une taille, un label ou une activité internationale.",
     "choose": "Choisir les publics",
-    "chooseLegend": "Publics du référentiel (jusqu’à {{count}})",
+    "chooseLegend": "Profils d’activité (jusqu’à {{count}})",
     "savePublics": "Enregistrer les publics",
     "cancel": "Annuler",
     "publicsSaved": "Publics enregistrés.",
@@ -16978,7 +17039,7 @@
     "saveNa": "Marquer N/A",
     "form": {
       "title": "Forme juridique",
-      "label": "Forme du référentiel",
+      "label": "Forme juridique",
       "none": "Non choisie",
       "defaultHint": "Reprise de la forme déclarée à l’inscription : à changer si l’organisation a une autre forme.",
       "tax": "Fiscalité",
@@ -16989,7 +17050,7 @@
       "openTax": "Ouvrir la fiscalité",
       "progress": "Étapes faites : {{faites}} sur {{applicables}} applicables ({{avancement}} %) · N/A : {{na}}",
       "proof": "Justificatif : {{proof}}",
-      "openForms": "Voir les 21 formes juridiques du référentiel",
+      "openForms": "Voir les 21 formes juridiques",
       "saved": "Forme juridique enregistrée."
     },
     "publicPath": "Parcours",
@@ -17153,7 +17214,7 @@
         "audit": {
           "control": "Calcul et audit",
           "data": "Base douanière, taux de droit commun / préférentiel, date, source",
-          "decision": "Justifier l’écart et conserver la version du référentiel."
+          "decision": "Justifier l’écart et conserver la version de la liste utilisée."
         }
       },
       "zlecafLists": "ZLECAf, démantèlement : les Douanes distinguent les listes A (produits non sensibles), B (produits sensibles) et C (produits exclus), ainsi que le régime général et le traitement de réciprocité. Le calendrier algérien prévoit l’élimination des droits pour la liste A à partir de 2025 et une réduction progressive pour la liste B à partir de 2026 ; les calendriers diffèrent pour les États soumis à la réciprocité. Des règles d’origine non arrêtées peuvent exclure la préférence. Contrôler la liste tarifaire à la date de l’opération : ne pas appliquer un taux nul à tous les signataires."
@@ -17292,14 +17353,14 @@
     "fiscalLabel": "Régime fiscal",
     "socialLabel": "Cotisations sociales",
     "noSocial": "Aucune tant que le projet n'est pas constitué.",
-    "source": "Taux du référentiel juridique, fiscal et comptable 2026, à vérifier à la date du calcul.",
+    "source": "Taux en vigueur en 2026, à vérifier à la date du calcul.",
     "simulators": "Simuler l'IFU, la CNAS ou la CASNOS",
     "fiscal": {
-      "F01": "IFU (F01) : 5 % du chiffre d'affaires de vente et de production, 12 % des autres activités, minimum 30 000 DA ; chiffre d'affaires annuel jusqu'à 8 M DA, activités exclues à vérifier. Déclarations G12 et G12 bis.",
-      "F01AE": "IFU auto-entrepreneur (F01) : 0,5 % du chiffre d'affaires, minimum 10 000 DA ; plafond de 5 M DA. Déclarations G12 bis, et G12 si elle est due.",
-      "F02": "BNC, régime simplifié (F02) : IRG au barème progressif (0 à 35 %) sur les recettes encaissées moins les dépenses admises, minimum 10 000 DA. Déclarations G50 trimestrielle, G13 et G1.",
-      "F03": "Régime réel, IRG-BIC (F03) : IRG au barème progressif (0 à 35 %) sur le résultat fiscal ; TVA à 19 % (9 % taux réduit) si l'opération est taxable. Déclarations G50 mensuelle et G11.",
-      "F04": "Régime réel, IBS (F04) : 19 % production de biens, 23 % BTPH et tourisme, 26 % autres activités ; trois acomptes de 30 % (20 mars, 20 juin, 20 novembre) et solde au 20 mai ; TVA à 19 % (9 % taux réduit). Déclarations G50 mensuelle, G4 et liasse au 30 avril.",
+      "F01": "IFU : 5 % du chiffre d'affaires de vente et de production, 12 % des autres activités, minimum 30 000 DA ; chiffre d'affaires annuel jusqu'à 8 M DA, activités exclues à vérifier. Déclarations G12 et G12 bis.",
+      "F01AE": "IFU auto-entrepreneur : 0,5 % du chiffre d'affaires, minimum 10 000 DA ; plafond de 5 M DA. Déclarations G12 bis, et G12 si elle est due.",
+      "F02": "BNC, régime simplifié : IRG au barème progressif (0 à 35 %) sur les recettes encaissées moins les dépenses admises, minimum 10 000 DA. Déclarations G50 trimestrielle, G13 et G1.",
+      "F03": "Régime réel, IRG-BIC : IRG au barème progressif (0 à 35 %) sur le résultat fiscal ; TVA à 19 % (9 % taux réduit) si l'opération est taxable. Déclarations G50 mensuelle et G11.",
+      "F04": "Régime réel, IBS : 19 % production de biens, 23 % BTPH et tourisme, 26 % autres activités ; trois acomptes de 30 % (20 mars, 20 juin, 20 novembre) et solde au 20 mai ; TVA à 19 % (9 % taux réduit). Déclarations G50 mensuelle, G4 et liasse au 30 avril.",
       "MICRO": "Micro-importation : IFU libératoire de 0,5 % par opération, sur la valeur en douane majorée des droits de douane et d'une marge forfaitaire de 30 %, payé au dédouanement (art. 143 LF 2026) ; l'IFU auto-entrepreneur ordinaire ne s'applique pas.",
       "ASSO": "Règles propres : seules les activités taxables sont imposées ; comptes et emploi des fonds à tenir. Coopérative : régime conditionnel, à qualifier.",
       "NONE": "Pas encore d'impôt : le projet n'est pas constitué. Le régime dépendra de la forme choisie (IFU ou réel) ; le label Projet innovant ne crée pas de société.",
@@ -17321,12 +17382,12 @@
   },
   "scfOfficial": {
     "title": "SCF officiel — textes et modèles",
-    "intro": "Les textes publiés par l'État sur le système comptable financier : cadre légal et seuils, modèles des états financiers (EF01 à EF07), correspondances des comptes, annexe (AN01 à AN06), petites entités, règles d'évaluation, fonctionnement des comptes et glossaire.",
+    "intro": "Les textes publiés par l'État sur le système comptable financier : cadre légal et seuils, modèles des états financiers, correspondances des comptes, annexe, petites entités, règles d'évaluation, fonctionnement des comptes et glossaire.",
     "note": "Transcription de travail des Journaux officiels n° 74/2007 et n° 19/2009, fournie pour consultation. Seul le texte publié au Journal officiel fait foi ; vérifiez les modifications ultérieures. La nomenclature des comptes est sur la page « Plan SCF ». Les états de votre organisation, dans ces modèles, sont dans Comptabilité → États officiels."
   },
   "schemas": {
     "title": "Schémas comptables",
-    "intro": "Les 185 écritures types du manuel FINCLUDIA PRO (E001 à E185), opération par opération : comptes débités et crédités, montants d'exemple et contrôle à faire.",
+    "intro": "Les 185 écritures types, opération par opération : comptes débités et crédités, montants d'exemple et contrôle à faire.",
     "note": "Les montants sont des exemples. Le schéma dépend de chaque opération : régime fiscal, exigibilité de la TVA, méthode d'inventaire. Conventions : 445-D = TVA déductible (4456), 445-C = TVA collectée (4457), 445-P, 445-R et 445-A = TVA à payer, crédit de TVA et TVA à régulariser (445).",
     "modes": "Affichage",
     "mode": {
@@ -17352,7 +17413,7 @@
     },
     "count_one": "{{count}} schéma",
     "count_other": "{{count}} schémas",
-    "publicSubset": "Schémas retenus pour l'activité « {{public}} », qui tient une comptabilité de trésorerie : {{count}} sur {{total}}. Ses recettes et dépenses se suivent par ses factures et règlements ; ses états sont PE01 à PE04.",
+    "publicSubset": "Schémas retenus pour l'activité « {{public}} », qui tient une comptabilité de trésorerie : {{count}} sur {{total}}. Ses recettes et dépenses se suivent par ses factures et règlements.",
     "showAll": "Voir les {{total}} schémas"
   },
   "projectModelLinks": {
@@ -17385,5 +17446,12 @@
     "confirmation": "Confirmation",
     "fingerprint": "Empreinte (SHA-256)",
     "level": "Signature électronique simple (loi n° 15-04 du 1er février 2015), non qualifiée."
+  },
+  "forms": {
+    "missingCount_one": "Il manque {{count}} champ, signalé en rouge.",
+    "missingCount_other": "Il manque {{count}} champs, signalés en rouge.",
+    "stepOf": "Étape {{current}} sur {{total}} : {{title}}",
+    "previous": "Précédent",
+    "next": "Suivant"
   }
 }

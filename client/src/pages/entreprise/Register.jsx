@@ -4,6 +4,7 @@ import { BookOpen, Download } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount } from '../../lib/format.js';
+import { CeilingAlert } from './AeActivity.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
@@ -216,11 +217,7 @@ export function CashBooks({ business, can, run }) {
                   : k(r.ifu.avantMinimum < r.ifu.minimum ? 'ifuMinimum' : 'ifuRate', { rate: r.ifu.taux === null ? '—' : pct(r.ifu.taux), base: money(r.ifu.base.net), computed: money(r.ifu.avantMinimum), minimum: money(r.ifu.minimum) })}
               </p>
             )}
-            {r.seuil?.depasse && (
-              <Notice variant="error">
-                {k('over')}
-              </Notice>
-            )}
+            <CeilingAlert seuil={r.seuil} money={money} id="register-ceiling-alert" />
             <Notice variant="info">{k('indicative')}</Notice>
             {r.nonEncaissees?.nombre > 0 && (
               <>

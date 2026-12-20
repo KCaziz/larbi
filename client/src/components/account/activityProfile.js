@@ -32,11 +32,13 @@ export const PROFILE_OF_KIND = {
 export const profileKindOf = (accountType, space) => PUBLIC_OF_ACCOUNT_TYPE[accountType] ?? (space === 'cabinet' ? 'cabinet' : null);
 
 const NUMBERS = ['annualRevenue', 'headcount'];
-const BOOLEANS = ['innovativeLabel', 'startupLabel', 'startupLabelRenewed'];
+const BOOLEANS = ['noCompany', 'innovativeLabel', 'startupLabel', 'startupLabelRenewed'];
 const given = (value) => value !== undefined && value !== null && String(value).trim() !== '';
 
 /** The fields of the profile still missing (« profile.<field> »). */
 export function missingProfileFields(profile = {}, kind, companyCreated) {
+  // 2026-12-20: « pas d'entreprise » — nothing more is asked (same rule as the server).
+  if (profile?.noCompany === true) return [];
   const own = PROFILE_OF_KIND[kind] ?? {};
   const required = [...COMMON_REQUIRED, ...(own.required ?? []), ...(companyCreated ? (own.requiredCreated ?? []) : [])];
   if (profile.residence === 'resident') required.push('wilaya');
@@ -47,6 +49,7 @@ export function missingProfileFields(profile = {}, kind, companyCreated) {
 
 /** What is sent: numbers as numbers, empty fields left out (the server keeps its kind's fields only). */
 export function profileBody(profile = {}) {
+  if (profile?.noCompany === true) return { noCompany: true };
   const body = {};
   for (const [key, value] of Object.entries(profile)) {
     if (BOOLEANS.includes(key)) {

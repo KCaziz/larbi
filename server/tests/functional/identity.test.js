@@ -68,6 +68,18 @@ describe('professional identity', () => {
     assert.equal(row.taxId, null);
   });
 
+  // 2026-12-20 (the client): « il faut ajouter l'option juste pas d'entreprise » — nothing more is asked.
+  test('no company at all: no profile question is asked, only « noCompany » is stored', async () => {
+    const res = await register({ firstName: 'Lina', lastName: 'Saadi', accountType: 'pme', identity: { companyCreated: false, profile: { noCompany: true, activityNature: 'services' } } });
+    assert.equal(res.status, 201);
+    assert.deepEqual(res.body.user.identityMissing ?? [], []);
+    const row = await t.prisma.userProIdentity.findUnique({ where: { userId: res.body.user.id } });
+    assert.equal(row.companyCreated, false);
+    assert.deepEqual(row.profile, { noCompany: true });
+    const project = await register({ firstName: 'Lina', lastName: 'Saadi', accountType: 'pme', identity: { companyCreated: false, profile: {} } });
+    assert.equal(project.status, 422);
+  });
+
   test('company created: every required field is named when missing', async () => {
     const res = await register({ firstName: 'Nadia', lastName: 'Kaci', accountType: 'pme', identity: { companyCreated: true, companyName: 'Atelier', profile: PROFILE } });
     assert.equal(res.status, 422);

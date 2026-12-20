@@ -17,8 +17,10 @@ export default function AmountField({ id, label, value, currency, onChange, requ
   return (
     <div className="fin-field">
       <label htmlFor={id}>
-        {fieldLabel(label)}
-        {!required && <span className="label-tag">{t('fincludia.optional')}</span>}
+        <span className="label-text">
+          {fieldLabel(label)}
+          {!required && <span className="label-tag">{t('fincludia.optional')}</span>}
+        </span>
       </label>
       <div className="fin-amount">
         <input

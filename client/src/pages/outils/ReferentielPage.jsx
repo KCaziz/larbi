@@ -67,7 +67,7 @@ function ReadingKeys({ sources }) {
       <ul className="referentiel-sources">
         {sources.map((source) => (
           <li key={source.id} id={source.id}>
-            <span className="activities-code">{source.id}</span> {source.label}
+            {source.label}
             {source.urls.map((url) => (
               <span key={url}>
                 {' · '}
@@ -203,7 +203,6 @@ export default function ReferentielPage({ screen }) {
               {found.map((row) => (
                 <li key={row.id} id={row.id} className="activities-item referentiel-card">
                   <div className="activities-item-head">
-                    <span className="activities-code">{row.id}</span>
                     <h2 className="referentiel-name">{row[TITLE[screen]]}</h2>
                   </div>
                   {row.desc && <p className="referentiel-desc">{row.desc}</p>}
@@ -251,7 +250,7 @@ export default function ReferentielPage({ screen }) {
                       <ol className="referentiel-actions">
                         {data.checklists[row.id].map((action) => (
                           <li key={action.id}>
-                            <span className="activities-code">{action.id}</span> <ChecklistActionText action={action} />
+                            <ChecklistActionText action={action} />
                           </li>
                         ))}
                       </ol>

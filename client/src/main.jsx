@@ -15,6 +15,7 @@ import '@fontsource/ibm-plex-sans-arabic/600.css'
 import i18n, { loadExtraTexts, loadLanguage } from './i18n/index.js'
 import { isApplicationPath } from './i18n/localePath.js'
 import './index.css'
+import { installMissingFieldMarks } from './lib/missingFields.js'
 import './styles/buttonSpacing.css'
 // Mode clair « Lagon » d’après les maquettes du client (2026-11-17), après index.css.
 import './theme/lagoon.css'
@@ -27,6 +28,9 @@ import ConfirmHost from './components/ui/ConfirmDialog.jsx'
 // (P12-06): French is in the main bundle, the others are fetched on demand.
 // Until then, #root shows the readable version of the page sent by the server.
 // 2026-12-12: inside the applications, their extra texts too (i18n/index.js).
+// 2026-12-20: the missing fields of every form are flagged (lib/missingFields.js).
+installMissingFieldMarks()
+
 loadLanguage(i18n.language)
   .catch(() => 'fr')
   .then((lng) => Promise.all([i18n.changeLanguage(lng), isApplicationPath(window.location.pathname) ? loadExtraTexts(lng).catch(() => null) : null]))

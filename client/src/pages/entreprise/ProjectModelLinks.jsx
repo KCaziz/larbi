@@ -28,7 +28,7 @@ export function ProjectModelLinks({ publicKey }) {
         <FolderKanban size={16} aria-hidden="true" /> {t('projectModelLinks.title')}
       </h2>
       <p>
-        <span className="activities-code">{model.id}</span> <strong>{model.title}</strong> — {model.summary}
+        <strong>{model.title}</strong> — {model.summary}
       </p>
       {model.mode && (
         <p className="inv-muted">

@@ -71,7 +71,7 @@ export function monthlyIrg(taxable, irg) {
  *   cotisations salariales = (brut − indemnités non cotisables) × taux salarié
  *   imposable = brut − cotisations salariales ; IRG selon le barème
  *   net = brut − cotisations salariales − IRG − retenues nettes
- *   coût employeur = brut + cotisations patronales + œuvres sociales
+ *   coût employeur = brut + cotisations patronales (le fonds des œuvres sociales est suivi à part)
  */
 export function payslip(variables, rules) {
   const v = {
@@ -99,7 +99,10 @@ export function payslip(variables, rules) {
   if (net < 0) anomalies.push('negativeNet');
   if (v.baseSalary > 0 && v.baseSalary < rules.snmg && !variables.partTime) anomalies.push('belowMinimumWage');
   if (v.baseSalary === 0) anomalies.push('noBaseSalary');
-  return { ...v, gross, contributionBase, employeeContrib, taxable, irg, irgIrregular, net, employerContrib, socialWorks, employerCost: gross + employerContrib + socialWorks, anomalies };
+  // 2026-12-20 (the client's « Paie et RH » § 05 and SCF manual E090–E092: « coût avant autres charges 60 000 + 15 000 =
+  // 75 000 DA ; fonds 300 suivi séparément selon son financement » — « ne pas ajouter automatiquement 0,5 % au coût
+  // patronal »): the employer cost is the gross plus the employer contributions; the social-works fund is kept apart.
+  return { ...v, gross, contributionBase, employeeContrib, taxable, irg, irgIrregular, net, employerContrib, socialWorks, employerCost: gross + employerContrib, anomalies };
 }
 
 export const sumSlips = (slips) => ['gross', 'employeeContrib', 'irg', 'irgIrregular', 'net', 'netDeductions', 'employerContrib', 'socialWorks', 'employerCost'].reduce((totals, key) => ({ ...totals, [key]: slips.reduce((sum, s) => sum + (s[key] ?? 0), 0) }), {});

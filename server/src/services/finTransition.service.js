@@ -4,6 +4,7 @@ import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
 import { confirmedValue } from './regulatoryParams.service.js';
 import { STARTUP_LABEL, TAX_OBLIGATIONS, TAX_RULE_KEYS } from '../constants/finTaxRules.js';
+import { IFU_AE, IFU_GENERAL } from '../constants/finFiscalSocialRules.js';
 
 // ECR-0051 (2026-12-07) « Passage à une structure supérieure » (Auto_Entrepreneurs, Micro_Importation).
 //   Entrées : CA annuel (prérempli autorisé, NULL ≠ 0), projet de développement, effectif, statut actuel
@@ -98,26 +99,37 @@ async function rules() {
   const [rate, ceiling, forms, social] = await Promise.all([confirmedValue('PARM-002'), confirmedValue('PARM-003'), confirmedValue(TAX_RULE_KEYS.forms), confirmedValue('PARM-005')]);
   // A value that is not a number (a sentence answered by mistake) is not usable: as if not confirmed.
   const number = (v) => (v !== null && Number.isFinite(Number(v)) ? Number(v) : null);
+  // 2026-12-20 (the client confirmed: « le seuil c'est 500 millions [de centimes] » = 5 000 000 DA for the
+  // auto-entrepreneur, 0.5 %): the confirmed parameters when published, else the référentiel's values. The general
+  // IFU has its own ceiling (8 M DA) and its rate depends on the activity: no single rate for it here.
   return {
-    ifuRate: number(rate),
+    ifuRate: number(rate) ?? IFU_AE.rate,
     // PARM-003 is in dinars; the engine counts in centimes.
-    ceiling: number(ceiling) === null ? null : Math.round(number(ceiling) * 100),
+    ceiling: number(ceiling) === null ? IFU_AE.ceiling : Math.round(number(ceiling) * 100),
+    generalCeiling: IFU_GENERAL.ceiling,
     formsConfirmed: forms !== null,
     social,
   };
 }
 
+// The warning steps of the ceiling (the client, 2026-12-20): 70, 80, 90 and 100 %, and beyond.
+export const CEILING_STEPS = [0.7, 0.8, 0.9, 1];
+
+const ceilingOf = (status, r) => (status.key === 'auto_entrepreneur' ? r.ceiling : r.generalCeiling);
+
 function thresholdOf(status, revenue, r) {
   if (!status || status.regime !== 'ifu') return { statut: 'non_applicable' };
-  if (r.ceiling === null) return { statut: 'non_publie', regle: 'PARM-003' };
-  if (revenue === null) return { statut: 'inconnu', plafond: r.ceiling };
-  const part = r.ceiling > 0 ? revenue / r.ceiling : 1;
+  const ceiling = ceilingOf(status, r);
+  if (revenue === null) return { statut: 'inconnu', plafond: ceiling };
+  const part = ceiling > 0 ? revenue / ceiling : 1;
+  const step = [...CEILING_STEPS].reverse().find((s) => part >= s) ?? null;
   return {
-    statut: part >= 1 ? 'depasse' : part >= NEAR_THRESHOLD ? 'proche' : 'ok',
-    plafond: r.ceiling,
+    statut: revenue > ceiling ? 'depasse' : part >= NEAR_THRESHOLD ? 'proche' : 'ok',
+    plafond: ceiling,
     chiffreAffaires: revenue,
     part: Math.round(part * 1000) / 1000,
-    marge: r.ceiling - revenue,
+    palier: revenue > ceiling ? 'depasse' : step === null ? null : Math.round(step * 100),
+    marge: ceiling - revenue,
     seuilProche: NEAR_THRESHOLD,
   };
 }
@@ -130,12 +142,11 @@ function pathOf(key, { revenue, headcount, items, current }, r) {
   const pending = [];
   let tax;
   if (s.regime === 'ifu') {
-    if (r.ifuRate === null) pending.push('PARM-002');
-    if (r.ceiling === null) pending.push('PARM-003');
+    const ceiling = ceilingOf(s, r);
     if (revenue === null) tax = { statut: 'donnees_manquantes' };
-    else if (r.ceiling !== null && revenue > r.ceiling) tax = { statut: 'hors_plafond' };
-    else if (r.ifuRate === null) tax = { statut: 'bloque', regles: ['PARM-002'] };
-    else tax = { statut: 'estime', montant: Math.round(revenue * r.ifuRate), taux: r.ifuRate };
+    else if (revenue > ceiling) tax = { statut: 'hors_plafond' };
+    else if (s.key !== 'auto_entrepreneur') tax = { statut: 'referentiel', code: fiscalCodeOf(s) };
+    else tax = { statut: 'estime', montant: Math.max(IFU_AE.minimum, Math.round(revenue * r.ifuRate)), taux: r.ifuRate, minimum: IFU_AE.minimum };
   } else {
     // The real regime taxes the result, not the turnover: no figure here, the rates of the référentiel (R45-E).
     tax = { statut: 'referentiel', code: fiscalCodeOf(s) };
@@ -170,11 +181,11 @@ async function load(prisma, ctx) {
 }
 
 async function notifyNear(prisma, ctx, threshold, year) {
-  if (!['proche', 'depasse'].includes(threshold.statut)) return;
+  if (!threshold.palier) return;
   const members = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', role: { in: NOTIFIED }, userId: { not: null } }, select: { userId: true } });
   for (const { userId } of members) {
-    // Once a year per organisation: the same fact is not new information.
-    await createNotification(prisma, userId, { type: 'transition_threshold', params: { organisation: ctx.business.name, part: Math.round(threshold.part * 100) }, link: '/entreprise', referenceId: `${ctx.business.id}:transition:${year}` });
+    // Once a year per organisation and per step (70, 80, 90, 100 %, beyond): each step is new information.
+    await createNotification(prisma, userId, { type: 'transition_threshold', params: { organisation: ctx.business.name, part: Math.round(threshold.part * 100) }, link: '/entreprise', referenceId: `${ctx.business.id}:transition:${year}:${threshold.palier}` });
   }
 }
 
@@ -183,7 +194,9 @@ export async function transitionView(prisma, ctx, now = new Date()) {
   const year = now.getUTCFullYear();
   const [profile, invoiced, r] = await Promise.all([load(prisma, ctx), invoicedRevenue(prisma, ctx.business, year), rules()]);
   const current = profile?.currentStatus ?? DEFAULT_STATUS_OF_PUBLIC[ctx.business.publicKey] ?? null;
-  const revenue = profile ? profile.annualRevenue : invoiced;
+  // 2026-12-20 (the client: « j'ai émis une facture mais ça n'a rien donné »): the invoices of the year, when there
+  // are any, are the real figure; the declared amount serves only when there is no invoice yet.
+  const revenue = invoiced ?? profile?.annualRevenue ?? null;
   const status = statusOf(current);
   const threshold = thresholdOf(status, revenue, r);
   await notifyNear(prisma, ctx, threshold, year);
@@ -193,7 +206,6 @@ export async function transitionView(prisma, ctx, now = new Date()) {
   if (revenue === null) missing.push('annualRevenue');
   if (profile && profile.headcount === null) missing.push('headcount');
   const unconfirmed = [];
-  if (!profile && invoiced !== null) unconfirmed.push('annualRevenue');
   if (profile && profile.statusListVersion !== TRANSITION_STATUS_LIST_VERSION) unconfirmed.push('currentStatus');
   if (profile && profile.revenueYear !== year) unconfirmed.push('revenueYear');
 

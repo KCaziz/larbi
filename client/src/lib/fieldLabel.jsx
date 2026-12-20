@@ -26,10 +26,12 @@ export function LabelHint({ text }) {
 export function fieldLabel(text) {
   const parts = splitLabel(text);
   if (!parts) return text;
+  // 2026-12-20 (the client): « facultatif » stays on the right of the label, never under it — one span, so a label
+  // laid out in a column (the text, then its field) keeps its text and its tag on the same line.
   return (
-    <>
+    <span className="label-text">
       {parts.label}{' '}
       {SHORT(parts.extra) ? <span className="label-tag">{parts.extra}</span> : <LabelHint text={parts.extra} />}
-    </>
+    </span>
   );
 }

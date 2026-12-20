@@ -23,41 +23,37 @@ export function CashPosition({ cash, currency, compact = false }) {
   if (!cash) return null;
   const money = (v) => formatAmount(i18n.language, v, currency);
   const k = (key) => t(`business.ownerMoves.cash.${key}`);
-  const rows = [
-    ['depart', cash.depart],
-    ['apports', cash.apports],
-    ['encaissements', cash.encaissements],
-    ['decaissements', 0 - cash.decaissements || 0],
-    ['retraits', 0 - cash.retraits || 0],
-  ];
+  // 2026-12-20 (the client: « faire la distinction entre le capital personnel et les rentrées de l'activité ; plus
+  // besoin du solde du compte, sauf s'il y a un solde dans le compte auto-entrepreneur »): two parts. The activity:
+  // the opening balance of the professional account only when one was entered, its receipts and payments. The
+  // personal capital: what the owner put in and took out. The total cash comes last.
+  const activity = (cash.soldeDepartSaisi ? cash.depart : 0) + (cash.encaissements || 0) - (cash.decaissements || 0);
+  const capital = (cash.apports || 0) - (cash.retraits || 0);
+  const row = (key, value, strong = false) => (
+    <tr key={key} data-cash={key}>
+      <th scope="row">{strong ? <strong>{k(key)}</strong> : k(key)}</th>
+      <td>{strong ? <strong>{money(value)}</strong> : money(value)}</td>
+    </tr>
+  );
   return (
     <table className="ledger-table" id={compact ? 'home-real-cash' : 'owner-cash'}>
       <caption>{t('business.ownerMoves.cash.title', { date: String(cash.date).slice(0, 10) })}</caption>
       <tbody>
-        {rows.map(([key, value]) => (
-          <tr key={key} data-cash={key}>
-            <th scope="row">{k(key)}</th>
-            <td>{money(value)}</td>
-          </tr>
-        ))}
-        <tr data-cash="fin">
-          <th scope="row">
-            <strong>{k('fin')}</strong>
-          </th>
-          <td>
-            <strong>{money(cash.fin)}</strong>
-          </td>
+        <tr className="ledger-section">
+          <th scope="rowgroup" colSpan={2}>{k('activityPart')}</th>
         </tr>
+        {cash.soldeDepartSaisi && row('depart', cash.depart)}
+        {row('encaissements', cash.encaissements)}
+        {row('decaissements', 0 - cash.decaissements || 0)}
+        {row('activite', activity, true)}
+        <tr className="ledger-section">
+          <th scope="rowgroup" colSpan={2}>{k('capitalPart')}</th>
+        </tr>
+        {row('apports', cash.apports)}
+        {row('retraits', 0 - cash.retraits || 0)}
+        {row('capital', capital, true)}
+        {row('fin', cash.fin, true)}
       </tbody>
-      {!cash.soldeDepartSaisi && (
-        <tfoot>
-          <tr>
-            <td colSpan={2} className="fin-hint">
-              {k('noOpening')}
-            </td>
-          </tr>
-        </tfoot>
-      )}
     </table>
   );
 }

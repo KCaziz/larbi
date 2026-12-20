@@ -6,6 +6,8 @@
 //   list of missing items when publication is refused).
 // The base URL is same-origin `/api` (Vite proxy in dev, reverse proxy in
 // production) unless VITE_API_URL says otherwise.
+import { fieldsOfMessage, markServerFields } from './missingFields.js';
+
 const BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 // P13-05: the organisation of the business space (lib/organisation.js).
@@ -106,6 +108,8 @@ async function request(path, options = {}) {
       await wait(800);
       if (!options.signal?.aborted) return request(path, { ...options, retried: true });
     }
+    // 2026-12-20: the fields the server refused are flagged in the form that was sent (lib/missingFields.js).
+    if (method !== 'GET' && (err.status === 400 || err.status === 422) && typeof document !== 'undefined') markServerFields(fieldsOfMessage(err.message));
     if (err.status === 0 || err.status >= 500) reportIncident(err.status === 0 ? 'network' : 'client', method, path, err.status, elapsed(), err.reference);
     throw err;
   }

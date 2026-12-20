@@ -141,16 +141,67 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
             ))}
           </select>
         </label>
-        {c.regime && <p className="inv-muted inv-note">{t(`tax.regimeHelp.${c.regime}`)}</p>}
+        {c.regime === 'reel' && (
+          <label>
+            {fieldLabel(t('tax.ibsActivity'))}
+            <select
+              id="tax-ibs-activity"
+              value={c.activiteIbs ?? ''}
+              disabled={!write}
+              onChange={(e) => act(() => api.put('/fin/entreprise/fiscalite/regime', { regime: c.regimeDeclare ?? null, ibsActivity: e.target.value || null }), 'tax.regimeSaved')}
+            >
+              <option value="">{t('tax.ibsActivities.none')}</option>
+              {['production', 'btph_tourisme', 'autres'].map((a) => (
+                <option key={a} value={a}>
+                  {t(`tax.ibsActivities.${a}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {c.regime && <p className="inv-muted inv-note">{t(`tax.regimeHelp.${c.autoEntrepreneur && c.regime === 'ifu' ? 'ifuAe' : c.regime}`)}</p>}
       </div>
       {/* R45-E: the rates of the référentiel for this regime, the contributions, and the label Startup. */}
       {c.codeReferentiel && (
         <dl className="referentiel-facts tax-referentiel">
-          <RegimeFacts fiscal={c.labelStartup ? [c.codeReferentiel, 'LABEL'] : [c.codeReferentiel]} social={c.salaries ? ['CASNOS', 'CNAS'] : ['CASNOS']} />
+          <RegimeFacts fiscal={c.labelStartup ? [c.codeReferentiel, 'LABEL'] : [c.codeReferentiel]} social={c.autoEntrepreneur ? ['CASNOS_AE'] : c.salaries ? ['CASNOS', 'CNAS'] : ['CASNOS']} />
         </dl>
       )}
-      <StartupLabel label={c.labelStartup} write={write} act={act} />
+      {c.labelApplicable && <StartupLabel label={c.labelStartup} write={write} act={act} />}
       <ActivityStart key={c.debutActivite ?? ''} startedAt={c.debutActivite} write={write} act={act} />
+      {c.tvaMensuelle && (
+        <table className="ledger-table" id="tax-monthly-vat">
+          <caption>{t('tax.vat.title', { year: c.annee })}</caption>
+          <thead>
+            <tr>
+              {['month', 'collected', 'deductible', 'carried', 'due', 'credit'].map((h) => (
+                <th key={h} scope="col">
+                  {t(`tax.vat.${h}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {c.tvaMensuelle.mois.map((m) => (
+              <tr key={m.mois} data-month={m.mois}>
+                <th scope="row">{m.mois}</th>
+                <td>{money(m.collectee)}</td>
+                <td>{money(m.deductible)}</td>
+                <td>{money(m.creditReporte)}</td>
+                <td>{money(m.aPayer)}</td>
+                <td>{money(m.creditFin)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colSpan={6} className="fin-hint">
+                {t('tax.vat.note')}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      )}
 
       <h3 className="pilot-subtitle">
         <CalendarClock size={16} aria-hidden="true" /> {t('tax.calendar')}
@@ -325,7 +376,8 @@ function ReturnTables({ ret, money }) {
       <>
         <Figures title={t('tax.tables.receipts')} rows={[['recettes', tab.recettes.total]]} money={money} />
         <Figures title={t('tax.tables.expenses')} rows={tab.depenses.rubriques.map((r) => [r.rubrique, r.montant])} money={money} />
-        <Figures title={t('tax.tables.result')} rows={[['depenses', tab.depenses.total], ['beneficeNet', tab.resultat.beneficeNet]]} money={money} />
+        <Figures title={t('tax.tables.result')} rows={[['depenses', tab.depenses.total], ['beneficeNet', tab.resultat.beneficeNet], ...(tab.resultat.irgBrut !== undefined ? [['irgBrut', tab.resultat.irgBrut]] : [])]} money={money} />
+        {tab.resultat.irgBrut !== undefined && <p className="inv-muted" id="g13-irg-note">{t('tax.g13IrgNote', { minimum: money(tab.resultat.minimumIrg) })}</p>}
         {tab.tva && <Figures title={t('tax.tables.vat')} rows={[['tvaCollectee', tab.tva.collectee], ['tvaDeductible', tab.tva.deductible], ['tvaNette', tab.tva.nette]]} money={money} />}
         {ret.source === 'registre' && <p className="inv-muted" id="g13-excl-note">{t('tax.g13ExclNote')}</p>}
       </>
@@ -359,6 +411,18 @@ function ReturnTables({ ret, money }) {
         <Figures title={t('tax.tables.fixedAssets')} rows={[['cout', tab.immobilisations.totaux.cout], ['dotation', tab.immobilisations.totaux.dotation], ['valeurNette', tab.immobilisations.totaux.valeurNette]]} money={money} />
       )}
       <Figures title={t('tax.tables.taxResult')} rows={[['resultatComptable', tab.resultatFiscal.resultatComptable], ['reintegrations', tab.resultatFiscal.reintegrations], ['deductions', tab.resultatFiscal.deductions]]} money={money} />
+      {tab.ibs && (
+        <div id="liasse-ibs">
+          {tab.ibs.taux === null ? (
+            <p className="business-document-warning">{t('tax.ibs.noActivity')}</p>
+          ) : (
+            <>
+              <Figures title={t('tax.ibs.title', { rate: Math.round(tab.ibs.taux * 100) })} rows={[['ibsBase', tab.ibs.base], ['ibsMontant', tab.ibs.montant], ['ibsAcompte', tab.ibs.acompte]]} money={money} />
+              <p className="inv-muted">{t('tax.ibs.note')}</p>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

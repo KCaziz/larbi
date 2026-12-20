@@ -54,7 +54,7 @@ export function profileKindOf(accountType, spaces = []) {
 /** Every field a profile of this kind may hold. */
 export function profileFieldsOf(kind) {
   const own = PROFILE_OF_KIND[kind] ?? {};
-  return [...COMMON.required, ...COMMON.optional, ...(own.required ?? []), ...(own.requiredCreated ?? []), ...(own.optional ?? [])];
+  return ['noCompany', ...COMMON.required, ...COMMON.optional, ...(own.required ?? []), ...(own.requiredCreated ?? []), ...(own.optional ?? [])];
 }
 
 const given = (value) => value !== undefined && value !== null && value !== '';
@@ -62,6 +62,9 @@ const given = (value) => value !== undefined && value !== null && value !== '';
 /** The fields of the profile still missing (« profile.<field> »), for a company created or not. */
 export function missingProfile(profile, kind, companyCreated) {
   const p = profile ?? {};
+  // 2026-12-20 (the client): « un client n'a pas besoin d'avoir une entreprise pour accéder à la gestion budgétaire —
+  // il faut ajouter l'option juste pas d'entreprise »: nothing more is asked of it.
+  if (p.noCompany === true) return [];
   const own = PROFILE_OF_KIND[kind] ?? {};
   const required = [...COMMON.required, ...(own.required ?? []), ...(companyCreated ? (own.requiredCreated ?? []) : [])];
   // Living in Algeria: the wilaya; abroad: the country.
@@ -75,6 +78,7 @@ export function missingProfile(profile, kind, companyCreated) {
 /** What is stored: the fields of this kind only, empty ones left out, the residence's other half dropped. */
 export function cleanProfile(profile, kind) {
   if (!profile) return null;
+  if (profile.noCompany === true) return { noCompany: true };
   const allowed = new Set(profileFieldsOf(kind));
   if (profile.residence === 'resident') allowed.delete('residenceCountry');
   if (profile.residence === 'non_resident') allowed.delete('wilaya');

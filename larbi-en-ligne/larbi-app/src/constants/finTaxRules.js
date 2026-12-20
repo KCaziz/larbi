@@ -92,4 +92,10 @@ export const STARTUP_LABEL = { years: 4, renewalYears: 2 };
 
 // The codes of the référentiel (« Référentiel juridique, fiscal et comptable 2026 », F01–F04, social charges) each
 // regime refers to: the client shows their rates (i18n regimeGuide.*), nothing is computed from them here.
+// 2026-12-20 — référentiel 2026 F04, IBS « taux de droit commun »: 19 % production de biens, 23 % bâtiment, travaux
+// publics, hydraulique et tourisme, 26 % autres activités; « 3 acomptes de 30 % aux 20 mars, juin et novembre ».
+export const IBS_RATES = { production: 0.19, btph_tourisme: 0.23, autres: 0.26 };
+export const IBS_ACTIVITIES = Object.keys(IBS_RATES);
+export const IBS_INSTALMENT_SHARE = 0.3;
+
 export const FISCAL_CODE_OF_REGIME = { ifu: 'F01', bnc: 'F02', irg: 'F03', reel: 'F04' };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LEGACY_PATHS, NOINDEX_PAGES, PREFIXED_LANGUAGES, SEO_LANGUAGES, STATIC_PAGES } from '../../src/seo/config.js';
+import { LEGACY_PATHS, NOINDEX_PAGES, PREFIXED_LANGUAGES, PRIVATE_PREFIXES, SEO_LANGUAGES, STATIC_PAGES } from '../../src/seo/config.js';
 
 // The server describes the public site to search engines (src/seo); the
 // website builds the same site (client/src). Both must agree, or a search
@@ -20,6 +20,15 @@ describe('search engines: the server and the website agree', () => {
     assert.ok(match, 'PREFIXED_LANGUAGES not found in the website');
     const website = [...match[1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     assert.deepEqual(website, PREFIXED_LANGUAGES);
+  });
+
+  // 2026-12-20: « dans /projets quand on change de langue on a 404 » — the website's private windows (no language in
+  // their address) are the server's.
+  test('the same private windows carry no language in the address', () => {
+    const match = client('i18n/localePath.js').match(/const APPLICATION_PREFIXES = \[([^\]]*)\]/);
+    assert.ok(match, 'APPLICATION_PREFIXES not found in the website');
+    const website = [...match[1].matchAll(/'(\/[a-z-]+)'/g)].map((m) => m[1]);
+    assert.deepEqual([...website].sort(), [...PRIVATE_PREFIXES].sort());
   });
 
   test('the former addresses redirected by the website are the ones the server keeps alive', () => {

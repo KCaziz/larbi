@@ -23,6 +23,8 @@ const day = (value) => (value ? String(value).slice(0, 10) : null);
 
 /** The entry an issued invoice (sale or purchase) proposes, or null. */
 export function proposalOfDocument(doc, publicKey) {
+  // 2026-12-20 (the client): no accounting scheme for the auto-entrepreneur — its register of receipts and expenses only.
+  if (publicKey === 'PUB-02') return null;
   if (doc.docType !== 'invoice' || doc.state !== 'issued' || !['sale', 'purchase'].includes(doc.kind)) return null;
   const excl = doc.amountExcl ?? 0;
   const tax = doc.taxAmount ?? 0;

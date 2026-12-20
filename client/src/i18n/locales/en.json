@@ -437,7 +437,7 @@
       "body": "Search an offer by need, type or provider among the comparator's already public data. Reserved to the age of 19 and over, and needs an account."
     },
     "postal": {
-      "title": "Algérie Poste / CCP reference",
+      "title": "Algérie Poste and CCP",
       "body": "CCP, EDAHABIA, BaridiMob and postal services explained simply: what they are for and how to use them."
     },
     "fiscalSocial": {
@@ -449,7 +449,7 @@
       "body": "Check whether an activity is open to auto-entrepreneurs, or its status in the trade register."
     },
     "referentiel": {
-      "title": "Algeria 2026 reference",
+      "title": "Legal, tax and accounting guide",
       "body": "The 21 legal forms, the 17 publics with their action checklists, and the foreign trade and investment procedures."
     }
   },
@@ -3159,7 +3159,7 @@
   "finCategories": {
     "title": "My categories",
     "intro": "Categories are how your income, spending, goals, assets and debts are sorted. You can rename the ones below, hide what does not concern you, and add your own.",
-    "referenceNote": "The standard reference is never changed: when you rename a standard category, FINCLUDIA records your own name for it and keeps the original name shown beside it. Nothing is erased either: a category you remove leaves the list and stays readable by whatever already used it.",
+    "referenceNote": "Standard categories are never changed: when you rename a standard category, FINCLUDIA records your own name for it and keeps the original name shown beside it. Nothing is erased either: a category you remove leaves the list and stays readable by whatever already used it.",
     "showArchived": "Also show hidden categories",
     "count_one": "{{count}} category",
     "count_other": "{{count}} categories",
@@ -3188,7 +3188,7 @@
     "deleted": "Category deleted.",
     "historyField": "{{field}}: “{{before}}” becomes “{{after}}”",
     "origin": {
-      "standard": "reference",
+      "standard": "standard",
       "own": "added by you"
     },
     "scopes": {
@@ -5400,7 +5400,7 @@
       "apprendre": "Learn",
       "explorer": "Explore",
       "formations": "Formations",
-      "references": "References"
+      "references": "Guides and nomenclatures"
     },
     "explorerHint": "The bank comparator and job offers are browsed from \"Tools\" for now.",
     "references": {
@@ -6582,7 +6582,9 @@
         "gzale": "GAFTA (Greater Arab Free Trade Area)",
         "zlecaf": "AfCFTA (African Continental Free Trade Area)",
         "bilateral": "Bilateral agreement"
-      }
+      },
+      "ifuMicro": "Micro-import IFU (0.5% at clearance)",
+      "tripCeiling": "The goods of this trip exceed 1,800,000 DA, the micro-import limit."
     },
     "dia": {
       "projectsTitle": "Projects followed from abroad",
@@ -7727,12 +7729,12 @@
       "notMatched": "Not matched",
       "official": {
         "view": "Official statements",
-        "intro": "The financial statements in the models published by the State (arrêté of 26 July 2008, Official Journal no. 19 of 25 March 2009): balance sheet assets (EF01), liabilities (EF02), income statement by nature (EF03), cash flow statement by the indirect method (EF06) and statement of changes in equity (EF07), for the chosen calendar year, with the N−1 column. Computed from the validated entries, with the account correspondences published in the same Official Journal. Presented, never certified: they do not replace the return filed by your accountant.",
+        "intro": "The financial statements in the models published by the State (arrêté of 26 July 2008, Official Journal no. 19 of 25 March 2009): balance sheet assets, liabilities, income statement by nature, cash flow statement by the indirect method and statement of changes in equity, for the chosen calendar year, with the N−1 column. Computed from the validated entries, with the account correspondences published in the same Official Journal. Presented, never certified: they do not replace the return filed by your accountant.",
         "year": "Year",
         "empty": "No validated entry dated in this year: the N amounts only carry the balances brought forward.",
-        "ef01": "EF01 — Balance sheet: assets",
-        "ef02": "EF02 — Balance sheet: liabilities",
-        "ef03": "EF03 — Income statement by nature",
+        "ef01": "Balance sheet: assets",
+        "ef02": "Balance sheet: liabilities",
+        "ef03": "Income statement by nature",
         "heading": "Item",
         "gross": "N gross",
         "amort": "N deprec. and prov.",
@@ -7835,12 +7837,12 @@
           "IX": "IX - EXTRAORDINARY RESULT",
           "X": "X - NET RESULT OF THE YEAR"
         },
-        "ef06": "EF06 — Cash flow statement (indirect method)",
-        "ef07": "EF07 — Statement of changes in equity",
+        "ef06": "Cash flow statement (indirect method)",
+        "ef07": "Statement of changes in equity",
         "cashOk": "The flows explain the whole change of the treasury.",
         "cashGap": "Gap of {{amount}} between the change of the treasury and the flows: an operation falls outside the conventions below (to analyse).",
-        "equityOk": "The closing equity (EF07) is the balance sheet’s.",
-        "equityGap": "Gap of {{amount}} between the equity of EF07 and the balance sheet’s.",
+        "equityOk": "The closing equity of the statement of changes in equity is the balance sheet’s.",
+        "equityGap": "Gap of {{amount}} between the equity of the statement of changes and the balance sheet’s.",
         "tftConvention": "Conventions used: treasury = accounts 50 (except 509) to 54, overdrafts deducted; acquisitions without deductible VAT (the VAT stays in the receivables), corrected by the debts on fixed assets (404, 405); disposals = gross value out − depreciation reversed + gain − loss; dividends paid = debits of 457; loans = movements of accounts 16 and 17 (the principal, not the interest).",
         "notAutomated": "The written notes (accounting rules and methods, events after the closing, off-balance-sheet commitments) are not in the books: they remain to be drafted. The models are on the « Official SCF » page.",
         "tft": {
@@ -7886,8 +7888,8 @@
           "autres": "Other movements (change of method, corrections, appropriations)",
           "cloture": "Closing balance"
         },
-        "ef04": "EF04 — Income statement by function",
-        "ef05": "EF05 — Cash flow statement (direct method)",
+        "ef04": "Income statement by function",
+        "ef05": "Cash flow statement (direct method)",
         "functionOk": "Income statement by function: same net result as the income statement by nature.",
         "functionGap": "Income statement by function: a gap of {{amount}} with the income statement by nature.",
         "directOk": "Cash flows (direct method): they explain the whole change of the treasury.",
@@ -7946,7 +7948,7 @@
           "variationReelle": "Change in cash observed"
         },
         "annex": {
-          "title": "Notes to the financial statements — tables AN01 to AN06",
+          "title": "Notes to the financial statements",
           "intro": "The tables the text proposes (pp. 37–38), filled with what the books contain. What the books cannot give is marked “to complete”, never 0. The written notes (rules and methods, subsequent events, commitments) remain to be drafted.",
           "toComplete": "to complete",
           "none": "No amount in the books for this table.",
@@ -7996,27 +7998,27 @@
             "totalDettes": "Total debts"
           },
           "an01": {
-            "title": "AN01 — Changes in fixed assets and non-current financial assets",
+            "title": "Changes in fixed assets and non-current financial assets",
             "note": "Gross values: acquisitions are the debits of the year, disposals the credits."
           },
           "an02": {
-            "title": "AN02 — Depreciation table",
+            "title": "Depreciation table",
             "note": "Totals of accounts 28; useful lives and rates are to be given in a note."
           },
           "an03": {
-            "title": "AN03 — Impairment of fixed assets and other non-current assets",
+            "title": "Impairment of fixed assets and other non-current assets",
             "note": "Totals of accounts 29."
           },
           "an04": {
-            "title": "AN04 — Participations (subsidiaries and associates)",
+            "title": "Participations (subsidiaries and associates)",
             "note": "One line per participation account; each subsidiary's or associate's own figures (equity, result, share) are to be completed from its own accounts."
           },
           "an05": {
-            "title": "AN05 — Provisions table",
+            "title": "Provisions table",
             "note": "Accounts 15: charges as credits, reversals as debits."
           },
           "an06": {
-            "title": "AN06 — Maturities of receivables and debts at closing",
+            "title": "Maturities of receivables and debts at closing",
             "note": "Current receivables and debts (class 4) fall due within one year; the split of borrowings and loans by maturity is to be completed from their repayment schedules."
           }
         },
@@ -9717,7 +9719,7 @@
       "project": "Development project",
       "projectHint": "E.g. open a second workshop, import in volume",
       "unknown": "Not filled in",
-      "invoiced": "Your invoices issued in {{year}} total {{amount}} excluding tax, net of credit notes.",
+      "invoiced": "Your invoices of {{year}} collected total {{amount}} excluding tax, credit notes and refunds deducted: this is the amount compared with the ceiling.",
       "useInvoiced": "Use this amount",
       "invalidAmount": "This amount is not valid.",
       "doDeclare": "Save my situation",
@@ -9901,7 +9903,7 @@
     },
     "smallEntity": {
       "title": "Financial statements of small entities (cash accounting)",
-      "intro": "Your business keeps a cash accounting, not the full SCF accounting. Its statements are the official models for small entities: year-end position (PE01 or PE02), simplified income statement (PE03) and change in cash (PE04). Receipts and expenses come from the payments of your sale and purchase invoices; the rest comes from the closing inventory below.",
+      "intro": "Your business keeps a cash accounting, not the full SCF accounting. Its statements are the official models for small entities: year-end position, simplified income statement and change in cash. Receipts and expenses come from the payments of your sale and purchase invoices; the rest comes from the closing inventory below.",
       "year": "Financial year",
       "csv": "Export as CSV",
       "checks": "Checks",
@@ -9910,12 +9912,12 @@
       "fromInvoices": "from your invoices",
       "deduced": "deduced",
       "source": "Source: {{source}}.",
-      "pe01": "PE01 — Year-end position (minimal model)",
-      "pe02": "PE02 — Year-end position (significant headings)",
-      "pe03": "PE03 — Simplified income statement",
-      "pe04": "PE04 — Change in cash during the year",
-      "modelPe01": "Only cash and bank are significant: the minimal model PE01 applies.",
-      "modelPe02": "Fixed assets, stocks, receivables, loans or debts exist at year end: the model PE02 applies.",
+      "pe01": "Year-end position (minimal model)",
+      "pe02": "Year-end position (significant headings)",
+      "pe03": "Simplified income statement",
+      "pe04": "Change in cash during the year",
+      "modelPe01": "Only cash and bank are significant: the minimal model applies.",
+      "modelPe02": "Fixed assets, stocks, receivables, loans or debts exist at year end: the model applies.",
       "capitalNote": "The capital (the owner's net worth) is deduced: it is what the assets leave once the result, loans and debts are taken. It is never entered.",
       "cashOk": "The change in cash is fully explained by the contributions, the balance of receipts and expenses and the other movements.",
       "cashGap": "Unexplained cash gap: {{amount}}. Check the closing cash and bank, the contributions and the other movements entered.",
@@ -10017,13 +10019,13 @@
     },
     "validationCanvas": "The full Business Model Canvas (9 blocks) is kept in the project file; it takes up this value proposition.",
     "validationCanvasLink": "Open the project file",
-    "reportsOfficial": "Official financial statements (EF01 to EF07)",
+    "reportsOfficial": "Official financial statements",
     "statementsShortcut": {
       "title": "Financial statements",
-      "introSmall": "Your small entity statements (PE01 to PE04) are built from your invoices, your payments and the closing inventory.",
+      "introSmall": "Your small entity statements are built from your invoices, your payments and the closing inventory.",
       "introOfficial": "The official SCF statements (balance sheet, income statement, cash flows, equity) are drawn from your books.",
-      "small": "Small entity statements (PE01 to PE04)",
-      "official": "Official SCF statements (EF01 to EF07)"
+      "small": "Small entity statements",
+      "official": "Official SCF statements"
     },
     "hrFile": {
       "notComputed": "not computed",
@@ -10304,9 +10306,9 @@
     },
     "tasks": {
       "title": "Organisation tasks",
-      "intro": "Your tasks, the référentiel actions still to do and the tax obligations of the next 30 days, in one place. A référentiel action turned into a task is ticked in the checklist when the task is done. Obligations stay in the tax calendar: they are not copied here.",
+      "intro": "Your tasks, the setting-up actions still to do and the tax obligations of the next 30 days, in one place. An action turned into a task is ticked in the checklist when the task is done. Obligations stay in the tax calendar: they are not copied here.",
       "counts": "{{open}} open, {{late}} late, {{done}} done",
-      "fromChecklist": "référentiel action {{id}}",
+      "fromChecklist": "checklist action",
       "late": "late",
       "status": "Task status",
       "statuses": {
@@ -10325,17 +10327,17 @@
       "obligationsTitle": "Tax obligations within 30 days and late",
       "obligationsNote": "Read from the tax calendar: a task never moves a legal due date.",
       "openCalendar": "Open the tax calendar",
-      "checklistTitle": "Référentiel actions to do ({{count}})",
+      "checklistTitle": "Checklist actions to do ({{count}})",
       "makeTask": "Make it a task",
       "showAll": "See the {{count}} actions",
       "showLess": "See less",
       "openChecklist": "Open the company file checklist",
-      "checklistOwner": "Only the holder keeps the référentiel checklist: they handle the tasks that come from it.",
+      "checklistOwner": "Only the holder keeps the checklist: they handle the tasks that come from it.",
       "conflict": "The task changed meanwhile: reload the page."
     },
     "register": {
       "title": "Register of receipts and expenses",
-      "intro": "The register kept by an entity without full accounts (level C01 of the reference framework): each settlement of a sale invoice is a receipt, each settlement of a purchase invoice an expense, a refund on a credit note a negative line. Nothing is entered twice.",
+      "intro": "The register kept by a business without full accounts: each settlement of a sale invoice is a receipt, each settlement of a purchase invoice an expense, a refund on a credit note a negative line. Nothing is entered twice.",
       "year": "Year",
       "csv": "Export the register (CSV)",
       "summary": "Receipts and expenses of the year (register)",
@@ -10362,8 +10364,8 @@
       "cumul": "Running total",
       "none": "No settlement this year.",
       "refund": "refund on credit note",
-      "c02Note": "An auto-entrepreneur keeps this register, not the small entities' statements (PE01 to PE04, level C02), unless that framework applies to them.",
-      "c02Show": "Show the PE01 to PE04 statements anyway",
+      "c02Note": "An auto-entrepreneur keeps this register, not the small entities' statements, unless that framework applies to them.",
+      "c02Show": "Show the small entities' statements anyway",
       "receiptsExcl": "Receipts excluding VAT",
       "expensesExcl": "Expenses excluding VAT",
       "balanceExcl": "Balance excluding VAT (profit)",
@@ -10550,8 +10552,8 @@
       "openRegister": "Open the register"
     },
     "ownerMoves": {
-      "title": "Your own money and the cash of the activity",
-      "intro": "The opening cash, the money you put in from your own resources and the money you take out for yourself are neither receipts nor expenses: they do not change your turnover, only the cash of the activity.",
+      "title": "Your personal money and the activity’s money",
+      "intro": "Your personal capital (contributions and withdrawals) is kept apart from the activity’s receipts: it changes neither your turnover nor the activity’s result. Enter an opening balance only if your auto-entrepreneur account already had one.",
       "list": "Owner moves",
       "date": "Date",
       "kind": "Kind",
@@ -10566,7 +10568,7 @@
       "saved": "Move recorded.",
       "deleted": "Move deleted.",
       "kinds": {
-        "solde_initial": "Opening cash",
+        "solde_initial": "Auto-entrepreneur account balance (if any)",
         "apport": "Money put in",
         "retrait": "Money taken out"
       },
@@ -10578,19 +10580,38 @@
         "other": "Other"
       },
       "hints": {
-        "solde_initial": "The money the activity had when it started, or when its follow-up on FINCLUDIA began. Once only.",
+        "solde_initial": "Only if your auto-entrepreneur bank or CCP account already had a balance when you started. Otherwise, enter nothing.",
         "apport": "Your own money put into the activity (for instance to pay a purchase). It is not a receipt.",
         "retrait": "Money of the activity taken for yourself. It is not an expense of the activity."
       },
       "cash": {
         "title": "Real cash of the activity on {{date}}",
-        "depart": "Opening cash",
+        "depart": "Opening balance of the auto-entrepreneur account",
         "apports": "Money put in",
         "encaissements": "Collected from customers (supplier refunds included)",
         "decaissements": "Paid to suppliers and refunded to customers",
         "retraits": "Money taken out",
-        "fin": "Cash of the activity",
-        "noOpening": "The opening cash is not entered: the cash starts from 0."
+        "fin": "Total cash available",
+        "noOpening": "The opening cash is not entered: the cash starts from 0.",
+        "activityPart": "Money in and out of the activity",
+        "capitalPart": "Owner’s personal capital (outside the activity)",
+        "activite": "Cash from the activity",
+        "capital": "Personal capital balance"
+      }
+    },
+    "aeActivity": {
+      "title": "Your activity in {{year}}",
+      "invoiced": "Turnover invoiced (invoices issued, excluding tax)",
+      "collected": "Turnover collected (base of the IFU and of the ceiling)",
+      "toCollect": "Still to collect on your invoices",
+      "ceilingShare": "Share of the {{ceiling}} ceiling",
+      "explain": "An issued invoice first counts in the invoiced turnover; it enters the collected turnover, used for the IFU and the ceiling, when it is paid.",
+      "ceiling": {
+        "step70": "You have reached {{pct}} % of the {{ceiling}} ceiling: {{rest}} left.",
+        "step80": "Warning: {{pct}} % of the {{ceiling}} ceiling reached; {{rest}} left. Prepare the move to a larger status.",
+        "step90": "Alert: {{pct}} % of the {{ceiling}} ceiling; only {{rest}} left. The move to a larger status should start.",
+        "reached": "Ceiling reached: {{pct}} % of {{ceiling}}. Any new receipt exceeds it.",
+        "over": "Ceiling exceeded by {{over}} ({{pct}} % of {{ceiling}}): you leave the auto-entrepreneur regime; moving to a larger status is mandatory."
       }
     }
   },
@@ -12120,11 +12141,11 @@
       },
       "referentielForms": {
         "title": "Legal forms in Algeria: EI, EURL, SARL, SPA, SAS…",
-        "description": "The 21 forms and structures of the 2026 reference: partners, liability, tax, creation checklist and obligations after creation."
+        "description": "The 21 legal forms in Algeria: partners, liability, tax, creation checklist and obligations after creation."
       },
       "referentielPublics": {
         "title": "Publics and checklists: auto-entrepreneur, SME, start-up, exporter…",
-        "description": "The 17 publics of the 2026 reference: qualification, creation path, obligations, dashboard and action checklist."
+        "description": "The 17 activity profiles: qualification, creation path, obligations, dashboard and action checklist."
       },
       "referentielInternational": {
         "title": "Foreign trade and investment in Algeria",
@@ -12139,7 +12160,7 @@
         "description": "The accounts of the Algerian financial accounting system, classes 1 to 7: framework accounts, sub-accounts and search by number or title."
       },
       "scfOfficial": {
-        "title": "Official SCF: financial statements EF01 to EF07 and annex",
+        "title": "Official SCF: financial statements and annex",
         "description": "The Algerian SCF as published in the Official Journal: thresholds, statement models, account correspondences, annex, valuation rules and glossary."
       },
       "accountingSchemes": {
@@ -13503,7 +13524,8 @@
       "ifu": "Declaration of existence G no. 8, provisional return G no. 12 (30 June, except the first year) and final return G no. 12 bis (20 January); payment possible in three parts (50 %, then 25 % by 15 September and 25 % by 15 December); G no. 50 ter if you employ staff.",
       "bnc": "Quarterly returns G no. 50, income tax instalments on 20 March and 20 June and balance on 20 May, special return G no. 13 (30 April) and overall income return G no. 1 (30 June).",
       "reel": "Monthly returns G no. 50, corporate tax instalments and balance, annual return with the SCF tax file.",
-      "irg": "Monthly returns G no. 50 and annual return of the results G no. 11 (30 April): the income tax on the scale is computed on the taxable result."
+      "irg": "Monthly returns G no. 50 and annual return of the results G no. 11 (30 April): the income tax on the scale is computed on the taxable result.",
+      "ifuAe": "Declaration of existence G no. 8, provisional return G no. 12 (30 June, except the first year) and final return G no. 12 bis (20 January). IFU of 0.5 % of the turnover collected excluding tax (credit notes and refunds deducted), minimum 10,000 DA; ceiling of 5,000,000 DA a year. CASNOS at the flat rate."
     },
     "calendar": "Calendar of the returns",
     "year": "Year",
@@ -13642,7 +13664,12 @@
       "tvaNette": "VAT to pay",
       "baseIfuNette": "Taxable turnover (IFU base)",
       "encaisseHT": "Invoices collected (excluding tax)",
-      "remboursements": "Refunds and credit notes"
+      "remboursements": "Refunds and credit notes",
+      "amortissements": "Admitted depreciation (fixed assets register)",
+      "irgBrut": "Indicative gross IRG (annual scale)",
+      "ibsBase": "Result before tax (base)",
+      "ibsMontant": "IBS of the year",
+      "ibsAcompte": "Each instalment of the next year (30 %)"
     },
     "label": {
       "title": "Startup label",
@@ -13668,7 +13695,30 @@
     "returnNoteRegister": "Prepared from the register of receipts and expenses (invoices and settlements of the year): a draft to check before filling in the official forms.",
     "emptyYearRegister": "No invoice or settlement in {{year}}: the return is empty.",
     "overCeiling": "The turnover exceeds the regime's ceiling ({{ceiling}}).",
-    "g13ExclNote": "Receipts and expenses excluding VAT: the VAT collected is owed to the State and the VAT paid is deducted; neither is part of the profit."
+    "g13ExclNote": "Receipts and expenses excluding VAT: the VAT collected is owed to the State and the VAT paid is deducted; neither is part of the profit.",
+    "g13IrgNote": "Gross IRG on the profit by the annual scale (0 % up to 240,000 DA, then 23, 27, 30, 33 and 35 %), without the salary abatements and before the other rules of total income. Minimum {{minimum}}; instalments on 20 March and 20 June, balance on 20 May. An item in the fixed assets register is deducted through its depreciation: do not also enter it as an expense.",
+    "ibsActivity": "Activity for the IBS rate",
+    "ibsActivities": {
+      "none": "Not stated (no rate applied)",
+      "production": "Production of goods (19 %)",
+      "btph_tourisme": "Building, public works, hydraulics, tourism (23 %)",
+      "autres": "Other activities (26 %)"
+    },
+    "ibs": {
+      "title": "Indicative IBS at {{rate}} %",
+      "noActivity": "IBS not computed: state the activity for the IBS rate on the tax file (19, 23 or 26 %). For mixed activities, split according to the tax rules.",
+      "note": "Base: accounting result before tax, without the tax reintegrations and deductions, to be added by your accountant. Each of the three instalments of the next year (20 March, 20 June, 20 November) is 30 % of this IBS; balance on 20 May."
+    },
+    "vat": {
+      "title": "VAT of {{year}}, month by month (G50)",
+      "month": "Month",
+      "collected": "VAT collected",
+      "deductible": "VAT deductible",
+      "carried": "Credit carried in",
+      "due": "VAT to pay",
+      "credit": "Credit to carry",
+      "note": "VAT to pay = VAT collected on your sales invoices − VAT deductible on your purchase invoices − the previous month’s credit (credit notes deducted). Indicative: the exigibility of services on collection and the exclusions are to be checked by your accountant."
+    }
   },
   "regWatch": {
     "title": "Regulatory watch",
@@ -15857,7 +15907,7 @@
       "costs": "Costs and commitments",
       "risks": "Risks and trade-offs",
       "dossier": "Project file",
-      "guide": "Project reference"
+      "guide": "Project models"
     },
     "types": {
       "mission": "Client assignment",
@@ -16053,7 +16103,7 @@
     "dossier": {
       "none": "This project has no file yet.",
       "startTitle": "Start the project file",
-      "startIntro": "The file starts from your public's business model (GP01 to GP12): steps, SWOT, SMART objectives, chronogram, checklist and indicators are proposed as hypotheses. You then keep the tools you want, in the order you want, and change everything.",
+      "startIntro": "The file starts from your activity's business model: steps, SWOT, SMART objectives, chronogram, checklist and indicators are proposed as hypotheses. You then keep the tools you want, in the order you want, and change everything.",
       "model": "Business model",
       "mode": "Management mode",
       "modes": {
@@ -16209,7 +16259,7 @@
       "addIndicator": "Add an indicator",
       "modelRisks": "Priority risks of the model: {{risks}}.",
       "modelReminder": "Reminder of the model {{model}}",
-      "modelNote": "The model proposes; your file keeps its own copy and does not follow later updates of the model. Exact obligations and deadlines come from the validated reference data, not from the project model.",
+      "modelNote": "The model proposes; your file keeps its own copy and does not follow later updates of the model. Exact obligations and deadlines come from your organisation's tax calendar, not from the project model.",
       "changeModel": "Change the model",
       "changeModelHint": "Everything you entered is kept; the proposals of the new model (SWOT, objectives, activities, checklist, indicators) are added after it, except those already there. Then save the file.",
       "chooseModel": "Choose a model",
@@ -16236,7 +16286,7 @@
       },
       "composition": {
         "title": "Composition: combined models and extensions",
-        "hint": "Combine the main model with one or two others (for instance an exporting manufacturer: GP09 + GP12) and add the useful extensions. What they propose is added once to the file; the main model does not change.",
+        "hint": "Combine the main model with one or two others (for instance an exporting manufacturer: manufacturer + exporter) and add the useful extensions. What they propose is added once to the file; the main model does not change.",
         "models": "Combined models",
         "none": "No combined model.",
         "add": "Combine with",
@@ -16347,13 +16397,13 @@
       }
     },
     "guide": {
-      "intro": "The single reference for project management: the twelve business models (GP01 to GP12) with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
+      "intro": "The twelve business models of project management, with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
       "models": "The twelve business models",
       "method": "The method"
     },
     "finalCost": {
       "title": "Estimated final cost and analytic link",
-      "intro": "Method of the project management référentiel: estimated final cost = realised + remaining committed + rest to do not yet committed; the variance is measured against the reference budget. A commitment is neither an expense nor a payment: nothing is counted twice.",
+      "intro": "Estimated final cost = realised + remaining committed + rest to do not yet committed; the variance is measured against the reference budget. A commitment is neither an expense nor a payment: nothing is counted twice.",
       "figure": "Estimated final cost",
       "variance": "Variance to the reference budget",
       "varianceLine": "Variance: {{amount}} against the reference budget of {{budget}}.",
@@ -16493,7 +16543,7 @@
       "scf-officiel": "Official SCF",
       "schemas-comptables": "Accounting schemes"
     },
-    "disclaimer": "An indicative estimate based on the Algeria 2026 reference: standard rates, no exemption or special scheme. It replaces neither the tax office’s or the fund’s opinion, nor an accountant’s.",
+    "disclaimer": "An indicative estimate at the 2026 rates: standard rates, no exemption or special scheme. It replaces neither the tax office’s or the fund’s opinion, nor an accountant’s.",
     "provisional": "Provisional values: some of the rules used have not yet been confirmed by FINCLUDIA’s administration. The result still needs checking.",
     "fields": {
       "regime": "Scheme",
@@ -16579,7 +16629,8 @@
       "exclusionsNote": "Some activities are excluded from the IFU even below the ceiling (import for resale, wholesale, property development, construction…). Check your activity code.",
       "aeNote": "You need the auto-entrepreneur card (ANAE) and an activity on the official list. No VAT is invoiced.",
       "checkActivity": "Check my activity",
-      "refundsHint": "The only amounts deducted: the IFU is computed on the turnover collected less refunds and credit notes. Expenses are not deducted."
+      "refundsHint": "The only amounts deducted: the IFU is computed on the turnover collected less refunds and credit notes. Expenses are not deducted.",
+      "minimumNotSplit": "At its minimum, the IFU cannot be split: it is paid in full with the G12, on 30 June."
     },
     "cnas": {
       "title": "CNAS simulator",
@@ -16684,7 +16735,7 @@
     }
   },
   "identity": {
-    "errorIncomplete": "Please fill in the required fields of your identity.",
+    "errorIncomplete": "Some required fields are missing: they are flagged in red.",
     "page": {
       "title": "Complete your identity",
       "intro": "Before entering your space, please give your first and last name.",
@@ -16699,7 +16750,7 @@
       "createdQuestionCabinet": "Is your firm already set up?",
       "createdYes": "Yes",
       "createdNo": "Not yet",
-      "notCreatedNote": "Nothing else is asked for now.",
+      "notCreatedNote": "A few questions about your planned activity follow; the registration numbers will come once the company exists.",
       "companyName": "Company name",
       "cabinetName": "Firm name",
       "legalForm": "Legal form",
@@ -16710,7 +16761,9 @@
       "socialSecurityHint": "CNAS or CASNOS affiliation number.",
       "tradeRegister": "Trade register number (RC)",
       "optional": "optional",
-      "noTradeRegister": "A trade register is not required for this legal form; enter it if there is one."
+      "noTradeRegister": "A trade register is not required for this legal form; enter it if there is one.",
+      "createdNone": "I have no company: I only want to manage my budget",
+      "noneNote": "Nothing else is asked: you go straight into your space."
     },
     "legalForms": {
       "J01": "Sole proprietorship (EI)",
@@ -16737,7 +16790,7 @@
     },
     "profile": {
       "legend": "Your activity",
-      "intro": "The information of the 2026 reference to qualify your activity: it prepares your company file, your tax regime and your obligations. You can change it later.",
+      "intro": "This information prepares your company file, your tax regime and your obligations. You can change it later.",
       "choose": "Choose…",
       "fields": {
         "residence": "You live",
@@ -16778,7 +16831,7 @@
         "mainCountries": "For example: France, Turkey, China.",
         "orderNumber": "National order, chamber or approving body.",
         "vatStatus": "Under the IFU, the VAT is part of the tax: no VAT to declare or recover.",
-        "accountingRegime": "C01 specific registers, C02 treasury SCF (small entities), C03 full SCF (companies by default)."
+        "accountingRegime": "Receipts and expenses registers for an auto-entrepreneur or a flat-rate business, cash accounting for a small entity, full accounting for a company."
       },
       "options": {
         "residence": {
@@ -16836,9 +16889,9 @@
           "inconnu": "I don't know"
         },
         "accountingRegime": {
-          "C01": "C01 — Specific registers",
-          "C02": "C02 — Treasury SCF",
-          "C03": "C03 — Full SCF",
+          "C01": "Receipts and expenses registers",
+          "C02": "Cash accounting (small entity)",
+          "C03": "Full accounting (SCF)",
           "inconnu": "I don't know"
         }
       },
@@ -16852,22 +16905,30 @@
         "PUB-10": "Diaspora",
         "cabinet": "Accounting firm"
       }
+    },
+    "steps": {
+      "you": "You",
+      "account": "Your account",
+      "company": "Your company",
+      "cabinet": "Your firm",
+      "activity": "Your activity",
+      "figures": "Figures and status"
     }
   },
   "referentiel": {
-    "disclaimer": "Guidance from the Algeria 2026 reference, to be checked with the administration, the bank or a professional: it does not replace the official texts.",
+    "disclaimer": "Guidance to be checked with the administration, the bank or a professional: it does not replace the official texts.",
     "search": "Search",
     "count_one": "{{count}} result",
     "count_other": "{{count}} results",
     "formes": {
       "title": "Legal forms and structures",
-      "intro": "The 21 forms of the 2026 legal, tax and accounting référentiel: decision table, creation checklist and obligations after creation.",
+      "intro": "The 21 legal forms: decision table, creation checklist and obligations after creation.",
       "note": "Do not confuse tax status and legal form: IFU or the actual regime is a regime, not a form.",
       "placeholder": "SARL, auto-entrepreneur, IBS…"
     },
     "publics": {
       "title": "Publics and checklists",
-      "intro": "The 17 publics of the référentiel: qualification, creation path, obligations, dashboard, controls and checklist of actions.",
+      "intro": "The 17 activity profiles: qualification, creation path, obligations, dashboard, controls and checklist of actions.",
       "note": "A business may combine a form, a size, a label and an international activity: compatible paths add up. A start-up, an SME, an SMI or the diaspora are not legal forms.",
       "placeholder": "start-up, exporter, CASNOS…"
     },
@@ -16952,14 +17013,14 @@
     "closestModel": "closest model, can be changed in the file"
   },
   "referentielChecklist": {
-    "title": "Algeria 2026 reference checklists",
+    "title": "Setting-up and follow-up checklists",
     "intro": "The actions to carry out for the organisation’s publics, with their deadline, evidence and contact. A conditional action is marked “N/A” with its reason.",
-    "openReferentiel": "See the reference",
+    "openReferentiel": "See the full guide",
     "publics": "Publics retained",
     "none": "none",
     "defaultHint": "Chosen from the organisation’s public: adjust it if it combines a size, a label or an international activity.",
     "choose": "Choose the publics",
-    "chooseLegend": "Publics of the reference (up to {{count}})",
+    "chooseLegend": "Activity profiles (up to {{count}})",
     "savePublics": "Save the publics",
     "cancel": "Cancel",
     "publicsSaved": "Publics saved.",
@@ -16977,7 +17038,7 @@
     "saveNa": "Mark N/A",
     "form": {
       "title": "Legal form",
-      "label": "Form in the reference guide",
+      "label": "Legal form",
       "none": "Not chosen",
       "defaultHint": "Taken from the form declared at registration: change it if the organisation has another form.",
       "tax": "Taxation",
@@ -16988,7 +17049,7 @@
       "openTax": "Open taxation",
       "progress": "Steps done: {{faites}} of {{applicables}} applicable ({{avancement}} %) · N/A: {{na}}",
       "proof": "Proof: {{proof}}",
-      "openForms": "See the 21 legal forms of the reference guide",
+      "openForms": "See the 21 legal forms",
       "saved": "Legal form saved."
     },
     "publicPath": "Path",
@@ -17152,7 +17213,7 @@
         "audit": {
           "control": "Calculation and audit",
           "data": "Customs base, ordinary / preferential rate, date, source",
-          "decision": "Justify the difference and keep the version of the register."
+          "decision": "Justify the difference and keep the version of the list used."
         }
       },
       "zlecafLists": "AfCFTA, tariff dismantling: the customs distinguish lists A (non-sensitive products), B (sensitive products) and C (excluded products), as well as the general regime and reciprocity treatment. Algeria’s timetable eliminates duties for list A from 2025 and gradually reduces them for list B from 2026; timetables differ for states subject to reciprocity. Rules of origin not yet adopted may exclude the preference. Check the tariff list at the date of the operation: do not apply a zero rate to every signatory."
@@ -17291,14 +17352,14 @@
     "fiscalLabel": "Tax regime",
     "socialLabel": "Social contributions",
     "noSocial": "None until the project is set up.",
-    "source": "Rates from the 2026 legal, tax and accounting reference, to check on the date of the calculation.",
+    "source": "Rates in force in 2026, to check on the date of the calculation.",
     "simulators": "Simulate the IFU, CNAS or CASNOS",
     "fiscal": {
-      "F01": "IFU (F01): 5% of the turnover from sales and production, 12% of other activities, minimum DZD 30,000; annual turnover up to DZD 8 M, excluded activities to check. Returns G12 and G12 bis.",
-      "F01AE": "Auto-entrepreneur IFU (F01): 0.5% of turnover, minimum DZD 10,000; ceiling DZD 5 M. Returns G12 bis, and G12 when due.",
-      "F02": "BNC, simplified regime (F02): income tax (IRG) on the progressive scale (0 to 35%) on receipts less allowed expenses, minimum DZD 10,000. Returns G50 quarterly, G13 and G1.",
-      "F03": "Real regime, IRG-BIC (F03): income tax on the progressive scale (0 to 35%) on the taxable result; VAT at 19% (9% reduced rate) on taxable operations. Returns G50 monthly and G11.",
-      "F04": "Real regime, corporate tax IBS (F04): 19% production of goods, 23% construction and tourism, 26% other activities; three 30% instalments (20 March, 20 June, 20 November) and balance on 20 May; VAT at 19% (9% reduced rate). Returns G50 monthly, G4 and the tax return package on 30 April.",
+      "F01": "IFU: 5% of the turnover from sales and production, 12% of other activities, minimum DZD 30,000; annual turnover up to DZD 8 M, excluded activities to check. Returns G12 and G12 bis.",
+      "F01AE": "Auto-entrepreneur IFU: 0.5% of turnover, minimum DZD 10,000; ceiling DZD 5 M. Returns G12 bis, and G12 when due.",
+      "F02": "BNC, simplified regime: income tax (IRG) on the progressive scale (0 to 35%) on receipts less allowed expenses, minimum DZD 10,000. Returns G50 quarterly, G13 and G1.",
+      "F03": "Real regime, IRG-BIC: income tax on the progressive scale (0 to 35%) on the taxable result; VAT at 19% (9% reduced rate) on taxable operations. Returns G50 monthly and G11.",
+      "F04": "Real regime, corporate tax IBS: 19% production of goods, 23% construction and tourism, 26% other activities; three 30% instalments (20 March, 20 June, 20 November) and balance on 20 May; VAT at 19% (9% reduced rate). Returns G50 monthly, G4 and the tax return package on 30 April.",
       "MICRO": "Micro-importation: final IFU of 0.5% per operation, on the customs value plus customs duties and a flat 30% margin, paid at customs clearance (art. 143 Finance Act 2026); the ordinary auto-entrepreneur IFU does not apply.",
       "ASSO": "Own rules: only taxable activities are taxed; accounts and use of funds to keep. Cooperative: conditional regime, to qualify.",
       "NONE": "No tax yet: the project is not set up. The regime will depend on the legal form chosen (IFU or real); the Innovative project label does not create a company.",
@@ -17320,12 +17381,12 @@
   },
   "scfOfficial": {
     "title": "Official SCF — texts and models",
-    "intro": "The texts the State published on the financial accounting system: legal frame and thresholds, financial statement models (EF01 to EF07), account correspondences, notes (AN01 to AN06), small entities, valuation rules, working of the accounts and glossary.",
+    "intro": "The texts the State published on the financial accounting system: legal frame and thresholds, financial statement models, account correspondences, notes, small entities, valuation rules, working of the accounts and glossary.",
     "note": "Working transcription of Official Journals no. 74/2007 and no. 19/2009, provided for reference. Only the text published in the Official Journal is authoritative; check later amendments. The chart of accounts is on the « SCF chart » page. Your organisation's statements in these models are in Accounting → Official statements."
   },
   "schemas": {
     "title": "Accounting schemes",
-    "intro": "The 185 model entries of the FINCLUDIA PRO manual (E001 to E185), operation by operation: accounts debited and credited, example amounts and the check to make.",
+    "intro": "The 185 model entries, operation by operation: accounts debited and credited, example amounts and the check to make.",
     "note": "Amounts are examples. The scheme depends on each operation: tax regime, VAT chargeability, inventory method. Conventions: 445-D = deductible VAT (4456), 445-C = collected VAT (4457), 445-P, 445-R and 445-A = VAT payable, VAT credit and VAT to adjust (445).",
     "modes": "View",
     "mode": {
@@ -17351,7 +17412,7 @@
     },
     "count_one": "{{count}} scheme",
     "count_other": "{{count}} schemes",
-    "publicSubset": "Schemes kept for the « {{public}} » activity, which keeps a cash accounting: {{count}} of {{total}}. Its receipts and expenses are followed through its invoices and payments; its statements are PE01 to PE04.",
+    "publicSubset": "Schemes kept for the « {{public}} » activity, which keeps a cash accounting: {{count}} of {{total}}. Its receipts and expenses are followed through its invoices and payments.",
     "showAll": "See all {{total}} schemes"
   },
   "projectModelLinks": {
@@ -17384,5 +17445,12 @@
     "confirmation": "Confirmation",
     "fingerprint": "Fingerprint (SHA-256)",
     "level": "Simple electronic signature (law no. 15-04 of 1 February 2015), not qualified."
+  },
+  "forms": {
+    "missingCount_one": "{{count}} field is missing, flagged in red.",
+    "missingCount_other": "{{count}} fields are missing, flagged in red.",
+    "stepOf": "Step {{current}} of {{total}}: {{title}}",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

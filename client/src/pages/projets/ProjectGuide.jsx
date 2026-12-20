@@ -20,7 +20,7 @@ function ModelCard({ model, open = false }) {
   return (
     <details className="gp-card" id={model.id} open={open || undefined}>
       <summary>
-        <span className="activities-code">{model.id}</span> {model.title}
+        {model.title}
       </summary>
       <p>{model.summary}</p>
       {model.mode && <p><strong>Mode :</strong> {model.mode}</p>}
@@ -42,7 +42,7 @@ function ModelCard({ model, open = false }) {
       )}
       {plan.tows && <p className="inv-muted">{plan.tows}</p>}
       {plan.objectives && (
-        <ul>{plan.objectives.map((o) => <li key={o.id}><strong>{o.id}</strong> — {o.text}</li>)}</ul>
+        <ul>{plan.objectives.map((o) => <li key={o.id}>{o.text}</li>)}</ul>
       )}
       {plan.activities && (
         <DocTable

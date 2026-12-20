@@ -132,6 +132,30 @@ describe('the référentiel Algérie 2026, end to end', { skip: findChrome() ? f
     await b.ev("document.getElementById('tax-title').scrollIntoView({ block: 'start' }); true");
     await b.shot('tax-startup-label');
   });
+  test('2026-12-20: the tax file of a PME (monthly VAT, IBS activity) and of an auto-entrepreneur (own regime, no label)', async () => {
+    const year = new Date().getUTCFullYear();
+    const pmeId = (await t.request('POST', '/fin/entreprise', { user: owner, headers: { 'X-Espace': 'professionnel' }, json: { name: 'Atelier TVA', currency: 'DZD', publicKey: 'PUB-06' } })).body.entreprise.id;
+    const as = { 'X-Espace': 'professionnel', 'X-Organisation': pmeId };
+    await t.request('POST', '/fin/entreprise/documents', { user: owner, headers: { ...as, 'Idempotency-Key': 'e2e-vat-1' }, json: { kind: 'sale', label: 'Vente', issuedAt: `${year}-01-05`, amountExcl: 20000000, taxAmount: 3800000, currency: 'DZD' } });
+    await t.request('POST', '/fin/entreprise/documents', { user: owner, headers: { ...as, 'Idempotency-Key': 'e2e-vat-2' }, json: { kind: 'purchase', number: 'A-1', label: 'Achat', issuedAt: `${year}-01-06`, amountExcl: 10000000, taxAmount: 1900000, currency: 'DZD' } });
+    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(pmeId)}); true`);
+    await b.goto(`${site.url}/pro/comptabilite?public=PUB-06`);
+    assert.ok(await b.waitFor("!!document.querySelector('#tax-monthly-vat')", 'the monthly VAT', 20_000));
+    const jan = await b.ev(`Array.from(document.querySelectorAll('#tax-monthly-vat tr[data-month="${year}-01"] td')).map((td) => td.textContent.replace(/\\D/g, ''))`);
+    assert.deepEqual([jan[0], jan[1], jan[3]], ['3800000', '1900000', '1900000'], 'January: 38 000 − 19 000 = 19 000');
+    assert.ok(await b.waitFor("!!document.querySelector('#tax-ibs-activity')", 'the IBS activity choice', 10_000));
+    await b.ev("document.getElementById('tax-monthly-vat').scrollIntoView({ block: 'start' }); true");
+    await b.shot('tax-monthly-vat');
+
+    const aeId = (await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Samia AE', currency: 'DZD', publicKey: 'PUB-02' } })).body.entreprise.id;
+    await b.ev(`localStorage.setItem('fincludia.organisation', ${JSON.stringify(aeId)}); true`);
+    await b.goto(`${site.url}/pro/comptabilite?public=PUB-02`);
+    assert.ok(await b.waitText(nbsp(G.fiscal.F01AE), 20_000), 'the auto-entrepreneur regime of the référentiel');
+    assert.equal(await b.ev("!!document.getElementById('tax-label-at')"), false, 'no label Startup for an auto-entrepreneur');
+    assert.equal(await b.ev("!!document.querySelector('#tax-monthly-vat')"), false, 'no VAT under the IFU');
+    await b.ev("document.getElementById('tax-title').scrollIntoView({ block: 'start' }); true");
+    await b.shot('tax-auto-entrepreneur');
+  });
   test('R45-D: the official statements of the State, an entry started from a scheme, the SCF texts and the 185 schemes', async () => {
     const L = fr.business.ledger;
     const S = fr.schemas;

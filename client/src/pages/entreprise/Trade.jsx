@@ -329,7 +329,10 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
         <FigureCard label={t('business.trade.landed')} answer={view.coutRendu} />
         <FigureCard label={t('business.trade.unit')} answer={view.coutUnitaire} />
         <FigureCard label={t('business.trade.margin')} answer={view.marge} />
+        {/* 2026-12-20: the micro-import IFU, 0,5 % of (customs value + duties) × 1,30, paid at clearance. */}
+        {view.ifuMicro && <FigureCard label={t('business.trade.ifuMicro')} answer={view.ifuMicro.impot} />}
       </div>
+      {view.ifuMicro?.depassePlafond && <p className="business-document-warning" id="micro-trip-ceiling">{t('business.trade.tripCeiling')}</p>}
       {!view.droitsDeclares && view.coutRendu.resultat !== null && op.kind !== 'export' && <p className="business-document-warning">{t('business.trade.excludingDuties')}</p>}
       <p className="inv-muted inv-note">
         {t('business.trade.fileState', { accepted: view.dossier.accepted, required: view.dossier.required, ratio: formatRatio(i18n.language, view.dossier.ratio ?? 0) })}

@@ -8,9 +8,9 @@ import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { homeAfterSignIn } from '../../config/spaces.js';
 import AuthAside from '../../components/layout/AuthAside.jsx';
-import Button from '../../components/ui/Button.jsx';
-import ProIdentityFields from '../../components/account/ProIdentityFields.jsx';
-import { identityBody, identityFromUser, missingIdentityFields } from '../../components/account/proIdentity.js';
+import StepForm from '../../components/account/StepForm.jsx';
+import { proIdentitySteps } from '../../components/account/identitySteps.jsx';
+import { identityBody, identityFromUser } from '../../components/account/proIdentity.js';
 import '../Pages.css';
 
 // 2026-12-12 (the client): an account created before the identity was asked
@@ -31,12 +31,27 @@ export default function IdentityPage() {
   if (!done && (user.identityMissing ?? []).length === 0) return <Navigate to={homeAfterSignIn(user)} replace />;
   const pro = user.proIdentityRequired === true;
 
-  const submit = async (event) => {
-    event.preventDefault();
-    if (!names.firstName.trim() || !names.lastName.trim() || (pro && missingIdentityFields(identity, user.profileKind ?? null).length > 0)) {
-      setError(t('identity.errorIncomplete'));
-      return;
-    }
+  // 2026-12-20 (the client): the form in themed steps — you, then the company, the activity, the figures.
+  const namesStep = {
+    key: 'you',
+    title: t('identity.steps.you'),
+    missing: () => [!names.firstName.trim() && 'identity-firstName', !names.lastName.trim() && 'identity-lastName'].filter(Boolean),
+    content: (
+      <div className="form-row-2">
+        <div className="form-field">
+          <label htmlFor="identity-firstName">{fieldLabel(t('auth.register.firstNameLabel'))}</label>
+          <input id="identity-firstName" type="text" maxLength={60} autoComplete="given-name" value={names.firstName} onChange={(e) => setNames({ ...names, firstName: e.target.value })} />
+        </div>
+        <div className="form-field">
+          <label htmlFor="identity-lastName">{fieldLabel(t('auth.register.lastNameLabel'))}</label>
+          <input id="identity-lastName" type="text" maxLength={60} autoComplete="family-name" value={names.lastName} onChange={(e) => setNames({ ...names, lastName: e.target.value })} />
+        </div>
+      </div>
+    ),
+  };
+  const steps = [namesStep, ...(pro ? proIdentitySteps({ identity, setIdentity, kind: user.profileKind ?? null, cabinet: (user.spaces ?? []).includes('cabinet'), t }) : [])];
+
+  const submit = async () => {
     setError(null);
     setSubmitting(true);
     try {
@@ -57,27 +72,7 @@ export default function IdentityPage() {
         <div className="auth-main">
           <h1>{t('identity.page.title')}</h1>
           <p>{t(pro ? 'identity.page.introPro' : 'identity.page.intro')}</p>
-          <form className="form-stack" onSubmit={submit} noValidate>
-            <div className="form-row-2">
-              <div className="form-field">
-                <label htmlFor="identity-firstName">{fieldLabel(t('auth.register.firstNameLabel'))}</label>
-                <input id="identity-firstName" type="text" maxLength={60} autoComplete="given-name" value={names.firstName} onChange={(e) => setNames({ ...names, firstName: e.target.value })} />
-              </div>
-              <div className="form-field">
-                <label htmlFor="identity-lastName">{fieldLabel(t('auth.register.lastNameLabel'))}</label>
-                <input id="identity-lastName" type="text" maxLength={60} autoComplete="family-name" value={names.lastName} onChange={(e) => setNames({ ...names, lastName: e.target.value })} />
-              </div>
-            </div>
-            {pro && <ProIdentityFields value={identity} onChange={setIdentity} cabinet={(user.spaces ?? []).includes('cabinet')} kind={user.profileKind ?? null} />}
-            {error && (
-              <p className="form-status form-status-error" role="alert">
-                {error}
-              </p>
-            )}
-            <Button type="submit" className="btn-lg" disabled={submitting}>
-              {submitting ? t('state.sending') : t('identity.page.submit')}
-            </Button>
-          </form>
+          <StepForm steps={steps} onSubmit={submit} submitting={submitting} submitLabel={t('identity.page.submit')} error={error} setError={setError} />
         </div>
       </div>
     </section>

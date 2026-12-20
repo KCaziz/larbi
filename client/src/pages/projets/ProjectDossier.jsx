@@ -74,7 +74,7 @@ function StartDossier({ project, frame, models, run }) {
           <select id="dossier-model" value={modelId} onChange={(e) => { setModelId(e.target.value); setMode(modeOfModel(models.find((m) => m.id === e.target.value))); }}>
             {models.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.id} · {m.title}
+                {m.title}
               </option>
             ))}
           </select>
@@ -136,7 +136,7 @@ function DossierEditor({ project, frame, models, canWrite, run, publicKey }) {
     <div className="dossier">
       <div className="dossier-head">
         <p>
-          <strong>{model ? `${model.id} · ${model.title}` : d.model}</strong> · {t(`projectsSpace.dossier.modes.${d.mode}`)}
+          <strong>{model ? model.title : d.model}</strong> · {t(`projectsSpace.dossier.modes.${d.mode}`)}
         </p>
         <ProjectExportButton project={project} />
         {canWrite && (
@@ -230,7 +230,7 @@ function Composition({ d, models, canWrite, setD }) {
                 .filter((m) => m.id !== d.model && !combined.includes(m.id))
                 .map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.id} · {m.title}
+                    {m.title}
                   </option>
                 ))}
             </select>
@@ -280,7 +280,7 @@ function ChangeModel({ d, models, onChange }) {
               .filter((m) => m.id !== d.model)
               .map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.id} · {m.title}
+                  {m.title}
                 </option>
               ))}
           </select>
@@ -1069,7 +1069,7 @@ function ModelReminder({ model }) {
   const { t } = useTranslation();
   return (
     <details className="dossier-model" lang="fr">
-      <summary>{t('projectsSpace.dossier.modelReminder', { model: `${model.id} · ${model.title}` })}</summary>
+      <summary>{t('projectsSpace.dossier.modelReminder', { model: model.title })}</summary>
       <p>{model.summary}</p>
       {model.variants && <p className="inv-muted">{model.variants}</p>}
       <table className="doc-table">

@@ -32,6 +32,9 @@ describe('IFU', () => {
     let res = await post('ifu', { regime: 'general', year: 2026, salesTurnover: DA(200_000) });
     assert.equal(value(res.body, 'impot'), DA(30_000), '5 % of 200 000 is below the 30 000 DA minimum');
     assert.equal(res.body.minimumApplique, true);
+    // The référentiel (F09): « minimum non fractionnable »: paid in one go, never split in instalments.
+    assert.equal(res.body.echeancier.fractionne, null);
+    assert.equal(res.body.echeancier.minimumNonFractionnable, true);
     res = await post('ifu', { regime: 'general', year: 2026, salesTurnover: DA(8_000_001) });
     assert.equal(res.body.eligible, false);
     assert.equal(value(res.body, 'impot'), null, 'never 0: not computable');
@@ -87,7 +90,7 @@ describe('CNAS', () => {
     assert.equal(value(res.body, 'patronale'), DA(15_000));
     assert.equal(value(res.body, 'oeuvresSociales'), DA(300));
     assert.equal(value(res.body, 'totalCotisations'), DA(20_700));
-    assert.equal(value(res.body, 'coutEmployeur'), DA(75_300));
+    assert.equal(value(res.body, 'coutEmployeur'), DA(75_000), 'the client (Paie RH §05, référentiel): 60 000 + 15 000; the 300 fund is followed apart');
     assert.equal(value(res.body, 'salaireNet'), DA(60_000) - DA(5_400) - value(res.body, 'irg'));
     assert.equal(res.body.totaux.annuel.cotisations, DA(20_700) * 3 * 12);
     const sum = (key) => res.body.branches.reduce((total, branch) => total + branch[key], 0);
@@ -132,7 +135,7 @@ describe('overview', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.ifu.general.salesRate, 0.05);
     assert.equal(res.body.casnos.rate, 0.15);
-    assert.equal(res.body.formules.length, 15);
+    assert.equal(res.body.formules.length, 16);
     assert.ok(res.body.formules.every((formula) => formula.rule && formula.label));
   });
 });

@@ -873,7 +873,7 @@ export const ownerMoveQuerySchema = z.object({ year: z.coerce.number().int().min
 export const proAccountSchema = z
   .object({ proAccountBank: z.string().trim().max(120).nullable().optional(), proAccountRef: z.string().trim().max(40).nullable().optional() })
   .strict();
-export const taxRegimeSchema = z.object({ regime: z.enum(['ifu', 'bnc', 'irg', 'reel']).nullable() }).strict();
+export const taxRegimeSchema = z.object({ regime: z.enum(['ifu', 'bnc', 'irg', 'reel']).nullable(), ibsActivity: z.enum(['production', 'btph_tourisme', 'autres']).nullable().optional() }).strict();
 // R45: the day the activity started (the G8 is due 30 days after it), null removes it.
 export const activityStartSchema = z.object({ startedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable() }).strict();
 // R45-E: the label Startup — the day it was obtained (null removes it) and whether it was renewed.

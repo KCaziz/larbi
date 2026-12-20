@@ -31,7 +31,9 @@ export function localizePath(path, lang) {
 // 2026-12-08: the Académie, the professional and international spaces and the
 // choice of a space are private windows too — the language switcher sent
 // /academie to /ar/academie, which does not exist.
-const APPLICATION_PREFIXES = ['/app', '/partage', '/espaces', '/admin', '/academie', '/pro', '/international', '/mes-espaces'];
+// 2026-12-20: « dans /projets quand on change de langue on a 404 » — the projects space, the firms' space and the
+// identity page are private windows too (same list as the server: seo/config.js PRIVATE_PREFIXES).
+const APPLICATION_PREFIXES = ['/app', '/partage', '/espaces', '/admin', '/academie', '/pro', '/international', '/mes-espaces', '/projets', '/cabinet', '/identite'];
 export function isApplicationPath(pathname = '/') {
   return APPLICATION_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }

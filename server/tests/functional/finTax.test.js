@@ -212,6 +212,23 @@ describe('R24 — the tax calendar and the annual return, by category', () => {
     assert.equal((await t.request('DELETE', `/fin/entreprise/fiscalite/declarations/${filed.body.declaration.id}`, { user: c.owner, headers: c.as })).status, 200);
   });
 
+  test('the VAT of the month at the real regime: the référentiel case 38 000 − 19 000 = 19 000, then a credit carried', async () => {
+    const c = await company('PUB-06');
+    const doc = async (json) => {
+      const r = await t.request('POST', '/fin/entreprise/documents', { user: c.owner, headers: { ...c.as, 'Idempotency-Key': `vat-${json.number ?? json.label}-${json.issuedAt}` }, json: { currency: 'DZD', ...json } });
+      assert.ok(r.status < 300, JSON.stringify(r.body).slice(0, 200));
+    };
+    await doc({ kind: 'sale', label: 'Vente', issuedAt: `${year}-03-05`, amountExcl: 20000000, taxAmount: 3800000 });
+    await doc({ kind: 'purchase', number: 'A-1', label: 'Achat', issuedAt: `${year}-03-06`, amountExcl: 10000000, taxAmount: 1900000 });
+    await doc({ kind: 'purchase', number: 'A-2', label: 'Machine', issuedAt: `${year}-04-06`, amountExcl: 50000000, taxAmount: 9500000 });
+    await doc({ kind: 'sale', label: 'Vente mai', issuedAt: `${year}-05-05`, amountExcl: 100000000, taxAmount: 19000000 });
+    const v = (await t.request('GET', `/fin/entreprise/fiscalite?year=${year}`, { user: c.owner, headers: c.as })).body.tvaMensuelle;
+    const m = (k) => v.mois.find((x) => x.mois === `${year}-${k}`);
+    assert.deepEqual([m('03').collectee, m('03').deductible, m('03').aPayer], [3800000, 1900000, 1900000]);
+    assert.deepEqual([m('04').aPayer, m('04').creditFin], [0, 9500000], 'April: a credit of 95 000 carried');
+    assert.deepEqual([m('05').creditReporte, m('05').aPayer], [9500000, 9500000], 'May: 190 000 − 95 000 carried = 95 000');
+  });
+
   test('the SCF return of a PMI, the G13 statement of a liberal profession — from the validated entries', async () => {
     const pmi = await company('PUB-07');
     const e = await t.request('POST', '/fin/entreprise/compta/ecritures', { user: pmi.owner, headers: { ...pmi.as, 'Idempotency-Key': 'r24-pmi-1' }, json: sale });
@@ -224,6 +241,13 @@ describe('R24 — the tax calendar and the annual return, by category', () => {
     const csv = await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}&format=csv`, { user: pmi.owner, headers: pmi.as });
     assert.match(csv.headers.get('content-type'), /text\/csv/);
     assert.ok(csv.text.includes('compteResultat;ventes;100000.00'));
+    // 2026-12-20 (référentiel F04): no activity declared → no IBS rate chosen; production of goods → 19 %, and each
+    // of the three instalments of the next year is 30 % of it. 100 000 DA × 19 % = 19 000; instalment 5 700.
+    assert.equal(liasse.tableaux.ibs.montant, null);
+    assert.equal((await t.request('PUT', '/fin/entreprise/fiscalite/regime', { user: pmi.owner, headers: pmi.as, json: { regime: 'reel', ibsActivity: 'production' } })).status, 200);
+    const withIbs = (await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}`, { user: pmi.owner, headers: pmi.as })).body.tableaux.ibs;
+    assert.deepEqual(withIbs, { activite: 'production', taux: 0.19, base: 10000000, montant: 1900000, acompte: 570000 });
+    assert.ok(!(await t.request('GET', `/fin/entreprise/fiscalite/liasse?year=${year}&format=csv`, { user: pmi.owner, headers: pmi.as })).text.includes('ibs;taux'), 'a rate is not an amount of the CSV');
 
     // R42 (2026-12-10): a liberal profession does not keep the books itself (ECR-0243 to ECR-0249); the accounting
     // firm it gave a mandate to (ECR-0251) keeps them for it.

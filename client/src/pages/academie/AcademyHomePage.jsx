@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Award, Briefcase, Globe2, GraduationCap, User } from 'lucide-react';
+import { ArrowRight, Award, Briefcase, Globe2, GraduationCap, Signal, Sparkles, User } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
@@ -31,8 +31,13 @@ export default function AcademyHomePage() {
       <PageHeader icon={GraduationCap} title={t('academyHome.title')} subtitle={t('academyHome.subtitle')} maxWidth={1100} />
       <div className="academy-page">
         {mine.length > 0 && (
-          <section aria-labelledby="academy-mine">
-            <h2 id="academy-mine">{t('academyHome.mineTitle')}</h2>
+          <section aria-labelledby="academy-mine" className="academy-section">
+            <h2 id="academy-mine">
+              <span className="academy-section-icon">
+                <Sparkles size={16} aria-hidden="true" />
+              </span>
+              {t('academyHome.mineTitle')}
+            </h2>
             <div className="academy-grid">
               {mine.map((track) => (
                 <TrackCard key={track.code} track={track} highlight />
@@ -44,21 +49,30 @@ export default function AcademyHomePage() {
           const tracks = v.parcours.filter((p) => p.groupe === key && !p.pourVous);
           if (tracks.length === 0) return null;
           return (
-            <section key={key} aria-labelledby={`academy-${key}`}>
+            <section key={key} aria-labelledby={`academy-${key}`} className="academy-section" data-group={key}>
               <h2 id={`academy-${key}`}>
-                <Icon size={18} aria-hidden="true" /> {t(`academyHome.groups.${key}`)}
+                <span className="academy-section-icon">
+                  <Icon size={16} aria-hidden="true" />
+                </span>
+                {t(`academyHome.groups.${key}`)}
+                <span className="academy-section-count">{tracks.length}</span>
               </h2>
               <div className="academy-grid">
                 {tracks.map((track) => (
-                  <TrackCard key={track.code} track={track} />
+                  <TrackCard key={track.code} track={track} group={key} />
                 ))}
               </div>
             </section>
           );
         })}
         {v.pourTous.length > 0 && (
-          <section aria-labelledby="academy-all">
-            <h2 id="academy-all">{t('academyHome.forEveryone')}</h2>
+          <section aria-labelledby="academy-all" className="academy-section">
+            <h2 id="academy-all">
+              <span className="academy-section-icon">
+                <GraduationCap size={16} aria-hidden="true" />
+              </span>
+              {t('academyHome.forEveryone')}
+            </h2>
             <ul className="academy-list">
               {v.pourTous.map((f) => (
                 <li key={f.slug}>
@@ -70,7 +84,9 @@ export default function AcademyHomePage() {
           </section>
         )}
         <p className="academy-more">
-          <Link to="/academie/formation">{t('academyHome.allCatalogue', { count: v.totalFormations })}</Link>
+          <Link to="/academie/formation">
+            {t('academyHome.allCatalogue', { count: v.totalFormations })} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </p>
       </div>
     </>
@@ -80,21 +96,27 @@ export default function AcademyHomePage() {
 // The thematic formations are titled « FINCLUDIA Academy — Banque & inclusion »: in a parcours, the theme alone.
 const courseTitle = (title) => title.replace(/^FINCLUDIA Academy\s*[—–-]\s*/, '');
 
-function TrackCard({ track, highlight = false }) {
+function TrackCard({ track, highlight = false, group = null }) {
   const { t } = useTranslation();
   const base = `academyHome.tracks.${track.code}`;
   return (
-    <article className={`academy-card${highlight ? ' is-mine' : ''}`}>
+    <article className={`academy-card${highlight ? ' is-mine' : ''}`} data-group={group ?? undefined}>
       <div className="academy-card-main">
         <header>
           <h3>{t(`${base}.name`)}</h3>
           {highlight && <span className="academy-tag is-mine">{t('academyHome.forYou')}</span>}
         </header>
         <p>{t(`${base}.contents`)}</p>
-        <p className="academy-cert">
-          <Award size={14} aria-hidden="true" /> {t(`${base}.certificate`)}
-        </p>
-        {track.niveau && <p className="academy-level">{t('academyHome.level', { level: track.niveau })}</p>}
+        <div className="academy-chips">
+          <p className="academy-cert">
+            <Award size={14} aria-hidden="true" /> {t(`${base}.certificate`)}
+          </p>
+          {track.niveau && (
+            <p className="academy-level">
+              <Signal size={14} aria-hidden="true" /> {t('academyHome.level', { level: track.niveau })}
+            </p>
+          )}
+        </div>
       </div>
       {(track.etapes?.length > 0 || track.formations.length > 0) && (
         <div className="academy-card-courses">
@@ -124,6 +146,7 @@ function TrackCard({ track, highlight = false }) {
         {track.parcours ? (
           <Link className="academy-cta" to={`/academie/formation/${track.parcours.slug}`}>
             {t(track.parcours.etat === 'termine' ? 'academyHome.review' : track.parcours.etat ? 'academyHome.continue' : 'academyHome.start')}
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         ) : (
           <p className="academy-preparing">{t('academyHome.preparing')}</p>

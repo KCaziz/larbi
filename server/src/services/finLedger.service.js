@@ -309,9 +309,11 @@ export function proposalFor(event) {
     return { sourceKey: `pay:${p.id}`, journal: journalOfSettlement(p.method), date: p.receivedAt, label, lines };
   }
   if (event.type === 'payroll') {
+    // 2026-12-20: as the client's manual E089–E092 — 635 / 431 for the employer contributions only (15 000 on 60 000);
+    // the 0,5 % social-works fund is not added automatically (its circuit, 422 or 431, depends on how it is financed).
     const run = event.run;
     const t = run.slips.reduce(
-      (acc, s) => ({ gross: acc.gross + s.gross, employee: acc.employee + s.employeeContrib, irg: acc.irg + s.irg + (s.irgIrregular ?? 0), net: acc.net + s.net, deductions: acc.deductions + s.netDeductions, employer: acc.employer + s.employerContrib + s.socialWorks }),
+      (acc, s) => ({ gross: acc.gross + s.gross, employee: acc.employee + s.employeeContrib, irg: acc.irg + s.irg + (s.irgIrregular ?? 0), net: acc.net + s.net, deductions: acc.deductions + s.netDeductions, employer: acc.employer + s.employerContrib }),
       { gross: 0, employee: 0, irg: 0, net: 0, deductions: 0, employer: 0 },
     );
     const [year, month] = run.period.split('-').map(Number);

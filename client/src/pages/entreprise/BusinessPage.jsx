@@ -1,5 +1,5 @@
 import { marginDetail } from '../../lib/marginDetail.js';
-import { AeSchemes } from './AeSchemes.jsx';
+import { AeActivity } from './AeActivity.jsx';
 import { HomeCash, OwnerMoves } from './OwnerMoves.jsx';
 import { AeReport } from './AeReport.jsx';
 import { useEffect, useState } from 'react';
@@ -336,8 +336,8 @@ function BusinessSpace({ space }) {
 
                   {/* 2026-12-20 (the client: « le besoin d'un public cible n'est pas le besoin d'un autre »): the auto-entrepreneur
                       reads its own dashboards above; the standard cash, sales and ageing blocks are not repeated for it. */}
+                  {entreprise.publicKey === 'PUB-02' && can('smallbooks.read') && <AeActivity business={entreprise} dashboard={dashboard.data} />}
                   {entreprise.publicKey === 'PUB-02' && can('smallbooks.read') && <HomeCash business={entreprise} />}
-                  {entreprise.publicKey === 'PUB-02' && <AeSchemes />}
                   {entreprise.publicKey !== 'PUB-02' && (
                   <section aria-labelledby="business-cash">
                     <h2 id="business-cash">{t('business.cashTitle')}</h2>
@@ -529,7 +529,7 @@ function BusinessSpace({ space }) {
             </>
           )}
           {/* R45-D: the accounting schemes of the compartment's operations, under everything else of the tab. */}
-          {!(current === 'home' && entreprise.publicKey === 'PUB-02') && <SchemaLinks tab={current} publicKey={entreprise.publicKey} />}
+          {entreprise.publicKey !== 'PUB-02' && <SchemaLinks tab={current} publicKey={entreprise.publicKey} />}
         </>
       )}
     </>

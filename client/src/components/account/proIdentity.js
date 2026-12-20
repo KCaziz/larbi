@@ -36,3 +36,38 @@ export const identityFromUser = (identity) =>
   identity
     ? Object.fromEntries(Object.entries({ ...emptyIdentity, ...identity }).map(([key, value]) => [key, key === 'profile' ? profileFromUser(value) : (value ?? (key === 'companyCreated' ? null : ''))]))
     : emptyIdentity;
+
+// 2026-12-20 (the client): « le formulaire est trop gros, découpe-le en thèmes » and « il faut ajouter l'option juste
+// pas d'entreprise ». The three answers to « votre entreprise est-elle créée ? », and the steps the form is cut into.
+/** 'yes' (created), 'project' (not yet), 'none' (no company: the budget only), or null (not answered). */
+export function companyChoice(identity) {
+  if (identity.companyCreated === true) return 'yes';
+  if (identity.companyCreated === false) return identity.profile?.noCompany === true ? 'none' : 'project';
+  return null;
+}
+
+/** The identity once one of the three answers is chosen. */
+export function withCompanyChoice(identity, choice) {
+  const { noCompany: _drop, ...profile } = identity.profile ?? {};
+  if (choice === 'none') return { ...identity, companyCreated: false, profile: { noCompany: true } };
+  return { ...identity, companyCreated: choice === 'yes', profile };
+}
+
+const ACTIVITY_FIELDS = ['residence', 'wilaya', 'residenceCountry', 'activityNature', 'activityCode', 'startedAt'];
+const FIGURES_FIELDS = ['annualRevenue', 'headcount', 'holderSocial', 'taxRegime', 'vatStatus', 'accountingRegime'];
+
+/** The step of a missing field: 'company', 'activity', 'figures' or 'specific'. */
+export function partOfField(key) {
+  if (!key.startsWith('profile.')) return 'company';
+  const field = key.slice('profile.'.length);
+  if (ACTIVITY_FIELDS.includes(field)) return 'activity';
+  if (FIGURES_FIELDS.includes(field)) return 'figures';
+  return 'specific';
+}
+
+/** The element that shows a missing field (its control, or its group of choices). */
+export function elementIdOfField(key, idPrefix = 'identity') {
+  if (key === 'companyCreated') return `${idPrefix}-created`;
+  if (!key.startsWith('profile.')) return `${idPrefix}-${key}`;
+  return `${idPrefix}-profile-${key.slice('profile.'.length)}`;
+}
