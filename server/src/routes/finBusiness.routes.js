@@ -16,12 +16,24 @@ import {
   postOrgEngagementLetter,
   postOrgMessage,
   postOrgPieceFile,
+  postEndEngagement,
+  getEntryDiagnostic,
+  postProofLink,
+  postOrgClosingProof,
+  getOrgClosingProof,
+  postFirmClosingProof,
+  getFirmClosingProof,
+  getFirmHandovers,
+  getOrgHandovers,
+  getOrgHandover,
 } from '../controllers/finFirmDossier.controller.js';
+import * as audit from '../controllers/finAudit.controller.js';
+import * as partners from '../controllers/finTradePartners.controller.js';
 import { firmInvitationAnswerSchema, firmInvitationSchema, firmMessageSchema } from '../validation/finBusiness.schemas.js';
 import { getCustomer, getCustomers, getCustomersCsv, patchCustomer, postCustomerReminder } from '../controllers/finCustomers.controller.js';
 import { getReport, getReportAudit, getReportCsv, getReportHistory, getReportsHome, postReport, postReportControl, postReportPreview, postReportShare, postReportUnshare, postTemplate, putTemplate, removeTemplate } from '../controllers/finReports.controller.js';
 import { controlSchema, reportRunSchema, reportShareSchema, templateSchema } from '../validation/finReports.schemas.js';
-import { getSources, putSource, getImports, getImportTemplate, getVault, getVaultCsv, getVaultFile, patchVaultDoc, postImport, postImportCheck, postImportRead, postVaultDoc, postVaultFile, postVaultRevoke } from '../controllers/finVaultImports.controller.js';
+import { getSources, putSource, getImports, getImportTemplate, getVault, getVaultCsv, getVaultFile, patchVaultDoc, postImport, postImportCheck, postImportRead, postVaultDoc, postVaultFile, postVaultRevoke, getStamps, postStamp, deleteStamp, getStampImage } from '../controllers/finVaultImports.controller.js';
 import { importApplySchema, importCheckSchema, importReadQuerySchema, sourceStateSchema, vaultDocSchema, vaultQuerySchema, vaultRevokeSchema, vaultUpdateSchema } from '../validation/finVaultImports.schemas.js';
 import {
   deleteOrgFirmMandate,
@@ -73,6 +85,8 @@ import {
   firmAssignSchema,
   firmCloseSchema,
   firmDossierSchema,
+  firmEndSchema,
+  firmProofLinkSchema,
   firmMandateSchema,
   firmMemberRoleSchema,
   firmMemberAddSchema,
@@ -90,6 +104,14 @@ import {
   firmMissionUpdateSchema,
   firmTimeSchema,
   closingStepSchema,
+  auditAppointSchema,
+  auditQualitySchema,
+  auditRespondSchema,
+  auditRevokeSchema,
+  carrierInviteSchema,
+  insuranceCompareSchema,
+  insuranceQuoteSchema,
+  insuranceUpdateSchema,
 } from '../validation/finBusiness.schemas.js';
 import { Router } from 'express';
 import { emptyBodySchema } from '../validation/finNotification.schemas.js';
@@ -109,6 +131,7 @@ import {
   getContacts,
   getDashboard,
   getPublicDashboards,
+  getManagementIndicators,
   getIndicatorEntries,
   putIndicatorEntry,
   getDocuments,
@@ -145,6 +168,20 @@ import {
   getSimulators,
   postCopilot,
   postSimulation,
+  postFundingChoice,
+  postTransferChoice,
+  postProjectModes,
+  getFormulaCatalogue,
+  postFormula,
+  postOffersCompare,
+  postStockMethods,
+  postStockLayouts,
+  postNeedOrientation,
+  postIslamicCompare,
+  postProjectGuest,
+  getProjectGuests,
+  deleteProjectGuest,
+  postPublicSchemes,
   getPatrimony,
   getProjects,
   putProjectDossier,
@@ -311,6 +348,17 @@ import {
   copilotSchema,
   searchQuerySchema,
   simulationSchema,
+  fundingChoiceSchema,
+  transferChoiceSchema,
+  projectModesSchema,
+  formulaSchema,
+  offersCompareSchema,
+  stockMethodsSchema,
+  stockLayoutSchema,
+  needOrientationSchema,
+  islamicCompareSchema,
+  projectGuestSchema,
+  publicSchemesSchema,
   createExpenseSchema,
   projectFundingSchema,
   updateProjectFundingSchema,
@@ -447,6 +495,8 @@ import { workingCapitalQuerySchema, wcSnapshotSchema } from '../validation/finWo
 import { cashEntrySchema, closeCashSchema, openCashSchema } from '../validation/finCash.schemas.js';
 import { getDebts, postLoan, putLoan } from '../controllers/finBusinessDebt.controller.js';
 import { createLoanSchema, updateLoanSchema } from '../validation/finBusinessDebt.schemas.js';
+import { deleteRiskMap, getRiskMap, postRiskMap, putRiskMap, putRiskThreshold } from '../controllers/finRiskMap.controller.js';
+import { createRiskMapSchema, riskThresholdSchema, updateRiskMapSchema } from '../validation/finRiskMap.schemas.js';
 import { getProjectRisks, postProjectRisk, postProjectRiskAction, postProjectRiskActionDone, postProjectRiskClose, postProjectRiskDecision, postProjectRiskEscalation, putProjectRisk } from '../controllers/finProjectRisk.controller.js';
 import { createProjectRiskSchema, projectRiskActionSchema, projectRiskDecisionSchema, projectRiskNoteSchema, updateProjectRiskSchema } from '../validation/finProjectRisk.schemas.js';
 import { getSeats, postSeatAllocation, postSeatPurchase } from '../controllers/finInstitutionSeats.controller.js';
@@ -630,6 +680,9 @@ router.put('/entreprise/projets/:id/financements/:sub', validateBody(updateProje
 router.delete('/entreprise/projets/:id/financements/:sub', asyncRoute(deleteProjectFunding));
 router.post('/entreprise/projets/:id/depenses/:sub/:step(justifier|valider|refuser|payer|facturer)', validateBody(stepBodySchema), once, asyncRoute(postExpenseStep));
 router.post('/entreprise/projets/:id/partages', validateBody(projectShareSchema), once, asyncRoute(postProjectShare));
+router.get('/entreprise/projets/:id/invites', asyncRoute(getProjectGuests));
+router.post('/entreprise/projets/:id/invites', validateBody(projectGuestSchema), once, asyncRoute(postProjectGuest));
+router.delete('/entreprise/projets/:id/invites/:sub', asyncRoute(deleteProjectGuest));
 router.delete('/entreprise/projets/:id/partages/:sub', asyncRoute(deleteProjectShare));
 router.get('/entreprise/patrimoine', asyncRoute(getPatrimony));
 router.post('/entreprise/patrimoine', validateBody(createHoldingSchema), once, asyncRoute(postHolding));
@@ -638,6 +691,20 @@ router.post('/entreprise/patrimoine/:id/valeurs', validateBody(holdingValueSchem
 // P13-05, lot F: simulators and comparators, universal search, copilot.
 router.get('/entreprise/simulateurs', asyncRoute(getSimulators));
 router.post('/entreprise/simulateurs/:code', validateBody(simulationSchema), asyncRoute(postSimulation));
+// test.txt D3 (CMP-062): own funds, loan or grant, side by side — stores nothing.
+router.post('/entreprise/comparateurs/financement', validateBody(fundingChoiceSchema), asyncRoute(postFundingChoice));
+// test.txt D4 (CMP-089 / RGL-0153): transfer channels side by side — FINCLUDIA moves no funds and stores nothing.
+router.post('/entreprise/comparateurs/transferts', validateBody(transferChoiceSchema), asyncRoute(postTransferChoice));
+// test.txt D5 (CMP-088): ways of carrying out a project in Algeria, side by side — no advice, nothing stored.
+router.post('/entreprise/comparateurs/modes-realisation', validateBody(projectModesSchema), asyncRoute(postProjectModes));
+router.get('/entreprise/formules', asyncRoute(getFormulaCatalogue));
+router.post('/entreprise/formules/:code(\\d{2,4})', validateBody(formulaSchema), asyncRoute(postFormula));
+router.post('/entreprise/comparateurs/offres', validateBody(offersCompareSchema), asyncRoute(postOffersCompare));
+router.post('/entreprise/comparateurs/methodes-stock', validateBody(stockMethodsSchema), asyncRoute(postStockMethods));
+router.post('/entreprise/comparateurs/stocks-centralises', validateBody(stockLayoutSchema), asyncRoute(postStockLayouts));
+router.post('/entreprise/comparateurs/conventionnel-islamique', validateBody(islamicCompareSchema), asyncRoute(postIslamicCompare));
+router.post('/entreprise/comparateurs/orientation', validateBody(needOrientationSchema), asyncRoute(postNeedOrientation));
+router.post('/entreprise/comparateurs/dispositifs', validateBody(publicSchemesSchema), asyncRoute(postPublicSchemes));
 router.get('/entreprise/recherche', validateQuery(searchQuerySchema), asyncRoute(getSearch));
 router.post('/entreprise/copilote', validateBody(copilotSchema), asyncRoute(postCopilot));
 
@@ -724,6 +791,11 @@ router.post('/entreprise/caisse/jours/:id/cloturer', validateBody(closeCashSchem
 router.get('/entreprise/dettes', asyncRoute(getDebts));
 router.post('/entreprise/dettes', validateBody(createLoanSchema), once, asyncRoute(postLoan));
 router.put('/entreprise/dettes/:id', validateBody(updateLoanSchema), asyncRoute(putLoan));
+router.get('/entreprise/cartographie-risques', asyncRoute(getRiskMap));
+router.put('/entreprise/cartographie-risques/seuil', validateBody(riskThresholdSchema), asyncRoute(putRiskThreshold));
+router.post('/entreprise/cartographie-risques', validateBody(createRiskMapSchema), once, asyncRoute(postRiskMap));
+router.put('/entreprise/cartographie-risques/:id', validateBody(updateRiskMapSchema), asyncRoute(putRiskMap));
+router.delete('/entreprise/cartographie-risques/:id', asyncRoute(deleteRiskMap));
 router.get('/entreprise/risques-projets', asyncRoute(getProjectRisks));
 router.post('/entreprise/risques-projets', validateBody(createProjectRiskSchema), once, asyncRoute(postProjectRisk));
 router.put('/entreprise/risques-projets/:id', validateBody(updateProjectRiskSchema), asyncRoute(putProjectRisk));
@@ -780,6 +852,10 @@ router.post('/entreprise/coffre', validateBody(vaultDocSchema), once, asyncRoute
 router.patch('/entreprise/coffre/:id', validateBody(vaultUpdateSchema), asyncRoute(patchVaultDoc));
 router.post('/entreprise/coffre/:id/revoquer', validateBody(vaultRevokeSchema), asyncRoute(postVaultRevoke));
 router.post('/entreprise/coffre/:id/fichier', receiveFile, asyncRoute(postVaultFile));
+router.get('/entreprise/cachet', asyncRoute(getStamps));
+router.post('/entreprise/cachet', receiveFile, asyncRoute(postStamp));
+router.delete('/entreprise/cachet', asyncRoute(deleteStamp));
+router.get('/entreprise/cachet/:id/image', asyncRoute(getStampImage));
 router.get('/entreprise/coffre/:id/fichier', asyncRoute(getVaultFile));
 // ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): imports of CSV / Excel files.
 // ECR-0193 (2026-12-07): the data sources and the accesses given.
@@ -961,6 +1037,7 @@ router.post('/forum/signalements', validateBody(forumReportSchema), asyncRoute(p
 router.get('/entreprise/tableau-de-bord', validateQuery(dashboardQuerySchema), asyncRoute(getDashboard));
 // R30: each public's own dashboards.
 router.get('/entreprise/tableaux', validateQuery(dashboardQuerySchema), asyncRoute(getPublicDashboards));
+router.get('/entreprise/indicateurs-gestion', asyncRoute(getManagementIndicators));
 // test.txt I.8: the values entered for the indicators the platform does not compute.
 router.get('/entreprise/tableaux/saisies', asyncRoute(getIndicatorEntries));
 router.put('/entreprise/tableaux/saisies', validateBody(indicatorEntrySchema), asyncRoute(putIndicatorEntry));
@@ -977,6 +1054,51 @@ router.post('/entreprise/cabinets/pieces/:id/fichier', receiveFile, asyncRoute(p
 router.get('/entreprise/cabinets/pieces/:id/fichier', asyncRoute(getOrgPieceFile));
 router.post('/entreprise/cabinets/mandats/:id/pieces', receiveFile, asyncRoute(postOrgDeposit));
 router.post('/entreprise/cabinets/mandats/:id/lettre-de-mission', receiveFile, asyncRoute(postOrgEngagementLetter));
+router.get('/entreprise/cabinets/remises', asyncRoute(getOrgHandovers));
+router.post('/entreprise/cloture/:year(\\d{4})/preuves', receiveFile, asyncRoute(postOrgClosingProof));
+router.get('/entreprise/cloture/:year(\\d{4})/preuves/:proof', asyncRoute(getOrgClosingProof));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})/preuves', receiveFile, asyncRoute(postFirmClosingProof));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/cloture/:year(\\d{4})/preuves/:proof', asyncRoute(getFirmClosingProof));
+
+// test.txt F2 (2026-12-22): the statutory auditors' space. The organisation appoints (three financial years, date of the general meeting,
+// revocable); the auditor reads and exports, never writes; its own file holds the programme, the points, the requests, the conclusions, the report.
+router.get('/entreprise/commissaires', asyncRoute(audit.getOrgAuditors));
+router.post('/entreprise/commissaires', validateBody(auditAppointSchema), once, asyncRoute(audit.postOrgAppoint));
+router.post('/entreprise/commissaires/:id/retrait', validateBody(auditRevokeSchema), once, asyncRoute(audit.postOrgRevoke));
+router.get('/entreprise/commissaires/:id/dossier', asyncRoute(audit.getOrgAuditItems));
+router.post('/entreprise/commissaires/:id/dossier/:item/reponse', receiveFile, asyncRoute(audit.postOrgAuditAnswer));
+router.get('/entreprise/commissaires/:id/dossier/:item/fichier', asyncRoute(audit.getOrgAuditFile));
+// test.txt F3 (2026-12-22): the carriers' and the insurers' light functions — a carrier invited on one operation, the policy of an
+// operation, the catalogue of covers with its comparator and its requests for a quote.
+router.get('/entreprise/operations/:id/assurances', asyncRoute(partners.getInsurances));
+router.post('/entreprise/operations/:id/assurances', receiveFile, asyncRoute(partners.postInsurance));
+router.put('/entreprise/operations/:id/assurances/:sub', validateBody(insuranceUpdateSchema), asyncRoute(partners.putInsurance));
+router.delete('/entreprise/operations/:id/assurances/:sub', asyncRoute(partners.removeInsurance));
+router.get('/entreprise/operations/:id/assurances/:sub/fichier', asyncRoute(partners.getInsuranceFile));
+router.get('/entreprise/operations/:id/transporteurs', asyncRoute(partners.getCarriers));
+router.post('/entreprise/operations/:id/transporteurs', validateBody(carrierInviteSchema), once, asyncRoute(partners.postCarrier));
+router.delete('/entreprise/operations/:id/transporteurs/:sub', asyncRoute(partners.deleteCarrier));
+router.get('/entreprise/operations/:id/transporteurs/:sub/preuves/:event/fichier', asyncRoute(partners.getCarrierProof));
+router.get('/entreprise/assurances/catalogue', asyncRoute(partners.getCovers));
+router.post('/entreprise/assurances/comparer', validateBody(insuranceCompareSchema), asyncRoute(partners.postCoverCompare));
+router.get('/entreprise/assurances/devis', asyncRoute(partners.getQuotes));
+router.post('/entreprise/assurances/devis', validateBody(insuranceQuoteSchema), once, asyncRoute(partners.postQuote));
+router.get('/partenaire/espaces/:id/audit', asyncRoute(audit.getAuditHome));
+router.post('/partenaire/espaces/:id/audit/qualite', validateBody(auditQualitySchema), asyncRoute(audit.postAuditQuality));
+router.post('/partenaire/espaces/:id/audit/clients/:sub/reponse', validateBody(auditRespondSchema), once, asyncRoute(audit.postAuditRespond));
+router.get('/partenaire/espaces/:id/audit/clients/:sub/lecture/documents/:doc/fichier', asyncRoute(audit.getAuditDocumentFile));
+router.get('/partenaire/espaces/:id/audit/clients/:sub/lecture/:what', asyncRoute(audit.getAuditReading));
+router.all('/partenaire/espaces/:id/audit/clients/:sub/lecture/*', asyncRoute(audit.refuseWrite));
+router.get('/partenaire/espaces/:id/audit/clients/:sub/export', asyncRoute(audit.getAuditExport));
+router.get('/partenaire/espaces/:id/audit/clients/:sub/dossier', asyncRoute(audit.getAuditItems));
+router.post('/partenaire/espaces/:id/audit/clients/:sub/dossier', receiveFile, asyncRoute(audit.postAuditItem));
+router.post('/partenaire/espaces/:id/audit/clients/:sub/dossier/:item/cloture', once, asyncRoute(audit.postAuditClose));
+router.get('/partenaire/espaces/:id/audit/clients/:sub/dossier/:item/fichier', asyncRoute(audit.getAuditItemFile));
+router.get('/entreprise/cabinets/remises/:id', asyncRoute(getOrgHandover));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/fin-de-mission', validateBody(firmEndSchema), once, asyncRoute(postEndEngagement));
+router.get('/partenaire/espaces/:id/cabinet/remises', asyncRoute(getFirmHandovers));
+router.get('/partenaire/espaces/:id/cabinet/clients/:sub/diagnostic', asyncRoute(getEntryDiagnostic));
+router.post('/partenaire/espaces/:id/cabinet/clients/:sub/justificatifs', validateBody(firmProofLinkSchema), asyncRoute(postProofLink));
 router.get('/entreprise/cabinets/mandats/:id/messages', asyncRoute(getOrgThread));
 router.post('/entreprise/cabinets/mandats/:id/messages', validateBody(firmMessageSchema), once, asyncRoute(postOrgMessage));
 router.get('/entreprise/cabinets/invitations', asyncRoute(getMyFirmInvitations));

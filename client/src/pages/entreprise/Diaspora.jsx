@@ -9,10 +9,12 @@ import { toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
 import { rateOrigin, useOfficialRate } from '../../lib/officialRate.js';
 import Button from '../../components/ui/Button.jsx';
+import StampZone from '../../components/business/StampZone.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { ProjectFx } from './ProjectFx.jsx';
+import ProjectGuests from './ProjectGuests.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
@@ -253,6 +255,7 @@ function ProjectCard({ project, business, members, run }) {
           <ProjectFx project={project} base={base} contribute={contribute} run={run} />
 
           {manage && <Shares project={project} members={members} base={base} run={run} />}
+          {manage && <ProjectGuests base={base} />}
         </div>
       )}
     </li>
@@ -656,6 +659,7 @@ export function ProjectReport({ project, business, onDone }) {
           </tbody>
         </table>
         <p className="print-small">{t('business.dia.reportNote')}</p>
+        <StampZone at={new Date().toISOString()} />
       </article>
     </div>,
     document.body,

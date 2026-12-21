@@ -20,6 +20,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { CLIENT_CATEGORIES, CustomersSection, withCreditApproval } from './Customers.jsx';
 import { PostEntryButton } from './PostEntryButton.jsx';
 import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
+import StampZone from '../../components/business/StampZone.jsx';
 import { proposalOfDocument } from './entryProposal.js';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
@@ -1326,6 +1327,7 @@ function PrintSheet({ doc, business, onDone }) {
 
         {doc.related?.number && <p className="print-small">{t('business.inv.fromQuote', { number: doc.related.number })}</p>}
         {doc.note && <p className="print-small">{doc.note}</p>}
+        <StampZone at={doc.createdAt ?? doc.issuedAt} enabled={doc.state !== 'draft'} />
         <SignatureProof objet="document" id={doc.id} />
       </article>
     </div>,

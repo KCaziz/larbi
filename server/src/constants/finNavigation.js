@@ -48,11 +48,14 @@ export const MENU_GROUPS = [
   { key: 'wealth', routes: ['/patrimoine', '/financement'] },
   {
     key: 'invest',
-    routes: ['/portefeuille', '/outils/atelier', '/outils/simulateurs/premier-salaire', '/outils/simulateurs/budget-etudiant'],
+    routes: ['/portefeuille', '/portefeuille/marche', '/outils/atelier', '/outils/simulateurs/premier-salaire', '/outils/simulateurs/budget-etudiant'],
   },
   { key: 'together', routes: ['/espaces'] },
-  { key: 'explore', routes: ['/outils/comparateur', '/outils/comparateur/comptes', '/outils/explorateur', '/outils/offres-emploi'] },
-  { key: 'learn', routes: ['/apprendre', '/passeport'] },
+  {
+    key: 'explore',
+    routes: ['/outils/comparateur', '/outils/comparateur/comptes', '/outils/credit', '/outils/fiche-de-paie', '/outils/explorateur', '/outils/offres-emploi'],
+  },
+  { key: 'learn', routes: ['/apprendre', '/apprendre/missions', '/passeport'] },
   // La DIXIÈME entrée, et elle n'est pas du client : la spécification § 2-3
   // en nomme neuf, toutes personnelles. L'espace entreprise vient de l'annexe
   // 1 du contrat, donc il est ajouté après les neuf plutôt que glissé parmi

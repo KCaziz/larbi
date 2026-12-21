@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Archive, Download, FileUp, History, Upload } from 'lucide-react';
 import { api, ApiError } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
+import { STAMP_PATH, useStampUrl } from '../../lib/stamp.js';
 import { formatDate } from '../../lib/format.js';
 import { formatMoney } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
@@ -29,10 +30,66 @@ const sizeText = (bytes) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed
 export function DocumentsSection({ business, can, run }) {
   return (
     <>
+      {can('stamp.read') && <StampSection can={can} run={run} />}
       {can('vault.read') && <VaultSection business={business} can={can} run={run} />}
       {can('imports.read') && <ImportsSection business={business} can={can} run={run} />}
       {can('imports.read') && <SourcesSection run={run} />}
     </>
+  );
+}
+
+// ---- G1: the stamp of the organisation ----------------------------------------------------------------
+
+function StampPreview() {
+  const { t } = useTranslation();
+  const at = useMemo(() => new Date().toISOString(), []);
+  const url = useStampUrl({ at });
+  return <div className="stamp-preview">{url ? <img src={url} alt={t('stamp.alt')} /> : <span className="inv-muted">{t('stamp.none')}</span>}</div>;
+}
+
+function StampSection({ can, run }) {
+  const { t, i18n } = useTranslation();
+  const data = useApi(STAMP_PATH);
+  if (data.status === 'loading' && !data.data) return <LoadingState />;
+  if (!data.data) return null;
+  const { current, history } = data.data;
+  const write = can('stamp.write');
+  const act = async (action, okKey) => {
+    const done = await run(action, okKey);
+    if (done) data.reload();
+    return done;
+  };
+  return (
+    <section className="vault-section" aria-labelledby="stamp-title" id="stamp-section">
+      <h3 id="stamp-title">{t('stamp.title')}</h3>
+      <p className="business-blocked-intro">{t('stamp.intro')}</p>
+      <StampPreview key={current?.id ?? 'none'} />
+      <p className="inv-muted">{current ? t('stamp.since', { date: formatDate(i18n.language, current.validFrom) }) : t('stamp.noneYet')}</p>
+      {write && (
+        <p className="inv-actions">
+          <label className="btn btn-ghost inv-upload">
+            <Upload size={14} aria-hidden="true" /> {t(current ? 'stamp.replace' : 'stamp.upload')}
+            <input
+              type="file"
+              hidden
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => {
+                const chosen = e.target.files?.[0];
+                e.target.value = '';
+                if (chosen) act(() => upload(STAMP_PATH, chosen), current ? 'stamp.replaced' : 'stamp.added');
+              }}
+            />
+          </label>
+          {current && (
+            <Button type="button" variant="ghost" onClick={() => act(() => api.delete(STAMP_PATH), 'stamp.removed')}>
+              {t('stamp.remove')}
+            </Button>
+          )}
+        </p>
+      )}
+      <p className="print-small">{t('stamp.rules')}</p>
+      {history.length > 1 && <p className="inv-muted">{t('stamp.history', { count: history.length })}</p>}
+    </section>
   );
 }
 

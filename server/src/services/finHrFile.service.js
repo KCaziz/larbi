@@ -2,6 +2,7 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { hrIndicators, leaveBalance } from './finLotG.service.js';
 import { PAYROLL_CALENDAR } from '../constants/finEmployerRules.js';
+import { regimeOf } from './finTax.service.js';
 
 /**
  * Complement 3, « Paie et ressources humaines » (2026-12-19):
@@ -132,7 +133,11 @@ function balanceOf(lines, prefixes) {
 }
 
 /** The next legal deadlines of the employer, from the reference calendar (prepared, filed, paid apart). */
-export function payrollDeadlines(headcount, now = new Date()) {
+// 2026-12-21 (complement 3, « Paie et RH » § 07): the withholding return follows the employer's regime — G50 every month
+// (réel, IRG), G50 every quarter (BNC), G50 ter every quarter (IFU employer); the social declaration follows the headcount.
+export function payrollDeadlines(headcount, now = new Date(), regime = null) {
+  const irgQuarterly = regime === 'bnc' || regime === 'ifu';
+  const irgCode = regime === 'ifu' ? 'G50TER' : 'G50';
   const quarterly = headcount < PAYROLL_CALENDAR.quarterlyBelow;
   const out = [];
   const y = now.getUTCFullYear();
@@ -140,11 +145,12 @@ export function payrollDeadlines(headcount, now = new Date()) {
   for (let k = -1; k < 4; k += 1) {
     const end = new Date(Date.UTC(y, m + k + 1, 0));
     const period = ym(end);
-    out.push({ code: 'G50', periode: period, echeance: day(new Date(Date.UTC(y, m + k + 1, PAYROLL_CALENDAR.irgDay))) });
+    if (!irgQuarterly) out.push({ code: irgCode, periode: period, echeance: day(new Date(Date.UTC(y, m + k + 1, PAYROLL_CALENDAR.irgDay))) });
+    else if ([2, 5, 8, 11].includes(end.getUTCMonth())) out.push({ code: irgCode, periode: `${end.getUTCFullYear()}-T${Math.floor(end.getUTCMonth() / 3) + 1}`, echeance: day(new Date(Date.UTC(y, m + k + 1, PAYROLL_CALENDAR.irgDay))) });
     if (!quarterly || [2, 5, 8, 11].includes(end.getUTCMonth())) out.push({ code: 'DAC', periode: quarterly ? `${end.getUTCFullYear()}-T${Math.floor(end.getUTCMonth() / 3) + 1}` : period, echeance: day(new Date(end.getTime() + PAYROLL_CALENDAR.socialDays * 86400000)) });
   }
-  out.push({ code: 'DAS', periode: String(y - 1), echeance: `${y}-01-31` });
-  out.push({ code: 'DAS', periode: String(y), echeance: `${y + 1}-01-31` });
+  out.push({ code: 'DAS', periode: String(y - 1), echeance: `${y}-01-30` });
+  out.push({ code: 'DAS', periode: String(y), echeance: `${y + 1}-01-30` });
   const today = day(now);
   return out.filter((d) => d.echeance >= today).sort((a, b) => a.echeance.localeCompare(b.echeance)).slice(0, 6);
 }
@@ -204,7 +210,7 @@ export async function hrDashboard(prisma, ctx, { from, to, site } = {}) {
     paie: payroll,
     dettesSociales: debts,
     montantsVisibles: amounts,
-    echeances: payrollDeadlines(active.length, now),
+    echeances: payrollDeadlines(active.length, now, regimeOf(ctx.business)),
     alertesDossiers: alerts,
   };
 }

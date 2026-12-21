@@ -6,6 +6,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { downloadCsv } from '../../lib/downloadCsv.js';
 
 // 2026-12-20 — the client's files travel to its accounting firm (complement 3, « 02 Espace cabinet » §02-§06):
 // a requested piece answered with its file, a piece deposited unprompted, the engagement letter, one thread per
@@ -40,14 +41,43 @@ function useFileSend(onDone) {
   return [state, send];
 }
 
+// C4 — what identifies the document itself: its reference, its amount and its date. Three of them given together let the platform
+// recognise the same invoice rescanned. All optional; the amount is typed in dinars and sent in centimes.
+const emptyIdentity = { reference: '', amount: '', documentDate: '' };
+const identityFields = (identity) => ({
+  ...(identity.reference.trim() ? { reference: identity.reference.trim() } : {}),
+  ...(identity.amount !== '' && !Number.isNaN(Number(identity.amount)) ? { amount: Math.round(Number(identity.amount) * 100) } : {}),
+  ...(identity.documentDate ? { documentDate: identity.documentDate } : {}),
+});
+function IdentityFields({ identity, onChange }) {
+  const { t } = useTranslation();
+  return (
+    <div className="firm-row">
+      <label>
+        {fieldLabel(t('firm.files.reference'))}
+        <input value={identity.reference} onChange={(e) => onChange({ ...identity, reference: e.target.value })} maxLength={80} />
+      </label>
+      <label>
+        {fieldLabel(t('firm.files.amount'))}
+        <input type="number" min="0" step="0.01" value={identity.amount} onChange={(e) => onChange({ ...identity, amount: e.target.value })} />
+      </label>
+      <label>
+        {fieldLabel(t('firm.files.documentDate'))}
+        <input type="date" value={identity.documentDate} onChange={(e) => onChange({ ...identity, documentDate: e.target.value })} />
+      </label>
+    </div>
+  );
+}
+
 /** C1 — a requested piece answered WITH its file (and a word). */
 export function PieceFileAnswer({ piece, onDone }) {
   const { t } = useTranslation();
   const [file, setFile] = useState(null);
   const [answer, setAnswer] = useState('');
   const [reason, setReason] = useState('');
+  const [identity, setIdentity] = useState(emptyIdentity);
   const [state, send] = useFileSend(onDone);
-  const go = () => send(`/fin/entreprise/cabinets/pieces/${piece.id}/fichier`, file, { ...(answer.trim() ? { answer: answer.trim() } : {}), ...(state.duplicate && reason.trim() ? { duplicateReason: reason.trim() } : {}) });
+  const go = () => send(`/fin/entreprise/cabinets/pieces/${piece.id}/fichier`, file, { ...identityFields(identity), ...(answer.trim() ? { answer: answer.trim() } : {}), ...(state.duplicate && reason.trim() ? { duplicateReason: reason.trim() } : {}) });
   return (
     <span className="firm-row" data-piece-file={piece.id}>
       <label>
@@ -58,6 +88,7 @@ export function PieceFileAnswer({ piece, onDone }) {
         {fieldLabel(t('firm.files.word'))}
         <input value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={2000} />
       </label>
+      <IdentityFields identity={identity} onChange={setIdentity} />
       {state.duplicate && (
         <label>
           {fieldLabel(t('firm.files.duplicateReason'))}
@@ -81,8 +112,10 @@ export function PieceDeposit({ mandate, onDone }) {
   const { t } = useTranslation();
   const [form, setForm] = useState({ period: thisMonth(), kind: 'invoice', label: '', reason: '' });
   const [file, setFile] = useState(null);
+  const [identity, setIdentity] = useState(emptyIdentity);
   const [key, setKey] = useState(0);
   const [state, send] = useFileSend(() => {
+    setIdentity(emptyIdentity);
     setForm((f) => ({ ...f, label: '', reason: '' }));
     setFile(null);
     setKey((k) => k + 1);
@@ -90,7 +123,7 @@ export function PieceDeposit({ mandate, onDone }) {
   });
   const go = (event) => {
     event.preventDefault();
-    send(`/fin/entreprise/cabinets/mandats/${mandate.id}/pieces`, file, { period: form.period, kind: form.kind, label: form.label.trim(), ...(state.duplicate && form.reason.trim() ? { duplicateReason: form.reason.trim() } : {}) });
+    send(`/fin/entreprise/cabinets/mandats/${mandate.id}/pieces`, file, { period: form.period, kind: form.kind, label: form.label.trim(), ...identityFields(identity), ...(state.duplicate && form.reason.trim() ? { duplicateReason: form.reason.trim() } : {}) });
   };
   return (
     <form className="business-form" onSubmit={go} data-deposit={mandate.id}>
@@ -120,6 +153,7 @@ export function PieceDeposit({ mandate, onDone }) {
         {fieldLabel(t('firm.files.file'))}
         <input key={key} type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required />
       </label>
+      <IdentityFields identity={identity} onChange={setIdentity} />
       {state.duplicate && (
         <label>
           {fieldLabel(t('firm.files.duplicateReason'))}
@@ -294,6 +328,35 @@ export function FirmInvitations({ canManage, onDone }) {
             </li>
           );
         })}
+      </ul>
+    </div>
+  );
+}
+
+// C11 — the client's side: the dossiers its firms handed back at the end of an engagement.
+export function HandoverList() {
+  const { t, i18n } = useTranslation();
+  const data = useApi('/fin/entreprise/cabinets/remises');
+  const list = data.data?.remises ?? [];
+  if (list.length === 0) return null;
+  return (
+    <div className="business-form" id="firm-handovers">
+      <h3 className="pilot-subtitle">{t('firm.handover.listTitle')}</h3>
+      <p className="inv-note">{t('firm.handover.listIntro')}</p>
+      <ul className="business-documents">
+        {list.map((r) => (
+          <li key={r.id}>
+            <strong>{r.cabinet}</strong>
+            <span className="inv-muted">
+              {' '}
+              {t('firm.handover.line', { date: formatDate(i18n.language, r.le), pieces: r.contenu.pieces, messages: r.contenu.messages, closings: r.contenu.clotures })}
+            </span>
+            <p className="inv-note">{t('firm.handover.fingerprint', { value: r.empreinte.slice(0, 16) })}</p>
+            <Button type="button" variant="ghost" onClick={() => downloadCsv(`/fin/entreprise/cabinets/remises/${r.id}`, `remise-dossier-${r.cabinet}.json`)}>
+              {t('firm.handover.download')}
+            </Button>
+          </li>
+        ))}
       </ul>
     </div>
   );

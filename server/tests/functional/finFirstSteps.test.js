@@ -66,7 +66,9 @@ describe('P8-23 — the first income', () => {
     assert.equal(res.status, 201, JSON.stringify(res.body).slice(0, 200));
     assert.ok(res.body.received, 'the occurrence is confirmed');
     const synthesis = (await t.request('GET', '/fin/argent/synthese', { user })).body.synthese;
-    assert.equal(synthesis.revenus.resultat, 6000000, 'received, so counted');
+    // R28: a monthly income paid from the 20th on funds the NEXT month: from the 20th it is kept for the next month.
+    if (new Date().getUTCDate() >= 20) assert.equal(synthesis.revenusAvance.pourLaSuite.length, 1, 'received, but kept for the next month');
+    else assert.equal(synthesis.revenus.resultat, 6000000, 'received, so counted');
   });
 
   test('another person sees none of it', async () => {

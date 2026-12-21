@@ -133,6 +133,7 @@ const appRoutes = {
             { path: 'apprendre/guides/:slug', lazy: lazyPage(() => import('../pages/apprendre/GuidePage.jsx')) },
             { path: 'apprendre/missions', lazy: lazyPage(() => import('../pages/apprendre/MissionsPage.jsx')) },
             { path: 'apprendre/missions/:slug', lazy: lazyPage(() => import('../pages/apprendre/MissionPlayPage.jsx')) },
+            { path: 'budget-lab', lazy: lazyPage(() => import('../pages/academie/BudgetLabPage.jsx')) },
             { path: 'progression', lazy: lazyPage(() => import('../pages/apprendre/PassportPage.jsx')) },
             { path: 'certificats', lazy: lazyPage(() => import('../pages/account/MyCertificatesPage.jsx')) },
             { path: 'notifications', lazy: lazyPage(() => import('../pages/notifications/NotificationsPage.jsx')) },
@@ -475,6 +476,9 @@ const publicPages = () => [
       { path: 'verification', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },
       // ECR-0070 (2026-12-07): an investor pack, opened by its recipient through its link.
       { path: 'dossier-investisseur/:secret', lazy: lazyPage(() => import('../pages/investisseurs/InvestorPackPage.jsx')) },
+      // test.txt D9 (2026-12-22): a project opened by its guest — the independent controller or the financer.
+      { path: 'invitation-projet/:secret', lazy: lazyPage(() => import('../pages/investisseurs/ProjectGuestPage.jsx')) },
+      { path: 'invitation-expedition/:secret', lazy: lazyPage(() => import('../pages/investisseurs/CarrierGuestPage.jsx')) },
       // ECR-0151 (2026-12-07): a report shared by a short link.
       { path: 'rapport-partage/:secret', lazy: lazyPage(() => import('../pages/rapports/SharedReportPage.jsx')) },
       { path: 'verification/:number', lazy: lazyPage(() => import('../pages/certificates/VerifyCertificatePage.jsx')) },

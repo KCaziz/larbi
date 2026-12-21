@@ -237,6 +237,19 @@ Relevées dans le code et `SUIVI_RECETTE.md` (sections S, F, C, SP, BT, SI, DI, 
 | RM-162 | Passage à une structure supérieure : aucun montant fiscal sans règle confirmée par l'administration (DEC-001) — IFU estimé = chiffre d'affaires × taux PARM-002, plafond PARM-003 ; le régime réel et les charges sociales ne sont jamais calculés. Un chiffre d'affaires inconnu reste inconnu (jamais zéro). Les coûts administratifs sont ceux saisis par la personne. La comparaison ne recommande rien. Une simulation n'enregistre rien. | ECR-0051 |
 | RM-163 | Places achetées par une institution : prix par place fixé par l'administration et copié sur la facture ; droits en vigueur seulement une fois la facture payée, de la date de début pour la durée de l'offre ; les places attribuées à une cohorte ne dépassent pas celles de l'achat ; un bénéficiaire prend une place en acceptant, jamais au-delà des places en vigueur de sa cohorte. Acheter ne donne accès à aucune donnée individuelle. | ECR-0143 |
 
+## 11 septies. Gestion de projet V2 — règles reçues le 2026-12-22 (à appliquer au développement)
+- Mode : essentiel, structuré, avancé ; le mode masque ou réactive des fonctions, il ne supprime ni donnée ni obligation, et ne prime jamais sur les droits ni l'éligibilité.
+- Avant démarrage réel : prévisions seulement, sans vente, écriture ni déclaration fictive. Une information inconnue est admise au brouillon et bloque seulement l'action qui l'exige.
+- États du projet : brouillon → cadré → en validation → approuvé → en cours → en recette → clôturé ; latéraux : suspendu, bloqué, abandonné. Jalons J0 à J6, fusionnables pour un projet court ; un contrôle impératif ne se contourne jamais ; un refus revient au jalon concerné.
+- Une obligation est unique par dossier + règle + période ou opération + fait générateur ; plusieurs projets la référencent ; son échéance officielle est indépendante du planning interne. Règle inconnue : « à vérifier », jamais d'échéance inventée.
+- Score SWOT = impact × urgence (1 à 5, sur 25) ; risque = probabilité × impact (1 à 5), seuil de revue initial 15/25, configurable ; un contrôle impératif prime sur le score.
+- SMART : mesure absente = non mesurable, jamais 0 ; cible ≥, ≤, = ou intervalle ; la cible validée à J3 reste intacte.
+- Avancement = poids des tâches acceptées ÷ poids du périmètre approuvé ; non calculable si le dénominateur est nul. Runway = trésorerie disponible ÷ burn net mensuel positif.
+- Coût final estimé = réalisé + engagé restant non réalisé + reste à faire non engagé ; écart = coût final − budget de référence. Une facture constatée non payée n'est pas un second engagement. Marge variable = CA − coûts variables ; seuil de rentabilité = charges fixes ÷ taux de marge variable.
+- Auto-entrepreneur : CA de pilotage = encaissé net (encaissements − remboursements effectifs) ; base fiscale validée distincte ; dépenses TTC, TVA non récupérable ; apports et retraits hors CA ; titulaire seul, aucun rôle cabinet ni comptable.
+- Allocations analytiques : somme ≤ montant de la source ; aucun mouvement, paiement ou obligation généré deux fois ; toute mutation porte une clé d'idempotence avec empreinte du contenu.
+- Une version approuvée (baseline, Canvas, objectif) ne se modifie pas : on crée une nouvelle version après décision habilitée, l'ancienne et les dates réelles restent.
+
 ## 12. Points ouverts (à valider par le client)
 
 - **Deux budgets sur des comptes différents avec une enveloppe de la même catégorie** : une dépense de cette catégorie compte dans les deux (limite connue depuis R16-05).

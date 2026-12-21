@@ -30,7 +30,25 @@ export const CLOSING_CYCLES = ['achats', 'ventes', 'stocks', 'immobilisations', 
 export const CYCLE_STATES = ['a_faire', 'fait', 'sans_objet'];
 // The annual return of each regime (complement 3, 04). The IFU never gets a G4.
 export const DECLARATION_OF_REGIME = { reel: 'G4', irg: 'G11', bnc: 'G13', ifu: 'G12bis' };
+
+// C14 (2026-12-21) — « Arrêté et liasse » (doc 03 §04): the return is chosen by the regime CONFIRMED by the firm (the regime the
+// organisation declared when no firm confirmed one), and the liasse lists what that regime asks. « Pas de liasse G4 automatique »
+// for the IFU. The forms each regime may file; a form that does not belong to the regime is refused at the filing.
+export const ALLOWED_DECLARATIONS = { reel: ['G4'], irg: ['G11', 'G1'], bnc: ['G13', 'G1'], ifu: ['G12', 'G12bis'] };
+const LIASSE = {
+  reel: { formulaire: 'G4', pieces: ['bilan', 'tcr', 'tft', 'variationCapitaux', 'annexe', 'tableauxIbs', 'acomptesSolde'] },
+  irg: { formulaire: 'G11', pieces: ['formulairesBic', 'annexesBic', 'g1'] },
+  bnc: { formulaire: 'G13', pieces: ['g13', 'registreRecettesDepenses', 'g1'] },
+  ifu: { formulaire: 'G12', pieces: ['g12', 'registreChiffreAffaires', 'minimumRegime'] },
+};
+/** What the year's return holds for a regime; the annual recapitulative statement (ERA) only for a company liable to it. */
+export const liasseOf = (regime) => (LIASSE[regime] ? { ...LIASSE[regime], conditionnelles: regime === 'ifu' ? [] : ['era'], sansG4: regime === 'ifu' } : null);
+/** The regime the return follows: the one the firm confirmed, else the one the organisation declared. */
+export const regimeFor = (business, firm) => firm?.confirmedRegime ?? regimeOf(business);
 const VISA_ROLES = ['manager', 'controller', 'expert'];
+// C10: when the file names a reviewer (visa 1) or an expert (visa 2), only that person or the stand-in signs it; with no one
+// named, any member of the right role may, as before.
+const seatAllows = (mandate, seat, memberId) => !mandate[seat] || mandate[seat] === memberId || mandate.backupMemberId === memberId;
 
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 const yearRange = (year) => ({ gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) });
@@ -47,7 +65,7 @@ export function fingerprintOf(entries) {
 }
 
 async function yearEntries(prisma, businessId, year) {
-  return prisma.finLedgerEntry.findMany({ where: { businessId, date: yearRange(year) }, include: { lines: { orderBy: { position: 'asc' } } } });
+  return prisma.finLedgerEntry.findMany({ where: { businessId, date: yearRange(year) }, include: { lines: { orderBy: { position: 'asc' } }, pieces: { select: { status: true } } } });
 }
 
 /** The pre-control (complement 3, 02): blocking findings and warnings, computed from the books. */
@@ -69,8 +87,12 @@ export async function precontrol(prisma, business, year) {
   const invalid = entries.filter((e) => e.lines.some((l) => !isValidAccount(l.account)));
   if (invalid.length) blocking.push({ kind: 'invalidAccount', n: invalid.length });
   if (drafts.length) blocking.push({ kind: 'drafts', n: drafts.length });
+  // C5: an entry the firm flagged « justificatif requis » stays blocking until a validated piece is linked to it.
+  const unproved = validated.filter((e) => e.proofRequired && !e.pieces.some((p) => p.status === 'validated'));
+  if (unproved.length) blocking.push({ kind: 'proofMissing', n: unproved.length });
   if (anomalies.some((a) => a.kind === 'draftInClosedPeriod')) blocking.push({ kind: 'draftInClosedPeriod' });
-  const regime = regimeOf(business);
+  const firmNow = await firmInForce(prisma, business.id);
+  const regime = regimeFor(business, firmNow);
   if (!regime) blocking.push({ kind: 'regimeUnknown' });
   // The balance of the year, overall.
   const totals = validated.reduce((t, e) => {
@@ -88,6 +110,9 @@ export async function precontrol(prisma, business, year) {
     else seen.set(key, e.id);
   }
   if (duplicates) warnings.push({ kind: 'duplicates', n: duplicates });
+  // C14: with a firm, the return follows the regime it confirmed; say when it was never confirmed, or differs from the declared one.
+  if (firmNow && !firmNow.confirmedRegime) warnings.push({ kind: 'regimeNotConfirmed' });
+  if (firmNow?.confirmedRegime && regimeOf(business) && firmNow.confirmedRegime !== regimeOf(business)) warnings.push({ kind: 'regimeDiffers', declared: regimeOf(business), confirmed: firmNow.confirmedRegime });
   const suspense = anomalies.find((a) => a.kind === 'suspense');
   if (suspense) warnings.push({ kind: 'suspense', ecart: suspense.ecart });
   const bankAccounts = [...new Set(validated.flatMap((e) => e.lines).map((l) => l.account).filter((a) => /^5[0-9]/.test(a)).map((a) => a.slice(0, 3)))];
@@ -99,9 +124,9 @@ export async function precontrol(prisma, business, year) {
 }
 
 async function fileOf(prisma, business, year, { create = false } = {}) {
-  let file = await prisma.finClosingFile.findUnique({ where: { businessId_year: { businessId: business.id, year } }, include: { events: { orderBy: { createdAt: 'asc' } } } });
+  let file = await prisma.finClosingFile.findUnique({ where: { businessId_year: { businessId: business.id, year } }, include: { events: { orderBy: { createdAt: 'asc' } }, proofs: { orderBy: { createdAt: 'asc' } } } });
   if (!file && create) {
-    file = await prisma.finClosingFile.create({ data: { businessId: business.id, year, cycles: blankCycles(), payments: [], declaration: DECLARATION_OF_REGIME[regimeOf(business)] ?? null }, include: { events: true } });
+    file = await prisma.finClosingFile.create({ data: { businessId: business.id, year, cycles: blankCycles(), payments: [], declaration: DECLARATION_OF_REGIME[regimeOf(business)] ?? null }, include: { events: true, proofs: true } });
   }
   return file;
 }
@@ -116,7 +141,7 @@ async function firmInForce(prisma, businessId) {
 
 function view(file, { business, year, control, firm, actor }) {
   const cycles = file?.cycles ?? blankCycles();
-  const regime = regimeOf(business);
+  const regime = regimeFor(business, firm);
   const status = file?.status ?? 'saisie';
   const fingerprintNow = control?.fingerprint ?? null;
   const signed = file?.visa1Fingerprint ?? file?.approvedFingerprint ?? null;
@@ -127,7 +152,10 @@ function view(file, { business, year, control, firm, actor }) {
     version: file?.version ?? 0,
     mode: firm ? 'cabinet' : 'autonome',
     regime,
-    declaration: DECLARATION_OF_REGIME[regime] ?? null,
+    declaration: file?.declaration && ALLOWED_DECLARATIONS[regime]?.includes(file.declaration) ? file.declaration : (DECLARATION_OF_REGIME[regime] ?? null),
+    liasse: liasseOf(regime),
+    regimeDeclare: regimeOf(business),
+    regimeConfirme: firm?.confirmedRegime ?? null,
     cycles,
     cyclesFaits: cycles.filter((c) => c.state !== 'a_faire').length,
     controle: control,
@@ -143,6 +171,8 @@ function view(file, { business, year, control, firm, actor }) {
     depose: Boolean(file?.filedAt),
     solde: file?.dueAmount != null ? paid >= file.dueAmount : null,
     archive: Boolean(file?.archivedAt),
+    // C12: the acknowledgement of receipt and the proof of payment, as files.
+    preuves: (file?.proofs ?? []).map((p) => ({ id: p.id, type: p.kind, libelle: p.label, cote: p.side, par: p.createdById, le: p.createdAt, empreinte: p.sha256 })),
     preparateur: preparerOf(file),
     historique: (file?.events ?? []).map((e) => ({ action: e.action, de: e.fromStatus, vers: e.toStatus, par: e.actorId, cote: e.actorKind, le: e.createdAt, commentaire: e.comment, preuve: e.proof })),
     actor,
@@ -218,7 +248,7 @@ export async function orgStep(prisma, ctx, year, step, body = {}) {
     case 'preparer': // the amount due and the declaration, while preparing
       write();
       if (!['saisie', 'revue'].includes(file.status)) throw new HttpError(409, 'Frozen at this stage', { reason: 'invalidTransition' });
-      await move(prisma, file, { ...actor, action: 'preparer', data: { dueAmount: body.dueAmount ?? null, declaration: DECLARATION_OF_REGIME[regimeOf(business)] ?? null }, businessId: business.id });
+      await move(prisma, file, { ...actor, action: 'preparer', data: { dueAmount: body.dueAmount ?? null, declaration: DECLARATION_OF_REGIME[regimeFor(business, firm)] ?? null }, businessId: business.id });
       break;
     case 'soumettre': // saisie → revue, nothing blocking left
       write();
@@ -278,8 +308,13 @@ export async function orgStep(prisma, ctx, year, step, body = {}) {
 async function fileStep(prisma, file, actor, business, body) {
   if (file.status !== 'autorise') throw new HttpError(409, 'The holder authorises the filing first', { reason: 'approvalRequired' });
   // « Ne pas marquer déposé sur simple tentative »: a reference and a proof.
-  if (!body.reference || !body.proof) throw new HttpError(422, 'The filing reference and acknowledgement are needed', { reason: 'filingProofRequired' });
-  await move(prisma, file, { ...actor, action: 'deposer', to: 'depose', data: { filedAt: body.filedAt ? new Date(body.filedAt) : new Date(), filingRef: body.reference, filingProof: body.proof, rejectReason: null }, proof: body.proof, businessId: business.id });
+  const proofFiles = await prisma.finClosingProof.count({ where: { fileId: file.id, kind: 'depot' } });
+  if (!body.reference || (!body.proof && proofFiles === 0)) throw new HttpError(422, 'The filing reference and acknowledgement are needed', { reason: 'filingProofRequired' });
+  // « G4 sur IFU »: the form filed must belong to the regime the return follows.
+  const regime = regimeFor(business, await firmInForce(prisma, business.id));
+  const chosen = body.declaration ?? (file.declaration && ALLOWED_DECLARATIONS[regime]?.includes(file.declaration) ? file.declaration : DECLARATION_OF_REGIME[regime]);
+  if (regime && !ALLOWED_DECLARATIONS[regime]?.includes(chosen)) throw new HttpError(409, 'This form does not belong to the regime of the return', { reason: 'liasseNotForRegime', regime, allowed: ALLOWED_DECLARATIONS[regime] });
+  await move(prisma, file, { ...actor, action: 'deposer', to: 'depose', data: { declaration: chosen ?? file.declaration, filedAt: body.filedAt ? new Date(body.filedAt) : new Date(), filingRef: body.reference, filingProof: body.proof, rejectReason: null }, proof: body.proof, businessId: business.id });
 }
 
 // ---- the firm's side --------------------------------------------------------------------------
@@ -304,8 +339,8 @@ export async function firmClosingOf(prisma, user, spaceId, mandateId, year) {
     actor: {
       cote: 'firm',
       role: member.role,
-      peutVisa1: VISA_ROLES.includes(member.role) && file?.status === 'revue' && preparerOf(file) !== user.id,
-      peutVisa2: expert && file?.status === 'visa1' && file.visa1ById !== user.id && preparerOf(file) !== user.id,
+      peutVisa1: VISA_ROLES.includes(member.role) && seatAllows(mandate, 'reviewerMemberId', member.id) && file?.status === 'revue' && preparerOf(file) !== user.id,
+      peutVisa2: expert && seatAllows(mandate, 'expertMemberId', member.id) && file?.status === 'visa1' && file.visa1ById !== user.id && preparerOf(file) !== user.id,
       expertVerifie: expert,
       peutDeposer: member.role !== 'auditor' && mandate.filing && file?.status === 'autorise',
       lectureSeule: member.role === 'auditor',
@@ -341,6 +376,7 @@ export async function firmStep(prisma, user, spaceId, mandateId, year, step, bod
       if (!VISA_ROLES.includes(member.role)) throw new HttpError(403, 'Reserved to a reviewer of the firm', { reason: 'roleForbidden', role: member.role });
       if (file.status !== 'revue') throw new HttpError(409, 'The file is not in review', { reason: 'invalidTransition' });
       if (preparer === user.id) throw new HttpError(409, 'The preparer does not sign the first visa', { reason: 'secondPersonRequired' });
+      if (!seatAllows(mandate, 'reviewerMemberId', member.id)) throw new HttpError(403, 'Visa 1 is signed by the reviewer named on this file (or the stand-in)', { reason: 'notTheReviewer' });
       checkNoBlocking(control);
       checkCyclesDone(file);
       await move(prisma, file, { ...actor, action: 'visa1', to: 'visa1', data: { visa1ById: user.id, visa1At: new Date(), visa1Fingerprint: control.fingerprint, visa1Comment: body.comment ?? null }, comment: body.comment ?? null, fingerprint: control.fingerprint, businessId: business.id });
@@ -350,6 +386,7 @@ export async function firmStep(prisma, user, spaceId, mandateId, year, step, bod
       if (member.role !== 'expert' || member.quality !== 'expert_comptable' || !member.qualityVerifiedAt) throw new HttpError(403, 'Reserved to a verified chartered accountant', { reason: 'expertRequired' });
       if (file.status !== 'visa1') throw new HttpError(409, 'Visa 1 comes first', { reason: 'invalidTransition' });
       if (file.visa1ById === user.id || preparer === user.id) throw new HttpError(409, 'Visa 2 is signed by another person', { reason: 'secondPersonRequired' });
+      if (!seatAllows(mandate, 'expertMemberId', member.id)) throw new HttpError(403, 'Visa 2 is signed by the expert named on this file (or the stand-in)', { reason: 'notTheExpert' });
       if (file.visa1Fingerprint !== control.fingerprint) throw new HttpError(409, 'The books changed after visa 1', { reason: 'visasVoided' });
       await move(prisma, file, { ...actor, action: 'visa2', to: 'visa2', data: { visa2ById: user.id, visa2At: new Date(), visa2Fingerprint: control.fingerprint, visa2Comment: body.comment ?? null }, comment: body.comment ?? null, fingerprint: control.fingerprint, businessId: business.id });
       emitFirmEvent(prisma, 'declaration.visa_2', { businessId: business.id, data: { year: file.year ?? null, fingerprint: control.fingerprint } });
@@ -374,4 +411,40 @@ export async function firmStep(prisma, user, spaceId, mandateId, year, step, bod
 export async function pendingVisas(prisma, mandates) {
   const files = await prisma.finClosingFile.findMany({ where: { businessId: { in: mandates.map((m) => m.businessId) }, status: { in: ['revue', 'visa1', 'autorise'] } }, select: { businessId: true, year: true, status: true } });
   return files;
+}
+
+// ---- C12: the proofs of a closing, as files -------------------------------------------------------
+
+const PROOF_KINDS = ['depot', 'paiement'];
+const PROOF_TITLE = { depot: 'Accusé de réception du dépôt', paiement: 'Preuve de paiement' };
+
+/**
+ * « Preuve de dépôt en fichier »: attaches the acknowledgement (kind « depot ») or the proof of payment (« paiement »)
+ * to the closing file of the year. The file becomes a document of the organisation's vault; its fingerprint is the proof.
+ * Only once the return is authorised (a proof before that proves nothing), and not on an archived file.
+ */
+export async function addClosingProof(prisma, { business, year, kind, label, stored, sha256, actor }) {
+  if (!PROOF_KINDS.includes(kind)) throw new HttpError(422, 'Unknown kind of proof', { reason: 'invalidProof' });
+  const file = await fileOf(prisma, business, year);
+  if (!file) throw new HttpError(404, 'No closing file for this year', { reason: 'closingNotFound' });
+  if (!['autorise', 'depose'].includes(file.status)) throw new HttpError(409, 'A proof comes with the authorised or filed return', { reason: 'invalidTransition' });
+  return prisma.$transaction(async (tx) => {
+    const title = (label?.trim() || `${PROOF_TITLE[kind]} ${year}`).slice(0, 160);
+    const doc = await tx.finBusinessVaultDoc.create({ data: { businessId: business.id, docType: 'fiscal', title, docDate: new Date(), confidential: false, version: 1, createdById: actor.actorId } });
+    await tx.media.create({ data: { ...stored, uploadedById: actor.actorId, vaultDocId: doc.id } });
+    await tx.finBusinessVaultVersion.create({ data: { docId: doc.id, version: 1, originalName: stored.originalName, sizeBytes: stored.sizeBytes, sha256, uploadedById: actor.actorId } });
+    const proof = await tx.finClosingProof.create({ data: { fileId: file.id, kind, label: title, vaultDocId: doc.id, sha256, side: actor.actorKind, createdById: actor.actorId } });
+    await tx.finClosingEvent.create({ data: { fileId: file.id, actorId: actor.actorId, actorKind: actor.actorKind, action: `preuve_${kind}`, fromStatus: file.status, toStatus: file.status, fingerprint: null, comment: title.slice(0, 500), proof: sha256 } });
+    await journal(tx, { businessId: business.id, actorId: actor.actorId, action: 'closing.proof', objectType: 'closing', objectId: file.id, details: { year, kind, sha256 } });
+    return proof;
+  });
+}
+
+/** The stored file of a proof of THIS organisation (404 otherwise). */
+export async function closingProofFile(prisma, businessId, proofId) {
+  const proof = await prisma.finClosingProof.findFirst({ where: { id: proofId, file: { businessId } }, select: { vaultDocId: true } });
+  if (!proof) throw new HttpError(404, 'Not found');
+  const media = await prisma.media.findUnique({ where: { vaultDocId: proof.vaultDocId }, select: { storageKey: true, mimeType: true, originalName: true, kind: true } });
+  if (!media) throw new HttpError(404, 'Not found');
+  return media;
 }

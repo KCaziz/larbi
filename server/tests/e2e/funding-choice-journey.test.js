@@ -1,0 +1,230 @@
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { Browser, findChrome, startSite } from '../helpers/browser.js';
+import { boot } from '../helpers/server.js';
+import { SERVER_DIR } from '../helpers/env.js';
+
+// 2026-12-21 — test.txt D3, CMP-062 « Apport, crédit ou subvention », in a real browser: the person fills one sum and
+// one horizon, the three sources, and reads cash, cost, control and file side by side.
+
+const fr = JSON.parse(readFileSync(path.resolve(SERVER_DIR, '../client/src/i18n/locales/fr.json'), 'utf8'));
+const F = fr.business.tools.funding;
+
+describe('the funding comparator, end to end', { skip: findChrome() ? false : 'no Chrome/Chromium found (set CHROME_PATH)' }, () => {
+  let t;
+  let site;
+  let b;
+  const setSelect = (selector, value) =>
+    b.ev(`(() => {
+      const el = document.querySelector(${JSON.stringify(selector)});
+      if (!el) return false;
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${JSON.stringify(value)});
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+
+  before(async () => {
+    t = await boot();
+    await t.reset();
+    const owner = await t.adult({ name: 'Nadia Atelier', finCurrency: 'DZD', finOnboardedAt: new Date() });
+    const org = (await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier Nadia', currency: 'DZD', publicKey: 'PUB-06' } })).body.entreprise.id;
+    site = await startSite(t.baseUrl);
+    b = await Browser.launch({ width: 1300, height: 1900 });
+    await b.goto(`${site.url}/a-propos`);
+    await b.ev(`localStorage.setItem('lang', 'fr'); localStorage.setItem('fincludia.organisation', ${JSON.stringify(org)}); true`);
+    await b.clearCookies();
+    await b.send('Network.setCookie', { name: 'session', value: t.signSession(owner.id), url: site.url, httpOnly: true });
+  });
+
+  after(async () => {
+    await b?.close();
+    site?.stop();
+    await t.close();
+  });
+
+  test('1 000 000 DA over 60 months: loan, own funds and grant side by side', async () => {
+    await b.goto(`${site.url}/pro/outils`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-simulators')", 'the simulators', 25_000));
+    assert.ok(await b.click(fr.business.tools.sim.modes.compare));
+    assert.ok(await b.waitFor("!!document.querySelector('#comparator-code')", 'the comparator list', 10_000));
+    assert.ok(await setSelect('#comparator-code', 'fundingChoice'));
+    assert.ok(await b.waitFor("!!document.querySelector('#funding-choice')", 'the funding form', 10_000));
+    await b.type('#fc-amount', '1000000');
+    await b.type('#fc-months', '60');
+    await b.type('#fc-opportunity', '3');
+    await b.type('#fc-rate', '6');
+    await b.type('#fc-grant', '50');
+    await b.type('#fc-delay', '6');
+    // « Comparer » is also the name of the mode button: press the submit of the form itself.
+    assert.ok(await b.ev("(() => { const el = document.querySelector('#funding-choice button[type=submit]'); if (!el) return false; el.click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#funding-choice-result table')", 'the comparison', 10_000));
+    const text = await b.ev("document.querySelector('#funding-choice-result').textContent");
+    const digits = text.replace(/\D/g, '');
+    assert.ok(digits.includes('1933280'), 'the instalment of the client’s case, 19 332,80');
+    assert.ok(digits.includes('159968'), 'the interest, 159 968');
+    assert.ok(text.includes(F.note.split('{{')[0].trim()), 'the note: same horizon, not a recommendation');
+    assert.ok(text.includes(F.lowest), 'the lowest of each criterion is shown');
+    await b.ev("document.querySelector('#funding-choice-result').scrollIntoView()");
+    await b.shot('comparateur-financement');
+  });
+
+  test('D4 — two transfer channels for 1 000 EUR: the net amount received, the fees and the delay side by side', async () => {
+    const T = fr.business.tools.transfer;
+    await b.goto(`${site.url}/pro/outils`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-simulators')", 'the simulators', 25_000));
+    assert.ok(await b.click(fr.business.tools.sim.modes.compare));
+    assert.ok(await b.waitFor("!!document.querySelector('#comparator-code')", 'the comparator list', 10_000));
+    assert.ok(await setSelect('#comparator-code', 'transferChannels'));
+    assert.ok(await b.waitFor("!!document.querySelector('#transfer-choice')", 'the transfer form', 10_000));
+    await b.type('#tc-amount', '1000');
+    await b.type('#tc-ref', '150');
+    const day = await b.ev('new Date().toISOString().slice(0, 10)');
+    await b.ev(`(() => { const set = (id, v) => { const el = document.querySelector(id); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }; set('#tc-ref-date', ${JSON.stringify(day)}); set('#tc-0-rate-date', ${JSON.stringify(day)}); set('#tc-1-rate-date', ${JSON.stringify(day)}); return true; })()`);
+    await b.type('#tc-0-label', 'Banque A');
+    await b.type('#tc-0-fixed', '25');
+    await b.type('#tc-0-percent', '0.5');
+    await b.type('#tc-0-rate', '147');
+    await b.type('#tc-0-rate-source', 'Tarif de la banque A');
+    await b.type('#tc-0-delay', '3');
+    await b.type('#tc-0-restrictions', 'Compte domicilié');
+    await b.type('#tc-1-label', 'Opérateur B');
+    await b.type('#tc-1-percent', '2');
+    await b.type('#tc-1-rate', '145');
+    await b.type('#tc-1-rate-source', 'Site de l’opérateur');
+    await b.type('#tc-1-delay', '0');
+    assert.ok(await b.ev("(() => { const el = document.querySelector('#transfer-choice button[type=submit]'); if (!el) return false; el.click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#transfer-choice-result table')", 'the comparison', 10_000));
+    const text = await b.ev("document.querySelector('#transfer-choice-result').textContent");
+    const digits = text.replace(/\D/g, '');
+    assert.ok(digits.includes('14259000'), 'the net amount of the bank, 142 590');
+    assert.ok(digits.includes('14210000'), 'the net amount of the operator, 142 100');
+    assert.ok(text.includes(T.best.netRecu), 'the highest net is named');
+    assert.ok(text.includes(T.note.split('.')[0]), 'the note: theoretical amounts');
+    await b.ev("document.querySelector('#transfer-choice-result').scrollIntoView()");
+    await b.shot('comparateur-transferts');
+  });
+  test('D5 — two ways of carrying out the same project: the total cost, the gap and the expected progress side by side', async () => {
+    const M = fr.business.tools.modes;
+    await b.goto(`${site.url}/pro/outils`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-simulators')", 'the simulators', 25_000));
+    assert.ok(await b.click(fr.business.tools.sim.modes.compare));
+    assert.ok(await b.waitFor("!!document.querySelector('#comparator-code')", 'the comparator list', 10_000));
+    assert.ok(await setSelect('#comparator-code', 'projectModes'));
+    assert.ok(await b.waitFor("!!document.querySelector('#project-modes')", 'the project form', 10_000));
+    await b.type('#pm-budget', '18000000');
+    await b.type('#pm-check', '6');
+    await b.ev(`(() => { const set = (id, v) => { const el = document.querySelector(id); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }; set('#pm-start', '2026-01-01'); set('#pm-0-quote-date', '2025-12-01'); set('#pm-1-quote-date', '2025-12-01'); return true; })()`);
+    await b.type('#pm-0-label', 'Par lots');
+    await b.type('#pm-0-provider', 'Entreprises locales');
+    await b.type('#pm-0-quote', '15000000');
+    await b.type('#pm-0-ref', 'D-1');
+    await b.type('#pm-0-supervision', '5');
+    await b.type('#pm-0-contingency', '10');
+    await b.type('#pm-0-duration', '12');
+    await b.type('#pm-1-label', 'Clé en main');
+    await b.type('#pm-1-provider', 'Bâtisseurs');
+    await b.type('#pm-1-quote', '17000000');
+    await b.type('#pm-1-ref', 'D-2');
+    await b.type('#pm-1-duration', '10');
+    assert.ok(await b.ev("(() => { const el = document.querySelector('#project-modes button[type=submit]'); if (!el) return false; el.click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#project-modes-result table')", 'the comparison', 10_000));
+    const text = await b.ev("document.querySelector('#project-modes-result').textContent");
+    const digits = text.replace(/\D/g, '');
+    assert.ok(digits.includes('1725000000'), 'the total of the lots, 17 250 000');
+    assert.ok(digits.includes('1700000000'), 'the total of the turnkey, 17 000 000');
+    assert.ok(text.includes(M.best.coutTotal), 'the cheapest is named');
+    await b.ev("document.querySelector('#project-modes-result').scrollIntoView()");
+    await b.shot('comparateur-modes-realisation');
+  });
+  test('D6 — orientation of a need: a 5 M DA investment at the rate the person gives, the families, the documents and the readiness', async () => {
+    const O = fr.business.tools.orient;
+    await b.goto(`${site.url}/pro/outils`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-simulators')", 'the simulators', 25_000));
+    assert.ok(await b.click(fr.business.tools.sim.modes.compare));
+    assert.ok(await b.waitFor("!!document.querySelector('#comparator-code')", 'the comparator list', 10_000));
+    assert.ok(await setSelect('#comparator-code', 'needOrientation'));
+    assert.ok(await b.waitFor("!!document.querySelector('#need-orientation')", 'the orientation form', 10_000));
+    assert.ok(await b.ev("(() => { const el = document.querySelector('#need-orientation button[type=submit]'); el.click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#need-orientation-questions')", 'the questionnaire without a need', 10_000));
+    assert.ok(await setSelect('#no-need', 'capex'));
+    await b.type('#no-amount', '5000000');
+    await b.type('#no-months', '60');
+    await b.type('#no-rate', '6');
+    await b.ev("['identityAndStatus', 'businessPlan', 'quotations'].forEach((d) => document.querySelector('#no-doc-' + d).click())");
+    assert.ok(await b.ev("(() => { document.querySelector('#need-orientation button[type=submit]').click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#need-orientation-result [data-family]')", 'the families', 10_000));
+    const text = await b.ev("document.querySelector('#need-orientation-result').textContent");
+    assert.ok(text.replace(/\D/g, '').includes('9666401'), 'the instalment of the loan, 96 664,01');
+    assert.ok(text.includes(O.families.investmentLoan.name), 'the investment loan is proposed');
+    assert.ok(text.includes(O.readiness), 'the readiness of the dossier');
+    assert.equal(await b.ev("document.querySelectorAll('#need-orientation-result [data-family]').length"), 5);
+    await b.ev("document.querySelector('#need-orientation-result').scrollIntoView()");
+    await b.shot('orientation-besoin-financier');
+  });
+
+  test('D7 — two documented schemes: the eligibility not confirmed is said, the lowest cost and the shortest delay are named', async () => {
+    const S = fr.business.tools.schemes;
+    await b.goto(`${site.url}/pro/outils`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-simulators')", 'the simulators', 25_000));
+    assert.ok(await b.click(fr.business.tools.sim.modes.compare));
+    assert.ok(await b.waitFor("!!document.querySelector('#comparator-code')", 'the comparator list', 10_000));
+    assert.ok(await setSelect('#comparator-code', 'publicSchemes'));
+    assert.ok(await b.waitFor("!!document.querySelector('#public-schemes')", 'the schemes form', 10_000));
+    const day = await b.ev('new Date().toISOString().slice(0, 10)');
+    await b.type('#ps-amount', '2000000');
+    await b.type('#ps-months', '36');
+    await b.ev(`(() => { const set = (id, v) => { const el = document.querySelector(id); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }; set('#ps-0-source-date', ${JSON.stringify(day)}); set('#ps-1-source-date', ${JSON.stringify(day)}); return true; })()`);
+    await b.type('#ps-0-label', 'Dispositif A');
+    await b.type('#ps-0-source', 'Guichet de l’organisme');
+    await b.type('#ps-0-ceiling', '2000000');
+    await b.type('#ps-0-rate', '4');
+    await b.type('#ps-0-delay', '30');
+    await b.type('#ps-1-label', 'Offre B');
+    await b.type('#ps-1-source', 'Tarif de la banque');
+    await b.type('#ps-1-ceiling', '2000000');
+    await b.type('#ps-1-rate', '8');
+    await b.type('#ps-1-delay', '15');
+    await b.ev("document.querySelector('#ps-1-confirmed').click()");
+    assert.ok(await b.ev("(() => { document.querySelector('#public-schemes button[type=submit]').click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#public-schemes-result table')", 'the comparison', 10_000));
+    const text = await b.ev("document.querySelector('#public-schemes-result').textContent");
+    assert.ok(text.includes(S.eligibility.non_confirmee), 'the eligibility not confirmed is said');
+    assert.ok(text.includes(S.warning.eligibilityNotConfirmed), 'and warned about');
+    assert.ok(text.includes(S.best.coutTotal) && text.includes(S.best.delai), 'the lowest cost and the shortest delay are named');
+    assert.equal(/éligible\b/i.test(text.replace(/non confirmée|Confirmée par vous|Éligibilité/gi, '')), false, 'never shown as eligible');
+    await b.ev("document.querySelector('#public-schemes-result').scrollIntoView()");
+    await b.shot('comparateur-dispositifs');
+  });
+  test('D8 — conventional credit, Murabaha and Ijara side by side: the contractual price, the total paid and the ownership', async () => {
+    const I = fr.business.tools.islamic;
+    await b.goto(`${site.url}/pro/outils`);
+    assert.ok(await b.waitFor("!!document.querySelector('#business-simulators')", 'the simulators', 25_000));
+    assert.ok(await b.click(fr.business.tools.sim.modes.compare));
+    assert.ok(await b.waitFor("!!document.querySelector('#comparator-code')", 'the comparator list', 10_000));
+    assert.ok(await setSelect('#comparator-code', 'islamicCompare'));
+    assert.ok(await b.waitFor("!!document.querySelector('#islamic-compare')", 'the form', 10_000));
+    await b.type('#ic-amount', '1000000');
+    await b.type('#ic-contribution', '200000');
+    await b.type('#ic-months', '60');
+    await b.type('#ic-rate', '6');
+    await b.type('#ic-c-fees', '1');
+    await b.type('#ic-margin', '120000');
+    await b.type('#ic-m-fees', '1');
+    await b.type('#ic-rent', '16000');
+    await b.type('#ic-purchase', '10000');
+    await b.type('#ic-j-fees', '1');
+    assert.ok(await b.ev("(() => { document.querySelector('#islamic-compare button[type=submit]').click(); return true; })()"));
+    assert.ok(await b.waitFor("!!document.querySelector('#islamic-compare-result table')", 'the comparison', 10_000));
+    const text = await b.ev("document.querySelector('#islamic-compare-result').textContent");
+    const digits = text.replace(/\D/g, '');
+    assert.ok(digits.includes('92000000'), 'the contractual price of the Murabaha, 920 000');
+    assert.ok(digits.includes('92800000'), 'the total paid with the Murabaha, 928 000');
+    assert.ok(digits.includes('97800000'), 'the total paid with the Ijara, 978 000');
+    assert.ok(text.includes(I.ownership.lessorUntilTransfer), 'the lessor owns the asset during the lease');
+    assert.ok(text.includes(I.best.coutTotal), 'the lowest total is named');
+    await b.ev("document.querySelector('#islamic-compare-result').scrollIntoView()");
+    await b.shot('comparateur-conventionnel-islamique');
+  });
+});

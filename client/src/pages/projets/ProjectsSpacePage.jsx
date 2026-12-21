@@ -17,6 +17,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import { CurrencySelect } from '../../components/fincludia/BusinessFields.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { Expense, FundingPlan, Milestone, NewExpense, NewMilestone, ProjectReport, Shares } from '../entreprise/Diaspora.jsx';
+import ProjectGuests from '../entreprise/ProjectGuests.jsx';
 import { ProjectFx } from '../entreprise/ProjectFx.jsx';
 import { ProjectRisksSection } from '../entreprise/ProjectRisks.jsx';
 import { invoicingError } from '../entreprise/Invoicing.jsx';
@@ -452,6 +453,7 @@ function Dashboard({ project, org, has, run, members, lang }) {
       {has('funding') && <FundingPlan project={project} base={base} manage={manage} run={run} />}
       {has('fx') && <ProjectFx project={project} base={base} contribute={contribute} run={run} />}
       {manage && <Shares project={project} members={members} base={base} run={run} />}
+      {manage && <ProjectGuests base={base} />}
     </section>
   );
 }

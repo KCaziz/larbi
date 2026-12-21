@@ -161,6 +161,17 @@ function StockSheet({ actions }) {
               })}
             </tbody>
           </table>
+          <p className="inv-muted inv-note">
+            {t('investLab.sourcesLine', { date: s.arreteLe })}{' '}
+            {s.sources.map((src, i) => (
+              <span key={src.url}>
+                {i > 0 && ' · '}
+                <a href={src.url} target="_blank" rel="noopener noreferrer">
+                  {src.label}
+                </a>
+              </span>
+            ))}
+          </p>
           {s.actions.length > 0 && (
             <ul className="trade-pieces">
               {s.actions.map((a) => (

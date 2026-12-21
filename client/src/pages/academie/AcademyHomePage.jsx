@@ -84,6 +84,11 @@ export default function AcademyHomePage() {
           </section>
         )}
         <p className="academy-more">
+          <Link to="/academie/budget-lab">
+            {t('academyHome.budgetLabLink')} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </p>
+        <p className="academy-more">
           <Link to="/academie/formation">
             {t('academyHome.allCatalogue', { count: v.totalFormations })} <ArrowRight size={16} aria-hidden="true" />
           </Link>

@@ -4597,7 +4597,8 @@
       "years_other": "{{count}} years",
       "how": "Each month, the interest (yearly rate ÷ 12) is added to the amount and earns in turn. Simple interest: computed on the starting amount only. A teaching example, from the rate written for this support, never a real quote.",
       "boughtThisMonth": "Bought this month: the first interest is added at the end of the first month. Here is what would follow:"
-    }
+    },
+    "stalePrice": "Old price: a more recent price exists ({{month}}). No order is executed."
   },
   "spaces": {
     "title": "Together",
@@ -6594,7 +6595,8 @@
         "bilateral": "Bilateral agreement"
       },
       "ifuMicro": "Micro-import IFU (0.5% at clearance)",
-      "tripCeiling": "The goods of this trip exceed 1,800,000 DA, the micro-import limit."
+      "tripCeiling": "The goods of this trip exceed 1,800,000 DA, the micro-import limit.",
+      "officialStale": "This official rate is {{days}} days old: check it before using it."
     },
     "dia": {
       "projectsTitle": "Projects followed from abroad",
@@ -6826,7 +6828,45 @@
           "cashNegative": "When does my cash go below zero?",
           "overdue": "What is overdue?",
           "stock": "What is my stock worth?",
-          "budget": "Am I over budget?"
+          "budget": "Am I over budget?",
+          "margin": "What is my margin?",
+          "runway": "How many months can I hold on?",
+          "breakEven": "What is my break-even point?",
+          "bfr": "Why is my working capital rising?",
+          "mrr": "What is my MRR?",
+          "threshold": "Am I close to a threshold?",
+          "provision": "How much should I set aside?",
+          "deadlines": "Prepare my next deadline",
+          "forecast": "13-week forecast",
+          "whoOwes": "Which invoice to chase?",
+          "projectBudget": "How much is left to spend?",
+          "projectMilestones": "How far along are my milestones?",
+          "projectProofs": "Which payments are not justified?",
+          "exchange": "What is the currency impact?",
+          "goCreate": "How do I set up my business?",
+          "goFinancing": "Compare financing",
+          "goCrowdfunding": "Crowdfunding",
+          "goPassport": "Prepare my passport",
+          "goInvoice": "I want to invoice",
+          "goPurchasing": "When should I order?",
+          "goProject": "Create a project",
+          "goDocuments": "Which documents are needed?",
+          "goImport": "Import my file",
+          "goReport": "Create my monthly report",
+          "goClosing": "Close the month",
+          "goPayroll": "Payroll",
+          "goLeave": "Who is available?",
+          "goTrade": "Foreign trade",
+          "goWatch": "Regulatory watch",
+          "goAccounting": "Accounting",
+          "goTeam": "Team",
+          "goPilot": "Where is my cash?",
+          "goProduction": "Production and unit cost",
+          "goRisks": "Debt and risks",
+          "lost": "I am lost",
+          "goCredit": "Business loan and capacity",
+          "goLeasing": "Leasing, ijara and murabaha",
+          "goStockPlace": "Warehouses and stockouts"
         },
         "needs": {
           "client": "Which client do you mean?",
@@ -6843,7 +6883,52 @@
           "overdue": "{{count}} overdue invoice(s), for {{amount}}.",
           "stock": "Your stock is worth {{value}} at the cost of its lots.",
           "budget": "Gap to the {{month}} budget: {{gap}} (positive: over)."
-        }
+        },
+        "leads": {
+          "margin": "Here is your margin and what it is made of. It is computed from your invoices and the purchases you entered.",
+          "runway": "Here is your runway: the available cash divided by your monthly net spending.",
+          "breakEven": "Here is your break-even point, computed from your fixed and variable costs.",
+          "bfr": "Here is the working capital and its two possible causes: how long your customers take to pay and what you pay your suppliers.",
+          "mrr": "Here is your monthly recurring revenue, from your active contracts.",
+          "threshold": "Here is where you stand against the ceiling of your status. The turnover used is what was collected, less credit notes and refunds.",
+          "provision": "Here is what to put aside: the indicative flat tax and the social contributions. These amounts are indicative.",
+          "deadlines": "Here is what falls in the next 30 days. The detail is in the tax and social calendar.",
+          "forecast": "Here is your 13-week cash forecast.",
+          "whoOwes": "Here are the overdue invoices to chase first: the largest amounts first.",
+          "projectBudget": "Here is what is left of your projects’ budget, with the gap and what still has to be financed.",
+          "projectMilestones": "Here is the progress of your projects and those that are late.",
+          "projectProofs": "Here is the share of your projects’ spending that is justified, and what is left to justify.",
+          "exchange": "Here is what your business has at stake in foreign currencies. To simulate a move, open the exchange comparator.",
+          "goCreate": "The set-up steps are in the business record.",
+          "goFinancing": "Financing solutions are compared in the Financing part.",
+          "goCrowdfunding": "Crowdfunding is in the Financing part.",
+          "goPassport": "The financial passport is prepared in the Financing part.",
+          "goInvoice": "Invoices are created in the Sales part.",
+          "goPurchasing": "Purchases and orders are in their part.",
+          "goProject": "Projects are created in the Projects part.",
+          "goDocuments": "The documents and the list of what is missing are in the Documents part.",
+          "goImport": "File imports are in the Documents and imports part.",
+          "goReport": "Reports are prepared in the Reports part.",
+          "goClosing": "Closing is done in the Accounting part.",
+          "goPayroll": "Payroll is in its part.",
+          "goLeave": "Leave and availability are in the Staff part.",
+          "goTrade": "Import-export operations, their costs, Incoterms and documents are in their part.",
+          "goWatch": "The regulatory watch is in its part.",
+          "goAccounting": "Accounting is in its part.",
+          "goTeam": "The team, the invitations and the journal are in their part.",
+          "goPilot": "Cash is followed in the Budget and cash part.",
+          "goProduction": "Production, machines and unit cost are in their part.",
+          "goRisks": "Debt, hedging and risks are in their part.",
+          "lost": "Here are the parts of your space. Choose the one that matches what you want to do.",
+          "goCredit": "The business loan and repayment capacity are in the Financing part.",
+          "goLeasing": "Leasing, ijara and murabaha are compared in the Financing part.",
+          "goStockPlace": "Warehouses, stock levels and stockouts are in the Stock part."
+        },
+        "open": "Open “{{part}}”",
+        "notFollowed": "This figure is not followed in your space for now.",
+        "noneToChase": "No overdue invoice to chase.",
+        "forecastTension": "Your cash turns negative in week {{week}}; the lowest point is {{lowest}}.",
+        "forecastOk": "Your cash stays positive over the 13 weeks."
       },
       "search": {
         "title": "Search",
@@ -6856,7 +6941,11 @@
           "operation": "Operation",
           "item": "Item",
           "project": "Project",
-          "holding": "Patrimony"
+          "holding": "Patrimony",
+          "purchaseOrder": "Purchase order",
+          "salesOrder": "Sales order",
+          "risk": "Risk",
+          "formula": "Calculation"
         }
       },
       "sim": {
@@ -6865,7 +6954,8 @@
         "modes": {
           "simulate": "Simulate",
           "compare": "Compare",
-          "catalogue": "All simulators by profile"
+          "catalogue": "All simulators by profile",
+          "formulas": "Calculations"
         },
         "choose": "Simulator",
         "run": "Compute",
@@ -7226,7 +7316,740 @@
         "twoSuppliers": "Two suppliers",
         "receivablesFinancing": "Two invoice financing offers",
         "twoLoans": "Two loans",
-        "investOptions": "Renovate, acquire or subcontract"
+        "investOptions": "Renovate, acquire or subcontract",
+        "fundingChoice": "Own funds, loan or grant",
+        "transferChannels": "Transfer channels to Algeria",
+        "projectModes": "Project in Algeria: ways of carrying it out",
+        "needOrientation": "Orientation of a financing need",
+        "publicSchemes": "Solutions and public schemes",
+        "islamicCompare": "Conventional credit or Islamic finance",
+        "offersCompare": "Compare documented offers",
+        "stockMethods": "Stock: FIFO or weighted average (CMUP)",
+        "stockLayouts": "Stocks: central, per site or held by the supplier"
+      },
+      "funding": {
+        "intro": "Compare the three ways of financing the same sum, over the same horizon and in the same currency. Every figure is your own assumption: this comparison is not a firm offer and does not replace the view of the body concerned.",
+        "shared": "Same sum, same horizon",
+        "amount": "Sum to finance",
+        "months": "Horizon (months)",
+        "opportunityRate": "Yearly return this money would earn elsewhere",
+        "dilution": "Share of the capital given to a partner (leave empty for your own funds)",
+        "valuation": "Value of the company after the contribution",
+        "annualRate": "Yearly rate of the loan",
+        "feesRate": "Arrangement fees (share of the sum)",
+        "insuranceRate": "Insurance (per year, share of the sum)",
+        "guarantee": "Guarantee required",
+        "grantShare": "Share of the sum covered by the grant",
+        "delayMonths": "Delay before receiving the grant (months)",
+        "reportingMonths": "Length of the follow-up required (months)",
+        "option": {
+          "own": "Your own funds",
+          "partner": "A partner's contribution",
+          "credit": "Loan",
+          "subvention": "Grant"
+        },
+        "group": {
+          "cash": "Cash",
+          "cost": "Cost",
+          "control": "Control and obligations",
+          "dossier": "File to build",
+          "risks": "Risks"
+        },
+        "row": {
+          "decaisseAuDepart": "Out of your pocket at the start",
+          "mensualite": "Monthly instalment",
+          "totalDecaisse": "Total out of your pocket over the horizon",
+          "fondsObtenus": "Funds obtained",
+          "delai": "Delay before receipt",
+          "aPrefinancer": "To advance meanwhile",
+          "coutTotal": "Total cost",
+          "frais": "Fees",
+          "interets": "Interest",
+          "assurance": "Insurance",
+          "opportunite": "Return given up",
+          "valeurCedee": "Value of the share given",
+          "tauxAnnuelSimple": "Average yearly cost (simple)",
+          "dilution": "Share of the capital given",
+          "garantie": "Guarantee given",
+          "obligations": "Obligations",
+          "pieces": "Documents usually asked",
+          "risques": "Points of care"
+        },
+        "lowest": "lowest",
+        "note": "Same horizon for the three: {{amount}} months. « Lowest » is the smallest value among those that can be computed; it is not a recommendation. An amount « not computed » lacks a piece of information you have not entered.",
+        "warning": {
+          "amountAndHorizonRequired": "Enter the sum to finance and the horizon.",
+          "valuationMissing": "Without the value of the company, the cost of the share given is not computed.",
+          "opportunityRateMissing": "Without a reference return, the cost of your own funds is not computed.",
+          "dilutionAboveOne": "The share given exceeds 100 %.",
+          "loanRateMissing": "Without a rate, the cost of the loan and the instalment are not computed.",
+          "grantShareMissing": "Without the share covered, the grant is not valued.",
+          "grantShareOutOfRange": "The share covered must be between 0 and 100 %."
+        },
+        "obligation": {
+          "shareholderRights": "Partner's rights (vote, information, exit)",
+          "repaymentSchedule": "Repayment schedule",
+          "guaranteeGiven": "Guarantee given",
+          "useOfFundsControl": "Control of the use of the funds",
+          "periodicReporting": "Periodic reports"
+        },
+        "document": {
+          "originOfFunds": "Origin of the funds",
+          "transferProof": "Proof of the transfer",
+          "ownerStatement": "Owner's statement",
+          "shareholderAgreement": "Shareholders' agreement",
+          "capitalIncrease": "Capital increase",
+          "businessPlan": "Business plan",
+          "financialStatements": "Financial statements",
+          "guaranteeDeeds": "Guarantee deeds",
+          "identityAndStatus": "Identity and status of the company",
+          "quotations": "Quotations",
+          "eligibilityFile": "Eligibility file",
+          "proofOfOwnShare": "Proof of your share",
+          "useReport": "Report on the use of the funds"
+        },
+        "risk": {
+          "liquidityDrain": "Your cash is tied up",
+          "noSharedRisk": "You carry the risk alone",
+          "controlLoss": "Loss of control",
+          "valuationDispute": "Disagreement on the value",
+          "exitClauses": "Exit clauses to negotiate",
+          "repaymentWhateverTheResult": "Repayment due whatever the result",
+          "guaranteeCalled": "The guarantee can be called",
+          "variableRate": "Rate sometimes adjustable",
+          "earlyRepaymentFees": "Fees on early repayment",
+          "lateOrRefused": "Refusal or late payment",
+          "clawback": "Repayment required if the conditions are not met",
+          "reportingBurden": "Follow-up and supporting documents",
+          "needToPrefinance": "You advance the sum meanwhile"
+        }
+      },
+      "transfer": {
+        "intro": "Compare transfer channels for the same amount, the same day and the same recipient. Each channel is a quote you document: its fees, its dated and sourced rate, its delay, its published restrictions. FINCLUDIA moves no funds, stores nothing and invents no fee, rate or ceiling: without a dated and sourced rate, the net amount stays « not computed ».",
+        "shared": "Same amount, same day, same recipient",
+        "amount": "Amount sent",
+        "sendCurrency": "Sending currency",
+        "receiveCurrency": "Currency received",
+        "transferDate": "Day of the transfer",
+        "referenceRate": "Reference rate of the day (to measure the real cost)",
+        "referenceRateDate": "Date of the reference rate",
+        "channel": "Channel {{n}}",
+        "label": "Name of the channel",
+        "kind": "Kind",
+        "kinds": {
+          "bank": "Bank",
+          "postal": "Post office",
+          "operator": "Transfer operator",
+          "other": "Other"
+        },
+        "feeFixed": "Fixed fees ({{currency}})",
+        "feeRate": "Proportional fees (%)",
+        "rate": "Rate: {{receive}} received for 1 {{send}}",
+        "rateDate": "Date of the rate",
+        "rateSource": "Source of the rate (grid, site, branch…)",
+        "delayDays": "Announced delay (days)",
+        "maxAmount": "Ceiling published by the channel",
+        "restrictions": "Published restrictions (documents, domiciliation…)",
+        "addChannel": "Add a channel",
+        "removeChannel": "Remove this channel",
+        "row": {
+          "net": "Net amount received (theoretical)",
+          "fees": "Total fees",
+          "feesDetail": "of which",
+          "totalCost": "Total cost against the reference rate",
+          "rate": "Rate used",
+          "rateSource": "Source of the rate",
+          "delay": "Delay",
+          "ceiling": "Ceiling",
+          "restrictions": "Published restrictions",
+          "warnings": "To check"
+        },
+        "feesDetail": "fixed {{fixed}} · proportional {{share}}",
+        "best": {
+          "netRecu": "highest",
+          "frais": "lowest",
+          "delai": "shortest"
+        },
+        "note": "Theoretical amounts, computed from what you entered. No transfer is made and nothing is stored. The exchange rules that apply (foreign-currency accounts, supporting documents) are to be checked with your bank; « highest » or « lowest » is not a recommendation.",
+        "warning": {
+          "amountDateAndChannelsRequired": "Enter the amount, the day and at least one channel.",
+          "referenceRateNotDated": "The reference rate has no date.",
+          "feesNotGiven": "No fee entered: the net amount ignores the fees.",
+          "rateMissing": "No rate: the net amount is not computed.",
+          "rateNotDated": "Rate without a date: the net amount is not computed.",
+          "rateNotSourced": "Rate without a source: the net amount is not computed.",
+          "rateAfterTransfer": "The date of the rate is after the day of the transfer: the net amount is not computed.",
+          "rateStale": "Rate older than 7 days: update it before deciding.",
+          "feesExceedAmount": "The fees exceed the amount sent.",
+          "aboveCeiling": "The amount exceeds the published ceiling: this channel is not compared.",
+          "restrictionsNotGiven": "No restriction entered: check the conditions with the channel."
+        }
+      },
+      "modes": {
+        "intro": "Compare several ways of carrying out the same project in Algeria. Each scenario rests on a quote you document: reference, date, provider, guarantees, delay. The expected progress follows a straight line over the announced duration — it is an assumption. This comparison is not personalised investment advice and stores nothing.",
+        "shared": "The same project",
+        "currency": "Currency of the project",
+        "budget": "Reference budget",
+        "startDate": "Start of the works",
+        "checkMonth": "Expected progress after (months)",
+        "scenario": "Scenario {{n}}",
+        "label": "Name of the scenario",
+        "mode": "Way of carrying it out",
+        "provider": "Provider",
+        "modes": {
+          "direct": "Lot by lot, with several firms",
+          "turnkey": "Turnkey, a single provider",
+          "delegated": "Entrusted to a local agent",
+          "other": "Other"
+        },
+        "quoteAmount": "Amount of the quote",
+        "quoteCurrency": "Currency of the quote",
+        "rate": "Rate: {{to}} for 1 {{from}}",
+        "rateDate": "Date of the rate",
+        "rateSource": "Source of the rate",
+        "quoteRef": "Reference of the quote",
+        "quoteDate": "Date of the quote",
+        "quoteValidUntil": "Quote valid until",
+        "supervisionRate": "Supervision and project management (% of the quote)",
+        "contingencyRate": "Contingency (% of the quote)",
+        "otherCosts": "Other costs",
+        "durationMonths": "Announced duration (months)",
+        "advanceRate": "Advance paid (% of the total)",
+        "retentionRate": "Retention (% of the payments)",
+        "guaranteeRate": "Share of the advance covered by a bank guarantee (%)",
+        "addScenario": "Add a scenario",
+        "removeScenario": "Remove this scenario",
+        "group": {
+          "cost": "Cost",
+          "delay": "Delay and expected progress",
+          "guarantees": "Guarantees",
+          "quote": "Quote",
+          "risks": "Points of care"
+        },
+        "row": {
+          "quote": "Quote",
+          "supervision": "Supervision and project management",
+          "contingency": "Contingency",
+          "other": "Other costs",
+          "total": "Total cost",
+          "gapBudget": "Gap with the reference budget",
+          "gapCheapest": "Gap with the cheapest",
+          "duration": "Duration",
+          "end": "Planned end",
+          "progress": "Expected progress",
+          "paid": "Already paid at that point",
+          "remaining": "Left to pay",
+          "advance": "Advance",
+          "unguaranteed": "Advance not covered by a guarantee",
+          "retention": "Total retention",
+          "quoteRef": "Reference and date",
+          "provider": "Provider",
+          "risks": "Depending on the way chosen",
+          "warnings": "To check"
+        },
+        "best": {
+          "coutTotal": "cheapest",
+          "delai": "shortest",
+          "exposition": "least exposed"
+        },
+        "note": "Assumptions: progress in a straight line over the announced duration; payments proportional to progress after the advance; retention taken on every payment. « Cheapest », « shortest » and « least exposed » name the lowest computable value; it is not a recommendation.",
+        "risk": {
+          "coordinationOnYou": "You coordinate the firms",
+          "qualityControlOnYou": "Quality control is on you",
+          "delaysAcrossLots": "A delay on one lot delays the others",
+          "singleProviderDependence": "Dependence on a single provider",
+          "lessVisibilityOnCosts": "Less visibility on the detail of the costs",
+          "changeOrdersPricedByProvider": "Extra works are priced by the provider",
+          "trustInTheDelegate": "Trust placed in the agent",
+          "remoteFollowUp": "Remote follow-up to organise",
+          "proofOfSpending": "Proof of spending to require",
+          "followUpToDefine": "Follow-up to define"
+        },
+        "warning": {
+          "startAndScenariosRequired": "Enter the start of the works and at least one scenario.",
+          "quoteMissing": "No quote amount: the cost is not computed.",
+          "rateMissing": "Quote in a foreign currency without a rate: the cost is not computed.",
+          "rateNotDated": "Rate without a date: the cost is not computed.",
+          "rateNotSourced": "Rate without a source: the cost is not computed.",
+          "quoteUnverifiable": "Quote without a reference or a date: it cannot be checked.",
+          "quoteExpiredAtStart": "The quote expires before the works start.",
+          "providerNotNamed": "Provider not named.",
+          "durationMissing": "No duration: the delay and the progress are not computed.",
+          "advanceNotFullyGuaranteed": "Part of the advance is not covered by a guarantee."
+        }
+      },
+      "orient": {
+        "intro": "Say why you need money, how much and for how long: you get the families of solutions that fit, explained, with what each one asks and how ready your dossier is. No commercial offer is assumed: the indicative cost is only computed if you give a rate yourself. Nothing is stored.",
+        "need": "Nature of the need",
+        "needNone": "I don't know yet",
+        "needs": {
+          "receivable": "An invoice waiting to be paid (receivable)",
+          "stock": "Build or renew a stock",
+          "capex": "Buy equipment or invest",
+          "growth": "Finance the growth of the activity",
+          "cashGap": "A temporary cash gap"
+        },
+        "amount": "Amount needed",
+        "months": "Duration of the need (months)",
+        "annualRate": "Annual rate considered (%)",
+        "annualRateHint": "No rate is assumed: enter the one of an offer you received.",
+        "documents": "Documents already gathered",
+        "submit": "Orient",
+        "questionsTitle": "To orient you, first answer these questions:",
+        "questions": {
+          "why": "Why do you need financing: an invoice to collect, a stock, equipment, growth or a cash gap?",
+          "amount": "How much do you need?",
+          "duration": "For how many months?",
+          "documents": "Which documents do you already have: statutes, accounts, quotes, invoices, bank statements?"
+        },
+        "readiness": "Readiness of the dossier",
+        "missingList": "to gather",
+        "conditionsTitle": "What this solution usually asks",
+        "piecesTitle": "Documents usually asked",
+        "available": "available",
+        "missing": "to gather",
+        "cost": {
+          "instalment": "Estimated instalment",
+          "interest": "Estimated interest",
+          "total": "Total to repay",
+          "none": "Cost not computed: it depends on an offer you have to document."
+        },
+        "warning": {
+          "amountMissing": "Enter the amount to estimate a cost.",
+          "durationMissing": "Enter the duration to estimate a cost.",
+          "rateNotGiven": "No rate entered: the cost is not estimated.",
+          "noRateToApply": "This type of solution has no rate to apply here: ask for a priced offer."
+        },
+        "note": "This orientation is a starting point, not an offer or personalised advice. The real conditions are checked with each body or institution.",
+        "export": "Export the list of documents (CSV)",
+        "exportHead": {
+          "family": "Solution",
+          "document": "Document",
+          "status": "Status"
+        },
+        "families": {
+          "receivableFinancing": {
+            "name": "Financing of invoices to collect",
+            "text": "You get an advance on issued invoices not yet paid, while waiting for your buyer to settle."
+          },
+          "stockFinancing": {
+            "name": "Stock financing",
+            "text": "A credit tied to buying or renewing goods, repaid as the stock is sold."
+          },
+          "investmentLoan": {
+            "name": "Investment loan",
+            "text": "A medium or long-term loan to buy equipment or grow the activity, repaid in instalments."
+          },
+          "leasing": {
+            "name": "Leasing",
+            "text": "A lessor buys the asset and rents it to you; you pay rents set by contract."
+          },
+          "islamicFinancing": {
+            "name": "Islamic finance",
+            "text": "A financing backed by an asset (for example murabaha or ijara), with a price or rent agreed up front."
+          },
+          "publicScheme": {
+            "name": "Public support scheme",
+            "text": "A public body may support the creation or development of an activity under conditions. Compare them in « Solutions and public schemes »."
+          },
+          "treasuryCredit": {
+            "name": "Cash credit",
+            "text": "A short credit covering a gap between your payments and your receipts."
+          },
+          "ownFundsOrPartner": {
+            "name": "Own funds or a partner",
+            "text": "You bring your own money or bring in a partner: no repayment schedule, but control is sometimes shared."
+          }
+        },
+        "conditions": {
+          "customerQuality": "Your buyer's payment record matters",
+          "invoiceNotDisputed": "The invoice must not be disputed",
+          "stockAsGuarantee": "The stock can serve as a guarantee",
+          "seasonalCycle": "Repayment follows the rhythm of your sales",
+          "personalContribution": "A personal contribution is usually expected",
+          "guaranteeRequested": "A guarantee is usually asked",
+          "financedAssetPledged": "The financed asset can be pledged",
+          "assetStaysWithLessor": "The asset stays the lessor's property during the contract",
+          "rentsFixedByContract": "Rents are set by contract",
+          "assetBasedStructure": "The financing rests on a real asset",
+          "priceAgreedUpFront": "The price or rent is agreed from the start",
+          "eligibilityToConfirm": "Eligibility is confirmed with the body",
+          "conditionsAtTheSource": "Amounts and conditions to read at the source, they change",
+          "shortTermOnly": "Short duration only",
+          "repaymentFromCashFlow": "Repaid from your current receipts",
+          "noRepaymentSchedule": "No repayment schedule",
+          "controlMayBeShared": "Control of the company may be shared"
+        },
+        "docs": {
+          "identityAndStatus": "Identity and statutes",
+          "financialStatements": "Financial statements",
+          "businessPlan": "Development plan",
+          "quotations": "Quotes",
+          "invoicesIssued": "Issued invoices",
+          "stockInventory": "Stock inventory",
+          "bankStatements": "Bank statements",
+          "taxClearance": "Up-to-date tax position",
+          "guaranteeDeeds": "Guarantee deeds",
+          "originOfFunds": "Origin of funds",
+          "eligibilityFile": "Eligibility file"
+        }
+      },
+      "schemes": {
+        "intro": "Compare up to three schemes or offers (ANADE, ANGEM, CNAC, AAPI, a bank…). You document them yourself: conditions, ceiling, contribution, rate, guarantee, delay, documents and above all the source with its date. FINCLUDIA assumes no amount and no condition: they change and are read from the body itself. An eligibility is never shown as acquired until you have confirmed it. Nothing is stored.",
+        "amount": "Amount needed",
+        "months": "Duration of the financing (months)",
+        "scheme": "Scheme {{n}}",
+        "label": "Name of the scheme or offer",
+        "organism": "Body",
+        "organisms": {
+          "anade": "ANADE — National agency for the support and development of entrepreneurship (ex-NESDA)",
+          "angem": "ANGEM — National microcredit management agency",
+          "cnac": "CNAC — National unemployment insurance fund",
+          "aapi": "AAPI — Algerian investment promotion agency",
+          "bank": "Bank or financial institution",
+          "other": "Other"
+        },
+        "source": "Source consulted",
+        "sourceDate": "Date consulted",
+        "ceiling": "Financing ceiling",
+        "personalShare": "Personal contribution asked (% of the need)",
+        "annualRate": "Annual rate (%)",
+        "feesRate": "Arrangement fees (% of the financing)",
+        "guarantee": "Guarantee asked",
+        "delayDays": "Time to an answer (days)",
+        "conditions": "Conditions",
+        "documents": "Documents asked",
+        "eligibilityConfirmed": "I confirmed my eligibility with the body",
+        "add": "Add a scheme",
+        "remove": "Remove this scheme",
+        "days": "{{count}} d",
+        "group": {
+          "need": "The need",
+          "cost": "The cost",
+          "source": "Source and conditions"
+        },
+        "row": {
+          "coverage": "Share of the need covered",
+          "ceiling": "Ceiling",
+          "personal": "Personal contribution",
+          "instalment": "Instalment",
+          "interest": "Interest",
+          "fees": "Fees",
+          "total": "Total cost (interest + fees)",
+          "guarantee": "Guarantee",
+          "delay": "Time to an answer",
+          "eligibility": "Eligibility",
+          "source": "Source",
+          "conditions": "Conditions",
+          "documents": "Documents",
+          "warnings": "To check"
+        },
+        "best": {
+          "couverture": "widest",
+          "apport": "lowest",
+          "coutTotal": "lowest",
+          "delai": "shortest"
+        },
+        "eligibility": {
+          "confirmee": "Confirmed by you with the body",
+          "non_confirmee": "Not confirmed"
+        },
+        "warning": {
+          "sourceMissing": "Source not given: this scheme is not ranked.",
+          "sourceNotDated": "Source without a date: this scheme is not ranked.",
+          "sourceInFuture": "The date of the source is in the future: this scheme is not ranked.",
+          "sourceStale": "Old source (over 90 days): check it is still valid.",
+          "eligibilityNotConfirmed": "Eligibility not confirmed: do not take it for granted.",
+          "conditionsNotGiven": "Conditions not filled in.",
+          "documentsNotGiven": "Documents not filled in.",
+          "ceilingBelowNeed": "The ceiling is below the need: part has to be financed otherwise.",
+          "rateNotGiven": "No rate entered: the cost is not computed."
+        },
+        "note": "The ranking is neutral: « widest », « lowest » and « shortest » name the best value on one criterion, among the schemes whose source is given and dated. It is not a recommendation or a promise of approval."
+      },
+      "islamic": {
+        "intro": "Compare, for the same asset, the same duration and the same contribution, a conventional credit, a murabaha (the price of the asset and the bank's margin are fixed in the contract) and an ijara (you rent the asset, and it becomes yours at the end if the contract says so). An Islamic offer is not an interest rate: it reads as a contractual price or a rent, and the screen does not convert it into a rate. This comparison is not a firm offer and stores nothing.",
+        "shared": "The same asset, the same duration",
+        "amount": "Price of the asset",
+        "contribution": "Personal contribution paid up front",
+        "months": "Duration (months)",
+        "option": {
+          "conventional": "Conventional credit",
+          "murabaha": "Murabaha",
+          "ijara": "Ijara (lease with final purchase)"
+        },
+        "rate": "Annual rate (%)",
+        "fees": "Arrangement fees (% of the financing)",
+        "insurance": "Insurance (% a year of the financing)",
+        "margin": "Bank's margin, fixed in the contract",
+        "rent": "Monthly rent",
+        "purchase": "Final purchase price (if the contract says so)",
+        "group": {
+          "cash": "What has to be paid",
+          "cost": "The cost",
+          "calendar": "The payment calendar",
+          "control": "Ownership, documents and risks"
+        },
+        "row": {
+          "cashInitial": "To pay up front (contribution + fees)",
+          "instalment": "Instalment or rent",
+          "price": "Contractual price",
+          "total": "Total paid over the duration",
+          "financingCost": "Cost of the financing (total − amount financed)",
+          "calendar": "Paid each year",
+          "ownership": "Ownership of the asset",
+          "documents": "Documents usually asked",
+          "risks": "Points of care",
+          "warnings": "To check"
+        },
+        "best": {
+          "cashInitial": "lowest",
+          "mensualite": "lowest",
+          "coutTotal": "lowest"
+        },
+        "year": "Year {{n}}",
+        "ownership": {
+          "buyerFromStart": "You own the asset from the start",
+          "buyerAfterSale": "You become the owner when the bank sells it to you, before the payments",
+          "lessorUntilTransfer": "The lessor stays the owner until the transfer set in the contract"
+        },
+        "docs": {
+          "identityAndStatus": "Identity and statutes",
+          "financialStatements": "Financial statements",
+          "businessPlan": "Development plan",
+          "quotations": "Quote for the asset",
+          "guaranteeDeeds": "Guarantee deeds",
+          "purchasePromise": "Purchase promise",
+          "leaseContract": "Lease contract"
+        },
+        "risk": {
+          "variableOrFixedRate": "Fixed or variable rate: the cost may change",
+          "lateInterest": "Late interest may be added",
+          "collateralCalled": "The guarantee may be seized on default",
+          "earlyRepaymentFees": "Fees may apply to an early repayment",
+          "priceFixedForGood": "The price is fixed once and for all",
+          "lateTermsInContract": "The consequences of a delay are in the contract: read them",
+          "assetRiskWithBuyer": "The risk on the asset is usually yours",
+          "compareLikeForLike": "Compare the same fees and the same duration across the offers",
+          "assetStaysWithLessor": "The asset is not yours during the lease",
+          "purchaseAtEndToConfirm": "The final purchase must be planned and priced in the contract",
+          "maintenanceClauses": "Who pays for maintenance and insurance: to check",
+          "rentRevisionClause": "The rent may be revised: to check"
+        },
+        "warning": {
+          "noStandardRate": "No interest rate here: this cost comes from a price or a rent set in the contract.",
+          "rateNotGiven": "No rate entered: the cost is not computed.",
+          "feesNotGiven": "Fees not entered: they are not counted.",
+          "marginNotGiven": "No margin entered: the contractual price is not computed.",
+          "rentNotGiven": "No rent entered: the cost is not computed.",
+          "purchasePriceNotGiven": "No final purchase price entered: it is not counted."
+        },
+        "notCalculable": "Enter the price of the asset, the duration and a contribution below the price.",
+        "note": "Same asset, same duration, same contribution for the three. The ranking is neutral: « lowest » names the lowest value on one criterion, without presuming what the bank will accept. It is not a recommendation. Islamic contracts are read by the bank and, if needed, by its compliance committee."
+      },
+      "offers": {
+        "intro": "Compare up to four offers you have noted yourself (quote, published price). The cost over the period is the arithmetic of what you type: nothing comes from the application. An offer with no dated source is not ranked.",
+        "kind": "Kind of offers",
+        "kinds": {
+          "payment": "Payment / card solutions",
+          "financing": "Supplier or invoice financing",
+          "training": "Trainings",
+          "invoicing": "Invoicing models",
+          "software": "Accounting software",
+          "erp": "ERP by feature",
+          "crowdfunding": "Approved crowdfunding providers",
+          "brokers": "Brokers by field",
+          "rates": "Professional rates and services",
+          "pricing": "Subscription or unit price",
+          "acquisition": "Acquisition channels",
+          "logistics": "Logistic options of a trip"
+        },
+        "horizon": "Period compared (months)",
+        "units": "Number of units or operations over the period",
+        "unitsHint": "Useful if an offer charges per unit.",
+        "volume": "Business volume over the period ({{currency}})",
+        "volumeHint": "Useful if an offer takes a commission.",
+        "offerN": "Offer {{n}}",
+        "label": "Name of the offer",
+        "setup": "Set-up cost ({{currency}})",
+        "monthly": "Monthly cost ({{currency}})",
+        "unit": "Cost per unit ({{currency}})",
+        "commission": "Commission (%)",
+        "commitment": "Commitment (months)",
+        "source": "Source of the offer",
+        "sourceHint": "Quote, published price, official site…",
+        "sourceDate": "Date of the source",
+        "add": "Add an offer",
+        "remove": "Remove this offer",
+        "run": "Compare",
+        "best": {
+          "total": "lowest",
+          "setup": "lowest set-up",
+          "engagement": "shortest commitment"
+        },
+        "row": {
+          "item": "Item",
+          "setup": "Set-up cost",
+          "recurring": "Monthly costs over the period",
+          "units": "Per-unit costs",
+          "commission": "Commissions",
+          "total": "Total cost over the period",
+          "perMonth": "Average cost per month",
+          "commitment": "Commitment",
+          "source": "Source",
+          "warnings": "Points of attention"
+        },
+        "months": "{{count}} months",
+        "noSource": "No dated source",
+        "warnings": {
+          "unitsMissing": "number of units missing",
+          "volumeMissing": "business volume missing",
+          "sourceInFuture": "source date in the future",
+          "sourceOld": "source older than 90 days",
+          "unsourced": "not ranked: dated source missing",
+          "commitmentBeyondHorizon": "commitment longer than the period",
+          "notComputed": "cost not computed"
+        },
+        "toCheck": "To check before choosing",
+        "checks": {
+          "fees": "Hidden fees and termination fees",
+          "settlementDelay": "How long before the funds are paid out",
+          "termination": "The terms of termination",
+          "recourse": "Recourse against you on non-payment",
+          "guarantee": "The guarantees asked",
+          "advanceRate": "The share advanced on the amount",
+          "accreditation": "The body's approval",
+          "duration": "Length and pace",
+          "certificate": "The certificate delivered",
+          "compatibility": "Compatibility with your invoicing obligations",
+          "export": "Whether you can export your data",
+          "support": "Support and its language",
+          "localCompliance": "Compliance with local accounting and tax rules",
+          "modules": "The modules really included",
+          "approval": "The provider's approval or licence",
+          "campaignDuration": "The length of the campaign",
+          "domain": "The field covered",
+          "scope": "What the rate includes",
+          "revision": "How the rate is revised",
+          "expenses": "Additional expenses",
+          "commitment": "The commitment and its length",
+          "overage": "The cost beyond the plan",
+          "volume": "The volume really reachable",
+          "conversion": "The observed conversion rate",
+          "attribution": "How what comes from the channel is measured",
+          "transitTime": "The transit time",
+          "insurance": "Insurance of the goods",
+          "customs": "Who handles customs clearance"
+        },
+        "notAnOffer": "This comparator is neither an offer nor advice. The amounts come from what you typed; nothing is saved."
+      },
+      "stockm": {
+        "intro": "The same series of movements valued in FIFO (first in, first out) and in weighted average unit cost (CMUP). Nothing is saved.",
+        "openingQty": "Quantity in stock at the start",
+        "openingCost": "Unit cost at the start ({{currency}})",
+        "moveType": "Movement",
+        "in": "Entry",
+        "out": "Exit",
+        "quantity": "Quantity",
+        "unitCost": "Unit purchase cost ({{currency}})",
+        "add": "Add a movement",
+        "remove": "Remove this movement",
+        "run": "Compare",
+        "row": {
+          "item": "Item",
+          "gap": "Gap CMUP − FIFO",
+          "average": "Average unit cost",
+          "cogs": "Cost of sales",
+          "closingValue": "Closing stock value",
+          "closingQty": "Closing stock quantity"
+        },
+        "note": "The total (cost of sales + closing stock) is the same in both methods: only its split changes. The method chosen applies consistently from one year to the next."
+      },
+      "formulas": {
+        "intro": "One calculation at a time, one value per field: the result comes with its unit. A missing value is named and the result stays « not computed », never 0. Nothing is stored. The names of the calculations are given in French.",
+        "search": "Search a calculation",
+        "choose": "Calculation",
+        "pick": "Pick a calculation",
+        "hint": "A number (12 or 12.5), a date (2026-03-31), a list separated by semicolons (30;40;50), or a list of items as JSON.",
+        "compute": "Compute",
+        "notComputed": "not computed"
+      },
+      "stocklay": {
+        "intro": "Compare several ways of holding the same stock (one central warehouse, one stock per site, a stock held by the supplier…) on what you know: stock level, lead time, suppliers and costs. Nothing is invented, nothing is stored.",
+        "demand": "Annual demand (units)",
+        "demandHint": "The same for every scenario: same horizon, same currency.",
+        "scenarioN": "Scenario {{n}}",
+        "label": "Scenario name",
+        "layout": "Stock organisation",
+        "layouts": {
+          "central": "Central warehouse",
+          "perSite": "One stock per site",
+          "supplierHeld": "Stock held by the supplier",
+          "other": "Other"
+        },
+        "sites": "Number of sites",
+        "level": "Stock level (units)",
+        "levelHint": "The level held in EACH site: a central warehouse is one site.",
+        "unitCost": "Unit cost ({{currency}})",
+        "holding": "Yearly holding cost (% of the stock value)",
+        "lead": "Lead time (days)",
+        "suppliers": "Number of suppliers",
+        "orderQty": "Quantity per order",
+        "orderCost": "Cost of one order ({{currency}})",
+        "transport": "Transport per order ({{currency}})",
+        "fixed": "Yearly fixed costs of the place ({{currency}})",
+        "source": "Source of the figure",
+        "sourceHint": "Quote, contract, statement… without a dated source the figure is flagged.",
+        "sourceDate": "Source date",
+        "add": "Add a scenario",
+        "remove": "Remove this scenario",
+        "run": "Compare",
+        "notCalculable": "Enter the annual demand and at least one scenario to compare.",
+        "days": "{{count}} days",
+        "shortageNo": "No shortage over the lead time",
+        "shortageYes": "Shortage likely: {{count}} units short",
+        "best": {
+          "coutTotal": "lowest cost",
+          "couverture": "longest cover",
+          "manque": "fewest shortages"
+        },
+        "row": {
+          "item": "Criterion",
+          "value": "Stock value",
+          "holdingCost": "Holding cost",
+          "reorderCost": "Reordering cost",
+          "fixedCost": "Fixed costs",
+          "total": "Total yearly cost",
+          "cover": "Cover",
+          "shortage": "Shortage over the lead time",
+          "suppliers": "Suppliers",
+          "risks": "Risks",
+          "checks": "To check"
+        },
+        "risks": {
+          "oneSiteDownStopsAll": "one site: if it stops, everything stops",
+          "longerDeliveryToSites": "longer delivery to the sites",
+          "poolingLowersTotalStock": "a pooled stock can be lower overall",
+          "stockTiedUpInEachSite": "stock tied up in each site",
+          "imbalanceBetweenSites": "possible imbalance between sites",
+          "moreCountsAndWriteOffs": "more counts and write-offs to manage",
+          "dependenceOnTheSupplier": "dependence on the supplier",
+          "availabilityRestsOnTheContract": "availability rests on the contract",
+          "priceFollowsTheSupplier": "the price follows the supplier",
+          "followUpToDefine": "follow-up to define",
+          "singleSupplier": "single supplier"
+        },
+        "warnings": {
+          "stockLevelMissing": "stock level missing",
+          "unitCostMissing": "unit cost missing",
+          "holdingRateMissing": "holding rate missing",
+          "orderQuantityMissing": "order quantity missing",
+          "orderCostMissing": "order cost missing",
+          "leadTimeMissing": "lead time missing",
+          "sourceMissing": "dated source missing",
+          "suppliersMissing": "suppliers not given"
+        },
+        "note": "An indicative comparison on your own figures, at the same horizon and in the same currency: it is not a firm offer and recommends nothing. The lowest is named criterion by criterion."
       }
     },
     "g": {
@@ -10309,7 +11132,10 @@
         "duplicates": "{{n}} probable duplicate entry(ies) (same journal, date, amount and label): confirm or reject.",
         "suspense": "Suspense account 471 is not cleared ({{gap}}).",
         "bankNotReconciled": "Cash accounts never reconciled in the year: {{accounts}}.",
-        "monthsOpen": "{{n}} month(s) of the year are not closed."
+        "monthsOpen": "{{n}} month(s) of the year are not closed.",
+        "proofMissing": "{{n}} entry(ies) flagged « supporting piece required » with no validated piece linked.",
+        "regimeNotConfirmed": "The firm has not confirmed the regime yet: the return follows the regime the organisation declared.",
+        "regimeDiffers": "Regime confirmed by the firm “{{confirmed}}”, declared by the organisation “{{declared}}”."
       },
       "cycles": "Review by cycles ({{done}}/{{total}})",
       "cycleNames": {
@@ -10402,6 +11228,43 @@
       "sides": {
         "org": "company",
         "firm": "firm"
+      },
+      "proofsTitle": "Attached proofs",
+      "proofsNone": "No proof as a file: attach the acknowledgement of receipt of the filing (DGI, CNAS) and, afterwards, the proof of payment.",
+      "proofKinds": {
+        "depot": "Filing acknowledgement",
+        "paiement": "Proof of payment"
+      },
+      "proofAdd": {
+        "depot": "Attach the filing acknowledgement",
+        "paiement": "Attach the proof of payment"
+      },
+      "proofOpen": "Open",
+      "proofOpenFailed": "The file could not be opened.",
+      "proofAdded": "Proof attached.",
+      "liasse": {
+        "title": "The year's return: form {{form}}",
+        "differs": "The firm confirmed the regime “{{confirmed}}”, while the organisation's file says “{{declared}}”. The return follows the confirmed regime: update the file.",
+        "ifLiable": "if the company is liable to it",
+        "noG4": "No automatic G4 return for the IFU: only forms G12 and G12 bis are accepted at filing.",
+        "pieces": {
+          "bilan": "Balance sheet",
+          "tcr": "Income statement",
+          "tft": "Cash-flow statement",
+          "variationCapitaux": "Statement of changes in equity",
+          "annexe": "Notes",
+          "tableauxIbs": "Explanatory IBS tables (add-backs, deductions, taxable result)",
+          "acomptesSolde": "IBS instalments and balance",
+          "formulairesBic": "Applicable BIC forms",
+          "annexesBic": "BIC schedules",
+          "g1": "G1 return depending on the situation",
+          "g13": "G13 return",
+          "registreRecettesDepenses": "Receipts and expenses register",
+          "g12": "G12 or G12 bis return depending on the situation",
+          "registreChiffreAffaires": "Register and collected turnover",
+          "minimumRegime": "Minimum tax and regime",
+          "era": "Annual recapitulative statement (ERA)"
+        }
       }
     },
     "tasks": {
@@ -10970,6 +11833,154 @@
         "J18": "Foreign subsidiary",
         "J19": "Foreign branch",
         "J20": "Liaison office"
+      }
+    },
+    "guests": {
+      "title": "Independent control and financer",
+      "intro": "Invite, for this project only, an independent controller or a financer. They open a link with no account, see this project only, and each of their actions is dated and kept. The link is shown once.",
+      "none": "No guest on this project.",
+      "roleField": "Role",
+      "role": {
+        "controller": "Independent controller",
+        "financer": "Bank or financer"
+      },
+      "name": "Person's name",
+      "organisation": "Firm, bank or body",
+      "email": "E-mail (for your records)",
+      "purpose": "Purpose of the mission or the study",
+      "validityDays": "Validity of the link (days)",
+      "consent": {
+        "controller": "I mandate this controller to check the proofs of this project and allow access to its expenses.",
+        "financer": "I allow this financer to read this project (budget, funds, milestones), without the suppliers. It receives no financing from FINCLUDIA."
+      },
+      "invite": "Generate the link",
+      "status": {
+        "actif": "active",
+        "expire": "expired",
+        "revoque": "revoked"
+      },
+      "until": "until {{date}}",
+      "views": "{{count}} view(s)",
+      "independent": "Independence declared on {{date}}",
+      "notIndependent": "Independence not declared yet",
+      "verification": "Proofs: {{accepted}} accepted, {{rejected}} refused, {{correction}} to correct, {{undecided}} undecided",
+      "report": "Report",
+      "reportStatus": {
+        "conform": "conform",
+        "reserves": "with reservations",
+        "nonconform": "not conform"
+      },
+      "financerStatus": "Status returned",
+      "financerStatuses": {
+        "received": "dossier received",
+        "in_review": "under study",
+        "more_info": "more information requested",
+        "decided_outside": "decision given outside the platform"
+      },
+      "linkOnce": "Here is the link to pass on. It will not be shown again:",
+      "linkLabel": "Guest's link"
+    },
+    "riskmap": {
+      "title": "Risk map",
+      "intro": "Each risk carries a documented probability and an estimated impact. Exposure is their product. There is no universal threshold: you set your own company's.",
+      "notComputed": "Not computed",
+      "noThreshold": "No critical threshold is set: no risk is called critical until you give yours.",
+      "kpi": {
+        "open": "Open risks",
+        "exposure": "Total exposure",
+        "critical": "Critical risks",
+        "noOwner": "Without an owner"
+      },
+      "radarTitle": "Radar by family",
+      "radarLine": "{{count}} open risk(s), exposure {{amount}}",
+      "noneOpen": "No open risk in this family.",
+      "toAssess": "To assess: no risk entered.",
+      "families": {
+        "customers": "Customers",
+        "liquidity": "Liquidity",
+        "exchange": "Exchange rate",
+        "stock": "Stock",
+        "compliance": "Compliance",
+        "suppliers": "Suppliers",
+        "other": "Other"
+      },
+      "observed": {
+        "overdue": "Overdue invoices observed",
+        "lowestCash": "Lowest forecast cash",
+        "exposed": "Amount exposed to exchange",
+        "stockValue": "Stock value"
+      },
+      "matrixCaption": "Matrix: probability and impact",
+      "matrixCorner": "Probability \\ Impact",
+      "matrixNote": "Impact is placed against your largest risk: there is no universal threshold.",
+      "probBands": {
+        "low": "Low (0–24 %)",
+        "moderate": "Moderate (25–49 %)",
+        "high": "High (50–74 %)",
+        "veryHigh": "Very high (75–100 %)"
+      },
+      "impactBands": {
+        "low": "Low impact",
+        "medium": "Medium impact",
+        "high": "High impact"
+      },
+      "empty": "No risk entered. These are the families to assess:",
+      "line": "Probability {{probability}} % × impact {{impact}} = exposure {{exposure}}",
+      "basis": "Basis of the probability: {{basis}}",
+      "owner": "Owner: {{name}}",
+      "alerts": {
+        "noOwner": "No owner: to assign",
+        "criticalUntreated": "Critical with no action plan"
+      },
+      "status": {
+        "open": "Open",
+        "treated": "Treated",
+        "closed": "Closed"
+      },
+      "markTreated": "Mark treated",
+      "close": "Close",
+      "remove": "Delete this risk",
+      "thresholdLabel": "Exposure from which a risk is critical for you",
+      "thresholdHelp": "Leave empty and save to remove the threshold.",
+      "thresholdSave": "Save the threshold",
+      "add": "Add a risk",
+      "save": "Save the risk",
+      "f": {
+        "family": "Family",
+        "title": "Title",
+        "probability": "Probability (0 to 100 %)",
+        "impact": "Estimated impact ({{currency}})",
+        "basis": "Basis of the probability (data, history, source)",
+        "owner": "Owner",
+        "noOwner": "No owner for now",
+        "review": "Next review",
+        "plan": "Action plan"
+      },
+      "created": "Risk saved.",
+      "updated": "Risk updated.",
+      "removed": "Risk deleted.",
+      "thresholdSaved": "Threshold saved."
+    },
+    "statusToVerify": "Status to verify: the order or authorisation number of your profession is not given. FINCLUDIA certifies no status: this entry is your own declaration.",
+    "mgmt": {
+      "heading": "Management indicators",
+      "ind": {
+        "actionsDecidees": "Decided actions completed",
+        "completudeConformite": "Compliance proven",
+        "fraicheurSources": "Data freshness",
+        "qualiteDonnees": "Data quality",
+        "annuiteCredit": "Constant loan annuity",
+        "etp": "Full-time equivalents",
+        "portefeuilleMissions": "Missions in progress"
+      },
+      "how": {
+        "actionsDecidees": "Actions completed ÷ actions due in the risk-control plans.",
+        "completudeConformite": "Obligations filed ÷ obligations due in the tax calendar.",
+        "fraicheurSources": "Key data (balance, invoice, entry) entered within the freshness limit.",
+        "qualiteDonnees": "Mean of file completeness, freshness and compliance.",
+        "annuiteCredit": "Capital × rate ÷ [1 − (1 + rate)^−n], sum of the active loans with a rate.",
+        "etp": "Sum of the activity rates of active employees.",
+        "portefeuilleMissions": "Number of active projects; the weighted progress is in the detail."
       }
     }
   },
@@ -13056,7 +14067,8 @@
       "platinum": "Platinum"
     },
     "backtestRules": "Rules: fractional units for learning; gross of fees and taxes; dividends cashed, not reinvested; free shares applied to quantities; metals in dinars = metal performance × exchange-rate effect. Bonds, deposits and foreign-currency accounts: see the reference values below.",
-    "annexAIntro": "How to read the yields of the Algiers stock exchange shares, 2025 financial year and current price: two different measures, not to be mixed."
+    "annexAIntro": "How to read the yields of the Algiers stock exchange shares, 2025 financial year and current price: two different measures, not to be mixed.",
+    "sourcesLine": "Data as of {{date}}. Sources:"
   },
   "academy": {
     "title": "Validate module {{code}}",
@@ -13677,7 +14689,8 @@
       "invitationNotFound": "This invitation no longer exists.",
       "pieceNotFound": "This document no longer exists.",
       "roleForbidden": "Reserved to the firm manager or a controller.",
-      "mandateNotFound": "This mandate no longer exists."
+      "mandateNotFound": "This mandate no longer exists.",
+      "liasseNotForRegime": "This form does not belong to the regime of the return."
     },
     "addMember": "Add a team member",
     "addMemberHint": "They must already have a FINCLUDIA account; the firm space opens for them.",
@@ -13928,7 +14941,87 @@
         "cancelled": "Cancelled"
       },
       "pieceTitle": "Title of the document",
-      "threadTitleFirm": "Messages with the company"
+      "threadTitleFirm": "Messages with the company",
+      "reference": "Document reference (optional)",
+      "amount": "Amount incl. tax in dinars (optional)",
+      "documentDate": "Document date (optional)",
+      "identityLine": "Reference {{reference}} · amount {{amount}} · date {{date}}"
+    },
+    "team": {
+      "lead": "Engagement lead",
+      "reviewer": "Reviewer (visa 1)",
+      "expert": "Expert (visa 2)",
+      "backup": "Stand-in",
+      "rule": "The collaborator prepares, the reviewer signs the first visa and the expert the second: three different people. The stand-in covers any of them when absent. With no reviewer or expert named, any member of the right role may sign."
+    },
+    "handover": {
+      "listTitle": "Dossiers handed back by your firms",
+      "listIntro": "When a firm ends its engagement it hands you everything it holds on your file and loses its rights at once. Keep this file: it is your hand-over record.",
+      "line": "Handed on {{date}} — pieces: {{pieces}} · messages: {{messages}} · closings: {{closings}}.",
+      "fingerprint": "Hand-over fingerprint: {{value}}…",
+      "download": "Download the dossier",
+      "start": "End the engagement",
+      "warning": "Ending the engagement for {{name}} hands the whole dossier to the company and removes the firm's rights at once. This cannot be undone.",
+      "note": "Note for the hand-over record (optional)",
+      "confirm": "Hand over the dossier and end",
+      "cancel": "Cancel",
+      "ended": "Engagement ended: dossier handed to the company.",
+      "done": "Dossier handed over ({{counts}} pieces). Fingerprint: {{value}}… The firm's rights are removed; only the record is kept."
+    },
+    "filters": {
+      "regime": "Regime",
+      "priority": "Priority",
+      "all": "All",
+      "high": "High (late pieces or anomalies)",
+      "normal": "Normal",
+      "member": "Team member",
+      "year": "Financial year"
+    },
+    "regimes": {
+      "ifu": "IFU",
+      "bnc": "BNC (liberal profession)",
+      "irg": "IRG (BIC, individual)",
+      "reel": "Real regime, company (IBS)"
+    },
+    "diagnostic": {
+      "show": "Entry diagnostic",
+      "hide": "Hide the diagnostic",
+      "none": "not given",
+      "count": "{{count}}",
+      "regimeLine": "declared: {{declared}} · confirmed by the firm: {{confirmed}}",
+      "lastReturn": "{{count}} returns; last: {{name}} {{period}}",
+      "noReturn": "no earlier return",
+      "confirmRegime": "Regime confirmed by the firm",
+      "notConfirmed": "Not confirmed yet",
+      "checks": {
+        "regime": "Tax regime",
+        "balanceOuverture": "Opening balance (carry-forward entries)",
+        "journaux": "Journals in use",
+        "immobilisations": "Fixed assets",
+        "tiers": "Third parties (customers, suppliers)",
+        "declarationsAnterieures": "Earlier returns",
+        "equilibre": "Unbalanced entries",
+        "comptesInconnus": "Accounts outside the chart",
+        "doublons": "Duplicate entries"
+      },
+      "status": {
+        "ok": "In order",
+        "a_verifier": "To check",
+        "manquant": "Missing"
+      }
+    },
+    "proof": {
+      "entryNumber": "Entry number",
+      "entryExample": "e.g. AC-2026-0012",
+      "link": "Link to the entry",
+      "unlink": "Unlink",
+      "linkedTo": "Supports entry {{number}}.",
+      "linked": "Piece linked to the entry.",
+      "unlinked": "Piece unlinked.",
+      "require": "Require a supporting piece",
+      "lift": "Lift the requirement",
+      "required": "Supporting piece required on this entry: the closing stays blocked until a validated piece is linked to it.",
+      "lifted": "Requirement lifted."
     }
   },
   "tax": {
@@ -15138,7 +16231,8 @@
       }
     },
     "level": "Recommended level: {{level}}",
-    "stepsLabel": "The steps of the path"
+    "stepsLabel": "The steps of the path",
+    "budgetLabLink": "Budget Lab: split a budget on fictional cases"
   },
   "investors": {
     "invalid": "An amount or a percentage is not valid.",
@@ -17901,5 +18995,398 @@
     "stepOf": "Step {{current}} of {{total}}: {{title}}",
     "previous": "Previous",
     "next": "Next"
+  },
+  "stamp": {
+    "zone": "Stamp and signature",
+    "alt": "Company stamp",
+    "title": "Company stamp",
+    "intro": "Your stamp is printed at the bottom of issued invoices, credit notes, quotes and proformas, validated payslips and reports (auto-entrepreneur report, project report, Invest in Algeria). PNG, JPG or WebP image, transparent background recommended, 5 MB at most.",
+    "none": "No stamp",
+    "noneYet": "No stamp is saved: the signature zone stays empty when printed.",
+    "since": "Stamp in force since {{date}}.",
+    "upload": "Add the stamp",
+    "replace": "Replace the stamp",
+    "remove": "Remove the stamp",
+    "added": "Stamp saved.",
+    "replaced": "Stamp replaced.",
+    "removed": "Stamp removed: it will no longer be printed.",
+    "rules": "A document already issued keeps the stamp of its date: replacing or removing the stamp does not change past documents. A draft never carries the stamp. Only the owner and the finance manager can change it; every change is written to the journal.",
+    "history": "{{count}} stamps have been saved since the opening."
+  },
+  "guestPublic": {
+    "title": "Shared project",
+    "expired": "This link is no longer valid: it expired or was revoked by the owner of the project.",
+    "missing": "This link cannot be found.",
+    "meta": "{{company}} · {{role}}: {{name}} · link valid until {{until}}",
+    "role": {
+      "controller": "Independent controller",
+      "financer": "Financer"
+    },
+    "noCertification": "Your report is your own statement. FINCLUDIA certifies nothing and produces no legal certification.",
+    "noGrant": "FINCLUDIA grants no financing: the study and the decision happen outside the platform. You only return a status.",
+    "project": "The project",
+    "purpose": "Purpose",
+    "budget": "Budget",
+    "funds": "Funds confirmed",
+    "spent": "Spent",
+    "target": "Target date",
+    "milestones": "Milestones",
+    "milestoneStatus": {
+      "planned": "planned",
+      "declared": "declared",
+      "validated": "validated",
+      "rejected": "refused"
+    },
+    "fundings": "Planned fundings",
+    "independenceTitle": "Declaration of independence",
+    "independenceText": "Before examining a proof, declare that you have no tie with the owner of the project nor with its suppliers. This declaration is dated and kept.",
+    "declaration": "Your declaration",
+    "declare": "Declare my independence",
+    "independenceDone": "Declaration recorded.",
+    "proofs": "Proofs to examine",
+    "verification": "Proofs: {{accepted}} accepted, {{rejected}} refused, {{correction}} to correct, {{undecided}} undecided",
+    "expense": "Expense",
+    "amount": "Amount",
+    "proof": "Document",
+    "decision": "Decision",
+    "note": "Remark",
+    "record": "Record",
+    "decisionKind": {
+      "accept": "Accept the proof",
+      "reject": "Refuse the proof",
+      "correction": "Ask for a correction"
+    },
+    "decisionDone": "Decision recorded.",
+    "reportTitle": "Verification report",
+    "reportField": "Conclusion",
+    "fileReport": "File the report",
+    "reportDone": "Report filed.",
+    "reportStatus": {
+      "conform": "Conform",
+      "reserves": "With reservations",
+      "nonconform": "Not conform"
+    },
+    "lastReport": "Last report: {{status}} on {{date}}",
+    "statusTitle": "Status to return to the owner of the project",
+    "statusField": "Status",
+    "returnStatus": "Return the status",
+    "statusDone": "Status sent.",
+    "financerStatus": {
+      "received": "Dossier received",
+      "in_review": "Under study",
+      "more_info": "More information requested",
+      "decided_outside": "Decision given outside the platform"
+    },
+    "lastStatus": "Last status: {{status}} on {{date}}",
+    "error": {
+      "generic": "The action failed. Try again.",
+      "independenceRequired": "Declare your independence first.",
+      "noteRequired": "A remark is needed to refuse a proof or ask for a correction.",
+      "proofsNotAllAccepted": "A conform report needs every proof accepted.",
+      "alreadyDeclared": "Already declared.",
+      "roleForbidden": "This link does not allow this action.",
+      "linkExpired": "This link is no longer valid."
+    }
+  },
+  "audit": {
+    "owner": {
+      "title": "Statutory auditor",
+      "intro": "Appoint a statutory auditor for three financial years. They read your accounts in read-only mode: they write nothing, sign off nothing and file nothing. Nothing is readable before they accept, and you can withdraw the appointment at any time.",
+      "none": "No statutory auditor appointed.",
+      "auditor": "Statutory auditor",
+      "assembly": "General meeting of",
+      "years": "Three-year term, from the general meeting. The statutory auditor cannot be the firm that keeps your accounts or files your returns.",
+      "appoint": "Appoint",
+      "noDirectory": "No verified statutory auditor is available at the moment.",
+      "revoke": "Withdraw",
+      "revokeReason": "Reason for the withdrawal",
+      "confirmRevoke": "Confirm the withdrawal",
+      "period": "from {{from}} to {{to}}",
+      "file": "Engagement file",
+      "fileEmpty": "Nothing in the file yet.",
+      "answer": "Your answer",
+      "send": "Send the answer",
+      "attach": "Attach a file (optional)",
+      "waiting": "Waiting for the statutory auditor to accept: nothing is readable yet.",
+      "status": {
+        "proposed": "proposed",
+        "accepted": "accepted",
+        "declined": "declined",
+        "revoked": "withdrawn"
+      },
+      "done": {
+        "appointed": "Statutory auditor appointed: they must now accept.",
+        "revoked": "Appointment withdrawn: access is closed.",
+        "answered": "Answer sent."
+      }
+    },
+    "kind": {
+      "program": "Work programme",
+      "finding": "Point raised",
+      "request": "Request for information",
+      "conclusion": "Conclusion",
+      "report": "Report"
+    },
+    "itemStatus": {
+      "open": "open",
+      "answered": "answered",
+      "closed": "closed"
+    },
+    "space": {
+      "closed": "This space opens once the administration has verified your statutory auditor quality.",
+      "readOnly": "Read-only: nothing you see here can be changed, and every consultation is dated and kept in the company's log.",
+      "export": "Export the reading (JSON)",
+      "open": "Open",
+      "openFailed": "The file could not be opened.",
+      "empty": "Nothing to show.",
+      "truncated": "The first {{count}} rows are shown: export to get everything.",
+      "clients": "Appointments",
+      "noClient": "No company has appointed you yet.",
+      "accept": "Accept the appointment",
+      "decline": "Decline",
+      "accepted": "Appointment accepted: read access is open.",
+      "declined": "Appointment declined.",
+      "quality": {
+        "title": "Statutory auditor quality",
+        "ref": "Registration number",
+        "declare": "Declare my quality",
+        "pending": "Quality declared ({{ref}}): waiting for the administration to verify it.",
+        "verified": "Quality verified ({{ref}}).",
+        "declared": "Quality declared: the administration is verifying it."
+      },
+      "tabs": {
+        "balance": "Trial balance",
+        "ledger": "General ledger",
+        "statements": "Financial statements",
+        "documents": "Documents and vault",
+        "closings": "Closings and sign-offs",
+        "journal": "Audit log",
+        "dossier": "Engagement file"
+      },
+      "dossier": {
+        "none": "The file is empty.",
+        "answer": "The company's answer",
+        "file": "Open the file",
+        "answerFile": "The answer's file",
+        "close": "Close",
+        "closedDone": "Point closed.",
+        "add": "Add to the file",
+        "kind": "Kind",
+        "title": "Title",
+        "text": "Details",
+        "attach": "Attach a file (optional)",
+        "reportFile": "Report filed as a file (PDF or image)",
+        "saved": "Added to the file."
+      }
+    },
+    "errors": {
+      "qualityNotVerified": "The statutory auditor quality is not verified by the administration yet.",
+      "incompatibleAuditor": "A statutory auditor cannot keep the accounts or file the returns of the same company.",
+      "alreadyAppointed": "A statutory auditor is already appointed.",
+      "auditorNotFound": "Statutory auditor not found.",
+      "appointmentNotFound": "Appointment not found or closed.",
+      "invalidTransition": "This step is already done.",
+      "fileRequired": "The report is filed as a file.",
+      "appointmentOver": "The appointment is over: the file no longer receives anything.",
+      "auditReadOnly": "A statutory auditor reads only: no writing is possible.",
+      "itemNotFound": "Point not found.",
+      "readingUnknown": "Unknown reading.",
+      "roleForbidden": "Reserved to the head of the space."
+    }
+  },
+  "partners": {
+    "title": "Insurance and carriers",
+    "policies": "The operation's insurance policy",
+    "noPolicy": "No policy recorded for this operation.",
+    "warning": {
+      "expired": "Policy expired.",
+      "expiresBeforePlanned": "It ends before the operation's planned date.",
+      "startsAfterPlanned": "It only starts after the operation's planned date."
+    },
+    "state": {
+      "valide": "Valid until",
+      "bientot": "Expires soon, on",
+      "expiree": "Expired on"
+    },
+    "claim": "Claim",
+    "claimNote": "Describe the claim (required):",
+    "claimAmount": "Amount paid out:",
+    "claims": {
+      "none": "No claim",
+      "declared": "Claim declared",
+      "settled": "Claim paid",
+      "rejected": "Claim rejected"
+    },
+    "openFile": "Open the policy",
+    "remove": "Remove",
+    "insurer": "Insurer",
+    "policyNumber": "Policy number",
+    "coverage": "Cover",
+    "expiresAt": "Expiry date",
+    "insuredAmount": "Insured amount (optional)",
+    "currency": "Currency",
+    "policyFile": "Policy file (optional)",
+    "addPolicy": "Save the policy",
+    "catalogue": "Catalogue of covers",
+    "noSale": "FINCLUDIA does not sell insurance. This catalogue compares published covers; the premium is indicative and is not a firm offer.",
+    "noCover": "The catalogue is empty for now.",
+    "source": "Source: {{source}} ({{date}})",
+    "sourceStale": "Old source: check again with the insurer.",
+    "valueToInsure": "Value to insure (optional)",
+    "compare": "Compare the ticked covers",
+    "criterion": "Criterion",
+    "indicativeRate": "Indicative rate",
+    "indicativePremium": "Indicative premium",
+    "lowest": "the lowest",
+    "covered": "Covered",
+    "excluded": "Excluded: {{label}}",
+    "yes": "Yes",
+    "notAnOffer": "Indicative comparison: neither a recommendation nor a firm offer. Only the insurer commits, through its quote.",
+    "askQuote": "Ask {{insurer}} for a quote",
+    "carriers": "Carriers and forwarders",
+    "carrierNote": "An invited carrier sees this shipment only: its reference, place, dates and two documents (transport document, packing list). Never a cost, a supplier, a bank or a margin.",
+    "noCarrier": "No carrier invited.",
+    "role": {
+      "forwarder": "Forwarder",
+      "carrier": "Carrier"
+    },
+    "views": "{{count}} view(s)",
+    "carrierState": {
+      "actif": "Link active",
+      "revoque": "Link withdrawn",
+      "termine": "Shipment ended",
+      "expire": "Link expired"
+    },
+    "milestone": {
+      "pickup": "Pickup",
+      "departed": "Departed",
+      "transit": "In transit",
+      "customs": "At customs",
+      "arrived": "Arrived",
+      "delivered": "Delivered"
+    },
+    "openProof": "Proof of {{date}}",
+    "revoke": "Withdraw the link",
+    "carrierRole": "Role",
+    "carrierName": "Name",
+    "carrierOrganisation": "Company (optional)",
+    "carrierEmail": "E-mail address (optional)",
+    "inviteCarrier": "Invite",
+    "linkOnce": "Link to send to the carrier, shown only once:",
+    "policyAdded": "Policy saved.",
+    "policySaved": "Policy updated.",
+    "policyRemoved": "Policy removed.",
+    "compared": "Comparison done.",
+    "quoteAsked": "Quote request recorded.",
+    "carrierInvited": "Carrier invited.",
+    "carrierRevoked": "Link withdrawn.",
+    "error": {
+      "generic": "The operation failed. Try again.",
+      "claimAmountRequired": "A paid claim needs its amount.",
+      "claimNoteRequired": "A claim needs its description.",
+      "consentRequired": "Consent is required.",
+      "coverNotFound": "Cover not found.",
+      "datesOutOfOrder": "The policy ends before it starts.",
+      "fileRequired": "Attach a file.",
+      "futureMilestone": "A step cannot be dated in the future.",
+      "guestNotFound": "Guest not found.",
+      "insuranceNotFound": "Policy not found.",
+      "invalidTransition": "This step is not possible at this stage.",
+      "operationEnded": "The operation is over or cancelled.",
+      "operationNotFound": "Operation not found.",
+      "quoteNotFound": "Request not found.",
+      "alreadyRevoked": "Link already withdrawn."
+    },
+    "consent": "I have told this carrier that they will see this shipment only, with no price or bank, and I agree to give them this link."
+  },
+  "carrierPublic": {
+    "title": "Your shipment",
+    "expired": "This link is no longer valid: it was withdrawn, it expired or the shipment is over.",
+    "missing": "This link does not exist.",
+    "meta": "{{company}} · {{role}} {{name}} · link valid until {{until}}",
+    "role": {
+      "forwarder": "Forwarder",
+      "carrier": "Carrier"
+    },
+    "scope": "You see this shipment only. No price, supplier or bank is shown, and there is no account to create.",
+    "shipment": "The shipment",
+    "label": "Description",
+    "country": "Country",
+    "incoterm": "Incoterm",
+    "planned": "Planned date",
+    "pieces": "Documents asked",
+    "piece": {
+      "transport_document": "Transport document",
+      "packing_list": "Packing list"
+    },
+    "pieceStatus": {
+      "missing": "Missing",
+      "submitted": "Provided",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "done": "Steps recorded",
+    "addMilestone": "Record a step",
+    "milestoneLabel": "Step",
+    "date": "Date",
+    "note": "Remark (optional)",
+    "record": "Record the step",
+    "milestone": {
+      "pickup": "Pickup",
+      "departed": "Departed",
+      "transit": "In transit",
+      "customs": "At customs",
+      "arrived": "Arrived",
+      "delivered": "Delivered"
+    },
+    "sendProof": "Send a proof",
+    "proofsSent": "{{count}} proof(s) already sent.",
+    "file": "File",
+    "proofNote": "Remark (optional)",
+    "send": "Send",
+    "milestoneDone": "Step recorded.",
+    "proofDone": "Proof sent.",
+    "error": {
+      "generic": "The sending failed. Try again.",
+      "futureMilestone": "A step cannot be dated in the future.",
+      "fileRequired": "Attach a file.",
+      "linkExpired": "This link is no longer valid.",
+      "invalidTransition": "This step is not possible at this stage."
+    }
+  },
+  "drafts": {
+    "pending": "{{count}} save(s) could not be sent (connection or server unavailable). They are kept on this device.",
+    "replay": "Resume sending",
+    "discard": "Discard",
+    "done": "{{count}} save(s) resumed successfully.",
+    "left": "{{count}} save(s) still to resume."
+  },
+  "budgetLab": {
+    "title": "Budget Lab",
+    "subtitle": "Learn to split a budget across fictional cases, from a high-school student to an SME.",
+    "disclaimer": "The budgets are fictional teaching scenarios in Algerian dinars. They teach a method; they are neither an official cost of living nor a spending norm.",
+    "frenchOnly": "The teaching content (cases, notions, questions) is written in French.",
+    "methodsTitle": "Allocation methods",
+    "profilesTitle": "Fictional profiles",
+    "profile": "Profile",
+    "split": "Illustrative split",
+    "modules": "Linked modules",
+    "coursesTitle": "Budget mini-courses by audience",
+    "goal": "Learning goal:",
+    "notions": "Notions",
+    "logic": "Budget logic",
+    "resources": "Illustrative resource level: {{amount}} per month.",
+    "scenario": "Change in resources",
+    "base": "Base",
+    "category": "Category",
+    "amount": "Illustrative amount",
+    "share": "Share of resources",
+    "total": "Total",
+    "scaleNote": "The lines are recalculated in proportion: this is a starting point. You decide which lines to protect and which to cut first.",
+    "exercise": "Exercise",
+    "showKey": "Show the model answer",
+    "hideKey": "Hide the model answer",
+    "quiz": "Questions",
+    "back": "Back to the Academy"
   }
 }

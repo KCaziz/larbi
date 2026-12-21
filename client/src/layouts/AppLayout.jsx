@@ -16,6 +16,7 @@ import ChatbotWidget from '../components/assistant/ChatbotWidget.jsx';
 import { AnalyticsTracker } from '../components/analytics/Analytics.jsx';
 import QuickAdd from '../components/fincludia/QuickAdd.jsx';
 import AppTopBar from '../components/layout/AppTopBar.jsx';
+import DraftsBanner from '../components/layout/DraftsBanner.jsx';
 import SideNav, { useSidebarFold } from '../components/layout/SideNav.jsx';
 import { ASSISTANT_OPEN_EVENT } from '../lib/finControls.js';
 import { screensFromSections } from '../lib/screenSearch.js';
@@ -131,6 +132,7 @@ export default function AppLayout() {
         <div className="app-column">
           <AppTopBar app={personal ? 'budget' : space} space={space} menu={{ folded, onToggle: toggle }} screens={personal ? null : screensFromSections(sections, { keywords: BUSINESS_KEYWORDS, alt: (entry) => (i18n.language === 'fr' || !entry.labelKey ? [] : [i18n.getFixedT('fr')(entry.labelKey)]) })} />
           <main id="app-main" className="app-main">
+            <DraftsBanner />
             <Outlet />
             {personal && <QuickAdd />}
           </main>

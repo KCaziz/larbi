@@ -7,6 +7,7 @@ import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
 import Button from '../../components/ui/Button.jsx';
+import StampZone from '../../components/business/StampZone.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
@@ -285,6 +286,7 @@ function InvestDossier({ business, view, path, country, formName, onDone }) {
         </header>
         <p>{t('business.invest.disclaimer')}</p>
         <InvestPath view={view} path={path} canWrite={false} act={() => {}} country={country} formName={formName} />
+        <StampZone at={new Date().toISOString()} />
       </article>
     </div>,
     document.body,

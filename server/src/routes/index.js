@@ -53,6 +53,8 @@ import firmApiRoutes from './firmApi.routes.js';
 import dataRequestsRoutes from './dataRequests.routes.js';
 import regWatchPublicRoutes from './regWatchPublic.routes.js';
 import finInvestorsPublicRoutes from './finInvestorsPublic.routes.js';
+import finProjectGuestsPublicRoutes from './finProjectGuestsPublic.routes.js';
+import finOperationGuestsPublicRoutes from './finOperationGuestsPublic.routes.js';
 
 const router = Router();
 
@@ -70,6 +72,9 @@ router.use('/donnees', dataRequestsRoutes);
 router.use('/veille', regWatchPublicRoutes);
 // ECR-0070 (2026-12-07): the investor packs, opened by their recipient through a link.
 router.use('/investisseurs', finInvestorsPublicRoutes);
+// test.txt D9: the guests of a project (independent controller, financer), through a link.
+router.use('/invites-projet', finProjectGuestsPublicRoutes);
+router.use('/invites-expedition', finOperationGuestsPublicRoutes);
 router.use('/rapports-partages', finReportsPublicRoutes);
 // 2026-12-19: a simple electronic signature, checked by its identifier.
 router.use('/signatures', signaturesPublicRoutes);

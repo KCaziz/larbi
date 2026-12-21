@@ -143,9 +143,19 @@ function ClientBooks({ spaceId, businessId, run }) {
 }
 
 // ---- ECR-0129 ----
-function Portfolio({ base, p, clients, act, lead }) {
+function Portfolio({ base, p, clients: all, act, lead }) {
   const { t, i18n } = useTranslation();
   const isManager = p.moi.role === 'manager';
+  // C8: the filters of the portfolio (regime, priority); the collaborator and the state are asked of the server.
+  const [filter, setFilter] = useState({ regime: '', priorite: '', membre: '', exercice: '' });
+  const years = [...new Set(all.map((c) => c.exercice?.annee).filter(Boolean))].sort((a, b) => b - a);
+  const clients = all.filter(
+    (c) =>
+      (!filter.regime || c.regime === filter.regime) &&
+      (!filter.priorite || c.priorite === filter.priorite) &&
+      (!filter.membre || Object.values(c.equipe ?? {}).includes(filter.membre)) &&
+      (!filter.exercice || String(c.exercice?.annee) === filter.exercice),
+  );
   if (clients.length === 0)
     return (
       <>
@@ -157,6 +167,49 @@ function Portfolio({ base, p, clients, act, lead }) {
     <>
     <FirmHome p={p} />
     {lead && <Invitations base={base} act={act} />}
+    <div className="firm-row">
+      <label>
+        {fieldLabel(t('firm.filters.regime'))}
+        <select value={filter.regime} onChange={(e) => setFilter({ ...filter, regime: e.target.value })}>
+          <option value="">{t('firm.filters.all')}</option>
+          {['ifu', 'bnc', 'irg', 'reel'].map((r) => (
+            <option key={r} value={r}>
+              {t(`firm.regimes.${r}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {fieldLabel(t('firm.filters.priority'))}
+        <select value={filter.priorite} onChange={(e) => setFilter({ ...filter, priorite: e.target.value })}>
+          <option value="">{t('firm.filters.all')}</option>
+          <option value="haute">{t('firm.filters.high')}</option>
+          <option value="normale">{t('firm.filters.normal')}</option>
+        </select>
+      </label>
+      <label>
+        {fieldLabel(t('firm.filters.member'))}
+        <select value={filter.membre} onChange={(e) => setFilter({ ...filter, membre: e.target.value })}>
+          <option value="">{t('firm.filters.all')}</option>
+          {p.membres.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.nom ?? m.email}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {fieldLabel(t('firm.filters.year'))}
+        <select value={filter.exercice} onChange={(e) => setFilter({ ...filter, exercice: e.target.value })}>
+          <option value="">{t('firm.filters.all')}</option>
+          {years.map((y) => (
+            <option key={y} value={String(y)}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
     <ul className="business-documents">
       {clients.map((c) => (
         <li key={c.mandateId} className="business-document">
@@ -199,7 +252,23 @@ function Portfolio({ base, p, clients, act, lead }) {
                 ))}
               </select>
             </label>
+            {[['leadMemberId', 'chef', 'firm.team.lead'], ['reviewerMemberId', 'reviseur', 'firm.team.reviewer'], ['expertMemberId', 'expert', 'firm.team.expert'], ['backupMemberId', 'suppleant', 'firm.team.backup']].map(([field, key, label]) => (
+              <label key={field}>
+                {fieldLabel(t(label))}
+                <select value={c.equipe?.[key] ?? ''} disabled={!isManager} onChange={(e) => act(() => api.put(`${base}/clients/${c.mandateId}`, { [field]: e.target.value || null }), 'firm.saved')}>
+                  <option value="">{t('firm.unassigned')}</option>
+                  {p.membres.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.nom || m.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
           </div>
+          <p className="inv-note">{t('firm.team.rule')}</p>
+          <EntryDiagnostic base={base} client={c} canConfirm={lead} act={act} />
+          {isManager && <EndEngagement base={base} mandateId={c.mandateId} name={c.entreprise.name} act={act} />}
         </li>
       ))}
     </ul>
@@ -281,7 +350,13 @@ function Pieces({ base, clients, client, setClient, act }) {
                   {t('firm.files.open')}
                 </Button>
               )}
+              {(piece.reference || piece.amount != null || piece.documentDate) && (
+                <p className="inv-note inv-muted">
+                  {t('firm.files.identityLine', { reference: piece.reference ?? '—', amount: piece.amount != null ? (piece.amount / 100).toFixed(2) : '—', date: piece.documentDate ? formatDate(i18n.language, piece.documentDate) : '—' })}
+                </p>
+              )}
               {piece.duplicateReason && <p className="inv-note inv-muted">{t('firm.files.duplicateKept', { reason: piece.duplicateReason })}</p>}
+              {piece.status === 'validated' && <ProofLink base={base} piece={piece} act={act} reload={reload} />}
               {piece.answer && <p className="inv-note">{t('firm.answer', { answer: piece.answer })}</p>}
               {piece.note && <p className="inv-note inv-muted">{t('firm.note', { note: piece.note })}</p>}
               {piece.status === 'provided' && (
@@ -751,5 +826,149 @@ function Team({ base, p, act, run }) {
         ))}
       </ul>
     </>
+  );
+}
+
+// C11 — « Fin de mission »: the dossier goes back to the client, the mandate ends, the firm keeps the hand-over record.
+function EndEngagement({ base, mandateId, name, act }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [done, setDone] = useState(null);
+  if (done)
+    return (
+      <p className="inv-note" role="status">
+        {t('firm.handover.done', { counts: done.remise.contenu.pieces, value: done.remise.empreinte.slice(0, 16) })}
+      </p>
+    );
+  if (!open)
+    return (
+      <Button type="button" variant="ghost" onClick={() => setOpen(true)}>
+        {t('firm.handover.start')}
+      </Button>
+    );
+  return (
+    <div className="business-form">
+      <p className="inv-note">{t('firm.handover.warning', { name })}</p>
+      <label>
+        {fieldLabel(t('firm.handover.note'))}
+        <input maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      <p className="inv-actions">
+        <Button
+          type="button"
+          onClick={async () => {
+            const ok = await act(async () => {
+              const answer = await api.post(`${base}/clients/${mandateId}/fin-de-mission`, { note: note.trim() || null });
+              setDone(answer);
+            }, 'firm.handover.ended');
+            if (!ok) setOpen(false);
+          }}
+        >
+          {t('firm.handover.confirm')}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+          {t('firm.handover.cancel')}
+        </Button>
+      </p>
+    </div>
+  );
+}
+
+// C9 — the diagnostic at the entry of a client: the regime declared against the one the firm confirms, then what the
+// organisation already holds (opening balance, journals, assets, third parties, earlier returns, balance, doubles).
+function EntryDiagnostic({ base, client, canConfirm, act }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const data = useApi(open ? `${base}/clients/${client.mandateId}/diagnostic` : null);
+  const d = data.data?.diagnostic;
+  const detail = (c) => {
+    if (c.key === 'regime') return t('firm.diagnostic.regimeLine', { declared: c.declare ? t(`firm.regimes.${c.declare}`) : t('firm.diagnostic.none'), confirmed: c.confirme ? t(`firm.regimes.${c.confirme}`) : t('firm.diagnostic.none') });
+    if (c.key === 'journaux') return c.liste.length ? c.liste.join(', ') : t('firm.diagnostic.none');
+    if (c.key === 'declarationsAnterieures') return c.derniere ? t('firm.diagnostic.lastReturn', { count: c.nombre, name: c.derniere.obligation, period: c.derniere.periode }) : t('firm.diagnostic.noReturn');
+    const n = c.ecritures ?? c.nombre ?? c.groupes ?? 0;
+    return t('firm.diagnostic.count', { count: n });
+  };
+  return (
+    <div className="firm-diagnostic">
+      <Button type="button" variant="ghost" onClick={() => setOpen(!open)}>
+        {t(open ? 'firm.diagnostic.hide' : 'firm.diagnostic.show')}
+      </Button>
+      {open && d && (
+        <>
+          <ul className="business-documents">
+            {d.controles.map((c) => (
+              <li key={c.key} data-status={c.statut}>
+                <strong>{t(`firm.diagnostic.checks.${c.key}`)}</strong> — <span className={c.statut === 'ok' ? 'inv-muted' : 'inv-badge'}>{t(`firm.diagnostic.status.${c.statut}`)}</span> <span className="inv-muted">{detail(c)}</span>
+              </li>
+            ))}
+          </ul>
+          {canConfirm && <ProofRequirement base={base} mandateId={client.mandateId} act={act} />}
+          {canConfirm && (
+            <label>
+              {fieldLabel(t('firm.diagnostic.confirmRegime'))}
+              <select value={d.regime.confirme ?? ''} onChange={(e) => act(() => api.put(`${base}/clients/${client.mandateId}`, { confirmedRegime: e.target.value || null }).then(() => data.reload()), 'firm.saved')}>
+                <option value="">{t('firm.diagnostic.notConfirmed')}</option>
+                {['ifu', 'bnc', 'irg', 'reel'].map((r) => (
+                  <option key={r} value={r}>
+                    {t(`firm.regimes.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// C5 — a validated piece is linked to the ledger entry it justifies (by the entry's number). An entry flagged « justificatif
+// requis » blocks the closing until such a piece is linked (see the diagnostic block of the client).
+function ProofLink({ base, piece, act, reload }) {
+  const { t } = useTranslation();
+  const [number, setNumber] = useState('');
+  const linked = piece.entry?.number ?? null;
+  const send = async (value) => reload(await act(() => api.post(`${base}/clients/${piece.mandateId}/justificatifs`, { pieceId: piece.id, number: value }), value ? 'firm.proof.linked' : 'firm.proof.unlinked'));
+  if (linked)
+    return (
+      <p className="inv-note">
+        {t('firm.proof.linkedTo', { number: linked })}{' '}
+        <Button type="button" variant="ghost" onClick={() => send(null)}>
+          {t('firm.proof.unlink')}
+        </Button>
+      </p>
+    );
+  return (
+    <div className="firm-row">
+      <label>
+        {fieldLabel(t('firm.proof.entryNumber'))}
+        <input value={number} onChange={(e) => setNumber(e.target.value)} maxLength={40} placeholder={t('firm.proof.entryExample')} />
+      </label>
+      <Button type="button" variant="ghost" disabled={!number.trim()} onClick={() => send(number.trim())}>
+        {t('firm.proof.link')}
+      </Button>
+    </div>
+  );
+}
+
+// C5 — « justificatif requis » on an entry: the closing stays blocked until a validated piece is linked to it.
+function ProofRequirement({ base, mandateId, act }) {
+  const { t } = useTranslation();
+  const [number, setNumber] = useState('');
+  const flag = (requis) => act(() => api.post(`${base}/clients/${mandateId}/justificatifs`, { number: number.trim(), requis }), requis ? 'firm.proof.required' : 'firm.proof.lifted');
+  return (
+    <div className="firm-row">
+      <label>
+        {fieldLabel(t('firm.proof.entryNumber'))}
+        <input value={number} onChange={(e) => setNumber(e.target.value)} maxLength={40} placeholder={t('firm.proof.entryExample')} />
+      </label>
+      <Button type="button" variant="ghost" disabled={!number.trim()} onClick={() => flag(true)}>
+        {t('firm.proof.require')}
+      </Button>
+      <Button type="button" variant="ghost" disabled={!number.trim()} onClick={() => flag(false)}>
+        {t('firm.proof.lift')}
+      </Button>
+    </div>
   );
 }

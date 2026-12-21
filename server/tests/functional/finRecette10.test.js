@@ -65,7 +65,7 @@ describe('R10-08 — deleting an account', () => {
 describe('R10-05 — a declared income always comes with its recurrence', () => {
   test('declared on an account, it is offered to confirm, follows corrections, and goes with deletion', async () => {
     const main = await account('Courant');
-    const created = await post('/fin/revenus', { label: 'Prime', value: 1500000, currency: 'DZD', frequency: 'mensuel', startDate: ago(1), nextDate: ago(1), accountId: main });
+    const created = await post('/fin/revenus', { label: 'Prime', value: 1500000, currency: 'DZD', frequency: 'mensuel', startDate: ago(1), nextDate: ago(1), accountId: main, fundsNextMonth: false });
     assert.equal(created.status, 201, JSON.stringify(created.body));
     assert.equal(created.body.recurrence.incomeId, created.body.income.id);
     assert.equal(created.body.recurrence.accountId, main);
@@ -87,7 +87,7 @@ describe('R10-05 — a declared income always comes with its recurrence', () => 
 
   test('« déjà reçu » credits it once, and the Accueil says what is still expected', async () => {
     const main = await account('Courant');
-    await post('/fin/revenus', { label: 'Salaire', value: 6000000, currency: 'DZD', frequency: 'mensuel', startDate: ago(1), nextDate: ago(1), accountId: main, received: true });
+    await post('/fin/revenus', { label: 'Salaire', value: 6000000, currency: 'DZD', frequency: 'mensuel', startDate: ago(1), nextDate: ago(1), accountId: main, received: true, fundsNextMonth: false });
     assert.equal(await balance(main), 6000000);
     const home = (await t.request('GET', '/fin/accueil', { user })).body.synthese;
     assert.equal(home.revenus.resultat, 6000000);

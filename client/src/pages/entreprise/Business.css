@@ -2491,3 +2491,30 @@ span.business-document-warning {
 .firm-message-input textarea {
   width: 100%;
 }
+
+.stamp-preview {
+  width: 220px;
+  height: 110px;
+  border: 1px dashed var(--border, #c9ced6);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-block: 0.5rem;
+  background: #fff;
+}
+.stamp-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* test.txt D3 — the funding comparator: three equal columns, lists of documents and risks read line by line. */
+.funding-compare { table-layout: fixed; width: 100%; }
+.funding-compare th:first-child { width: 22%; }
+.funding-compare td, .funding-compare th { overflow-wrap: anywhere; white-space: normal; }
+.funding-compare td { text-align: right; vertical-align: top; }
+.funding-compare td.funding-compare__list { text-align: left; }
+.funding-compare__list ul { margin: 0; padding-inline-start: 1.1rem; }
+.funding-compare__list li { margin-block: 0.15rem; }
+.funding-compare .label-tag { margin-inline-start: 0.4rem; }

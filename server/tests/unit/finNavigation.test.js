@@ -124,7 +124,7 @@ describe('P1-12 — age, and the two refusals', () => {
   // `/entreprise` en fait partie depuis P7-02, et pour la même raison que les
   // autres : émettre des factures et porter des dettes fournisseurs ne sont
   // pas des gestes de mineur.
-  const ADULT_ROUTES = ['/dettes', '/patrimoine', '/financement', '/outils/explorateur', '/entreprise'];
+  const ADULT_ROUTES = ['/dettes', '/patrimoine', '/financement', '/outils/explorateur', '/outils/fiche-de-paie', '/entreprise'];
 
   test('an adult salarié sees the adults-only entries', () => {
     const routes = routesOf(menuFor({ publicCode: 'SAL', adult: true }));

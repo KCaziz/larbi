@@ -208,8 +208,10 @@ import { createMissionSchema, updateMissionSchema } from '../validation/finMissi
 import { prisma as missionPrisma } from '../config/prisma.js';
 import { createFlowSchema, createIntentSchema, createStepSchema, updateIntentSchema, updateStepSchema } from '../validation/finAssistant.schemas.js';
 import { bankSchema, conditionsQuerySchema, createConditionSchema, updateConditionSchema } from '../validation/comparator.schemas.js';
-import { getCurrencies, postRate } from '../controllers/finExchange.controller.js';
-import { exchangeRateSchema } from '../validation/finAccount.schemas.js';
+import { getCurrencies, postRate, postRateImport } from '../controllers/finExchange.controller.js';
+import * as partners from '../controllers/finTradePartners.controller.js';
+import { insuranceCoverSchema } from '../validation/finBusiness.schemas.js';
+import { exchangeImportSchema, exchangeRateSchema } from '../validation/finAccount.schemas.js';
 import { listIncidents } from '../services/techIncidents.service.js';
 import { getCountries, getCountryHistory, putCountry, putLists, removeCountry } from '../controllers/tradeCountries.controller.js';
 import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountries.schemas.js';
@@ -435,6 +437,14 @@ router.get('/fin-assistant/audit-log', asyncRoute(listAuditLog));
 // P10-05 — the official exchange rates (Banque d'Algérie), by reference date.
 router.get('/fin/cours', asyncRoute(getCurrencies));
 router.post('/fin/cours', validateBody(exchangeRateSchema), asyncRoute(postRate));
+// F3d (PRT-021): the administered import — source and licence named once; a stale rate is flagged wherever it is shown.
+router.post('/fin/cours/import', validateBody(exchangeImportSchema), asyncRoute(postRateImport));
+// F3c (PRT-008): the catalogue of the insurers' covers, with its source and date; the requests for a quote the organisations made.
+router.get('/assurances/couvertures', asyncRoute(partners.getAdminCovers));
+router.post('/assurances/couvertures', validateBody(insuranceCoverSchema), asyncRoute(partners.postAdminCover));
+router.put('/assurances/couvertures/:id', validateBody(insuranceCoverSchema), asyncRoute(partners.putAdminCover));
+router.get('/assurances/devis', asyncRoute(partners.getAdminQuotes));
+router.post('/assurances/devis/:id/traite', asyncRoute(partners.postAdminQuoteHandled));
 
 // R45-A — the register of countries (FATF, EU, agreements of Algeria): every change is kept.
 router.get('/pays', asyncRoute(getCountries));

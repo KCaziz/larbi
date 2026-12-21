@@ -1200,3 +1200,10 @@ Règle ajoutée le 2026-09-18 (voir P1-10) : toute nouvelle page ou tout nouveau
 - Les tests se lancent depuis `server/` avec `node --env-file=.env --test`. Pendant le développement, seulement des tests ciblés, jamais deux lancements à la fois.
 - `test.txt` appartient à l'utilisateur : n'y rien écrire. Les notes vont ici (court) et dans `SUIVI_RECETTE.md` (une ligne par point).
 - Le détail d'avant le 2026-12-08 est dans `archives/`.
+
+## Gestion de projet V2 (reçue le 2026-12-22) — à faire
+- Source : dossier `gestion de projet/` (cahier fonctionnel .docx + classeur développeur .xlsx). Décomposition complète dans `test.txt` section 7 et annexe GPV2 (264 exigences, 321 tests).
+- Lots du client : L1 socle/modèles/preuves, L2 BMC/budget/mesures/alertes, L3 Gantt/analytique/portefeuille, L4 rapports et API. Tâches V2-A à V2-Z.
+- Existant à ne pas refaire : dossier de projet par modèle GP01–GP12, modes, SWOT/TOWS, SMART, chronogramme avec dépendances, prévisionnel 36 mois / 13 semaines, coût final estimé, jalons, risques, invités.
+- Manque : tâches, lots, Kanban, états J0–J6, baseline, changements, revues, alertes, registre de mesures, capacité, portefeuille, hypothèses BMC, spécificités des douze modèles.
+- Questions ouvertes au client : test.txt 7.5 (Q1 à Q6).

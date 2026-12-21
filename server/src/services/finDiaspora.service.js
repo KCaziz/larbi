@@ -93,7 +93,7 @@ const activeShare = (memberId, now = new Date()) => ({
 });
 
 /** What the person may do on this project: 'manage', 'contribute', 'read' — or nothing (404). */
-async function accessTo(prisma, ctx, projectId) {
+export async function accessTo(prisma, ctx, projectId) {
   const project = await prisma.finBusinessProject.findFirst({ where: { id: projectId, businessId: ctx.business.id }, include: projectInclude });
   if (!project) throw new HttpError(404, 'Project not found', { reason: 'projectNotFound' });
   if (ctx.permissions.includes('project.manage')) return { project, access: 'manage' };
@@ -103,7 +103,7 @@ async function accessTo(prisma, ctx, projectId) {
   return { project, access: share.access };
 }
 
-function need(access, wanted) {
+export function need(access, wanted) {
   const rank = { read: 1, contribute: 2, manage: 3 };
   if (rank[access] < rank[wanted]) throw new HttpError(403, 'Your access to this project does not allow it', { reason: 'projectAccessForbidden' });
 }

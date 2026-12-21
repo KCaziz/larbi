@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState } from 'react';
+import StampZone from '../../components/business/StampZone.jsx';
 import { useTranslation } from 'react-i18next';
 import { FileText, Printer } from 'lucide-react';
 import { useApi } from '../../lib/useApi.js';
@@ -176,6 +177,7 @@ export function AeReport({ business, onOpen }) {
           </Button>
         </p>
       )}
+      <StampZone at={new Date().toISOString()} />
     </section>
   );
 }

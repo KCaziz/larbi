@@ -19,7 +19,8 @@ import { campaignView } from './finLotG.service.js';
  */
 
 // R23: 'accounting' — an accounting firm (services/finAccountingFirm.service.js).
-export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting'];
+// F2: 'audit' — the statutory auditors' space (services/finAudit.service.js).
+export const SPACE_KINDS = ['financer', 'institution', 'cip', 'accounting', 'audit'];
 export const MEMBER_ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
 const FINANCER_STATUSES = ['received', 'in_review', 'answered', 'closed'];
 const DAY = 86400000;
@@ -43,8 +44,14 @@ export async function adminAddMember(prisma, id, { email, role }) {
   if (!user) throw new HttpError(404, 'No account with this e-mail', { reason: 'accountNotFound' });
   // R23: a role only means something in an accounting firm (manager,
   // controller, member); adding the same person again changes it.
-  const chosen = space.kind === 'accounting' && MEMBER_ROLES.includes(role) ? role : 'member';
-  return prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
+  const chosen = ['accounting', 'audit'].includes(space.kind) && MEMBER_ROLES.includes(role) ? role : 'member';
+  const member = await prisma.finPartnerSpaceMember.upsert({ where: { spaceId_userId: { spaceId: id, userId: user.id } }, update: role ? { role: chosen } : {}, create: { spaceId: id, userId: user.id, role: chosen } });
+  // F2: a statutory auditor works from the « cabinet » space, beside the accounting firms.
+  if (space.kind === 'audit') {
+    const spaces = Array.isArray(user.spaces) ? user.spaces : [];
+    if (!spaces.includes('cabinet')) await prisma.user.update({ where: { id: user.id }, data: { spaces: [...(spaces.length > 0 ? spaces : ['particulier']), 'cabinet'] } });
+  }
+  return member;
 }
 
 export async function adminRemoveMember(prisma, id, memberId) {

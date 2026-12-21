@@ -368,3 +368,109 @@
     justify-self: start;
   }
 }
+
+/* Budget Lab (E11) */
+.budgetlab-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+}
+.budgetlab-card h3,
+.budgetlab-course h3 {
+  margin: 0 0 6px;
+}
+.budgetlab-caution,
+.budgetlab-skills,
+.budgetlab-ref {
+  color: var(--text-2);
+  font-size: 0.9em;
+}
+.budgetlab-scroll {
+  overflow-x: auto;
+}
+.budgetlab-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.budgetlab-table th,
+.budgetlab-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+.budgetlab-tabs,
+.budgetlab-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.budgetlab-tabs button,
+.budgetlab-scenarios button,
+.budgetlab-key,
+.budgetlab-quiz button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.budgetlab-tabs button.is-on,
+.budgetlab-scenarios button.is-on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+.budgetlab-bar {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  vertical-align: middle;
+}
+.budgetlab-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.budgetlab-notions div {
+  margin-bottom: 8px;
+}
+.budgetlab-notions dt {
+  font-weight: 600;
+}
+.budgetlab-notions dd {
+  margin: 0;
+}
+.budgetlab-quiz ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.budgetlab-quiz button {
+  width: 100%;
+  text-align: start;
+  border-radius: 10px;
+}
+.budgetlab-quiz button.is-good {
+  border-color: var(--success, #1a7f4b);
+}
+.budgetlab-quiz button.is-bad {
+  border-color: var(--danger, #b3261e);
+}
+.budgetlab-answer,
+.budgetlab-feedback {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+}

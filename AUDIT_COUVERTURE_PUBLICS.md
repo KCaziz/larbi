@@ -137,3 +137,6 @@ Limite : les 87 écrans au rapprochement « faible » ont été jugés sur leurs
 - Les 9 classeurs reprennent le référentiel unique déjà appliqué : aucun écran, champ, bouton, formule ou simulateur nouveau, aucun texte modifié. Nouveauté : l’onglet 33_CARTOGRAPHIE.
 - 12_INDICATEURS : de nombreux indicateurs portent « Définition calculatoire non détaillée : à spécifier avant activation » (Startups 83/83, Micro-entreprises 61/61, PME 62/100…). Les formules de l’ancien référentiel restent appliquées tant que les nouvelles ne sont pas précisées.
 - 18 écrans de l’ancien référentiel ne figurent dans aucun des 9 dossiers (portail financeur, institution/RH, imports comptables, newsletter, maintenance PMI) : rien n’est retiré de l’application.
+
+## Gestion de projet V2 (2026-12-22)
+Spécification reçue : 264 exigences, 321 tests. Classement par exigence dans `test.txt` (annexe GPV2) : 14 faites, 229 en partie, 361 lignes à faire (toutes familles confondues : exigences, calculs, données, hypothèses). Ce classement est une inspection rapide, à confirmer exigence par exigence au développement.

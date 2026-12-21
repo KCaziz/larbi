@@ -127,13 +127,19 @@ describe('P6-17 — the journey map', () => {
   });
 
   test('a screen nobody serves yet says what it is waiting for', async () => {
+    // The payslip decoder, the financing comparison, the missions and the market are served now
+    // (22/12 audit); « Sécurité numérique » (LY11) still waits for its formation to be published.
+    const minor = await t.minor({ finPublic: 'LYC' });
+    const res = await t.request('GET', '/fin/parcours', { user: minor });
+    const security = res.body.ecrans.find((screen) => screen.code === 'LY11');
+    assert.ok(security, 'the digital security screen is in a lycéen journey');
+    assert.equal(security.to, null);
+    assert.equal(security.indisponible, 'P2-08', 'and it says so rather than looking broken');
+    assert.equal(security.autorise, false);
     const adult = await t.adult({ finPublic: 'SAL' });
-    const res = await t.request('GET', '/fin/parcours', { user: adult });
-    const payslip = res.body.ecrans.find((screen) => screen.code === 'C15');
-    assert.ok(payslip, 'the payslip decoder is in a salarié journey');
-    assert.equal(payslip.to, null);
-    assert.equal(payslip.indisponible, 'P4-14', 'and it says so rather than looking broken');
-    assert.equal(payslip.autorise, false);
+    const mine = await t.request('GET', '/fin/parcours', { user: adult });
+    const payslip = mine.body.ecrans.find((screen) => screen.code === 'C15');
+    assert.equal(payslip.to, '/outils/fiche-de-paie');
   });
 
   test('somebody with no public yet is not locked out, and is offered the list', async () => {

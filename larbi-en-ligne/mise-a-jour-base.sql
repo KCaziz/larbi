@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270118120000_project_fundings).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-20 (dernière migration : 20270129120000_academy_levels).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -12177,3 +12177,348 @@ ALTER TABLE `fin_business_project_fundings` ADD CONSTRAINT `chk_project_funding_
 ALTER TABLE `fin_business_project_fundings` DROP FOREIGN KEY IF EXISTS `fin_business_project_fundings_projectId_fkey`;
 ALTER TABLE `fin_business_project_fundings` ADD CONSTRAINT `fin_business_project_fundings_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '72dcf863025aff7d1d816982d2f2a094e62f6cb1303ff4f9bd0f4d2b985033d1', NOW(3), '20270118120000_project_fundings', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270118120000_project_fundings');
+
+-- 20270119120000_business_stamp
+-- AlterTable
+ALTER TABLE `media` ADD COLUMN `businessStampId` VARCHAR(191) NULL;
+
+-- CreateTable
+CREATE TABLE `fin_business_stamps` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `validFrom` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `validTo` DATETIME(3) NULL,
+    `sha256` CHAR(64) NOT NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `removedById` VARCHAR(191) NULL,
+
+    INDEX `fin_business_stamps_businessId_validFrom_idx`(`businessId`, `validFrom`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateIndex
+CREATE UNIQUE INDEX `media_businessStampId_key` ON `media`(`businessStampId`);
+
+-- AddForeignKey
+ALTER TABLE `media` ADD CONSTRAINT `media_businessStampId_fkey` FOREIGN KEY (`businessStampId`) REFERENCES `fin_business_stamps`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `fin_business_stamps` ADD CONSTRAINT `fin_business_stamps_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '0d18e7aca6df94c23ae43a5aae2668f383a26c596937d83099b6d6bdb27ad413', NOW(3), '20270119120000_business_stamp', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270119120000_business_stamp');
+
+-- 20270120120000_firm_team
+-- AlterTable
+ALTER TABLE `fin_firm_mandates` ADD COLUMN `leadMemberId` VARCHAR(191) NULL,
+    ADD COLUMN `reviewerMemberId` VARCHAR(191) NULL,
+    ADD COLUMN `expertMemberId` VARCHAR(191) NULL,
+    ADD COLUMN `backupMemberId` VARCHAR(191) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2672e012fe0346437f60f0f34807e2c536b10ca30a9a271f356e3d35472cb270', NOW(3), '20270120120000_firm_team', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270120120000_firm_team');
+
+-- 20270121120000_firm_handover
+-- CreateTable
+CREATE TABLE `fin_firm_handovers` (
+    `id` VARCHAR(191) NOT NULL,
+    `mandateId` VARCHAR(191) NOT NULL,
+    `spaceId` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `note` VARCHAR(300) NULL,
+    `sha256` CHAR(64) NOT NULL,
+    `counts` JSON NOT NULL,
+    `content` JSON NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `fin_firm_handovers_mandateId_key`(`mandateId`),
+    INDEX `fin_firm_handovers_businessId_idx`(`businessId`),
+    INDEX `fin_firm_handovers_spaceId_idx`(`spaceId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `fin_firm_handovers` ADD CONSTRAINT `fin_firm_handovers_mandateId_fkey` FOREIGN KEY (`mandateId`) REFERENCES `fin_firm_mandates`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '5611c357c887ecb7aa49d13d000f72bc6971455f71cd5690fd2a7369e1413de2', NOW(3), '20270121120000_firm_handover', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270121120000_firm_handover');
+
+-- 20270122120000_closing_proofs
+-- CreateTable
+CREATE TABLE `fin_closing_proofs` (
+    `id` VARCHAR(191) NOT NULL,
+    `fileId` VARCHAR(191) NOT NULL,
+    `kind` VARCHAR(8) NOT NULL,
+    `label` VARCHAR(160) NOT NULL,
+    `vaultDocId` VARCHAR(191) NOT NULL,
+    `sha256` CHAR(64) NOT NULL,
+    `side` VARCHAR(4) NOT NULL,
+    `createdById` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_closing_proofs_fileId_idx`(`fileId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `fin_closing_proofs` ADD CONSTRAINT `fin_closing_proofs_fileId_fkey` FOREIGN KEY (`fileId`) REFERENCES `fin_closing_files`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ff91ec37a838ddfbb7485829768615a5b9f85e7e104e17fb22c9b2c19cc76118', NOW(3), '20270122120000_closing_proofs', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270122120000_closing_proofs');
+
+-- 20270123120000_firm_regime_confirm
+-- AlterTable
+ALTER TABLE `fin_firm_mandates` ADD COLUMN `confirmedRegime` VARCHAR(8) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'd80b785c0d257b1ea8f24472a67c9c1342be658a68c84e08952c365b7aaaabcc', NOW(3), '20270123120000_firm_regime_confirm', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270123120000_firm_regime_confirm');
+
+-- 20270124120000_firm_piece_proof
+-- AlterTable
+ALTER TABLE `fin_ledger_entries` ADD COLUMN `proofRequired` BOOLEAN NOT NULL DEFAULT false;
+
+-- AlterTable
+ALTER TABLE `fin_firm_pieces` ADD COLUMN `reference` VARCHAR(80) NULL,
+    ADD COLUMN `amount` DOUBLE NULL,
+    ADD COLUMN `documentDate` DATETIME(3) NULL,
+    ADD COLUMN `entryId` VARCHAR(191) NULL;
+
+-- CreateIndex
+CREATE INDEX `fin_firm_pieces_entryId_idx` ON `fin_firm_pieces`(`entryId`);
+
+-- AddForeignKey
+ALTER TABLE `fin_firm_pieces` ADD CONSTRAINT `fin_firm_pieces_entryId_fkey` FOREIGN KEY (`entryId`) REFERENCES `fin_ledger_entries`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b7c4c96e004cee9e08e4b14cce0194ddd5a85436933b7a4ffcae64600508e200', NOW(3), '20270124120000_firm_piece_proof', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270124120000_firm_piece_proof');
+
+-- 20270125120000_project_guests
+-- test.txt D9 (2026-12-22): the guests of a project — an independent controller (PRT-032) or a financer (PRT-019) — and their actions.
+CREATE TABLE IF NOT EXISTS `fin_project_guests` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `role` VARCHAR(12) NOT NULL,
+  `name` VARCHAR(160) NOT NULL,
+  `organisation` VARCHAR(160) NULL,
+  `email` VARCHAR(190) NULL,
+  `purpose` VARCHAR(200) NOT NULL,
+  `tokenHash` VARCHAR(64) NOT NULL,
+  `consentAt` DATETIME(3) NOT NULL,
+  `expiresAt` DATETIME(3) NOT NULL,
+  `revokedAt` DATETIME(3) NULL,
+  `independenceAt` DATETIME(3) NULL,
+  `independenceText` VARCHAR(600) NULL,
+  `createdById` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_project_guests_tokenHash_key`(`tokenHash`),
+  INDEX `fin_project_guests_projectId_idx`(`projectId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_project_guests_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_project_guest_actions` (
+  `id` VARCHAR(191) NOT NULL,
+  `guestId` VARCHAR(191) NOT NULL,
+  `expenseId` VARCHAR(191) NULL,
+  `kind` VARCHAR(14) NOT NULL,
+  `status` VARCHAR(20) NULL,
+  `note` VARCHAR(500) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_project_guest_actions_guestId_idx`(`guestId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_project_guest_actions_guestId_fkey` FOREIGN KEY (`guestId`) REFERENCES `fin_project_guests`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9f55e87a35c9a1f353b97d3276581ecf456bafd289cda149aa7b0389fa8118b6', NOW(3), '20270125120000_project_guests', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270125120000_project_guests');
+
+-- 20270126120000_audit_space
+-- test.txt F2 (2026-12-22): the statutory auditors' space (CAC) — a space of its own, and the appointments the organisations make.
+ALTER TABLE `fin_partner_spaces` DROP CONSTRAINT IF EXISTS `chk_partner_space_kind`;
+ALTER TABLE `fin_partner_spaces` ADD CONSTRAINT `chk_partner_space_kind` CHECK (`kind` IN ('financer', 'institution', 'cip', 'accounting', 'audit'));
+
+CREATE TABLE IF NOT EXISTS `fin_audit_appointments` (
+  `id` VARCHAR(191) NOT NULL,
+  `spaceId` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'proposed',
+  `years` INTEGER NOT NULL DEFAULT 3,
+  `assemblyAt` DATE NOT NULL,
+  `startsAt` DATE NULL,
+  `endsAt` DATE NULL,
+  `proposedById` VARCHAR(191) NOT NULL,
+  `respondedById` VARCHAR(191) NULL,
+  `respondedAt` DATETIME(3) NULL,
+  `revokedAt` DATETIME(3) NULL,
+  `revokedReason` VARCHAR(240) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_audit_appointments_spaceId_idx`(`spaceId`),
+  INDEX `fin_audit_appointments_businessId_idx`(`businessId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_audit_appointments_spaceId_fkey` FOREIGN KEY (`spaceId`) REFERENCES `fin_partner_spaces`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fin_audit_appointments_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_audit_appointment_status` CHECK (`status` IN ('proposed', 'accepted', 'declined', 'revoked'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_audit_items` (
+  `id` VARCHAR(191) NOT NULL,
+  `appointmentId` VARCHAR(191) NOT NULL,
+  `kind` VARCHAR(12) NOT NULL,
+  `title` VARCHAR(200) NOT NULL,
+  `body` TEXT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'open',
+  `response` TEXT NULL,
+  `respondedAt` DATETIME(3) NULL,
+  `respondedById` VARCHAR(191) NULL,
+  `vaultDocId` VARCHAR(191) NULL,
+  `sha256` CHAR(64) NULL,
+  `responseDocId` VARCHAR(191) NULL,
+  `responseSha256` CHAR(64) NULL,
+  `createdById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_audit_items_appointmentId_idx`(`appointmentId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_audit_items_appointmentId_fkey` FOREIGN KEY (`appointmentId`) REFERENCES `fin_audit_appointments`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_audit_item_kind` CHECK (`kind` IN ('program', 'finding', 'request', 'conclusion', 'report')),
+  CONSTRAINT `chk_audit_item_status` CHECK (`status` IN ('open', 'answered', 'closed'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'd7d48620b3e84e78af4a7b06daa32f9acba5767ff8b74c41563d199a18f29d2d', NOW(3), '20270126120000_audit_space', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270126120000_audit_space');
+
+-- 20270127120000_partner_light
+-- test.txt F3 (2026-12-22): light functions for the carriers and insurers — no space of their own.
+-- F3d: the licence of an imported market rate.
+ALTER TABLE `fin_exchange_rates` ADD COLUMN IF NOT EXISTS `licence` VARCHAR(160) NULL;
+
+-- F3b: the insurance policy of an import-export operation.
+CREATE TABLE IF NOT EXISTS `fin_operation_insurances` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `insurer` VARCHAR(160) NOT NULL,
+  `policyNumber` VARCHAR(80) NOT NULL,
+  `coverage` VARCHAR(300) NOT NULL,
+  `insuredAmount` DOUBLE NULL,
+  `currency` CHAR(3) NULL,
+  `startsAt` DATE NULL,
+  `expiresAt` DATE NOT NULL,
+  `claimStatus` VARCHAR(10) NOT NULL DEFAULT 'none',
+  `claimNote` VARCHAR(500) NULL,
+  `claimAmount` DOUBLE NULL,
+  `vaultDocId` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_operation_insurances_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_operation_insurances_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_operation_insurance_claim` CHECK (`claimStatus` IN ('none', 'declared', 'settled', 'rejected'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- F3c: the catalogue of the insurers' covers (kept by the administration) and the requests for a quote.
+CREATE TABLE IF NOT EXISTS `fin_insurance_covers` (
+  `id` VARCHAR(191) NOT NULL,
+  `insurer` VARCHAR(160) NOT NULL,
+  `product` VARCHAR(160) NOT NULL,
+  `guarantees` JSON NOT NULL,
+  `exclusions` JSON NOT NULL,
+  `premiumRate` DOUBLE NULL,
+  `costNote` VARCHAR(300) NULL,
+  `source` VARCHAR(200) NOT NULL,
+  `sourceDate` DATE NOT NULL,
+  `active` BOOLEAN NOT NULL DEFAULT true,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_insurance_quotes` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `coverId` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NULL,
+  `insuredValue` DOUBLE NULL,
+  `currency` CHAR(3) NULL,
+  `note` VARCHAR(500) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'requested',
+  `requestedById` VARCHAR(191) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `handledAt` DATETIME(3) NULL,
+  INDEX `fin_insurance_quotes_businessId_idx`(`businessId`),
+  INDEX `fin_insurance_quotes_coverId_idx`(`coverId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_insurance_quotes_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fin_insurance_quotes_coverId_fkey` FOREIGN KEY (`coverId`) REFERENCES `fin_insurance_covers`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_insurance_quote_status` CHECK (`status` IN ('requested', 'handled'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- F3a: the guests of one operation — a forwarder or a carrier, through a link, no account.
+CREATE TABLE IF NOT EXISTS `fin_operation_guests` (
+  `id` VARCHAR(191) NOT NULL,
+  `operationId` VARCHAR(191) NOT NULL,
+  `role` VARCHAR(10) NOT NULL,
+  `name` VARCHAR(160) NOT NULL,
+  `organisation` VARCHAR(160) NULL,
+  `email` VARCHAR(190) NULL,
+  `tokenHash` VARCHAR(64) NOT NULL,
+  `consentAt` DATETIME(3) NOT NULL,
+  `expiresAt` DATETIME(3) NOT NULL,
+  `revokedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `fin_operation_guests_tokenHash_key`(`tokenHash`),
+  INDEX `fin_operation_guests_operationId_idx`(`operationId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_operation_guests_operationId_fkey` FOREIGN KEY (`operationId`) REFERENCES `fin_business_operations`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_operation_guest_role` CHECK (`role` IN ('forwarder', 'carrier'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_operation_guest_events` (
+  `id` VARCHAR(191) NOT NULL,
+  `guestId` VARCHAR(191) NOT NULL,
+  `kind` VARCHAR(10) NOT NULL,
+  `milestone` VARCHAR(10) NULL,
+  `occurredAt` DATE NULL,
+  `note` VARCHAR(300) NULL,
+  `vaultDocId` VARCHAR(191) NULL,
+  `sha256` CHAR(64) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX `fin_operation_guest_events_guestId_idx`(`guestId`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_operation_guest_events_guestId_fkey` FOREIGN KEY (`guestId`) REFERENCES `fin_operation_guests`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_operation_guest_event_kind` CHECK (`kind` IN ('view', 'milestone', 'proof'))
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '34dc9ac30cf6dc45c2b8d09c4d9a1adc7e06608487c07d9ea9a17dd97969dfee', NOW(3), '20270127120000_partner_light', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270127120000_partner_light');
+
+-- 20270128120000_risk_map
+-- test.txt E3 (2026-12-22): the risk map of the PME (ECR-0102) — the risks of the company by family, each with a documented
+-- probability and an estimated impact, and the threshold the organisation itself calls critical.
+CREATE TABLE IF NOT EXISTS `fin_risk_map_entries` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `family` VARCHAR(12) NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `probability` INTEGER NOT NULL,
+  `basis` VARCHAR(250) NOT NULL,
+  `impactAmount` DOUBLE NOT NULL,
+  `ownerUserId` VARCHAR(191) NULL,
+  `actionPlan` VARCHAR(250) NULL,
+  `status` VARCHAR(8) NOT NULL DEFAULT 'open',
+  `reviewAt` DATE NULL,
+  `closedAt` DATETIME(3) NULL,
+  `createdById` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_risk_map_entries_businessId_status_idx`(`businessId`, `status`),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fin_risk_map_entries_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_risk_map_family` CHECK (`family` IN ('customers', 'liquidity', 'exchange', 'stock', 'compliance', 'suppliers', 'other')),
+  CONSTRAINT `chk_risk_map_status` CHECK (`status` IN ('open', 'treated', 'closed')),
+  CONSTRAINT `chk_risk_map_probability` CHECK (`probability` BETWEEN 0 AND 100)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_risk_map_settings` (
+  `businessId` VARCHAR(191) NOT NULL,
+  `criticalAmount` DOUBLE NULL,
+  `updatedById` VARCHAR(191) NULL,
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`businessId`),
+  CONSTRAINT `fin_risk_map_settings_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '78231ce21d734ea9a263b1d7a0f559006e5d4875520400562bdfcc8fbb16a578', NOW(3), '20270128120000_risk_map', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270128120000_risk_map');
+
+-- 20270129120000_academy_levels
+-- E11 (22/12): the four complementary modules of the pedagogical referential (SAL-01, TAX-01, ETH-01,
+-- ESG-01) were stored without their level, so they counted as level 0 in the level-passage computation.
+-- Levels as written in the referential's « Cadre pédagogique » table. Idempotent: only an empty level is set.
+UPDATE `fin_academy_modules` SET `level` = 'N1-N2' WHERE `code` = 'SAL-01' AND (`level` = '' OR `level` IS NULL);
+UPDATE `fin_academy_modules` SET `level` = 'N2-N4' WHERE `code` = 'TAX-01' AND (`level` = '' OR `level` IS NULL);
+UPDATE `fin_academy_modules` SET `level` = 'N1-N3' WHERE `code` = 'ETH-01' AND (`level` = '' OR `level` IS NULL);
+UPDATE `fin_academy_modules` SET `level` = 'N2-N4' WHERE `code` = 'ESG-01' AND (`level` = '' OR `level` IS NULL);
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b39416f0bf8b8fa23073355c07edf1aae7012c142811cc4be46a30c472247516', NOW(3), '20270129120000_academy_levels', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270129120000_academy_levels');

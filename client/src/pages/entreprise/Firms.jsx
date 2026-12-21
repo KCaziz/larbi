@@ -8,7 +8,7 @@ import { newIdempotencyKey } from '../../lib/organisation.js';
 import Button from '../../components/ui/Button.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
-import { EngagementLetter, FirmInvitations, PieceDeposit, PieceFileAnswer, Thread } from './FirmDossier.jsx';
+import { EngagementLetter, FirmInvitations, HandoverList, PieceDeposit, PieceFileAnswer, Thread } from './FirmDossier.jsx';
 
 // R23 (2026-11-30): the organisation and its accounting firm (PRT-001,
 // DRT-020: « jamais d'accès sans mandat client »). The holder chooses a firm
@@ -82,6 +82,7 @@ export function FirmsSection({ canManage, canAnswer, currency = 'DZD' }) {
       )}
 
       <FirmInvitations canManage={canManage} onDone={data.reload} />
+      {canManage && <HandoverList />}
 
       {mandates.length === 0 ? (
         <p className="business-empty">{t('firm.orgNone')}</p>

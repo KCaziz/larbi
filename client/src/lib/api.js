@@ -168,9 +168,58 @@ function once(method, path, body, options) {
   if (isForm) return request(path, { ...options, method, body });
   const key = `${method} ${path} ${body === undefined ? '' : JSON.stringify(body)}`;
   if (inFlight.has(key)) return inFlight.get(key);
-  const pending = request(path, { ...options, method, body }).finally(() => inFlight.delete(key));
+  const pending = request(path, { ...options, method, body })
+    .catch((err) => {
+      // TST-00050 (2026-12-22): network down or server unavailable → the write is kept as a local draft, replayed on request.
+      if (err instanceof ApiError && (err.status === 0 || err.status === 503)) keepDraft(method, path, body, options);
+      throw err;
+    })
+    .finally(() => inFlight.delete(key));
   inFlight.set(key, pending);
   return pending;
+}
+
+const DRAFTS_KEY = 'fincludia.drafts';
+export const DRAFTS_EVENT = 'fincludia:drafts';
+function readDrafts() {
+  try {
+    return JSON.parse(window.localStorage.getItem(DRAFTS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+function writeDrafts(list) {
+  try {
+    window.localStorage.setItem(DRAFTS_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event(DRAFTS_EVENT));
+  } catch {
+    // Storage full or blocked: the draft is simply not kept.
+  }
+}
+function keepDraft(method, path, body, options) {
+  if (typeof window === 'undefined' || !path.startsWith('/fin/')) return;
+  const key = options?.idempotencyKey ?? (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  const list = readDrafts();
+  const same = JSON.stringify([method, path, body]);
+  if (list.some((d) => JSON.stringify([d.method, d.path, d.body]) === same)) return;
+  writeDrafts([...list, { method, path, body, key, at: new Date().toISOString() }].slice(-20));
+}
+export const pendingDrafts = () => (typeof window === 'undefined' ? [] : readDrafts());
+export const discardDrafts = () => writeDrafts([]);
+// Replays each draft with its original idempotency key: a write the server already took is not applied twice.
+export async function replayDrafts() {
+  const left = [];
+  let done = 0;
+  for (const draft of readDrafts()) {
+    try {
+      await send(draft.path, { method: draft.method, body: draft.body, idempotencyKey: draft.key });
+      done += 1;
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 0 || err.status === 503)) left.push(draft);
+    }
+  }
+  writeDrafts(left);
+  return { done, left: left.length };
 }
 
 // 2026-12-08 (« Aujourd'hui » read twice at once: by the sidebar for its count

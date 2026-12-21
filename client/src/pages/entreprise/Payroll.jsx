@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import StampZone from '../../components/business/StampZone.jsx';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
@@ -568,6 +569,7 @@ function PayslipPrint({ slip, lot, business, onDone }) {
         ) : (
           <p className="print-small">{t('business.pay.printNoSeal')}</p>
         )}
+        <StampZone at={new Date().toISOString()} enabled={Boolean(slip.sceau)} />
         {slip.sceau && <SignatureProof objet="bulletin" id={slip.id} />}
       </article>
     </div>,

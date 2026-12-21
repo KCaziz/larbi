@@ -656,6 +656,221 @@ export const createHoldingSchema = z
 // The inputs of a simulator: numbers only, by name; the simulator says which it needs.
 export const simulationSchema = z.object({ inputs: z.record(z.string().max(40), z.number().finite().nullable()).refine((r) => Object.keys(r).length <= 20, { message: 'Too many inputs' }) }).strict();
 
+// test.txt D3 (CMP-062): the same horizon for the three sources; every figure optional but the amount and the horizon.
+const money = z.number().int().min(0).max(100_000_000_000_000);
+const rate = z.number().min(0).max(5);
+export const fundingChoiceSchema = z
+  .object({
+    amount: money,
+    months: z.number().int().min(1).max(600),
+    own: z.object({ opportunityRate: rate.nullish(), dilution: z.number().min(0).max(1).nullish(), valuation: money.nullish() }).strict().optional(),
+    loan: z.object({ annualRate: rate.nullish(), feesRate: rate.nullish(), insuranceRate: rate.nullish(), guarantee: money.nullish() }).strict().optional(),
+    grant: z.object({ grantShare: z.number().min(0).max(1).nullish(), delayMonths: z.number().int().min(0).max(120).nullish(), reportingMonths: z.number().int().min(0).max(240).nullish() }).strict().optional(),
+  })
+  .strict();
+
+// test.txt D4 (CMP-089 / RGL-0153): the same amount, day and recipient for two to five documented channels.
+const transferDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const transferChannel = z
+  .object({
+    label: z.string().trim().min(1).max(80),
+    kind: z.enum(['bank', 'postal', 'operator', 'other']),
+    feeFixed: money.nullish(),
+    feeRate: z.number().min(0).max(1).nullish(),
+    rate: z.number().positive().max(1_000_000).nullish(),
+    rateDate: transferDay.nullish(),
+    rateSource: z.string().trim().max(200).nullish(),
+    delayDays: z.number().int().min(0).max(365).nullish(),
+    maxAmount: money.nullish(),
+    restrictions: z.string().trim().max(300).nullish(),
+    source: z.string().trim().max(300).nullish(),
+  })
+  .strict();
+export const transferChoiceSchema = z
+  .object({
+    amount: money,
+    sendCurrency: z.string().regex(/^[A-Z]{3}$/),
+    receiveCurrency: z.string().regex(/^[A-Z]{3}$/),
+    transferDate: transferDay,
+    referenceRate: z.number().positive().max(1_000_000).nullish(),
+    referenceRateDate: transferDay.nullish(),
+    channels: z.array(transferChannel).min(1).max(5),
+  })
+  .strict()
+  .refine((body) => body.sendCurrency !== body.receiveCurrency, { message: 'Two different currencies', path: ['receiveCurrency'] });
+
+// test.txt D5 (CMP-088): one to four ways of carrying out the same project, each with its documented quote.
+const projectScenario = z
+  .object({
+    label: z.string().trim().min(1).max(80),
+    mode: z.enum(['direct', 'turnkey', 'delegated', 'other']),
+    provider: z.string().trim().max(120).nullish(),
+    quoteAmount: money,
+    quoteCurrency: z.string().regex(/^[A-Z]{3}$/).nullish(),
+    rate: z.number().positive().max(1_000_000).nullish(),
+    rateDate: transferDay.nullish(),
+    rateSource: z.string().trim().max(200).nullish(),
+    quoteRef: z.string().trim().max(80).nullish(),
+    quoteDate: transferDay.nullish(),
+    quoteValidUntil: transferDay.nullish(),
+    supervisionRate: rate.nullish(),
+    contingencyRate: rate.nullish(),
+    otherCosts: money.nullish(),
+    durationMonths: z.number().int().min(1).max(240),
+    advanceRate: z.number().min(0).max(1).nullish(),
+    retentionRate: z.number().min(0).max(1).nullish(),
+    guaranteeRate: z.number().min(0).max(1).nullish(),
+  })
+  .strict();
+// test.txt E10: the inputs of a calculation formula — numbers, dates (text), lists of numbers, of texts or of small records.
+const formulaValue = z.union([
+  z.number(),
+  z.string().max(60),
+  z.boolean(),
+  z.array(z.union([z.number(), z.string().max(60), z.record(z.string().max(40), z.union([z.number(), z.string().max(60), z.null()]))])).max(500),
+]);
+export const formulaSchema = z.object({ entrees: z.record(z.string().max(40), formulaValue).refine((o) => Object.keys(o).length <= 40, 'Too many inputs') }).strict();
+
+export const projectModesSchema = z
+  .object({
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    budget: money.nullish(),
+    startDate: transferDay,
+    checkMonth: z.number().int().min(0).max(240).nullish(),
+    scenarios: z.array(projectScenario).min(1).max(4),
+  })
+  .strict();
+
+// test.txt E2 (2026-12-22): the offers the person documents herself, and FIFO against CMUP. Nothing is stored.
+const offerRow = z
+  .object({
+    label: z.string().trim().min(1).max(120),
+    setupCost: money.nullish(),
+    monthlyCost: money.nullish(),
+    unitCost: z.number().min(0).max(100_000_000_000_000).nullish(),
+    commissionRate: rate.nullish(),
+    commitmentMonths: z.number().int().min(0).max(600).nullish(),
+    source: z.string().trim().min(1).max(160).nullish(),
+    sourceDate: transferDay.nullish(),
+  })
+  .strict();
+export const offersCompareSchema = z
+  .object({
+    kind: z.enum(['payment', 'financing', 'training', 'invoicing', 'software', 'erp', 'crowdfunding', 'brokers', 'rates', 'pricing', 'acquisition', 'logistics']),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    horizonMonths: z.number().int().min(1).max(120),
+    units: z.number().min(0).max(1_000_000_000).nullish(),
+    volumeAmount: money.nullish(),
+    offers: z.array(offerRow).min(2).max(4),
+  })
+  .strict();
+const stockMove = z
+  .object({ type: z.enum(['in', 'out']), quantity: z.number().positive().max(1_000_000_000), unitCost: z.number().min(0).max(100_000_000_000_000).optional() })
+  .strict()
+  .refine((m) => m.type === 'out' || m.unitCost !== undefined, { message: 'An entry needs its unit cost' });
+export const stockMethodsSchema = z
+  .object({
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    openingQty: z.number().min(0).max(1_000_000_000).nullish(),
+    openingUnitCost: z.number().min(0).max(100_000_000_000_000).nullish(),
+    movements: z.array(stockMove).min(1).max(40),
+  })
+  .strict();
+
+// test.txt CMP-055: ways of holding the same stock, from what the person documents. Nothing is stored.
+const stockLayoutScenario = z
+  .object({
+    label: z.string().trim().min(1).max(120),
+    layout: z.enum(['central', 'perSite', 'supplierHeld', 'other']),
+    sites: z.number().int().min(1).max(500).nullish(),
+    stockLevel: z.number().min(0).max(1_000_000_000).nullish(),
+    unitCost: money.nullish(),
+    holdingRate: rate.nullish(),
+    leadTimeDays: z.number().min(0).max(3650).nullish(),
+    suppliers: z.number().int().min(0).max(1000).nullish(),
+    orderQuantity: z.number().min(0).max(1_000_000_000).nullish(),
+    orderCost: money.nullish(),
+    transportPerOrder: money.nullish(),
+    fixedAnnualCost: money.nullish(),
+    source: z.string().trim().min(1).max(160).nullish(),
+    sourceDate: transferDay.nullish(),
+  })
+  .strict();
+export const stockLayoutSchema = z
+  .object({
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    annualDemand: z.number().min(0).max(1_000_000_000_000),
+    scenarios: z.array(stockLayoutScenario).min(1).max(4),
+  })
+  .strict();
+
+// test.txt D6 (ECR-0018) and D7 (ECR-0184): the orientation of a financing need, and the comparison of up to three
+// documented schemes. Nothing is stored.
+const docKey = z.enum(['identityAndStatus', 'financialStatements', 'businessPlan', 'quotations', 'invoicesIssued', 'stockInventory', 'bankStatements', 'taxClearance', 'guaranteeDeeds', 'originOfFunds', 'eligibilityFile']);
+export const needOrientationSchema = z
+  .object({
+    need: z.enum(['receivable', 'stock', 'capex', 'growth', 'cashGap']).nullish(),
+    amount: money.nullish(),
+    months: z.number().int().min(1).max(600).nullish(),
+    annualRate: rate.nullish(),
+    available: z.array(docKey).max(11).optional(),
+  })
+  .strict();
+const publicScheme = z
+  .object({
+    label: z.string().trim().min(1).max(80),
+    organism: z.enum(['anade', 'angem', 'cnac', 'aapi', 'bank', 'other']),
+    source: z.string().trim().max(200).nullish(),
+    sourceDate: transferDay.nullish(),
+    ceiling: money.nullish(),
+    personalShareRate: z.number().min(0).max(1).nullish(),
+    annualRate: rate.nullish(),
+    feesRate: z.number().min(0).max(1).nullish(),
+    guarantee: z.string().trim().max(200).nullish(),
+    delayDays: z.number().int().min(0).max(1000).nullish(),
+    conditions: z.string().trim().max(600).nullish(),
+    documents: z.string().trim().max(600).nullish(),
+    eligibilityConfirmed: z.boolean().optional(),
+  })
+  .strict();
+export const publicSchemesSchema = z
+  .object({
+    amount: money,
+    months: z.number().int().min(1).max(600).nullish(),
+    today: transferDay,
+    schemes: z.array(publicScheme).min(1).max(3),
+  })
+  .strict();
+
+// test.txt D8 (CMP-017 / CMP-061): conventional credit against Murabaha and Ijara, same asset, same horizon.
+export const islamicCompareSchema = z
+  .object({
+    amount: money,
+    months: z.number().int().min(1).max(600),
+    contribution: money.nullish(),
+    conventional: z.object({ annualRate: rate.nullish(), feesRate: z.number().min(0).max(1).nullish(), insuranceRate: rate.nullish() }).strict().optional(),
+    murabaha: z.object({ margin: money.nullish(), feesRate: z.number().min(0).max(1).nullish() }).strict().optional(),
+    ijara: z.object({ monthlyRent: money.nullish(), purchasePrice: money.nullish(), feesRate: z.number().min(0).max(1).nullish() }).strict().optional(),
+  })
+  .strict();
+
+// test.txt D9 (PRT-032 / PRT-019): the guest of a project, from the owner's side; and what the guest sends.
+export const projectGuestSchema = z
+  .object({
+    role: z.enum(['controller', 'financer']),
+    name: z.string().trim().min(2).max(160),
+    organisation: z.string().trim().max(160).nullish(),
+    email: z.string().trim().email().max(190).nullish(),
+    purpose: z.string().trim().min(3).max(200),
+    validityDays: z.number().int().min(1).max(180),
+    consent: z.boolean(),
+  })
+  .strict();
+export const guestIndependenceSchema = z.object({ declaration: z.string().trim().min(20).max(600) }).strict();
+export const guestDecisionSchema = z.object({ expenseId: z.string().uuid(), decision: z.enum(['accept', 'reject', 'correction']), note: z.string().trim().min(3).max(500).nullish() }).strict();
+export const guestReportSchema = z.object({ status: z.enum(['conform', 'reserves', 'nonconform']), note: z.string().trim().max(500).nullish() }).strict();
+export const guestStatusSchema = z.object({ status: z.enum(['received', 'in_review', 'more_info', 'decided_outside']), note: z.string().trim().max(500).nullish() }).strict();
+
 export const searchQuerySchema = z.object({ q: z.string().trim().min(2).max(80) }).strict();
 
 export const copilotSchema = z
@@ -1121,8 +1336,20 @@ export const firmMandateSchema = z
 export const firmPieceAnswerSchema = z.object({ answer: z.string().trim().min(1).max(2000) }).strict();
 // 2026-12-20: the client's files (multipart text fields) and the thread, the firm's invitations.
 const duplicateReason = z.string().trim().min(3).max(300).optional();
-export const firmPieceFileFieldsSchema = z.object({ answer: z.string().trim().max(2000).optional(), duplicateReason }).strict();
-export const firmDepositFieldsSchema = z.object({ period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), duplicateReason }).strict();
+// C4: what identifies the document itself (multipart text fields, so the amount arrives as text).
+const pieceIdentity = {
+  reference: z.string().trim().min(1).max(80).optional(),
+  amount: z.coerce.number().int().min(0).max(1e13).optional(),
+  documentDate: isoDay.optional(),
+};
+export const firmPieceFileFieldsSchema = z.object({ answer: z.string().trim().max(2000).optional(), duplicateReason, ...pieceIdentity }).strict();
+export const firmDepositFieldsSchema = z.object({ period: firmPeriod, kind: z.enum(['invoice', 'receipt', 'bank', 'payroll', 'tax', 'other']), label: shortText(200), duplicateReason, ...pieceIdentity }).strict();
+export const closingProofFieldsSchema = z.object({ kind: z.enum(['depot', 'paiement']), label: z.string().trim().max(160).optional() }).strict();
+// C5: link a validated piece to the entry it justifies (`number: null` unlinks it), and/or flag an entry « justificatif requis ».
+export const firmProofLinkSchema = z
+  .object({ pieceId: z.string().uuid().optional(), number: z.string().trim().min(1).max(40).nullable().optional(), requis: z.boolean().optional() })
+  .strict()
+  .refine((b) => (b.pieceId && b.number !== undefined) || (typeof b.number === 'string' && b.requis !== undefined), { message: 'A piece and an entry number, or an entry number and the flag' });
 export const firmMessageSchema = z.object({ body: z.string().trim().min(1).max(4000), pieceId: z.string().uuid().nullable().optional() }).strict();
 export const firmInvitationSchema = z
   .object({ email: z.string().trim().toLowerCase().email().max(254), entityName: shortText(160), contactName: z.string().trim().min(1).max(120).nullable().optional(), mission: shortText(240) })
@@ -1141,10 +1368,19 @@ export const firmInvitationAnswerSchema = z
     consent: z.literal(true).optional(),
   })
   .strict();
+export const firmEndSchema = z.object({ note: z.string().trim().max(300).nullable().optional() }).strict();
 export const firmDossierSchema = z
-  .object({ dossierStatus: z.enum(['to_start', 'in_progress', 'review', 'done']).optional(), assignedMemberId: z.string().uuid().nullable().optional() })
+  .object({
+    dossierStatus: z.enum(['to_start', 'in_progress', 'review', 'done']).optional(),
+    assignedMemberId: z.string().uuid().nullable().optional(),
+    leadMemberId: z.string().uuid().nullable().optional(),
+    reviewerMemberId: z.string().uuid().nullable().optional(),
+    expertMemberId: z.string().uuid().nullable().optional(),
+    backupMemberId: z.string().uuid().nullable().optional(),
+    confirmedRegime: z.enum(['ifu', 'bnc', 'irg', 'reel']).nullable().optional(),
+  })
   .strict()
-  .refine((body) => body.dossierStatus !== undefined || body.assignedMemberId !== undefined, { message: 'Nothing to change' });
+  .refine((body) => Object.values(body).some((v) => v !== undefined), { message: 'Nothing to change' });
 const FIRM_ROLES = ['manager', 'controller', 'member', 'expert', 'auditor'];
 export const firmMemberRoleSchema = z.object({ role: z.enum(FIRM_ROLES) }).strict();
 export const firmMemberAddSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254), role: z.enum(FIRM_ROLES) }).strict();
@@ -1197,6 +1433,7 @@ export const closingStepSchema = z.preprocess(
       comment: z.string().trim().max(500).optional(),
       reason: z.string().trim().min(3).max(500).optional(),
       reference: z.string().trim().min(1).max(80).optional(),
+      declaration: z.enum(['G1', 'G4', 'G11', 'G12', 'G12bis', 'G13']).optional(),
       proof: z.string().trim().min(1).max(300).optional(),
       filedAt: isoDay.optional(),
       dueAmount: amount.nullable().optional(),
@@ -1287,3 +1524,58 @@ export const signatureSchema = z
   })
   .strict()
   .refine((b) => (b.mode === 'trace' ? Boolean(b.trace) : Boolean(b.nom)), { message: 'The drawn signature or the typed name', path: ['mode'] });
+
+// ---- test.txt F2 (2026-12-22): the statutory auditors' space --------------------------------------------------------
+const auditDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const auditAppointSchema = z.object({ spaceId: z.string().min(1).max(191), assemblyAt: auditDay, years: z.literal(3).optional() }).strict();
+export const auditRevokeSchema = z.object({ reason: shortText(240).min(3) }).strict();
+export const auditRespondSchema = z.object({ accept: z.boolean() }).strict();
+export const auditQualitySchema = z.object({ ref: shortText(80).min(2) }).strict();
+// The multipart text fields of the auditor's file and of the client's answer.
+export const auditItemFieldsSchema = z.object({ kind: z.enum(['program', 'finding', 'request', 'conclusion', 'report']), title: shortText(200).min(2), body: z.string().max(8000).optional() }).strict();
+export const auditAnswerFieldsSchema = z.object({ response: z.string().min(2).max(4000) }).strict();
+
+// ---- test.txt F3 (2026-12-22): the carriers' and the insurers' light functions -------------------------------------------
+const partnerDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// The multipart fields of a policy arrive as text: numbers are coerced, empty fields are simply not sent.
+export const insuranceFieldsSchema = z
+  .object({
+    insurer: shortText(160),
+    policyNumber: shortText(80),
+    coverage: shortText(300),
+    insuredAmount: z.coerce.number().positive().max(1e13).optional(),
+    currency: z.string().trim().length(3).optional(),
+    startsAt: partnerDay.optional(),
+    expiresAt: partnerDay,
+  })
+  .strict();
+export const insuranceUpdateSchema = z
+  .object({
+    expiresAt: partnerDay.optional(),
+    claimStatus: z.enum(['none', 'declared', 'settled', 'rejected']).optional(),
+    claimNote: z.string().trim().max(500).nullable().optional(),
+    claimAmount: z.number().positive().max(1e13).nullable().optional(),
+  })
+  .strict();
+export const insuranceCoverSchema = z
+  .object({
+    insurer: shortText(160),
+    product: shortText(160),
+    guarantees: z.array(shortText(200)).min(1).max(40),
+    exclusions: z.array(shortText(200)).max(40).optional(),
+    premiumRate: z.number().min(0).max(100).nullable().optional(),
+    costNote: z.string().trim().max(300).nullable().optional(),
+    source: shortText(200),
+    sourceDate: partnerDay,
+    active: z.boolean().optional(),
+  })
+  .strict();
+export const insuranceCompareSchema = z.object({ coverIds: z.array(z.string().min(1).max(191)).min(2).max(3), insuredValue: z.number().positive().max(1e13).optional() }).strict();
+export const insuranceQuoteSchema = z
+  .object({ coverId: z.string().min(1).max(191), operationId: z.string().min(1).max(191).optional(), insuredValue: z.number().positive().max(1e13).optional(), currency: z.string().trim().length(3).optional(), note: z.string().trim().max(500).optional() })
+  .strict();
+export const carrierInviteSchema = z
+  .object({ role: z.enum(['forwarder', 'carrier']), name: shortText(160).min(2), organisation: shortText(160).optional(), email: z.string().trim().email().max(190).optional(), validityDays: z.number().int().min(1).max(90), consent: z.boolean() })
+  .strict();
+export const carrierMilestoneSchema = z.object({ milestone: z.enum(['pickup', 'departed', 'transit', 'customs', 'arrived', 'delivered']), occurredAt: partnerDay, note: z.string().trim().max(300).optional() }).strict();
+export const carrierProofFieldsSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();

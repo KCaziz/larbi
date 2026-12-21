@@ -1,3 +1,4 @@
+import { formulaCatalogue } from './finFormulas.js';
 import { HttpError } from '../utils/httpError.js';
 import { WORKBOOK_SIMULATORS } from '../constants/finSimulatorCatalogue.js';
 import { BUSINESS_COMPARATORS, BUSINESS_SIMULATORS, classifyWorkbookSimulator, runSimulator, simulatorByCode } from './finBusinessSimulators.js';
@@ -9,6 +10,7 @@ const overtimeOf = (baseSalary, hours) => Math.round((baseSalary / OVERTIME.mont
 import { confirmedValue } from './regulatoryParams.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { documentSettlement, isIssuedInvoice } from './finBusinessView.service.js';
+import { answerMore, MORE_INTENTS, plain } from './finCopilotMore.service.js';
 
 /**
  * Lot F (P13-05, 2026-11-24): the simulators and comparators of the client's
@@ -28,7 +30,7 @@ export function simulatorCatalogue() {
       entrees: s.inputs.map(([key, unit, optional]) => ({ key, unit, optional: Boolean(optional) })),
       reglementaire: Boolean(s.regulatory),
     })),
-    comparateurs: BUSINESS_COMPARATORS.map(({ code, simulator, options }) => ({ code, simulator, options })),
+    comparateurs: [...BUSINESS_COMPARATORS.map(({ code, simulator, options }) => ({ code, simulator, options })), { code: 'fundingChoice', simulator: null, options: 3, custom: true }, { code: 'transferChannels', simulator: null, options: 3, custom: true }, { code: 'projectModes', simulator: null, options: 3, custom: true }, { code: 'needOrientation', simulator: null, options: 3, custom: true }, { code: 'publicSchemes', simulator: null, options: 3, custom: true }, { code: 'islamicCompare', simulator: null, options: 3, custom: true }, { code: 'offersCompare', simulator: null, options: 4, custom: true }, { code: 'stockMethods', simulator: null, options: 2, custom: true }, { code: 'stockLayouts', simulator: null, options: 4, custom: true }],
     // The client's 178 rows, each attached to a simulator or said elsewhere.
     catalogue: WORKBOOK_SIMULATORS.map((row) => ({ publics: row.publics, nom: row.name, ...classifyWorkbookSimulator(row.name) })),
   };
@@ -88,9 +90,23 @@ export async function searchBusiness(prisma, ctx, q) {
     for (const o of operations) push('operation', o, o.reference, o.label, o.label, o.country);
   }
   if (can('stock.read')) {
-    const items = await prisma.finBusinessItem.findMany({ where: { businessId, archivedAt: null } });
+    const [items, purchaseOrders, salesOrders] = await Promise.all([
+      prisma.finBusinessItem.findMany({ where: { businessId, archivedAt: null } }),
+      prisma.finBusinessPurchaseOrder.findMany({ where: { businessId }, take: 1000 }),
+      prisma.finBusinessSalesOrder.findMany({ where: { businessId }, take: 1000 }),
+    ]);
     for (const i of items) push('item', i, i.name, i.unit, i.reference);
+    // REC-010 : approvisionnement — les commandes d'achat et de vente, par numéro.
+    for (const o of purchaseOrders) push('purchaseOrder', o, o.number, o.status);
+    for (const o of salesOrders) push('salesOrder', o, o.number, o.status);
   }
+  // REC-038 : les risques du projet, que la personne atteint avec ses droits de projet.
+  if (can('project.manage')) {
+    const risks = await prisma.finBusinessProjectRisk.findMany({ where: { businessId }, take: 1000 });
+    for (const r of risks) push('risk', r, r.title, r.scope, r.scope);
+  }
+  // REC-012 / REC-215 : les calculs du catalogue, par nom ou par code — des définitions, aucune donnée de l'organisation.
+  for (const f of formulaCatalogue()) push('formula', { id: f.id }, f.nom, f.id, f.id.slice(4));
   // Projects: the ones the person reaches (CNV-14).
   const projects = await prisma.finBusinessProject.findMany({
     where: {
@@ -112,8 +128,8 @@ export async function searchBusiness(prisma, ctx, q) {
 const INTENTS = [
   { intent: 'clientBalance', words: ['doit', 'doivent', 'owe', 'owes', 'solde client', 'يدين', 'ديون الزبون'] },
   { intent: 'invoiceStatus', words: ['facture', 'invoice', 'réglée', 'payée', 'paid', 'فاتورة'] },
-  { intent: 'cashNegative', words: ['négatif', 'negative', 'sous zéro', 'below zero', 'tension', 'سالب', 'تحت الصفر'] },
-  { intent: 'earned', words: ['gagné', 'gagne', 'earned', 'earn', 'chiffre', 'ce mois', 'this month', 'ربحت', 'هذا الشهر'] },
+  { intent: 'cashNegative', words: ['manque t elle de cash', 'négatif', 'negative', 'sous zéro', 'below zero', 'tension', 'سالب', 'تحت الصفر'] },
+  { intent: 'earned', words: ['encaissements', 'gagné', 'gagne', 'earned', 'earn', 'chiffre', 'ce mois', 'this month', 'ربحت', 'هذا الشهر'] },
   { intent: 'overdue', words: ['retard', 'échu', 'late', 'overdue', 'متأخر'] },
   { intent: 'cashNow', words: ['trésorerie', 'tresorerie', 'cash', 'argent', 'money', 'solde', 'الخزينة', 'المال'] },
   { intent: 'stock', words: ['stock', 'inventaire', 'inventory', 'المخزون'] },
@@ -122,12 +138,16 @@ const INTENTS = [
 
 export const COPILOT_INTENTS = INTENTS.map((i) => i.intent);
 
+// E1: the new questions come FIRST, so that on a tie of words the more specific one wins (« Quelle facture relancer ? » is
+// the invoices to chase, not the state of one invoice).
+const ALL_INTENTS = [...MORE_INTENTS, ...INTENTS];
+
 export function detectIntent(question) {
-  const text = fold(question);
+  const text = plain(question);
   let best = null;
   let bestHits = 0;
-  for (const { intent, words } of INTENTS) {
-    const hits = words.filter((w) => text.includes(fold(w))).length;
+  for (const { intent, words } of ALL_INTENTS) {
+    const hits = words.filter((w) => text.includes(plain(w))).length;
     if (hits > bestHits) {
       best = intent;
       bestHits = hits;
@@ -141,6 +161,8 @@ export async function copilot(prisma, ctx, { question, intent: asked, params = {
   const currency = ctx.business.currency;
   if (!intent) return { intent: null, menu: COPILOT_INTENTS };
   if (!ctx.permissions.includes('finance.read')) throw new HttpError(403, 'Your role does not reach the figures', { reason: 'roleForbidden' });
+
+  if (!COPILOT_INTENTS.includes(intent)) return (await answerMore(prisma, ctx, intent)) ?? { intent: null, menu: COPILOT_INTENTS };
 
   if (intent === 'clientBalance' || intent === 'invoiceStatus') {
     const documents = await prisma.finBusinessDocument.findMany({ where: { businessId: ctx.business.id, archivedAt: null, deletedAt: null }, include: { contact: { select: { id: true, name: true } } } });

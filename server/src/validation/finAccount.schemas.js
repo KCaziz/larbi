@@ -96,6 +96,19 @@ export const exchangeRateSchema = z
     rate: z.number().positive().max(100000),
     referenceDate: z.coerce.date(),
     source: z.string().trim().min(1).max(200),
+    licence: z.string().trim().min(1).max(160).optional(),
+  })
+  .strict();
+
+// F3d (2026-12-22): the administered import of market rates — source and licence named once, then up to 400 rates.
+export const exchangeImportSchema = z
+  .object({
+    source: z.string().trim().min(1).max(200),
+    licence: z.string().trim().min(1).max(160),
+    rates: z
+      .array(z.object({ currency: z.string().trim().length(3), rate: z.number().positive().max(100000), referenceDate: z.coerce.date() }).strict())
+      .min(1)
+      .max(400),
   })
   .strict();
 

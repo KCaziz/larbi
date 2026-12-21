@@ -9,6 +9,16 @@ import { boot } from '../helpers/server.js';
 // Public ON PURPOSE. Anything else must answer 401 to an anonymous request.
 const PUBLIC = new Set([
   'GET /api/health',
+  // F2/F3 (2026-12-22): links with a secret, given by an organisation to an outside person who has no account (project
+  // controller or financier, carrier or forwarder); each is checked by the secret and answers nothing without it.
+  'GET /api/invites-projet/:secret',
+  'POST /api/invites-projet/:secret/independance',
+  'POST /api/invites-projet/:secret/decisions',
+  'POST /api/invites-projet/:secret/rapport',
+  'POST /api/invites-projet/:secret/statut',
+  'GET /api/invites-expedition/:secret',
+  'POST /api/invites-expedition/:secret/jalons',
+  'POST /api/invites-expedition/:secret/preuve',
   // Read by search engines at the root of the site (P12-06), outside the API;
   // tested in functional/seo.test.js.
   'GET /robots.txt',
@@ -135,7 +145,8 @@ after(() => t.close());
 
 const hit = (route, user) => {
   const isBodyMethod = !['GET', 'HEAD'].includes(route.method);
-  return t.request(route.method, sample(route.path).replace(/^\/api/, ''), { user, json: isBodyMethod ? {} : undefined });
+  // The walk names an `router.all` route `_ALL`; it is not an HTTP verb, so it is sent as a POST.
+  return t.request(route.method === '_ALL' ? 'POST' : route.method, sample(route.path).replace(/^\/api/, ''), { user, json: isBodyMethod ? {} : undefined });
 };
 
 describe('route audit', () => {

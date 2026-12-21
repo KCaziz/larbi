@@ -968,6 +968,18 @@ async function pilotInputs(prisma, businessId) {
   return { documents, payments, moves, budgets, cashPositions };
 }
 
+/**
+ * test.txt E8 / TST-00005 (2026-12-22): a liberal profession (PUB-01) whose order or authorisation number is not given
+ * is shown « status to verify ». Nothing is certified by the application: the number is the person's declaration.
+ */
+async function statusToVerify(prisma, business) {
+  if (business.publicKey !== 'PUB-01') return null;
+  const owner = await prisma.finOrganizationMember.findFirst({ where: { businessId: business.id, role: 'owner', status: 'active' }, select: { userId: true } });
+  const identity = owner?.userId ? await prisma.userProIdentity.findUnique({ where: { userId: owner.userId }, select: { profile: true } }) : null;
+  const number = identity?.profile?.orderNumber;
+  return typeof number === 'string' && number.trim() ? null : { raison: 'authorizationUnconfirmed', certification: false };
+}
+
 export async function businessDashboard(prisma, { business }, { from, to } = {}) {
   const inputs = await pilotInputs(prisma, business.id);
   const { documents } = inputs;
@@ -990,6 +1002,7 @@ export async function businessDashboard(prisma, { business }, { from, to } = {})
     // avec ce qui manque. Un écran qui dirait seulement « indisponible » se
     // lirait comme une fonction oubliée plutôt que comme une donnée attendue.
     etatsNonProduits: BUSINESS_BLOCKED_STATEMENTS,
+    statutAVerifier: await statusToVerify(prisma, business),
     avertissement: CASH_BASIS_NOTICE,
   };
 }

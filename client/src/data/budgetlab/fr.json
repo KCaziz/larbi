@@ -1,0 +1,797 @@
+{
+ "profils": [
+  {
+   "profil": "Lycéen — 8 000 DA",
+   "repartition": "Transport 1 800 ; restauration 1 600 ; télécom 600 ; apprentissage 1 000 ; loisirs 1 000 ; projet 1 500 ; marge 500",
+   "modules": "BUD-01→03, BUD-07"
+  },
+  {
+   "profil": "Étudiant — 35 000 DA",
+   "repartition": "Logement/contribution 10 000 ; alimentation 7 000 ; transport 5 000 ; études 3 000 ; télécom 1 500 ; réserve 3 000 ; loisirs 2 500 ; marge 3 000",
+   "modules": "BUD-02→05, BUD-07"
+  },
+  {
+   "profil": "Demandeur d’emploi — ressources irrégulières 45 000 DA",
+   "repartition": "Base essentielle 30 000 ; recherche emploi/transport 4 000 ; télécom 2 000 ; réserve 5 000 ; projet/formation 3 000 ; marge 1 000",
+   "modules": "BUD-02,04→05,11 ; ECO-04"
+  },
+  {
+   "profil": "Salarié — 100 000 DA",
+   "repartition": "Logement 30 000 ; alimentation 18 000 ; transport 10 000 ; engagements 10 000 ; réserve/épargne 15 000 ; projets 7 000 ; loisirs 6 000 ; marge 4 000",
+   "modules": "BUD-02→12"
+  },
+  {
+   "profil": "Famille — 200 000 DA",
+   "repartition": "Logement 45 000 ; alimentation 38 000 ; transport 22 000 ; éducation 18 000 ; énergie/télécom 12 000 ; santé 8 000 ; dettes 15 000 ; réserve/objectifs 25 000 ; loisirs 10 000 ; provision irrégulière 7 000",
+   "modules": "COL-01→07 ; BUD-04→06"
+  },
+  {
+   "profil": "Artisan — CA fictif 250 000 DA",
+   "repartition": "Achats/coûts directs 90 000 ; atelier/transport/outils 40 000 ; réserve fiscale/sociale 25 000 ; trésorerie sécurité 25 000 ; investissement 20 000 ; rémunération personnelle 50 000",
+   "modules": "PRO-01→08 ; PRO-09"
+  },
+  {
+   "profil": "Profession libérale — encaissements 300 000 DA",
+   "repartition": "Charges pro 80 000 ; réserve fiscale/sociale 45 000 ; réserve pro 30 000 ; investissement 25 000 ; rémunération personnelle 120 000",
+   "modules": "LIB-01→06 ; PRO-01→11"
+  },
+  {
+   "profil": "Auto-entrepreneur — CA fictif 250 000 DA",
+   "repartition": "Coûts activité 75 000 ; réserve fiscal/social 25 000 ; cash sécurité 30 000 ; matériel/croissance 25 000 ; rémunération personnelle 95 000",
+   "modules": "AE-01→08 ; PRO-01→11"
+  },
+  {
+   "profil": "Startup — encaissements 1,2 M / décaissements 1,6 M DA",
+   "repartition": "Produit 500 000 ; équipe 600 000 ; vente/marketing 250 000 ; admin/outils 150 000 ; autres 100 000. Burn net simplifié : 400 000 DA/mois.",
+   "modules": "START-04→07 ; BUS-04"
+  },
+  {
+   "profil": "Micro-entreprise — CA fictif 1,5 M DA",
+   "repartition": "Coûts variables 600 000 ; salaires 300 000 ; charges fixes 220 000 ; fiscal/social 120 000 ; dette 80 000 ; investissement 80 000 ; marge cash avant BFR 100 000",
+   "modules": "BUS-02→08"
+  },
+  {
+   "profil": "PME/PMI — CA fictif 8 M DA",
+   "repartition": "Achats/variables 3,2 M ; masse salariale 2 M ; charges fixes 1,1 M ; dette 0,4 M ; fiscal 0,5 M ; CAPEX 0,3 M ; marge de trésorerie avant BFR 0,5 M",
+   "modules": "BUS-01→14"
+  }
+ ],
+ "methodes": [
+  {
+   "methode": "Budget par enveloppes",
+   "principe": "Fixer un plafond par catégorie et suivre le restant.",
+   "precaution": "Très utile pour dépenses variables."
+  },
+  {
+   "methode": "Budget base zéro",
+   "principe": "Affecter chaque dinar à une destination : dépenses, réserves, dette, objectif, marge.",
+   "precaution": "Ne signifie pas tout dépenser."
+  },
+  {
+   "methode": "Répartition type 50/30/20",
+   "principe": "Repère pédagogique besoins/envies/épargne-dette.",
+   "precaution": "Jamais une norme universelle ; adapter au revenu et aux charges."
+  },
+  {
+   "methode": "Budget plancher",
+   "principe": "Construire sur un revenu prudent lorsque les ressources sont irrégulières.",
+   "precaution": "Particulièrement utile aux indépendants."
+  },
+  {
+   "methode": "Budget annuel mensualisé",
+   "principe": "Transformer les dépenses annuelles prévisibles en provisions mensuelles.",
+   "precaution": "Rentrée scolaire, assurance, maintenance, taxes, renouvellements."
+  }
+ ],
+ "cours": [
+  {
+   "numero": 7,
+   "public": "Lycéen",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Revenu",
+     "definition": "Flux de ressources perçu par une personne ou une activité. Pour un salarié, la DGI rattache les traitements et salaires aux rémunérations reçues en contrepartie d’un travail sous lien de subordination.",
+     "ref": "[S08]"
+    },
+    {
+     "notion": "Épargne",
+     "definition": "Part des ressources non consommée et mise de côté pour la sécurité, un objectif ou un investissement futur.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Dépense discrétionnaire",
+     "definition": "Dépense pouvant être réduite, différée ou arbitrée plus facilement qu’une dépense essentielle, selon les priorités de l’utilisateur.",
+     "ref": "[S47]"
+    }
+   ],
+   "ressources": 12000,
+   "objectif": "Économiser pour un ordinateur, une formation ou un projet scolaire.",
+   "postes": [
+    {
+     "categorie": "Transport",
+     "montant": 3000,
+     "pct": 25.0
+    },
+    {
+     "categorie": "Téléphone / Internet",
+     "montant": 1500,
+     "pct": 12.5
+    },
+    {
+     "categorie": "Déjeuner / collation",
+     "montant": 2500,
+     "pct": 20.8
+    },
+    {
+     "categorie": "Loisirs",
+     "montant": 2000,
+     "pct": 16.7
+    },
+    {
+     "categorie": "Épargne projet",
+     "montant": 2000,
+     "pct": 16.7
+    },
+    {
+     "categorie": "Réserve",
+     "montant": 1000,
+     "pct": 8.3
+    }
+   ],
+   "cas": "Le budget total affecté est de 12 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "ressources -15 % = 10 200 DA ; +15 % = 13 800 DA. Protéger transport/études utiles et réduire en premier loisirs ou dépenses flexibles ; ajuster l’épargne-projet sans la supprimer automatiquement.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'un lycéen",
+   "id": "c7"
+  },
+  {
+   "numero": 8,
+   "public": "Étudiant",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Revenu",
+     "definition": "Flux de ressources perçu par une personne ou une activité. Pour un salarié, la DGI rattache les traitements et salaires aux rémunérations reçues en contrepartie d’un travail sous lien de subordination.",
+     "ref": "[S08]"
+    },
+    {
+     "notion": "Épargne",
+     "definition": "Part des ressources non consommée et mise de côté pour la sécurité, un objectif ou un investissement futur.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Fonds de sécurité",
+     "definition": "Réserve liquide destinée à absorber des dépenses imprévues ou une baisse temporaire de revenu ; FINCLUDIA l’exprime souvent en mois de dépenses essentielles.",
+     "ref": "[S03], [S32]"
+    }
+   ],
+   "ressources": 30000,
+   "objectif": "Apprendre à arbitrer entre dépenses immédiates et autonomie future.",
+   "postes": [
+    {
+     "categorie": "Transport",
+     "montant": 4500,
+     "pct": 15.0
+    },
+    {
+     "categorie": "Alimentation",
+     "montant": 9000,
+     "pct": 30.0
+    },
+    {
+     "categorie": "Téléphone / Internet",
+     "montant": 2000,
+     "pct": 6.7
+    },
+    {
+     "categorie": "Études / fournitures",
+     "montant": 3000,
+     "pct": 10.0
+    },
+    {
+     "categorie": "Vie sociale",
+     "montant": 4500,
+     "pct": 15.0
+    },
+    {
+     "categorie": "Épargne",
+     "montant": 4000,
+     "pct": 13.3
+    },
+    {
+     "categorie": "Réserve",
+     "montant": 3000,
+     "pct": 10.0
+    }
+   ],
+   "cas": "Le budget total affecté est de 30 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "ressources -15 % = 25 500 DA ; +15 % = 34 500 DA. Priorité aux dépenses d’études, alimentation et transport ; vie sociale et dépenses flexibles sont les premiers leviers, puis réévaluer le rythme d’épargne.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'un étudiant",
+   "id": "c8"
+  },
+  {
+   "numero": 9,
+   "public": "Salarié",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Revenu",
+     "definition": "Flux de ressources perçu par une personne ou une activité. Pour un salarié, la DGI rattache les traitements et salaires aux rémunérations reçues en contrepartie d’un travail sous lien de subordination.",
+     "ref": "[S08]"
+    },
+    {
+     "notion": "Dette",
+     "definition": "Obligation de remboursement envers un tiers, suivie par son capital restant, sa mensualité, son coût et son échéance.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Fonds de sécurité",
+     "definition": "Réserve liquide destinée à absorber des dépenses imprévues ou une baisse temporaire de revenu ; FINCLUDIA l’exprime souvent en mois de dépenses essentielles.",
+     "ref": "[S03], [S32]"
+    }
+   ],
+   "ressources": 90000,
+   "objectif": "Construire un fonds d'urgence puis financer un objectif.",
+   "postes": [
+    {
+     "categorie": "Logement / participation foyer",
+     "montant": 26000,
+     "pct": 28.9
+    },
+    {
+     "categorie": "Alimentation",
+     "montant": 15000,
+     "pct": 16.7
+    },
+    {
+     "categorie": "Transport",
+     "montant": 8000,
+     "pct": 8.9
+    },
+    {
+     "categorie": "Télécom / abonnements",
+     "montant": 4000,
+     "pct": 4.4
+    },
+    {
+     "categorie": "Dette",
+     "montant": 9000,
+     "pct": 10.0
+    },
+    {
+     "categorie": "Épargne sécurité",
+     "montant": 10000,
+     "pct": 11.1
+    },
+    {
+     "categorie": "Objectif",
+     "montant": 8000,
+     "pct": 8.9
+    },
+    {
+     "categorie": "Discrétionnaire",
+     "montant": 10000,
+     "pct": 11.1
+    }
+   ],
+   "cas": "Le budget total affecté est de 90 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "ressources -15 % = 76 500 DA ; +15 % = 103 500 DA. Protéger logement, alimentation, transport essentiel et échéances ; réduire discrétionnaire puis objectifs non urgents avant de fragiliser la réserve de sécurité.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'un salarié",
+   "id": "c9"
+  },
+  {
+   "numero": 10,
+   "public": "Famille",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Dépense commune",
+     "definition": "Dépense bénéficiant à plusieurs membres d’un groupe ou d’un foyer et répartie selon une règle acceptée.",
+     "ref": "[S32]"
+    },
+    {
+     "notion": "Fonds de sécurité",
+     "definition": "Réserve liquide destinée à absorber des dépenses imprévues ou une baisse temporaire de revenu ; FINCLUDIA l’exprime souvent en mois de dépenses essentielles.",
+     "ref": "[S03], [S32]"
+    },
+    {
+     "notion": "Objectif financier",
+     "definition": "Projet défini par un montant, un horizon, une priorité et une contribution à fournir.",
+     "ref": "[S01], [S32]"
+    }
+   ],
+   "ressources": 180000,
+   "objectif": "Protéger le foyer tout en préparant logement, études et retraite.",
+   "postes": [
+    {
+     "categorie": "Logement",
+     "montant": 45000,
+     "pct": 25.0
+    },
+    {
+     "categorie": "Alimentation",
+     "montant": 35000,
+     "pct": 19.4
+    },
+    {
+     "categorie": "Transport",
+     "montant": 17000,
+     "pct": 9.4
+    },
+    {
+     "categorie": "Éducation / enfants",
+     "montant": 15000,
+     "pct": 8.3
+    },
+    {
+     "categorie": "Santé",
+     "montant": 8000,
+     "pct": 4.4
+    },
+    {
+     "categorie": "Énergie / télécom",
+     "montant": 10000,
+     "pct": 5.6
+    },
+    {
+     "categorie": "Dette",
+     "montant": 15000,
+     "pct": 8.3
+    },
+    {
+     "categorie": "Épargne sécurité",
+     "montant": 15000,
+     "pct": 8.3
+    },
+    {
+     "categorie": "Projets",
+     "montant": 10000,
+     "pct": 5.6
+    },
+    {
+     "categorie": "Loisirs",
+     "montant": 10000,
+     "pct": 5.6
+    }
+   ],
+   "cas": "Le budget total affecté est de 180 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "ressources -15 % = 153 000 DA ; +15 % = 207 000 DA. Arbitrer d’abord loisirs/projets reportables ; préserver logement, alimentation, santé, éducation prioritaire et engagements critiques. Documenter la décision familiale.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'une famille",
+   "id": "c10"
+  },
+  {
+   "numero": 11,
+   "public": "Profession libérale",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Encaissement",
+     "definition": "Entrée de trésorerie effectivement reçue. Une vente facturée et un encaissement ne sont donc pas nécessairement simultanés.",
+     "ref": "[S14], [S32]"
+    },
+    {
+     "notion": "Provision",
+     "definition": "Somme mise progressivement de côté pour une dépense future prévisible, même si elle n’est pas encore exigible.",
+     "ref": "[S32]"
+    },
+    {
+     "notion": "Trésorerie",
+     "definition": "Disponibilités et flux de liquidités mobilisables pour régler les obligations. Le pilotage distingue encaissements, décaissements et prévisions.",
+     "ref": "[S14], [S30]"
+    }
+   ],
+   "ressources": 240000,
+   "objectif": "Séparer finances professionnelles et personnelles.",
+   "postes": [
+    {
+     "categorie": "Charges professionnelles",
+     "montant": 65000,
+     "pct": 27.1
+    },
+    {
+     "categorie": "Provision fiscal/social",
+     "montant": 35000,
+     "pct": 14.6
+    },
+    {
+     "categorie": "Revenu personnel",
+     "montant": 90000,
+     "pct": 37.5
+    },
+    {
+     "categorie": "Réserve professionnelle",
+     "montant": 25000,
+     "pct": 10.4
+    },
+    {
+     "categorie": "Investissement materiel",
+     "montant": 15000,
+     "pct": 6.2
+    },
+    {
+     "categorie": "Formation",
+     "montant": 10000,
+     "pct": 4.2
+    }
+   ],
+   "cas": "Le budget total affecté est de 240 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "encaissements -15 % = 204 000 DA ; +15 % = 276 000 DA. Ne pas confondre encaissement et revenu personnel : protéger charges pro, réserve fiscale/sociale et trésorerie ; ajuster rémunération personnelle et investissements reportables.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'une profession libérale",
+   "id": "c11"
+  },
+  {
+   "numero": 12,
+   "public": "Auto-entrepreneur",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Auto-entrepreneur",
+     "definition": "Statut algérien accessible à une personne physique remplissant les conditions légales et exerçant une activité figurant sur la liste officielle des activités éligibles.",
+     "ref": "[S09], [S10]"
+    },
+    {
+     "notion": "Chiffre d’affaires",
+     "definition": "Montant des ventes ou prestations facturées sur une période, avant déduction des charges ; son traitement fiscal dépend du régime applicable.",
+     "ref": "[S04], [S05]"
+    },
+    {
+     "notion": "Provision",
+     "definition": "Somme mise progressivement de côté pour une dépense future prévisible, même si elle n’est pas encore exigible.",
+     "ref": "[S32]"
+    },
+    {
+     "notion": "Trésorerie",
+     "definition": "Disponibilités et flux de liquidités mobilisables pour régler les obligations. Le pilotage distingue encaissements, décaissements et prévisions.",
+     "ref": "[S14], [S30]"
+    }
+   ],
+   "ressources": 180000,
+   "objectif": "Piloter le chiffre d'affaires, les dépenses et les obligations.",
+   "postes": [
+    {
+     "categorie": "Dépenses activité",
+     "montant": 45000,
+     "pct": 25.0
+    },
+    {
+     "categorie": "Provision fiscal/social",
+     "montant": 20000,
+     "pct": 11.1
+    },
+    {
+     "categorie": "Rémunération personnelle",
+     "montant": 70000,
+     "pct": 38.9
+    },
+    {
+     "categorie": "Trésorerie sécurité",
+     "montant": 25000,
+     "pct": 13.9
+    },
+    {
+     "categorie": "Marketing / outils",
+     "montant": 10000,
+     "pct": 5.6
+    },
+    {
+     "categorie": "Formation / croissance",
+     "montant": 10000,
+     "pct": 5.6
+    }
+   ],
+   "cas": "Le budget total affecté est de 180 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "CA -15 % = 153 000 DA ; +15 % = 207 000 DA. Protéger dépenses nécessaires à l’activité et provision fiscale/sociale ; réduire marketing/outils non essentiels ou croissance différable avant de consommer la trésorerie de sécurité.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'un auto-entrepreneur",
+   "id": "c12"
+  },
+  {
+   "numero": 13,
+   "public": "Entrepreneur / startup",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Burn",
+     "definition": "Consommation nette de trésorerie d’une startup sur une période lorsque ses décaissements dépassent ses encaissements.",
+     "ref": "[S32]"
+    },
+    {
+     "notion": "Runway",
+     "definition": "Nombre de mois pendant lesquels une startup peut continuer à fonctionner avec sa trésorerie disponible sous une hypothèse donnée de consommation nette de cash.",
+     "ref": "[S32]"
+    },
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Trésorerie",
+     "definition": "Disponibilités et flux de liquidités mobilisables pour régler les obligations. Le pilotage distingue encaissements, décaissements et prévisions.",
+     "ref": "[S14], [S30]"
+    }
+   ],
+   "ressources": 900000,
+   "objectif": "Maximiser le runway tout en finançant la traction.",
+   "postes": [
+    {
+     "categorie": "Salaires / prestataires",
+     "montant": 350000,
+     "pct": 38.9
+    },
+    {
+     "categorie": "Produit / technologie",
+     "montant": 170000,
+     "pct": 18.9
+    },
+    {
+     "categorie": "Marketing",
+     "montant": 100000,
+     "pct": 11.1
+    },
+    {
+     "categorie": "Loyer / outils",
+     "montant": 90000,
+     "pct": 10.0
+    },
+    {
+     "categorie": "Juridique / conformité",
+     "montant": 40000,
+     "pct": 4.4
+    },
+    {
+     "categorie": "Réserve / runway",
+     "montant": 150000,
+     "pct": 16.7
+    }
+   ],
+   "cas": "Le budget total affecté est de 900 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "ressources -15 % = 765 000 DA ; +15 % = 1 035 000 DA. En scénario bas, prioriser produit critique, équipe indispensable et conformité ; retarder dépenses de croissance moins prouvées et surveiller l’effet sur burn/runway.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'une startup",
+   "id": "c13"
+  },
+  {
+   "numero": 14,
+   "public": "PME / PMI",
+   "competences": "adapter un budget au cycle de vie; identifier les priorités; mesurer la marge de manœuvre",
+   "notions": [
+    {
+     "notion": "Budget",
+     "definition": "Plan chiffré qui rapproche, sur une période, les ressources attendues des dépenses prévues afin d’anticiper un solde et des arbitrages.",
+     "ref": "[S01], [S32]"
+    },
+    {
+     "notion": "Besoin en fonds de roulement",
+     "definition": "Besoin de trésorerie créé par les décalages entre dépenses d’exploitation et encaissements ; de façon simplifiée, stocks + créances d’exploitation - dettes d’exploitation.",
+     "ref": "[S15]"
+    },
+    {
+     "notion": "Trésorerie",
+     "definition": "Disponibilités et flux de liquidités mobilisables pour régler les obligations. Le pilotage distingue encaissements, décaissements et prévisions.",
+     "ref": "[S14], [S30]"
+    },
+    {
+     "notion": "CAPEX",
+     "definition": "Dépense d’investissement destinée à acquérir ou améliorer un actif utilisé durablement dans l’activité.",
+     "ref": "[S13], [S42]"
+    }
+   ],
+   "ressources": 8000000,
+   "objectif": "Gérer marge, BFR, investissements et risques.",
+   "postes": [
+    {
+     "categorie": "Achats / matières",
+     "montant": 3000000,
+     "pct": 37.5
+    },
+    {
+     "categorie": "Salaires",
+     "montant": 1800000,
+     "pct": 22.5
+    },
+    {
+     "categorie": "Frais généraux",
+     "montant": 700000,
+     "pct": 8.8
+    },
+    {
+     "categorie": "Dette / leasing",
+     "montant": 500000,
+     "pct": 6.2
+    },
+    {
+     "categorie": "Maintenance / logistique",
+     "montant": 600000,
+     "pct": 7.5
+    },
+    {
+     "categorie": "Impôts / social provision",
+     "montant": 500000,
+     "pct": 6.2
+    },
+    {
+     "categorie": "Capex / reserve",
+     "montant": 500000,
+     "pct": 6.2
+    },
+    {
+     "categorie": "Marge / résultat cible",
+     "montant": 400000,
+     "pct": 5.0
+    }
+   ],
+   "cas": "Le budget total affecté est de 8 000 000 DA. Les postes doivent être ajustés au profil réel, et tout écart entre ressources et affectations doit être expliqué : épargne supplémentaire, réserve ou déficit à corriger.",
+   "exercice": "Recréez ce budget avec un revenu inférieur de 15 %, puis avec un revenu supérieur de 15 %. Quels postes changent en premier ?",
+   "corrige": "ressources -15 % = 6 800 000 DA ; +15 % = 9 200 000 DA. Identifier coûts variables ajustables et coûts fixes incompressibles, protéger continuité opérationnelle, service de dette et conformité ; réviser CAPEX et stocks selon la demande et le BFR.",
+   "questions": [
+    {
+     "question": "La meilleure répartition budgétaire est :",
+     "choix": "A. La même pour tout le mondeB. Celle adaptée au profil et aux contraintesC. Toujours 50/30/20D. Toujours 100 % en consommation",
+     "reponse": "B. La structure doit être personnalisée."
+    },
+    {
+     "question": "Si le revenu baisse durablement, la première action est :",
+     "choix": "A. Ignorer le déficitB. Recalculer les priorités et réduire le flexibleC. Prendre automatiquement un créditD. Supprimer toute épargne",
+     "reponse": "B. Il faut rééquilibrer le budget avant de recourir à la dette."
+    },
+    {
+     "question": "Un budget professionnel doit notamment séparer :",
+     "choix": "A. Le rouge et le vertB. Les flux professionnels et personnelsC. Les jours pairs et impairsD. Les paiements numériques",
+     "reponse": "B. La séparation améliore le pilotage et la conformité."
+    }
+   ],
+   "titre": "Construire le budget d'une PME / PMI",
+   "id": "c14"
+  }
+ ]
+}

@@ -45,6 +45,9 @@ async function newVaultDoc(tx, { businessId, actorId, type, title, date, stored,
   return doc;
 }
 
+// C4: what identifies the document itself, kept on the piece (amount in centimes).
+const identityData = ({ reference, amount, documentDate }) => ({ reference: reference?.trim() || null, amount: amount ?? null, documentDate: documentDate ? new Date(documentDate) : null });
+
 const periodDate = (period) => new Date(`${period}-01T00:00:00.000Z`);
 
 /** The organisation's mandate in force with this firm (404 otherwise). */
@@ -55,8 +58,21 @@ async function ownMandate(prisma, ctx, mandateId) {
   return mandate;
 }
 
-async function assertNotDuplicate(prisma, businessId, sha256, reason) {
-  const dup = await duplicateOf(prisma, businessId, sha256);
+/**
+ * C4: the same piece received twice. Two ways to be a double: the same file (fingerprint), or the same document — the same
+ * reference, amount and date, all three given — whatever its file (a rescanned invoice). A motive of 3 letters keeps it.
+ */
+export async function duplicateByIdentity(prisma, businessId, { reference, amount, documentDate }, exceptId = null) {
+  if (!reference?.trim() || amount === undefined || amount === null || !documentDate) return null;
+  const piece = await prisma.finFirmPiece.findFirst({
+    where: { mandate: { businessId }, reference: { equals: reference.trim() }, amount, documentDate: new Date(documentDate), ...(exceptId ? { id: { not: exceptId } } : {}) },
+    orderBy: { createdAt: 'asc' },
+  });
+  return piece ? { id: piece.id, titre: piece.label, le: piece.createdAt, par: 'reference' } : null;
+}
+
+async function assertNotDuplicate(prisma, businessId, sha256, reason, identity = {}, exceptId = null) {
+  const dup = (await duplicateOf(prisma, businessId, sha256)) ?? (await duplicateByIdentity(prisma, businessId, identity, exceptId));
   if (dup && !(reason && reason.trim().length >= 3)) throw new HttpError(409, 'This file was already received', { reason: 'duplicatePiece', document: dup });
   return dup;
 }
@@ -64,29 +80,29 @@ async function assertNotDuplicate(prisma, businessId, sha256, reason) {
 // ---- the organisation's side ----------------------------------------------------------------
 
 /** C1: the answer to a requested piece, with its file. The piece becomes « provided ». */
-export async function answerPieceWithFile(prisma, ctx, pieceId, { answer = null, duplicateReason = null }, stored, sha256) {
+export async function answerPieceWithFile(prisma, ctx, pieceId, { answer = null, duplicateReason = null, reference, amount, documentDate }, stored, sha256) {
   const piece = await prisma.finFirmPiece.findFirst({ where: { id: pieceId, mandate: { businessId: ctx.business.id } }, include: { mandate: true } });
   if (!piece) throw new HttpError(404, 'Request not found', { reason: 'pieceNotFound' });
   if (!inForce(piece.mandate) || !piece.mandate.documents) throw new HttpError(409, 'The mandate does not cover the documents any more', { reason: 'mandateNotInForce' });
   if (!['requested', 'anomaly'].includes(piece.status)) throw new HttpError(409, 'This request is already answered', { reason: 'invalidTransition' });
-  const dup = await assertNotDuplicate(prisma, ctx.business.id, sha256, duplicateReason);
+  const dup = await assertNotDuplicate(prisma, ctx.business.id, sha256, duplicateReason, { reference, amount, documentDate }, pieceId);
   return prisma.$transaction(async (tx) => {
     const doc = await newVaultDoc(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, type: VAULT_TYPE_OF_PIECE[piece.kind] ?? 'autre', title: piece.label, date: periodDate(piece.period), stored, sha256 });
-    const updated = await tx.finFirmPiece.update({ where: { id: pieceId }, data: { status: 'provided', answer: answer?.trim() || piece.answer, answeredAt: now(), vaultDocId: doc.id, duplicateReason: dup ? duplicateReason.trim() : null } });
-    await firmEvent(tx, { spaceId: piece.mandate.spaceId, businessId: ctx.business.id, actorId: ctx.member.userId, action: 'piece.provided', objectId: pieceId, details: { file: true, sha256, duplicate: Boolean(dup) } });
+    const updated = await tx.finFirmPiece.update({ where: { id: pieceId }, data: { status: 'provided', answer: answer?.trim() || piece.answer, answeredAt: now(), vaultDocId: doc.id, duplicateReason: dup ? duplicateReason.trim() : null, ...identityData({ reference, amount, documentDate }) } });
+    await firmEvent(tx, { spaceId: piece.mandate.spaceId, businessId: ctx.business.id, actorId: ctx.member.userId, action: 'piece.provided', objectId: pieceId, details: { file: true, sha256, duplicate: Boolean(dup), by: dup?.par ?? (dup ? 'file' : null) } });
     return updated;
   });
 }
 
 /** C2: a piece deposited unprompted — « provided » at once, for the firm to validate or flag. */
-export async function depositPiece(prisma, ctx, mandateId, { period, kind, label, duplicateReason = null }, stored, sha256) {
+export async function depositPiece(prisma, ctx, mandateId, { period, kind, label, duplicateReason = null, reference, amount, documentDate }, stored, sha256) {
   const mandate = await ownMandate(prisma, ctx, mandateId);
   if (!mandate.documents) throw new HttpError(403, 'The mandate does not cover the documents', { reason: 'scopeMissing', scope: 'documents' });
-  const dup = await assertNotDuplicate(prisma, ctx.business.id, sha256, duplicateReason);
+  const dup = await assertNotDuplicate(prisma, ctx.business.id, sha256, duplicateReason, { reference, amount, documentDate });
   return prisma.$transaction(async (tx) => {
     const doc = await newVaultDoc(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, type: VAULT_TYPE_OF_PIECE[kind] ?? 'autre', title: label, date: periodDate(period), stored, sha256 });
     const piece = await tx.finFirmPiece.create({
-      data: { mandateId, period, kind, label, status: 'provided', origin: 'client', answeredAt: now(), vaultDocId: doc.id, duplicateReason: dup ? duplicateReason.trim() : null, createdById: ctx.member.userId },
+      data: { mandateId, period, kind, label, status: 'provided', origin: 'client', answeredAt: now(), vaultDocId: doc.id, duplicateReason: dup ? duplicateReason.trim() : null, createdById: ctx.member.userId, ...identityData({ reference, amount, documentDate }) },
     });
     await firmEvent(tx, { spaceId: mandate.spaceId, businessId: ctx.business.id, actorId: ctx.member.userId, action: 'piece.deposited', objectId: piece.id, details: { period, kind, sha256, duplicate: Boolean(dup) } });
     return piece;

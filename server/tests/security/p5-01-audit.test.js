@@ -196,6 +196,9 @@ describe('P5-01 — le contrôle d’âge est côté serveur', () => {
       '/patrimoine': '/fin/patrimoine',
       '/financement': '/fin/financement/preparation?currency=DZD',
       '/outils/explorateur': '/tools/explorateur',
+      // The payslip decoder reads a payslip: for adults only, like the financing preparation it sits beside.
+      '/outils/fiche-de-paie': '/fin/financement/preparation?currency=DZD',
+      '/outils/credit': '/fin/financement/preparation?currency=DZD',
     };
     const uncovered = ADULT_ONLY_ROUTES.filter((route) => !apiOf[route]);
     assert.deepEqual(uncovered, [], 'une route réservée aux majeurs n’a pas d’équivalent API dans ce test');

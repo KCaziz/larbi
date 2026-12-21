@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, FileCheck2, Lock, Send, Undo2 } from 'lucide-react';
+import { Check, FileCheck2, Lock, Paperclip, Send, Undo2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
 import { formatAmount, formatDate } from '../../lib/format.js';
@@ -67,6 +67,23 @@ export function ClosingFile({ base, currency, run }) {
           <p className="inv-muted inv-note">
             {c.declaration ? t('business.closing.declaration', { form: c.declaration, regime: t(`tax.regimes.${c.regime}`) }) : t('business.closing.noRegime')}
           </p>
+          {c.liasse && (
+            <div id="closing-liasse" className="business-form">
+              <h4 className="pilot-subtitle">{t('business.closing.liasse.title', { form: c.declaration })}</h4>
+              {c.regimeConfirme && c.regimeConfirme !== c.regimeDeclare && <Notice variant="action-needed">{t('business.closing.liasse.differs', { declared: t(`tax.regimes.${c.regimeDeclare}`), confirmed: t(`tax.regimes.${c.regimeConfirme}`) })}</Notice>}
+              <ul className="business-documents">
+                {c.liasse.pieces.map((k) => (
+                  <li key={k}>{t(`business.closing.liasse.pieces.${k}`)}</li>
+                ))}
+                {c.liasse.conditionnelles.map((k) => (
+                  <li key={k} className="inv-muted">
+                    {t(`business.closing.liasse.pieces.${k}`)} — {t('business.closing.liasse.ifLiable')}
+                  </li>
+                ))}
+              </ul>
+              {c.liasse.sansG4 && <p className="inv-muted inv-note">{t('business.closing.liasse.noG4')}</p>}
+            </div>
+          )}
           {c.mode === 'autonome' && <Notice variant="info">{t('business.closing.autonomous')}</Notice>}
           {c.empreinteModifiee && <Notice variant="action-needed">{t('business.closing.fingerprintChanged')}</Notice>}
           {c.statut === 'rejete' && c.rejet && <Notice variant="action-needed">{t('business.closing.rejected', { reason: c.rejet })}</Notice>}
@@ -215,7 +232,7 @@ export function ClosingFile({ base, currency, run }) {
                 </label>
                 <label>
                   {fieldLabel(t('business.closing.filingProof'))}
-                  <input id="closing-filing-proof" value={filing.proof} onChange={(e) => setFiling((p) => ({ ...p, proof: e.target.value }))} maxLength={300} required />
+                  <input id="closing-filing-proof" value={filing.proof} onChange={(e) => setFiling((p) => ({ ...p, proof: e.target.value }))} maxLength={300} required={!(c.preuves ?? []).some((x) => x.type === 'depot')} />
                 </label>
                 <label>
                   {fieldLabel(t('business.closing.filedAt'))}
@@ -234,6 +251,7 @@ export function ClosingFile({ base, currency, run }) {
               {t('business.closing.filedInfo', { date: formatDate(i18n.language, c.depot.le), ref: c.depot.reference })}
             </p>
           )}
+          {['autorise', 'depose', 'archive'].includes(c.statut) && <Proofs base={base} year={year} c={c} canWrite={Boolean(org ? a.peutEcrire : a.peutDeposer) && c.statut !== 'archive'} run={run} reload={file.reload} />}
           <h4 className="pilot-subtitle">{t('business.closing.payment')}</h4>
           <p id="closing-payment" data-paid={c.solde === null ? 'unknown' : String(c.solde)}>
             {t('business.closing.paymentState', { due: money(c.paiement.du), paid: money(c.paiement.paye), left: money(c.paiement.reste) })}
@@ -330,5 +348,53 @@ function Cycle({ cycle, editable, onSave }) {
         cycle.conclusion && <p className="inv-muted inv-note">{cycle.conclusion}</p>
       )}
     </li>
+  );
+}
+
+// C12 — the acknowledgement of receipt of the return (DGI, CNAS) and the proof of payment are FILES attached to the year's
+// closing, each with its fingerprint. A filing may rest on the file alone (no need to retype what it says).
+function Proofs({ base, year, c, canWrite, run, reload }) {
+  const { t, i18n } = useTranslation();
+  const list = c.preuves ?? [];
+  const send = (kind, chosen) => run(() => api.upload(`${base}/${year}/preuves`, chosen, { fields: { kind } }), 'business.closing.proofAdded').then((done) => done && reload());
+  const kinds = ['depot', ...(['depose', 'archive'].includes(c.statut) ? ['paiement'] : [])];
+  return (
+    <div id="closing-proofs" className="business-form">
+      <h4 className="pilot-subtitle">{t('business.closing.proofsTitle')}</h4>
+      {list.length === 0 && <p className="inv-muted inv-note">{t('business.closing.proofsNone')}</p>}
+      <ul className="business-documents">
+        {list.map((x) => (
+          <li key={x.id}>
+            <strong>{t(`business.closing.proofKinds.${x.type}`)}</strong>
+            <span className="inv-muted">
+              {' '}
+              — {x.libelle} · {formatDate(i18n.language, x.le)} · {x.empreinte.slice(0, 12)}…
+            </span>
+            <Button type="button" variant="ghost" onClick={() => api.openFile(`${base}/${year}/preuves/${x.id}`).catch(() => window.alert(t('business.closing.proofOpenFailed')))}>
+              {t('business.closing.proofOpen')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {canWrite && (
+        <p className="inv-actions">
+          {kinds.map((kind) => (
+            <label key={kind} className="btn btn-ghost inv-upload">
+              <Paperclip size={14} aria-hidden="true" /> {t(`business.closing.proofAdd.${kind}`)}
+              <input
+                type="file"
+                hidden
+                accept="application/pdf,image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0];
+                  e.target.value = '';
+                  if (chosen) send(kind, chosen);
+                }}
+              />
+            </label>
+          ))}
+        </p>
+      )}
+    </div>
   );
 }

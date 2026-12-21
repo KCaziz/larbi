@@ -188,3 +188,25 @@ describe('C13 — the engagement letter', () => {
     assert.ok(vault.some((d) => d.type === 'contrat' && d.titre.startsWith('Lettre de mission')));
   });
 });
+
+describe('C16 — a file belongs to the mandated firm alone; an expired mandate closes everything', () => {
+  test('another firm cannot open a deposited file; a mandate whose end is past gives no access', async () => {
+    const f = await firm('Cabinet Benali');
+    const other = await firm('Cabinet Rahmani');
+    const c = await company();
+    const m = await giveMandate(c, f);
+    const piece = (await t.request('POST', `/fin/entreprise/cabinets/mandats/${m.id}/pieces`, { user: c.owner, headers: c.as, form: form(PDF, { period: '2026-11', kind: 'invoice', label: 'Facture' }) })).body.piece;
+    assert.equal((await t.request('GET', firmPath(f.space, `/pieces/${piece.id}/fichier`), { user: f.manager })).status, 200, 'the mandated firm opens it');
+    assert.equal((await t.request('GET', firmPath(other.space, `/pieces/${piece.id}/fichier`), { user: other.manager })).status, 404, 'another firm cannot, even as its manager');
+    assert.equal((await t.request('GET', firmPath(f.space, `/pieces/${piece.id}/fichier`), { user: other.manager })).status >= 400, true, 'nor a person who is not of this firm');
+
+    const c2 = await company('Menuiserie Amrani');
+    const past = await t.request('POST', '/fin/entreprise/cabinets/mandats', { user: c2.owner, headers: c2.as, json: { spaceId: f.space.id, documents: true, finance: true, financing: false, purpose: 'Tenue 2026', consent: true, startsAt: '2026-01-01', endsAt: '2026-06-01' } });
+    assert.equal(past.status, 201, JSON.stringify(past.body).slice(0, 200));
+    const deposit = await t.request('POST', `/fin/entreprise/cabinets/mandats/${past.body.mandat.id}/pieces`, { user: c2.owner, headers: c2.as, form: form(PDF2, { period: '2026-11', kind: 'invoice', label: 'Facture' }) });
+    assert.ok(deposit.status >= 400 && deposit.status < 500, 'an expired mandate takes no deposit');
+    const portfolio = (await t.request('GET', firmPath(f.space), { user: f.manager })).body;
+    assert.equal(JSON.stringify(portfolio).includes('Atelier Kaci'), true, 'the active client is in the portfolio');
+    assert.equal(JSON.stringify(portfolio).includes('Menuiserie Amrani'), false, 'and the client is gone from the firm’s portfolio');
+  });
+});

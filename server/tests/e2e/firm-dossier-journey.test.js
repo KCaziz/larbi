@@ -127,4 +127,28 @@ describe('a firm receives its clients’ files, end to end', { skip: findChrome(
     assert.ok(await b.waitFor("!!document.querySelector('[data-thread] [data-side=firm]')", 'the answer of the firm', 10_000));
     await b.shot('cabinet-echanges');
   });
+
+  test('C16 — the portfolio filters by collaborator and year; the firm ends the engagement and the company receives the handover', async () => {
+    await as(manager);
+    await b.goto(`${site.url}/cabinet`);
+    assert.ok(await b.waitText(fr.firm.filters.member, 20_000), 'the collaborator filter');
+    assert.ok(await b.waitText(fr.firm.filters.year), 'the financial-year filter');
+    assert.ok(await b.waitText(fr.firm.handover.start, 15_000));
+    assert.ok(await b.click(fr.firm.handover.start));
+    assert.ok(await b.click(fr.firm.handover.confirm));
+    assert.ok(await b.waitText('Dossier remis (', 20_000), 'the handover is confirmed');
+    await b.shot('cabinet-fin-de-mission');
+    const mandate = await t.prisma.finFirmMandate.findFirst({ where: { spaceId: space.id } });
+    assert.ok(mandate.revokedAt, 'the rights of the firm are removed');
+
+    await as(owner);
+    await b.goto(`${site.url}/pro/equipe`);
+    assert.ok(await b.waitFor("!!document.querySelector('#firm-handovers li')", 'the handover of the firm, on the company side', 20_000));
+    assert.ok(await b.waitText('Cabinet Haddad'));
+    await b.shot('entreprise-remise-dossier');
+    const remise = await t.prisma.finFirmHandover.findFirst({ where: { mandateId: mandate.id } });
+    const file = await b.fetch(`/api/fin/entreprise/cabinets/remises/${remise.id}`);
+    assert.equal(file.status, 200);
+    assert.equal(file.head[0], 0x7b, 'the export is a JSON document');
+  });
 });

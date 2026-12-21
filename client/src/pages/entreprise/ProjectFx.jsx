@@ -27,7 +27,7 @@ export function ProjectFx({ project, base, contribute, run }) {
   const set = (field) => (e) => setForm((p) => ({ ...p, [field]: e.target.value }));
   const from = form.from.trim().toUpperCase();
   const proposed = useOfficialRate(from, project.currency, form.referenceRate, (official) =>
-    setForm((p) => (p.referenceRate === '' ? { ...p, referenceRate: official.rate, referenceDate: official.rateDate, rateSource: official.rateSource, officialRate: official.officialRate } : p)),
+    setForm((p) => (p.referenceRate === '' ? { ...p, referenceRate: official.rate, referenceDate: official.rateDate, rateSource: official.rateSource, officialRate: official.officialRate, officialStale: official.officialStale } : p)),
   );
   const origin = () => rateOrigin({ rate: form.referenceRate, rateDate: form.referenceDate, officialRate: form.officialRate }, { max: today() });
   const body = () => ({
@@ -83,6 +83,7 @@ export function ProjectFx({ project, base, contribute, run }) {
           </label>
         </div>
         {proposed && <p className="inv-muted inv-note">{t('business.trade.officialProposed')}</p>}
+        {proposed && form.officialStale && <p className="business-document-warning">{t('business.trade.officialStale', { days: form.officialStale })}</p>}
         <div className="inv-actions">
           <Button type="submit" variant="secondary">
             {t('business.fx.convert')}

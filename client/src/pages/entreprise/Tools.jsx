@@ -11,6 +11,15 @@ import Notice from '../../components/ui/Notice.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { invoicingError } from './Invoicing.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import FundingChoice from './FundingChoice.jsx';
+import FigureCard from '../../components/fincludia/FigureCard.jsx';
+import TransferChoice from './TransferChoice.jsx';
+import ProjectModes from './ProjectModes.jsx';
+import FormulaCalculator from './FormulaCalculator.jsx';
+import { OfferCompare, StockLayouts, StockMethods } from './OfferCompare.jsx';
+import NeedOrientation from './NeedOrientation.jsx';
+import PublicSchemes from './PublicSchemes.jsx';
+import IslamicChoice from './IslamicChoice.jsx';
 
 // P13-05, lot F (2026-11-24): the copilot (closed questions, CNV-08), the
 // universal search (REC-001), the simulators and comparators of the client's
@@ -18,8 +27,10 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // creates and stores nothing (CNV-12).
 
 const SUGGESTED = ['clientBalance', 'invoiceStatus', 'earned', 'cashNow', 'cashNegative', 'overdue', 'stock', 'budget'];
+// E1 (2026-12-22): the other closed questions, shown after the first eight and recognised in a typed question as well.
+const MORE_SUGGESTED = ['margin', 'runway', 'breakEven', 'bfr', 'threshold', 'provision', 'deadlines', 'forecast', 'whoOwes', 'goInvoice', 'goFinancing', 'goPassport', 'goReport', 'goClosing', 'lost'];
 // Where a search result opens.
-const TAB_OF = { document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects' };
+const TAB_OF = { document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools' };
 
 function useFormat(currency) {
   const { t, i18n } = useTranslation();
@@ -38,7 +49,7 @@ export function ToolsSection({ business, can, onOpen }) {
   const readsFinance = can('finance.read');
   return (
     <>
-      {readsFinance && <CopilotPanel business={business} />}
+      {readsFinance && <CopilotPanel business={business} onOpen={onOpen} />}
       <SearchPanel onOpen={onOpen} />
       <SimulatorsPanel business={business} />
     </>
@@ -47,7 +58,7 @@ export function ToolsSection({ business, can, onOpen }) {
 
 // ---- copilot ---------------------------------------------------------------------
 
-function CopilotPanel({ business }) {
+function CopilotPanel({ business, onOpen }) {
   const { t, i18n } = useTranslation();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
@@ -66,6 +77,10 @@ function CopilotPanel({ business }) {
   const text = () => {
     if (!answer) return null;
     if (!answer.intent) return t('business.tools.copilot.unknown');
+    // E1: the questions that read the dashboards, list the invoices to chase or point to a part of the space.
+    if (answer.indicators) return t(`business.tools.copilot.leads.${answer.intent}`);
+    if (answer.rows) return t(answer.rows.length ? 'business.tools.copilot.leads.whoOwes' : 'business.tools.copilot.noneToChase');
+    if (answer.go || answer.goMany) return t(`business.tools.copilot.leads.${answer.intent}`);
     if (answer.needs) return t(`business.tools.copilot.needs.${answer.needs}`);
     const v = answer.values;
     const values = {
@@ -113,9 +128,55 @@ function CopilotPanel({ business }) {
         ))}
       </div>
       {error && <p className="form-error">{error}</p>}
+      <div className="inv-filters">
+        {MORE_SUGGESTED.map((intent) => (
+          <button key={intent} type="button" className="inv-filter" onClick={() => ask({ intent, question })}>
+            {t(`business.tools.copilot.questions.${intent}`)}
+          </button>
+        ))}
+      </div>
       {answer && (
         <div className="tools-answer" role="status">
           <p>{text()}</p>
+          {answer.indicators && answer.indicators.length === 0 && <p className="inv-muted">{t('business.tools.copilot.notFollowed')}</p>}
+          {answer.indicators && answer.indicators.length > 0 && (
+            <div className="business-figures">
+              {answer.indicators.map((i) => (
+                <FigureCard key={i.source} label={t(`business.tdb.ind.${i.key}`)} answer={i.answer} />
+              ))}
+            </div>
+          )}
+          {answer.forecast && (
+            <p className="inv-muted">
+              {answer.forecast.week
+                ? t('business.tools.copilot.forecastTension', { week: answer.forecast.week, lowest: money(answer.forecast.lowest) })
+                : t('business.tools.copilot.forecastOk')}
+            </p>
+          )}
+          {answer.rows && answer.rows.length > 0 && (
+            <ul className="trade-pieces" id="copilot-chase">
+              {answer.rows.map((r) => (
+                <li key={r.number}>
+                  <span>{r.number}{r.label ? ` — ${r.label}` : ''} <span className="inv-muted">· {formatDate(i18n.language, r.dueAt)}</span></span>
+                  <strong>{money(r.outstanding)}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+          {answer.go && (
+            <Button type="button" variant="secondary" onClick={() => onOpen?.(answer.go.tab)}>
+              {t('business.tools.copilot.open', { part: t(`business.pilot.tabs.${answer.go.tab}`) })}
+            </Button>
+          )}
+          {answer.goMany && (
+            <div className="inv-filters">
+              {answer.goMany.map((g) => (
+                <button key={g.tab} type="button" className="inv-filter" onClick={() => onOpen?.(g.tab)}>
+                  {t(`business.pilot.tabs.${g.tab}`)}
+                </button>
+              ))}
+            </div>
+          )}
           {answer.needs === 'client' && (
             <div className="inv-filters">
               {answer.options.map((c) => (
@@ -233,7 +294,7 @@ function SimulatorsPanel({ business }) {
       </h2>
       <p className="business-blocked-intro">{t('business.tools.sim.intro')}</p>
       <div className="inv-filters" role="group">
-        {['simulate', 'compare', 'catalogue'].map((m) => (
+        {['simulate', 'compare', 'formulas', 'catalogue'].map((m) => (
           <button key={m} type="button" className={mode === m ? 'inv-filter is-on' : 'inv-filter'} aria-pressed={mode === m} onClick={() => setMode(m)}>
             {t(`business.tools.sim.modes.${m}`)}
           </button>
@@ -257,6 +318,8 @@ function SimulatorsPanel({ business }) {
       )}
 
       {mode === 'compare' && <Comparator data={data} business={business} />}
+
+      {mode === 'formulas' && <FormulaCalculator />}
 
       {mode === 'catalogue' && (
         <>
@@ -363,7 +426,7 @@ function Comparator({ data, business }) {
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
   const format = useFormat(business.currency);
-  if (!comparator || !spec) return null;
+  if (!comparator || (!spec && !comparator.custom)) return null;
 
   return (
     <>
@@ -385,6 +448,25 @@ function Comparator({ data, business }) {
           ))}
         </select>
       </label>
+      {comparator.code === 'transferChannels' ? (
+        <TransferChoice />
+      ) : comparator.code === 'projectModes' ? (
+        <ProjectModes business={business} />
+      ) : comparator.code === 'offersCompare' ? (
+        <OfferCompare business={business} />
+      ) : comparator.code === 'stockMethods' ? (
+        <StockMethods business={business} />
+      ) : comparator.code === 'stockLayouts' ? (
+        <StockLayouts business={business} />
+      ) : comparator.code === 'needOrientation' ? (
+        <NeedOrientation business={business} />
+      ) : comparator.code === 'islamicCompare' ? (
+        <IslamicChoice business={business} />
+      ) : comparator.code === 'publicSchemes' ? (
+        <PublicSchemes business={business} />
+      ) : comparator.custom ? (
+        <FundingChoice business={business} />
+      ) : (
       <form
         className="business-form"
         onSubmit={async (e) => {
@@ -447,6 +529,7 @@ function Comparator({ data, business }) {
           </div>
         )}
       </form>
+      )}
     </>
   );
 }

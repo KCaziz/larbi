@@ -185,6 +185,12 @@ function PositionsSection({ t, language, view, formulas, currency, run, marketPr
               <span className="paper-row-price">
                 {t('paper.markedAt', { price: formatAmount(language, position.markPrice, view.currency), date: formatDate(language, position.markedAt) })}
               </span>
+              {/* TST-00022 (2026-12-22): a price older than the market's latest month is said so; nothing is executed anyway. */}
+              {marketPrices.get(position.label)?.priceMonth && marketPrices.get(position.label).priceMonth > String(position.markedAt).slice(0, 7) && (
+                <span className="paper-tag" role="status">
+                  {t('paper.stalePrice', { month: marketPrices.get(position.label).priceMonth })}
+                </span>
+              )}
               <FigureCard label={t('paper.gainLoss')} answer={position.gainPerte} formula={formulas.get('F039')} simulation />
               {/* P10-03: a support that pays interest shows what compounding adds. */}
               {position.quantity > 0 && COMPOUND_CLASSES.includes(marketPrices.get(position.label)?.assetClass) && (

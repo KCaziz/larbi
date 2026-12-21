@@ -18,6 +18,7 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { countryAlerts, countryName } from '../../lib/countries.js';
 import { useReferenceBase } from '../../lib/useToolsBase.js';
 import { PostEntryButton } from './PostEntryButton.jsx';
+import OperationPartners from './OperationPartners.jsx';
 import { proposalOfImportCost } from './entryProposal.js';
 
 // P13-05, lot D (2026-11-24): micro-import and international trade — the
@@ -426,6 +427,7 @@ function OperationCard({ op, business, can, write, items, incoterms, country, or
           </ul>
 
           {write && op.kind !== 'export' && ['draft', 'ordered', 'shipped'].includes(op.status) && <Reception op={op} items={items} run={run} />}
+          <OperationPartners op={op} write={write} />
           <Scenario op={op} business={business} />
         </div>
       )}
@@ -484,6 +486,7 @@ function NewCost({ op, business, run }) {
         </label>
       </div>
       {foreign && proposed && <p className="inv-muted inv-note">{t('business.trade.officialProposed')}</p>}
+      {foreign && proposed && form.officialStale && <p className="business-document-warning">{t('business.trade.officialStale', { days: form.officialStale })}</p>}
       {foreign && (
         <div className="business-form-row">
           <label>

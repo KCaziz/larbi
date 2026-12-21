@@ -6,6 +6,7 @@ import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
 import { discardTemp, ingestUpload, pathForKey, removeStored } from '../services/storage.service.js';
 import { createVaultDoc, ownVaultDoc, recordVaultVersion, revokeVaultDoc, updateVaultDoc, vault, vaultCsv } from '../services/finVault.service.js';
+import { removeStamp, setStamp, stampFile, stampsView } from '../services/finStamp.service.js';
 import { assertSourceActive, setSourceState, sourcesView } from '../services/finSources.service.js';
 import { applyImport, IMPORT_TYPES, importsView, importTemplate, MAX_IMPORT_BYTES, previewImport, readImportFile } from '../services/finImports.service.js';
 
@@ -55,6 +56,24 @@ export async function getVaultFile(req, res) {
   const media = await prisma.media.findUnique({ where: { vaultDocId: req.params.id }, select: { storageKey: true, mimeType: true, originalName: true, kind: true } });
   if (!media) throw new HttpError(404, 'No file');
   sendStoredMedia(res, media);
+}
+
+// G1 (2026-12-21): the organisation's stamp.
+export const getStamps = async (req, res) => res.json(await stampsView(prisma, await org(req, 'stamp.read')));
+export async function postStamp(req, res) {
+  let ctx;
+  try {
+    ctx = await org(req, 'stamp.write');
+  } catch (err) {
+    await discardTemp(req.file);
+    throw err;
+  }
+  res.status(201).json(await setStamp(prisma, ctx, req.file));
+}
+export const deleteStamp = async (req, res) => res.json(await removeStamp(prisma, await org(req, 'stamp.write')));
+export async function getStampImage(req, res) {
+  const ctx = await org(req, 'stamp.read');
+  sendStoredMedia(res, await stampFile(prisma, ctx, req.params.id));
 }
 
 export const getImports = async (req, res) => res.json(await importsView(prisma, await org(req, 'imports.read')));

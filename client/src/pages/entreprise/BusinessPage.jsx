@@ -44,6 +44,7 @@ import { SchemaLinks } from './SchemaLinks.jsx';
 import { ProjectModelLinks } from './ProjectModelLinks.jsx';
 import { TaxSection } from './Tax.jsx';
 import { FirmsSection } from './Firms.jsx';
+import AuditAppointments from './AuditAppointments.jsx';
 import { WatchSection } from './Watch.jsx';
 import { StartupValidationSection } from './StartupValidation.jsx';
 import { RecurringSection } from './Recurring.jsx';
@@ -53,6 +54,7 @@ import { InvestorsSection } from './Investors.jsx';
 import { DocumentsSection } from './Documents.jsx';
 import { ReportsSection } from './Reports.jsx';
 import { DebtSection } from './Debts.jsx';
+import { RiskMapSection } from './RiskMap.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
@@ -61,6 +63,7 @@ import { ReferentielChecklistSection } from './ReferentielChecklist.jsx';
 import { BusinessJourney } from './Journey.jsx';
 import PublicPreview from './PublicPreview.jsx';
 import PublicDashboards from './PublicDashboards.jsx';
+import ManagementIndicators from './ManagementIndicators.jsx';
 import { allowedTabs, tabLabelKey, tabOfSlug, TAB_ICONS, TAB_SLUGS } from './businessTabs.js';
 import { PUBLIC_ICONS, publicOfUser, spaceOfPublicKey } from '../../config/spaces.js';
 import '../../components/fincludia/Fincludia.css';
@@ -335,6 +338,7 @@ function BusinessSpace({ space }) {
                   />
                   {/* R30: the public's own dashboards (référentiel, 10_TABLEAUX), not a standard one. */}
                   {entreprise.publicKey ? <PublicDashboards canEnter={can('indicators.write')} /> : <SpecialisedHome publicKey={null} dashboard={dashboard.data} />}
+                  {entreprise.publicKey && <ManagementIndicators />}
 
                   {/* 2026-12-20 (the client: « le besoin d'un public cible n'est pas le besoin d'un autre »): the auto-entrepreneur
                       reads its own dashboards above; the standard cash, sales and ageing blocks are not repeated for it. */}
@@ -440,6 +444,11 @@ function BusinessSpace({ space }) {
           {/* 2026-12-20: the owner's own money and the real cash of the activity, apart from its turnover. */}
           {current === 'accounting' && can('smallbooks.read') && <OwnerMoves business={entreprise} can={can} run={run} />}
           {/* 2026-12-15: the project model of the organisation's public, on its home. */}
+          {current === 'home' && dashboard.data?.statutAVerifier && (
+            <p role="status" className="business-hint">
+              {t('business.statusToVerify')}
+            </p>
+          )}
           {current === 'home' && <ProjectModelLinks publicKey={entreprise.publicKey} />}
 
           {current === 'tools' && <ToolsSection business={entreprise} can={can} onOpen={(key) => key && setTab(key)} />}
@@ -508,7 +517,12 @@ function BusinessSpace({ space }) {
           )}
           {/* ECR-0103 (2026-12-09): the financial debts and their coverage. The risks of the projects
               (ECR-0182) are in the project space since R42. */}
-          {current === 'risks' && <DebtSection business={entreprise} can={can} run={run} />}
+          {current === 'risks' && (
+            <>
+              {can('riskmap.read') && <RiskMapSection business={entreprise} can={can} run={run} />}
+              <DebtSection business={entreprise} can={can} run={run} />
+            </>
+          )}
           {/* ECR-0051 (2026-12-07): the move to a larger structure (Auto-entrepreneurs, Micro-importation). */}
           {current === 'transition' && <TransitionSection business={entreprise} can={can} run={run} />}
           {current === 'documents' && <DocumentsSection business={entreprise} can={can} run={run} />}
@@ -530,6 +544,8 @@ function BusinessSpace({ space }) {
               {/* R23: the accounting firm, under a mandate (PRT-001, DRT-020). 2026-12-20 (the client): « sans habilitation
                   de comptable ni de cabinet » for the auto-entrepreneur. */}
               {entreprise.publicKey !== 'PUB-02' && <FirmsSection canManage={can('mandates.manage')} canAnswer={can('documents.write')} currency={entreprise.currency} />}
+              {/* F2: the statutory auditor (CAC) — appointed for three financial years, read-only access. */}
+              {entreprise.publicKey !== 'PUB-02' && <AuditAppointments canManage={can('mandates.manage')} />}
               {can('journal.read') && <JournalSection />}
             </>
           )}

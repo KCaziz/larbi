@@ -28,6 +28,8 @@ export function useOfficialRate(from, to, currentRate, apply) {
           rateSource: i18n.t('fields.rateSources.official'),
           // R21: kept to know, at saving, whether the person changed the rate proposed.
           officialRate: String(res.cours.rate),
+          // F3d (2026-12-22): an old official rate is said so, with its age.
+          officialStale: res.cours.stale ? res.cours.ageDays : null,
         });
         setProposed(true);
       })

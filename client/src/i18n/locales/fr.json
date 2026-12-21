@@ -4598,7 +4598,8 @@
       "years_other": "{{count}} ans",
       "how": "Chaque mois, les intérêts (taux annuel ÷ 12) s’ajoutent à la somme et rapportent à leur tour. Intérêts simples : calculés sur la somme de départ seulement. Exemple pédagogique, à partir du taux écrit pour ce support, jamais un cours réel.",
       "boughtThisMonth": "Acheté ce mois-ci : les premiers intérêts s’ajoutent à la fin du premier mois. Voici ce que donnerait la suite :"
-    }
+    },
+    "stalePrice": "Cours ancien : un cours plus récent existe ({{month}}). Aucun ordre n'est exécuté."
   },
   "spaces": {
     "title": "À plusieurs",
@@ -6595,7 +6596,8 @@
         "bilateral": "Accord bilatéral"
       },
       "ifuMicro": "IFU micro-importation (0,5 % au dédouanement)",
-      "tripCeiling": "La marchandise de ce déplacement dépasse 1 800 000 DA, la limite de la micro-importation."
+      "tripCeiling": "La marchandise de ce déplacement dépasse 1 800 000 DA, la limite de la micro-importation.",
+      "officialStale": "Ce cours officiel date de {{days}} jours : vérifiez-le avant de l'utiliser."
     },
     "dia": {
       "projectsTitle": "Projets suivis à distance",
@@ -6827,7 +6829,45 @@
           "cashNegative": "Quand ma trésorerie passe-t-elle sous zéro ?",
           "overdue": "Qu’est-ce qui est en retard ?",
           "stock": "Que vaut mon stock ?",
-          "budget": "Ai-je dépassé mon budget ?"
+          "budget": "Ai-je dépassé mon budget ?",
+          "margin": "Quelle est ma marge ?",
+          "runway": "Combien de mois puis-je tenir ?",
+          "breakEven": "Quel est mon seuil de rentabilité ?",
+          "bfr": "Pourquoi mon BFR augmente ?",
+          "mrr": "Quel est mon MRR ?",
+          "threshold": "Suis-je proche d'un seuil ?",
+          "provision": "Combien dois-je provisionner ?",
+          "deadlines": "Préparer ma prochaine échéance",
+          "forecast": "Prévision 13 semaines",
+          "whoOwes": "Quelle facture relancer ?",
+          "projectBudget": "Combien reste-t-il à dépenser ?",
+          "projectMilestones": "Quel est l'avancement de mes jalons ?",
+          "projectProofs": "Quels paiements ne sont pas justifiés ?",
+          "exchange": "Quel est l'impact du change ?",
+          "goCreate": "Comment créer mon entreprise ?",
+          "goFinancing": "Comparer les financements",
+          "goCrowdfunding": "Financement participatif",
+          "goPassport": "Préparer mon passeport",
+          "goInvoice": "Je veux facturer",
+          "goPurchasing": "Quand faut-il commander ?",
+          "goProject": "Créer un projet",
+          "goDocuments": "Quels documents sont nécessaires ?",
+          "goImport": "Importer mon fichier",
+          "goReport": "Créer mon rapport mensuel",
+          "goClosing": "Clôturer le mois",
+          "goPayroll": "Paie",
+          "goLeave": "Qui est disponible ?",
+          "goTrade": "Commerce extérieur",
+          "goWatch": "Veille réglementaire",
+          "goAccounting": "Comptabilité",
+          "goTeam": "Équipe",
+          "goPilot": "Où est ma trésorerie ?",
+          "goProduction": "Production et coût unitaire",
+          "goRisks": "Dette et risques",
+          "lost": "Je suis perdu",
+          "goCredit": "Crédit professionnel et capacité",
+          "goLeasing": "Leasing, ijara et mourabaha",
+          "goStockPlace": "Entrepôts et ruptures de stock"
         },
         "needs": {
           "client": "De quel client parlez-vous ?",
@@ -6844,7 +6884,52 @@
           "overdue": "{{count}} facture(s) en retard, pour {{amount}}.",
           "stock": "Votre stock vaut {{value}} au coût de ses lots.",
           "budget": "Écart au budget du mois {{month}} : {{gap}} (positif : dépassé)."
-        }
+        },
+        "leads": {
+          "margin": "Voici votre marge, avec ce qui la compose. Elle est calculée sur vos factures et vos achats saisis.",
+          "runway": "Voici votre autonomie : la trésorerie disponible divisée par votre consommation nette mensuelle.",
+          "breakEven": "Voici votre seuil de rentabilité, calculé sur vos charges fixes et variables.",
+          "bfr": "Voici le besoin en fonds de roulement et ses deux causes possibles : ce que vos clients mettent à payer et ce que vous payez à vos fournisseurs.",
+          "mrr": "Voici vos revenus récurrents mensuels, d'après vos contrats actifs.",
+          "threshold": "Voici où vous en êtes par rapport au plafond de votre statut. Le chiffre d'affaires retenu est celui encaissé, moins les avoirs et remboursements.",
+          "provision": "Voici ce qu'il faut mettre de côté : l'impôt forfaitaire indicatif et les cotisations sociales. Ces montants sont indicatifs.",
+          "deadlines": "Voici ce qui arrive dans les 30 prochains jours. Le détail est dans le calendrier fiscal et social.",
+          "forecast": "Voici votre prévision de trésorerie à 13 semaines.",
+          "whoOwes": "Voici les factures échues à relancer en premier : les plus gros montants d'abord.",
+          "projectBudget": "Voici ce qu'il reste sur le budget de vos projets, avec l'écart et ce qu'il faut encore financer.",
+          "projectMilestones": "Voici l'avancement de vos projets et ceux qui sont en retard.",
+          "projectProofs": "Voici la part des dépenses de vos projets qui est justifiée, et ce qu'il reste à justifier.",
+          "exchange": "Voici ce que votre entreprise a en jeu en devises. Pour simuler une variation, ouvrez le comparateur de change.",
+          "goCreate": "Les démarches de création sont dans la fiche de l'entreprise.",
+          "goFinancing": "Les solutions de financement se comparent dans la partie Financement.",
+          "goCrowdfunding": "Le financement participatif est dans la partie Financement.",
+          "goPassport": "Le passeport financier se prépare dans la partie Financement.",
+          "goInvoice": "Les factures se créent dans la partie Ventes.",
+          "goPurchasing": "Les achats et les commandes sont dans leur partie.",
+          "goProject": "Les projets se créent dans la partie Projets.",
+          "goDocuments": "Les documents et la liste de ce qui manque sont dans la partie Documents.",
+          "goImport": "Les imports de fichiers sont dans la partie Documents et imports.",
+          "goReport": "Les rapports se préparent dans la partie Rapports.",
+          "goClosing": "La clôture se fait dans la partie Comptabilité.",
+          "goPayroll": "La paie est dans sa partie.",
+          "goLeave": "Les congés et les disponibilités sont dans la partie Personnel.",
+          "goTrade": "Les opérations d'import-export, leurs coûts, leurs Incoterms et leurs documents sont dans leur partie.",
+          "goWatch": "La veille réglementaire est dans sa partie.",
+          "goAccounting": "La comptabilité est dans sa partie.",
+          "goTeam": "L'équipe, les invitations et le journal sont dans leur partie.",
+          "goPilot": "La trésorerie se suit dans la partie Budget et trésorerie.",
+          "goProduction": "La production, les machines et le coût unitaire sont dans leur partie.",
+          "goRisks": "La dette, la couverture et les risques sont dans leur partie.",
+          "lost": "Voici les parties de votre espace. Choisissez celle qui correspond à ce que vous voulez faire.",
+          "goCredit": "Le crédit professionnel et la capacité de remboursement sont dans la partie Financement.",
+          "goLeasing": "Le leasing, l'ijara et la mourabaha se comparent dans la partie Financement.",
+          "goStockPlace": "Les entrepôts, les niveaux de stock et les ruptures sont dans la partie Stock."
+        },
+        "open": "Ouvrir « {{part}} »",
+        "notFollowed": "Ce chiffre n'est pas suivi dans votre espace pour le moment.",
+        "noneToChase": "Aucune facture échue à relancer.",
+        "forecastTension": "Votre trésorerie devient négative en semaine {{week}} ; le point le plus bas est {{lowest}}.",
+        "forecastOk": "Votre trésorerie reste positive sur les 13 semaines."
       },
       "search": {
         "title": "Rechercher",
@@ -6857,7 +6942,11 @@
           "operation": "Opération",
           "item": "Article",
           "project": "Projet",
-          "holding": "Patrimoine"
+          "holding": "Patrimoine",
+          "purchaseOrder": "Commande d’achat",
+          "salesOrder": "Commande de vente",
+          "risk": "Risque",
+          "formula": "Calcul"
         }
       },
       "sim": {
@@ -6866,7 +6955,8 @@
         "modes": {
           "simulate": "Simuler",
           "compare": "Comparer",
-          "catalogue": "Tous les simulateurs par profil"
+          "catalogue": "Tous les simulateurs par profil",
+          "formulas": "Calculs"
         },
         "choose": "Simulateur",
         "run": "Calculer",
@@ -7227,7 +7317,740 @@
         "twoSuppliers": "Deux fournisseurs",
         "receivablesFinancing": "Deux offres de financement de factures",
         "twoLoans": "Deux crédits",
-        "investOptions": "Rénover, acquérir ou sous-traiter"
+        "investOptions": "Rénover, acquérir ou sous-traiter",
+        "fundingChoice": "Apport, crédit ou subvention",
+        "transferChannels": "Canaux de transfert vers l'Algérie",
+        "projectModes": "Projet en Algérie : modes de réalisation",
+        "needOrientation": "Orientation du besoin financier",
+        "publicSchemes": "Solutions et dispositifs publics",
+        "islamicCompare": "Crédit conventionnel ou finance islamique",
+        "offersCompare": "Comparer des offres documentées",
+        "stockMethods": "Stock : FIFO ou coût moyen (CMUP)",
+        "stockLayouts": "Stocks : centralisé, par site ou chez le fournisseur"
+      },
+      "funding": {
+        "intro": "Comparez les trois façons de financer la même somme, sur le même horizon et dans la même devise. Chaque chiffre est une hypothèse de votre part : ce comparateur ne constitue pas une offre ferme et ne remplace pas l'avis de l'organisme concerné.",
+        "shared": "Même somme, même horizon",
+        "amount": "Somme à financer",
+        "months": "Horizon (mois)",
+        "opportunityRate": "Rendement annuel que cet argent aurait ailleurs",
+        "dilution": "Part du capital cédée à un associé (laissez vide pour vos propres fonds)",
+        "valuation": "Valeur de l'entreprise après l'apport",
+        "annualRate": "Taux annuel du crédit",
+        "feesRate": "Frais de dossier (part de la somme)",
+        "insuranceRate": "Assurance (par an, part de la somme)",
+        "guarantee": "Garantie exigée",
+        "grantShare": "Part de la somme couverte par la subvention",
+        "delayMonths": "Délai avant de recevoir la subvention (mois)",
+        "reportingMonths": "Durée du suivi exigé (mois)",
+        "option": {
+          "own": "Vos propres fonds",
+          "partner": "Apport d'un associé",
+          "credit": "Crédit",
+          "subvention": "Subvention"
+        },
+        "group": {
+          "cash": "Trésorerie",
+          "cost": "Coût",
+          "control": "Contrôle et obligations",
+          "dossier": "Dossier à constituer",
+          "risks": "Risques"
+        },
+        "row": {
+          "decaisseAuDepart": "Sorti de votre poche au départ",
+          "mensualite": "Mensualité",
+          "totalDecaisse": "Total sorti de votre poche sur l'horizon",
+          "fondsObtenus": "Fonds obtenus",
+          "delai": "Délai avant réception",
+          "aPrefinancer": "À avancer en attendant",
+          "coutTotal": "Coût total",
+          "frais": "Frais",
+          "interets": "Intérêts",
+          "assurance": "Assurance",
+          "opportunite": "Rendement perdu",
+          "valeurCedee": "Valeur de la part cédée",
+          "tauxAnnuelSimple": "Coût annuel moyen (simple)",
+          "dilution": "Part du capital cédée",
+          "garantie": "Garantie donnée",
+          "obligations": "Obligations",
+          "pieces": "Pièces habituellement demandées",
+          "risques": "Points de vigilance"
+        },
+        "lowest": "le plus bas",
+        "note": "Même horizon pour les trois : {{amount}} mois. « Le plus bas » désigne la valeur la plus faible parmi celles qui sont calculables ; ce n'est pas une recommandation. Un montant « non calculé » manque d'une information que vous n'avez pas saisie.",
+        "warning": {
+          "amountAndHorizonRequired": "Indiquez la somme à financer et l'horizon.",
+          "valuationMissing": "Sans la valeur de l'entreprise, le coût de la part cédée n'est pas calculé.",
+          "opportunityRateMissing": "Sans rendement de référence, le coût de vos propres fonds n'est pas calculé.",
+          "dilutionAboveOne": "La part cédée dépasse 100 %.",
+          "loanRateMissing": "Sans taux, le coût du crédit et la mensualité ne sont pas calculés.",
+          "grantShareMissing": "Sans la part couverte, la subvention n'est pas chiffrée.",
+          "grantShareOutOfRange": "La part couverte doit être comprise entre 0 et 100 %."
+        },
+        "obligation": {
+          "shareholderRights": "Droits de l'associé (vote, information, sortie)",
+          "repaymentSchedule": "Échéancier de remboursement",
+          "guaranteeGiven": "Garantie donnée",
+          "useOfFundsControl": "Contrôle de l'emploi des fonds",
+          "periodicReporting": "Rapports périodiques"
+        },
+        "document": {
+          "originOfFunds": "Origine des fonds",
+          "transferProof": "Preuve du transfert",
+          "ownerStatement": "Déclaration du dirigeant",
+          "shareholderAgreement": "Pacte d'associés",
+          "capitalIncrease": "Augmentation de capital",
+          "businessPlan": "Plan d'affaires",
+          "financialStatements": "États financiers",
+          "guaranteeDeeds": "Actes de garantie",
+          "identityAndStatus": "Identité et statut de l'entreprise",
+          "quotations": "Devis",
+          "eligibilityFile": "Dossier d'éligibilité",
+          "proofOfOwnShare": "Preuve de votre part",
+          "useReport": "Rapport d'emploi des fonds"
+        },
+        "risk": {
+          "liquidityDrain": "Votre trésorerie est immobilisée",
+          "noSharedRisk": "Vous portez seul le risque",
+          "controlLoss": "Perte de contrôle",
+          "valuationDispute": "Désaccord sur la valeur",
+          "exitClauses": "Clauses de sortie à négocier",
+          "repaymentWhateverTheResult": "Remboursement dû quel que soit le résultat",
+          "guaranteeCalled": "La garantie peut être appelée",
+          "variableRate": "Taux parfois révisable",
+          "earlyRepaymentFees": "Frais en cas de remboursement anticipé",
+          "lateOrRefused": "Refus ou versement tardif",
+          "clawback": "Remboursement exigé si les conditions ne sont pas tenues",
+          "reportingBurden": "Charge de suivi et de justificatifs",
+          "needToPrefinance": "Vous avancez la somme en attendant"
+        }
+      },
+      "transfer": {
+        "intro": "Comparez des canaux de transfert pour le même montant, le même jour et le même destinataire. Chaque canal est un devis que vous documentez : ses frais, son taux daté et sourcé, son délai, ses restrictions publiées. FINCLUDIA ne transfère aucun fonds, n'enregistre rien et n'invente ni frais, ni taux, ni plafond : sans taux daté et sourcé, le montant net reste « non calculé ».",
+        "shared": "Même montant, même jour, même destinataire",
+        "amount": "Montant envoyé",
+        "sendCurrency": "Devise d'envoi",
+        "receiveCurrency": "Devise reçue",
+        "transferDate": "Jour du transfert",
+        "referenceRate": "Taux de référence du jour (pour mesurer le coût réel)",
+        "referenceRateDate": "Date du taux de référence",
+        "channel": "Canal {{n}}",
+        "label": "Nom du canal",
+        "kind": "Nature",
+        "kinds": {
+          "bank": "Banque",
+          "postal": "Poste",
+          "operator": "Opérateur de transfert",
+          "other": "Autre"
+        },
+        "feeFixed": "Frais fixes ({{currency}})",
+        "feeRate": "Frais proportionnels (%)",
+        "rate": "Taux : {{receive}} reçus pour 1 {{send}}",
+        "rateDate": "Date du taux",
+        "rateSource": "Source du taux (grille, site, agence…)",
+        "delayDays": "Délai annoncé (jours)",
+        "maxAmount": "Plafond publié par le canal",
+        "restrictions": "Restrictions publiées (justificatifs, domiciliation…)",
+        "addChannel": "Ajouter un canal",
+        "removeChannel": "Retirer ce canal",
+        "row": {
+          "net": "Montant net reçu (théorique)",
+          "fees": "Frais totaux",
+          "feesDetail": "dont",
+          "totalCost": "Coût total face au taux de référence",
+          "rate": "Taux utilisé",
+          "rateSource": "Source du taux",
+          "delay": "Délai",
+          "ceiling": "Plafond",
+          "restrictions": "Restrictions publiées",
+          "warnings": "À vérifier"
+        },
+        "feesDetail": "fixes {{fixed}} · proportionnels {{share}}",
+        "best": {
+          "netRecu": "le plus haut",
+          "frais": "le plus bas",
+          "delai": "le plus court"
+        },
+        "note": "Montants théoriques, calculés à partir de ce que vous avez saisi. Aucun transfert n'est effectué et rien n'est enregistré. Les règles de change applicables (comptes en devises, justificatifs) sont à vérifier auprès de votre banque ; « le plus haut » ou « le plus bas » n'est pas une recommandation.",
+        "warning": {
+          "amountDateAndChannelsRequired": "Indiquez le montant, le jour et au moins un canal.",
+          "referenceRateNotDated": "Le taux de référence n’a pas de date.",
+          "feesNotGiven": "Aucun frais saisi : le montant net ignore les frais.",
+          "rateMissing": "Pas de taux : le montant net n’est pas calculé.",
+          "rateNotDated": "Taux sans date : le montant net n’est pas calculé.",
+          "rateNotSourced": "Taux sans source : le montant net n’est pas calculé.",
+          "rateAfterTransfer": "La date du taux est postérieure au jour du transfert : le montant net n’est pas calculé.",
+          "rateStale": "Taux ancien de plus de 7 jours : à actualiser avant de décider.",
+          "feesExceedAmount": "Les frais dépassent le montant envoyé.",
+          "aboveCeiling": "Le montant dépasse le plafond publié : ce canal n’est pas comparé.",
+          "restrictionsNotGiven": "Aucune restriction renseignée : vérifiez les conditions auprès du canal."
+        }
+      },
+      "modes": {
+        "intro": "Comparez plusieurs façons de réaliser le même projet en Algérie. Chaque scénario s'appuie sur un devis que vous documentez : référence, date, prestataire, garanties, délai. L'avancement attendu suit une ligne droite sur la durée annoncée — c'est une hypothèse. Cette comparaison ne constitue pas un conseil d'investissement personnalisé et n'enregistre rien.",
+        "shared": "Le même projet",
+        "currency": "Devise du projet",
+        "budget": "Budget de référence",
+        "startDate": "Début des travaux",
+        "checkMonth": "Avancement attendu après (mois)",
+        "scenario": "Scénario {{n}}",
+        "label": "Nom du scénario",
+        "mode": "Mode de réalisation",
+        "provider": "Prestataire",
+        "modes": {
+          "direct": "Par lots, avec plusieurs entreprises",
+          "turnkey": "Clé en main, un seul prestataire",
+          "delegated": "Confié à un mandataire sur place",
+          "other": "Autre"
+        },
+        "quoteAmount": "Montant du devis",
+        "quoteCurrency": "Devise du devis",
+        "rate": "Taux : {{to}} pour 1 {{from}}",
+        "rateDate": "Date du taux",
+        "rateSource": "Source du taux",
+        "quoteRef": "Référence du devis",
+        "quoteDate": "Date du devis",
+        "quoteValidUntil": "Devis valable jusqu'au",
+        "supervisionRate": "Suivi et maîtrise d'œuvre (% du devis)",
+        "contingencyRate": "Aléas (% du devis)",
+        "otherCosts": "Autres coûts",
+        "durationMonths": "Durée annoncée (mois)",
+        "advanceRate": "Avance versée (% du total)",
+        "retentionRate": "Retenue de garantie (% des paiements)",
+        "guaranteeRate": "Part de l'avance couverte par une garantie bancaire (%)",
+        "addScenario": "Ajouter un scénario",
+        "removeScenario": "Retirer ce scénario",
+        "group": {
+          "cost": "Coût",
+          "delay": "Délai et avancement attendu",
+          "guarantees": "Garanties",
+          "quote": "Devis",
+          "risks": "Points de vigilance"
+        },
+        "row": {
+          "quote": "Devis",
+          "supervision": "Suivi et maîtrise d'œuvre",
+          "contingency": "Aléas",
+          "other": "Autres coûts",
+          "total": "Coût total",
+          "gapBudget": "Écart avec le budget de référence",
+          "gapCheapest": "Écart avec le moins cher",
+          "duration": "Durée",
+          "end": "Fin prévue",
+          "progress": "Avancement attendu",
+          "paid": "Déjà payé à ce moment",
+          "remaining": "Reste à payer",
+          "advance": "Avance",
+          "unguaranteed": "Avance non couverte par une garantie",
+          "retention": "Retenue de garantie totale",
+          "quoteRef": "Référence et date",
+          "provider": "Prestataire",
+          "risks": "Selon le mode choisi",
+          "warnings": "À vérifier"
+        },
+        "best": {
+          "coutTotal": "le moins cher",
+          "delai": "le plus court",
+          "exposition": "le moins exposé"
+        },
+        "note": "Hypothèses : avancement en ligne droite sur la durée annoncée ; paiements proportionnels à l'avancement après l'avance ; retenue prélevée sur chaque paiement. « Le moins cher », « le plus court » et « le moins exposé » désignent la valeur la plus basse calculable ; ce n'est pas une recommandation.",
+        "risk": {
+          "coordinationOnYou": "Vous coordonnez les entreprises",
+          "qualityControlOnYou": "Le contrôle de la qualité vous revient",
+          "delaysAcrossLots": "Un retard sur un lot retarde les autres",
+          "singleProviderDependence": "Dépendance à un seul prestataire",
+          "lessVisibilityOnCosts": "Moins de visibilité sur le détail des coûts",
+          "changeOrdersPricedByProvider": "Les travaux en plus sont chiffrés par le prestataire",
+          "trustInTheDelegate": "Confiance accordée au mandataire",
+          "remoteFollowUp": "Suivi à distance à organiser",
+          "proofOfSpending": "Justificatifs des dépenses à exiger",
+          "followUpToDefine": "Suivi à définir"
+        },
+        "warning": {
+          "startAndScenariosRequired": "Indiquez le début des travaux et au moins un scénario.",
+          "quoteMissing": "Pas de montant de devis : le coût n’est pas calculé.",
+          "rateMissing": "Devis en devise étrangère sans taux : le coût n’est pas calculé.",
+          "rateNotDated": "Taux sans date : le coût n’est pas calculé.",
+          "rateNotSourced": "Taux sans source : le coût n’est pas calculé.",
+          "quoteUnverifiable": "Devis sans référence ou sans date : il ne peut pas être vérifié.",
+          "quoteExpiredAtStart": "Le devis expire avant le début des travaux.",
+          "providerNotNamed": "Prestataire non nommé.",
+          "durationMissing": "Pas de durée : le délai et l’avancement ne sont pas calculés.",
+          "advanceNotFullyGuaranteed": "Une partie de l’avance n’est pas couverte par une garantie."
+        }
+      },
+      "orient": {
+        "intro": "Dites pourquoi vous avez besoin d'argent, combien et pour combien de temps : vous obtenez les familles de solutions adaptées, expliquées, avec ce que chacune demande et l'état de préparation de votre dossier. Aucune offre commerciale n'est supposée : le coût indicatif n'est calculé que si vous donnez vous-même un taux. Rien n'est enregistré.",
+        "need": "Nature du besoin",
+        "needNone": "Je ne sais pas encore",
+        "needs": {
+          "receivable": "Une facture en attente de paiement (créance)",
+          "stock": "Constituer ou renouveler un stock",
+          "capex": "Acheter un équipement ou investir",
+          "growth": "Financer la croissance de l'activité",
+          "cashGap": "Un creux de trésorerie temporaire"
+        },
+        "amount": "Montant du besoin",
+        "months": "Durée du besoin (mois)",
+        "annualRate": "Taux annuel envisagé (%)",
+        "annualRateHint": "Aucun taux n'est supposé : saisissez celui d'une offre que vous avez reçue.",
+        "documents": "Documents déjà réunis",
+        "submit": "Orienter",
+        "questionsTitle": "Pour vous orienter, répondez d'abord à ces questions :",
+        "questions": {
+          "why": "Pourquoi avez-vous besoin de financement : une facture à encaisser, un stock, un équipement, la croissance ou un creux de trésorerie ?",
+          "amount": "De quel montant avez-vous besoin ?",
+          "duration": "Pendant combien de mois ?",
+          "documents": "Quels documents avez-vous déjà : statuts, bilans, devis, factures, relevés bancaires ?"
+        },
+        "readiness": "Niveau de préparation du dossier",
+        "missingList": "à réunir",
+        "conditionsTitle": "Ce que cette solution demande généralement",
+        "piecesTitle": "Pièces habituellement demandées",
+        "available": "disponible",
+        "missing": "à réunir",
+        "cost": {
+          "instalment": "Mensualité estimée",
+          "interest": "Intérêts estimés",
+          "total": "Total à rembourser",
+          "none": "Coût non calculé : il dépend d'une offre que vous devez documenter."
+        },
+        "warning": {
+          "amountMissing": "Indiquez le montant pour estimer un coût.",
+          "durationMissing": "Indiquez la durée pour estimer un coût.",
+          "rateNotGiven": "Pas de taux saisi : le coût n'est pas estimé.",
+          "noRateToApply": "Ce type de solution n'a pas de taux à appliquer ici : demandez une offre chiffrée."
+        },
+        "note": "Cette orientation est un point de départ, pas une offre ni un conseil personnalisé. Les conditions réelles se vérifient auprès de chaque organisme ou établissement.",
+        "export": "Exporter la liste des pièces (CSV)",
+        "exportHead": {
+          "family": "Solution",
+          "document": "Pièce",
+          "status": "État"
+        },
+        "families": {
+          "receivableFinancing": {
+            "name": "Financement des factures à encaisser",
+            "text": "Vous obtenez une avance sur des factures émises et non encore payées, en attendant le règlement de votre acheteur."
+          },
+          "stockFinancing": {
+            "name": "Financement de stock",
+            "text": "Un crédit lié à l'achat ou au renouvellement de marchandises, remboursé à mesure que le stock est vendu."
+          },
+          "investmentLoan": {
+            "name": "Crédit d'investissement",
+            "text": "Un prêt à moyen ou long terme pour acheter un équipement ou développer l'activité, remboursé par mensualités."
+          },
+          "leasing": {
+            "name": "Crédit-bail (leasing)",
+            "text": "Un bailleur achète le bien et vous le loue ; vous payez des loyers fixés par contrat."
+          },
+          "islamicFinancing": {
+            "name": "Finance islamique",
+            "text": "Un financement adossé à un bien (par exemple mourabaha ou ijara), avec un prix ou un loyer convenu à l'avance."
+          },
+          "publicScheme": {
+            "name": "Dispositif public d'aide",
+            "text": "Un organisme public peut soutenir la création ou le développement d'une activité sous conditions. Comparez-les dans « Solutions et dispositifs publics »."
+          },
+          "treasuryCredit": {
+            "name": "Crédit de trésorerie",
+            "text": "Un crédit court pour couvrir un décalage entre vos paiements et vos encaissements."
+          },
+          "ownFundsOrPartner": {
+            "name": "Fonds propres ou associé",
+            "text": "Vous apportez votre argent ou faites entrer un associé : pas d'échéancier de remboursement, mais un contrôle parfois partagé."
+          }
+        },
+        "conditions": {
+          "customerQuality": "La qualité de paiement de votre acheteur compte",
+          "invoiceNotDisputed": "La facture ne doit pas être contestée",
+          "stockAsGuarantee": "Le stock peut servir de garantie",
+          "seasonalCycle": "Le remboursement suit le rythme de vos ventes",
+          "personalContribution": "Un apport personnel est généralement attendu",
+          "guaranteeRequested": "Une garantie est généralement demandée",
+          "financedAssetPledged": "Le bien financé peut être donné en garantie",
+          "assetStaysWithLessor": "Le bien reste la propriété du bailleur pendant le contrat",
+          "rentsFixedByContract": "Les loyers sont fixés par contrat",
+          "assetBasedStructure": "Le financement repose sur un bien réel",
+          "priceAgreedUpFront": "Le prix ou le loyer est convenu dès le départ",
+          "eligibilityToConfirm": "L'éligibilité se confirme auprès de l'organisme",
+          "conditionsAtTheSource": "Montants et conditions à relever à la source, ils changent",
+          "shortTermOnly": "Durée courte seulement",
+          "repaymentFromCashFlow": "Remboursé par vos encaissements courants",
+          "noRepaymentSchedule": "Pas d'échéancier de remboursement",
+          "controlMayBeShared": "Le contrôle de l'entreprise peut être partagé"
+        },
+        "docs": {
+          "identityAndStatus": "Identité et statuts",
+          "financialStatements": "États financiers",
+          "businessPlan": "Plan de développement",
+          "quotations": "Devis",
+          "invoicesIssued": "Factures émises",
+          "stockInventory": "Inventaire du stock",
+          "bankStatements": "Relevés bancaires",
+          "taxClearance": "Situation fiscale à jour",
+          "guaranteeDeeds": "Actes de garantie",
+          "originOfFunds": "Origine des fonds",
+          "eligibilityFile": "Dossier d'éligibilité"
+        }
+      },
+      "schemes": {
+        "intro": "Comparez jusqu'à trois dispositifs ou offres (ANADE, ANGEM, CNAC, AAPI, banque…). Vous les documentez vous-même : conditions, plafond, apport, taux, garantie, délai, pièces et surtout la source avec sa date. FINCLUDIA ne suppose aucun montant ni aucune condition : ils changent et se relèvent auprès de l'organisme. Une éligibilité n'est jamais affichée comme acquise tant que vous ne l'avez pas confirmée. Rien n'est enregistré.",
+        "amount": "Montant du besoin",
+        "months": "Durée du financement (mois)",
+        "scheme": "Dispositif {{n}}",
+        "label": "Nom du dispositif ou de l'offre",
+        "organism": "Organisme",
+        "organisms": {
+          "anade": "ANADE — Agence nationale d'appui et de développement de l'entrepreneuriat (ex-NESDA)",
+          "angem": "ANGEM — Agence nationale de gestion du micro-crédit",
+          "cnac": "CNAC — Caisse nationale d'assurance chômage",
+          "aapi": "AAPI — Agence algérienne de promotion de l'investissement",
+          "bank": "Banque ou établissement financier",
+          "other": "Autre"
+        },
+        "source": "Source consultée",
+        "sourceDate": "Date de consultation",
+        "ceiling": "Plafond de financement",
+        "personalShare": "Apport personnel demandé (% du besoin)",
+        "annualRate": "Taux annuel (%)",
+        "feesRate": "Frais de dossier (% du financement)",
+        "guarantee": "Garantie demandée",
+        "delayDays": "Délai de réponse (jours)",
+        "conditions": "Conditions",
+        "documents": "Pièces demandées",
+        "eligibilityConfirmed": "J'ai confirmé mon éligibilité auprès de l'organisme",
+        "add": "Ajouter un dispositif",
+        "remove": "Retirer ce dispositif",
+        "days": "{{count}} j",
+        "group": {
+          "need": "Le besoin",
+          "cost": "Le coût",
+          "source": "La source et les conditions"
+        },
+        "row": {
+          "coverage": "Part du besoin couverte",
+          "ceiling": "Plafond",
+          "personal": "Apport personnel",
+          "instalment": "Mensualité",
+          "interest": "Intérêts",
+          "fees": "Frais",
+          "total": "Coût total (intérêts + frais)",
+          "guarantee": "Garantie",
+          "delay": "Délai de réponse",
+          "eligibility": "Éligibilité",
+          "source": "Source",
+          "conditions": "Conditions",
+          "documents": "Pièces",
+          "warnings": "À vérifier"
+        },
+        "best": {
+          "couverture": "la plus large",
+          "apport": "le plus faible",
+          "coutTotal": "le plus bas",
+          "delai": "le plus court"
+        },
+        "eligibility": {
+          "confirmee": "Confirmée par vous auprès de l'organisme",
+          "non_confirmee": "Non confirmée"
+        },
+        "warning": {
+          "sourceMissing": "Source non indiquée : ce dispositif n'est pas classé.",
+          "sourceNotDated": "Source sans date : ce dispositif n'est pas classé.",
+          "sourceInFuture": "La date de la source est dans le futur : ce dispositif n'est pas classé.",
+          "sourceStale": "Source ancienne (plus de 90 jours) : vérifiez qu'elle est toujours valable.",
+          "eligibilityNotConfirmed": "Éligibilité non confirmée : ne la tenez pas pour acquise.",
+          "conditionsNotGiven": "Conditions non renseignées.",
+          "documentsNotGiven": "Pièces non renseignées.",
+          "ceilingBelowNeed": "Le plafond est inférieur au besoin : une partie reste à financer autrement.",
+          "rateNotGiven": "Pas de taux saisi : le coût n'est pas calculé."
+        },
+        "note": "Le classement est neutre : « la plus large », « le plus faible », « le plus bas » et « le plus court » désignent la meilleure valeur sur un critère, parmi les dispositifs dont la source est indiquée et datée. Ce n'est pas une recommandation ni une promesse d'obtention."
+      },
+      "islamic": {
+        "intro": "Comparez, pour le même bien, la même durée et le même apport, un crédit conventionnel, une mourabaha (le prix du bien et la marge de la banque sont fixés au contrat) et une ijara (vous louez le bien, et il devient le vôtre à la fin si le contrat le prévoit). Une offre islamique n'est pas un taux d'intérêt : elle se lit en prix contractuel ou en loyer, et l'écran ne la convertit pas en taux. Cette comparaison ne constitue pas une offre ferme et n'enregistre rien.",
+        "shared": "Le même bien, la même durée",
+        "amount": "Prix du bien",
+        "contribution": "Apport personnel versé au départ",
+        "months": "Durée (mois)",
+        "option": {
+          "conventional": "Crédit conventionnel",
+          "murabaha": "Mourabaha",
+          "ijara": "Ijara (location avec achat final)"
+        },
+        "rate": "Taux annuel (%)",
+        "fees": "Frais de dossier (% du financement)",
+        "insurance": "Assurance (% annuel du financement)",
+        "margin": "Marge de la banque, fixée au contrat",
+        "rent": "Loyer mensuel",
+        "purchase": "Prix d'achat final (si le contrat le prévoit)",
+        "group": {
+          "cash": "Ce qu'il faut payer",
+          "cost": "Le coût",
+          "calendar": "Le calendrier des paiements",
+          "control": "Propriété, pièces et risques"
+        },
+        "row": {
+          "cashInitial": "À payer au départ (apport + frais)",
+          "instalment": "Mensualité ou loyer",
+          "price": "Prix contractuel",
+          "total": "Total payé sur la durée",
+          "financingCost": "Coût du financement (total − montant financé)",
+          "calendar": "Payé chaque année",
+          "ownership": "Propriété du bien",
+          "documents": "Pièces habituellement demandées",
+          "risks": "Points de vigilance",
+          "warnings": "À vérifier"
+        },
+        "best": {
+          "cashInitial": "le plus bas",
+          "mensualite": "la plus basse",
+          "coutTotal": "le plus bas"
+        },
+        "year": "Année {{n}}",
+        "ownership": {
+          "buyerFromStart": "Vous êtes propriétaire dès le départ",
+          "buyerAfterSale": "Vous devenez propriétaire à la vente par la banque, avant les paiements",
+          "lessorUntilTransfer": "Le bailleur reste propriétaire jusqu'au transfert prévu au contrat"
+        },
+        "docs": {
+          "identityAndStatus": "Identité et statuts",
+          "financialStatements": "États financiers",
+          "businessPlan": "Plan de développement",
+          "quotations": "Devis du bien",
+          "guaranteeDeeds": "Actes de garantie",
+          "purchasePromise": "Promesse d'achat",
+          "leaseContract": "Contrat de location"
+        },
+        "risk": {
+          "variableOrFixedRate": "Taux fixe ou variable : le coût peut changer",
+          "lateInterest": "Des intérêts de retard peuvent s'ajouter",
+          "collateralCalled": "La garantie peut être saisie en cas d'impayé",
+          "earlyRepaymentFees": "Des frais peuvent s'appliquer à un remboursement anticipé",
+          "priceFixedForGood": "Le prix est fixé une fois pour toutes",
+          "lateTermsInContract": "Les conséquences d'un retard sont dans le contrat : à lire",
+          "assetRiskWithBuyer": "Le risque sur le bien est généralement pour vous",
+          "compareLikeForLike": "Comparez les mêmes frais et la même durée entre les offres",
+          "assetStaysWithLessor": "Le bien ne vous appartient pas pendant la location",
+          "purchaseAtEndToConfirm": "L'achat final doit être prévu et chiffré au contrat",
+          "maintenanceClauses": "Qui paie l'entretien et l'assurance : à vérifier",
+          "rentRevisionClause": "Le loyer peut être révisé : à vérifier"
+        },
+        "warning": {
+          "noStandardRate": "Pas de taux d'intérêt ici : ce coût vient d'un prix ou d'un loyer fixé au contrat.",
+          "rateNotGiven": "Pas de taux saisi : le coût n'est pas calculé.",
+          "feesNotGiven": "Frais non saisis : ils ne sont pas comptés.",
+          "marginNotGiven": "Pas de marge saisie : le prix contractuel n'est pas calculé.",
+          "rentNotGiven": "Pas de loyer saisi : le coût n'est pas calculé.",
+          "purchasePriceNotGiven": "Pas de prix d'achat final saisi : il n'est pas compté."
+        },
+        "notCalculable": "Indiquez le prix du bien, la durée et un apport inférieur au prix.",
+        "note": "Même bien, même durée, même apport pour les trois. Le classement est neutre : « le plus bas » désigne la valeur la plus faible sur un critère, sans préjuger de ce que la banque acceptera. Ce n'est pas une recommandation. Les contrats islamiques se font relire par la banque et, si besoin, par son comité de conformité."
+      },
+      "offers": {
+        "intro": "Comparez jusqu'à quatre offres que vous avez vous-même relevées (devis, tarif publié). Le coût sur la période est le calcul de ce que vous saisissez : rien ne vient de l'application. Une offre sans source datée n'est pas classée.",
+        "kind": "Nature des offres",
+        "kinds": {
+          "payment": "Solutions d'encaissement / monétique",
+          "financing": "Financement fournisseur ou factures",
+          "training": "Formations",
+          "invoicing": "Modèles de facturation",
+          "software": "Logiciels comptables",
+          "erp": "ERP par fonctionnalité",
+          "crowdfunding": "Prestataires agréés de financement participatif",
+          "brokers": "Courtiers par domaine",
+          "rates": "Tarifs professionnels et prestations",
+          "pricing": "Abonnement ou prix à l'unité",
+          "acquisition": "Canaux d'acquisition",
+          "logistics": "Options logistiques d'un voyage"
+        },
+        "horizon": "Période comparée (mois)",
+        "units": "Nombre d'unités ou d'opérations sur la période",
+        "unitsHint": "Utile si une offre facture à l'unité.",
+        "volume": "Volume d'affaires sur la période ({{currency}})",
+        "volumeHint": "Utile si une offre prélève une commission.",
+        "offerN": "Offre {{n}}",
+        "label": "Nom de l'offre",
+        "setup": "Frais initiaux ({{currency}})",
+        "monthly": "Coût mensuel ({{currency}})",
+        "unit": "Coût par unité ({{currency}})",
+        "commission": "Commission (%)",
+        "commitment": "Engagement (mois)",
+        "source": "Source de l'offre",
+        "sourceHint": "Devis, tarif publié, site officiel…",
+        "sourceDate": "Date de la source",
+        "add": "Ajouter une offre",
+        "remove": "Retirer cette offre",
+        "run": "Comparer",
+        "best": {
+          "total": "le plus bas",
+          "setup": "frais initiaux les plus bas",
+          "engagement": "engagement le plus court"
+        },
+        "row": {
+          "item": "Poste",
+          "setup": "Frais initiaux",
+          "recurring": "Coûts mensuels sur la période",
+          "units": "Coûts à l'unité",
+          "commission": "Commissions",
+          "total": "Coût total sur la période",
+          "perMonth": "Coût moyen par mois",
+          "commitment": "Engagement",
+          "source": "Source",
+          "warnings": "Points d'attention"
+        },
+        "months": "{{count}} mois",
+        "noSource": "Aucune source datée",
+        "warnings": {
+          "unitsMissing": "nombre d'unités manquant",
+          "volumeMissing": "volume d'affaires manquant",
+          "sourceInFuture": "date de source dans le futur",
+          "sourceOld": "source de plus de 90 jours",
+          "unsourced": "non classée : source datée manquante",
+          "commitmentBeyondHorizon": "engagement plus long que la période",
+          "notComputed": "coût non calculé"
+        },
+        "toCheck": "À vérifier avant de choisir",
+        "checks": {
+          "fees": "Les frais cachés et les frais de rupture",
+          "settlementDelay": "Le délai de versement des fonds",
+          "termination": "Les conditions de résiliation",
+          "recourse": "Le recours contre vous en cas d'impayé",
+          "guarantee": "Les garanties demandées",
+          "advanceRate": "La part avancée sur le montant",
+          "accreditation": "L'agrément de l'organisme",
+          "duration": "La durée et le rythme",
+          "certificate": "L'attestation délivrée",
+          "compatibility": "La compatibilité avec vos obligations de facturation",
+          "export": "La possibilité d'exporter vos données",
+          "support": "Le support et sa langue",
+          "localCompliance": "La conformité aux règles comptables et fiscales locales",
+          "modules": "Les modules réellement inclus",
+          "approval": "L'agrément ou l'autorisation du prestataire",
+          "campaignDuration": "La durée de la campagne",
+          "domain": "Le domaine couvert",
+          "scope": "Ce que le tarif comprend",
+          "revision": "La révision du tarif",
+          "expenses": "Les frais annexes",
+          "commitment": "L'engagement et sa durée",
+          "overage": "Le coût au-delà du forfait",
+          "volume": "Le volume réellement atteignable",
+          "conversion": "Le taux de transformation constaté",
+          "attribution": "La façon de mesurer ce qui vient du canal",
+          "transitTime": "Le délai d'acheminement",
+          "insurance": "L'assurance des marchandises",
+          "customs": "Qui s'occupe du dédouanement"
+        },
+        "notAnOffer": "Ce comparateur ne constitue ni une offre ni un conseil. Les montants viennent de votre saisie ; rien n'est enregistré."
+      },
+      "stockm": {
+        "intro": "La même série de mouvements valorisée en FIFO (premier entré, premier sorti) et en coût moyen unitaire pondéré (CMUP). Rien n'est enregistré.",
+        "openingQty": "Quantité en stock au départ",
+        "openingCost": "Coût unitaire au départ ({{currency}})",
+        "moveType": "Mouvement",
+        "in": "Entrée",
+        "out": "Sortie",
+        "quantity": "Quantité",
+        "unitCost": "Coût unitaire d'achat ({{currency}})",
+        "add": "Ajouter un mouvement",
+        "remove": "Retirer ce mouvement",
+        "run": "Comparer",
+        "row": {
+          "item": "Poste",
+          "gap": "Écart CMUP − FIFO",
+          "average": "Coût moyen unitaire",
+          "cogs": "Coût des ventes",
+          "closingValue": "Valeur du stock final",
+          "closingQty": "Quantité du stock final"
+        },
+        "note": "Le total (coût des ventes + stock final) est le même dans les deux méthodes : seule sa répartition change. La méthode choisie s'applique de façon constante d'un exercice à l'autre."
+      },
+      "formulas": {
+        "intro": "Un calcul à la fois, une valeur par champ : le résultat vient avec son unité. Une valeur manquante est nommée et le résultat reste « non calculé », jamais 0. Rien n'est enregistré. Les noms des calculs sont donnés en français.",
+        "search": "Chercher un calcul",
+        "choose": "Calcul",
+        "pick": "Choisir un calcul",
+        "hint": "Un nombre (12 ou 12,5), une date (2026-03-31), une liste séparée par des points-virgules (30;40;50), ou une liste d'éléments au format JSON.",
+        "compute": "Calculer",
+        "notComputed": "non calculé"
+      },
+      "stocklay": {
+        "intro": "Comparez plusieurs façons de tenir le même stock (un entrepôt central, un stock par site, un stock chez le fournisseur…) sur ce que vous savez : niveau de stock, délai, fournisseurs et coûts. Rien n'est inventé, rien n'est enregistré.",
+        "demand": "Demande annuelle (unités)",
+        "demandHint": "La même pour tous les scénarios : même horizon, même devise.",
+        "scenarioN": "Scénario {{n}}",
+        "label": "Nom du scénario",
+        "layout": "Organisation du stock",
+        "layouts": {
+          "central": "Entrepôt central",
+          "perSite": "Un stock par site",
+          "supplierHeld": "Stock chez le fournisseur",
+          "other": "Autre"
+        },
+        "sites": "Nombre de sites",
+        "level": "Niveau de stock (unités)",
+        "levelHint": "Le niveau tenu dans CHAQUE site : pour un entrepôt central, un seul site.",
+        "unitCost": "Coût unitaire ({{currency}})",
+        "holding": "Coût de possession annuel (% de la valeur du stock)",
+        "lead": "Délai d'approvisionnement (jours)",
+        "suppliers": "Nombre de fournisseurs",
+        "orderQty": "Quantité par commande",
+        "orderCost": "Coût d'une commande ({{currency}})",
+        "transport": "Transport par commande ({{currency}})",
+        "fixed": "Coûts fixes annuels du lieu ({{currency}})",
+        "source": "Source du chiffre",
+        "sourceHint": "Devis, contrat, relevé… sans source datée, le chiffre est signalé.",
+        "sourceDate": "Date de la source",
+        "add": "Ajouter un scénario",
+        "remove": "Retirer ce scénario",
+        "run": "Comparer",
+        "notCalculable": "Indiquez la demande annuelle et au moins un scénario pour comparer.",
+        "days": "{{count}} jours",
+        "shortageNo": "Pas de rupture sur le délai",
+        "shortageYes": "Rupture probable : il manque {{count}} unités",
+        "best": {
+          "coutTotal": "coût le plus bas",
+          "couverture": "couverture la plus longue",
+          "manque": "moins de rupture"
+        },
+        "row": {
+          "item": "Critère",
+          "value": "Valeur du stock",
+          "holdingCost": "Coût de possession",
+          "reorderCost": "Coût de réapprovisionnement",
+          "fixedCost": "Coûts fixes",
+          "total": "Coût total annuel",
+          "cover": "Couverture",
+          "shortage": "Rupture sur le délai",
+          "suppliers": "Fournisseurs",
+          "risks": "Risques",
+          "checks": "À vérifier"
+        },
+        "risks": {
+          "oneSiteDownStopsAll": "un seul site : s'il s'arrête, tout s'arrête",
+          "longerDeliveryToSites": "livraison plus longue vers les sites",
+          "poolingLowersTotalStock": "le stock mutualisé peut être plus bas au total",
+          "stockTiedUpInEachSite": "du stock immobilisé dans chaque site",
+          "imbalanceBetweenSites": "déséquilibre possible entre sites",
+          "moreCountsAndWriteOffs": "plus de comptages et de pertes à gérer",
+          "dependenceOnTheSupplier": "dépendance au fournisseur",
+          "availabilityRestsOnTheContract": "la disponibilité repose sur le contrat",
+          "priceFollowsTheSupplier": "le prix suit le fournisseur",
+          "followUpToDefine": "suivi à définir",
+          "singleSupplier": "fournisseur unique"
+        },
+        "warnings": {
+          "stockLevelMissing": "niveau de stock manquant",
+          "unitCostMissing": "coût unitaire manquant",
+          "holdingRateMissing": "taux de possession manquant",
+          "orderQuantityMissing": "quantité par commande manquante",
+          "orderCostMissing": "coût d'une commande manquant",
+          "leadTimeMissing": "délai manquant",
+          "sourceMissing": "source datée manquante",
+          "suppliersMissing": "fournisseurs non indiqués"
+        },
+        "note": "Comparaison indicative sur vos chiffres, à même horizon et même devise : elle ne constitue pas une offre ferme et ne recommande rien. Le plus bas est nommé critère par critère."
       }
     },
     "g": {
@@ -10310,7 +11133,10 @@
         "duplicates": "{{n}} écriture(s) en double probable (même journal, date, montant et libellé) : à confirmer ou rejeter.",
         "suspense": "Le compte d’attente 471 n’est pas soldé ({{gap}}).",
         "bankNotReconciled": "Comptes de trésorerie jamais rapprochés sur l’exercice : {{accounts}}.",
-        "monthsOpen": "{{n}} mois de l’exercice ne sont pas clôturés."
+        "monthsOpen": "{{n}} mois de l’exercice ne sont pas clôturés.",
+        "proofMissing": "{{n}} écriture(s) marquée(s) « justificatif requis » sans pièce validée rattachée.",
+        "regimeNotConfirmed": "Le cabinet n'a pas encore confirmé le régime : la déclaration suit le régime déclaré par l'entreprise.",
+        "regimeDiffers": "Régime confirmé par le cabinet « {{confirmed}} », déclaré par l'entreprise « {{declared}} »."
       },
       "cycles": "Révision par cycles ({{done}}/{{total}})",
       "cycleNames": {
@@ -10403,6 +11229,43 @@
       "sides": {
         "org": "entreprise",
         "firm": "cabinet"
+      },
+      "proofsTitle": "Preuves jointes",
+      "proofsNone": "Aucune preuve en fichier : joignez l'accusé de réception du dépôt (DGI, CNAS) et, ensuite, la preuve de paiement.",
+      "proofKinds": {
+        "depot": "Accusé de dépôt",
+        "paiement": "Preuve de paiement"
+      },
+      "proofAdd": {
+        "depot": "Joindre l'accusé de dépôt",
+        "paiement": "Joindre la preuve de paiement"
+      },
+      "proofOpen": "Ouvrir",
+      "proofOpenFailed": "Le fichier n'a pas pu être ouvert.",
+      "proofAdded": "Preuve jointe.",
+      "liasse": {
+        "title": "Liasse de l'année : formulaire {{form}}",
+        "differs": "Le cabinet a confirmé le régime « {{confirmed}} », alors que la fiche de l'entreprise indique « {{declared}} ». La liasse suit le régime confirmé : mettez la fiche à jour.",
+        "ifLiable": "si l'entreprise y est assujettie",
+        "noG4": "Pas de liasse G4 automatique pour l'IFU : seuls les formulaires G12 et G12 bis sont acceptés au dépôt.",
+        "pieces": {
+          "bilan": "Bilan (actif et passif)",
+          "tcr": "Tableau de compte de résultat",
+          "tft": "Tableau des flux de trésorerie",
+          "variationCapitaux": "Variation des capitaux propres",
+          "annexe": "Annexe",
+          "tableauxIbs": "Tableaux explicatifs de l'IBS (réintégrations, déductions, résultat fiscal)",
+          "acomptesSolde": "Acomptes et solde de l'IBS",
+          "formulairesBic": "Formulaires BIC applicables",
+          "annexesBic": "Annexes BIC",
+          "g1": "Déclaration G1 selon la situation",
+          "g13": "Déclaration G13",
+          "registreRecettesDepenses": "Registre des recettes et des dépenses",
+          "g12": "Déclaration G12 ou G12 bis selon la situation",
+          "registreChiffreAffaires": "Registre et chiffre d'affaires encaissé",
+          "minimumRegime": "Minimum d'imposition et régime",
+          "era": "État récapitulatif annuel (ERA)"
+        }
       }
     },
     "tasks": {
@@ -10971,6 +11834,154 @@
         "J18": "Filiale étrangère",
         "J19": "Succursale étrangère",
         "J20": "Bureau de liaison"
+      }
+    },
+    "guests": {
+      "title": "Contrôle indépendant et financeur",
+      "intro": "Invitez, pour ce projet seulement, un contrôleur indépendant ou un financeur. Il ouvre un lien sans compte, ne voit que ce projet, et chacune de ses actions est datée et gardée. Le lien est affiché une seule fois.",
+      "none": "Aucun invité sur ce projet.",
+      "roleField": "Rôle",
+      "role": {
+        "controller": "Contrôleur indépendant",
+        "financer": "Banque ou financeur"
+      },
+      "name": "Nom de la personne",
+      "organisation": "Cabinet, banque ou organisme",
+      "email": "E-mail (pour vos dossiers)",
+      "purpose": "Objet de la mission ou de l’étude",
+      "validityDays": "Validité du lien (jours)",
+      "consent": {
+        "controller": "Je mandate ce contrôleur pour vérifier les preuves de ce projet et j'autorise l'accès à ses dépenses.",
+        "financer": "J'autorise ce financeur à consulter ce projet (budget, fonds, jalons), sans les fournisseurs. Il ne reçoit aucun financement de FINCLUDIA."
+      },
+      "invite": "Générer le lien",
+      "status": {
+        "actif": "actif",
+        "expire": "expiré",
+        "revoque": "révoqué"
+      },
+      "until": "jusqu'au {{date}}",
+      "views": "{{count}} consultation(s)",
+      "independent": "Indépendance déclarée le {{date}}",
+      "notIndependent": "Indépendance non encore déclarée",
+      "verification": "Preuves : {{accepted}} acceptée(s), {{rejected}} refusée(s), {{correction}} à corriger, {{undecided}} sans décision",
+      "report": "Rapport",
+      "reportStatus": {
+        "conform": "conforme",
+        "reserves": "avec réserves",
+        "nonconform": "non conforme"
+      },
+      "financerStatus": "Statut renvoyé",
+      "financerStatuses": {
+        "received": "dossier reçu",
+        "in_review": "en cours d'étude",
+        "more_info": "informations complémentaires demandées",
+        "decided_outside": "décision communiquée hors plateforme"
+      },
+      "linkOnce": "Voici le lien à transmettre. Il ne sera plus affiché :",
+      "linkLabel": "Lien de l'invité"
+    },
+    "riskmap": {
+      "title": "Cartographie des risques",
+      "intro": "Chaque risque porte une probabilité documentée et un impact estimé. L'exposition est leur produit. Aucun seuil universel : vous fixez celui de votre entreprise.",
+      "notComputed": "Non calculé",
+      "noThreshold": "Aucun seuil critique n'est fixé : aucun risque n'est qualifié de critique tant que vous n'avez pas indiqué le vôtre.",
+      "kpi": {
+        "open": "Risques ouverts",
+        "exposure": "Exposition totale",
+        "critical": "Risques critiques",
+        "noOwner": "Sans responsable"
+      },
+      "radarTitle": "Radar par famille",
+      "radarLine": "{{count}} risque(s) ouvert(s), exposition {{amount}}",
+      "noneOpen": "Aucun risque ouvert dans cette famille.",
+      "toAssess": "À évaluer : aucun risque saisi.",
+      "families": {
+        "customers": "Clients",
+        "liquidity": "Liquidité",
+        "exchange": "Change",
+        "stock": "Stock",
+        "compliance": "Conformité",
+        "suppliers": "Fournisseurs",
+        "other": "Autres"
+      },
+      "observed": {
+        "overdue": "Factures échues constatées",
+        "lowestCash": "Trésorerie la plus basse prévue",
+        "exposed": "Montant exposé au change",
+        "stockValue": "Valeur du stock"
+      },
+      "matrixCaption": "Matrice : probabilité et impact",
+      "matrixCorner": "Probabilité \\ Impact",
+      "matrixNote": "L'impact est situé par rapport à votre plus gros risque : il n'existe pas de seuil universel.",
+      "probBands": {
+        "low": "Faible (0–24 %)",
+        "moderate": "Modérée (25–49 %)",
+        "high": "Élevée (50–74 %)",
+        "veryHigh": "Très élevée (75–100 %)"
+      },
+      "impactBands": {
+        "low": "Impact faible",
+        "medium": "Impact moyen",
+        "high": "Impact fort"
+      },
+      "empty": "Aucun risque saisi. Voici les familles à évaluer :",
+      "line": "Probabilité {{probability}} % × impact {{impact}} = exposition {{exposure}}",
+      "basis": "Base de la probabilité : {{basis}}",
+      "owner": "Responsable : {{name}}",
+      "alerts": {
+        "noOwner": "Sans responsable : à affecter",
+        "criticalUntreated": "Critique sans plan d'action"
+      },
+      "status": {
+        "open": "Ouvert",
+        "treated": "Traité",
+        "closed": "Clos"
+      },
+      "markTreated": "Marquer traité",
+      "close": "Clore",
+      "remove": "Supprimer ce risque",
+      "thresholdLabel": "Exposition à partir de laquelle un risque est critique pour vous",
+      "thresholdHelp": "Laissez vide puis enregistrez pour retirer le seuil.",
+      "thresholdSave": "Enregistrer le seuil",
+      "add": "Ajouter un risque",
+      "save": "Enregistrer le risque",
+      "f": {
+        "family": "Famille",
+        "title": "Intitulé",
+        "probability": "Probabilité (0 à 100 %)",
+        "impact": "Impact estimé ({{currency}})",
+        "basis": "Base de la probabilité (donnée, historique, source)",
+        "owner": "Responsable",
+        "noOwner": "Sans responsable pour l'instant",
+        "review": "Prochaine revue",
+        "plan": "Plan d'action"
+      },
+      "created": "Risque enregistré.",
+      "updated": "Risque mis à jour.",
+      "removed": "Risque supprimé.",
+      "thresholdSaved": "Seuil enregistré."
+    },
+    "statusToVerify": "Statut à vérifier : le numéro d'ordre ou d'autorisation de votre profession n'est pas renseigné. FINCLUDIA ne certifie aucun statut : cette mention est votre déclaration.",
+    "mgmt": {
+      "heading": "Indicateurs de gestion",
+      "ind": {
+        "actionsDecidees": "Actions décidées réalisées",
+        "completudeConformite": "Conformité prouvée",
+        "fraicheurSources": "Fraîcheur des données",
+        "qualiteDonnees": "Qualité des données",
+        "annuiteCredit": "Annuité de crédit constante",
+        "etp": "Équivalents temps plein",
+        "portefeuilleMissions": "Missions en cours"
+      },
+      "how": {
+        "actionsDecidees": "Actions terminées ÷ actions échues des plans de maîtrise des risques.",
+        "completudeConformite": "Obligations déposées ÷ obligations échues du calendrier fiscal.",
+        "fraicheurSources": "Données clés (solde, facture, écriture) saisies dans la limite de fraîcheur.",
+        "qualiteDonnees": "Moyenne de la complétude du dossier, de la fraîcheur et de la conformité.",
+        "annuiteCredit": "Capital × taux ÷ [1 − (1 + taux)^−n], somme des emprunts actifs avec taux.",
+        "etp": "Somme des taux d'activité des salariés actifs.",
+        "portefeuilleMissions": "Nombre de projets actifs ; l'avancement pondéré figure dans le détail."
       }
     }
   },
@@ -13057,7 +14068,8 @@
       "platinum": "Platine"
     },
     "backtestRules": "Règles : unités fractionnées à des fins pédagogiques ; brut de frais et d’impôts ; dividendes encaissés, non réinvestis ; attributions gratuites appliquées aux quantités ; métaux en dinars = performance du métal × effet de change. Obligations, dépôts et comptes devises : voir les valeurs de référence ci-dessous.",
-    "annexAIntro": "La lecture des rendements des actions de la Bourse d’Alger, exercice 2025 et cours actuel : deux mesures différentes, à ne pas mélanger."
+    "annexAIntro": "La lecture des rendements des actions de la Bourse d’Alger, exercice 2025 et cours actuel : deux mesures différentes, à ne pas mélanger.",
+    "sourcesLine": "Données arrêtées au {{date}}. Sources :"
   },
   "academy": {
     "title": "Valider le module {{code}}",
@@ -13678,7 +14690,8 @@
       "invitationNotFound": "Cette invitation n’existe plus.",
       "pieceNotFound": "Cette pièce n’existe plus.",
       "roleForbidden": "Réservé au responsable du cabinet ou à un contrôleur.",
-      "mandateNotFound": "Ce mandat n’existe plus."
+      "mandateNotFound": "Ce mandat n’existe plus.",
+      "liasseNotForRegime": "Ce formulaire n'appartient pas au régime de la déclaration."
     },
     "addMember": "Ajouter un collaborateur",
     "addMemberHint": "Le collaborateur doit déjà avoir un compte FINCLUDIA ; l’espace Cabinet s’ouvre pour lui.",
@@ -13929,7 +14942,87 @@
         "cancelled": "Annulée"
       },
       "pieceTitle": "Intitulé de la pièce",
-      "threadTitleFirm": "Messages avec l’entreprise"
+      "threadTitleFirm": "Messages avec l’entreprise",
+      "reference": "Référence du document (facultatif)",
+      "amount": "Montant TTC en dinars (facultatif)",
+      "documentDate": "Date du document (facultatif)",
+      "identityLine": "Référence {{reference}} · montant {{amount}} · date {{date}}"
+    },
+    "team": {
+      "lead": "Chef de mission",
+      "reviewer": "Réviseur (visa 1)",
+      "expert": "Expert (visa 2)",
+      "backup": "Suppléant",
+      "rule": "Le collaborateur prépare, le réviseur signe le premier visa et l'expert le second : ce sont trois personnes différentes. Le suppléant remplace l'un d'eux en cas d'absence. Sans réviseur ou expert désigné, tout membre du bon rôle peut signer."
+    },
+    "handover": {
+      "listTitle": "Dossiers remis par vos cabinets",
+      "listIntro": "Quand un cabinet met fin à sa mission, il vous remet tout ce qu'il détient sur votre dossier et perd aussitôt ses droits. Gardez ce fichier : c'est votre procès-verbal de remise.",
+      "line": "Remis le {{date}} — pièces : {{pieces}} · messages : {{messages}} · clôtures : {{closings}}.",
+      "fingerprint": "Empreinte de la remise : {{value}}…",
+      "download": "Télécharger le dossier remis",
+      "start": "Mettre fin à la mission",
+      "warning": "Mettre fin à la mission de {{name}} remet tout le dossier à l'entreprise et retire immédiatement les droits du cabinet. Cette action est définitive.",
+      "note": "Note pour le procès-verbal (facultatif)",
+      "confirm": "Remettre le dossier et mettre fin",
+      "cancel": "Annuler",
+      "ended": "Mission terminée : dossier remis à l'entreprise.",
+      "done": "Dossier remis ({{counts}} pièces). Empreinte : {{value}}… Les droits du cabinet sont retirés ; seul le procès-verbal est conservé."
+    },
+    "filters": {
+      "regime": "Régime",
+      "priority": "Priorité",
+      "all": "Tous",
+      "high": "Haute (pièces en retard ou anomalies)",
+      "normal": "Normale",
+      "member": "Collaborateur",
+      "year": "Exercice"
+    },
+    "regimes": {
+      "ifu": "IFU",
+      "bnc": "BNC (profession libérale)",
+      "irg": "IRG (BIC, personne physique)",
+      "reel": "Réel, société (IBS)"
+    },
+    "diagnostic": {
+      "show": "Diagnostic d'entrée",
+      "hide": "Masquer le diagnostic",
+      "none": "non renseigné",
+      "count": "{{count}}",
+      "regimeLine": "déclaré : {{declared}} · confirmé par le cabinet : {{confirmed}}",
+      "lastReturn": "{{count}} déclarations ; dernière : {{name}} {{period}}",
+      "noReturn": "aucune déclaration antérieure",
+      "confirmRegime": "Régime confirmé par le cabinet",
+      "notConfirmed": "Pas encore confirmé",
+      "checks": {
+        "regime": "Régime fiscal",
+        "balanceOuverture": "Balance d'ouverture (écritures à-nouveaux)",
+        "journaux": "Journaux utilisés",
+        "immobilisations": "Immobilisations",
+        "tiers": "Tiers (clients, fournisseurs)",
+        "declarationsAnterieures": "Déclarations antérieures",
+        "equilibre": "Écritures déséquilibrées",
+        "comptesInconnus": "Comptes hors plan",
+        "doublons": "Écritures en double"
+      },
+      "status": {
+        "ok": "Conforme",
+        "a_verifier": "À vérifier",
+        "manquant": "Manquant"
+      }
+    },
+    "proof": {
+      "entryNumber": "N° de l'écriture",
+      "entryExample": "ex. AC-2026-0012",
+      "link": "Rattacher à l'écriture",
+      "unlink": "Détacher",
+      "linkedTo": "Justifie l'écriture {{number}}.",
+      "linked": "Pièce rattachée à l'écriture.",
+      "unlinked": "Pièce détachée.",
+      "require": "Exiger un justificatif",
+      "lift": "Lever l'exigence",
+      "required": "Justificatif exigé sur cette écriture : la clôture reste bloquée tant qu'aucune pièce validée n'y est rattachée.",
+      "lifted": "Exigence levée."
     }
   },
   "tax": {
@@ -15139,7 +16232,8 @@
       }
     },
     "level": "Niveau conseillé : {{level}}",
-    "stepsLabel": "Les étapes du parcours"
+    "stepsLabel": "Les étapes du parcours",
+    "budgetLabLink": "Budget Lab : répartir un budget sur des cas fictifs"
   },
   "investors": {
     "invalid": "Un montant ou un pourcentage n’est pas valide.",
@@ -17902,5 +18996,398 @@
     "stepOf": "Étape {{current}} sur {{total}} : {{title}}",
     "previous": "Précédent",
     "next": "Suivant"
+  },
+  "stamp": {
+    "zone": "Cachet et signature",
+    "alt": "Cachet de l'entreprise",
+    "title": "Cachet de l'entreprise",
+    "intro": "Votre cachet s'imprime en bas des factures, avoirs, devis et proformas émis, des bulletins de paie validés, et des rapports (rapport de l'auto-entrepreneur, rapport de projet, Investir en Algérie). Image PNG, JPG ou WebP, fond transparent conseillé, 5 Mo au maximum.",
+    "none": "Aucun cachet",
+    "noneYet": "Aucun cachet n'est enregistré : la zone de signature reste vide à l'impression.",
+    "since": "Cachet en vigueur depuis le {{date}}.",
+    "upload": "Ajouter le cachet",
+    "replace": "Remplacer le cachet",
+    "remove": "Retirer le cachet",
+    "added": "Cachet enregistré.",
+    "replaced": "Cachet remplacé.",
+    "removed": "Cachet retiré : il ne sera plus imprimé.",
+    "rules": "Un document déjà émis garde le cachet de sa date : remplacer ou retirer le cachet ne change pas les documents passés. Un brouillon ne porte jamais de cachet. Seuls le titulaire et le responsable financier peuvent le modifier ; chaque changement est inscrit au journal.",
+    "history": "{{count}} cachets ont été enregistrés depuis l'ouverture."
+  },
+  "guestPublic": {
+    "title": "Projet partagé",
+    "expired": "Ce lien n'est plus valable : il a expiré ou a été révoqué par le propriétaire du projet.",
+    "missing": "Ce lien est introuvable.",
+    "meta": "{{company}} · {{role}} : {{name}} · lien valable jusqu'au {{until}}",
+    "role": {
+      "controller": "Contrôleur indépendant",
+      "financer": "Financeur"
+    },
+    "noCertification": "Votre rapport est votre propre déclaration. FINCLUDIA ne certifie rien et ne produit aucune certification juridique.",
+    "noGrant": "FINCLUDIA n'accorde aucun financement : l'étude et la décision se font hors de la plateforme. Vous renvoyez seulement un statut.",
+    "project": "Le projet",
+    "purpose": "Objet",
+    "budget": "Budget",
+    "funds": "Fonds confirmés",
+    "spent": "Dépensé",
+    "target": "Échéance",
+    "milestones": "Jalons",
+    "milestoneStatus": {
+      "planned": "prévu",
+      "declared": "déclaré",
+      "validated": "validé",
+      "rejected": "refusé"
+    },
+    "fundings": "Financements prévus",
+    "independenceTitle": "Déclaration d'indépendance",
+    "independenceText": "Avant d'examiner une preuve, déclarez que vous n'avez aucun lien avec le propriétaire du projet ni avec ses fournisseurs. Cette déclaration est datée et gardée.",
+    "declaration": "Votre déclaration",
+    "declare": "Déclarer mon indépendance",
+    "independenceDone": "Déclaration enregistrée.",
+    "proofs": "Preuves à examiner",
+    "verification": "Preuves : {{accepted}} acceptée(s), {{rejected}} refusée(s), {{correction}} à corriger, {{undecided}} sans décision",
+    "expense": "Dépense",
+    "amount": "Montant",
+    "proof": "Pièce",
+    "decision": "Décision",
+    "note": "Remarque",
+    "record": "Enregistrer",
+    "decisionKind": {
+      "accept": "Accepter la preuve",
+      "reject": "Refuser la preuve",
+      "correction": "Demander une correction"
+    },
+    "decisionDone": "Décision enregistrée.",
+    "reportTitle": "Rapport de vérification",
+    "reportField": "Conclusion",
+    "fileReport": "Déposer le rapport",
+    "reportDone": "Rapport déposé.",
+    "reportStatus": {
+      "conform": "Conforme",
+      "reserves": "Avec réserves",
+      "nonconform": "Non conforme"
+    },
+    "lastReport": "Dernier rapport : {{status}} le {{date}}",
+    "statusTitle": "Statut à renvoyer au porteur du projet",
+    "statusField": "Statut",
+    "returnStatus": "Renvoyer le statut",
+    "statusDone": "Statut envoyé.",
+    "financerStatus": {
+      "received": "Dossier reçu",
+      "in_review": "En cours d'étude",
+      "more_info": "Informations complémentaires demandées",
+      "decided_outside": "Décision communiquée hors plateforme"
+    },
+    "lastStatus": "Dernier statut : {{status}} le {{date}}",
+    "error": {
+      "generic": "L'action a échoué. Réessayez.",
+      "independenceRequired": "Déclarez d'abord votre indépendance.",
+      "noteRequired": "Une remarque est nécessaire pour refuser une preuve ou demander une correction.",
+      "proofsNotAllAccepted": "Un rapport conforme demande que toutes les preuves soient acceptées.",
+      "alreadyDeclared": "Déjà déclarée.",
+      "roleForbidden": "Ce lien ne permet pas cette action.",
+      "linkExpired": "Ce lien n'est plus valable."
+    }
+  },
+  "audit": {
+    "owner": {
+      "title": "Commissaire aux comptes",
+      "intro": "Nommez un commissaire aux comptes pour trois exercices. Il lit vos comptes en lecture seule : il n'écrit rien, ne vise rien et ne dépose rien. Rien n'est lisible avant son acceptation, et vous pouvez retirer la nomination à tout moment.",
+      "none": "Aucun commissaire aux comptes nommé.",
+      "auditor": "Commissaire aux comptes",
+      "assembly": "Assemblée générale du",
+      "years": "Mandat de trois exercices, à compter de l'assemblée générale. Le commissaire aux comptes ne peut pas être le cabinet qui tient vos comptes ou fait vos déclarations.",
+      "appoint": "Nommer",
+      "noDirectory": "Aucun commissaire aux comptes vérifié n'est disponible pour le moment.",
+      "revoke": "Retirer",
+      "revokeReason": "Motif du retrait",
+      "confirmRevoke": "Confirmer le retrait",
+      "period": "du {{from}} au {{to}}",
+      "file": "Dossier de mission",
+      "fileEmpty": "Rien dans le dossier pour le moment.",
+      "answer": "Votre réponse",
+      "send": "Envoyer la réponse",
+      "attach": "Joindre un fichier (facultatif)",
+      "waiting": "En attente de l'acceptation du commissaire aux comptes : rien n'est encore lisible.",
+      "status": {
+        "proposed": "proposée",
+        "accepted": "acceptée",
+        "declined": "refusée",
+        "revoked": "retirée"
+      },
+      "done": {
+        "appointed": "Commissaire aux comptes nommé : il doit maintenant accepter.",
+        "revoked": "Nomination retirée : l'accès est fermé.",
+        "answered": "Réponse envoyée."
+      }
+    },
+    "kind": {
+      "program": "Programme de travail",
+      "finding": "Point relevé",
+      "request": "Demande d'information",
+      "conclusion": "Conclusion",
+      "report": "Rapport"
+    },
+    "itemStatus": {
+      "open": "ouvert",
+      "answered": "répondu",
+      "closed": "clos"
+    },
+    "space": {
+      "closed": "Cet espace s'ouvre quand l'administration a vérifié votre qualité de commissaire aux comptes.",
+      "readOnly": "Lecture seule : rien de ce que vous voyez ici ne peut être modifié, et chaque consultation est datée et gardée au journal de l'entreprise.",
+      "export": "Exporter la lecture (JSON)",
+      "open": "Ouvrir",
+      "openFailed": "Le fichier n'a pas pu être ouvert.",
+      "empty": "Rien à afficher.",
+      "truncated": "Les {{count}} premières lignes sont affichées : exportez pour tout avoir.",
+      "clients": "Nominations",
+      "noClient": "Aucune entreprise ne vous a nommé pour le moment.",
+      "accept": "Accepter la nomination",
+      "decline": "Refuser",
+      "accepted": "Nomination acceptée : l'accès en lecture est ouvert.",
+      "declined": "Nomination refusée.",
+      "quality": {
+        "title": "Qualité de commissaire aux comptes",
+        "ref": "Numéro d'inscription",
+        "declare": "Déclarer ma qualité",
+        "pending": "Qualité déclarée ({{ref}}) : en attente de vérification par l'administration.",
+        "verified": "Qualité vérifiée ({{ref}}).",
+        "declared": "Qualité déclarée : l'administration la vérifie."
+      },
+      "tabs": {
+        "balance": "Balance",
+        "ledger": "Grand livre",
+        "statements": "États financiers",
+        "documents": "Pièces et coffre",
+        "closings": "Clôtures et visas",
+        "journal": "Journal d'audit",
+        "dossier": "Dossier de mission"
+      },
+      "dossier": {
+        "none": "Le dossier est vide.",
+        "answer": "Réponse de l'entreprise",
+        "file": "Ouvrir le fichier",
+        "answerFile": "Fichier de la réponse",
+        "close": "Clore",
+        "closedDone": "Point clos.",
+        "add": "Ajouter au dossier",
+        "kind": "Nature",
+        "title": "Titre",
+        "text": "Détail",
+        "attach": "Joindre un fichier (facultatif)",
+        "reportFile": "Rapport déposé en fichier (PDF ou image)",
+        "saved": "Ajouté au dossier."
+      }
+    },
+    "errors": {
+      "qualityNotVerified": "La qualité de commissaire aux comptes n'est pas encore vérifiée par l'administration.",
+      "incompatibleAuditor": "Un commissaire aux comptes ne peut pas tenir les comptes ni faire les déclarations de la même entreprise.",
+      "alreadyAppointed": "Un commissaire aux comptes est déjà nommé.",
+      "auditorNotFound": "Commissaire aux comptes introuvable.",
+      "appointmentNotFound": "Nomination introuvable ou fermée.",
+      "invalidTransition": "Cette étape est déjà passée.",
+      "fileRequired": "Le rapport se dépose en fichier.",
+      "appointmentOver": "La nomination est terminée : le dossier ne reçoit plus rien.",
+      "auditReadOnly": "Un commissaire aux comptes lit uniquement : aucune écriture n'est possible.",
+      "itemNotFound": "Point introuvable.",
+      "readingUnknown": "Lecture inconnue.",
+      "roleForbidden": "Réservé au responsable de l'espace."
+    }
+  },
+  "partners": {
+    "title": "Assurance et transporteurs",
+    "policies": "Police d'assurance de l'opération",
+    "noPolicy": "Aucune police enregistrée pour cette opération.",
+    "warning": {
+      "expired": "Police échue.",
+      "expiresBeforePlanned": "Elle prend fin avant la date envisagée de l'opération.",
+      "startsAfterPlanned": "Elle ne commence qu'après la date envisagée de l'opération."
+    },
+    "state": {
+      "valide": "Valable jusqu'au",
+      "bientot": "Bientôt échue, le",
+      "expiree": "Échue le"
+    },
+    "claim": "Sinistre",
+    "claimNote": "Décrivez le sinistre (obligatoire) :",
+    "claimAmount": "Montant indemnisé :",
+    "claims": {
+      "none": "Aucun sinistre",
+      "declared": "Sinistre déclaré",
+      "settled": "Sinistre indemnisé",
+      "rejected": "Sinistre refusé"
+    },
+    "openFile": "Ouvrir la police",
+    "remove": "Retirer",
+    "insurer": "Assureur",
+    "policyNumber": "Numéro de police",
+    "coverage": "Garantie",
+    "expiresAt": "Échéance",
+    "insuredAmount": "Montant assuré (facultatif)",
+    "currency": "Devise",
+    "policyFile": "Fichier de la police (facultatif)",
+    "addPolicy": "Enregistrer la police",
+    "catalogue": "Catalogue des couvertures",
+    "noSale": "FINCLUDIA ne vend pas d'assurance. Ce catalogue compare des garanties publiées ; la prime est indicative et ne constitue pas une offre ferme.",
+    "noCover": "Le catalogue est vide pour le moment.",
+    "source": "Source : {{source}} ({{date}})",
+    "sourceStale": "Source ancienne : à revérifier auprès de l’assureur.",
+    "valueToInsure": "Valeur à assurer (facultatif)",
+    "compare": "Comparer les couvertures cochées",
+    "criterion": "Critère",
+    "indicativeRate": "Taux indicatif",
+    "indicativePremium": "Prime indicative",
+    "lowest": "la plus basse",
+    "covered": "Couvert",
+    "excluded": "Exclu : {{label}}",
+    "yes": "Oui",
+    "notAnOffer": "Comparaison indicative : ni recommandation, ni offre ferme. Seul l'assureur s'engage, par son devis.",
+    "askQuote": "Demander un devis à {{insurer}}",
+    "carriers": "Transporteurs et transitaires",
+    "carrierNote": "Un transporteur invité ne voit que cette expédition : sa référence, son lieu, ses dates, et deux documents (titre de transport, liste de colisage). Jamais un coût, un fournisseur, une banque ou une marge.",
+    "noCarrier": "Aucun transporteur invité.",
+    "role": {
+      "forwarder": "Transitaire",
+      "carrier": "Transporteur"
+    },
+    "views": "{{count}} consultation(s)",
+    "carrierState": {
+      "actif": "Lien actif",
+      "revoque": "Lien retiré",
+      "termine": "Expédition terminée",
+      "expire": "Lien expiré"
+    },
+    "milestone": {
+      "pickup": "Enlèvement",
+      "departed": "Départ",
+      "transit": "En transit",
+      "customs": "En douane",
+      "arrived": "Arrivée",
+      "delivered": "Livraison"
+    },
+    "openProof": "Preuve du {{date}}",
+    "revoke": "Retirer le lien",
+    "carrierRole": "Rôle",
+    "carrierName": "Nom",
+    "carrierOrganisation": "Société (facultatif)",
+    "carrierEmail": "Adresse e-mail (facultatif)",
+    "inviteCarrier": "Inviter",
+    "linkOnce": "Lien à transmettre au transporteur, affiché une seule fois :",
+    "policyAdded": "Police enregistrée.",
+    "policySaved": "Police mise à jour.",
+    "policyRemoved": "Police retirée.",
+    "compared": "Comparaison faite.",
+    "quoteAsked": "Demande de devis enregistrée.",
+    "carrierInvited": "Transporteur invité.",
+    "carrierRevoked": "Lien retiré.",
+    "error": {
+      "generic": "L'opération n'a pas abouti. Réessayez.",
+      "claimAmountRequired": "Un sinistre indemnisé demande son montant.",
+      "claimNoteRequired": "Un sinistre demande sa description.",
+      "consentRequired": "Le consentement est requis.",
+      "coverNotFound": "Couverture introuvable.",
+      "datesOutOfOrder": "La police se termine avant son début.",
+      "fileRequired": "Joignez un fichier.",
+      "futureMilestone": "Une étape ne peut pas être datée dans le futur.",
+      "guestNotFound": "Invité introuvable.",
+      "insuranceNotFound": "Police introuvable.",
+      "invalidTransition": "Étape impossible à ce stade.",
+      "operationEnded": "L'opération est terminée ou annulée.",
+      "operationNotFound": "Opération introuvable.",
+      "quoteNotFound": "Demande introuvable.",
+      "alreadyRevoked": "Lien déjà retiré."
+    },
+    "consent": "J'ai informé ce transporteur qu'il verra cette expédition seulement, sans prix ni banque, et j'accepte de lui donner ce lien."
+  },
+  "carrierPublic": {
+    "title": "Votre expédition",
+    "expired": "Ce lien n'est plus valable : il a été retiré, il a expiré ou l'expédition est terminée.",
+    "missing": "Ce lien n'existe pas.",
+    "meta": "{{company}} · {{role}} {{name}} · lien valable jusqu’au {{until}}",
+    "role": {
+      "forwarder": "Transitaire",
+      "carrier": "Transporteur"
+    },
+    "scope": "Vous voyez cette expédition seulement. Aucun prix, fournisseur ni banque n'est affiché, et vous n'avez pas de compte à créer.",
+    "shipment": "L'expédition",
+    "label": "Désignation",
+    "country": "Pays",
+    "incoterm": "Incoterm",
+    "planned": "Date envisagée",
+    "pieces": "Documents demandés",
+    "piece": {
+      "transport_document": "Titre de transport",
+      "packing_list": "Liste de colisage"
+    },
+    "pieceStatus": {
+      "missing": "Manquant",
+      "submitted": "Fourni",
+      "accepted": "Accepté",
+      "rejected": "Refusé"
+    },
+    "done": "Étapes enregistrées",
+    "addMilestone": "Enregistrer une étape",
+    "milestoneLabel": "Étape",
+    "date": "Date",
+    "note": "Remarque (facultatif)",
+    "record": "Enregistrer l'étape",
+    "milestone": {
+      "pickup": "Enlèvement",
+      "departed": "Départ",
+      "transit": "En transit",
+      "customs": "En douane",
+      "arrived": "Arrivée",
+      "delivered": "Livraison"
+    },
+    "sendProof": "Envoyer une preuve",
+    "proofsSent": "{{count}} preuve(s) déjà envoyée(s).",
+    "file": "Fichier",
+    "proofNote": "Remarque (facultatif)",
+    "send": "Envoyer",
+    "milestoneDone": "Étape enregistrée.",
+    "proofDone": "Preuve envoyée.",
+    "error": {
+      "generic": "L'envoi n'a pas abouti. Réessayez.",
+      "futureMilestone": "Une étape ne peut pas être datée dans le futur.",
+      "fileRequired": "Joignez un fichier.",
+      "linkExpired": "Ce lien n'est plus valable.",
+      "invalidTransition": "Étape impossible à ce stade."
+    }
+  },
+  "drafts": {
+    "pending": "{{count}} enregistrement(s) n'ont pas pu être envoyés (connexion ou serveur indisponible). Ils sont gardés sur cet appareil.",
+    "replay": "Reprendre l'envoi",
+    "discard": "Abandonner",
+    "done": "{{count}} enregistrement(s) repris avec succès.",
+    "left": "{{count}} enregistrement(s) restent à reprendre."
+  },
+  "budgetLab": {
+    "title": "Budget Lab",
+    "subtitle": "Apprendre à répartir un budget sur des cas fictifs, du lycéen à la PME.",
+    "disclaimer": "Les budgets sont des scénarios pédagogiques fictifs en dinars algériens. Ils servent à enseigner une méthode ; ils ne représentent ni un coût officiel de la vie ni une norme de dépense.",
+    "frenchOnly": "Le contenu pédagogique (cas, notions, questions) est rédigé en français.",
+    "methodsTitle": "Méthodes de répartition",
+    "profilesTitle": "Profils fictifs",
+    "profile": "Profil",
+    "split": "Répartition illustrative",
+    "modules": "Modules liés",
+    "coursesTitle": "Mini-cours budgétaires par public",
+    "goal": "Objectif pédagogique :",
+    "notions": "Notions",
+    "logic": "Logique du budget",
+    "resources": "Niveau de ressources illustratif : {{amount}} par mois.",
+    "scenario": "Variation des ressources",
+    "base": "Base",
+    "category": "Catégorie",
+    "amount": "Montant illustratif",
+    "share": "Part des ressources",
+    "total": "Total",
+    "scaleNote": "Les postes sont recalculés proportionnellement : c'est un point de départ. À vous de décider quels postes protéger et lesquels réduire en premier.",
+    "exercise": "Exercice",
+    "showKey": "Voir le corrigé-type",
+    "hideKey": "Masquer le corrigé-type",
+    "quiz": "Questions",
+    "back": "Retour à l'Académie"
   }
 }

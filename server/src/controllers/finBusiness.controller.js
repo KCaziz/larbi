@@ -4,6 +4,7 @@ import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSm
 import { prisma } from '../config/prisma.js';
 import { assertSourceActive } from '../services/finSources.service.js';
 import { publicDashboards } from '../services/finBusinessDashboards.service.js';
+import { managementIndicators } from '../services/finManagementIndicators.service.js';
 import { listIndicatorEntries, saveIndicatorEntry } from '../services/finIndicatorEntries.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
@@ -91,6 +92,15 @@ import {
   updateEntry,
 } from '../services/finLedger.service.js';
 import { copilot, searchBusiness, simulate, simulatorCatalogue } from '../services/finBusinessTools.service.js';
+import { compareFunding } from '../services/finFundingChoice.service.js';
+import { compareTransfers } from '../services/finTransferChannels.service.js';
+import { compareProjectModes } from '../services/finProjectModes.service.js';
+import { formulaCatalogue, runFormula } from '../services/finFormulas.js';
+import { compareOffers, compareStockMethods } from '../services/finOffersCompare.service.js';
+import { compareStockLayouts } from '../services/finStockLayout.service.js';
+import { orientNeed, comparePublicSchemes } from '../services/finFinancingGuide.service.js';
+import { compareIslamic } from '../services/finIslamicCompare.service.js';
+import { inviteGuest, listGuests, revokeGuest } from '../services/finProjectGuests.service.js';
 import { getEmployerFile, hrDashboard, saveEmployerFile } from '../services/finHrFile.service.js';
 import { addOperationCost, createOperation, listOperations, operationScenario, receiveOperation, setOperationPiece, tradeReferences, updateOperation } from '../services/finTrade.service.js';
 import {
@@ -329,6 +339,10 @@ export async function putIndicatorEntry(req, res) {
   res.json(await saveIndicatorEntry(prisma, await resolve(req, 'indicators.write'), req.body));
 }
 
+export async function getManagementIndicators(req, res) {
+  res.json({ indicateurs: await managementIndicators(prisma, await resolve(req, 'finance.read')) });
+}
+
 export async function getPublicDashboards(req, res) {
   res.json(await publicDashboards(prisma, await resolve(req, 'finance.read'), req.query));
 }
@@ -546,6 +560,78 @@ export async function getSimulators(req, res) {
 export async function postSimulation(req, res) {
   await resolve(req, 'org.read');
   res.json(await simulate(req.params.code, req.body.inputs));
+}
+
+// test.txt D3 (CMP-062): a comparison stores nothing, like a simulation.
+export async function postFundingChoice(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareFunding(req.body));
+}
+
+// test.txt D4 (CMP-089 / RGL-0153): nothing is sent, booked or stored.
+export async function postTransferChoice(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareTransfers(req.body));
+}
+
+// test.txt E10 (CAL-xxxx): the client's calculation formulas, one per code, nothing stored.
+export async function getFormulaCatalogue(req, res) {
+  await resolve(req, 'org.read');
+  res.json({ formules: formulaCatalogue() });
+}
+export async function postFormula(req, res) {
+  await resolve(req, 'org.read');
+  const answer = runFormula(`CAL-${req.params.code}`, req.body.entrees);
+  if (!answer) throw new HttpError(404, 'Unknown formula', { reason: 'unknownFormula' });
+  res.json(answer);
+}
+
+// test.txt D5 (CMP-088): a comparison of scenarios — no advice, nothing stored.
+export async function postProjectModes(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareProjectModes(req.body));
+}
+
+// test.txt E2: the offers the person documents herself, and FIFO against CMUP — nothing stored.
+export async function postOffersCompare(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareOffers(req.body));
+}
+export async function postStockLayouts(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareStockLayouts(req.body));
+}
+export async function postStockMethods(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareStockMethods(req.body));
+}
+
+// test.txt D6 / D7: the orientation of a financing need and the comparison of documented schemes — nothing stored.
+export async function postNeedOrientation(req, res) {
+  await resolve(req, 'org.read');
+  res.json(orientNeed(req.body));
+}
+export async function postPublicSchemes(req, res) {
+  await resolve(req, 'org.read');
+  res.json(comparePublicSchemes(req.body));
+}
+
+// test.txt D8: conventional credit against Murabaha and Ijara — nothing stored.
+export async function postIslamicCompare(req, res) {
+  await resolve(req, 'org.read');
+  res.json(compareIslamic(req.body));
+}
+
+// test.txt D9: the guests of a project (an independent controller, a financer), from the owner's side.
+export async function postProjectGuest(req, res) {
+  res.status(201).json(await inviteGuest(prisma, await resolve(req, 'org.read'), req.params.id, req.body));
+}
+export async function getProjectGuests(req, res) {
+  res.json({ invites: await listGuests(prisma, await resolve(req, 'org.read'), req.params.id) });
+}
+export async function deleteProjectGuest(req, res) {
+  await revokeGuest(prisma, await resolve(req, 'org.read'), req.params.id, req.params.sub);
+  res.status(204).end();
 }
 
 export async function getSearch(req, res) {

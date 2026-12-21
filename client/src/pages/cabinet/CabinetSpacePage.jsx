@@ -8,6 +8,7 @@ import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import AccountingFirm from '../partner/AccountingFirm.jsx';
+import AuditSpace from '../partner/AuditSpace.jsx';
 import FirmRegWatch from '../partner/FirmRegWatch.jsx';
 import { cabinetViewOfSlug } from './cabinetViews.js';
 import '../entreprise/Business.css';
@@ -25,7 +26,8 @@ export default function CabinetSpacePage() {
   const [message, setMessage] = useState(null);
   useDocumentMeta(t('workspaces.cabinet.title'), t('workspaces.cabinet.intro'));
   if (!view) return <Navigate to="/cabinet" replace />;
-  const firms = (spaces.data?.espaces ?? []).filter((space) => space.kind === 'accounting');
+  // F2: the statutory auditors' space sits beside the firms (a person may belong to both).
+  const firms = (spaces.data?.espaces ?? []).filter((space) => space.kind === 'accounting' || space.kind === 'audit');
   const current = firms.find((space) => space.id === chosen) ?? firms[0] ?? null;
 
   const run = async (action, okKey) => {
@@ -68,7 +70,7 @@ export default function CabinetSpacePage() {
                 ))}
               </div>
             )}
-            {view.key === 'watch' ? <FirmRegWatch key={`watch-${current.id}`} spaceId={current.id} run={run} /> : <AccountingFirm key={current.id} spaceId={current.id} run={run} view={view.key} />}
+            {current.kind === 'audit' ? <AuditSpace key={current.id} spaceId={current.id} /> : view.key === 'watch' ? <FirmRegWatch key={`watch-${current.id}`} spaceId={current.id} run={run} /> : <AccountingFirm key={current.id} spaceId={current.id} run={run} view={view.key} />}
           </>
         )}
       </div>

@@ -132,6 +132,9 @@ export const PERMISSIONS = {
   'vault.read': [...FINANCE_READERS, 'hr_manager'],
   'vault.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator', 'hr_manager'],
   'vault.confidential': ['owner', 'finance_manager', 'accountant_internal'],
+  // G1 (2026-12-21): the stamp is printed by everyone who prints a document, kept by the owner and the finance manager.
+  'stamp.read': [...FINANCE_READERS, 'hr_manager'],
+  'stamp.write': ['owner', 'finance_manager'],
   // ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): imports of CSV / Excel files. Each type also needs
   // the right of what it creates (contacts.write, stock.write, documents.write, ledger.write).
   'imports.read': ['owner', 'finance_manager', 'accountant_internal'],
@@ -146,6 +149,8 @@ export const PERMISSIONS = {
   // ECR-0103 (2026-12-09): the financial debts — read like the figures, kept by those who keep the books.
   'debt.read': FINANCE_READERS,
   'debt.write': ['owner', 'finance_manager', 'accountant_internal'],
+  'riskmap.read': FINANCE_READERS,
+  'riskmap.write': ['owner', 'finance_manager', 'accountant_internal'],
   // R42-04 (2026-12-10): the auto-entrepreneur's formalities — read by its members, kept by those who run it.
   'formalities.read': FINANCE_READERS,
   'formalities.write': ['owner', 'finance_manager'],
@@ -182,6 +187,7 @@ export const MANDATE_SCOPE_OF = {
   'customers.read': ['finance'],
   'projectrisk.read': ['finance', 'documents'],
   'debt.read': ['finance'],
+  'riskmap.read': ['finance'],
   'formalities.read': ['documents'],
   'crowdfunding.read': ['finance', 'documents'],
   'factoring.read': ['finance', 'documents'],

@@ -284,3 +284,8 @@ Pour chaque case non cochée, notez :
 - une capture si possible.
 
 Je reproduirai chaque défaut avant de le corriger.
+
+## 18. Gestion de projet V2 — recette du client (2026-12-22)
+Les 16 scénarios du cahier, à jouer sur la version mise en ligne (détail et état dans `test.txt`, annexe GPV2) :
+R01 profil AE, R02 GP09 + GP12 sur le même dossier, R03 projet sans dossier fiscal, R04 migration GP03 → GP04 → GP05, R05 décalage de T0 ou d'un prédécesseur, R06 cas chiffrés (2,1 M DA, +5 %, 60 % ; AE 100 000 et seuil 50 000), R07 cabinet sans mandat, R08 hypothèse critique invalidée, R09 changement d'un budget approuvé, R10 clôture avec obligation ouverte, R11 modification d'un facteur SWOT lié, R12 SMART (non atteint, non mesurable), R13 cycle de dépendances, R14 navigation accueil → KPI → pièce → retour, R15 essentiel → avancé → essentiel, R16 import en double d'une facture ou d'un paiement.
+Les 57 calculs chiffrés (CAL-001 à CAL-057) ont chacun un test de recette (TCAL) : on saisit les entrées du classeur et on compare à l'attendu.
