@@ -1,4 +1,5 @@
 import { taxCalendar } from './finTax.service.js';
+import { listProjects } from './finDiaspora.service.js';
 
 /**
  * test.txt E9 (2026-12-22) — the cross-cutting management indicators of the client's référentiel (12_INDICATEURS) that an
@@ -90,5 +91,47 @@ export async function managementIndicators(prisma, ctx, now = new Date()) {
   const total = weights.reduce((s, m) => s + m.weight, 0);
   const accepted = weights.filter((m) => m.status === 'accepted').reduce((s, m) => s + m.weight, 0);
   out.push(answer('portefeuilleMissions', projects.length ? projects.length : null, { unite: 'nombre', inputs: { missions_actives: projects.length, avancement_pondere: share(accepted, total) }, now }));
+
+  // IND-0220 « Commandes livrées » (auto-entrepreneur): delivered ÷ accepted orders. NULL if no order was accepted.
+  if (ctx.permissions.includes('stock.read')) {
+    const orders = await prisma.finBusinessSalesOrder.findMany({ where: { ...where, status: { in: ['confirmed', 'partial', 'delivered'] } }, select: { status: true } });
+    const delivered = orders.filter((o) => o.status === 'delivered').length;
+    out.push(answer('commandesLivrees', share(delivered, orders.length), { inputs: { commandes_acceptees: orders.length, commandes_livrees: delivered }, warnings: ['Aucune commande acceptée : le ratio n\'a pas de dénominateur.'], now }));
+  }
+
+  // IND-0716 / 0717 / 0718 « Assiette cotisable », « Cotisation salariale », « Cotisation patronale » (paie): the sums of the latest
+  // validated payroll run, slip by slip. « Bloqué si règle externe non homologuée »: a run made on provisional rules answers nothing.
+  if (ctx.permissions.includes('payroll.read')) {
+    const run = await prisma.finPayrollRun.findFirst({ where: { ...where, status: { in: ['validated', 'closed'] } }, orderBy: { period: 'desc' }, include: { slips: { select: { contributionBase: true, employeeContrib: true, employerContrib: true } } } });
+    const usable = run && !run.provisional && run.slips.length > 0;
+    const total = (field) => (usable ? run.slips.reduce((s, x) => s + x[field], 0) : null);
+    const payInputs = { periode: run?.period ?? null, bulletins: run?.slips.length ?? 0, regles_provisoires: run ? run.provisional : null };
+    const payWarnings = [run?.provisional ? 'Le dernier lot de paie repose sur des règles provisoires : rien n\'est calculé tant qu\'elles ne sont pas homologuées.' : 'Aucun lot de paie validé.'];
+    out.push(answer('assietteCotisable', total('contributionBase'), { unite: business.currency, inputs: payInputs, warnings: payWarnings, now }));
+    out.push(answer('cotisationSalariale', total('employeeContrib'), { unite: business.currency, inputs: payInputs, warnings: payWarnings, now }));
+    out.push(answer('cotisationPatronale', total('employerContrib'), { unite: business.currency, inputs: payInputs, warnings: payWarnings, now }));
+  }
+
+  // IND-0415 « Coût à terminaison portefeuille »: the sum of the estimates at completion of the compatible projects — the active ones in
+  // the organisation's currency whose estimate can be computed (an approved reference budget and a positive cost index).
+  if (ctx.permissions.includes('project.manage')) {
+    const active = (await listProjects(prisma, ctx)).filter((p) => p.status === 'active' && p.currency === business.currency);
+    // The figures of a project are in its `calcul` (finDiasporaView.service.js).
+    const known = active.filter((p) => p.calcul?.eac?.resultat !== null && p.calcul?.eac?.resultat !== undefined);
+    out.push(answer('coutATerminaison', known.length ? known.reduce((s, p) => s + p.calcul.eac.resultat, 0) : null, { unite: business.currency, inputs: { projets_actifs: active.length, projets_estimes: known.length }, warnings: ['Aucun projet actif n\'a d\'estimation : il faut un budget de référence approuvé et des jalons acceptés.'], now }));
+  }
+  // IND-0339 « Investissement et surcoût » — « Engagé − budget et cash payé séparés »: of the active projects in the organisation's currency,
+  // what is committed or incurred beyond the reference budget, and, apart, the cash really paid. A project whose cost cannot be computed
+  // (a missing rate) is left out and said so; with no project, nothing is computed.
+  if (ctx.permissions.includes('project.manage')) {
+    const active = (await listProjects(prisma, ctx)).filter((p) => p.status === 'active' && p.currency === business.currency);
+    const figure = (p) => (p.calcul?.realise?.resultat === null || p.calcul?.realise?.resultat === undefined || p.calcul?.resteEngage?.resultat === null || p.calcul?.resteEngage?.resultat === undefined ? null : p.calcul.realise.resultat + p.calcul.resteEngage.resultat);
+    const known = active.filter((p) => figure(p) !== null);
+    const inputs = { projets_actifs: active.length, projets_calcules: known.length, budget_total: known.reduce((s, p) => s + p.budget, 0) };
+    const warnings = ['Aucun projet actif n\'a un coût calculable (cours de change manquant ou aucune dépense).'];
+    out.push(answer('surcoutEngage', known.length ? known.reduce((s, p) => s + figure(p) - p.budget, 0) : null, { unite: business.currency, inputs: { ...inputs, engage_total: known.reduce((s, p) => s + figure(p), 0) }, warnings, now }));
+    const paid = active.filter((p) => p.calcul?.paye !== null && p.calcul?.paye !== undefined);
+    out.push(answer('investissementPaye', paid.length ? paid.reduce((s, p) => s + p.calcul.paye, 0) : null, { unite: business.currency, inputs: { projets_actifs: active.length, projets_avec_paiement_calculable: paid.length }, warnings: ['Aucun projet actif n\'a un paiement calculable.'], now }));
+  }
   return out;
 }

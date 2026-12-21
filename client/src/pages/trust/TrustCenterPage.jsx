@@ -190,7 +190,7 @@ function ShareConsentRow({ partage, t, onWithdraw }) {
 
 // « Appareils et sessions connectés » (P8-20): every open session with its
 // device and its last activity; ending one asks for the password again.
-function DevicesList({ data, t, language, onDone, onError }) {
+export function DevicesList({ data, t, language, onDone, onError }) {
   const [asking, setAsking] = useState(null); // a device id, or 'others'
   const [password, setPassword] = useState('');
   const others = data.appareils.filter((device) => !device.courant);
@@ -320,7 +320,7 @@ function ResetForm({ t, onDone, onError }) {
   );
 }
 
-function ExportForm({ t, onDone, onError }) {
+export function ExportForm({ t, onDone, onError }) {
   const [asking, setAsking] = useState(false);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);

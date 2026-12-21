@@ -151,8 +151,9 @@ D9 [x] PRT-032 « Contrôleur indépendant projet diaspora » (auditeur mandaté
     → FAIT 22/12 : le propriétaire invite un contrôleur ou un financeur sur un projet (mandat coché, lien unique affiché une fois, durée, retrait) ;
       le contrôleur déclare son indépendance, accepte/refuse/corrige chaque dépense avec remarque, dépose son rapport (« conforme » seulement si toutes les preuves sont acceptées) ;
       le financeur ne voit pas les fournisseurs et renvoie un statut ; aucune certification ni octroi ; chaque action est gardée au journal. Migration project_guests.
-D10 [?] RGL-0117 (règlement des changes 26-02 / 2007-01 : comptes devises, opérations) et RGL-0153
+D10 [x] RGL-0117 (règlement des changes 26-02 / 2007-01 : comptes devises, opérations) et RGL-0153
         (simulation de transfert) : paramètres à poser avec leur source, sans transfert réel.
+    → FAIT 22/12 : RGL-0153 est le comparateur de canaux de transfert (D4). RGL-0117 : paramètre « Règlement de change » (RGL-0117) dans l'administration des règles (confirmé avec sa date d'effet par l'administrateur, qui joue le rôle de l'expert humain) ; l'espace international affiche la règle confirmée, sinon « règle non publiée : à vérifier auprès de votre banque ». Aucun montant ni limite de change n'est supposé ni calculé.
 D11 [?] BOT-070, BOT-109 : questions du copilote pour la diaspora (« Quels paiements ne sont pas
         justifiés ? »…) — voir section 3.
 
@@ -173,9 +174,12 @@ E2 [~] Comparateurs : environ 10 calculent réellement sur 89. Les 21 sans aucun
 E3 [x] ECR-0102 « Cartographie des risques » de la PME : seuls les risques de projet et du commerce
        international existent, pas la carte des risques de l'entreprise.
    → FAIT 22/12 : cartographie des risques de la PME (famille, probabilité documentée, impact, responsable, plan d'action ; exposition = probabilité × impact ; seuil critique propre à l'organisation ; radar, matrice, alertes). Voir R53-2.
-E4 [?] ECR-0092 « Ratios de performance » (PME) et BOT-016 « Quels ratios se dégradent ? ».
-E5 [?] ECR-0105 « Diagnostic du besoin financier » (PME), ECR-0067 « Besoins de capitaux » (startup).
-E6 [?] ECR-0317 « Plan des actions » (CFO).
+E4 [x] ECR-0092 « Ratios de performance » (PME) et BOT-016 « Quels ratios se dégradent ? ».
+   → FAIT 22/12 : onglet Performance (PME et PMI), 14 ratios en 6 familles (liquidité, solvabilité, couverture de la dette, marges, rentabilité, cycle de trésorerie) calculés sur les écritures validées, avec numérateur, dénominateur, historique des deux années précédentes, « non calculable » si le dénominateur est nul, « provisoire » si des brouillons existent, limites basse et haute propres à l'organisation (aucune référence sectorielle, le client n'en fournit pas) et alerte au franchissement. Le copilote répond à BOT-016 avec ces limites. Migration ratios_actions.
+E5 [~] ECR-0105 « Diagnostic du besoin financier » (PME), ECR-0067 « Besoins de capitaux » (startup).
+   → FAIT en partie 22/12 : onglet Financement des startups et de la PME : besoin brut = point le plus bas du plan de trésorerie sur 13 semaines, marge de sécurité choisie, dépenses de croissance séparées de l'exploitation, total à mobiliser, action « trésorerie insuffisante à la semaine N », besoin affecté (facture, stock, équipement, croissance, creux) → familles de solutions avec mensualité si un taux est saisi ; sans plan : « incomplet » et motif. Reste : « jalons financés » (ECR-0067), le client ne dit pas comment les rattacher à un besoin ; ECR-0105 « apport » et « garanties » ne sont pas des entrées de l'écran.
+E6 [x] ECR-0317 « Plan des actions » (CFO).
+   → FAIT 22/12 : écran du Pilotage pour tous les publics : actions saisies ou attribuées (responsable membre, échéance, priorité), terminées ou annulées avec justification obligatoire, version contrôlée (409 si deux personnes modifient), historique conservé ; actions déclenchées par les règles à partir des chiffres de l'organisation (trésorerie insuffisante, ratio hors limite, risque critique sans plan, revue de risque en retard), non stockées. Aucune notification n'est envoyée. Le détail des champs du « référentiel des formulaires » n'est pas dans nos documents : champs choisis par défaut, modifiables.
 E7 [x] Partenaires sans espace ni flux : assureur (PRT-008), transitaire et transporteur (PRT-025), assureur
        transport (PRT-026), fournisseur de données de marché (PRT-021), émetteur coté (PRT-017) ;
        organismes DGI, CNAS, CASNOS (PRT-004, PRT-005) traités comme simples références.
@@ -271,15 +275,18 @@ F3 Assureurs, transitaires, transporteurs, données de marché → PAS D'ESPACE 
 
 6. NOUVELLES DEMANDES
 --------------------
-G1 [ ] (demande du 2026-12-20) CACHET DE L'ENTREPRISE : chaque organisation créée peut téléverser son cachet
+G1 [x] (demande du 2026-12-20) CACHET DE L'ENTREPRISE : chaque organisation créée peut téléverser son cachet
        (image PNG/JPG, fond transparent conseillé), le remplacer ou le retirer ; seul le titulaire (ou un rôle
        habilité) le gère, chaque changement journalisé. Le cachet s'imprime automatiquement :
        - sur les factures, avoirs, devis et proformas créés dans FINCLUDIA (zone signature, en bas) ;
-       - sur les documents officiels qui sortent de la plateforme : passeport financier, rapports de gestion
-         (AE, projet), attestations, états financiers et dossiers imprimés/exportés en PDF.
+       - sur les documents officiels ÉMIS PAR L'ENTREPRISE qui sortent de la plateforme (précision du client, 22/12) :
+         factures, avoirs, devis, proformas, bulletins de paie, rapport de gestion AE, rapport de projet diaspora.
+         Pas de cachet sur ce qui n'est pas émis par l'entreprise : documents FINCLUDIA (passeport de formation,
+         certificats, fiches et dossiers de préparation comme « Investir en Algérie »), simulations, brouillons.
        Règles : un document déjà émis garde le cachet de sa date (pas de remplacement rétroactif) ; un
        document en brouillon ou une simulation ne porte jamais le cachet ; pas de cachet → zone signature vide.
-       Aujourd'hui aucune organisation n'a de cachet ni de logo dans l'application.
+       → FAIT (autre session, vérifié 22/12) : gestion du cachet dans Documents, zone de signature sur les factures et pièces
+         commerciales, la paie, le rapport AE et le rapport de projet. Retiré du dossier « Investir en Algérie » (22/12).
 
 7. GESTION DE PROJET — SPÉCIFICATION V2 DU CLIENT (reçue le 2026-12-22, dossier « gestion de projet/ »)
 ----------------------------------------------------------------------------------------------------
@@ -417,68 +424,60 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 écran par écran au moment de traiter chaque écran.
 
 --- ECR — Écrans : 65 sur 381 sans trace dans l'application ---
-[ ] ECR-0005 | Tous les publics habilités | Centre de correction des données
-      → NON FAIT 22/12 : centre de correction des données (anomalies à corriger depuis un écran unique)
+[x] ECR-0005 | Tous les publics habilités | Centre de correction des données → FAIT 23/12 : « Centre de correction des données » dans la partie Outils : écritures déséquilibrées, brouillons anciens, comptes inconnus, compte d'attente, factures sans tiers, dépenses de projet à justifier ; chaque groupe ouvre la partie où corriger, lu selon le rôle ; rien n'est caché ni stocké (finDataCorrections.service.js)
 [x] ECR-0009 | Tous les publics habilités | Chatbot guidé et copilote à règles
       → FAIT 22/12 : copilote à intentions fermées (43), sans texte généré (E1)
 [x] ECR-0010 | Tous les publics habilités | Bibliothèque des simulateurs
       → FAIT 22/12 : Outils > Simuler et Catalogue, 40 simulateurs par public
 [~] ECR-0015 | Tous les publics habilités | Paramètres et sécurité
-      → PARTIEL 22/12 : paramètres du compte, double facteur et sessions ; pas d'écran unique « paramètres et sécurité »
+      → PARTIEL 23/12 (R56-12) : écran unique « Paramètres et sécurité » (/app/parametres/securite, tous les espaces) : langue, lien vers les préférences de notification, devise et fuseau de chaque organisation avec le droit de les modifier (propriétaire seul, sinon refusé par le serveur), double authentification, appareils connectés avec fermeture des sessions, journal des accès et de la sécurité (connexion, mot de passe, double authentification, e-mail, sessions, export), consentements donnés avec leurs dates (compte, veille, lettre), export de mes données, invitation ciblée si le profil est incomplet, e-mail de confirmation à chaque changement de sécurité. Manque : la devise et le fuseau se modifient dans la fiche de l'organisation, pas depuis cet écran.
 [~] ECR-0016 | Tous les publics habilités | Exports et rapports
-      → PARTIEL 22/12 : exports CSV/JSON journalisés, rapports par public ; pas de XLSX/PDF asynchrones ni de centre des archives
+      → PARTIEL 23/12 (R56-13) : « Centre des exports et archives » sous les rapports (partie Rapports de l'organisation) : archives des rapports générés (numéro, version, période, date, responsable, qualité complet/partiel, empreinte SHA-256), fichiers CSV, Excel (nouveau, montants en nombres, feuille d'informations avec l'empreinte) et PDF par impression, tous issus du même instantané, journal des exports (qui, quoi, quand, format), Excel limité à 20 000 lignes (refus 413 sinon). Manque : l'export asynchrone côté serveur avec notification « export prêt » (pas de file de tâches : l'hébergeur endort l'application), « Planifier » un export récurrent, un PDF produit par le serveur (impression du navigateur).
 [x] ECR-0018 | Tous les publics habilités | Orientation du besoin financier
       → FAIT 22/12 : orientation du besoin financier et diagnostic (D6)
-[~] ECR-0020 | Profession libérale | Paramétrer mon exercice
-      → PARTIEL 22/12 : exercice et paramètres d'activité saisis à l'identité professionnelle ; pas d'écran « paramétrer mon exercice » séparé
+[x] ECR-0020 | Profession libérale | Paramétrer mon exercice
+   → FAIT 23/12 (R57-2) : assistant « Paramétrer mon exercice » sur l'accueil de la profession libérale : cinq étapes (spécialité, forme d'exercice, wilaya, régime, début d'activité), chacune enregistrée seule, ce qui manque, numéro d'ordre à renseigner, régime différent de l'habituel signalé « à faire confirmer » (rien n'est bloqué), prochaines échéances recalculées, boutons « Voir mes obligations » et « Ajouter un collaborateur ».
 [x] ECR-0022 | Profession libérale | Établir devis et note d'honoraires
       → FAIT 22/12 : devis, note d'honoraires et facture avec numéro, état et règlements (finInvoicing)
 [x] ECR-0024 | Profession libérale | Encaissements et retards
       → FAIT 22/12 : règlements, retards et balance âgée (finInvoicing)
 [~] ECR-0026 | Profession libérale | Rentabilité par prestation
-      → PARTIEL 22/12 : marge par facture et rémunération horaire (calcul CAL-0070) ; pas d'écran de rentabilité par prestation
-[~] ECR-0030 | Profession libérale | Investir dans un équipement
-      → PARTIEL 22/12 : comparateur apport/crédit/subvention et simulateurs ; pas de simulation d'équipement dédiée
-[~] ECR-0031 | Profession libérale | Comparaison du financement matériel
-      → PARTIEL 22/12 : comparateur apport/crédit/subvention et simulateurs ; pas de simulation d'équipement dédiée
+   → 23/12 (R57-1) : écran fait (Rapports, profession libérale) : par prestation (ligne de facture) volume, chiffre d'affaires net des avoirs, coût direct, marge, taux, heures, CA et marge par heure ; coût et temps d'une unité saisis par l'utilisateur (« indisponible » sans eux, jamais 0), alerte marge négative et marge horaire sous la cible déclarée. Reste partiel : les coûts ne se rattachent pas automatiquement aux achats, et il n'y a pas de clé de frais fixes.
+[x] ECR-0030 | Profession libérale | Investir dans un équipement → FAIT 23/12 : simulateur « équipement » (equipmentFunding) : apport, subvention, crédit, coût net et délai de récupération, avec les hypothèses de la personne
+[~] ECR-0031 | Profession libérale | Comparaison du financement matériel → PARTIEL 23/12 : simulateur d'équipement (apport, subvention, crédit) et comparateur location ou achat ; pas de tableau unique comparant plusieurs offres de matériel
 [~] ECR-0052 | Start-uppeur; Startup | Cockpit de la start-up
-      → PARTIEL 22/12 : tableaux de bord par public et indicateurs de gestion (E9) ; l'écran précis n'est pas reproduit
-[ ] ECR-0054 | Start-uppeur; Startup | Segments et profils clients
-      → NON VÉRIFIÉ 22/12 : écran de l'espace start-up (segments, expériences, acquisition, décisions) ; à reprendre avec la gestion de projet V2
-[ ] ECR-0056 | Start-uppeur; Startup | Entretiens et expériences
-      → NON VÉRIFIÉ 22/12 : écran de l'espace start-up (segments, expériences, acquisition, décisions) ; à reprendre avec la gestion de projet V2
-[ ] ECR-0065 | Start-uppeur; Startup | Acquisition et rétention
-      → NON VÉRIFIÉ 22/12 : écran de l'espace start-up (segments, expériences, acquisition, décisions) ; à reprendre avec la gestion de projet V2
+   → 23/12 : écran fait (accueil de la startup) : trésorerie, consommation nette, autonomie (suspendue au-delà de 45 jours sans solde, signalée sous 6 mois : deux valeurs par défaut de notre part, à modifier), clients payants sur 90 jours, jalons, hypothèses, qualité des preuves, courbe sur 13 semaines, « créer une action ». Reste partiel : le message « autonomie sous objectif » est affiché, pas envoyé en notification.
+[x] ECR-0054 | Start-uppeur; Startup | Segments et profils clients
+      → FAIT 23/12 (R56-11) : partie Validation de l'espace startup, vue « Segments » : nom, taille (marquée « déclarative » sans source), besoins, canal ; concentration indicative ; rappel « segment sans entretien » affiché ; « Préparer un entretien » ouvre le formulaire pré-rempli. Le rappel est affiché à l'écran, aucun message n'est envoyé.
+[~] ECR-0056 | Start-uppeur; Startup | Entretiens et expériences
+      → PARTIEL 23/12 (R56-11) : vue « Entretiens et expériences » : critère écrit avant le test et verrouillé une fois le résultat saisi (409), résultat comparé à la cible, participants négatifs refusés, décision poursuivre/modifier/arrêter exigeant un résultat ou une observation, preuve du coffre, guide d'entretien téléchargeable, aucun verbatim interprété. Manque : la notification aux fondateurs (critère atteint ou non) n'est pas envoyée.
+[x] ECR-0065 | Start-uppeur; Startup | Acquisition et rétention
+      → FAIT 23/12 (R56-11) : vue « Acquisition et rétention » : coût d'acquisition = budget ÷ nouveaux payants (non calculable à 0, jamais 0), attrition = perdus ÷ début, cohorte incohérente rejetée (422), comparaison des canaux, cohortes par mois, alerte prudente si coût > marge estimée (affichée, non envoyée). Un mois et un canal ne sont saisis qu'une fois (remplacement).
 [~] ECR-0067 | Start-uppeur; Startup | Besoins de capitaux
       → PARTIEL 22/12 : orientation du besoin de capitaux et dispositifs publics (D6, D7)
-[ ] ECR-0071 | Start-uppeur; Startup | Décisions et expériences
-      → NON VÉRIFIÉ 22/12 : écran de l'espace start-up (segments, expériences, acquisition, décisions) ; à reprendre avec la gestion de projet V2
+      → 23/12 (R57-4) : ajouté dans le diagnostic du besoin de financement : rappel de la date de sortie de trésorerie (alerte à 56 jours, valeur par défaut de notre part), jalons non réalisés à financer avant cette date, comparaison dette (mensualité, intérêts, total) / fonds propres (dilution si une valorisation est saisie). Manque : « créer le dossier » depuis le besoin, rappel qui déplace la date plus tôt, notifications.
+[~] ECR-0071 | Start-uppeur; Startup | Décisions et expériences
+      → PARTIEL 23/12 (R56-11) : vue « Décisions » : décision liée à un test, à un jalon et à un responsable, signalement « sans trace de test », échéance dépassée et jalon non atteint, clôture avec issue obligatoire, « prochaine expérience », coût testé. Export en CSV du journal seulement (pas de PDF/XLSX) ; pas de notification envoyée.
 [x] ECR-0077 | Micro-entreprise | Recouvrer les créances
       → FAIT 22/12 : relances prévisualisées, historique des relances (finInvoicing)
-[~] ECR-0092 | PME | Ratios de performance
-      → PARTIEL 22/12 : tableaux de bord par public et indicateurs de gestion (E9) ; l'écran précis n'est pas reproduit
+[x] ECR-0092 | PME | Ratios de performance → FAIT 22/12 : ratios de performance (E4) : numérateur, dénominateur, historique et limites propres à l'organisation, alertes
 [x] ECR-0102 | PME | Cartographie des risques
       → FAIT 22/12 : cartographie des risques de l'entreprise (E3)
 [x] ECR-0105 | PME | Diagnostic du besoin financier
       → FAIT 22/12 : orientation du besoin financier et diagnostic (D6)
-[~] ECR-0125 | PMI | Simulation nouvel équipement
-      → PARTIEL 22/12 : comparateur apport/crédit/subvention et simulateurs ; pas de simulation d'équipement dédiée
-[~] ECR-0134 | Partenaire financier | Consulter les dossiers transmis
-      → PARTIEL 22/12 : portail du financeur sur lien consenti, renvoi d'un statut, aucun nom de fournisseur (D9, F3)
+[x] ECR-0125 | PMI | Simulation nouvel équipement → FAIT 23/12 : même simulateur d'équipement (apport, subvention, crédit, coût net, délai de récupération)
+[x] ECR-0134 | Partenaire financier | Consulter les dossiers transmis
+   → FAIT 23/12 (R57-3) : portefeuille du financeur : filtres (établissement ou offre, état, classement, période), échéance de la prochaine pièce demandée, classement (prioritaire, à étudier, en attente, écarté) propre au financeur, aide quand il n'y a aucun dossier.
 [~] ECR-0135 | Partenaire financier | Étudier les indicateurs déclarés et rapprochés
-      → PARTIEL 22/12 : portail du financeur sur lien consenti, renvoi d'un statut, aucun nom de fournisseur (D9, F3)
+   → PARTIEL 23/12 (R57-3) : le financeur peut annoter chaque élément du dossier consenti (notes privées, invisibles pour l'organisation). Manquent la comparaison de deux périodes et la version des indicateurs.
 [~] ECR-0136 | Partenaire financier | Demander une information à l'entrepreneur
-      → PARTIEL 22/12 : portail du financeur sur lien consenti, renvoi d'un statut, aucun nom de fournisseur (D9, F3)
+   → PARTIEL 23/12 : demande de pièce avec date limite, réponse de l'organisation, clôture. Manque l'envoi de fichiers en réponse (texte seulement).
 [~] ECR-0137 | Partenaire financier | Comparer des scénarios fournis par l'entreprise
-      → PARTIEL 22/12 : portail du financeur sur lien consenti, renvoi d'un statut, aucun nom de fournisseur (D9, F3)
-[~] ECR-0139 | Institution | Voir les programmes et cohortes financés
-      → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
-[~] ECR-0140 | Institution | Créer et gérer une cohorte
-      → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
-[~] ECR-0141 | Institution | Configurer une formation financée
-      → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
-[~] ECR-0142 | Institution | Mesurer progression de cohortes
-      → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
+   → PARTIEL 23/12 (R57-3) : tableau comparatif des scénarios (plans de financement des projets partagés : besoin, sécurisé, manque, apport, dette, aides, durée, mensualité, entrées datées), scénario non mis à jour depuis 90 jours signalé (seuil par défaut de notre part). Manque l'export du tableau.
+[x] ECR-0139 | Institution | Voir les programmes et cohortes financés → FAIT 23/12 : vérifié dans l'espace partenaire de l'institution (PartnerPortalPage.jsx, finPartnerPortal.service.js) : programmes, création de cohortes, formations assignées, invitations, séances avec présence et achèvement masqué sous le seuil, licences et export
+[x] ECR-0140 | Institution | Créer et gérer une cohorte → FAIT 23/12 : vérifié dans l'espace partenaire de l'institution (PartnerPortalPage.jsx, finPartnerPortal.service.js) : programmes, création de cohortes, formations assignées, invitations, séances avec présence et achèvement masqué sous le seuil, licences et export
+[x] ECR-0141 | Institution | Configurer une formation financée → FAIT 23/12 : vérifié dans l'espace partenaire de l'institution (PartnerPortalPage.jsx, finPartnerPortal.service.js) : programmes, création de cohortes, formations assignées, invitations, séances avec présence et achèvement masqué sous le seuil, licences et export
+[x] ECR-0142 | Institution | Mesurer progression de cohortes → FAIT 23/12 : vérifié dans l'espace partenaire de l'institution (PartnerPortalPage.jsx, finPartnerPortal.service.js) : programmes, création de cohortes, formations assignées, invitations, séances avec présence et achèvement masqué sous le seuil, licences et export
 [~] ECR-0154 | Formation | Mesurer compréhension d'un sujet
       → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
 [~] ECR-0155 | Formation | Afficher compétences et étapes
@@ -489,14 +488,13 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → FAIT 22/12 : Outils > Simuler et Catalogue, 40 simulateurs par public
 [x] ECR-0184 | Tous les publics habilités | Comparateur de solutions et dispositifs
       → FAIT 22/12 : comparateurs apport/crédit/subvention, canaux, modes de réalisation, dispositifs, finance islamique (D3 à D8)
-[~] ECR-0188 | Profession libérale; Auto-entrepreneur;  | Clôture mensuelle et versions
-      → PARTIEL 22/12 : clôture de l'année avec visas et historique ; pas de snapshot signé ni de réouverture formelle
+[~] ECR-0188 | Profession libérale; Auto-entrepreneur;  | Clôture mensuelle et versions → PARTIEL 23/12 : la clôture mensuelle par période et sa réouverture avec motif tracé existent (comptabilité) ; pas de snapshot signé des agrégats
 [~] ECR-0189 | Profession libérale; Auto-entrepreneur;  | Rapports et exportations
-      → PARTIEL 22/12 : exports CSV/JSON journalisés, rapports par public ; pas de XLSX/PDF asynchrones ni de centre des archives
+      → PARTIEL 23/12 (R56-13) : « Centre des exports et archives » sous les rapports (partie Rapports de l'organisation) : archives des rapports générés (numéro, version, période, date, responsable, qualité complet/partiel, empreinte SHA-256), fichiers CSV, Excel (nouveau, montants en nombres, feuille d'informations avec l'empreinte) et PDF par impression, tous issus du même instantané, journal des exports (qui, quoi, quand, format), Excel limité à 20 000 lignes (refus 413 sinon). Manque : le partage depuis cet écran (il reste dans l'historique des rapports), l'export asynchrone, la planification, un PDF produit par le serveur.
 [x] ECR-0191 | Profession libérale; Auto-entrepreneur;  | Copilote guidé sans intelligence artificielle
       → FAIT 22/12 : copilote à intentions fermées (43), sans texte généré (E1)
 [~] ECR-0197 | Profession libérale | Rentabilité horaire
-      → PARTIEL 22/12 : marge par facture et rémunération horaire (calcul CAL-0070) ; pas d'écran de rentabilité par prestation
+   → 23/12 (R57-1) : écran fait (Rapports, profession libérale) : par prestation (ligne de facture) volume, chiffre d'affaires net des avoirs, coût direct, marge, taux, heures, CA et marge par heure ; coût et temps d'une unité saisis par l'utilisateur (« indisponible » sans eux, jamais 0), alerte marge négative et marge horaire sous la cible déclarée. Reste partiel : les coûts ne se rattachent pas automatiquement aux achats, et il n'y a pas de clé de frais fixes.
 [x] ECR-0203 | Auto-entrepreneur | Facturation AE guidée
       → FAIT 22/12 : devis, note d'honoraires et facture avec numéro, état et règlements (finInvoicing)
 [x] ECR-0223 | Micro-entreprise | Stocks simplifiés
@@ -506,11 +504,10 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] ECR-0255 | Profession libérale; Auto-entrepreneur;  | Avoirs, annulations et régularisations
       → FAIT 22/12 : avoirs, annulation par avoir, régularisations (finInvoicing)
 [~] ECR-0264 | Micro-entreprise; PME; PMI | Tableau de pilotage ERP
-      → PARTIEL 22/12 : tableaux de bord par public et indicateurs de gestion (E9) ; l'écran précis n'est pas reproduit
-[~] ECR-0285 | Financeur mandaté | Portail financeur et dossier consenti
-      → PARTIEL 22/12 : portail du financeur sur lien consenti, renvoi d'un statut, aucun nom de fournisseur (D9, F3)
-[~] ECR-0293 | INS | Rapports et licences institutionnelles
-      → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
+   → 23/12 : écran fait (accueil micro-entreprise, PME, PMI) : cycle des commandes, réapprovisionnement sous stock minimum, marge, BFR, rotation, cycle de trésorerie, écart au budget, chaque chiffre expliqué ; guide en 3 étapes sans donnée. Reste partiel : pas de simulation d'achat chiffrée (le bouton ouvre les achats).
+[x] ECR-0285 | Financeur mandaté | Portail financeur et dossier consenti
+   → FAIT 23/12 (R57-3) : pipeline du financeur : taux de dossiers complets (aucune demande de pièce ouverte), demandes en retard, délai de réponse ; jamais 0 % sans dossier.
+[x] ECR-0293 | INS | Rapports et licences institutionnelles → FAIT 23/12 : vérifié dans l'espace partenaire de l'institution (PartnerPortalPage.jsx, finPartnerPortal.service.js) : programmes, création de cohortes, formations assignées, invitations, séances avec présence et achèvement masqué sous le seuil, licences et export
 [x] ECR-0310 | Tous les publics habilités | Équipe et invitations
       → FAIT 22/12 : équipe, invitations, rôles et périmètres de projet (finOrganization)
 [x] ECR-0311 | Tous les publics habilités | Droits et périmètres
@@ -519,34 +516,31 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → FAIT 22/12 : clients et fournisseurs avec solde et dépendance
 [x] ECR-0315 | Tous les publics habilités | Affecter un paiement
       → FAIT 22/12 : règlements, retards et balance âgée (finInvoicing)
-[~] ECR-0317 | Tous les publics habilités | Plan des actions
-      → PARTIEL 22/12 : les actions existent par risque et par écart ; pas de plan d'actions unique
+[x] ECR-0317 | Tous les publics habilités | Plan des actions → FAIT 22/12 : plan des actions unique (E6) : responsable, échéance, priorité, justification, conflit de version, actions déclenchées par les chiffres
 [x] ECR-0318 | Tous les publics habilités | Centre des simulateurs
       → FAIT 22/12 : Outils > Simuler et Catalogue, 40 simulateurs par public
 [x] ECR-0319 | Tous les publics habilités | Centre des comparateurs
       → FAIT 22/12 : comparateurs apport/crédit/subvention, canaux, modes de réalisation, dispositifs, finance islamique (D3 à D8)
-[~] ECR-0320 | Tous les publics habilités | Recherche réglementaire
-      → PARTIEL 22/12 : recherche réglementaire et pages publiques des textes ; pas d'écran de recherche filtrée par profil
+[~] ECR-0320 | Tous les publics habilités | Recherche réglementaire → PARTIEL 23/12 : la recherche de l'organisation trouve les règles publiées qui la concernent, en vigueur d'abord, jamais une règle expirée ; la veille garde le tri complet ; pas d'écran dédié aux filtres par activité et période
 [~] ECR-0322 | Tous les publics habilités | Centre des exports
-      → PARTIEL 22/12 : exports CSV/JSON journalisés, rapports par public ; pas de XLSX/PDF asynchrones ni de centre des archives
+      → PARTIEL 23/12 (R56-13) : « Centre des exports et archives » sous les rapports (partie Rapports de l'organisation) : archives des rapports générés (numéro, version, période, date, responsable, qualité complet/partiel, empreinte SHA-256), fichiers CSV, Excel (nouveau, montants en nombres, feuille d'informations avec l'empreinte) et PDF par impression, tous issus du même instantané, journal des exports (qui, quoi, quand, format), Excel limité à 20 000 lignes (refus 413 sinon). Manque : les exports des autres modules (factures, clients, projets) sont listés dans le journal mais ne se téléchargent pas depuis le centre ; pas d'export asynchrone ni planifié ; JSON non proposé ici.
 [~] ECR-0324 | Tous les publics habilités | Rapports et tendances
-      → PARTIEL 22/12 : tableaux de bord par public et indicateurs de gestion (E9) ; l'écran précis n'est pas reproduit
+   → 23/12 : écran fait (Rapports) : période N, N-1 (mêmes dates un an avant), budget et écart, état de progression ; base encaissements/décaissements. Reste partiel : trois lignes seulement (encaissements, décaissements, trésorerie), pas de tendance mois par mois.
 [x] ECR-0327 | Tous les publics habilités | Chatbot et copilote guidés
       → FAIT 22/12 : copilote à intentions fermées (43), sans texte généré (E1)
 [~] ECR-0332 | PME; PMI | Imports et correspondances client
       → PARTIEL 22/12 : import de fichiers du cabinet avec doublons et rapport ; correspondances de comptes non vérifiées
-[~] ECR-0336 | Institution; Employeur | Inscriptions et participation
-      → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
+[x] ECR-0336 | Institution; Employeur | Inscriptions et participation → FAIT 23/12 : vérifié dans l'espace partenaire de l'institution (PartnerPortalPage.jsx, finPartnerPortal.service.js) : programmes, création de cohortes, formations assignées, invitations, séances avec présence et achèvement masqué sous le seuil, licences et export
 [~] ECR-0337 | Institution; Employeur | Évaluations et compétences
       → PARTIEL 22/12 : espace partenaire avec agrégats de cohortes ; écran précis non vérifié
-[~] ECR-0345 | Tous les publics habilités | Recherche formalités et lois
-      → PARTIEL 22/12 : recherche réglementaire et pages publiques des textes ; pas d'écran de recherche filtrée par profil
-[~] ECR-0348 | Tous les publics habilités | Clôtures et instantanés mensuels
-      → PARTIEL 22/12 : clôture de l'année avec visas et historique ; pas de snapshot signé ni de réouverture formelle
+[~] ECR-0345 | Tous les publics habilités | Recherche formalités et lois → PARTIEL 23/12 : même recherche des règles de l'organisation (type « règle réglementaire ») ; pas d'écran de filtres dédié
+[~] ECR-0348 | Tous les publics habilités | Clôtures et instantanés mensuels → PARTIEL 23/12 : clôture et réouverture motivée des mois, et clôture de l'année avec visas existent ; pas d'instantané signé
+      → 23/12 (R57-6) : à la clôture d'un mois, instantané figé (produits, charges, résultat, trésorerie, créances, dettes, nombre d'écritures) avec empreinte SHA-256 et numéro de version (une nouvelle clôture après réouverture crée une version suivante) ; écart avec le mois précédent clôturé ; affichés dans la liste des mois de la clôture. Manque : signature électronique, notification de clôture, édition concurrente (409) sur l'écran de clôture.
 [~] ECR-0349 | Tous les publics habilités | Centre exports et archives
-      → PARTIEL 22/12 : exports CSV/JSON journalisés, rapports par public ; pas de XLSX/PDF asynchrones ni de centre des archives
+      → PARTIEL 23/12 (R56-13) : « Centre des exports et archives » sous les rapports (partie Rapports de l'organisation) : archives des rapports générés (numéro, version, période, date, responsable, qualité complet/partiel, empreinte SHA-256), fichiers CSV, Excel (nouveau, montants en nombres, feuille d'informations avec l'empreinte) et PDF par impression, tous issus du même instantané, journal des exports (qui, quoi, quand, format), Excel limité à 20 000 lignes (refus 413 sinon). Manque : « fichier signé » : l'empreinte prouve que l'instantané n'a pas changé mais n'est pas une signature électronique ; archives limitées aux rapports générés.
 [~] ECR-0358 | Micro-importateur; auto-entrepreneur ave | Simuler le besoin de trésorerie import
       → PARTIEL 22/12 : le besoin de trésorerie d'une opération d'import est calculé dans Commerce international
+      → 23/12 (R57-5) : simulateur sans enregistrement dans Commerce international (achat + coûts payés au jour 0, stockage, calendrier de ventes, réserve) : courbe hebdomadaire, pic de besoin, réserve nécessaire, manque, semaine de retour au positif, gain indicatif ; incomplet sans calendrier de ventes ; jamais présenté comme une promesse de financement. Manque : rattachement automatique à une opération saisie, devises multiples, export.
 
 --- CMP — Comparateurs : 21 sur 89 sans trace dans l'application ---
 [x] CMP-013 | Profession libérale; Auto-entrepreneur;  | Solutions encaissement / monétique → FAIT 22/12 (« Comparer des offres documentées »)
@@ -623,7 +617,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] BOT-049 | Selon droits | Qui est disponible ? → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
 [~] BOT-050 | Selon droits | Ma mission est-elle rentable ? → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
 [x] BOT-051 | Selon droits | Suis-je proche du plafond ? → FAIT 22/12 (répond avec le chiffre du tableau de bord ou la liste)
-[ ] BOT-052 | Selon droits | 
+[x] BOT-052 | Selon droits | 
+    → FAIT 23/12 : « Où en est mon MVP ? » répond par les preuves acceptées saisies : hypothèses validées sur hypothèses, jalons atteints sur jalons ; rien de saisi = « non calculable », jamais un pourcentage inventé ; ouvre la partie Validation
 [x] BOT-053 | Selon droits | Quel est mon MRR ? → FAIT 22/12 (répond avec le chiffre du tableau de bord ou la liste)
 [x] BOT-054 | Selon droits | Combien de mois reste-t-il ? → FAIT 22/12 (répond avec le chiffre du tableau de bord ou la liste)
 [x] BOT-055 | Selon droits | Pourquoi mon cash est-il immobilisé ? → FAIT 22/12 (répond avec le chiffre du tableau de bord ou la liste)
@@ -634,30 +629,54 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] BOT-060 | Selon droits | Clôturer le mois → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
 [~] BOT-061 | Selon droits | Importer mon fichier → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
 [~] BOT-062 | Selon droits | Je suis perdu → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
-[ ] BOT-063 | Selon autorisation | Numéro de pièce / Client / Statut / Projet / Date
-[ ] BOT-064 | Selon autorisation | Compte SCF / Libellé / Pièce / Journal / Tiers
-[ ] BOT-065 | Selon autorisation | Article / Nomenclature / Lot / Commande / Fournisseur
-[ ] BOT-066 | Selon autorisation | Salarié autorisé / Période / Bulletin / Centre de coût
-[ ] BOT-067 | Selon autorisation | Matricule / Nom autorisé / Service / Contrat / Compétence
-[ ] BOT-068 | Selon autorisation | Code projet / Lot / Tâche / Jalon / Responsable
-[ ] BOT-069 | Selon autorisation | Voyage / Marchandise / Document / Date / Montant
-[ ] BOT-070 | Selon autorisation | Projet / Devise / Document / Bénéficiaire / Pays
-[ ] BOT-071 | Selon autorisation | Banque/partenaire / Instrument / Objet / Durée / Garanties
-[ ] BOT-072 | Selon autorisation | Partenaire / Campagne / Dossier / Statut
-[ ] BOT-073 | Selon autorisation | Prestataire / Instrument / Mandat / Régime
+[x] BOT-063 | Selon autorisation | Numéro de pièce / Client / Statut / Projet / Date
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-064 | Selon autorisation | Compte SCF / Libellé / Pièce / Journal / Tiers
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-065 | Selon autorisation | Article / Nomenclature / Lot / Commande / Fournisseur
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-066 | Selon autorisation | Salarié autorisé / Période / Bulletin / Centre de coût
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-067 | Selon autorisation | Matricule / Nom autorisé / Service / Contrat / Compétence
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-068 | Selon autorisation | Code projet / Lot / Tâche / Jalon / Responsable
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-069 | Selon autorisation | Voyage / Marchandise / Document / Date / Montant
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[~] BOT-070 | Selon autorisation | Projet / Devise / Document / Bénéficiaire / Pays
+    → PARTIEL 23/12 : le menu « Diaspora projets » ouvre Projets et Patrimoine ; les données propres (devise, bénéficiaire, pays) restent dans leurs écrans
+[x] BOT-071 | Selon autorisation | Banque/partenaire / Instrument / Objet / Durée / Garanties
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-072 | Selon autorisation | Partenaire / Campagne / Dossier / Statut
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[~] BOT-073 | Selon autorisation | Prestataire / Instrument / Mandat / Régime
+    → PARTIEL 23/12 : le menu « Courtage et orientation » ouvre la partie Financement (orientation du besoin) ; pas de module de courtage avec prestataires et mandats
 [ ] BOT-074 | Selon autorisation | Titre fictif / Classe / Scénario
-[ ] BOT-075 | Selon autorisation | Client autorisé / Pièce / Compte / Écriture / Mandat
+    → NON FAIT 23/12 : le module « Bourse Lab » (titres fictifs, classes, scénarios) n'existe pas dans l'application ; aucun menu inventé
+[x] BOT-075 | Selon autorisation | Client autorisé / Pièce / Compte / Écriture / Mandat
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
 [ ] BOT-076 | Selon autorisation | Programme / Cohorte / Module / Session / Statut
-[ ] BOT-077 | Selon autorisation | Module / Compétence / Niveau / Public
-[ ] BOT-078 | Selon autorisation | Texte / Référence / Autorité / Activité / Régime
-[ ] BOT-079 | Selon autorisation | Sujet / Édition / Thème / Source
-[ ] BOT-080 | Selon autorisation | Mot / Référence / Type / Date / Public
-[ ] BOT-081 | Selon autorisation | Mot-clé / Intention / Question / Thème
-[ ] BOT-082 | Selon autorisation | Organisation / Utilisateur / Import / Clôture / Événement
-[ ] BOT-083 | Selon autorisation | Dossier / Client / Facture / Période
-[ ] BOT-084 | Selon autorisation | Client / Facture / Activité / Date
-[ ] BOT-085 | Selon autorisation | Projet / Client / MRR / Jalon
-[ ] BOT-086 | Selon autorisation | Compte / Client / Poste / Projet / Période
+    → NON FAIT 23/12 : l'espace des cohortes (programme, session, statut) n'a pas d'écran propre dans l'application ; le copilote ne propose pas de menu pour lui
+[x] BOT-077 | Selon autorisation | Module / Compétence / Niveau / Public
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-078 | Selon autorisation | Texte / Référence / Autorité / Activité / Régime
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-079 | Selon autorisation | Sujet / Édition / Thème / Source
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-080 | Selon autorisation | Mot / Référence / Type / Date / Public
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-081 | Selon autorisation | Mot-clé / Intention / Question / Thème
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-082 | Selon autorisation | Organisation / Utilisateur / Import / Clôture / Événement
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-083 | Selon autorisation | Dossier / Client / Facture / Période
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-084 | Selon autorisation | Client / Facture / Activité / Date
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-085 | Selon autorisation | Projet / Client / MRR / Jalon
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
+[x] BOT-086 | Selon autorisation | Compte / Client / Poste / Projet / Période
+    → FAIT 23/12 : le copilote reconnaît le nom du module et répond par la liste des parties de l'espace (ou la page) qui le servent, un clic chacune, sans chiffre inventé ; la partie ne s'ouvre que si le rôle y accède (MODULE_MENUS dans finCopilotMore.service.js, test finCopilotMore)
 [~] BOT-087 | Selon extension | « Quel est mon coût rendu par unité ? » → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
 [~] BOT-088 | Selon extension | « Mon client export a-t-il payé ? » → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
 [~] BOT-089 | STA | « Quel est mon coût d’acquisition ? » → ORIENTÉ 22/12 (ouvre la partie de l'espace qui répond ; pas de chiffre propre)
@@ -1479,8 +1498,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0091, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0165 ne l'affiche pas encore directement
 [~] MES-0025 |  | Fraîcheur information
       → PARTIEL 22/12 : le calcul est codé (CAL-0078, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0166 ne l'affiche pas encore directement
-[ ] MES-0026 |  | Alerte personnalisée
-      → NON FAIT 22/12 : la formule liée (CAL-0098) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0026 |  | Alerte personnalisée
+      → PARTIEL 23/12 : seuils personnalisés disponibles pour les ratios de performance (limites min/max, alerte quand un ratio sort de sa limite, E4) et alertes de trésorerie ; pas de seuil libre sur n'importe quel indicateur, ni de dédoublonnage ni d'accusé de lecture
 [~] MES-0027 |  | 
       → PARTIEL 22/12 : le calcul est codé (CAL-0080, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0167 ne l'affiche pas encore directement
 [~] MES-0029 |  | Encaissements constatés
@@ -1537,8 +1556,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0125, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0181 ne l'affiche pas encore directement
 [~] MES-0124 |  | Indice de retard d’exécution
       → PARTIEL 22/12 : le calcul est codé (CAL-0134, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0182 ne l'affiche pas encore directement
-[ ] MES-0125 |  | Alerte personnalisée
-      → NON FAIT 22/12 : la formule liée (CAL-0098) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0125 |  | Alerte personnalisée
+      → PARTIEL 23/12 : seuils personnalisés disponibles pour les ratios de performance (limites min/max, alerte quand un ratio sort de sa limite, E4) et alertes de trésorerie ; pas de seuil libre sur n'importe quel indicateur, ni de dédoublonnage ni d'accusé de lecture
 [~] MES-0128 |  | Apport relatif
       → PARTIEL 22/12 : le calcul est codé (CAL-0138, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0183 ne l'affiche pas encore directement
 [~] MES-0129 |  | Besoin à financer
@@ -1551,10 +1570,10 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0078, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0185 ne l'affiche pas encore directement
 [~] MES-0143 |  | Progression administrative du dossier
       → PARTIEL 22/12 : le calcul est codé (CAL-0079, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0185 ne l'affiche pas encore directement
-[ ] MES-0144 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
-[ ] MES-0145 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0144 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
+[~] MES-0145 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
 [~] MES-0146 |  | Fraîcheur information
       → PARTIEL 22/12 : le calcul est codé (CAL-0078, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0186 ne l'affiche pas encore directement
 [~] MES-0147 |  | Écart rapprochement
@@ -1575,10 +1594,10 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0155, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0190 ne l'affiche pas encore directement
 [~] MES-0174 |  | Progression finance
       → PARTIEL 22/12 : le calcul est codé (CAL-0157, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0190 ne l'affiche pas encore directement
-[ ] MES-0176 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
-[ ] MES-0177 |  | Alerte personnalisée
-      → NON FAIT 22/12 : la formule liée (CAL-0098) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0176 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
+[~] MES-0177 |  | Alerte personnalisée
+      → PARTIEL 23/12 : seuils personnalisés disponibles pour les ratios de performance (limites min/max, alerte quand un ratio sort de sa limite, E4) et alertes de trésorerie ; pas de seuil libre sur n'importe quel indicateur, ni de dédoublonnage ni d'accusé de lecture
 [~] MES-0180 |  | Écart rapprochement
       → PARTIEL 22/12 : le calcul est codé (CAL-0111, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0193 ne l'affiche pas encore directement
 [~] MES-0183 |  | Fraîcheur information
@@ -1593,16 +1612,16 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0161, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0198 ne l'affiche pas encore directement
 [~] MES-0205 |  | Progression administrative du dossier
       → PARTIEL 22/12 : le calcul est codé (CAL-0079, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0199 ne l'affiche pas encore directement
-[ ] MES-0206 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0206 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
 [~] MES-0209 |  | Apport relatif
       → PARTIEL 22/12 : le calcul est codé (CAL-0138, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0200 ne l'affiche pas encore directement
 [~] MES-0210 |  | Besoin à financer
       → PARTIEL 22/12 : le calcul est codé (CAL-0139, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0200 ne l'affiche pas encore directement
 [~] MES-0216 |  | Progression administrative du dossier
       → PARTIEL 22/12 : le calcul est codé (CAL-0079, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0201 ne l'affiche pas encore directement
-[ ] MES-0217 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0217 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
 [~] MES-0218 |  | 
       → PARTIEL 22/12 : le calcul est codé (CAL-0080, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0202 ne l'affiche pas encore directement
 [~] MES-0223 |  | Créances ouvertes
@@ -1611,8 +1630,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0080, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0203 ne l'affiche pas encore directement
 [~] MES-0230 |  | Progression administrative du dossier
       → PARTIEL 22/12 : le calcul est codé (CAL-0079, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0205 ne l'affiche pas encore directement
-[ ] MES-0231 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0231 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
 [~] MES-0232 |  | 
       → PARTIEL 22/12 : le calcul est codé (CAL-0080, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0206 ne l'affiche pas encore directement
 [~] MES-0233 |  | Créances ouvertes
@@ -1627,8 +1646,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0091, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0211 ne l'affiche pas encore directement
 [~] MES-0261 |  | Progression administrative du dossier
       → PARTIEL 22/12 : le calcul est codé (CAL-0079, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0212 ne l'affiche pas encore directement
-[ ] MES-0262 |  | Recherche réglementaire ciblée
-      → NON FAIT 22/12 : la formule liée (CAL-0148) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0262 |  | Recherche réglementaire ciblée
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
 [~] MES-0264 |  | Apport relatif
       → PARTIEL 22/12 : le calcul est codé (CAL-0138, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0213 ne l'affiche pas encore directement
 [~] MES-0265 |  | Besoin à financer
@@ -1715,14 +1734,14 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0259, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0247 ne l'affiche pas encore directement
 [~] MES-0463 |  | Équilibre écriture
       → PARTIEL 22/12 : le calcul est codé (CAL-0211, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0247 ne l'affiche pas encore directement
-[ ] MES-0465 |  | Écart balance; contrôles de cohérence
-      → PARTIEL 22/12 : la formule liée (CAL-0260) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL — mise à jour : la formule liée est écrite (voir la ligne CAL correspondante), l'écran qui l'affiche reste à relire.
+[~] MES-0465 |  | Écart balance; contrôles de cohérence
+      → PARTIEL 23/12 : une écriture déséquilibrée est refusée à la validation, la balance et les anomalies sont contrôlées, l'écart de rapprochement bancaire est calculé (E045) ; pas de contrôle d'ensemble « écart de balance » avec écritures de fin, provisions et amortissements dans un seul écran
 [~] MES-0466 |  | Équilibre écriture
       → PARTIEL 22/12 : le calcul est codé (CAL-0211, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0248 ne l'affiche pas encore directement
 [~] MES-0468 |  | Écart rapprochement
       → PARTIEL 22/12 : le calcul est codé (CAL-0215, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0248 ne l'affiche pas encore directement
-[ ] MES-0470 |  | Totaux actifs/passifs, solde bilan, marge, BFR
-      → PARTIEL 22/12 : la formule liée (CAL-0261) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL — mise à jour : la formule liée est écrite (voir la ligne CAL correspondante), l'écran qui l'affiche reste à relire.
+[x] MES-0470 |  | Totaux actifs/passifs, solde bilan, marge, BFR
+      → FAIT 23/12 : le bilan donne total actif, total passif, écart (finLedgerView.js), la marge et le BFR (indicateurs de gestion, E047) ; résultat vide sans écriture validée
 [~] MES-0471 |  | Équilibre écriture
       → PARTIEL 22/12 : le calcul est codé (CAL-0211, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0249 ne l'affiche pas encore directement
 [~] MES-0473 |  | Taux correction = anomalies corrigées / anomalies constatées
@@ -1759,8 +1778,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0277, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0265 ne l'affiche pas encore directement
 [~] MES-0551 |  | Totaux des bulletins validés, régularisations versionnées
       → PARTIEL 22/12 : le calcul est codé (CAL-0280, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0268 ne l'affiche pas encore directement
-[ ] MES-0554 |  | Totaux bulletin réconciliés avec lot validé
-      → PARTIEL 22/12 : la formule liée (CAL-0281) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL — mise à jour : la formule liée est écrite (voir la ligne CAL correspondante), l'écran qui l'affiche reste à relire.
+[~] MES-0554 |  | Totaux bulletin réconciliés avec lot validé
+      → PARTIEL 23/12 : les totaux d'un lot de paie sont la somme de ses bulletins, recalculée à chaque lecture (sumSlips) donc toujours cohérents ; pas de contrôle contre un total figé à la validation ni de signature
 [~] MES-0571 |  | Solde congé = droits acquis + report - jours pris validés
       → PARTIEL 22/12 : le calcul est codé (CAL-0285, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0273 ne l'affiche pas encore directement
 [~] MES-0574 |  | Heures validées = somme heures contrôlées
@@ -1773,16 +1792,16 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0288, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0276 ne l'affiche pas encore directement
 [~] MES-0589 |  | Rotation = départs / effectif moyen; absentéisme = absences / temps théorique
       → PARTIEL 22/12 : le calcul est codé (CAL-0290, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0278 ne l'affiche pas encore directement
-[ ] MES-0593 |  | Routage règles dette/cycle/projet/risk
-      → NON FAIT 22/12 : la formule liée (CAL-0293) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0593 |  | Routage règles dette/cycle/projet/risk
+      → PARTIEL 23/12 : l'orientation du besoin de financement (D6) route un besoin affecté vers des familles de solutions selon sa nature ; montant, durée et garanties ne sont pas encore des critères de routage
 [~] MES-0596 |  | 
       → PARTIEL 22/12 : le calcul est codé (CAL-0294, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0280 ne l'affiche pas encore directement
 [~] MES-0599 |  | Somme flux contractuels actualisés, selon structure
       → PARTIEL 22/12 : le calcul est codé (CAL-0295, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0281 ne l'affiche pas encore directement
 [~] MES-0602 |  | DSCR = cash disponible service dette / service annuel
       → PARTIEL 22/12 : le calcul est codé (CAL-0296, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0282 ne l'affiche pas encore directement
-[ ] MES-0605 |  | Coût total + contraintes + compatibilité transparents
-      → NON FAIT 22/12 : la formule liée (CAL-0297) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0605 |  | Coût total + contraintes + compatibilité transparents
+      → PARTIEL 23/12 : le comparateur d'offres (offersCompare) calcule le coût total de chaque offre sur la durée et ses conditions ; pas de test de compatibilité automatique avec les contraintes de l'organisation
 [~] MES-0609 |  | Complétude = pièces disponibles / requises au profil
       → PARTIEL 22/12 : le calcul est codé (CAL-0298, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0284 ne l'affiche pas encore directement
 [~] MES-0615 |  | Cumul échéances payées; suivi couverture
@@ -1795,18 +1814,18 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → PARTIEL 22/12 : le calcul est codé (CAL-0315, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0293 ne l'affiche pas encore directement
 [~] MES-0639 |  | Score formation = moyenne pondérée évaluations validées
       → PARTIEL 22/12 : le calcul est codé (CAL-0316, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0294 ne l'affiche pas encore directement
-[ ] MES-0642 |  | Recherche filtrée sur règles validées et actives
-      → NON FAIT 22/12 : la formule liée (CAL-0317) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[~] MES-0642 |  | Recherche filtrée sur règles validées et actives
+      → PARTIEL 23/12 : la recherche de l'organisation (type « règle réglementaire ») liste les règles publiées qui la concernent, en vigueur ou à venir, celles en vigueur d'abord, sans jamais montrer une règle expirée (applicableRules) ; la veille complète garde le tri par date de début ; pas de filtre par activité ni par période saisie
 [~] MES-0643 |  | Vieillissement des sources
       → PARTIEL 22/12 : le calcul est codé (CAL-0244, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0295 ne l'affiche pas encore directement
 [~] MES-0645 |  | Vieillissement des sources
       → PARTIEL 22/12 : le calcul est codé (CAL-0244, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0296 ne l'affiche pas encore directement
-[ ] MES-0646 |  | Contrôles date/condition/approbation croisée
-      → NON FAIT 22/12 : la formule liée (CAL-0319) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[x] MES-0646 |  | Contrôles date/condition/approbation croisée
+      → FAIT 23/12 : une règle réglementaire ne peut pas être soumise sans source officielle https ni date, doit être approuvée par deux administrateurs dont aucun n'est l'auteur, et l'approbation est effacée par toute modification (finRegWatch.test.js)
 [~] MES-0647 |  | Vieillissement des sources
       → PARTIEL 22/12 : le calcul est codé (CAL-0244, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0297 ne l'affiche pas encore directement
-[ ] MES-0648 |  | Filtrage thèmes/statut/date/consentement
-      → NON FAIT 22/12 : la formule liée (CAL-0320) n'est pas un calcul chiffré (filtre ou règle de présentation) ou reste à écrire, voir la famille CAL
+[x] MES-0648 |  | Filtrage thèmes/statut/date/consentement
+      → FAIT 23/12 : le bulletin personnalisé ne part qu'aux personnes qui ont donné leur consentement daté, pour les thèmes choisis, et seulement pour les règles publiées (finRegWatch.service.js, test « the bulletin by email needs the consent »)
 [~] MES-0649 |  | Vieillissement des sources
       → PARTIEL 22/12 : le calcul est codé (CAL-0244, finFormulas.js) et se lance depuis Outils > Calculs ; l'écran ECR-0298 ne l'affiche pas encore directement
 [~] MES-0651 |  | Vieillissement des sources
@@ -1842,27 +1861,40 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] IND-0188 | Profession libérale | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0215 | Profession libérale | Portefeuille de missions → FAIT 22/12 : indicateurs de gestion : projets actifs, avancement pondéré en détail
 [~] IND-0218 | Profession libérale | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
-[ ] IND-0220 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0226 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0233 | Auto-entrepreneur | Commandes livrées
+[x] IND-0220 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0226 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0233 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
 [~] IND-0237 | Auto-entrepreneur | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0238 | Auto-entrepreneur | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
 [ ] IND-0239 | Auto-entrepreneur | Progression du pilotage
-[ ] IND-0242 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0244 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0254 | Auto-entrepreneur | Commandes livrées
+[x] IND-0242 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0244 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0254 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
 [x] IND-0258 | Auto-entrepreneur | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
-[ ] IND-0260 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0265 | Auto-entrepreneur | Commandes livrées
+[x] IND-0260 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0265 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
 [~] IND-0272 | Auto-entrepreneur | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
-[ ] IND-0274 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0277 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0284 | Auto-entrepreneur | Commandes livrées
-[ ] IND-0290 | Auto-entrepreneur | Commandes livrées
+[x] IND-0274 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0277 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0284 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
+[x] IND-0290 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
 [~] IND-0295 | Auto-entrepreneur | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0296 | Auto-entrepreneur | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
 [ ] IND-0297 | Auto-entrepreneur | Progression du pilotage
-[ ] IND-0300 | Auto-entrepreneur | Commandes livrées
+[x] IND-0300 | Auto-entrepreneur | Commandes livrées
+      → FAIT 22/12 : indicateur « Commandes livrées » des indicateurs de gestion : commandes de vente livrées ÷ acceptées (confirmées, partielles, livrées) ; non calculé sans commande acceptée.
 [ ] IND-0301 | CFO | Vélocité de sprint
 [ ] IND-0303 | CFO | Stade et label
 [~] IND-0304 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
@@ -1887,11 +1919,11 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] IND-0334 | EDU | Vélocité de sprint
 [ ] IND-0335 | EDU | Prospects convertis
 [ ] IND-0337 | CFO | Stade et label
-[~] IND-0339 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0339 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [ ] IND-0342 | CFO | Vélocité de sprint
 [ ] IND-0343 | CFO | Stade et label
 [x] IND-0344 | CFO | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
-[~] IND-0345 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0345 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [ ] IND-0348 | BOT | Stade et label
 [ ] IND-0351 | BOT | Vélocité de sprint
 [ ] IND-0352 | BOT | Prospects convertis
@@ -1920,161 +1952,161 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] IND-0382 | EDU | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0383 | EDU | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
 [ ] IND-0384 | EDU | Progression du pilotage
-[~] IND-0385 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0385 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0387 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0389 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0391 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0391 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0393 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0395 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0397 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0397 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0399 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0401 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0406 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0406 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [~] IND-0408 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
-[~] IND-0409 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0409 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0411 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0413 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[ ] IND-0415 | CFO | Coût à terminaison portefeuille
+[x] IND-0415 | CFO | Coût à terminaison portefeuille → FAIT 23/12 : somme des estimations à terminaison des projets actifs dans la devise de l'organisation (budget de référence ÷ indice de coût) ; vérifié sur un projet chiffré : budget 1 000 000, coût 500 000 pour 400 000 de valeur acquise = 1 250 000 (test finProjectSpace) ; un défaut de lecture qui l'affichait toujours « non calculé » est corrigé
 [~] IND-0416 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0417 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0419 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0422 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0422 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0423 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0425 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0427 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0427 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0429 | CFO | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
 [x] IND-0430 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0432 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0433 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0433 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0435 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0437 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[ ] IND-0439 | CFO | Coût à terminaison portefeuille
-[~] IND-0440 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[x] IND-0439 | CFO | Coût à terminaison portefeuille → FAIT 23/12 : somme des estimations à terminaison des projets actifs dans la devise de l'organisation (budget de référence ÷ indice de coût) ; vérifié sur un projet chiffré : budget 1 000 000, coût 500 000 pour 400 000 de valeur acquise = 1 250 000 (test finProjectSpace) ; un défaut de lecture qui l'affichait toujours « non calculé » est corrigé
+[~] IND-0440 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [~] IND-0442 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0443 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
-[~] IND-0445 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0445 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0447 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0449 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0452 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0452 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0453 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0455 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0457 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
-[ ] IND-0458 | CFO | Coût à terminaison portefeuille
+[~] IND-0457 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
+[x] IND-0458 | CFO | Coût à terminaison portefeuille → FAIT 23/12 : somme des estimations à terminaison des projets actifs dans la devise de l'organisation (budget de référence ÷ indice de coût) ; vérifié sur un projet chiffré : budget 1 000 000, coût 500 000 pour 400 000 de valeur acquise = 1 250 000 (test finProjectSpace) ; un défaut de lecture qui l'affichait toujours « non calculé » est corrigé
 [x] IND-0460 | CFO |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0462 | CFO | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0466 | CFO | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0466 | CFO | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [~] IND-0468 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0472 | EDU |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0474 | EDU | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
 [x] IND-0475 | EDU |  → FAIT 22/12 : déjà calculé (source delaiClients)
 [x] IND-0476 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0478 | PLT | Taux désabonnement
+[x] IND-0478 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0479 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0480 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0481 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0483 | PLT | Taux désabonnement
+[x] IND-0483 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0484 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0485 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0486 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0488 | PLT | Taux désabonnement
+[x] IND-0488 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0489 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0490 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0491 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0493 | PLT | Taux désabonnement
+[x] IND-0493 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0494 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0495 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0496 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0498 | PLT | Taux désabonnement
+[x] IND-0498 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0499 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0500 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [ ] IND-0501 | PRJ | Stade et label
 [ ] IND-0504 | PRJ | Vélocité de sprint
 [ ] IND-0505 | PRJ | Prospects convertis
 [x] IND-0507 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0509 | PLT | Taux désabonnement
+[x] IND-0509 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0510 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0511 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0512 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0514 | PLT | Taux désabonnement
+[x] IND-0514 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0515 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0516 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0517 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0519 | PLT | Taux désabonnement
+[x] IND-0519 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0520 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0521 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0522 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0524 | PLT | Taux désabonnement
+[x] IND-0524 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0525 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0526 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0527 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0529 | PLT | Taux désabonnement
+[x] IND-0529 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0530 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0531 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0532 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0534 | PLT | Taux désabonnement
+[x] IND-0534 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0535 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0536 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0537 | CFO | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [~] IND-0538 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0539 | CFO | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0541 | CFO | Taux désabonnement
+[x] IND-0541 | CFO | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [x] IND-0542 | CFO | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0543 | CFO | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [~] IND-0544 | CFO | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0545 | CFO | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
 [x] IND-0546 | CFO | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0548 | CFO | Taux désabonnement
+[x] IND-0548 | CFO | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0549 | RGL | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0550 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0552 | RGL | Taux désabonnement
+[x] IND-0552 | RGL | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [x] IND-0553 | RGL | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0554 | RGL | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0555 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0557 | RGL | Taux désabonnement
+[x] IND-0557 | RGL | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [x] IND-0558 | RGL | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0559 | FND | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0561 | FND | Taux désabonnement
+[x] IND-0561 | FND | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0562 | FND | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0563 | FND | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0564 | FND | Annuité crédit constant → FAIT 22/12 : indicateurs de gestion : capital × taux ÷ [1 − (1 + taux)^−n], vérifié (19 332,80 / mois)
 [x] IND-0565 | FND | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0567 | FND | Taux désabonnement
+[x] IND-0567 | FND | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0568 | FND | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0569 | FND | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0570 | FND | Annuité crédit constant → FAIT 22/12 : indicateurs de gestion : capital × taux ÷ [1 − (1 + taux)^−n], vérifié (19 332,80 / mois)
 [~] IND-0571 | BOT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0572 | BOT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0574 | BOT | Taux désabonnement
+[x] IND-0574 | BOT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [x] IND-0575 | BOT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0576 | BOT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0578 | BOT | Taux désabonnement
+[x] IND-0578 | BOT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0579 | BOT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0580 | BOT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0581 | BOT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0583 | BOT | Taux désabonnement
+[x] IND-0583 | BOT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0584 | BOT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0585 | BOT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [ ] IND-0588 | PRJ | Vélocité de sprint
 [ ] IND-0589 | PRJ | Prospects convertis
 [x] IND-0592 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0594 | RGL | Taux désabonnement
+[x] IND-0594 | RGL | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0595 | RGL | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0596 | RGL | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0597 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0599 | RGL | Taux désabonnement
+[x] IND-0599 | RGL | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0600 | RGL | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0601 | RGL | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0602 | BOT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0604 | BOT | Taux désabonnement
+[x] IND-0604 | BOT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0605 | BOT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0606 | BOT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0607 | FND | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0608 | FND | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0610 | FND | Taux désabonnement
+[x] IND-0610 | FND | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [x] IND-0611 | FND | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0612 | FND | Annuité crédit constant → FAIT 22/12 : indicateurs de gestion : capital × taux ÷ [1 − (1 + taux)^−n], vérifié (19 332,80 / mois)
 [x] IND-0613 | PLT | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0615 | PLT | Taux désabonnement
+[x] IND-0615 | PLT | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0616 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0617 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0623 | FAC | Encaissements réels → PARTIEL 22/12 : déjà calculé (source encaissements) ; le rapprochement bancaire n'existe pas encore
@@ -2082,18 +2114,30 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] IND-0635 | FAC | Encaissements réels → PARTIEL 22/12 : déjà calculé (source encaissements) ; le rapprochement bancaire n'existe pas encore
 [~] IND-0641 | FAC | Encaissements réels → PARTIEL 22/12 : déjà calculé (source encaissements) ; le rapprochement bancaire n'existe pas encore
 [~] IND-0647 | FAC | Encaissements réels → PARTIEL 22/12 : déjà calculé (source encaissements) ; le rapprochement bancaire n'existe pas encore
-[ ] IND-0716 | PAY | Assiette cotisable
-[ ] IND-0717 | PAY | Cotisation salariale
-[ ] IND-0718 | PAY | Cotisation patronale
-[ ] IND-0722 | PAY | Assiette cotisable
-[ ] IND-0723 | PAY | Cotisation salariale
-[ ] IND-0724 | PAY | Cotisation patronale
-[ ] IND-0727 | PAY | Assiette cotisable
-[ ] IND-0728 | PAY | Cotisation salariale
-[ ] IND-0729 | PAY | Cotisation patronale
-[ ] IND-0733 | PAY | Assiette cotisable
-[ ] IND-0734 | PAY | Cotisation salariale
-[ ] IND-0735 | PAY | Cotisation patronale
+[x] IND-0716 | PAY | Assiette cotisable
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des assiettes du dernier lot de paie validé ; non calculé si le lot repose sur des règles provisoires (« bloqué si règle externe non homologuée »).
+[x] IND-0717 | PAY | Cotisation salariale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations salariales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0718 | PAY | Cotisation patronale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations patronales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0722 | PAY | Assiette cotisable
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des assiettes du dernier lot de paie validé ; non calculé si le lot repose sur des règles provisoires (« bloqué si règle externe non homologuée »).
+[x] IND-0723 | PAY | Cotisation salariale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations salariales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0724 | PAY | Cotisation patronale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations patronales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0727 | PAY | Assiette cotisable
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des assiettes du dernier lot de paie validé ; non calculé si le lot repose sur des règles provisoires (« bloqué si règle externe non homologuée »).
+[x] IND-0728 | PAY | Cotisation salariale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations salariales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0729 | PAY | Cotisation patronale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations patronales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0733 | PAY | Assiette cotisable
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des assiettes du dernier lot de paie validé ; non calculé si le lot repose sur des règles provisoires (« bloqué si règle externe non homologuée »).
+[x] IND-0734 | PAY | Cotisation salariale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations salariales du dernier lot validé ; bloqué si règles provisoires.
+[x] IND-0735 | PAY | Cotisation patronale
+      → FAIT 22/12 : indicateurs de gestion (rôle paie seulement) : somme des cotisations patronales du dernier lot validé ; bloqué si règles provisoires.
 [~] IND-0739 | RH |  → PARTIEL 22/12 : somme des salariés actifs ; non calculé s'il y a un temps partiel (aucun taux d'activité enregistré)
 [~] IND-0745 | RH |  → PARTIEL 22/12 : somme des salariés actifs ; non calculé s'il y a un temps partiel (aucun taux d'activité enregistré)
 [~] IND-0752 | RH |  → PARTIEL 22/12 : somme des salariés actifs ; non calculé s'il y a un temps partiel (aucun taux d'activité enregistré)
@@ -2115,27 +2159,27 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] IND-0817 | FND | Capacité indicative service dette → FAIT 22/12 : déjà calculé (source couvertureDette)
 [x] IND-0818 | FND | Annuité crédit constant → FAIT 22/12 : indicateurs de gestion : capital × taux ÷ [1 − (1 + taux)^−n], vérifié (19 332,80 / mois)
 [x] IND-0820 | FND | Capacité indicative service dette → FAIT 22/12 : déjà calculé (source couvertureDette)
-[ ] IND-0821 | CAB | Coût à terminaison portefeuille
+[x] IND-0821 | CAB | Coût à terminaison portefeuille → FAIT 23/12 : somme des estimations à terminaison des projets actifs dans la devise de l'organisation (budget de référence ÷ indice de coût) ; vérifié sur un projet chiffré : budget 1 000 000, coût 500 000 pour 400 000 de valeur acquise = 1 250 000 (test finProjectSpace) ; un défaut de lecture qui l'affichait toujours « non calculé » est corrigé
 [ ] IND-0822 | CAB | Progression du pilotage
 [x] IND-0823 | CAB |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0825 | CAB | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0827 | CAB | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0827 | CAB | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0829 | CAB |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0831 | CAB | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0833 | CAB | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0833 | CAB | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [x] IND-0835 | CAB |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0837 | CAB | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
 [~] IND-0842 | CAB | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
 [x] IND-0843 | CAB | Actions décidées réalisées → FAIT 22/12 : indicateurs de gestion : actions terminées ÷ actions échues des risques
 [ ] IND-0844 | CAB | Progression du pilotage
-[ ] IND-0845 | INS | Taux achèvement cohorte
-[ ] IND-0846 | INS | Gain moyen pédagogique
-[ ] IND-0847 | INS | Taux achèvement cohorte
-[ ] IND-0848 | INS | Gain moyen pédagogique
-[ ] IND-0849 | INS | Taux achèvement cohorte
-[ ] IND-0850 | INS | Gain moyen pédagogique
-[ ] IND-0851 | INS | Taux achèvement cohorte
-[ ] IND-0852 | INS | Gain moyen pédagogique
+[x] IND-0845 | INS | Taux achèvement cohorte → FAIT 23/12 : participants actifs ayant terminé la formation ÷ participants actifs de la séance (E049), affiché dans le suivi de l'institution et masqué sous le seuil d'anonymat (finInstitutionTraining.service.js)
+[~] IND-0846 | INS | Gain moyen pédagogique → PARTIEL 23/12 : le score moyen des évaluations validées par séance existe (E067), masqué sous le seuil ; pas de score initial ni de gain « final − initial » par participant
+[x] IND-0847 | INS | Taux achèvement cohorte → FAIT 23/12 : participants actifs ayant terminé la formation ÷ participants actifs de la séance (E049), affiché dans le suivi de l'institution et masqué sous le seuil d'anonymat (finInstitutionTraining.service.js)
+[~] IND-0848 | INS | Gain moyen pédagogique → PARTIEL 23/12 : le score moyen des évaluations validées par séance existe (E067), masqué sous le seuil ; pas de score initial ni de gain « final − initial » par participant
+[x] IND-0849 | INS | Taux achèvement cohorte → FAIT 23/12 : participants actifs ayant terminé la formation ÷ participants actifs de la séance (E049), affiché dans le suivi de l'institution et masqué sous le seuil d'anonymat (finInstitutionTraining.service.js)
+[~] IND-0850 | INS | Gain moyen pédagogique → PARTIEL 23/12 : le score moyen des évaluations validées par séance existe (E067), masqué sous le seuil ; pas de score initial ni de gain « final − initial » par participant
+[x] IND-0851 | INS | Taux achèvement cohorte → FAIT 23/12 : participants actifs ayant terminé la formation ÷ participants actifs de la séance (E049), affiché dans le suivi de l'institution et masqué sous le seuil d'anonymat (finInstitutionTraining.service.js)
+[~] IND-0852 | INS | Gain moyen pédagogique → PARTIEL 23/12 : le score moyen des évaluations validées par séance existe (E067), masqué sous le seuil ; pas de score initial ni de gain « final − initial » par participant
 [x] IND-0853 | EDU |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0855 | EDU | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
 [x] IND-0857 | EDU |  → FAIT 22/12 : déjà calculé (source delaiClients)
@@ -2146,8 +2190,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] IND-0865 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
 [x] IND-0868 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
 [x] IND-0869 | RGL | Complétude conformité → FAIT 22/12 : indicateurs de gestion : obligations déposées ÷ obligations échues
-[ ] IND-0871 | NWS | Taux désabonnement
-[ ] IND-0872 | NWS | Taux désabonnement
+[x] IND-0871 | NWS | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
+[x] IND-0872 | NWS | Taux désabonnement → FAIT 23/12 : désabonnements confirmés sur 30 jours ÷ abonnés actifs au début de la période, affiché dans l'administration de la lettre d'information ; pas de calcul tant qu'aucun abonné n'était actif au début (jamais 0 %) ; l'abonné reste compté dans la période où il part (unsubscribeRate)
 [~] IND-0873 | RCH | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0874 | RCH | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0875 | RCH | Indice de qualité des données → PARTIEL 22/12 : moyenne égale de la complétude, de la fraîcheur et de la conformité ; pondérations, cohérence et sources non précisées
@@ -2157,7 +2201,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] IND-0880 | RCH | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0881 | RCH |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0883 | RCH | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0885 | RCH | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0885 | RCH | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [~] IND-0887 | RCH | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0888 | RCH | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0889 | RCH |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
@@ -2165,7 +2209,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] IND-0892 | BOT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [x] IND-0893 | BOT |  → FAIT 22/12 : déjà calculé (source caFacture, hors taxe)
 [~] IND-0895 | BOT | EBITDA reconstitué → PARTIEL 22/12 : l'EBE du plan comptable est calculé ; les retraitements validés n'existent pas
-[~] IND-0897 | BOT | Investissement et surcoût → PARTIEL 22/12 : l'écart budget/réalisé des projets est calculé ; l'engagé et le payé ne sont pas séparés
+[~] IND-0897 | BOT | Investissement et surcoût → PARTIEL 23/12 : « Surcoût engagé du portefeuille » (réalisé + engagé − budget de référence) et « Cash payé des investissements » sont calculés séparément pour les projets actifs ; pas de courbe en S ni d'alerte « estimation > budget »
 [~] IND-0899 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
 [x] IND-0900 | PLT | Complétude dossiers → FAIT 22/12 : déjà calculé (source completudeDossier)
 [~] IND-0901 | PLT | Fraîcheur des sources → PARTIEL 22/12 : calculée avec une limite provisoire de 35 jours : le client n'a pas donné le SLA
@@ -2187,9 +2231,9 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] SRV-0006 |  | Idempotency-Key sur opérations impactant finance, paie, stock, projet
       → FAIT 22/12 : clé d'idempotence sur les écritures ; le rejeu rend la même réponse et ne crée rien (finRules, finAeCashFlows)
 [~] SRV-0007 |  | Version ETag/optimistic locking et conflits 409
-      → PARTIEL 22/12 : le conflit 409 « versionConflict » existe sur les clients, risques, projets et fiches, sans en-tête ETag ; une facture émise n'est pas modifiable
+      → PARTIEL 23/12 : fait — le conflit 409 « versionConflict / concurrentEdit » existe sur les clients, risques, projets, fiches, actions et plus ; la version lue peut maintenant voyager dans l'en-tête If-Match (au lieu du corps) et une réponse qui est un seul objet versionné porte un en-tête ETag (middleware versionHeaders) ; reste — pas d'ETag sur les listes, et une facture émise n'est pas versionnée
 [~] SRV-0008 |  | Snapshot signé/logué, preuves, validations, verrouillage, réouverture formelle
-      → PARTIEL 22/12 : la clôture fige l'année, exige les visas et garde l'historique ; pas de snapshot signé des agrégats ni de réouverture formelle
+      → PARTIEL 23/12 : la clôture mensuelle par période avec réouverture motivée et tracée existe, ainsi que la clôture de l'année avec visas et historique ; pas de snapshot signé des agrégats
 [x] SRV-0009 |  | Écritures contrepassées ou delta, jamais suppression physique
       → FAIT 22/12 : une écriture ou pièce émise n'est jamais supprimée ; la correction passe par un avoir ou une contrepassation, la trace reste
 [~] SRV-0010 |  | Connecteurs autorisés, mapping, schémas versionnés, quarantaine erreurs
@@ -2203,7 +2247,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] SRV-0015 |  | Collecte source, diff, attribution, revue juridique, publication, notification
       → PARTIEL 22/12 : paramètres réglementaires administrables et marqués « provisoire, à confirmer » ; pas de circuit à quatre étapes (projet, révision juridique, approbation, publication) ni de retour arrière
 [~] SRV-0016 |  | Source+résumé humain+validation+consentement+désabonnement
-      → PARTIEL 22/12 : la lettre d'information existe avec abonnement et désinscription ; journal des consentements et validation humaine non revérifiés
+      → PARTIEL 23/12 : fait — double consentement daté, désinscription signée, et historique des consentements jamais écrasé (table consent_events : demande, consentement, retrait ; une nouvelle inscription ajoute une ligne ; effacé avec l'adresse ou le compte) ; reste — pas de validation humaine du contenu tracée avant l'envoi
 [x] SRV-0018 |  | Formule code/version, entrée source, période, unité, erreur, traçabilité
       → FAIT 22/12 : formule identifiée, entrées enregistrées, unité, avertissements ; registre des 183 calculs (finFormulas)
 [~] SRV-0019 |  | IRG/CNAS/salaires/temps selon règles datées approuvées
@@ -2213,15 +2257,15 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] SRV-0021 |  | Devise origine + taux source/date + double montant + règle arrondi
       → FAIT 22/12 : montants en centimes entiers, devise d'origine avec cours, date et source exigés ; la conversion d'un scénario reste séparée du cours réel
 [~] SRV-0022 |  | Logs structurés, taux erreurs, alertes, identifiants correlation
-      → PARTIEL 22/12 : journaux d'erreurs et de requêtes ; pas de métriques, d'alertes ni de traçage par identifiant de corrélation
+      → PARTIEL 23/12 (revérifié) : chaque réponse porte une référence (en-tête X-Reference), reprise dans les erreurs 5xx et dans le journal des incidents (requêtes lentes et erreurs serveur, page d'administration) ; pas de métriques chiffrées, ni d'alertes automatiques
 [ ] SRV-0023 |  | Chiffrement, sauvegardes, restauration testée, reprise après sinistre
       → HORS CODE 22/12 : sauvegardes, restauration testée et objectifs de reprise relèvent de l'hébergement, pas de l'application
-[ ] SRV-0024 |  | OpenAPI v2, sécurité, pagination, filtres, contrats erreurs
-      → NON FAIT 22/12 : pas de description OpenAPI de l'interface ; la pagination et les erreurs stables existent
+[~] SRV-0024 |  | OpenAPI v2, sécurité, pagination, filtres, contrats erreurs
+      → PARTIEL 23/12 : fait — description OpenAPI 3.1 construite à partir des routes réellement servies (GET /api/admin/openapi.json, administrateur seulement) : chemins, paramètres, corps issus des schémas de validation, contrat d'erreur stable, clé d'idempotence, X-Reference, If-Match ; reste — pas de description des réponses de succès route par route, des quotas par route (limite globale seulement) ni de publication hors administration
 [x] SRV-0025 |  | Filtres d’autorisation avant recherche/rang, audit de requêtes
       → FAIT 22/12 : la recherche filtre par droits dans la requête elle-même, avant le classement et la pagination
 [~] SRV-0026 |  | Niveau agrégation selon confidentialité; permissions employeur/institution
-      → PARTIEL 22/12 : les cohortes ne montrent que des agrégats ; seuil de petite cellule, pseudonymisation et suppression à la demande non vérifiés
+      → PARTIEL 23/12 (revérifié) : les suivis de cohorte ne montrent que des agrégats et sont masqués sous le seuil d'anonymat de l'institution (5 par défaut, réglable ; « masque » + « seuil » renvoyés par finInstitutionTraining.service.js) ; pas de pseudonymisation des identifiants ni de suppression à la demande d'un participant
 [ ] SRV-0027 |  | Axe capacité non confondu scoring solvabilité, poids et méthode transparents
       → NON VÉRIFIÉ 22/12 : exigence de plateforme ou de module (« Services … : transactions, validations, permissions, audit… »), couverte par les lignes de même thème ci-dessus ; aucun code propre identifié
 [x] SRV-0028 |  | Intentions whitelist, FAQ validées, menu, appel calculateurs; aucune génération
@@ -2231,7 +2275,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] SRV-0030 |  | Chaque événement validé porte un identifiant stable, version, acteur, date et référence de la source; publication fiable après transaction.
       → NON FAIT 22/12 : pas de file d'événements durable ; les écritures sont transactionnelles et rejouables par clé d'idempotence
 [~] SRV-0031 |  | Geler les agrégats, versions de formules, preuves et accès; correction par nouvel ajustement et version.
-      → PARTIEL 22/12 : la clôture fige l'année, exige les visas et garde l'historique ; pas de snapshot signé des agrégats ni de réouverture formelle
+      → PARTIEL 23/12 : la clôture mensuelle par période avec réouverture motivée et tracée existe, ainsi que la clôture de l'année avec visas et historique ; pas de snapshot signé des agrégats
 [~] SRV-0032 |  | Stockage coffre fort, rotation, révocation et scopes minimaux pour prestataires comptables, bancaires et services tiers.
       → PARTIEL 22/12 : en-têtes de sécurité, limitation de débit et secrets en variables d'environnement ; pas de coffre de secrets ni d'audit externe
 [~] SRV-0033 |  | Table d’échanges, statut de synchronisation, reprise sur erreur, rapprochement des clés externes et mécanisme anti-doublon.
@@ -2245,7 +2289,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] SRV-0037 |  | Mesurer temps de réponse, conflits de version, file d’événements, latence des tableaux et alertes.
       → HORS CODE 22/12 : épreuves de charge et audit externe de sécurité, à faire avant une ouverture au public
 [~] SRV-0038 |  | Préférences d’abonnement, validation humaine du contenu, désinscription et historique des diffusions.
-      → PARTIEL 22/12 : la lettre d'information existe avec abonnement et désinscription ; journal des consentements et validation humaine non revérifiés
+      → PARTIEL 23/12 : fait — double consentement daté, désinscription signée, et historique des consentements jamais écrasé (table consent_events : demande, consentement, retrait ; une nouvelle inscription ajoute une ligne ; effacé avec l'adresse ou le compte) ; reste — pas de validation humaine du contenu tracée avant l'envoi
 [~] SRV-0039 |  | Politique de durée selon type de document, droits de suppression/rectification et gel légal lorsque applicable.
       → PARTIEL 22/12 : conservation et suppression existent pour certains objets ; politique de durée par type et gel légal non complets
 [~] SRV-0040 |  | Identité & session
@@ -2261,13 +2305,13 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] SRV-0045 |  | Synchronisation événementielle
       → NON FAIT 22/12 : pas de file d'événements durable ; les écritures sont transactionnelles et rejouables par clé d'idempotence
 [~] SRV-0046 |  | Conflits collaboratifs
-      → PARTIEL 22/12 : le conflit 409 « versionConflict » existe sur les clients, risques, projets et fiches, sans en-tête ETag ; une facture émise n'est pas modifiable
+      → PARTIEL 23/12 : fait — le conflit 409 « versionConflict / concurrentEdit » existe sur les clients, risques, projets, fiches, actions et plus ; la version lue peut maintenant voyager dans l'en-tête If-Match (au lieu du corps) et une réponse qui est un seul objet versionné porte un en-tête ETag (middleware versionHeaders) ; reste — pas d'ETag sur les listes, et une facture émise n'est pas versionnée
 [ ] SRV-0049 |  | Allocations projets
       → AVEC LA GESTION DE PROJET V2 : dépendances, versions et approbations de tâches
 [ ] SRV-0050 |  | Références projet
       → AVEC LA GESTION DE PROJET V2 : dépendances, versions et approbations de tâches
 [~] SRV-0052 |  | Instantanés mensuels
-      → PARTIEL 22/12 : la clôture fige l'année, exige les visas et garde l'historique ; pas de snapshot signé des agrégats ni de réouverture formelle
+      → PARTIEL 23/12 : la clôture mensuelle par période avec réouverture motivée et tracée existe, ainsi que la clôture de l'année avec visas et historique ; pas de snapshot signé des agrégats
 [~] SRV-0055 |  | Imports comptables
       → PARTIEL 22/12 : imports de fichiers avec détection de doublon et rapport d'erreurs ; pas de connecteur comptable externe, de quarantaine ni de file d'événements durable (outbox)
 [~] SRV-0056 |  | Moteur réglementaire
@@ -2283,7 +2327,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] SRV-0068 |  | Reprise & sauvegardes
       → HORS CODE 22/12 : sauvegardes, restauration testée et objectifs de reprise relèvent de l'hébergement, pas de l'application
 [~] SRV-0069 |  | Observabilité
-      → PARTIEL 22/12 : journaux d'erreurs et de requêtes ; pas de métriques, d'alertes ni de traçage par identifiant de corrélation
+      → PARTIEL 23/12 (revérifié) : chaque réponse porte une référence (en-tête X-Reference), reprise dans les erreurs 5xx et dans le journal des incidents (requêtes lentes et erreurs serveur, page d'administration) ; pas de métriques chiffrées, ni d'alertes automatiques
 [~] SRV-0071 |  | Essais automatisés
       → PARTIEL 22/12 : une suite de tests automatiques couvre les formules, les règles et les parcours écran ; pas de jeux d'essais publiés ni de couverture mesurée
 [ ] SRV-0074 |  | Données initiales production
@@ -2295,11 +2339,11 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] SRV-0079 |  | Transactions événementielles
       → NON FAIT 22/12 : pas de file d'événements durable ; les écritures sont transactionnelles et rejouables par clé d'idempotence
 [~] SRV-0080 |  | Synchronisation multi-utilisateurs
-      → PARTIEL 22/12 : le conflit 409 « versionConflict » existe sur les clients, risques, projets et fiches, sans en-tête ETag ; une facture émise n'est pas modifiable
+      → PARTIEL 23/12 : fait — le conflit 409 « versionConflict / concurrentEdit » existe sur les clients, risques, projets, fiches, actions et plus ; la version lue peut maintenant voyager dans l'en-tête If-Match (au lieu du corps) et une réponse qui est un seul objet versionné porte un en-tête ETag (middleware versionHeaders) ; reste — pas d'ETag sur les listes, et une facture émise n'est pas versionnée
 [x] SRV-0081 |  | Historique et journal
       → FAIT 22/12 : journal de l'organisation, une ligne par action (acteur, objet, avant/après) ; aucune route ne le modifie
 [~] SRV-0083 |  | Clôture mensuelle
-      → PARTIEL 22/12 : la clôture fige l'année, exige les visas et garde l'historique ; pas de snapshot signé des agrégats ni de réouverture formelle
+      → PARTIEL 23/12 : la clôture mensuelle par période avec réouverture motivée et tracée existe, ainsi que la clôture de l'année avec visas et historique ; pas de snapshot signé des agrégats
 [~] SRV-0088 |  | Exports sécurisés
       → PARTIEL 22/12 : exports CSV/JSON journalisés, limités aux droits ; pas de XLSX/PDF asynchrones ni de filigrane
 [ ] SRV-0092 |  | Qualité et provenance
@@ -2315,7 +2359,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] SRV-0099 |  | Confidentialité employé
       → PARTIEL 22/12 : accès à la paie et aux dossiers RH réservé aux rôles RH ; chiffrement des bulletins et séparation poussée non vérifiés
 [~] SRV-0100 |  | Agrégation cohortes
-      → PARTIEL 22/12 : les cohortes ne montrent que des agrégats ; seuil de petite cellule, pseudonymisation et suppression à la demande non vérifiés
+      → PARTIEL 23/12 (revérifié) : les suivis de cohorte ne montrent que des agrégats et sont masqués sous le seuil d'anonymat de l'institution (5 par défaut, réglable ; « masque » + « seuil » renvoyés par finInstitutionTraining.service.js) ; pas de pseudonymisation des identifiants ni de suppression à la demande d'un participant
 [~] SRV-0101 |  | Excel/CSV/ERP/banque
       → PARTIEL 22/12 : imports de fichiers avec détection de doublon et rapport d'erreurs ; pas de connecteur comptable externe, de quarantaine ni de file d'événements durable (outbox)
 [~] SRV-0102 |  | Bus métier et outbox transactionnelle
@@ -2327,13 +2371,13 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] SRV-0111 |  | Règles versionnées
       → PARTIEL 22/12 : paramètres réglementaires administrables et marqués « provisoire, à confirmer » ; pas de circuit à quatre étapes (projet, révision juridique, approbation, publication) ni de retour arrière
 [~] SRV-0113 |  | 
-      → PARTIEL 22/12 : la lettre d'information existe avec abonnement et désinscription ; journal des consentements et validation humaine non revérifiés
+      → PARTIEL 23/12 : fait — double consentement daté, désinscription signée, et historique des consentements jamais écrasé (table consent_events : demande, consentement, retrait ; une nouvelle inscription ajoute une ligne ; effacé avec l'adresse ou le compte) ; reste — pas de validation humaine du contenu tracée avant l'envoi
 [~] SRV-0117 |  | Gestion secrets et chiffrement
       → PARTIEL 22/12 : en-têtes de sécurité, limitation de débit et secrets en variables d'environnement ; pas de coffre de secrets ni d'audit externe
 [x] SRV-0118 |  | Rejouabilité calcul
       → FAIT 22/12 : formule identifiée, entrées enregistrées, unité, avertissements ; registre des 183 calculs (finFormulas)
-[ ] SRV-0119 |  | Contrats OpenAPI et stabilité
-      → NON FAIT 22/12 : pas de description OpenAPI de l'interface ; la pagination et les erreurs stables existent
+[~] SRV-0119 |  | Contrats OpenAPI et stabilité
+      → PARTIEL 23/12 : fait — description OpenAPI 3.1 construite à partir des routes réellement servies (GET /api/admin/openapi.json, administrateur seulement) : chemins, paramètres, corps issus des schémas de validation, contrat d'erreur stable, clé d'idempotence, X-Reference, If-Match ; reste — pas de description des réponses de succès route par route, des quotas par route (limite globale seulement) ni de publication hors administration
 [ ] SRV-0120 |  | Sauvegardes et reprise
       → HORS CODE 22/12 : sauvegardes, restauration testée et objectifs de reprise relèvent de l'hébergement, pas de l'application
 [x] SRV-0122 |  | Isolation stricte des organisations
@@ -2347,7 +2391,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] SRV-0128 |  | Barèmes versionnés à date effet
       → PARTIEL 22/12 : paramètres réglementaires administrables et marqués « provisoire, à confirmer » ; pas de circuit à quatre étapes (projet, révision juridique, approbation, publication) ni de retour arrière
 [~] SRV-0130 |  | Conflits concurrentiels
-      → PARTIEL 22/12 : le conflit 409 « versionConflict » existe sur les clients, risques, projets et fiches, sans en-tête ETag ; une facture émise n'est pas modifiable
+      → PARTIEL 23/12 : fait — le conflit 409 « versionConflict / concurrentEdit » existe sur les clients, risques, projets, fiches, actions et plus ; la version lue peut maintenant voyager dans l'en-tête If-Match (au lieu du corps) et une réponse qui est un seul objet versionné porte un en-tête ETag (middleware versionHeaders) ; reste — pas d'ETag sur les listes, et une facture émise n'est pas versionnée
 [~] SRV-0132 |  | Téléchargement sécurisé par mandat
       → PARTIEL 22/12 : exports CSV/JSON journalisés, limités aux droits ; pas de XLSX/PDF asynchrones ni de filigrane
 [ ] SRV-0136 |  | Sauvegardes et reprise
@@ -2363,13 +2407,13 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] SRV-0141 |  | Mandat client signé/accepté, scope, échéance, révocation, journal consultation
       → FAIT 22/12 : mandat du cabinet avec périmètre, échéance, révocation et journal de consultation (lots C et F2)
 [~] SRV-0142 |  | Accès aux cohortes autorisées seulement, agrégats anonymisés; cellule petite masquée
-      → PARTIEL 22/12 : les cohortes ne montrent que des agrégats ; seuil de petite cellule, pseudonymisation et suppression à la demande non vérifiés
+      → PARTIEL 23/12 (revérifié) : les suivis de cohorte ne montrent que des agrégats et sont masqués sous le seuil d'anonymat de l'institution (5 par défaut, réglable ; « masque » + « seuil » renvoyés par finInstitutionTraining.service.js) ; pas de pseudonymisation des identifiants ni de suppression à la demande d'un participant
 [x] SRV-0144 |  | Comptabilisation immuable après validation, écritures équilibrées, journal de correction
       → FAIT 22/12 : une écriture ou pièce émise n'est jamais supprimée ; la correction passe par un avoir ou une contrepassation, la trace reste
 [~] SRV-0145 |  | Import incrémental, idempotency_key, curseurs, offsets, outbox, événements versionnés
       → PARTIEL 22/12 : imports de fichiers avec détection de doublon et rapport d'erreurs ; pas de connecteur comptable externe, de quarantaine ni de file d'événements durable (outbox)
 [~] SRV-0146 |  | Clôture par entité et exercice, snapshot, rapprochement, corrections post-clôture traçables
-      → PARTIEL 22/12 : la clôture fige l'année, exige les visas et garde l'historique ; pas de snapshot signé des agrégats ni de réouverture formelle
+      → PARTIEL 23/12 : la clôture mensuelle par période avec réouverture motivée et tracée existe, ainsi que la clôture de l'année avec visas et historique ; pas de snapshot signé des agrégats
 [x] SRV-0147 |  | Montants Decimal, devise, conversion scénarisée séparée du taux réel
       → FAIT 22/12 : montants en centimes entiers, devise d'origine avec cours, date et source exigés ; la conversion d'un scénario reste séparée du cours réel
 [~] SRV-0148 |  | Secrétisation des données salariés, rôles stricts, bulletins chiffrés, rétention
@@ -2377,7 +2421,7 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] SRV-0149 |  | Source officielle, version, dates d’effet, date contrôle, approbateur, état non couvert
       → PARTIEL 22/12 : paramètres réglementaires administrables et marqués « provisoire, à confirmer » ; pas de circuit à quatre étapes (projet, révision juridique, approbation, publication) ni de retour arrière
 [~] SRV-0150 |  | Préférences et désinscription, journal des consentements, édition approuvée
-      → PARTIEL 22/12 : la lettre d'information existe avec abonnement et désinscription ; journal des consentements et validation humaine non revérifiés
+      → PARTIEL 23/12 : fait — double consentement daté, désinscription signée, et historique des consentements jamais écrasé (table consent_events : demande, consentement, retrait ; une nouvelle inscription ajoute une ligne ; effacé avec l'adresse ou le compte) ; reste — pas de validation humaine du contenu tracée avant l'envoi
 [x] SRV-0151 |  | Filtre d’accès appliqué avant classement et agrégation; index sécurisé
       → FAIT 22/12 : la recherche filtre par droits dans la requête elle-même, avant le classement et la pagination
 [x] SRV-0152 |  | FSM sans IA, catalogue intents, templates audités, aucun texte généré
@@ -2388,12 +2432,12 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → FAIT 22/12 : journal de l'organisation, une ligne par action (acteur, objet, avant/après) ; aucune route ne le modifie
 [~] SRV-0155 |  | CSV/XLSX/PDF/JSON asynchrones, ACL, scope, filigrane, audit
       → PARTIEL 22/12 : exports CSV/JSON journalisés, limités aux droits ; pas de XLSX/PDF asynchrones ni de filigrane
-[ ] SRV-0156 |  | OpenAPI, pagination, clé idempotence, erreur stable, quotas
-      → NON FAIT 22/12 : pas de description OpenAPI de l'interface ; la pagination et les erreurs stables existent
+[~] SRV-0156 |  | OpenAPI, pagination, clé idempotence, erreur stable, quotas
+      → PARTIEL 23/12 : fait — description OpenAPI 3.1 construite à partir des routes réellement servies (GET /api/admin/openapi.json, administrateur seulement) : chemins, paramètres, corps issus des schémas de validation, contrat d'erreur stable, clé d'idempotence, X-Reference, If-Match ; reste — pas de description des réponses de succès route par route, des quotas par route (limite globale seulement) ni de publication hors administration
 [~] SRV-0157 |  | Protection OWASP, chiffrement en transit/repos, secret manager, sauvegardes
       → PARTIEL 22/12 : en-têtes de sécurité, limitation de débit et secrets en variables d'environnement ; pas de coffre de secrets ni d'audit externe
 [~] SRV-0158 |  | Métriques, traces, alertes jobs, détection anomalies synchronisation
-      → PARTIEL 22/12 : journaux d'erreurs et de requêtes ; pas de métriques, d'alertes ni de traçage par identifiant de corrélation
+      → PARTIEL 23/12 (revérifié) : chaque réponse porte une référence (en-tête X-Reference), reprise dans les erreurs 5xx et dans le journal des incidents (requêtes lentes et erreurs serveur, page d'administration) ; pas de métriques chiffrées, ni d'alertes automatiques
 [ ] SRV-0159 |  | RPO/RTO validés, procédure restauration, test de reprise
       → HORS CODE 22/12 : sauvegardes, restauration testée et objectifs de reprise relèvent de l'hébergement, pas de l'application
 [ ] SRV-0160 |  | Contrats, due diligence, registre sous-traitants, périmètre délégué
@@ -2403,9 +2447,9 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [~] SRV-0162 |  | Tests de régression formule/regle, jeux d’essais publiés, couverture et recette
       → PARTIEL 22/12 : une suite de tests automatiques couvre les formules, les règles et les parcours écran ; pas de jeux d'essais publiés ni de couverture mesurée
 [~] SRV-0163 |  | Règles de progression, versions quiz, attestations internes non accréditées
-      → PARTIEL 22/12 : les cohortes ne montrent que des agrégats ; seuil de petite cellule, pseudonymisation et suppression à la demande non vérifiés
+      → PARTIEL 23/12 (revérifié) : les suivis de cohorte ne montrent que des agrégats et sont masqués sous le seuil d'anonymat de l'institution (5 par défaut, réglable ; « masque » + « seuil » renvoyés par finInstitutionTraining.service.js) ; pas de pseudonymisation des identifiants ni de suppression à la demande d'un participant
 [~] SRV-0164 |  | Groupes isolés, pseudonymisation, suppression/opt-out, seuil minimisation
-      → PARTIEL 22/12 : les cohortes ne montrent que des agrégats ; seuil de petite cellule, pseudonymisation et suppression à la demande non vérifiés
+      → PARTIEL 23/12 (revérifié) : les suivis de cohorte ne montrent que des agrégats et sont masqués sous le seuil d'anonymat de l'institution (5 par défaut, réglable ; « masque » + « seuil » renvoyés par finInstitutionTraining.service.js) ; pas de pseudonymisation des identifiants ni de suppression à la demande d'un participant
 [ ] SRV-0165 |  | Feature flags par persona, statuts juridiques, versions, flux de migration
       → NON VÉRIFIÉ 22/12 : activation par profil via les modules publics ; pas de drapeaux de fonctionnalité versionnés
 [~] SRV-0166 |  | Vérification signature, retry/backoff, idempotence, accusé réception
@@ -2431,11 +2475,11 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [ ] SRV-0185 |  | Services Portail partenaires & institutions : transactions, validations, permissions, audit, imports, exports, états de période
       → NON VÉRIFIÉ 22/12 : exigence de plateforme ou de module (« Services … : transactions, validations, permissions, audit… »), couverte par les lignes de même thème ci-dessus ; aucun code propre identifié
 [~] SRV-0186 |  | Services Formation & progression : transactions, validations, permissions, audit, imports, exports, états de période
-      → PARTIEL 22/12 : les cohortes ne montrent que des agrégats ; seuil de petite cellule, pseudonymisation et suppression à la demande non vérifiés
+      → PARTIEL 23/12 (revérifié) : les suivis de cohorte ne montrent que des agrégats et sont masqués sous le seuil d'anonymat de l'institution (5 par défaut, réglable ; « masque » + « seuil » renvoyés par finInstitutionTraining.service.js) ; pas de pseudonymisation des identifiants ni de suppression à la demande d'un participant
 [ ] SRV-0187 |  | Services Réglementation & veille : transactions, validations, permissions, audit, imports, exports, états de période
       → NON VÉRIFIÉ 22/12 : exigence de plateforme ou de module (« Services … : transactions, validations, permissions, audit… »), couverte par les lignes de même thème ci-dessus ; aucun code propre identifié
 [~] SRV-0188 |  | Services Newsletter personnalisée : transactions, validations, permissions, audit, imports, exports, états de période
-      → PARTIEL 22/12 : la lettre d'information existe avec abonnement et désinscription ; journal des consentements et validation humaine non revérifiés
+      → PARTIEL 23/12 : fait — double consentement daté, désinscription signée, et historique des consentements jamais écrasé (table consent_events : demande, consentement, retrait ; une nouvelle inscription ajoute une ligne ; effacé avec l'adresse ou le compte) ; reste — pas de validation humaine du contenu tracée avant l'envoi
 [x] SRV-0189 |  | Services Copilote sans IA : transactions, validations, permissions, audit, imports, exports, états de période
       → FAIT 22/12 : copilote à intentions fermées (43), aucun texte généré ; question inconnue = menu (clientCases, finCopilotMore)
 [x] SRV-0190 |  | Ségrégation des objets des trois verticales
@@ -2461,29 +2505,30 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
 [x] SRV-0205 |  | Intents à menus, aucune intelligence artificielle
       → FAIT 22/12 : copilote à intentions fermées (43), aucun texte généré ; question inconnue = menu (clientCases, finCopilotMore)
 [~] SRV-0206 |  | Versionnement optimiste et reprise sans écrasement
-      → PARTIEL 22/12 : le conflit 409 « versionConflict » existe sur les clients, risques, projets et fiches, sans en-tête ETag ; une facture émise n'est pas modifiable
+      → PARTIEL 23/12 : fait — le conflit 409 « versionConflict / concurrentEdit » existe sur les clients, risques, projets, fiches, actions et plus ; la version lue peut maintenant voyager dans l'en-tête If-Match (au lieu du corps) et une réponse qui est un seul objet versionné porte un en-tête ETag (middleware versionHeaders) ; reste — pas d'ETag sur les listes, et une facture émise n'est pas versionnée
 [~] SRV-0207 |  | Métriques événements, erreurs et durée des traitements
-      → PARTIEL 22/12 : journaux d'erreurs et de requêtes ; pas de métriques, d'alertes ni de traçage par identifiant de corrélation
+      → PARTIEL 23/12 (revérifié) : chaque réponse porte une référence (en-tête X-Reference), reprise dans les erreurs 5xx et dans le journal des incidents (requêtes lentes et erreurs serveur, page d'administration) ; pas de métriques chiffrées, ni d'alertes automatiques
 [ ] SRV-0208 |  | Sauvegarde chiffrée, restauration testée
       → HORS CODE 22/12 : sauvegardes, restauration testée et objectifs de reprise relèvent de l'hébergement, pas de l'application
 [~] SRV-0209 |  | Export tenant filtré, journalisé, source et version
       → PARTIEL 22/12 : exports CSV/JSON journalisés, limités aux droits ; pas de XLSX/PDF asynchrones ni de filigrane
 
 --- REC — Recherches : 143 sur 224 sans trace dans l'application ---
+      (22/12 : la recherche de l'organisation couvre maintenant aussi les actions, règlements, écritures, documents non confidentiels, ordres de fabrication, nomenclatures, hypothèses et membres, avec un filtre par type d'élément ; 17 lignes passées en partiel. Restent sans recherche propre : simulateurs, financements, réglementaire, forum, marchés, campagnes, veille, paie/RH, cabinet, académie ; les REC « avec la gestion de projet V2 » sont à reprendre avec ce lot.)
 [~] REC-003 |  | Recherche de clients et fournisseurs — Tiers, identifiants, factures, retards, dépendance
       → PARTIEL 22/12 : la recherche de l'organisation trouve tiers, commandes d'achat et de vente, articles, calculs et risques, classés par correspondance exacte puis par préfixe, filtrés par droits ; pas de filtres propres à cet écran
-[ ] REC-006 |  | Recherche de simulateurs — Tous simulateurs d’activité, trésorerie, financement et industrie
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-007 |  | Recherche de financements — Familles et offres vérifiées des partenaires
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-008 |  | Recherche de tâches et alertes — Actions, échéances, incidents, responsables
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-009 |  | Recherche de segments et expérimentations — Segments, hypothèses, preuves et jalons de start-up
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-006 |  | Recherche de simulateurs — Tous simulateurs d’activité, trésorerie, financement et industrie
+      → PARTIEL 23/12 : simulateurs : la recherche de l'organisation trouve maintenant les 178 simulateurs du catalogue par nom ou public ; pas encore de filtre par objectif, variables ou durée, ni de tri par compatibilité
+[~] REC-007 |  | Recherche de financements — Familles et offres vérifiées des partenaires
+      → PARTIEL 23/12 : financements : les offres de partenaires valides et compatibles avec le public de l'organisation sont trouvées par titre, partenaire ou description (jamais présentées comme un accord) ; pas encore de filtre par montant, durée, apport, garantie ni région
+[~] REC-008 |  | Recherche de tâches et alertes — Actions, échéances, incidents, responsables
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « action (plan des actions) », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-009 |  | Recherche de segments et expérimentations — Segments, hypothèses, preuves et jalons de start-up
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « hypothèse », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [~] REC-010 |  | Recherche stock et approvisionnement — Articles, lots, ruptures, fournisseurs et mouvements
       → PARTIEL 22/12 : la recherche de l'organisation trouve tiers, commandes d'achat et de vente, articles, calculs et risques, classés par correspondance exacte puis par préfixe, filtrés par droits ; pas de filtres propres à cet écran
-[ ] REC-011 |  | Recherche production industrielle — OF, lignes, composants, incidents, nomenclatures
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-011 |  | Recherche production industrielle — OF, lignes, composants, incidents, nomenclatures
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « ordre de fabrication et nomenclature », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [~] REC-012 |  | Recherche d’indicateurs et formules — Définitions, numérateurs, périodes et tableaux de bord
       → PARTIEL 22/12 : la recherche de l'organisation trouve tiers, commandes d'achat et de vente, articles, calculs et risques, classés par correspondance exacte puis par préfixe, filtrés par droits ; pas de filtres propres à cet écran
 [ ] REC-018 |  | Marchés et instruments pédagogiques
@@ -2616,16 +2661,16 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → AVEC LA GESTION DE PROJET V2 22/12 : recherche dans les écrans de projet par public, à reprendre quand le lot V2 sera fait
 [ ] REC-095 |  | Recherche de connexion
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-099 |  | Recherche de equipe et invitations
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-099 |  | Recherche de equipe et invitations
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « membre ou invitation (propriétaire seulement) », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-100 |  | Recherche de droits et perimetres
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-104 |  | Recherche de clients et commanditaires
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-107 |  | Recherche de detail facture
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-108 |  | Recherche de affecter un paiement
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-104 |  | Recherche de clients et commanditaires
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « tiers », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-107 |  | Recherche de detail facture
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « pièce », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-108 |  | Recherche de affecter un paiement
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « règlement », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-109 |  | Recherche de saisir depense
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
 [ ] REC-114 |  | Recherche de recherche reglementaire
@@ -2638,24 +2683,24 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
 [ ] REC-121 |  | Recherche de chatbot et copilote guides
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-126 |  | Recherche de edition facture professionnelle
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-128 |  | Recherche de echeancier et reglements
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-126 |  | Recherche de edition facture professionnelle
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « pièce », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-128 |  | Recherche de echeancier et reglements
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « règlement », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-129 |  | Recherche de portail client et relances
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-131 |  | Recherche de journaux et ecritures
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-131 |  | Recherche de journaux et ecritures
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « écriture comptable », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-134 |  | Recherche de cloture comptable mensuelle
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-136 |  | Recherche de catalogue articles et nomenclatures
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-137 |  | Recherche de achats et commandes fournisseurs
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-138 |  | Recherche de receptions et stocks
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-140 |  | Recherche de ventes et expeditions
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-136 |  | Recherche de catalogue articles et nomenclatures
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « article », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-137 |  | Recherche de achats et commandes fournisseurs
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « commande d'achat », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-138 |  | Recherche de receptions et stocks
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « article et commande d'achat », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
+[~] REC-140 |  | Recherche de ventes et expeditions
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « commande de vente », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-142 |  | Recherche de parametrage de paie
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
 [ ] REC-143 |  | Recherche de elements variables de paie
@@ -2722,8 +2767,8 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
 [ ] REC-192 |  | Recherche de risques contreparties et change
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-193 |  | Recherche de voyages et operations
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-193 |  | Recherche de voyages et operations
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « opération », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-194 |  | Recherche de conformite marchandises
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
 [ ] REC-195 |  | Recherche de suivi multidevise
@@ -2744,16 +2789,16 @@ ACT (1 531 boutons), NOT (1 361 alertes), NAV (339), API (757), EVT (199), DON (
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
 [~] REC-204 |  | Recherche universelle
       → PARTIEL 22/12 : la recherche de l'organisation trouve tiers, commandes d'achat et de vente, articles, calculs et risques, classés par correspondance exacte puis par préfixe, filtrés par droits ; pas de filtres propres à cet écran
-[ ] REC-207 |  | Recherche documentaire
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-207 |  | Recherche documentaire
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « document du coffre (non confidentiel) », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [ ] REC-208 |  | Recherche réglementaire
       → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-209 |  | Recherche de simulateurs
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-210 |  | Recherche de financements
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
-[ ] REC-212 |  | Recherche de segments et expérimentations
-      → NON FAIT 22/12 : recherche propre à cet écran ; la recherche de l'organisation couvre les pièces, tiers, opérations, articles, commandes, projets, risques, patrimoine et calculs
+[~] REC-209 |  | Recherche de simulateurs
+      → PARTIEL 23/12 : idem REC-006 : simulateurs trouvés par nom ou public, filtre « type : simulateur » ; pas de filtres objectif/durée ni de pagination
+[~] REC-210 |  | Recherche de financements
+      → PARTIEL 23/12 : idem REC-007 : offres de financement vérifiées, filtre « type : offre de financement » ; pas de filtres montant/durée/garantie ni de pagination
+[~] REC-212 |  | Recherche de segments et expérimentations
+      → PARTIEL 22/12 : trouvé par la recherche de l'organisation (type « hypothèse », droits vérifiés avant la recherche, filtre par type d'élément) ; pas de filtres statut, période ou montant, ni de pagination.
 [~] REC-215 |  | Recherche d’indicateurs et formules
       → PARTIEL 22/12 : la recherche de l'organisation trouve tiers, commandes d'achat et de vente, articles, calculs et risques, classés par correspondance exacte puis par préfixe, filtrés par droits ; pas de filtres propres à cet écran
 

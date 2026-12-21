@@ -163,6 +163,11 @@ describe('R25 — veille réglementaire : the organisations', () => {
     const subscribed = await t.request('PUT', '/fin/entreprise/veille/abonnement', { user: pme.owner, headers: pme.as, json: { themes: ['fiscal'], email: true, consent: true } });
     assert.equal(subscribed.status, 200);
     assert.ok(subscribed.body.consentAt);
+    // SRV-0150: the consent is also written in the history; withdrawing it adds a line, the first stays.
+    await t.request('PUT', '/fin/entreprise/veille/abonnement', { user: pme.owner, headers: pme.as, json: { themes: ['fiscal'], email: false } });
+    const history = await t.prisma.consentEvent.findMany({ where: { channel: 'regwatch', subjectId: pme.owner.id }, orderBy: { createdAt: 'asc' } });
+    assert.deepEqual(history.map((e) => e.kind), ['given', 'withdrawn']);
+    await t.request('PUT', '/fin/entreprise/veille/abonnement', { user: pme.owner, headers: pme.as, json: { themes: ['fiscal'], email: true, consent: true } });
 
     const id = (await t.request('POST', '/admin/veille/regles', { user: author, json: rule() })).body.rule.id;
     await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
@@ -180,6 +185,26 @@ describe('R25 — veille réglementaire : the organisations', () => {
     assert.equal(bulletin.status, 201);
     assert.equal(bulletin.body.recipients, 1);
     assert.equal((await t.request('GET', '/admin/veille/bulletin', { user: author })).body.rules.length, 0, 'the next bulletin starts after this one');
+  });
+
+  test('the organisation search finds a rule in force for its public, never an expired one nor another public\'s', async () => {
+    const author = await t.admin();
+    const pme = await company('PUB-06');
+    const publish = async (extra) => {
+      const made = await t.request('POST', '/admin/veille/regles', { user: author, json: rule(extra) });
+      assert.equal(made.status, 201, JSON.stringify(made.body));
+      const id = made.body.rule.id;
+      await t.request('POST', `/admin/veille/regles/${id}/soumettre`, { user: author });
+      await t.request('POST', `/admin/veille/regles/${id}/approuver`, { user: author, json: {} });
+      assert.equal((await t.request('POST', `/admin/veille/regles/${id}/publier`, { user: author })).status, 200);
+      return id;
+    };
+    const inForce = await publish({ title: 'Seuil de la franchise de TVA' });
+    await publish({ title: 'Franchise de TVA abrogée', effectiveFrom: '2020-01-01', effectiveTo: '2020-12-31' });
+    await publish({ title: 'Franchise de TVA des exportateurs', publics: ['PUB-07'] });
+    const found = (await t.request('GET', '/fin/entreprise/recherche?q=franchise&type=rule', { user: pme.owner, headers: pme.as })).body.resultats;
+    assert.deepEqual(found.map((r) => r.id), [inForce]);
+    assert.match(found[0].subtitle, /inForce/);
   });
 
   test('only administrators reach the back-office; the sources say when they are due for a check', async () => {

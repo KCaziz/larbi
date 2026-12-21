@@ -1078,6 +1078,12 @@ function Closing({ business, data, write, run }) {
               <span>
                 {p.period} · {p.status === 'closed' ? t('business.ledger.closedOn', { date: formatDate(i18n.language, p.closedAt) }) : t('business.ledger.reopenedBecause', { reason: p.reopenReason })}
               </span>
+              {p.status === 'closed' && p.snapshot && (
+                <small className="inv-muted">
+                  {t('business.ledger.snapshot', { result: formatAmount(i18n.language, p.snapshot.resultat, business.currency), cash: formatAmount(i18n.language, p.snapshot.tresorerie, business.currency), version: p.snapshotVersion, hash: String(p.snapshotHash).slice(0, 8) })}
+                  {p.ecartN1 ? ` · ${t('business.ledger.snapshotDiff', { period: p.ecartN1.periode, result: formatAmount(i18n.language, p.ecartN1.resultat, business.currency), cash: formatAmount(i18n.language, p.ecartN1.tresorerie, business.currency) })}` : ` · ${t('business.ledger.snapshotNoPrev')}`}
+                </small>
+              )}
               {write && p.status === 'closed' && (
                 <Button
                   type="button"

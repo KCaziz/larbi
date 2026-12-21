@@ -69,6 +69,7 @@ export function TradeSection({ business, can, run }) {
         <p className="business-blocked-intro">{t('business.trade.intro')}</p>
 
         {hasMicro && refs.data && <MicroImportRules rules={refs.data.reglesMicroImport} />}
+        {refs.data?.regleChange && <ExchangeRule rule={refs.data.regleChange} />}
 
         {write && <NewOperation business={business} contacts={contacts.data?.tiers ?? []} items={stock.data?.articles ?? []} incoterms={refs.data?.incoterms ?? []} countries={register.data ? countries : null} run={reload} />}
 
@@ -94,6 +95,18 @@ export function TradeSection({ business, can, run }) {
 }
 
 // DEC-013: each micro-import rule is confirmed, or « not published ».
+/** D10 (RGL-0117): the exchange regulation, as the administrator confirmed it; otherwise not published. Nothing is computed from it. */
+function ExchangeRule({ rule }) {
+  const { t } = useTranslation();
+  return (
+    <div className="trade-rules" id="trade-exchange-rule">
+      <h3 className="pilot-subtitle">{t('business.trade.exchangeRule.title')}</h3>
+      <p>{rule.confirmed ? String(rule.value) : t('business.trade.exchangeRule.notPublished')}</p>
+      <p className="business-muted">{t('business.trade.exchangeRule.note')}</p>
+    </div>
+  );
+}
+
 function MicroImportRules({ rules }) {
   const { t } = useTranslation();
   return (

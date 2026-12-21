@@ -84,6 +84,12 @@ function Subscribers() {
               <dd>{counts[key]}</dd>
             </div>
           ))}
+          {list.data.churn && (
+            <div>
+              <dt>{t('admin.newsletter.churn', { days: list.data.churn.days })}</dt>
+              <dd>{list.data.churn.rate === null ? t('fincludia.notComputed') : `${(list.data.churn.rate * 100).toFixed(1)} %`}</dd>
+            </div>
+          )}
         </dl>
       )}
 

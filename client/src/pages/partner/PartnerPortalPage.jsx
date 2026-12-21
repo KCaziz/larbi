@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Building, Check, Download, Handshake, Plus, Trash2, X } from 'lucide-react';
 import { api, errorKey } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
-import { formatAmount, formatDate } from '../../lib/format.js';
+import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
 import { useDocumentMeta } from '../../lib/useDocumentMeta.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -25,6 +25,8 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 // elsewhere; an institution sees aggregates only, above its threshold.
 
 const STATUSES = ['received', 'in_review', 'answered', 'closed'];
+const RANKINGS = ['prioritaire', 'a_etudier', 'en_attente', 'ecarte'];
+const ANNOTATION_TARGETS = ['profile', 'dashboard', 'cashPlan', 'documents', 'projects', 'scenarios'];
 
 async function download(path, name, t) {
   try {
@@ -130,21 +132,91 @@ function Financer({ spaceId, run }) {
   const { t, i18n } = useTranslation();
   const files = useApi(`/fin/partenaire/espaces/${spaceId}/dossiers`);
   const [open, setOpen] = useState(null);
+  const [filter, setFilter] = useState({ query: '', status: '', ranking: '', from: '', to: '' });
   const data = files.data;
   if (files.status === 'loading' && !data) return <LoadingState />;
   if (!data) return null;
+  const setF = (key) => (e) => setFilter((f) => ({ ...f, [key]: e.target.value }));
+  const q = filter.query.trim().toLowerCase();
+  const shownFiles = data.dossiers.filter(
+    (d) =>
+      (!q || `${d.business.tradeName ?? ''} ${d.business.name} ${d.offer.title}`.toLowerCase().includes(q)) &&
+      (!filter.status || d.status === filter.status) &&
+      (!filter.ranking || (filter.ranking === 'none' ? !d.ranking : d.ranking === filter.ranking)) &&
+      (!filter.from || d.createdAt.slice(0, 10) >= filter.from) &&
+      (!filter.to || d.createdAt.slice(0, 10) <= filter.to),
+  );
+  const pipe = data.synthese;
+  const rank = async (id, ranking) => {
+    const done = await run(() => api.put(`/fin/partenaire/espaces/${spaceId}/dossiers/${id}/classement`, { ranking: ranking || null }), 'partnerPortal.saved');
+    if (done) files.reload();
+  };
   return (
     <section aria-labelledby="partner-files">
       <h2 id="partner-files">{t('partnerPortal.filesTitle')}</h2>
       <p className="business-blocked-intro">{t('partnerPortal.filesIntro')}</p>
       <div className="fin-figure-grid">
         <FigureCard label={t('partnerPortal.responseTime')} answer={data.delaiReponse} />
+        <article className="fin-figure">
+          <h3 className="fin-figure-label">{t('partnerPortal.pipeline.complete')}</h3>
+          <p className={pipe.tauxComplets === null ? 'fin-figure-value fin-figure-unknown' : 'fin-figure-value'}>{pipe.tauxComplets === null ? t('fincludia.notComputed') : formatRatio(i18n.language, pipe.tauxComplets)}</p>
+          <p className="inv-muted">{t('partnerPortal.pipeline.completeHint', { done: pipe.complets, total: pipe.dossiers })}</p>
+        </article>
+        <article className="fin-figure">
+          <h3 className="fin-figure-label">{t('partnerPortal.pipeline.late')}</h3>
+          <p className="fin-figure-value">{pipe.demandesEnRetard}</p>
+          <p className="inv-muted">{t('partnerPortal.pipeline.lateHint')}</p>
+        </article>
       </div>
+      {data.dossiers.length > 0 && (
+        <div className="business-actions" role="search" aria-label={t('partnerPortal.filters.title')}>
+          <label>
+            {t('partnerPortal.filters.query')}
+            <input value={filter.query} onChange={setF('query')} />
+          </label>
+          <label>
+            {t('partnerPortal.filters.status')}
+            <select value={filter.status} onChange={setF('status')}>
+              <option value="">{t('partnerPortal.filters.all')}</option>
+              {STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {t(`partnerPortal.statuses.${st}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('partnerPortal.filters.ranking')}
+            <select value={filter.ranking} onChange={setF('ranking')}>
+              <option value="">{t('partnerPortal.filters.all')}</option>
+              <option value="none">{t('partnerPortal.rankings.none')}</option>
+              {RANKINGS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`partnerPortal.rankings.${k}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('partnerPortal.filters.from')}
+            <input type="date" value={filter.from} onChange={setF('from')} />
+          </label>
+          <label>
+            {t('partnerPortal.filters.to')}
+            <input type="date" value={filter.to} onChange={setF('to')} />
+          </label>
+        </div>
+      )}
       {data.dossiers.length === 0 ? (
-        <p className="business-empty">{t('partnerPortal.noFile')}</p>
+        <div className="business-empty">
+          <p>{t('partnerPortal.noFile')}</p>
+          <p className="inv-muted">{t('partnerPortal.noFileHelp')}</p>
+        </div>
+      ) : shownFiles.length === 0 ? (
+        <p className="business-empty">{t('partnerPortal.filters.none')}</p>
       ) : (
         <ul className="business-documents">
-          {data.dossiers.map((d) => (
+          {shownFiles.map((d) => (
             <li key={d.id} className="business-document">
               <div className="business-document-head">
                 <strong>{d.business.tradeName || d.business.name}</strong>
@@ -152,7 +224,19 @@ function Financer({ spaceId, run }) {
                 <span className="inv-muted">{formatDate(i18n.language, d.createdAt)}</span>
                 <span className="business-document-state">{t(`partnerPortal.statuses.${d.status}`)}</span>
                 {d.demandesOuvertes > 0 && <span className="inv-badge">{t('partnerPortal.openRequests', { n: d.demandesOuvertes })}</span>}
+                {d.echeance && <span className="inv-muted">{t('partnerPortal.dueOn', { date: formatDate(i18n.language, d.echeance) })}</span>}
               </div>
+              <label className="pilot-inline">
+                {t('partnerPortal.filters.ranking')}
+                <select value={d.ranking ?? ''} onChange={(e) => rank(d.id, e.target.value)}>
+                  <option value="">{t('partnerPortal.rankings.none')}</option>
+                  {RANKINGS.map((k) => (
+                    <option key={k} value={k}>
+                      {t(`partnerPortal.rankings.${k}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <Button type="button" variant="ghost" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
                 {open === d.id ? t('partnerPortal.hide') : t('partnerPortal.open')}
               </Button>
@@ -169,6 +253,7 @@ function File({ spaceId, id, run, onChange }) {
   const { t, i18n } = useTranslation();
   const file = useApi(`/fin/partenaire/espaces/${spaceId}/dossiers/${id}`);
   const [form, setForm] = useState({ kind: 'piece', body: '', dueAt: '' });
+  const [note, setNote] = useState({ target: 'dashboard', body: '' });
   const base = `/fin/partenaire/espaces/${spaceId}/dossiers/${id}`;
   const act = async (action, okKey) => {
     const done = await run(action, okKey);
@@ -231,6 +316,99 @@ function File({ spaceId, id, run, onChange }) {
             </li>
           )}
         </ul>
+      )}
+
+      {shared.scenarios && (
+        <>
+          <h3 className="pilot-subtitle">{t('partnerPortal.scenarios.title')}</h3>
+          {shared.scenarios.length === 0 ? (
+            <p className="inv-muted inv-note">{t('partnerPortal.scenarios.none')}</p>
+          ) : (
+            <div className="pilot-table-wrap">
+              <table className="pilot-table">
+                <thead>
+                  <tr>
+                    {['project', 'need', 'secured', 'missing', 'own', 'debt', 'grant', 'duration', 'monthly', 'flows', 'updated'].map((c) => (
+                      <th key={c}>{t(`partnerPortal.scenarios.cols.${c}`)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shared.scenarios.map((sc) => {
+                    const money = (v) => (v === null || v === undefined ? '—' : formatAmount(i18n.language, v, sc.devise));
+                    return (
+                      <tr key={sc.projet}>
+                        <th scope="row">
+                          {sc.projet}
+                          {sc.obsolete && (
+                            <span className="form-error" role="alert">
+                              {' '}
+                              {t('partnerPortal.scenarios.stale', { date: formatDate(i18n.language, sc.misAJour) })}
+                            </span>
+                          )}
+                        </th>
+                        <td>{money(sc.besoin)}</td>
+                        <td>{money(sc.securise)}</td>
+                        <td>{money(sc.manque)}</td>
+                        <td>{money(sc.apport)}</td>
+                        <td>{money(sc.dette)}</td>
+                        <td>{money(sc.aides)}</td>
+                        <td>{sc.dureeMois ? t('partnerPortal.scenarios.months', { n: sc.dureeMois }) : '—'}</td>
+                        <td>{money(sc.mensualite)}</td>
+                        <td>{sc.flux}</td>
+                        <td>{formatDate(i18n.language, sc.misAJour)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="inv-muted inv-note">{t('partnerPortal.scenarios.indicative')}</p>
+        </>
+      )}
+
+      <h3 className="pilot-subtitle">{t('partnerPortal.annotations.title')}</h3>
+      <p className="inv-muted inv-note">{t('partnerPortal.annotations.private')}</p>
+      {d.annotations.length > 0 && (
+        <ul className="trade-pieces">
+          {d.annotations.map((a) => (
+            <li key={a.id}>
+              <span>
+                <strong>{t(`partnerPortal.items.${a.cible}`, { defaultValue: a.cible })}</strong> · {formatDate(i18n.language, a.le)}
+                <br />
+                {a.texte}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.status !== 'closed' && (
+        <form
+          className="business-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (await act(() => api.post(`${base}/annotations`, { target: note.target, body: note.body.trim() }), 'partnerPortal.annotations.saved')) setNote((p) => ({ ...p, body: '' }));
+          }}
+        >
+          <label>
+            {fieldLabel(t('partnerPortal.annotations.target'))}
+            <select value={note.target} onChange={(e) => setNote((p) => ({ ...p, target: e.target.value }))}>
+              {ANNOTATION_TARGETS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`partnerPortal.items.${k}`, { defaultValue: k })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {fieldLabel(t('partnerPortal.annotations.body'))}
+            <textarea className="inv-preview" rows={2} value={note.body} onChange={(e) => setNote((p) => ({ ...p, body: e.target.value }))} maxLength={500} required />
+          </label>
+          <Button type="submit" variant="secondary">
+            {t('partnerPortal.annotations.add')}
+          </Button>
+        </form>
       )}
 
       <div className="inv-actions">

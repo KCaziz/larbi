@@ -352,3 +352,49 @@ describe('database rules', () => {
     await assert.rejects(create({ email: 'alice@example.com' }), 'duplicate address');
   });
 });
+
+// SRV-0016 / 0150 (2026-12-23): the history of consents is never overwritten.
+describe('history of consents', () => {
+  test('request, consent, withdrawal and a new request each add a line; the history is erased with the address', async () => {
+    const email = 'history@example.com';
+    await subscribe(email);
+    await post('/newsletter/confirm', { token: tokenIn(lastMailTo(email)) });
+    const stored = await row(email);
+    await post('/newsletter/unsubscribe', { token: makeToken('unsubscribe', stored.id) });
+    await rewindMailDelay(email);
+    await subscribe(email);
+
+    const kinds = async () => (await t.prisma.consentEvent.findMany({ where: { channel: 'newsletter', subjectId: stored.id }, orderBy: { createdAt: 'asc' } })).map((e) => e.kind);
+    assert.deepEqual(await kinds(), ['requested', 'given', 'withdrawn', 'requested']);
+
+    // Right to erasure: the address and its history go together.
+    const res = await t.request('DELETE', `/admin/newsletter/subscribers/${stored.id}`, { user: admin });
+    assert.equal(res.status, 204);
+    assert.deepEqual(await kinds(), []);
+  });
+});
+
+// IND-0478 (2026-12-23): the unsubscribe rate of the last 30 days.
+describe('unsubscribe rate', () => {
+  test('unsubscriptions of the period ÷ active subscribers at its start; no one active → no rate, never 0 %', async () => {
+    const { unsubscribeRate } = await import('../../src/controllers/admin/newsletter.controller.js');
+    const now = new Date();
+    const ago = (days) => new Date(now.getTime() - days * 86_400_000);
+    await t.prisma.newsletterSubscriber.deleteMany({});
+    assert.equal((await unsubscribeRate(now)).rate, null);
+    const make = (email, data) => t.prisma.newsletterSubscriber.create({ data: { email, status: 'confirmed', ...data } });
+    await make('a@x.test', { confirmedAt: ago(90) });
+    await make('b@x.test', { confirmedAt: ago(80) });
+    await make('c@x.test', { confirmedAt: ago(70) });
+    await make('d@x.test', { confirmedAt: ago(60), status: 'unsubscribed', unsubscribedAt: ago(10) });
+    await make('e@x.test', { confirmedAt: ago(50), status: 'unsubscribed', unsubscribedAt: ago(45) });
+    await make('f@x.test', { confirmedAt: ago(5) });
+    const stats = await unsubscribeRate(now);
+    // Active at the start (30 days ago): a, b, c, d (e had left already, f came later); one left since (d).
+    assert.equal(stats.startActive, 4);
+    assert.equal(stats.unsubscribed, 1);
+    assert.equal(stats.rate, 0.25);
+    const res = await t.request('GET', '/admin/newsletter/subscribers', { user: admin });
+    assert.equal(res.body.churn.rate, 0.25);
+  });
+});

@@ -31,6 +31,7 @@ model User {
   mfaPendingSecret     String?               @db.VarChar(255)
   mfaEnabledAt         DateTime?
   firmApiTokens        FinFirmApiToken[]     @relation("FirmApiTokens")
+  securityEvents       SecurityEvent[]
   signatures           FinSignature[]        @relation("Signatures")
   name                 String
   // 2026-12-12: first and last name, asked of every account (`name` is « Prénom Nom »).
@@ -2798,11 +2799,13 @@ model FinBusiness {
   allocationKeys       FinBusinessAllocationKey[]
   signatures           FinSignature[]
   auditAppointments    FinAuditAppointment[]
+  insuranceQuotes      FinInsuranceQuote[]
+  riskMapEntries       FinRiskMapEntry[]
+  ratioLimits          FinRatioLimit[]
+  actionPlan           FinBusinessAction[]
+  riskMapSetting       FinRiskMapSetting?
 
   @@index([userId])
-  insuranceQuotes FinInsuranceQuote[]
-  riskMapEntries  FinRiskMapEntry[]
-  riskMapSetting  FinRiskMapSetting?
   @@map("fin_businesses")
 }
 
@@ -3429,23 +3432,26 @@ model FinPartnerOffer {
 
 // P13-05, lot G: a request of an organisation to a partner (ECR-0161).
 model FinPartnerRequest {
-  id          String              @id @default(uuid())
+  id          String                 @id @default(uuid())
   businessId  String
-  business    FinBusiness         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business    FinBusiness            @relation(fields: [businessId], references: [id], onDelete: Cascade)
   offerId     String
-  offer       FinPartnerOffer     @relation(fields: [offerId], references: [id], onDelete: Restrict)
-  motive      String              @db.VarChar(300)
+  offer       FinPartnerOffer        @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  motive      String                 @db.VarChar(300)
   amount      Float?
-  currency    String?             @db.Char(3)
-  message     String?             @db.Text
+  currency    String?                @db.Char(3)
+  message     String?                @db.Text
   sharedItems Json
   consentAt   DateTime
-  status      String              @default("sent") @db.VarChar(12)
+  status      String                 @default("sent") @db.VarChar(12)
+  // R57-3 (ECR-0134): how the financer ranks the file in its own portfolio (null = not ranked yet).
+  ranking     String?                @db.VarChar(12)
   history     Json
   createdById String
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
   messages    FinPartnerMessage[]
+  annotations FinPartnerAnnotation[]
 
   @@index([businessId])
   @@index([offerId])
@@ -4126,17 +4132,21 @@ model FinLedgerLine {
 
 // A closed month (ECR-0248), reopened only with a reason.
 model FinLedgerPeriod {
-  id           String      @id @default(uuid())
-  businessId   String
-  business     FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  period       String      @db.Char(7)
-  status       String      @default("closed") @db.VarChar(8)
-  closedById   String
-  closedAt     DateTime
-  reopenReason String?     @db.VarChar(300)
-  reopenedById String?
-  reopenedAt   DateTime?
-  updatedAt    DateTime    @updatedAt
+  id              String      @id @default(uuid())
+  businessId      String
+  business        FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  period          String      @db.Char(7)
+  status          String      @default("closed") @db.VarChar(8)
+  closedById      String
+  closedAt        DateTime
+  reopenReason    String?     @db.VarChar(300)
+  reopenedById    String?
+  reopenedAt      DateTime?
+  // R57-6 (ECR-0348): the figures of the month as they stood when it was closed, with their fingerprint; closing again replaces them.
+  snapshot        Json?
+  snapshotHash    String?     @db.VarChar(64)
+  snapshotVersion Int         @default(0)
+  updatedAt       DateTime    @updatedAt
 
   @@unique([businessId, period])
   @@map("fin_ledger_periods")
@@ -5153,6 +5163,22 @@ model FinRegSubscription {
   updatedAt DateTime  @updatedAt
 
   @@map("fin_reg_subscriptions")
+}
+
+// SRV-0016 / 0038 / 0113 / 0150 (2026-12-23): the history of consents, never overwritten — a new
+// request after an unsubscription adds a line instead of erasing the previous dates. `channel` is
+// "newsletter" (subjectId = the subscriber) or "regwatch" (subjectId = the user); `kind` is
+// "requested", "given" or "withdrawn". Erased with the person (subscriber deleted, account deleted).
+model ConsentEvent {
+  id        String   @id @default(uuid())
+  channel   String   @db.VarChar(20)
+  subjectId String   @db.VarChar(191)
+  kind      String   @db.VarChar(12)
+  locale    String?  @db.VarChar(5)
+  createdAt DateTime @default(now())
+
+  @@index([channel, subjectId, createdAt])
+  @@map("consent_events")
 }
 
 // ECR-0299: the bulletins sent, and which rules they carried.
@@ -7037,18 +7063,18 @@ model FinOperationInsurance {
 
 // F3c: a cover of the catalogue of the insurers (PRT-008), kept by the administration with its source and date. FINCLUDIA sells no insurance.
 model FinInsuranceCover {
-  id          String               @id @default(uuid())
-  insurer     String               @db.VarChar(160)
-  product     String               @db.VarChar(160)
+  id          String              @id @default(uuid())
+  insurer     String              @db.VarChar(160)
+  product     String              @db.VarChar(160)
   guarantees  Json
   exclusions  Json
   premiumRate Float?
-  costNote    String?              @db.VarChar(300)
-  source      String               @db.VarChar(200)
-  sourceDate  DateTime             @db.Date
-  active      Boolean              @default(true)
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  costNote    String?             @db.VarChar(300)
+  source      String              @db.VarChar(200)
+  sourceDate  DateTime            @db.Date
+  active      Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
   quotes      FinInsuranceQuote[]
 
   @@map("fin_insurance_covers")
@@ -7077,20 +7103,20 @@ model FinInsuranceQuote {
 
 // F3a: a forwarder or a carrier invited on ONE operation (PRT-025, DRT-033): a link, no account; it ends with the shipment.
 model FinOperationGuest {
-  id           String                    @id @default(uuid())
+  id           String                   @id @default(uuid())
   operationId  String
-  operation    FinBusinessOperation      @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  operation    FinBusinessOperation     @relation(fields: [operationId], references: [id], onDelete: Cascade)
   // forwarder | carrier (CHECK)
-  role         String                    @db.VarChar(10)
-  name         String                    @db.VarChar(160)
-  organisation String?                   @db.VarChar(160)
-  email        String?                   @db.VarChar(190)
-  tokenHash    String                    @unique @db.VarChar(64)
+  role         String                   @db.VarChar(10)
+  name         String                   @db.VarChar(160)
+  organisation String?                  @db.VarChar(160)
+  email        String?                  @db.VarChar(190)
+  tokenHash    String                   @unique @db.VarChar(64)
   consentAt    DateTime
   expiresAt    DateTime
   revokedAt    DateTime?
   createdById  String?
-  createdAt    DateTime                  @default(now())
+  createdAt    DateTime                 @default(now())
   events       FinOperationGuestEvent[]
 
   @@index([operationId])
@@ -7151,3 +7177,164 @@ model FinRiskMapSetting {
   @@map("fin_risk_map_settings")
 }
 
+// test.txt E4 (2026-12-22) — ECR-0092 « Ratios de performance »: « Ratio franchit limite paramétrable : alerte ».
+// One optional lower and upper limit per ratio, set by the organisation itself — no universal threshold is supplied.
+model FinRatioLimit {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  ratio       String      @db.VarChar(40)
+  min         Float?
+  max         Float?
+  updatedById String?
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, ratio])
+  @@map("fin_ratio_limits")
+}
+
+// test.txt E6 (2026-12-22) — ECR-0317 « Plan des actions » (CFO): the actions typed or assigned by the members; the ones the
+// rules raise (cash in tension, ratio past its limit, critical risk) are computed live and never stored here.
+model FinBusinessAction {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  title       String      @db.VarChar(200)
+  detail      String?     @db.VarChar(500)
+  ownerUserId String?
+  dueAt       DateTime?
+  priority    String      @default("normal") @db.VarChar(8)
+  status      String      @default("open") @db.VarChar(10)
+  outcome     String?     @db.VarChar(300)
+  doneAt      DateTime?
+  version     Int         @default(1)
+  createdById String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([businessId, status, dueAt])
+  @@map("fin_business_actions")
+}
+
+// R56-11 (ECR-0054, 0056, 0065, 0071): the startup's learning loop — the customer
+// segments, the interviews and experiments that test them, the acquisition and
+// retention figures per channel, and the decisions taken from the evidence.
+model FinStartupSegment {
+  id         String   @id @default(uuid())
+  businessId String
+  name       String   @db.VarChar(120)
+  size       Int?
+  sizeSource String?  @db.VarChar(300)
+  needs      String?  @db.VarChar(500)
+  channel    String?  @db.VarChar(120)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("fin_startup_segments")
+}
+
+model FinStartupExperiment {
+  id              String   @id @default(uuid())
+  businessId      String
+  segmentId       String?
+  hypothesisId    String?
+  method          String   @db.VarChar(12)
+  participants    Int
+  criterion       String   @db.VarChar(300)
+  target          Float?
+  measured        Float?
+  observations    String?  @db.VarChar(1000)
+  proofDocumentId String?  @db.VarChar(191)
+  cost            Float?
+  heldAt          DateTime @db.Date
+  decision        String?  @db.VarChar(10)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([businessId])
+  @@index([segmentId])
+  @@map("fin_startup_experiments")
+}
+
+model FinStartupAcquisition {
+  id              String   @id @default(uuid())
+  businessId      String
+  period          String   @db.VarChar(7)
+  channel         String   @db.VarChar(80)
+  marketingBudget Float
+  newPayers       Int
+  clientsStart    Int
+  clientsLost     Int
+  clientMargin    Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([businessId, period, channel])
+  @@map("fin_startup_acquisitions")
+}
+
+model FinStartupDecision {
+  id           String    @id @default(uuid())
+  businessId   String
+  experimentId String?
+  milestoneId  String?
+  decision     String    @db.VarChar(500)
+  owner        String    @db.VarChar(120)
+  targetDate   DateTime? @db.Date
+  status       String    @default("open") @db.VarChar(8)
+  closedAt     DateTime?
+  closeNote    String?   @db.VarChar(300)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([businessId])
+  @@map("fin_startup_decisions")
+}
+
+// R56-12 (ECR-0015 « Paramètres et sécurité »): the access and security journal of an account — a sign-in, a changed password,
+// two-factor turned on or off, a changed e-mail, sessions closed, data exported. Kept with the account, erased with it. No
+// network address is kept: only what happened and when.
+model SecurityEvent {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String   @db.VarChar(24)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("security_events")
+}
+
+// R57-1 (ECR-0026 « Rentabilité par prestation », ECR-0197 « Rentabilité horaire », profession libérale): what one unit of a
+// service costs directly and takes in time. A service is an invoice line label; the key is its lowercase trimmed label.
+model FinBusinessServiceProfile {
+  id             String   @id @default(uuid())
+  businessId     String
+  label          String   @db.VarChar(200)
+  labelKey       String   @db.VarChar(200)
+  directCost     Int?
+  minutesPerUnit Float?
+  targetHourly   Int?
+  note           String?  @db.VarChar(300)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([businessId, labelKey])
+  @@map("fin_business_service_profiles")
+}
+
+// R57-3 (ECR-0135 « annoter »): a note the financer keeps on one figure or proof of a consented file. It stays on the financer's
+// side: the organisation does not read it.
+model FinPartnerAnnotation {
+  id        String            @id @default(uuid())
+  requestId String
+  request   FinPartnerRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  target    String            @db.VarChar(40)
+  body      String            @db.VarChar(500)
+  authorId  String
+  createdAt DateTime          @default(now())
+
+  @@index([requestId])
+  @@map("fin_partner_annotations")
+}

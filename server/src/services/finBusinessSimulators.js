@@ -124,6 +124,21 @@ export const BUSINESS_SIMULATORS = [
     },
   },
   {
+    // ECR-0030 / 0031 / 0125 (2026-12-23): a new equipment — own contribution, subsidy and credit, and what it brings back. A hypothesis:
+    // the rate and the gain are the person's, nothing is assumed.
+    code: 'equipmentFunding',
+    inputs: [['price', 'money'], ['downPayment', 'money'], ['subsidy', 'money'], ['annualRate', 'ratio'], ['months', 'months'], ['annualGain', 'money']],
+    run: ({ price, downPayment, subsidy, annualRate, months, annualGain }) => {
+      const financed = price - downPayment - subsidy;
+      if (financed < 0 || months <= 0) return [out('financed', 'money', null), out('monthlyPayment', 'money', null), out('creditCost', 'money', null), out('netCost', 'money', null), out('paybackMonths', 'months', null)];
+      const r = annualRate / 12;
+      const payment = financed === 0 ? 0 : r === 0 ? financed / months : (financed * r) / (1 - (1 + r) ** -months);
+      const interest = payment * months - financed;
+      const netCost = price - subsidy + interest;
+      return [out('financed', 'money', financed), out('monthlyPayment', 'money', payment), out('creditCost', 'money', interest), out('netCost', 'money', netCost), out('paybackMonths', 'months', annualGain > 0 ? netCost / (annualGain / 12) : null)];
+    },
+  },
+  {
     code: 'leaseVsBuy',
     inputs: [['price', 'money'], ['resaleValue', 'money'], ['leasePayment', 'money'], ['leaseMonths', 'months'], ['leaseResidual', 'money'], ['loanRate', 'ratio']],
     run: ({ price, resaleValue, leasePayment, leaseMonths, leaseResidual, loanRate }) => {
@@ -502,6 +517,7 @@ const MAPPING = [
   [/prix|tarif/i, 'pricing'],
   [/marge|prestation|mission|rentabilit|cabinet|productivité/i, 'serviceMargin'],
   [/revenu.*disponible|revenu libre/i, 'disposable'],
+  [/équipement|matériel/i, 'equipmentFunding'],
   [/investissement|récupération|van|rénov|énergétique|actualisation/i, 'payback'],
   [/rotation|stock|réapprovisionnement/i, 'stockTurnover'],
   [/trs|efficacité/i, 'oee'],

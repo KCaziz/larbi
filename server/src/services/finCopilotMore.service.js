@@ -1,5 +1,7 @@
 import { publicDashboards } from './finBusinessDashboards.service.js';
 import { businessDashboard, businessCashPlan } from './finBusiness.service.js';
+import { ratiosInAlert } from './finRatios.service.js';
+import { validationBoard } from './finStartupValidation.service.js';
 
 /**
  * test.txt E1 (2026-12-22) — the copilot of the professional spaces, from 8 closed questions to those of the client's
@@ -64,7 +66,42 @@ export const GO_INTENTS = [
 /** « Je suis perdu » and the like: the parts of the space, one click each — never a guess. */
 export const LOST_WORDS = ['perdu', 'je ne trouve pas', 'cette fonction', 'prochaine action', 'next action', 'aide', 'lost', 'help', 'can t find', 'ضائع', 'مساعدة'];
 
-export const MORE_INTENTS = [...INDICATOR_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
+// BOT-016 (test.txt E4): « Quels ratios se dégradent ? » — the ratios past the limits the organisation set. First, so that its words win over « ratios » of the reports.
+export const RATIO_INTENT = { intent: 'ratiosDegrading', words: ['ratios se degradent', 'ratio se degrade', 'ratios degrades', 'ratios deteriorating', 'which ratios', 'ratios worsening', 'نسب تتدهور'] };
+
+// BOT-052 « Où en est mon MVP ? » : the proofs accepted so far — hypotheses validated and milestones reached, as the start-up wrote them.
+export const MVP_INTENT = { intent: 'mvp', words: ['mon mvp', 'mvp', 'preuves acceptees', 'ou en est mon produit', 'where is my mvp', 'mvp progress', 'منتجي الأولي'] };
+
+// BOT-063 … BOT-086 (17_COPILOTE): the menu of each module. Asked by its name, the copilot does not guess a figure: it lists the parts
+// of the space (`tabs`) or the pages (`to`) that do the job, one click each; the screen only opens what the person's role reaches.
+// A module this application does not have (« Bourse Lab », the cohorts space) is absent: it is never answered with a made-up menu.
+export const MODULE_MENUS = [
+  { code: 'FAC', tabs: ['sales'], words: ['facturation professionnelle', 'module facturation', 'invoicing module', 'الفوترة المهنية'] },
+  { code: 'COM', tabs: ['accounting'], words: ['module comptabilite', 'accounting module', 'وحدة المحاسبة'] },
+  { code: 'ERP', tabs: ['stock', 'purchasing', 'production'], words: ['erp', 'gestion des stocks et achats', 'stocks et achats'] },
+  { code: 'PAY', tabs: ['payroll'], words: ['paie employeur', 'module paie', 'payroll module'] },
+  { code: 'RH', tabs: ['hr'], words: ['gestion rh', 'ressources humaines', 'human resources', 'الموارد البشرية'] },
+  { code: 'PRJ', tabs: ['projects'], words: ['module projets', 'gestion de projets', 'projects module', 'إدارة المشاريع'] },
+  { code: 'MIC', tabs: ['trade'], words: ['micro importation', 'micro import', 'micro importer', 'micro-import', 'الاستيراد المصغر'] },
+  { code: 'DIA', tabs: ['projects', 'patrimony'], words: ['diaspora projets', 'projet diaspora', 'espace diaspora', 'الجالية'] },
+  { code: 'FND', tabs: ['funding'], words: ['financement professionnel', 'professional financing', 'التمويل المهني'] },
+  { code: 'CFD', tabs: ['funding'], words: ['financement participatif', 'crowdfunding'] },
+  { code: 'COU', tabs: ['funding'], words: ['courtage', 'orientation financement', 'brokerage', 'السمسرة'] },
+  { code: 'CAB', to: '/cabinet', words: ['espace comptable', 'cabinet comptable', 'accountant space', 'فضاء المحاسب'] },
+  { code: 'EDU', to: '/formation', words: ['formations et progression', 'mes formations', 'training and progress', 'التكوين والتقدم'] },
+  { code: 'RGL', tabs: ['watch'], words: ['reglementation et veille', 'reglementation', 'regulation and watch', 'التنظيم والمراقبة'] },
+  { code: 'NWS', tabs: ['watch'], words: ['lettre d information', 'bulletin reglementaire', 'la newsletter', 'النشرة'] },
+  { code: 'RCH', tabs: ['tools'], words: ['recherche guidee', 'guided search', 'البحث الموجه'] },
+  { code: 'BOT', tabs: ['tools'], words: ['chatbot et copilote', 'le copilote', 'the copilot', 'المساعد'] },
+  { code: 'PLT', tabs: ['documents', 'tools'], words: ['plateforme et echanges', 'imports et echanges', 'platform and exchanges', 'المنصة والتبادل'] },
+  { code: 'LIB', tabs: ['steer', 'sales', 'reports'], words: ['espace liberal', 'profession liberale', 'liberal space'] },
+  { code: 'AE', tabs: ['steer', 'sales', 'reports'], words: ['espace auto entrepreneur', 'auto entrepreneur space', 'فضاء المقاول الذاتي'] },
+  { code: 'STP', tabs: ['validation', 'projects', 'steer'], words: ['espace startup', 'espace start up', 'startup space'] },
+  { code: 'CFO', tabs: ['steer', 'analytics', 'reports'], words: ['pilotage pme', 'pilotage pmi', 'pilotage financier', 'financial steering'] },
+];
+const MODULE_INTENTS = MODULE_MENUS.map((m) => ({ intent: `menu${m.code}`, words: m.words }));
+
+export const MORE_INTENTS = [RATIO_INTENT, MVP_INTENT, ...INDICATOR_INTENTS, ...MODULE_INTENTS, ...GO_INTENTS, { intent: 'lost', words: LOST_WORDS }, { intent: 'whoOwes', words: ['relancer', 'relance', 'qui doit', 'qui me doit', 'chase', 'who owes', 'من يدين لي'] }];
 
 /** Accents, punctuation and case removed: « Je n'ai pas… » and « je n ai pas » read the same. */
 export const plain = (text) =>
@@ -118,6 +155,15 @@ export async function answerMore(prisma, ctx, intent) {
     return answer;
   }
   if (intent === 'whoOwes') return whoOwes(prisma, ctx);
+  if (intent === 'mvp') {
+    // « Avancement preuves acceptées »: only what the organisation wrote; nothing written is said, never a 0 %.
+    if (!ctx.permissions.includes('validation.read')) return { intent, go: { tab: 'validation' } };
+    const { indicateurs: i } = await validationBoard(prisma, ctx);
+    return { intent, mvp: { hypotheses: i.hypotheses, validated: i.validees, milestones: i.jalons, reached: i.jalonsAtteints }, go: { tab: 'validation' } };
+  }
+  const menu = MODULE_MENUS.find((m) => `menu${m.code}` === intent);
+  if (menu) return { intent, module: menu.code, ...(menu.tabs ? { goMany: menu.tabs.map((tab) => ({ tab })) } : {}), ...(menu.to ? { goTo: menu.to } : {}) };
+  if (intent === 'ratiosDegrading') return { intent, ratiosAlert: await ratiosInAlert(prisma, ctx) };
   const go = GO_INTENTS.find((i) => i.intent === intent);
   if (go) return { intent, go: { tab: go.tab } };
   if (intent === 'lost') return { intent, goMany: ['sales', 'steer', 'accounting', 'documents', 'funding', 'reports'].map((tab) => ({ tab })) };

@@ -23,6 +23,18 @@ describe('lot F', () => {
     const call = await setUp();
     const loan = await call('POST', '/simulateurs/loan', { inputs: { principal: 100_000_000, annualRate: 0.06, months: 60 } });
     assert.equal(loan.body.outputs.find((o) => o.key === 'monthlyPayment').value, 1_933_280);
+    // ECR-0030 / 0031 / 0125: an equipment of 10 000 000 DA, 2 000 000 own contribution, 1 000 000 subsidy, the rest at 6 % over 60 months
+    // (7 000 000 → 135 329,61 per month, interest 1 119 776,64), bringing 3 000 000 a year.
+    const equipment = await call('POST', '/simulateurs/equipmentFunding', { inputs: { price: 1_000_000_000, downPayment: 200_000_000, subsidy: 100_000_000, annualRate: 0.06, months: 60, annualGain: 300_000_000 } });
+    const eq = (key) => equipment.body.outputs.find((o) => o.key === key).value;
+    assert.equal(eq('financed'), 700_000_000);
+    assert.equal(eq('monthlyPayment'), 13_532_961);
+    assert.equal(eq('creditCost'), 111_977_664);
+    assert.equal(eq('netCost'), 1_011_977_664);
+    assert.equal(Math.round(eq('paybackMonths') * 100) / 100, 40.48);
+    // Contribution and subsidy above the price: nothing to finance — not computable, never a negative credit.
+    const over = await call('POST', '/simulateurs/equipmentFunding', { inputs: { price: 100, downPayment: 80, subsidy: 50, annualRate: 0.06, months: 12, annualGain: 10 } });
+    assert.equal(over.body.outputs.find((o) => o.key === 'financed').value, null);
     const factoring = await call('POST', '/simulateurs/invoiceFinancing', { inputs: { eligible: 800_000_000, advanceRate: 0.8, feeRate: 0.01 } });
     assert.equal(factoring.body.outputs.find((o) => o.key === 'net').value, 632_000_000);
     const tax = await call('POST', '/simulateurs/regulatoryProvision', { inputs: { base: 1000 } });

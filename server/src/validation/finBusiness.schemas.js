@@ -871,7 +871,9 @@ export const guestDecisionSchema = z.object({ expenseId: z.string().uuid(), deci
 export const guestReportSchema = z.object({ status: z.enum(['conform', 'reserves', 'nonconform']), note: z.string().trim().max(500).nullish() }).strict();
 export const guestStatusSchema = z.object({ status: z.enum(['received', 'in_review', 'more_info', 'decided_outside']), note: z.string().trim().max(500).nullish() }).strict();
 
-export const searchQuerySchema = z.object({ q: z.string().trim().min(2).max(80) }).strict();
+// REC (2026-12-22): « type_objet » of the generic search contract — the kinds are the ones searchBusiness returns.
+export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding'];
+export const searchQuerySchema = z.object({ q: z.string().trim().min(2).max(80), type: z.enum(SEARCH_TYPES).optional() }).strict();
 
 export const copilotSchema = z
   .object({
@@ -1579,3 +1581,29 @@ export const carrierInviteSchema = z
   .strict();
 export const carrierMilestoneSchema = z.object({ milestone: z.enum(['pickup', 'departed', 'transit', 'customs', 'arrived', 'delivered']), occurredAt: partnerDay, note: z.string().trim().max(300).optional() }).strict();
 export const carrierProofFieldsSchema = z.object({ note: z.string().trim().max(300).optional() }).strict();
+
+// R57-1: what one unit of a service costs directly and takes in time (ECR-0026, ECR-0197).
+export const serviceProfileSchema = z
+  .object({
+    label: z.string().trim().min(1).max(200),
+    directCost: amount.nullable().optional(),
+    minutesPerUnit: z.number().finite().min(0).max(100000).nullable().optional(),
+    targetHourly: amount.nullable().optional(),
+    note: z.string().trim().max(300).optional().nullable(),
+  })
+  .strict();
+
+// R57-3: how the financer ranks a consented file (null removes the ranking), and a private note on one of its figures.
+export const partnerRankSchema = z.object({ ranking: z.enum(['prioritaire', 'a_etudier', 'en_attente', 'ecarte']).nullable() }).strict();
+export const partnerAnnotationSchema = z.object({ target: z.string().trim().min(1).max(40), body: z.string().trim().min(1).max(500) }).strict();
+
+// R57-5 (ECR-0358): the scenario of the cash an import needs — what is paid, what is expected and when (nothing is stored).
+export const importCashSchema = z
+  .object({
+    purchase: amount.refine((v) => v > 0, { message: 'The purchase price is positive' }),
+    costs: amount.optional(),
+    storageDays: z.number().int().min(0).max(730).optional(),
+    reserve: amount.optional(),
+    sales: z.array(z.object({ days: z.number().int().min(0).max(730), amount: amount.refine((v) => v > 0, { message: 'A sale is positive' }) }).strict()).max(24).optional(),
+  })
+  .strict();

@@ -122,4 +122,33 @@ describe('the answers', () => {
     assert.equal(unknown.intent, null);
     assert.ok(unknown.menu.length >= 8);
   });
+
+  // BOT-063 … BOT-086: the menu of a module, by its name — the parts of the space, or the page; never a figure.
+  test('a module asked by its name answers its menu; a module this application does not have answers the menu of questions', async () => {
+    const { ask } = await organisation('PUB-06');
+    const erp = await ask('ERP');
+    assert.equal(erp.module, 'ERP');
+    assert.deepEqual(erp.goMany.map((g) => g.tab), ['stock', 'purchasing', 'production']);
+    assert.equal((await ask('Facturation professionnelle')).module, 'FAC');
+    assert.equal((await ask('Gestion RH')).module, 'RH');
+    assert.equal((await ask('Espace comptable')).goTo, '/cabinet');
+    assert.equal((await ask('Formations et progression')).goTo, '/formation');
+    // « Bourse Lab » is not in this application: no made-up menu.
+    assert.equal((await ask('Bourse Lab')).intent, null);
+  });
+
+  // BOT-052: « Où en est mon MVP ? » — only what the start-up wrote.
+  test('the progress of the MVP: accepted proofs, or « nothing written », never a made-up percentage', async () => {
+    const { ask, call } = await organisation('PUB-04');
+    const empty = await ask('Où en est mon MVP ?');
+    assert.equal(empty.intent, 'mvp');
+    assert.deepEqual(empty.mvp, { hypotheses: 0, validated: 0, milestones: 0, reached: 0 });
+    assert.deepEqual(empty.go, { tab: 'validation' });
+    const made = await call('POST', '/validation/hypotheses', { kind: 'probleme', statement: 'Les artisans perdent du temps sur leurs devis' });
+    assert.equal(made.status, 201, JSON.stringify(made.body).slice(0, 300));
+    await call('PUT', `/validation/hypotheses/${made.body.hypothese?.id ?? made.body.id}`, { status: 'validee', result: 'Quinze artisans sur vingt le confirment' });
+    const after = await ask('Où en est mon MVP ?');
+    assert.equal(after.mvp.hypotheses, 1);
+    assert.equal(after.mvp.validated, 1);
+  });
 });

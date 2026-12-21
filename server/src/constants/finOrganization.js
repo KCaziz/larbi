@@ -151,6 +151,14 @@ export const PERMISSIONS = {
   'debt.write': ['owner', 'finance_manager', 'accountant_internal'],
   'riskmap.read': FINANCE_READERS,
   'riskmap.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // test.txt E4 / E6 (2026-12-22): the performance ratios and their limits; the plan of actions.
+  'ratios.read': FINANCE_READERS,
+  // ECR-0005 (2026-12-23): the centre where the data to correct is gathered — each group inside is read only with the role of its part.
+  'corrections.read': FINANCE_READERS,
+  'ratios.write': ['owner', 'finance_manager', 'accountant_internal'],
+  'actions.read': FINANCE_READERS,
+  'financingneed.read': FINANCE_READERS,
+  'actions.write': ['owner', 'finance_manager', 'accountant_internal', 'collaborator'],
   // R42-04 (2026-12-10): the auto-entrepreneur's formalities — read by its members, kept by those who run it.
   'formalities.read': FINANCE_READERS,
   'formalities.write': ['owner', 'finance_manager'],
@@ -188,6 +196,10 @@ export const MANDATE_SCOPE_OF = {
   'projectrisk.read': ['finance', 'documents'],
   'debt.read': ['finance'],
   'riskmap.read': ['finance'],
+  'ratios.read': ['finance'],
+  'corrections.read': ['finance'],
+  'actions.read': ['finance'],
+  'financingneed.read': ['finance'],
   'formalities.read': ['documents'],
   'crowdfunding.read': ['finance', 'documents'],
   'factoring.read': ['finance', 'documents'],

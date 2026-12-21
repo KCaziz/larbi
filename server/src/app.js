@@ -1,3 +1,4 @@
+import { versionHeaders } from './middleware/versionHeaders.js';
 import { watchRequests } from './services/techIncidents.service.js';
 import path from 'node:path';
 import express from 'express';
@@ -88,6 +89,8 @@ export function createApp() {
   });
   // The official categories in the reading language (X-Lang), 2026-12-03.
   app.use('/api/fin', categoryLanguage);
+  // If-Match / ETag on the objects that carry a version (SRV-0007, 2026-12-23).
+  app.use('/api/fin', versionHeaders);
   app.use('/api', routes);
 
   // Search engines (P12-06): the list of pages and the rules for crawlers.

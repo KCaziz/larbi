@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { DataCorrectionsPanel } from './DataCorrections.jsx';
 import { Calculator, MessageCircleQuestion, Scale, Search } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
@@ -30,7 +32,7 @@ const SUGGESTED = ['clientBalance', 'invoiceStatus', 'earned', 'cashNow', 'cashN
 // E1 (2026-12-22): the other closed questions, shown after the first eight and recognised in a typed question as well.
 const MORE_SUGGESTED = ['margin', 'runway', 'breakEven', 'bfr', 'threshold', 'provision', 'deadlines', 'forecast', 'whoOwes', 'goInvoice', 'goFinancing', 'goPassport', 'goReport', 'goClosing', 'lost'];
 // Where a search result opens.
-const TAB_OF = { document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools' };
+const TAB_OF = { document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', rule: 'watch' };
 
 function useFormat(currency) {
   const { t, i18n } = useTranslation();
@@ -50,6 +52,7 @@ export function ToolsSection({ business, can, onOpen }) {
   return (
     <>
       {readsFinance && <CopilotPanel business={business} onOpen={onOpen} />}
+      {can('corrections.read') && <DataCorrectionsPanel onOpen={onOpen} />}
       <SearchPanel onOpen={onOpen} />
       <SimulatorsPanel business={business} />
     </>
@@ -60,6 +63,7 @@ export function ToolsSection({ business, can, onOpen }) {
 
 function CopilotPanel({ business, onOpen }) {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
   const [error, setError] = useState(null);
@@ -80,6 +84,16 @@ function CopilotPanel({ business, onOpen }) {
     // E1: the questions that read the dashboards, list the invoices to chase or point to a part of the space.
     if (answer.indicators) return t(`business.tools.copilot.leads.${answer.intent}`);
     if (answer.rows) return t(answer.rows.length ? 'business.tools.copilot.leads.whoOwes' : 'business.tools.copilot.noneToChase');
+    if (answer.ratiosAlert) {
+      const r = answer.ratiosAlert;
+      if (!r.saisies) return t('business.tools.copilot.ratiosAnswer.noEntries');
+      if (!r.limitsSet) return t('business.tools.copilot.ratiosAnswer.noLimits');
+      if (r.enAlerte.length === 0) return t('business.tools.copilot.ratiosAnswer.none');
+      return t('business.tools.copilot.ratiosAnswer.list', { ratios: r.enAlerte.map((x) => t(`business.ratios.names.${x.id}`)).join(', ') });
+    }
+    // BOT-052: the proofs accepted so far; BOT-063 … 086: the menu of a module.
+    if (answer.mvp) return answer.mvp.hypotheses + answer.mvp.milestones === 0 ? t('business.tools.copilot.mvpEmpty') : t('business.tools.copilot.mvpAnswer', { ...answer.mvp });
+    if (answer.module) return t('business.tools.copilot.moduleLead', { module: t(`business.tools.copilot.modules.${answer.module}`) });
     if (answer.go || answer.goMany) return t(`business.tools.copilot.leads.${answer.intent}`);
     if (answer.needs) return t(`business.tools.copilot.needs.${answer.needs}`);
     const v = answer.values;
@@ -129,7 +143,7 @@ function CopilotPanel({ business, onOpen }) {
       </div>
       {error && <p className="form-error">{error}</p>}
       <div className="inv-filters">
-        {MORE_SUGGESTED.map((intent) => (
+        {[...MORE_SUGGESTED, ...(['PUB-06', 'PUB-07'].includes(business.publicKey) ? ['ratiosDegrading'] : []), ...(['PUB-03', 'PUB-04'].includes(business.publicKey) ? ['mvp'] : [])].map((intent) => (
           <button key={intent} type="button" className="inv-filter" onClick={() => ask({ intent, question })}>
             {t(`business.tools.copilot.questions.${intent}`)}
           </button>
@@ -177,6 +191,11 @@ function CopilotPanel({ business, onOpen }) {
               ))}
             </div>
           )}
+          {answer.goTo && (
+            <Button type="button" variant="secondary" onClick={() => navigate(answer.goTo)}>
+              {t('business.tools.copilot.openPage')}
+            </Button>
+          )}
           {answer.needs === 'client' && (
             <div className="inv-filters">
               {answer.options.map((c) => (
@@ -211,7 +230,8 @@ function SearchPanel({ onOpen }) {
     const timer = window.setTimeout(() => setDebounced(q.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [q]);
-  const results = useApi(debounced.length >= 2 ? `/fin/entreprise/recherche?q=${encodeURIComponent(debounced)}` : null);
+  const [kind, setKind] = useState('');
+  const results = useApi(debounced.length >= 2 ? `/fin/entreprise/recherche?q=${encodeURIComponent(debounced)}${kind ? `&type=${kind}` : ''}` : null);
   const rows = results.data?.resultats ?? [];
 
   return (
@@ -220,6 +240,14 @@ function SearchPanel({ onOpen }) {
         <Search size={18} aria-hidden="true" /> {t('business.tools.search.title')}
       </h2>
       <input id="business-search-input" className="tools-search" value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} placeholder={t('business.tools.search.placeholder')} aria-label={t('business.tools.search.title')} />
+      <select id="business-search-kind" value={kind} onChange={(e) => setKind(e.target.value)} aria-label={t('business.tools.search.kind')}>
+        <option value="">{t('business.tools.search.allKinds')}</option>
+        {Object.keys(TAB_OF).map((k) => (
+          <option key={k} value={k}>
+            {t(`business.tools.search.types.${k}`)}
+          </option>
+        ))}
+      </select>
       {debounced.length >= 2 &&
         (results.status === 'loading' && !results.data ? (
           <LoadingState />

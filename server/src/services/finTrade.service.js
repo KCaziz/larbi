@@ -29,7 +29,9 @@ export async function tradeReferences() {
       return { key, confirmed: value !== null, value };
     }),
   );
-  return { incoterms: INCOTERMS, versionIncoterms: INCOTERM_VERSION, piecesAttendues: REQUIRED_PIECES, reglesMicroImport: rules };
+  // D10 (RGL-0117): the exchange regulation is shown as the administrator wrote it, or « not published » — never computed from.
+  const exchange = await confirmedValue('RGL-0117');
+  return { incoterms: INCOTERMS, versionIncoterms: INCOTERM_VERSION, piecesAttendues: REQUIRED_PIECES, reglesMicroImport: rules, regleChange: { key: 'RGL-0117', confirmed: exchange !== null, value: exchange } };
 }
 
 async function findOperation(prisma, businessId, id) {

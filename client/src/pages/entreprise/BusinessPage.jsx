@@ -47,14 +47,23 @@ import { FirmsSection } from './Firms.jsx';
 import AuditAppointments from './AuditAppointments.jsx';
 import { WatchSection } from './Watch.jsx';
 import { StartupValidationSection } from './StartupValidation.jsx';
+import { StartupLabSection } from './StartupLab.jsx';
 import { RecurringSection } from './Recurring.jsx';
 import { CashSection } from './Cash.jsx';
 import { WorkingCapitalSection } from './WorkingCapital.jsx';
 import { InvestorsSection } from './Investors.jsx';
 import { DocumentsSection } from './Documents.jsx';
 import { ReportsSection } from './Reports.jsx';
+import { ExportCenterSection } from './ExportCenter.jsx';
+import { ErpCockpit, StartupCockpit, TrendsSection } from './Cockpits.jsx';
+import { ProfitabilitySection } from './Profitability.jsx';
+import { PracticeSetup } from './PracticeSetup.jsx';
+import { ImportCashSimulation } from './ImportCashSim.jsx';
 import { DebtSection } from './Debts.jsx';
 import { RiskMapSection } from './RiskMap.jsx';
+import { RatiosSection } from './Ratios.jsx';
+import { ActionPlanSection } from './ActionPlan.jsx';
+import { FinancingNeedSection } from './FinancingNeed.jsx';
 import { TransitionSection } from './Transition.jsx';
 import { BusinessModelSection, CapTableSection, ValuePropositionSection } from './StartupModel.jsx';
 import { StartupCreationPath } from './StartupCreation.jsx';
@@ -286,6 +295,17 @@ function BusinessSpace({ space }) {
           )}
           {/* ECR-0073 (2026-12-07): the cash register, at the top of the Micro-entreprise's home. */}
           {current === 'home' && can('cashbook.read') && <CashSection business={entreprise} can={can} run={run} />}
+          {/* R56-14 (ECR-0052, ECR-0264): the cockpit of the startup, the steering board of the ERP publics. */}
+          {current === 'home' && ['PUB-03', 'PUB-04'].includes(entreprise.publicKey) && can('finance.read') && (
+            <StartupCockpit currency={entreprise.currency} can={can} run={run} onOpen={(key) => tabs.includes(key) && setTab(key)} />
+          )}
+          {/* R57-2 (ECR-0020): the profile of the practice of a liberal profession, in five steps. */}
+          {current === 'home' && entreprise.publicKey === 'PUB-01' && can('tax.read') && (
+            <PracticeSetup business={entreprise} can={can} run={run} onOpen={(key) => tabs.includes(key) && setTab(key)} />
+          )}
+          {current === 'home' && ['PUB-05', 'PUB-06', 'PUB-07'].includes(entreprise.publicKey) && can('finance.read') && (
+            <ErpCockpit currency={entreprise.currency} onOpen={(key) => tabs.includes(key) && setTab(key)} />
+          )}
           {current === 'home' && entreprise.publicKey !== 'PUB-03' && (
             <>
               {/* La phrase qui cadre tout le reste, au-dessus des chiffres et
@@ -404,6 +424,8 @@ function BusinessSpace({ space }) {
 
           {/* P13-05, lot D: micro-import and international trade. */}
           {current === 'trade' && <TradeSection business={entreprise} can={can} run={run} />}
+          {/* R57-5 (ECR-0358): the cash an import needs, as a scenario apart from the real operations. */}
+          {current === 'trade' && can('trade.read') && <ImportCashSimulation currency={entreprise.currency} />}
 
           {/* R42 (2026-12-09): the projects are a space of their own (/projets); the former address leads there. */}
           {/* test.txt B1 (2026-12-16): the Projects tab is the project file itself, no longer a door to the project space. */}
@@ -415,6 +437,8 @@ function BusinessSpace({ space }) {
 
           {current === 'funding' && (
             <>
+              {/* test.txt E5 (2026-12-22): the diagnosis of the financial need (startups and PME). */}
+              {['PUB-03', 'PUB-04', 'PUB-06'].includes(entreprise.publicKey) && can('financingneed.read') && <FinancingNeedSection currency={entreprise.currency} />}
               <PartnersSection business={entreprise} can={can} run={run} />
               {/* Lot F bis: the financial passport (FAC-010) and the receivables to finance (FAC-011). */}
               {can('finance.read') && <PassportSection can={can} run={run} />}
@@ -455,6 +479,8 @@ function BusinessSpace({ space }) {
           {current === 'validation' && (
             <>
               <StartupValidationSection can={can} run={run} />
+              {/* R56-11: ECR-0054, ECR-0056, ECR-0065, ECR-0071. */}
+              <StartupLabSection can={can} run={run} currency={entreprise.currency} />
               {/* Lot S (2026-12-07): ECR-0057, ECR-0058, ECR-0209. */}
               <ValuePropositionSection can={can} run={run} />
               {/* test.txt B3: the 9-block canvas is the project file's, which takes up this value proposition. */}
@@ -473,11 +499,15 @@ function BusinessSpace({ space }) {
           {current === 'purchasing' && <ErpTab currency={entreprise.currency} can={can} showValues={readsFinance} run={run} />}
           {/* Lot Q, 2nd part (2026-12-06, public_cible 04/06/07): cost centres. */}
           {current === 'analytics' && <AnalyticsSection currency={entreprise.currency} can={can} run={run} />}
+          {/* test.txt E4 (2026-12-22): the performance ratios of the PME and the PMI. */}
+          {current === 'analytics' && ['PUB-06', 'PUB-07'].includes(entreprise.publicKey) && can('ratios.read') && <RatiosSection can={can} run={run} />}
           {/* Lot P (2026-12-06, public_cible 07_PMI): the PMI's production. */}
           {current === 'production' && <ProductionSection currency={entreprise.currency} canWrite={can('production.write')} showValues={readsFinance} run={run} />}
 
           {current === 'steer' && (
             <>
+              {/* test.txt E6 (2026-12-22): the plan of actions. */}
+              {can('actions.read') && <ActionPlanSection can={can} run={run} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
               <StatementsShortcut can={can} tabs={tabs} home={spaceByKey(space).home} />
               <CashPlanSection currency={entreprise.currency} canWrite={can('cash.write')} run={run} industrial={entreprise.publicKey === 'PUB-07'} />
               {/* ECR-0084 / ECR-0122 (2026-12-07): the working capital. */}
@@ -508,6 +538,11 @@ function BusinessSpace({ space }) {
           {/* 2026-12-20 (the client): the auto-entrepreneur's own management report, from its register and its calendar. */}
           {current === 'reports' && entreprise.publicKey === 'PUB-02' && <AeReport business={entreprise} onOpen={(key) => tabs.includes(key) && setTab(key)} />}
           {current === 'reports' && entreprise.publicKey !== 'PUB-02' && <ReportsSection business={entreprise} can={can} run={run} />}
+          {/* R56-13: ECR-0016, ECR-0189, ECR-0322, ECR-0349. */}
+          {current === 'reports' && entreprise.publicKey !== 'PUB-02' && can('finance.read') && <TrendsSection currency={entreprise.currency} />}
+          {/* R57-1 (ECR-0026, ECR-0197): the profitability of each service of a liberal profession. */}
+          {current === 'reports' && entreprise.publicKey === 'PUB-01' && can('reports.read') && <ProfitabilitySection currency={entreprise.currency} can={can} run={run} />}
+          {current === 'reports' && entreprise.publicKey !== 'PUB-02' && <ExportCenterSection business={entreprise} />}
           {/* test.txt C4 (2026-12-16): the official statements also from the reports, not only Comptabilité → États officiels. */}
           {current === 'reports' && can('ledger.read') && (
             <section aria-labelledby="reports-official">

@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { prisma } from '../config/prisma.js';
 import { env } from '../config/env.js';
 import { ARTICLE_STATUS } from '../constants/blog.js';
+import { recordConsent, eraseConsents } from './consentLog.service.js';
 import { mailAvailable, sendMail } from './mail.service.js';
 
 // Newsletter (P3-05). Double opt-in: nobody receives anything until the OWNER of the
@@ -105,6 +106,7 @@ export async function subscribe(email, locale) {
     });
   }
 
+  await recordConsent(prisma, 'newsletter', subscriber.id, 'requested', subscriber.locale);
   const texts = textsFor(subscriber.locale);
   await sendMail({ to: subscriber.email, subject: texts.subject, text: texts.body(confirmUrl(subscriber.id)) });
   await prisma.newsletterSubscriber.update({ where: { id: subscriber.id }, data: { lastEmailAt: new Date() } });
@@ -125,6 +127,7 @@ export async function confirm(token) {
       where: { id },
       data: { status: SUBSCRIBER_STATUS.CONFIRMED, confirmedAt: new Date() },
     });
+    await recordConsent(prisma, 'newsletter', id, 'given', subscriber.locale);
   }
   return true;
 }
@@ -137,12 +140,14 @@ export async function unsubscribe(token) {
   if (subscriber.status === SUBSCRIBER_STATUS.PENDING) {
     // Never consented: nothing to remember, the row is erased.
     await prisma.newsletterSubscriber.delete({ where: { id } });
+    await eraseConsents(prisma, 'newsletter', id);
   } else if (subscriber.status === SUBSCRIBER_STATUS.CONFIRMED) {
     // Kept as "unsubscribed" (address + date) so the choice is honoured later.
     await prisma.newsletterSubscriber.update({
       where: { id },
       data: { status: SUBSCRIBER_STATUS.UNSUBSCRIBED, unsubscribedAt: new Date() },
     });
+    await recordConsent(prisma, 'newsletter', id, 'withdrawn', subscriber.locale);
   }
   return true;
 }

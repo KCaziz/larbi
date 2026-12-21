@@ -3,6 +3,7 @@ import {
   getCompleteness,
   getConsents,
   getDevices,
+  getSecurity,
   getInventory,
   postDeleteAccount, getResetPreview, postReset,
   postDisconnectDevice,
@@ -25,6 +26,8 @@ router.get('/confiance/completude', asyncRoute(getCompleteness));
 router.get('/confiance/consentements', asyncRoute(getConsents));
 router.post('/confiance/consentements/retirer-partage', validateBody(withdrawSharingSchema), asyncRoute(postWithdrawSharing));
 router.get('/confiance/appareils', asyncRoute(getDevices));
+// R56-12 (ECR-0015): the access journal, the consents given, the profile to complete.
+router.get('/confiance/securite', asyncRoute(getSecurity));
 router.post('/confiance/appareils/deconnecter-autres', validateBody(sensitiveActionSchema), asyncRoute(postDisconnectOthers));
 router.post('/confiance/appareils/:id/deconnecter', validateBody(sensitiveActionSchema), asyncRoute(postDisconnectDevice));
 router.post('/confiance/export', validateBody(sensitiveActionSchema), asyncRoute(postExport));

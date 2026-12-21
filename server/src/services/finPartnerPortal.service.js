@@ -4,6 +4,7 @@ import { assertCohortPlace, cohortPlaces } from './finInstitutionSeats.service.j
 import { journal } from './finOrganization.service.js';
 import { businessCashPlan, businessDashboard } from './finBusiness.service.js';
 import { campaignView } from './finLotG.service.js';
+import { FUNDING_FAMILY, fundingPlan } from './finDiasporaView.service.js';
 
 /**
  * P13-05, lot I (2026-11-25) — the partners' and institutions' own space
@@ -97,7 +98,56 @@ export async function financerFiles(prisma, user, spaceId, { status } = {}) {
   return {
     dossiers: requests.map(({ messages, ...r }) => ({ ...r, demandesOuvertes: messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id)).length, echeance: messages.filter((m) => m.dueAt && !m.closedAt).map((m) => m.dueAt).sort()[0] ?? null })),
     delaiReponse: computed('E053', avg === null ? null : Math.round(avg * 10) / 10, { inputs: { demandes: all.filter((m) => m.kind === 'piece').length } }),
+    // R57-3 (ECR-0285): « taux de dossiers complets, SLA de suivi ». A file is complete when it has no request for a document
+    // still open; a request is late when its date has passed. With no file there is no rate (never 0 %).
+    synthese: pipeline(requests),
   };
+}
+
+const RANKINGS = ['prioritaire', 'a_etudier', 'en_attente', 'ecarte'];
+const SCENARIO_STALE_DAYS = 90;
+
+/** The pipeline of the consented files: how many, how many complete, how many with a document request past its date. */
+export function pipeline(requests, now = new Date()) {
+  const open = (messages) => messages.filter((m) => m.kind === 'piece' && !m.closedAt && !messages.some((x) => x.replyToId === m.id));
+  const complete = requests.filter((r) => open(r.messages).length === 0).length;
+  const late = requests.reduce((n, r) => n + open(r.messages).filter((m) => m.dueAt && new Date(m.dueAt) < now).length, 0);
+  return {
+    dossiers: requests.length,
+    complets: complete,
+    tauxComplets: requests.length ? Math.round((complete / requests.length) * 10000) / 10000 : null,
+    demandesEnRetard: late,
+    parClassement: Object.fromEntries(RANKINGS.map((k) => [k, requests.filter((r) => r.ranking === k).length])),
+    nonClasses: requests.filter((r) => !r.ranking).length,
+  };
+}
+
+/** ECR-0137: the scenarios the organisation gives — the funding plan of each project it shares — side by side. */
+async function scenariosOf(prisma, businessId, now = new Date()) {
+  const projects = await prisma.finBusinessProject.findMany({ where: { businessId, status: { not: 'archived' } }, include: { fundings: true }, orderBy: { name: 'asc' } });
+  return projects
+    .filter((p) => p.fundings.length > 0)
+    .map((p) => {
+      const plan = fundingPlan({ project: p, fundings: p.fundings, now });
+      const debts = p.fundings.filter((f) => (FUNDING_FAMILY[f.kind] ?? 'other') === 'debt');
+      const latest = p.fundings.reduce((d, f) => (new Date(f.updatedAt) > d ? new Date(f.updatedAt) : d), new Date(p.updatedAt));
+      return {
+        projet: p.name,
+        devise: p.currency,
+        besoin: plan.besoin,
+        securise: plan.securise,
+        manque: plan.manque?.resultat ?? null,
+        manqueSiTout: plan.manqueSiTout,
+        apport: plan.mix?.own?.montant ?? null,
+        dette: plan.mix?.debt?.montant ?? null,
+        aides: plan.mix?.grant?.montant ?? null,
+        dureeMois: debts.length ? Math.max(...debts.map((f) => f.durationMonths ?? 0)) || null : null,
+        mensualite: plan.mensualitesDette ?? null,
+        flux: (plan.calendrier ?? []).length,
+        misAJour: latest.toISOString().slice(0, 10),
+        obsolete: (now - latest) / DAY > SCENARIO_STALE_DAYS,
+      };
+    });
 }
 
 async function fileOf(prisma, spaceId, requestId) {
@@ -121,8 +171,11 @@ export async function financerFile(prisma, user, spaceId, requestId) {
     shared.documents = await prisma.finBusinessDocument.findMany({ where: { businessId: b.id, deletedAt: null, archivedAt: null, state: 'issued' }, select: { docType: true, kind: true, number: true, issuedAt: true, dueAt: true, amountExcl: true, taxAmount: true, currency: true }, orderBy: { issuedAt: 'desc' }, take: 100 });
   }
   if (items.includes('projects')) shared.projects = await prisma.finBusinessProject.findMany({ where: { businessId: b.id }, select: { name: true, nature: true, budget: true, currency: true, status: true } });
+  // ECR-0137: the scenarios come with the projects the organisation chose to share, nothing more.
+  if (items.includes('projects')) shared.scenarios = await scenariosOf(prisma, b.id);
+  const annotations = await prisma.finPartnerAnnotation.findMany({ where: { requestId, authorId: user.id }, orderBy: { createdAt: 'desc' } });
   const { business, ...rest } = request;
-  return { ...rest, organisation: { name: b.tradeName || b.name, wilaya: b.wilaya }, partage: shared };
+  return { ...rest, organisation: { name: b.tradeName || b.name, wilaya: b.wilaya }, partage: shared, annotations: annotations.map((a) => ({ id: a.id, cible: a.target, texte: a.body, le: a.createdAt })) };
 }
 
 export async function financerSetStatus(prisma, user, spaceId, requestId, { status, note }) {
@@ -136,6 +189,24 @@ export async function financerSetStatus(prisma, user, spaceId, requestId, { stat
     await journal(tx, { businessId: request.businessId, actorId: user.id, action: 'partner.status', objectType: 'partnerRequest', objectId: requestId, details: { status } });
     return updated;
   });
+}
+
+/** ECR-0134 « Classer »: the financer ranks the file in its own portfolio; the organisation does not see it. */
+export async function financerRank(prisma, user, spaceId, requestId, { ranking }) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  if (ranking !== null && !RANKINGS.includes(ranking)) throw new HttpError(422, 'Unknown ranking', { reason: 'invalidRanking' });
+  await fileOf(prisma, spaceId, requestId);
+  await prisma.finPartnerRequest.update({ where: { id: requestId }, data: { ranking } });
+  return { ranking };
+}
+
+/** ECR-0135 « Annoter »: a private note on a figure or a proof of the consented file. */
+export async function financerAnnotate(prisma, user, spaceId, requestId, { target, body }) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  if (request.status === 'closed') throw new HttpError(409, 'This request is closed', { reason: 'requestClosed' });
+  const note = await prisma.finPartnerAnnotation.create({ data: { requestId, target, body, authorId: user.id } });
+  return { id: note.id };
 }
 
 export async function financerMessage(prisma, user, spaceId, requestId, body) {

@@ -72,3 +72,15 @@ test('someone who paid can delete their account; the payment stays for the accou
   assert.equal(kept.amount, 100000);
   assert.equal(kept.user.name, 'Ancien membre');
 });
+
+// SRV-0150 (2026-12-23): the regulatory bulletin subscription and the history of its consents go with the person.
+test('the subscription to the regulatory bulletin and its consent history are erased with the account', async () => {
+  await t.prisma.finRegSubscription.create({ data: { userId: a.id, themes: ['fiscal'], email: true, consentAt: new Date() } });
+  await t.prisma.consentEvent.create({ data: { channel: 'regwatch', subjectId: a.id, kind: 'given' } });
+  await t.prisma.consentEvent.create({ data: { channel: 'regwatch', subjectId: b.id, kind: 'given' } });
+  assert.equal((await erase(a)).status, 200);
+  assert.equal(await t.prisma.finRegSubscription.count({ where: { userId: a.id } }), 0);
+  assert.equal(await t.prisma.consentEvent.count({ where: { subjectId: a.id } }), 0);
+  // Someone else's history is untouched.
+  assert.equal(await t.prisma.consentEvent.count({ where: { subjectId: b.id } }), 1);
+});

@@ -7,6 +7,7 @@ import { FINANCIAL_TABLES, liveFilter } from '../constants/finData.js';
 import { FIN_CONSENT_TEXTS } from '../constants/finPublics.js';
 import { COMPLETENESS_CHECKS, DELETION_POLICY } from '../constants/finTrust.js';
 import { SHAREABLE_KINDS } from '../constants/finSpace.js';
+import { eraseConsents } from './consentLog.service.js';
 import { eraseAccountReceipts } from './finMoney.service.js';
 import { myPayslips } from './finPayrollRun.service.js';
 import { normaliseSharing, updateMySharing } from './finSpace.service.js';
@@ -209,6 +210,8 @@ export async function deleteAccount(prisma, userId) {
     // A space where this person was alone goes with them: left behind, it
     // would keep their expenses with nobody able to see or delete them.
     await tx.finSpace.deleteMany({ where: { members: { some: { userId }, every: { userId } } } });
+    await tx.finRegSubscription.deleteMany({ where: { userId } });
+    await eraseConsents(tx, 'regwatch', userId);
     await tx.user.delete({ where: { id: userId } });
   });
   return { deleted: true, ...DELETION_POLICY };

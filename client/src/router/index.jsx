@@ -155,6 +155,7 @@ const appRoutes = {
             { path: 'parametres/premiers-pas/profil', lazy: lazyScreen(() => import('../pages/premiersPas/FirstStepPage.jsx'), { screen: 'profil' }) },
             { path: 'parametres/premiers-pas/premier-revenu', lazy: lazyScreen(() => import('../pages/premiersPas/FirstStepPage.jsx'), { screen: 'premier-revenu' }) },
             { path: 'parametres/premiers-pas/estimations', lazy: lazyPage(() => import('../pages/account/FinOnboardingPage.jsx')) },
+            { path: 'parametres/securite', lazy: lazyPage(() => import('../pages/parametres/SecurityPage.jsx')) },
             { path: 'parametres/confiance', lazy: lazyPage(() => import('../pages/trust/TrustCenterPage.jsx')) },
             { path: 'parametres/formations', lazy: lazyPage(() => import('../pages/account/MyFormationsPage.jsx')) },
             { path: 'parametres/paiements', lazy: lazyPage(() => import('../pages/account/MyPaymentsPage.jsx')) },

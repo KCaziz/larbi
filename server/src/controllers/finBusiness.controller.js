@@ -1,3 +1,7 @@
+import { simulateImportCash } from '../services/finImportCash.service.js';
+import { financerAnnotate, financerRank } from '../services/finPartnerPortal.service.js';
+import { practiceProfile } from '../services/finPractice.service.js';
+import { cockpit } from '../services/finCockpits.service.js';
 import { closeAeYear, reopenAeYear } from '../services/finAeClosing.service.js';
 import { officialStatements } from '../services/finLedgerOfficial.js';
 import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSmallEntity.service.js';
@@ -326,6 +330,19 @@ export async function postPayment(req, res) {
   res.status(201).json({ reglement: await createPayment(prisma, await resolve(req, 'payments.write'), req.params.id, req.body) });
 }
 
+export async function postImportCash(req, res) {
+  await resolve(req, 'trade.read');
+  res.json(simulateImportCash(req.body));
+}
+
+export async function getPracticeProfile(req, res) {
+  res.json(await practiceProfile(prisma, await resolve(req, 'tax.read')));
+}
+
+export async function getCockpit(req, res) {
+  res.json(await cockpit(prisma, await resolve(req, 'finance.read'), req.query));
+}
+
 export async function getDashboard(req, res) {
   res.json(await businessDashboard(prisma, await resolve(req, 'finance.read'), req.query));
 }
@@ -635,7 +652,7 @@ export async function deleteProjectGuest(req, res) {
 }
 
 export async function getSearch(req, res) {
-  res.json({ resultats: await searchBusiness(prisma, await resolve(req, 'org.read'), req.query.q) });
+  res.json({ resultats: await searchBusiness(prisma, await resolve(req, 'org.read'), req.query.q, req.query.type) });
 }
 
 export async function postCopilot(req, res) {
@@ -1021,6 +1038,14 @@ export async function postFinancerMessage(req, res) {
 
 export async function postFinancerMessageClose(req, res) {
   res.json({ message: await financerCloseMessage(prisma, req.user, req.params.id, req.params.sub, req.params.msg) });
+}
+
+export async function putFinancerRank(req, res) {
+  res.json(await financerRank(prisma, req.user, req.params.id, req.params.sub, req.body));
+}
+
+export async function postFinancerAnnotation(req, res) {
+  res.status(201).json(await financerAnnotate(prisma, req.user, req.params.id, req.params.sub, req.body));
 }
 
 export async function getInstitution(req, res) {

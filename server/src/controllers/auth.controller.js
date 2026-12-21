@@ -10,6 +10,7 @@ import { isSelectableAccountType } from '../services/accountTypes.service.js';
 import { PUBLIC_OF_ACCOUNT_TYPE } from '../constants/finPublicModules.js';
 import { profileKindOf } from '../constants/activityProfile.js';
 import { openSecret, sealSecret } from '../utils/secretBox.js';
+import { recordSecurity, secured } from '../services/securityLog.service.js';
 import { ensureOwnFirm, fullName, identityOf, needsProIdentity, saveProIdentity, assertIdentity } from '../services/userIdentity.service.js';
 import { openSolution, openSpace, solutionsOf, solutionsOfAccountType, spaceOfAccountType, spacesOf } from '../services/userSpaces.service.js';
 
@@ -115,6 +116,7 @@ export async function login(req, res, next) {
     }
 
     setSessionCookie(res, user.id, await createSession(prisma, user.id, req));
+    await recordSecurity(prisma, user.id, 'login').catch(() => null);
     res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
@@ -171,6 +173,8 @@ export async function updateMe(req, res, next) {
       if (err.code === 'P2002') throw new HttpError(409, 'Email already registered');
       throw err;
     }
+    // The OLD address is told: it is the one a thief of the account would not read.
+    if (email !== undefined && email !== req.user.email) await secured(prisma, user, 'emailChanged', { to: req.user.email });
     res.json({ user: await publicUser(user) });
   } catch (err) {
     next(err);
@@ -186,6 +190,7 @@ export async function changePassword(req, res, next) {
     // A changed password ends every OTHER session (P8-20): whoever knew the
     // old one, or held a stolen session, is signed out; this device stays.
     await revokeOtherSessions(prisma, req.user.id, req.sessionId ?? null);
+    await secured(prisma, req.user, 'passwordChanged');
     res.status(204).end();
   } catch (err) {
     next(err);
@@ -295,6 +300,7 @@ export async function postMfaEnable(req, res, next) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user.mfaPendingSecret || !verifyTotp(openSecret(user.mfaPendingSecret), req.body.code)) throw new HttpError(422, 'Invalid one-time code', { reason: 'mfaInvalid' });
     await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: sealSecret(openSecret(user.mfaPendingSecret)), mfaPendingSecret: null, mfaEnabledAt: new Date() } });
+    await secured(prisma, user, 'mfaEnabled');
     res.json({ mfa: true });
   } catch (err) {
     next(err);
@@ -311,6 +317,7 @@ export async function postMfaDisable(req, res, next) {
     const required = await prisma.finPartnerSpaceMember.count({ where: { userId: user.id, space: { active: true, requireMfa: true } } });
     if (required > 0) throw new HttpError(409, 'A firm you belong to requires it', { reason: 'mfaRequiredByFirm' });
     await prisma.user.update({ where: { id: user.id }, data: { mfaSecret: null, mfaPendingSecret: null, mfaEnabledAt: null } });
+    await secured(prisma, user, 'mfaDisabled');
     res.json({ mfa: false });
   } catch (err) {
     next(err);

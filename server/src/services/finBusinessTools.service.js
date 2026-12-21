@@ -1,4 +1,6 @@
 import { formulaCatalogue } from './finFormulas.js';
+import { searchOffers } from './finLotG.service.js';
+import { applicableRules } from './finRegWatch.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { WORKBOOK_SIMULATORS } from '../constants/finSimulatorCatalogue.js';
 import { BUSINESS_COMPARATORS, BUSINESS_SIMULATORS, classifyWorkbookSimulator, runSimulator, simulatorByCode } from './finBusinessSimulators.js';
@@ -68,7 +70,7 @@ function score(query, ...fields) {
   return best;
 }
 
-export async function searchBusiness(prisma, ctx, q) {
+export async function searchBusiness(prisma, ctx, q, type = null) {
   const query = fold(q);
   if (query.length < 2) return [];
   const can = (action) => ctx.permissions.includes(action);
@@ -105,8 +107,61 @@ export async function searchBusiness(prisma, ctx, q) {
     const risks = await prisma.finBusinessProjectRisk.findMany({ where: { businessId }, take: 1000 });
     for (const r of risks) push('risk', r, r.title, r.scope, r.scope);
   }
+  // test.txt REC (2026-12-22): what the organisation's own searches (16_RECHERCHES) looked for, each only for the roles that read it —
+  // « filtrage org/droits AVANT recherche ». Confidential documents, payroll and employees' personal data are never indexed here.
+  if (can('actions.read')) {
+    // REC-008 : tâches et alertes — les actions du plan, par intitulé, détail ou justification.
+    const actions = await prisma.finBusinessAction.findMany({ where: { businessId }, take: 1000 });
+    for (const a of actions) push('action', a, a.title, a.status, a.detail, a.outcome);
+  }
+  if (can('finance.read')) {
+    // REC-108 / REC-128 : règlements — par méthode, note ou référence de la source (jamais par montant).
+    const payments = await prisma.finBusinessPayment.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { document: { select: { number: true } } }, take: 2000 });
+    for (const p of payments) push('payment', p, p.document?.number ?? p.sourceRef ?? p.method ?? p.id.slice(0, 8), p.status, p.method, p.note, p.sourceRef);
+  }
+  if (can('ledger.read')) {
+    // REC-131 : journaux et écritures — par numéro ou libellé.
+    const entries = await prisma.finLedgerEntry.findMany({ where: { businessId }, orderBy: { date: 'desc' }, take: 2000 });
+    for (const e of entries) push('journalEntry', e, e.number, `${e.journal}|${e.status}`, e.label);
+  }
+  if (can('vault.read')) {
+    // REC-207 : recherche documentaire — les documents non confidentiels et actifs du coffre, par titre ou note.
+    const docs = await prisma.finBusinessVaultDoc.findMany({ where: { businessId, confidential: false, status: 'active' }, take: 1000 });
+    for (const d of docs) push('vaultDoc', d, d.title, d.docType, d.note);
+  }
+  if (can('production.read')) {
+    // REC-011 : production — les ordres de fabrication par numéro puis produit, les nomenclatures par produit.
+    const [orders, boms] = await Promise.all([
+      prisma.finBusinessWorkOrder.findMany({ where: { businessId }, take: 1000 }),
+      prisma.finBusinessBom.findMany({ where: { businessId }, take: 1000 }),
+    ]);
+    for (const o of orders) push('workOrder', o, o.number, o.status, o.product);
+    for (const b of boms) push('bom', b, b.product, b.status, b.note);
+  }
+  if (can('validation.read')) {
+    // REC-009 : segments et expérimentations — les hypothèses de la start-up, par énoncé, test ou résultat.
+    const hypotheses = await prisma.finBusinessHypothesis.findMany({ where: { businessId }, take: 1000 });
+    for (const h of hypotheses) push('hypothesis', h, h.statement, `${h.kind}|${h.status}`, h.test, h.result);
+  }
+  if (can('members.manage')) {
+    // REC-099 : équipe et invitations — par adresse ou rôle.
+    const members = await prisma.finOrganizationMember.findMany({ where: { businessId }, take: 500 });
+    for (const m of members) push('member', m, m.email, `${m.role}|${m.status}`, m.role);
+  }
   // REC-012 / REC-215 : les calculs du catalogue, par nom ou par code — des définitions, aucune donnée de l'organisation.
   for (const f of formulaCatalogue()) push('formula', { id: f.id }, f.nom, f.id, f.id.slice(4));
+  // CAL-0148 / CAL-0317 : the validated rules in force or to come that concern the organisation — by title, summary, reference, article or
+  // theme; the ones in force come first, an expired rule is never listed.
+  for (const { row, state } of await applicableRules(prisma, ctx.business)) {
+    const hit = score(query, row.title, row.summary, row.reference, row.article, row.theme);
+    if (hit > 0) results.push({ type: 'rule', id: row.id, title: row.title, subtitle: `${row.theme}|${state}`, score: hit + (state === 'inForce' ? 5 : 0) });
+  }
+  // REC-006 / REC-209 : the simulators of the catalogue, by name or public — definitions, no data of the organisation.
+  for (const s of WORKBOOK_SIMULATORS) push('simulator', { id: s.id }, s.name, s.publics, s.id);
+  // REC-007 / REC-210 : the verified offers of the partners (valid, for the public of the organisation) — by title, partner or
+  // description. Only what is declared: a result is never an agreement of the partner.
+  const offers = await searchOffers(prisma, { publicKey: ctx.business.publicKey ?? undefined });
+  for (const o of offers) push('financing', o, o.title, `${o.partnerName}|${o.partnerType}`, o.partnerName, o.description);
   // Projects: the ones the person reaches (CNV-14).
   const projects = await prisma.finBusinessProject.findMany({
     where: {
@@ -119,7 +174,10 @@ export async function searchBusiness(prisma, ctx, q) {
     const holdings = await prisma.finBusinessHolding.findMany({ where: { businessId, archivedAt: null } });
     for (const h of holdings) push('holding', h, h.label, `${h.country} · ${h.currency}`);
   }
-  return results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title)).slice(0, 30);
+  return results
+    .filter((r) => !type || r.type === type)
+    .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
+    .slice(0, 30);
 }
 
 // ---- copilot (17_COPILOTE, CNV-08) ---------------------------------------------------

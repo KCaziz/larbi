@@ -12,6 +12,7 @@ import { listSessions, revokeOtherSessions, revokeSession } from '../services/se
 import { assertCurrentPassword } from '../utils/reauth.js';
 import { HttpError } from '../utils/httpError.js';
 import { resetData, resetPreview } from '../services/finReset.service.js';
+import { recordSecurity, secured, securityOverview } from '../services/securityLog.service.js';
 
 // Trust and data centre (P6-19), screen C25.
 
@@ -49,17 +50,27 @@ export async function getDevices(req, res) {
 export async function postDisconnectDevice(req, res) {
   await assertCurrentPassword(req);
   if ((await revokeSession(prisma, req.user.id, req.params.id)) === 0) throw new HttpError(404, 'Device not found');
+  await secured(prisma, req.user, 'sessionsClosed');
   res.json({ deconnecte: true });
 }
 
 export async function postDisconnectOthers(req, res) {
   await assertCurrentPassword(req);
-  res.json({ deconnectes: await revokeOtherSessions(prisma, req.user.id, req.sessionId ?? null) });
+  const closed = await revokeOtherSessions(prisma, req.user.id, req.sessionId ?? null);
+  if (closed > 0) await secured(prisma, req.user, 'sessionsClosed');
+  res.json({ deconnectes: closed });
 }
 
 export async function postExport(req, res) {
   await assertCurrentPassword(req);
-  res.json(await exportAccountData(prisma, req.user.id));
+  const data = await exportAccountData(prisma, req.user.id);
+  await recordSecurity(prisma, req.user.id, 'dataExported');
+  res.json(data);
+}
+
+// R56-12 (ECR-0015): the access journal, the consents given and the profile to complete.
+export async function getSecurity(req, res) {
+  res.json(await securityOverview(prisma, req.user));
 }
 
 // P11-01: what each part holds, then the erasure (password and consent).

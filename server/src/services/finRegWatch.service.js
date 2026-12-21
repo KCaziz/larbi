@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { REG_EDITABLE, REG_THEMES, REG_UPCOMING_DAYS } from '../constants/finRegWatch.js';
 import { spaceOfPublic } from '../constants/userSpaces.js';
 import { HttpError } from '../utils/httpError.js';
+import { recordConsent } from './consentLog.service.js';
 import { createNotification } from './finNotification.service.js';
 import { mailAvailable, sendMail } from './mail.service.js';
 
@@ -479,6 +480,16 @@ export async function watchOf(prisma, ctx, user) {
 }
 
 /**
+ * test.txt MES / CAL-0148, CAL-0317 (2026-12-23): the rules a search may present — published, concerning the organisation
+ * (or not decidable yet: the profile is incomplete) and never expired. An expired rule is never shown as applicable.
+ */
+export async function applicableRules(prisma, business) {
+  const today = startOfToday();
+  const rows = await prisma.finRegRule.findMany({ where: { status: 'published', OR: [{ effectiveTo: null }, { effectiveTo: { gte: today } }] }, orderBy: [{ effectiveFrom: 'desc' }, { publishedAt: 'desc' }], take: 500 });
+  return rows.filter((row) => impactOn(row, business)).map((row) => ({ row, state: stateOf(row, today), impact: impactOn(row, business) }));
+}
+
+/**
  * R25 (2026-12-02): the public page of the watch — the published rules in
  * force or coming, with their text, dates and official source. Who they
  * concern exactly is said inside each organisation's space.
@@ -528,7 +539,11 @@ export async function setSubscription(prisma, user, { themes, email, consent }) 
   // ECR-0298: no email without the consent, given here and dated.
   if (email && consent !== true) throw new HttpError(422, 'Consent is required to receive emails', { reason: 'consentRequired' });
   const data = { themes, email, consentAt: email ? new Date() : null };
+  const before = await prisma.finRegSubscription.findUnique({ where: { userId: user.id }, select: { email: true } });
   await prisma.finRegSubscription.upsert({ where: { userId: user.id }, update: data, create: { userId: user.id, ...data } });
+  // SRV-0150: the history keeps every consent given or withdrawn, whatever the current state.
+  if (email && !before?.email) await recordConsent(prisma, 'regwatch', user.id, 'given');
+  else if (!email && before?.email) await recordConsent(prisma, 'regwatch', user.id, 'withdrawn');
   return subscriptionOf(prisma, user);
 }
 

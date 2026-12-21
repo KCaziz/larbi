@@ -68,3 +68,14 @@ describe('E9 — indicateurs de gestion transversaux', () => {
     assert.ok(res.status === 403 || res.status === 404 || res.status === 400, String(res.status));
   });
 });
+
+describe('IND — commandes livrées, paie et coût à terminaison', () => {
+  test('without any data the new indicators are « non calculé », never 0', async () => {
+    const { call } = await setUp();
+    const figures = byKey(await call('GET', '/indicateurs-gestion'));
+    for (const key of ['commandesLivrees', 'assietteCotisable', 'cotisationSalariale', 'cotisationPatronale', 'coutATerminaison']) {
+      assert.ok(key in figures, key);
+      assert.equal(figures[key].resultat, null, key);
+    }
+  });
+});

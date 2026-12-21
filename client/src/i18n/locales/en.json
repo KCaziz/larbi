@@ -872,7 +872,8 @@
         "social": "Social contributions",
         "import": "Micro-importing and customs",
         "payroll": "Payroll",
-        "accounting": "Accounting"
+        "accounting": "Accounting",
+        "exchange": "Exchange regulation"
       },
       "params": {
         "PARM-002": {
@@ -946,6 +947,9 @@
         },
         "FISC-004": {
           "name": "IFU late surcharges"
+        },
+        "RGL-0117": {
+          "name": "Exchange regulation: operations and foreign-currency accounts"
         }
       },
       "proposedBelow": "Value proposed in your reference document: filled in below, to check."
@@ -1370,7 +1374,8 @@
         "recipients_one": "{{count}} confirmed recipient in total.",
         "recipients_other": "{{count}} confirmed recipients in total.",
         "noArticles": "No published article to send."
-      }
+      },
+      "churn": "Unsubscribe rate ({{days}} days)"
     },
     "lines": {
       "add": "Add",
@@ -6596,7 +6601,12 @@
       },
       "ifuMicro": "Micro-import IFU (0.5% at clearance)",
       "tripCeiling": "The goods of this trip exceed 1,800,000 DA, the micro-import limit.",
-      "officialStale": "This official rate is {{days}} days old: check it before using it."
+      "officialStale": "This official rate is {{days}} days old: check it before using it.",
+      "exchangeRule": {
+        "title": "Exchange regulation",
+        "notPublished": "Rule not published: check with your bank or the Bank of Algeria before any operation.",
+        "note": "FINCLUDIA transfers no funds and computes nothing from this rule."
+      }
     },
     "dia": {
       "projectsTitle": "Projects followed from abroad",
@@ -6866,7 +6876,9 @@
           "lost": "I am lost",
           "goCredit": "Business loan and capacity",
           "goLeasing": "Leasing, ijara and murabaha",
-          "goStockPlace": "Warehouses and stockouts"
+          "goStockPlace": "Warehouses and stockouts",
+          "ratiosDegrading": "Which ratios are getting worse?",
+          "mvp": "Where is my MVP?"
         },
         "needs": {
           "client": "Which client do you mean?",
@@ -6922,13 +6934,48 @@
           "lost": "Here are the parts of your space. Choose the one that matches what you want to do.",
           "goCredit": "The business loan and repayment capacity are in the Financing part.",
           "goLeasing": "Leasing, ijara and murabaha are compared in the Financing part.",
-          "goStockPlace": "Warehouses, stock levels and stockouts are in the Stock part."
+          "goStockPlace": "Warehouses, stock levels and stockouts are in the Stock part.",
+          "mvp": "Your progress is in the \"Validation\" part."
         },
         "open": "Open “{{part}}”",
         "notFollowed": "This figure is not followed in your space for now.",
         "noneToChase": "No overdue invoice to chase.",
         "forecastTension": "Your cash turns negative in week {{week}}; the lowest point is {{lowest}}.",
-        "forecastOk": "Your cash stays positive over the 13 weeks."
+        "forecastOk": "Your cash stays positive over the 13 weeks.",
+        "ratiosAnswer": {
+          "noEntries": "No validated entry: the ratios cannot be computed.",
+          "noLimits": "You have set no limit: set them in Performance, Performance ratios.",
+          "none": "No ratio is past your limits.",
+          "list": "These ratios are past the limits you set: {{ratios}}. Open the ratios page to see their calculations."
+        },
+        "moduleLead": "These are the parts of the space for \"{{module}}\". Each one opens if your role can reach it.",
+        "openPage": "Open the page",
+        "mvpAnswer": "Accepted proofs: {{validated}} hypothesis(es) validated out of {{hypotheses}}, {{reached}} milestone(s) reached out of {{milestones}}.",
+        "mvpEmpty": "No hypothesis or milestone is entered yet: the progress of your MVP cannot be computed.",
+        "modules": {
+          "FAC": "Professional invoicing",
+          "COM": "Accounting",
+          "ERP": "Stock, purchasing and production",
+          "PAY": "Employer payroll",
+          "RH": "HR management",
+          "PRJ": "Projects",
+          "MIC": "Micro-import",
+          "DIA": "Diaspora projects",
+          "FND": "Professional financing",
+          "CFD": "Crowdfunding",
+          "COU": "Brokerage and guidance",
+          "CAB": "Accountant space",
+          "EDU": "Training and progress",
+          "RGL": "Regulation and watch",
+          "NWS": "Newsletter",
+          "RCH": "Guided search",
+          "BOT": "Chatbot and copilot",
+          "PLT": "Platform and exchanges",
+          "LIB": "Professional (liberal) space",
+          "AE": "Self-employed space",
+          "STP": "Start-up space",
+          "CFO": "SME steering"
+        }
       },
       "search": {
         "title": "Search",
@@ -6945,8 +6992,21 @@
           "purchaseOrder": "Purchase order",
           "salesOrder": "Sales order",
           "risk": "Risk",
-          "formula": "Calculation"
-        }
+          "formula": "Calculation",
+          "action": "Action",
+          "payment": "Payment",
+          "journalEntry": "Journal entry",
+          "vaultDoc": "Vault document",
+          "workOrder": "Work order",
+          "bom": "Bill of materials",
+          "hypothesis": "Hypothesis",
+          "member": "Member or invitation",
+          "simulator": "Simulator",
+          "financing": "Financing offer",
+          "rule": "Regulatory rule"
+        },
+        "kind": "Kind of item",
+        "allKinds": "All kinds"
       },
       "sim": {
         "title": "Simulators and comparators",
@@ -7021,7 +7081,8 @@
         "absenteeism": "Absenteeism",
         "payrollGrossToNet": "Payroll: gross to net",
         "payrollBudget": "Payroll budget",
-        "hiringPlan": "Cost of a hiring plan"
+        "hiringPlan": "Cost of a hiring plan",
+        "equipmentFunding": "Equipment: contribution, subsidy and credit"
       },
       "simHelp": {
         "disposable": "What is really left once expenses, coming charges and the reserve are paid.",
@@ -7204,7 +7265,10 @@
         "averageGross": "Average gross salary",
         "hires": "Hires",
         "grossSalary": "Gross salary",
-        "monthsInPost": "Months in post over the period"
+        "monthsInPost": "Months in post over the period",
+        "downPayment": "Own contribution",
+        "subsidy": "Subsidy or aid",
+        "annualGain": "Expected annual gain"
       },
       "out": {
         "freeIncome": "Disposable income",
@@ -7308,7 +7372,11 @@
         "monthlyMass": "Monthly payroll",
         "periodMass": "Payroll over the period",
         "monthlyCostPerHire": "Monthly cost per hire",
-        "hiringCost": "Total cost of the hires"
+        "hiringCost": "Total cost of the hires",
+        "financed": "Amount to finance",
+        "creditCost": "Cost of the credit",
+        "netCost": "Net cost of the equipment",
+        "paybackMonths": "Payback time"
       },
       "comparators": {
         "equipmentFinancing": "Equipment: cash, loan or lease",
@@ -8936,7 +9004,10 @@
           "payroll": "the {{number}} payroll",
           "import": "import operation {{number}}"
         }
-      }
+      },
+      "snapshot": "Snapshot v{{version}}: result {{result}}, cash {{cash}} · fingerprint {{hash}}",
+      "snapshotDiff": "change since {{period}}: result {{result}}, cash {{cash}}",
+      "snapshotNoPrev": "no closed previous month to compare"
     },
     "staff": {
       "timeTitle": "Working time",
@@ -11971,7 +12042,14 @@
         "qualiteDonnees": "Data quality",
         "annuiteCredit": "Constant loan annuity",
         "etp": "Full-time equivalents",
-        "portefeuilleMissions": "Missions in progress"
+        "portefeuilleMissions": "Missions in progress",
+        "commandesLivrees": "Orders delivered",
+        "assietteCotisable": "Contribution base",
+        "cotisationSalariale": "Employee contributions",
+        "cotisationPatronale": "Employer contributions",
+        "coutATerminaison": "Portfolio estimate at completion",
+        "surcoutEngage": "Committed overrun of the portfolio",
+        "investissementPaye": "Cash paid on investments"
       },
       "how": {
         "actionsDecidees": "Actions completed ÷ actions due in the risk-control plans.",
@@ -11980,7 +12058,205 @@
         "qualiteDonnees": "Mean of file completeness, freshness and compliance.",
         "annuiteCredit": "Capital × rate ÷ [1 − (1 + rate)^−n], sum of the active loans with a rate.",
         "etp": "Sum of the activity rates of active employees.",
-        "portefeuilleMissions": "Number of active projects; the weighted progress is in the detail."
+        "portefeuilleMissions": "Number of active projects; the weighted progress is in the detail.",
+        "commandesLivrees": "Delivered orders ÷ accepted orders.",
+        "assietteCotisable": "Sum of the contribution bases of the latest validated payroll run.",
+        "cotisationSalariale": "Sum of the employee contributions of the latest validated payroll run.",
+        "cotisationPatronale": "Sum of the employer contributions of the latest validated payroll run.",
+        "coutATerminaison": "Sum of the estimates at completion of the active projects in the organisation's currency.",
+        "surcoutEngage": "Costs committed or incurred minus the reference budgets of the active projects in the organisation's currency. A positive result is an overrun.",
+        "investissementPaye": "Expenses of the active projects actually paid, in the organisation's currency, kept apart from what is committed."
+      }
+    },
+    "ratios": {
+      "title": "Performance ratios",
+      "intro": "Each ratio is computed from the validated entries of the books, with its numerator, its denominator and its value at the end of the previous year. Set your own limits: a ratio past them is flagged.",
+      "noEntries": "No validated entry: nothing is computed. Validate entries in the accounting.",
+      "provisional": "Provisional result: some entries are still drafts or the books follow provisional rules.",
+      "noReference": "No sector reference is supplied: only your own limits serve as a benchmark.",
+      "notComputed": "not computable",
+      "days": "{{count}} d",
+      "years": "{{count}} yrs",
+      "families": {
+        "liquidity": "Liquidity",
+        "solvency": "Solvency",
+        "debt": "Debt coverage",
+        "margins": "Margins",
+        "profitability": "Profitability",
+        "cashCycle": "Cash cycle"
+      },
+      "names": {
+        "currentRatio": "Current ratio",
+        "immediateLiquidity": "Immediate liquidity",
+        "quickRatio": "Quick ratio",
+        "autonomy": "Financial autonomy",
+        "gearing": "Gearing",
+        "debtToEbitda": "Borrowings / EBITDA",
+        "grossMargin": "Trading margin",
+        "ebitdaMargin": "EBITDA margin",
+        "netMargin": "Net margin",
+        "roe": "Return on equity",
+        "roa": "Return on assets",
+        "dso": "Customer payment period",
+        "dpo": "Supplier payment period",
+        "dio": "Stock holding period"
+      },
+      "formulas": {
+        "currentRatio": "Current assets ÷ short-term debts",
+        "immediateLiquidity": "Cash ÷ short-term debts",
+        "quickRatio": "(Receivables + cash) ÷ short-term debts",
+        "autonomy": "Equity ÷ total liabilities",
+        "gearing": "Borrowings ÷ equity",
+        "debtToEbitda": "Borrowings ÷ EBITDA, in years",
+        "grossMargin": "Trading margin ÷ sales",
+        "ebitdaMargin": "EBITDA ÷ sales",
+        "netMargin": "Net result ÷ sales",
+        "roe": "Net result ÷ equity",
+        "roa": "Net result ÷ total assets",
+        "dso": "Receivables ÷ sales × days covered",
+        "dpo": "Payables ÷ consumption × days covered",
+        "dio": "Stocks ÷ consumption × days covered"
+      },
+      "parts": "Numerator {{numerator}} · denominator {{denominator}}",
+      "history": "At {{date}}: {{value}}",
+      "reasons": {
+        "denominatorNotPositive": "The denominator is zero or negative: the ratio has no meaning.",
+        "windowTooLong": "The entries cover more than a year: a number of days would be wrong."
+      },
+      "alert": {
+        "below": "below your lower limit",
+        "above": "above your upper limit"
+      },
+      "min": "Lower limit",
+      "max": "Upper limit",
+      "limitSave": "Save the limits",
+      "limitSaved": "Limits saved."
+    },
+    "actions": {
+      "title": "Plan of actions",
+      "intro": "The actions typed or assigned to the members, and those the rules raise from your own figures. A finished or cancelled action keeps its justification.",
+      "kpi": {
+        "open": "Open actions",
+        "late": "Late",
+        "noOwner": "No owner"
+      },
+      "raisedTitle": "Raised by your figures",
+      "raised": {
+        "cashTension": "Cash is insufficient in week {{week}} of the forecast.",
+        "ratioAlert": "The ratio « {{ratio}} » is past your limit.",
+        "criticalRisk": "Critical risk with no action plan: {{title}}.",
+        "riskReviewLate": "Review overdue: {{title}}."
+      },
+      "open": "Open",
+      "empty": "No action yet. Add the first one: a title, an owner and a due date are enough.",
+      "status": {
+        "open": "open",
+        "done": "done",
+        "cancelled": "cancelled"
+      },
+      "priorities": {
+        "low": "low priority",
+        "normal": "normal priority",
+        "high": "high priority"
+      },
+      "noOwner": "No owner",
+      "due": "due {{date}}",
+      "lateTag": "late",
+      "outcome": "Justification (required to finish or cancel)",
+      "markDone": "Mark as done",
+      "cancel": "Cancel",
+      "assign": "Assign to…",
+      "add": "Add an action",
+      "save": "Save the action",
+      "saved": "Action added.",
+      "updated": "Action updated.",
+      "f": {
+        "title": "Title",
+        "detail": "Detail",
+        "owner": "Owner",
+        "due": "Due date",
+        "priority": "Priority"
+      }
+    },
+    "need": {
+      "title": "Financial need diagnosis",
+      "intro": "From your 13-week cash plan: the need is the lowest point below zero, plus the safety margin you choose. Nothing is stored and no granting is predicted.",
+      "noNeed": "Not chosen yet",
+      "needs": {
+        "receivable": "An invoice to collect",
+        "stock": "A stock",
+        "capex": "Equipment or a machine",
+        "growth": "Growth or a project",
+        "cashGap": "A cash gap"
+      },
+      "f": {
+        "need": "What the need is for",
+        "months": "Horizon (months)",
+        "margin": "Safety margin (%)",
+        "growth": "Growth spending to fund on top ({{currency}})",
+        "rate": "Annual rate of an offer received (%)",
+        "valuation": "Pre-money valuation ({{currency}})"
+      },
+      "incomplete": "Incomplete result.",
+      "reasons": {
+        "noCashPlan": "No plan: first create a budget and enter a cash balance.",
+        "horizonMissing": "Give the horizon in months to compare the solutions.",
+        "marginOutOfRange": "The margin must be between 0 and 100 %.",
+        "growthNegative": "The growth amount cannot be negative."
+      },
+      "action": "Action: cash becomes insufficient in week {{week}} of the forecast, before a financing could be raised.",
+      "kpi": {
+        "gross": "Gross need (lowest point)",
+        "margin": "Safety margin",
+        "operating": "Operating need",
+        "growth": "Growth spending",
+        "total": "Total to raise"
+      },
+      "noMargin": "no margin chosen",
+      "notComputed": "not computed",
+      "questions": "Choose what the need is for to see the plausible solutions.",
+      "familiesTitle": "Solutions to examine",
+      "instalment": "Estimated instalment: {{amount}}",
+      "disclaimer": "This diagnosis is a starting point: it does not predict the granting of a financing and is not an offer.",
+      "cashOut": "According to your cash plan, cash goes below zero from {{date}} (in {{days}} days).",
+      "cashOutSoon": "Reminder: your cash goes below zero from {{date}}, in {{days}} days. Prepare your funding now.",
+      "milestonesTitle": "Funded milestones",
+      "milestonesLine": "{{done}} milestone(s) out of {{total}} fall before the cash runs out.",
+      "noDate": "No date",
+      "milestoneState": {
+        "covered": "covered by the cash",
+        "notCovered": "after the cash runs out: to be funded",
+        "unknown": "needs a date to be assessed"
+      },
+      "compareTitle": "Debt or own funds",
+      "debt": "Debt",
+      "debtLine": "Instalment {{instalment}}, interest {{interest}} over the term.",
+      "debtNeedsRate": "Give a rate and a term to see the instalment.",
+      "equity": "Own funds",
+      "equityLine": "The new partners would hold {{share}} of the capital.",
+      "equityNeedsValuation": "Give the pre-money valuation to see the share given up.",
+      "compareNote": "Calculated on the figures you give, with no valuation or rate assumed by us. It is neither an offer nor a recommendation."
+    },
+    "corrections": {
+      "title": "Data correction centre",
+      "intro": "The data to correct, gathered here: each line says what is wrong and opens the part where it is fixed. Nothing is hidden or changed without you.",
+      "none": "Nothing to correct for now.",
+      "total": "{{count}} item(s) to correct.",
+      "more": "… and {{count}} more in the same part.",
+      "open": "Open \"{{part}}\"",
+      "areas": {
+        "ledger": "Accounting ({{count}})",
+        "documents": "Invoices and credit notes ({{count}})",
+        "projects": "Projects ({{count}})"
+      },
+      "kinds": {
+        "unbalanced": "Unbalanced entry",
+        "oldDraft": "Old draft (over 30 days)",
+        "unknownAccount": "Account not in the chart",
+        "draftInClosedPeriod": "Draft in a closed period",
+        "suspense": "Suspense account 471 not cleared",
+        "withoutThirdParty": "Invoice or credit note without a third party",
+        "expenseToJustify": "Expense to justify"
       }
     }
   },
@@ -12090,7 +12366,8 @@
     "forum": "Forum",
     "payslips": "My payslips",
     "cohorts": "Courses offered",
-    "partnerSpace": "Partner space"
+    "partnerSpace": "Partner space",
+    "settingsSecurity": "Settings and security"
   },
   "accounts": {
     "title": "My accounts",
@@ -13819,7 +14096,8 @@
       "dashboard": "Dashboard",
       "cashPlan": "Cash plan",
       "documents": "Issued invoices",
-      "projects": "Projects"
+      "projects": "Projects",
+      "scenarios": "Scenarios"
     },
     "figures": {
       "tresorerie": "Cash",
@@ -13994,6 +14272,58 @@
       "extend": "Request an extension",
       "given_one": "{{given}} places given of {{places}} ({{count}} free).",
       "given_other": "{{given}} places given of {{places}} ({{count}} free)."
+    },
+    "pipeline": {
+      "complete": "Complete files",
+      "completeHint": "{{done}} of {{total}} with no open document request",
+      "late": "Late requests",
+      "lateHint": "Requested documents whose date has passed"
+    },
+    "filters": {
+      "title": "Filter the files",
+      "query": "Institution or offer",
+      "status": "Status",
+      "ranking": "Ranking",
+      "from": "Received from",
+      "to": "Received to",
+      "all": "All",
+      "none": "No file matches these filters."
+    },
+    "rankings": {
+      "none": "Not ranked",
+      "prioritaire": "Priority",
+      "a_etudier": "To study",
+      "en_attente": "On hold",
+      "ecarte": "Set aside"
+    },
+    "noFileHelp": "Files appear here when an organisation sends them to you with its consent. Open one to see what it chose to share.",
+    "scenarios": {
+      "title": "Scenarios provided by the company",
+      "none": "None of the organisation's projects has a funding plan.",
+      "cols": {
+        "project": "Project",
+        "need": "Need",
+        "secured": "Secured",
+        "missing": "Missing",
+        "own": "Own funds",
+        "debt": "Debt",
+        "grant": "Grants",
+        "duration": "Term",
+        "monthly": "Instalment",
+        "flows": "Dated inflows",
+        "updated": "Updated"
+      },
+      "months": "{{n}} months",
+      "stale": "Scenario not updated for over 90 days (last update {{date}}).",
+      "indicative": "Indicative scenarios, provided by the organisation. FINCLUDIA calculates no lending score and grants no credit."
+    },
+    "annotations": {
+      "title": "Your annotations",
+      "private": "Visible only to you: the organisation does not read them.",
+      "target": "What the note is about",
+      "body": "Note",
+      "add": "Add the note",
+      "saved": "Note added."
     }
   },
   "myCohorts": {
@@ -19388,5 +19718,480 @@
     "hideKey": "Hide the model answer",
     "quiz": "Questions",
     "back": "Back to the Academy"
+  },
+  "startupLab": {
+    "title": "Startup learning loop",
+    "intro": "Your segments, interviews and experiments, acquisition and decisions, linked together: each decision rests on a test, each figure comes from your entries.",
+    "views": {
+      "segments": "Segments",
+      "experiments": "Interviews and experiments",
+      "acquisition": "Acquisition and retention",
+      "decisions": "Decisions"
+    },
+    "add": "Add",
+    "delete": "Delete",
+    "added": "Added.",
+    "saved": "Saved.",
+    "deleted": "Deleted.",
+    "methods": {
+      "entretien": "Interview",
+      "enquete": "Survey",
+      "prototype": "Prototype",
+      "test_prix": "Price test",
+      "autre": "Other"
+    },
+    "decisionKinds": {
+      "poursuivre": "Continue",
+      "modifier": "Change",
+      "arreter": "Stop"
+    },
+    "outcome": {
+      "reached": "Criterion reached",
+      "notReached": "Criterion not reached",
+      "noTarget": "No numeric target",
+      "pending": "No result yet"
+    },
+    "guide": {
+      "title": "Interview guide",
+      "file": "interview-guide",
+      "questions": [
+        "Tell me about the last time you ran into this problem.",
+        "How do you solve it today, and what does that solution cost you (time, money)?",
+        "What have you already tried, and why was it not enough?",
+        "If this problem disappeared tomorrow, what would change for you?",
+        "Who decides and who pays for a solution like this?",
+        "Would you try a first version and talk again in two weeks?"
+      ]
+    },
+    "export": {
+      "decision": "Decision",
+      "owner": "Owner",
+      "targetDate": "Target date",
+      "status": "Status",
+      "experiment": "Linked experiment",
+      "result": "Result",
+      "milestone": "Milestone",
+      "file": "startup-decisions"
+    },
+    "segments": {
+      "title": "Customer segments and profiles",
+      "rule": "A segment is documented by its needs and channel. A market size with no source is marked « declared »: it is never shown as a market figure.",
+      "concentration": "Concentration: {{level}} (the largest segment is {{share}} of the declared sizes). Indicative.",
+      "levels": {
+        "single": "a single segment",
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "reminder": "Segments with no interview or experiment: {{count}}. Prepare an interview for each.",
+      "empty": "No segment yet: start by describing your first customer profile (who they are, what they look for, which channel reaches them).",
+      "cols": {
+        "name": "Segment",
+        "size": "Estimated size",
+        "needs": "Needs",
+        "channel": "Channel",
+        "tests": "Tests",
+        "status": "Validation"
+      },
+      "declared": "declared",
+      "sizeSource": "Source of the size",
+      "statuses": {
+        "toValidate": "To validate",
+        "inProgress": "In progress",
+        "validated": "Validated",
+        "dropped": "Dropped"
+      },
+      "prepare": "Prepare an interview",
+      "add": "Add a segment"
+    },
+    "experiments": {
+      "title": "Interviews and experiments",
+      "rule": "Validation rests on a criterion written before the test. It cannot be changed once the result is entered, and no verbatim is interpreted automatically.",
+      "empty": "No test recorded. The interview guide below helps you prepare the first one.",
+      "guide": "Download the interview guide",
+      "kpis": {
+        "reached": "Criteria reached",
+        "notReached": "Criteria not reached",
+        "cost": "Cost of tests"
+      },
+      "cols": {
+        "date": "Date",
+        "segment": "Segment",
+        "method": "Method",
+        "participants": "Participants",
+        "criterion": "Criterion set in advance",
+        "target": "Target",
+        "measured": "Measured",
+        "outcome": "Result",
+        "decision": "Next step"
+      },
+      "decide": "Decide the next step",
+      "add": "Record an interview or an experiment",
+      "criterionPlaceholder": "E.g. at least 8 of 12 people confirm the problem",
+      "observations": "Observations",
+      "proof": "Proof from the vault",
+      "record": "Record"
+    },
+    "acquisition": {
+      "title": "Acquisition and retention",
+      "rule": "Acquisition cost = attributed spend ÷ new paying customers. Attrition = customers lost ÷ customers at the start. With no new paying customer, the cost cannot be computed.",
+      "alert": "Rows where the acquisition cost is above the estimated margin per customer: {{count}}. Prudent alert.",
+      "empty": "No acquisition data. Enter a month and a channel to compute your first figures.",
+      "rows": "By month and channel",
+      "byChannel": "Compare channels",
+      "cohorts": "Cohorts by month",
+      "cacNone": "Not computable",
+      "cacAlert": "Acquisition cost above the estimated margin",
+      "cols": {
+        "period": "Month",
+        "channel": "Channel",
+        "budget": "Marketing budget",
+        "newPayers": "New paying customers",
+        "cac": "Acquisition cost",
+        "churn": "Attrition",
+        "retention": "Retention",
+        "clientsStart": "Customers at the start",
+        "clientsLost": "Customers lost",
+        "margin": "Estimated margin per customer"
+      },
+      "add": "Enter a month and a channel",
+      "calculate": "Calculate"
+    },
+    "decisions": {
+      "title": "Decisions and experiments",
+      "rule": "Each decision is tied to a test, to the revised budget and to the next milestone. A decision with no trace of a test is flagged.",
+      "kpis": {
+        "open": "Open decisions",
+        "noTrace": "No trace of a test",
+        "cost": "Cost of tests"
+      },
+      "empty": "No decision yet. Suggestion: test a first hypothesis, then decide what comes next.",
+      "status": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "dueLine": "Due: {{date}}",
+      "ownerLine": "Owner: {{owner}}",
+      "traceLine": "Linked test: {{criterion}} — {{outcome}}",
+      "milestoneLine": "Milestone: {{label}}",
+      "flags": {
+        "noTrace": "No trace of a test",
+        "late": "Past its due date",
+        "milestone": "Milestone not reached"
+      },
+      "note": "How the decision ended",
+      "notePlaceholder": "How the decision was concluded",
+      "close": "Close",
+      "nextExperiment": "Create the next experiment",
+      "export": "Export the decision log",
+      "add": "Record a decision",
+      "cols": {
+        "decision": "Decision",
+        "owner": "Owner",
+        "targetDate": "Target date",
+        "experiment": "Linked test",
+        "milestone": "Milestone"
+      },
+      "record": "Record"
+    }
+  },
+  "securityCenter": {
+    "title": "Settings and security",
+    "intro": "Your preferences, your connected devices, the access and security journal of your account, and the consents you gave, in one place.",
+    "incomplete": "Your profile is incomplete: {{fields}} missing.",
+    "complete": "Complete my profile",
+    "fields": {
+      "firstName": "first name",
+      "lastName": "last name"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "intro": "The language applies to your whole account. The currency and the time zone are those of each organisation.",
+      "language": "Language",
+      "notifications": "Notification preferences",
+      "currency": "Currency",
+      "timezone": "Time zone",
+      "canEdit": "You can change them",
+      "readOnly": "Read only",
+      "orgRule": "Only the owner of an organisation changes its currency and time zone, from the organisation's file. With another role the change is refused."
+    },
+    "security": {
+      "title": "Security",
+      "mfaOn": "Two-factor sign-in on since {{date}}.",
+      "mfaOff": "Two-factor sign-in is off.",
+      "manage": "Manage the password and two-factor sign-in",
+      "confirmation": "Each change of password, two-factor sign-in or e-mail address, and each closing of sessions, is confirmed to you by e-mail."
+    },
+    "journal": {
+      "title": "Access and security journal",
+      "intro": "What happened on your account: the date and the nature of each event. No network address is kept.",
+      "empty": "No event recorded yet.",
+      "kinds": {
+        "login": "Sign-in",
+        "passwordChanged": "Password changed",
+        "mfaEnabled": "Two-factor sign-in turned on",
+        "mfaDisabled": "Two-factor sign-in turned off",
+        "emailChanged": "E-mail address changed",
+        "sessionsClosed": "Sessions closed",
+        "dataExported": "Data exported"
+      }
+    },
+    "consents": {
+      "title": "Consents",
+      "empty": "No consent recorded.",
+      "channels": {
+        "compte": "Account",
+        "veille": "Regulatory watch",
+        "lettre": "Newsletter"
+      },
+      "kinds": {
+        "given": "given",
+        "requested": "requested",
+        "withdrawn": "withdrawn"
+      }
+    },
+    "moreData": "Erase my data or delete my account: Privacy and data"
+  },
+  "exportCenter": {
+    "title": "Exports and archives centre",
+    "intro": "Each generated report is archived: dated, numbered, with its author, its quality and a fingerprint that proves it has not changed. The same snapshot leaves as CSV, Excel or PDF: the three files are always identical.",
+    "rule": "An Excel file is limited to {{limit}} rows. Beyond that the export is refused: narrow the period or add a filter. Nothing is promised about the content of a refused export.",
+    "failed": "The file could not be produced. Narrow the period of the report or try again.",
+    "archivesTitle": "Report archives",
+    "archivesEmpty": "No archived report. Generate a first report in the Reports part above: it will appear here with its files.",
+    "archivesEmptyReader": "No archived report yet.",
+    "cols": {
+      "number": "No. and version",
+      "title": "Report",
+      "period": "Period",
+      "date": "Generated on",
+      "author": "Owner",
+      "quality": "Quality",
+      "fingerprint": "Fingerprint",
+      "files": "Files"
+    },
+    "quality": {
+      "complete": "Complete",
+      "partial": "Partial"
+    },
+    "pdfHint": "PDF: the print window opens; choose « Save as PDF ». Every file taken, the PDF included, is entered in the journal.",
+    "journalTitle": "Export journal",
+    "journalEmpty": "No export recorded yet.",
+    "unknownActor": "unknown member",
+    "actions": {
+      "report": {
+        "downloaded": "Report downloaded"
+      },
+      "documents": {
+        "exported": "Commercial documents exported"
+      },
+      "customer": {
+        "exported": "Customer file exported"
+      },
+      "project": {
+        "exported": "Project file exported"
+      }
+    },
+    "print": {
+      "line": "Report no. {{number}}, version {{version}}",
+      "fingerprint": "SHA-256 fingerprint of the snapshot: {{value}}"
+    }
+  },
+  "cockpits": {
+    "startup": {
+      "title": "Startup cockpit",
+      "intro": "Your cash, what you burn each month, how long you last, and what your evidence says: all in one place.",
+      "cash": "Available cash",
+      "burn": "Net monthly burn",
+      "runway": "Runway",
+      "runwaySuspended": "Suspended",
+      "payers": "Paying customers",
+      "payersHint": "Different customers who paid in the last 90 days.",
+      "suspended": "The last balance entered is {{days}} days old (limit {{limit}} days): the runway is suspended until you update your cash.",
+      "underTarget": "Your runway is {{months}} months, below the {{target}}-month target: priority action.",
+      "noRevenue": "No revenue yet: the validation summary below matters more than a revenue figure of zero.",
+      "validationTitle": "Validation",
+      "milestones": "Milestones reached",
+      "nextMilestone": "Next milestone",
+      "hypotheses": "Hypotheses",
+      "hypothesesLine": "{{toTest}} to test, {{validated}} validated out of {{total}}",
+      "proof": "Quality of evidence",
+      "proofLine": "{{withResult}} tested hypothesis(es) with a written result out of {{tested}}; {{numbered}} experiment(s) with a number out of {{experiments}}",
+      "ratio": "{{a}} of {{b}}",
+      "none": "Nothing entered",
+      "curveTitle": "13-week cash curve",
+      "curveEmpty": "No curve: enter an observed balance in the cash plan.",
+      "week": "Week {{n}}",
+      "seeRunway": "See the runway",
+      "createAction": "Create an action",
+      "actionTitle": "Bring the runway back to {{months}} months",
+      "actionCreated": "Action added to the action plan."
+    },
+    "erp": {
+      "title": "Steering board",
+      "intro": "Orders, restocking, margin, working capital and gaps: the figures come from the sales, purchases and stock you entered.",
+      "emptyTitle": "No data yet. To start:",
+      "steps": {
+        "one": "Create your items and their opening stock.",
+        "two": "Record a sales order and a purchase order.",
+        "three": "Enter your invoices and payments: the indicators appear by themselves."
+      },
+      "start": "Start with the stock",
+      "margin": "Margin (contribution)",
+      "bfr": "Working capital requirement",
+      "rotation": "Stock turnover",
+      "cycle": "Cash cycle",
+      "gap": "Gap to this month's budget",
+      "cycleTitle": "Order cycle",
+      "flow": "Flow",
+      "sales": "Sales",
+      "purchases": "Purchases",
+      "cols": {
+        "draft": "Draft",
+        "step2": "Confirmed / approved",
+        "partial": "Partial",
+        "done": "Delivered / received"
+      },
+      "restockTitle": "Restocking",
+      "restockOk": "No item is below its minimum stock.",
+      "restockNone": "No tracked item: set a minimum stock on your items to be alerted.",
+      "belowMin": "{{qty}} in stock, minimum {{min}}",
+      "stockout": "Stock-out rate: {{rate}} of the tracked items.",
+      "simulate": "Prepare a purchase",
+      "sourcesHint": "Click any figure to see how it is obtained (information icon). Amounts in {{currency}}."
+    },
+    "trends": {
+      "title": "Trends",
+      "intro": "The chosen period, the same period a year earlier, and the budget: to see whether you are progressing.",
+      "from": "From",
+      "to": "To",
+      "periods": "Period N: {{n}} — N-1: {{n1}}",
+      "cols": {
+        "line": "Line",
+        "n": "N",
+        "n1": "N-1",
+        "variation": "Change",
+        "budget": "Budget",
+        "gap": "Gap to budget"
+      },
+      "lines": {
+        "encaissements": "Receipts",
+        "decaissements": "Payments",
+        "tresorerie": "Cash"
+      },
+      "state": {
+        "up": "up",
+        "down": "down",
+        "steady": "steady"
+      },
+      "budgetState": {
+        "over": "over",
+        "within": "within budget"
+      },
+      "noBudget": "No budget entered",
+      "cashBasis": "Cash-basis figures, like the dashboards. A comparison is given only when both periods have data."
+    }
+  },
+  "profitability": {
+    "title": "Profitability by service and by hour",
+    "intro": "For each invoiced service: what it brings in, what it costs directly, and what that gives per hour. The cost and time of one unit are for you to enter: without them the margin stays \"unavailable\".",
+    "from": "From",
+    "to": "To",
+    "empty": "No service invoiced in the period. Services come from the lines of your sales invoices.",
+    "unavailable": "Unavailable",
+    "invalid": "An amount or a duration is not valid.",
+    "negative": "Negative margin: to be justified.",
+    "underTarget": "Hourly margin under your target ({{target}}).",
+    "cols": {
+      "service": "Service",
+      "volume": "Volume",
+      "revenue": "Net revenue",
+      "cost": "Direct cost",
+      "margin": "Margin",
+      "ratio": "Margin rate",
+      "hours": "Hours",
+      "perHour": "Revenue per hour",
+      "marginPerHour": "Margin per hour"
+    },
+    "total": "Total",
+    "fill": "Fill in",
+    "costsIncomplete": "The direct cost of some services is not entered: the total margin is not calculated.",
+    "hoursPartial": "The time of some services is not entered: revenue per hour covers only those whose time is known.",
+    "basis": "Revenue net of credit notes, on the sales invoices issued in the period. A service is the label of an invoice line.",
+    "noSaleTitle": "Services entered with no sale in the period",
+    "remove": "Remove {{name}}",
+    "formTitle": "Fill in a service",
+    "formHint": "The name must be that of the invoice line (case and spaces ignored). Leave empty what you do not know.",
+    "fields": {
+      "label": "Service",
+      "directCost": "Direct cost of one unit ({{currency}})",
+      "minutes": "Time of one unit (minutes)",
+      "targetHourly": "Target hourly margin ({{currency}})",
+      "note": "Note"
+    },
+    "save": "Save",
+    "saved": "Service saved.",
+    "removed": "Service removed."
+  },
+  "practice": {
+    "title": "Set up my practice",
+    "intro": "Your practice profile is complete. Your next deadlines are calculated from these answers.",
+    "introTodo": "Five answers are enough for the space to know your practice and give you your deadlines. Each step saves by itself, you can carry on later.",
+    "sensitive": "Only these answers are kept: no sensitive medical or legal data is asked for or stored.",
+    "steps": {
+      "specialite": "Specialty",
+      "forme": "Form of practice",
+      "wilaya": "Wilaya",
+      "regime": "Declared tax regime",
+      "debut": "Start of the activity"
+    },
+    "notGiven": "To fill in",
+    "choose": "Choose",
+    "orderMissing": "The order or licence number of your profession is not entered: your status stays \"to be verified\". Enter it in your profile.",
+    "regimeCheck": "You declared the \"{{declared}}\" regime, whereas \"{{usual}}\" is the usual regime for your profession. Nothing is blocked: have this choice confirmed by your accountant.",
+    "stepTitle": "Step {{n}} of {{total}}: {{name}}",
+    "saveNext": "Save and continue",
+    "edit": "Change my answers",
+    "saved": "Answer saved.",
+    "nextTitle": "Your next deadlines",
+    "nextEmpty": "No upcoming deadline for now: enter your regime and the start of your activity.",
+    "late": "late",
+    "inDays_one": "in {{count}} day",
+    "inDays_other": "in {{count}} days",
+    "indicative": "Indicative calendar from your regime: the exact legal date is still to be confirmed with the administration.",
+    "seeObligations": "See my obligations",
+    "addMember": "Add a collaborator"
+  },
+  "importCash": {
+    "title": "Cash needed for an import",
+    "intro": "A scenario apart, unrelated to your real operations: what you pay before selling, what you expect to collect and when, the reserve you hold. Nothing is saved, no financing is promised and no currency is moved.",
+    "fields": {
+      "purchase": "Purchase price ({{currency}})",
+      "costs": "Costs before the sale: transport, customs, storage ({{currency}})",
+      "storageDays": "Storage time (days)",
+      "reserve": "Reserve available ({{currency}})",
+      "saleDays": "Sale after (days)",
+      "saleAmount": "Amount collected ({{currency}})"
+    },
+    "salesTitle": "Calendar of expected sales",
+    "salesHint": "For each sale, give how many days after the purchase you collect, and how much.",
+    "addSale": "Add a sale",
+    "removeSale": "Remove this sale",
+    "simulate": "Simulate",
+    "invalid": "An amount or a number of days is not valid.",
+    "failed": "The simulation could not be calculated.",
+    "incomplete": "Incomplete scenario: no expected sale is given. The cash need is calculated, but no gain can be.",
+    "kpi": {
+      "out": "Paid before the sale",
+      "peak": "Peak need",
+      "reserve": "Reserve available",
+      "shortfall": "Shortfall",
+      "gain": "Indicative gain"
+    },
+    "covered": "Covered by your reserve",
+    "shortfallNote": "Your reserve does not cover the peak need: {{amount}} is missing (own funds, a postponed purchase or financing for you to find).",
+    "curveTitle": "Cash week by week",
+    "week": "Week {{n}} (day {{day}})",
+    "disclaimer": "Simulation on the figures you give: the purchase price and the costs are counted as paid on the first day. It promises no financing."
   }
 }

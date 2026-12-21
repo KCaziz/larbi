@@ -112,6 +112,16 @@ describe('R42 — the project space of each public', () => {
     assert.equal(p.calcul.resteEngage.resultat, 0);
     assert.equal(p.calcul.realise.resultat, 500_000);
 
+    // IND-0339 / IND-0415 (2026-12-23): the portfolio's indicators read these same figures — committed beyond budget, cash paid, estimate at completion.
+    // Only the projects under way count: this one is started.
+    const started = await pme.call('PUT', `/projets/${id}`, { status: 'active' }, pme.owner, { 'If-Match': String(p.version) });
+    assert.equal(started.status, 200, JSON.stringify(started.body).slice(0, 300) + ' v' + p.version);
+    const figures = Object.fromEntries((await pme.call('GET', '/indicateurs-gestion')).body.indicateurs.map((i) => [i.cle, i.reponse.resultat]));
+    assert.equal(figures.surcoutEngage, -500_000, 'engaged 500 000 against a budget of 1 000 000: under budget');
+    assert.equal(figures.investissementPaye, 0, 'nothing paid yet, apart from what is committed');
+    assert.equal(figures.coutATerminaison, 1_250_000, 'budget 1 000 000 ÷ cost index 0.8');
+    p = await project();
+
     // A new budget is no longer the approved reference (« révisions versionnées »).
     assert.equal((await pme.call('PUT', `/projets/${id}`, { budget: 1_200_000 }, pme.owner, { 'If-Match': String(p.version) })).status, 200);
     p = await project();

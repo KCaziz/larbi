@@ -38,6 +38,10 @@ export const REGULATORY_PARAMS = [
   { key: 'PARM-029', group: 'import', kind: 'amount', candidate: null, source: 'https://www.joradp.dz/FTP/jo-francais/2025/F2025040.pdf' },
   { key: 'PARM-030', group: 'import', kind: 'text', candidate: null, source: 'https://www.douane.gov.dz/' },
   { key: 'PARM-031', group: 'import', kind: 'text', candidate: null, source: 'https://www.douane.gov.dz/' },
+  // test.txt D10 (2026-12-22) — RGL-0117 « Change règlement 26-02/2007-01 » (18_REGLES): the rules on the operations and the foreign-currency
+  // accounts. « Source institutionnelle vérifiée – paramètres à valider avant calcul ; expert humain avant activation ». No candidate is
+  // supplied: the administrator writes the rule in force and the date it applies from, and until then the screens say it is not published.
+  { key: 'RGL-0117', group: 'exchange', kind: 'text', candidate: null, source: 'https://www.bank-of-algeria.dz/' },
   // Lot G, second part (2026-11-24): the defaults of payroll and accounting
   // (constants/finEmployerRules.js). Used as « valeur provisoire » until confirmed.
   { key: 'PAIE-001', group: 'payroll', kind: 'amount', candidate: '24000', source: 'https://www.joradp.dz/FTP/jo-francais/2026/F2026001.pdf' },

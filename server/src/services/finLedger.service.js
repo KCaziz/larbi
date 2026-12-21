@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { emitFirmEvent } from './finFirmApi.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { ASSET_THRESHOLD, AUTO_ACCOUNTS, EXPENSE_ACCOUNT_OF, SCF_CODES } from '../constants/finEmployerRules.js';
@@ -91,7 +92,7 @@ export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
       bfr: computed('E047', validated.length ? states.gestion.bfr : null, { inputs: { periode_fin: to ?? null }, currency, warnings }),
     },
     anomalies: ledgerAnomalies(entries, { closedPeriods: closed }),
-    periodes: periods,
+    periodes: withMonthOnMonth(periods),
     exercices: years,
     rapprochements: checks.map((c) => ({ ...c, ecart: computed('E045', c.statementBalance - c.bookBalance, { inputs: { compte: c.account, date: c.checkedAt }, currency }) })),
     compteurs: { brouillons: entries.length - validated.length, validees: validated.length },
@@ -389,6 +390,44 @@ export async function importEntries(prisma, ctx, { content, apply }) {
 
 // ---- closing (ECR-0248) and reconciliation (ECR-0246) ---------------------------------------------------
 
+/** The figures of a month as they stand when it is closed (R57-6, ECR-0348): validated entries only, in minor units. */
+export async function periodSnapshot(prisma, businessId, period) {
+  const [year, month] = period.split('-').map(Number);
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const end = new Date(Date.UTC(year, month, 1));
+  const entries = await prisma.finLedgerEntry.findMany({ where: { businessId, status: 'validated', date: { lt: end } }, include: lineInclude });
+  const sum = (lines, prefix, sign) => lines.filter((l) => l.account.startsWith(prefix)).reduce((t, l) => t + sign * (l.debit - l.credit), 0);
+  const inMonth = entries.filter((e) => e.date >= start).flatMap((e) => e.lines);
+  const upTo = entries.flatMap((e) => e.lines);
+  const produits = sum(inMonth, '7', -1);
+  const charges = sum(inMonth, '6', 1);
+  const figures = {
+    produits,
+    charges,
+    resultat: produits - charges,
+    tresorerie: sum(upTo, '5', 1),
+    creances: sum(upTo, '411', 1),
+    dettes: -sum(upTo, '401', 1),
+    ecritures: entries.filter((e) => e.date >= start).length,
+  };
+  const hash = createHash('sha256').update(JSON.stringify({ period, figures })).digest('hex');
+  return { figures, hash };
+}
+
+/** Each closed month with its own snapshot compared to the previous month's (null when that one has none). */
+export function withMonthOnMonth(periods) {
+  const byPeriod = new Map(periods.map((p) => [p.period, p]));
+  return periods.map((p) => {
+    if (!p.snapshot) return { ...p, ecartN1: null };
+    const [y, m] = p.period.split('-').map(Number);
+    const prev = byPeriod.get(m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`);
+    if (!prev?.snapshot) return { ...p, ecartN1: null };
+    const diff = {};
+    for (const k of ['produits', 'charges', 'resultat', 'tresorerie', 'creances', 'dettes']) diff[k] = (p.snapshot[k] ?? 0) - (prev.snapshot[k] ?? 0);
+    return { ...p, ecartN1: { periode: prev.period, ...diff } };
+  });
+}
+
 export async function closePeriod(prisma, ctx, period) {
   const businessId = ctx.business.id;
   const [year, month] = period.split('-').map(Number);
@@ -398,9 +437,10 @@ export async function closePeriod(prisma, ctx, period) {
   const existing = await prisma.finLedgerPeriod.findFirst({ where: { businessId, period } });
   if (existing?.status === 'closed') throw new HttpError(409, 'Already closed', { reason: 'periodClosed' });
   const closed = await prisma.$transaction(async (tx) => {
-    const data = { status: 'closed', closedById: ctx.member.userId, closedAt: new Date() };
+    const snap = await periodSnapshot(tx, businessId, period);
+    const data = { status: 'closed', closedById: ctx.member.userId, closedAt: new Date(), snapshot: snap.figures, snapshotHash: snap.hash, snapshotVersion: (existing?.snapshotVersion ?? 0) + 1 };
     const row = existing ? await tx.finLedgerPeriod.update({ where: { id: existing.id }, data }) : await tx.finLedgerPeriod.create({ data: { businessId, period, ...data } });
-    await journal(tx, { businessId, actorId: ctx.member.userId, action: 'ledger.periodClosed', objectType: 'ledgerPeriod', objectId: row.id, details: { period } });
+    await journal(tx, { businessId, actorId: ctx.member.userId, action: 'ledger.periodClosed', objectType: 'ledgerPeriod', objectId: row.id, details: { period, hash: snap.hash, version: data.snapshotVersion } });
     return row;
   });
   emitFirmEvent(prisma, 'period.closed', { businessId, data: { period } });

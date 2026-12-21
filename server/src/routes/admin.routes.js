@@ -331,6 +331,15 @@ router.post('/settings', validateBody(upsertSettingSchema), asyncRoute(upsertSet
 
 // P13-05: the regulatory values the client confirms (référentiel 25_PARAMETRES).
 router.get('/regulatory-params', asyncRoute(listRegulatory));
+
+// SRV-0024 (2026-12-23): the description of the API (OpenAPI), built from the routes served.
+router.get(
+  '/openapi.json',
+  asyncRoute(async (req, res) => {
+    const [{ default: routes }, { buildOpenApi }] = await Promise.all([import('./index.js'), import('../services/openapi.service.js')]);
+    res.json(buildOpenApi(routes.stack));
+  }),
+);
 router.put('/regulatory-params/:key', validateBody(confirmRegulatorySchema), asyncRoute(confirmRegulatory));
 
 // R25 (2026-12-01): la veille réglementaire — sources, rules reviewed by two
