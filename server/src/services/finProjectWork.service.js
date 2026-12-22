@@ -246,7 +246,9 @@ export async function addObligation(prisma, ctx, projectId, body) {
 }
 
 export async function moveObligation(prisma, ctx, projectId, id, body) {
-  await writable(prisma, ctx, projectId);
+  // SOC-F039 / R10: an obligation outlives the project — once it is closed or abandoned, it is still followed to its end.
+  const { access } = await accessTo(prisma, ctx, projectId);
+  need(access, 'contribute');
   const row = await prisma.finProjectObligation.findFirst({ where: { id, projectId } });
   if (!row) throw new HttpError(404, 'Obligation not found', { reason: 'obligationNotFound' });
   const note = body.note?.trim() || null;

@@ -11,7 +11,8 @@ import Notice from '../../components/ui/Notice.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { FinancerShares } from '../entreprise/Financing.jsx';
-import { OwnFormations, Sessions } from './InstitutionTraining.jsx';
+import { InstitutionSearch, OwnFormations, Sessions } from './InstitutionTraining.jsx';
+import { matches } from '../../lib/textMatch.js';
 import { InstitutionSeats } from './InstitutionSeats.jsx';
 import AccountingFirm from './AccountingFirm.jsx';
 import { useAuth } from '../../auth/useAuth.js';
@@ -537,6 +538,7 @@ function Institution({ spaceId, run }) {
   const view = useApi(`/fin/partenaire/espaces/${spaceId}/institution`);
   const [form, setForm] = useState({ name: '', audience: '', startsAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), milestones: '' });
   const base = `/fin/partenaire/espaces/${spaceId}`;
+  const [query, setQuery] = useState('');
   const act = async (action, okKey) => {
     const done = await run(action, okKey);
     if (done) view.reload();
@@ -545,6 +547,11 @@ function Institution({ spaceId, run }) {
   const data = view.data;
   if (view.status === 'loading' && !data) return <LoadingState />;
   if (!data) return null;
+  // A programme shows when its own name or audience matches (all its cohorts), or
+  // when one of its cohorts matches (those cohorts only).
+  const programmes = data.programmes
+    .map((p) => (matches(query, p.name, p.audience) ? p : { ...p, cohorts: p.cohorts.filter((c) => matches(query, c.name)) }))
+    .filter((p) => matches(query, p.name, p.audience) || p.cohorts.length > 0);
   return (
     <>
     <section aria-labelledby="partner-institution">
@@ -599,11 +606,12 @@ function Institution({ spaceId, run }) {
         </Button>
       </form>
 
-      {data.programmes.length === 0 ? (
-        <p className="business-empty">{t('partnerPortal.noProgram')}</p>
+      <InstitutionSearch value={query} onChange={setQuery} />
+      {programmes.length === 0 ? (
+        <p className="business-empty">{data.programmes.length > 0 ? t('institution.search.none') : t('partnerPortal.noProgram')}</p>
       ) : (
         <ul className="business-documents">
-          {data.programmes.map((p) => (
+          {programmes.map((p) => (
             <li key={p.id} className="business-document">
               <div className="business-document-head">
                 <strong>{p.name}</strong>
@@ -651,8 +659,8 @@ function Institution({ spaceId, run }) {
       )}
     </section>
     {/* Lot I bis (ECR-0294): the institution's own courses and sessions. */}
-    <OwnFormations spaceId={spaceId} run={run} onChange={view.reload} />
-    <Sessions key={data.programmes.length} spaceId={spaceId} cohorts={data.programmes.flatMap((p) => p.cohorts)} run={run} />
+    <OwnFormations spaceId={spaceId} run={run} onChange={view.reload} query={query} />
+    <Sessions key={data.programmes.length} spaceId={spaceId} cohorts={data.programmes.flatMap((p) => p.cohorts)} run={run} query={query} />
     </>
   );
 }

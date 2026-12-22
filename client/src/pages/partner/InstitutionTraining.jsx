@@ -9,6 +9,7 @@ import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { downloadCsv } from '../../lib/downloadCsv.js';
+import { matches } from '../../lib/textMatch.js';
 
 // P13-05, lot I bis (2026-11-25): an institution's own courses and sessions
 // (ECR-0294). A course written here is never in the public catalogue: only the
@@ -18,9 +19,25 @@ import { downloadCsv } from '../../lib/downloadCsv.js';
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const iso = (date, time = '09:00') => new Date(`${date}T${time}:00.000Z`).toISOString();
+// 22/12 (REC-169 à 173): a text filter on the institution's own lists. Titles
+// only (programmes, cohorts, courses, sessions): never a learner's name, which
+// stays behind the anonymity threshold.
+
+export function InstitutionSearch({ value, onChange }) {
+  const { t } = useTranslation();
+  return (
+    <div className="business-form-row" role="search">
+      <label>
+        {fieldLabel(t('institution.search.label'))}
+        <input type="search" value={value} onChange={(e) => onChange(e.target.value)} maxLength={100} placeholder={t('institution.search.placeholder')} />
+      </label>
+    </div>
+  );
+}
+
 const emptyQuestion = () => ({ prompt: '', choices: ['', ''], correct: 0, explanation: '' });
 
-export function OwnFormations({ spaceId, run, onChange }) {
+export function OwnFormations({ spaceId, run, onChange, query = '' }) {
   const { t } = useTranslation();
   const base = `/fin/partenaire/espaces/${spaceId}/formations`;
   const list = useApi(base);
@@ -34,7 +51,8 @@ export function OwnFormations({ spaceId, run, onChange }) {
     }
     return done;
   };
-  const formations = list.data?.formations ?? [];
+  const all = list.data?.formations ?? [];
+  const formations = all.filter((f) => matches(query, f.title, f.description));
   return (
     <section aria-labelledby="own-formations">
       <h2 id="own-formations">
@@ -64,7 +82,7 @@ export function OwnFormations({ spaceId, run, onChange }) {
         </Button>
       </form>
       {formations.length === 0 ? (
-        <p className="business-empty">{t('institution.noFormation')}</p>
+        <p className="business-empty">{all.length > 0 ? t('institution.search.none') : t('institution.noFormation')}</p>
       ) : (
         <ul className="business-documents">
           {formations.map((f) => (
@@ -199,7 +217,7 @@ function FormationEditor({ formation, base, act }) {
   );
 }
 
-export function Sessions({ spaceId, cohorts, run }) {
+export function Sessions({ spaceId, cohorts, run, query = '' }) {
   const { t, i18n } = useTranslation();
   const base = `/fin/partenaire/espaces/${spaceId}/sessions`;
   const list = useApi(base);
@@ -212,7 +230,8 @@ export function Sessions({ spaceId, cohorts, run }) {
     return done;
   };
   const cohort = cohorts.find((c) => c.id === form.cohortId);
-  const sessions = list.data?.sessions ?? [];
+  const allSessions = list.data?.sessions ?? [];
+  const sessions = allSessions.filter((s) => matches(query, s.title, s.trainerName, s.cohort?.name, s.location));
   return (
     <section aria-labelledby="own-sessions">
       <h2 id="own-sessions">
@@ -286,7 +305,7 @@ export function Sessions({ spaceId, cohorts, run }) {
         </form>
       )}
       {sessions.length === 0 ? (
-        <p className="business-empty">{t('institution.noSession')}</p>
+        <p className="business-empty">{allSessions.length > 0 ? t('institution.search.none') : t('institution.noSession')}</p>
       ) : (
         <ul className="business-documents">
           {sessions.map((s) => (

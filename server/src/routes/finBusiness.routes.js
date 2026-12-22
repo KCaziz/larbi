@@ -31,7 +31,7 @@ import {
 } from '../controllers/finFirmDossier.controller.js';
 import * as audit from '../controllers/finAudit.controller.js';
 import * as partners from '../controllers/finTradePartners.controller.js';
-import { firmInvitationAnswerSchema, firmInvitationSchema, firmMessageSchema } from '../validation/finBusiness.schemas.js';
+import { firmInvitationAnswerSchema, firmInvitationSchema, firmMessageSchema, firmSearchQuerySchema } from '../validation/finBusiness.schemas.js';
 import { getCustomer, getCustomers, getCustomersCsv, patchCustomer, postCustomerReminder } from '../controllers/finCustomers.controller.js';
 import { getExportCenter, getReportJson, getReportXlsx, postReportPrinted } from '../controllers/finReports.controller.js';
 import { getReport, getReportAudit, getReportCsv, getReportHistory, getReportsHome, postReport, postReportControl, postReportPreview, postReportShare, postReportUnshare, postTemplate, putTemplate, removeTemplate } from '../controllers/finReports.controller.js';
@@ -47,6 +47,7 @@ import {
   getOrgFirms,
   getPieces,
   getPortfolio,
+  getFirmSearch,
   getReview,
   postClientPassport,
   postControls,
@@ -1321,6 +1322,7 @@ router.get('/partenaire/espaces/:id/cabinet/invitations', asyncRoute(getFirmInvi
 router.post('/partenaire/espaces/:id/cabinet/invitations', validateBody(firmInvitationSchema), once, asyncRoute(postFirmInvitation));
 router.delete('/partenaire/espaces/:id/cabinet/invitations/:sub', asyncRoute(deleteFirmInvitation));
 router.get('/partenaire/espaces/:id/cabinet', asyncRoute(getPortfolio));
+router.get('/partenaire/espaces/:id/cabinet/recherche', validateQuery(firmSearchQuerySchema), asyncRoute(getFirmSearch));
 router.put('/partenaire/espaces/:id/cabinet/clients/:sub', validateBody(firmDossierSchema), asyncRoute(putDossier));
 router.put('/partenaire/espaces/:id/cabinet/membres/:sub', validateBody(firmMemberRoleSchema), asyncRoute(putFirmMember));
 // 2026-12-12: a firm made at registration manages its own team.

@@ -423,10 +423,31 @@ function Swot({ d, set, canWrite, projectId }) {
       <ul className="dossier-rows">
         {d.strategies.map((s) => (
           <li key={s.id}>
-            <select aria-label={t('projectsSpace.dossier.strategyKind')} value={s.kind} disabled={!canWrite} onChange={(e) => set('strategies', (list) => list.map((x) => (x.id === s.id ? { ...x, kind: e.target.value } : x)))}>
+            <select aria-label={t('projectsSpace.dossier.strategyKind')} value={s.kind} disabled={!canWrite} onChange={(e) => set('strategies', (list) => list.map((x) => (x.id === s.id ? { ...x, kind: e.target.value, factorIds: (x.factorIds ?? []).filter((id) => e.target.value.includes(d.swot.find((f) => f.id === id)?.category ?? '-')) } : x)))}>
               {['SO', 'WO', 'ST', 'WT'].map((k) => <option key={k} value={k}>{t(`projectsSpace.dossier.tows.${k}`)}</option>)}
             </select>
             <input aria-label={t('projectsSpace.dossier.strategy')} value={s.label} disabled={!canWrite} maxLength={300} onChange={(e) => set('strategies', (list) => list.map((x) => (x.id === s.id ? { ...x, label: e.target.value } : x)))} />
+            {/* 22/12 (DATA-25): the factors the strategy crosses (those of its kind), its decision and the reason. */}
+            <select aria-label={t('projectsSpace.dossier.towsDecisionLabel')} value={s.decision ?? 'a_decider'} disabled={!canWrite} onChange={(e) => set('strategies', (list) => list.map((x) => (x.id === s.id ? { ...x, decision: e.target.value } : x)))}>
+              {['a_decider', 'retenue', 'ecartee'].map((k) => <option key={k} value={k}>{t(`projectsSpace.dossier.towsDecision.${k}`)}</option>)}
+            </select>
+            {(s.decision === 'retenue' || s.decision === 'ecartee') && (
+              <input aria-label={t('projectsSpace.dossier.towsReason')} placeholder={t('projectsSpace.dossier.towsReason')} value={s.reason ?? ''} disabled={!canWrite} maxLength={300} required onChange={(e) => set('strategies', (list) => list.map((x) => (x.id === s.id ? { ...x, reason: e.target.value } : x)))} />
+            )}
+            {d.swot.some((f) => s.kind.includes(f.category)) && (
+              <fieldset className="dossier-tows-factors">
+                <legend>{t('projectsSpace.dossier.towsFactors')}</legend>
+                {d.swot.filter((f) => s.kind.includes(f.category)).map((f) => {
+                  const on = (s.factorIds ?? []).includes(f.id);
+                  return (
+                    <label key={f.id} className="pilot-check">
+                      <input type="checkbox" checked={on} disabled={!canWrite || (!on && (s.factorIds ?? []).length >= 10)} onChange={() => set('strategies', (list) => list.map((x) => (x.id === s.id ? { ...x, factorIds: on ? (x.factorIds ?? []).filter((id) => id !== f.id) : [...(x.factorIds ?? []), f.id] } : x)))} />
+                      {f.category} · {f.label}
+                    </label>
+                  );
+                })}
+              </fieldset>
+            )}
             {canWrite && (
               <button type="button" className="icon-button" aria-label={t('projectsSpace.dossier.remove')} onClick={() => set('strategies', (list) => list.filter((x) => x.id !== s.id))}>
                 <Trash2 size={14} aria-hidden="true" />

@@ -2084,6 +2084,10 @@
       "assistant": "المساعد",
       "finance": "المالية",
       "platform": "المنصة"
+    },
+    "listFilter": {
+      "label": "تصفية:",
+      "placeholder": "نص، كلمة مفتاحية، اسم"
     }
   },
   "learn": {
@@ -7273,7 +7277,17 @@
           "projectMilestone": "مرحلة المشروع",
           "projectPiece": "إثبات المشروع",
           "projectChange": "طلب تعديل",
-          "projectReview": "مراجعة المشروع"
+          "projectReview": "مراجعة المشروع",
+          "projectObligation": "التزام المشروع",
+          "ledgerPeriod": "إقفال شهر",
+          "payrollRun": "دفعة الأجور",
+          "report": "تقرير مؤرشف",
+          "campaign": "حملة تمويل تشاركي",
+          "projectExpense": "نفقة مشروع",
+          "projectFunding": "تمويل مشروع",
+          "position": "منصب",
+          "training": "تكوين المستخدمين",
+          "vacancy": "منصب شاغر"
         },
         "kind": "نوع العنصر",
         "allKinds": "كل الأنواع",
@@ -12682,11 +12696,13 @@
         "noBaseline": "اعتماد الميزانية المرجعية",
         "noMilestone": "إضافة مرحلة رئيسية واحدة على الأقل",
         "noRisk": "إدخال خطر واحد على الأقل",
-        "blockingRisk": "خطر حرج مفتوح دون إجراء",
+        "blockingRisk": "خطر حرج مفتوح دون إجراء، أو رقابة إلزامية لم تُرفع",
         "milestoneOpen": "مرحلة رئيسية لم تنجز بعد",
         "noClosingNote": "كتابة حصيلة الإغلاق",
         "noSmart": "اعتماد هدف قابل للقياس واحد على الأقل",
-        "holderFileIncomplete": "إكمال ملف صاحب النشاط (مقاول ذاتي)"
+        "holderFileIncomplete": "إكمال ملف صاحب النشاط (مقاول ذاتي)",
+        "criticalHypothesisUntested": "اختبار الفرضيات الحرجة في النموذج",
+        "criticalHypothesisNoDecision": "فرضية حرجة غير صحيحة: سجّل قرارًا معلّلًا (مراجعة المشروع)"
       },
       "errors": {
         "reasonRequired": "السبب إلزامي.",
@@ -12696,7 +12712,10 @@
         "resumeWhereItWas": "المشروع المعلق يستأنف من حيث كان.",
         "notActive": "لا يعلّق إلا مشروع قيد التقدم.",
         "staleVersion": "تغير المشروع في الأثناء، أعيدوا التحميل."
-      }
+      },
+      "followTitle": "ما يجب متابعته بعد انتهاء المشروع",
+      "followLine": "{{label}} · {{state}}{{due}}",
+      "followDue": " · الاستحقاق {{date}}"
     },
     "charter": {
       "title": "بطاقة المشروع",
@@ -16031,6 +16050,11 @@
       "points": "نقطة",
       "underThreshold": "غير معروض: أقل من {{n}} متعلمين",
       "none": "غير محسوب: لم يُجتز أي اختبار"
+    },
+    "search": {
+      "label": "البحث في المؤسسة",
+      "placeholder": "برنامج، فوج، تكوين، حصة، مكوّن",
+      "none": "لا يوجد عنصر يطابق البحث."
     }
   },
   "fields": {
@@ -16769,6 +16793,19 @@
       "contribution": "مساهمة المؤسسة ({{currency}})",
       "subsidy": "الإعانة المتوقعة ({{currency}})",
       "obtained": "تم الحصول على الإعانة"
+    },
+    "search": {
+      "label": "البحث في المكتب",
+      "placeholder": "زبون، وثيقة، خلل، مراجعة…",
+      "go": "بحث",
+      "none": "لا توجد نتيجة في ملفاتكم.",
+      "open": "فتح",
+      "types": {
+        "client": "زبون",
+        "piece": "وثيقة",
+        "anomalie": "خلل",
+        "revue": "مراجعة"
+      }
     }
   },
   "tax": {
@@ -17217,7 +17254,11 @@
     "sentBulletins": "النشرات المرسلة",
     "bulletinStats": "القواعد: {{rules}} · المستلمون: {{count}}",
     "cancel": "إلغاء",
-    "validatedBy": "صادق عليها {{name}}"
+    "validatedBy": "صادق عليها {{name}}",
+    "search": "بحث",
+    "searchHint": "العنوان، المرجع، الموضوع",
+    "noMatch": "لا توجد قاعدة تطابق البحث.",
+    "pickedCount": "{{count}} قاعدة مختارة من أصل {{total}}"
   },
   "dataRequest": {
     "title": "معطياتي الشخصية",
@@ -19843,7 +19884,15 @@
       "smartRelative": "الأجل بالنسبة إلى T0: {{due}}",
       "smartExpectedProof": "الإثبات المنتظر: {{proof}}",
       "libraryNote": "يملأ النموذج الملف بـ {{smart}} معيار SMART قابل للقياس و{{bmc}} فرضية للاختبار في النموذج التجاري: إنها اقتراحات للتأكيد.",
-      "libraryInFrench": "هذه الاقتراحات بالفرنسية حالياً."
+      "libraryInFrench": "هذه الاقتراحات بالفرنسية حالياً.",
+      "towsDecisionLabel": "القرار بشأن الاستراتيجية",
+      "towsDecision": {
+        "a_decider": "قيد القرار",
+        "retenue": "مُعتمدة",
+        "ecartee": "مُستبعدة"
+      },
+      "towsReason": "سبب القرار",
+      "towsFactors": "العوامل المتقاطعة"
     },
     "guide": {
       "intro": "النماذج المهنية الاثنا عشر لإدارة المشاريع بمراحلها ومراقباتها ومؤشراتها ومخاطرها وتحليل SWOT وأهدافها SMART وجداولها الزمنية، ثم المنهجية الكاملة. ينطلق كل ملف مشروع من أحد هذه النماذج.",

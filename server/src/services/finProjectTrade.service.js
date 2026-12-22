@@ -16,7 +16,9 @@ import { microEligibility, microView, microViolations } from './finProjectMicro.
 export const TRADE_MODELS = { GP02: { kinds: ['micro_import'], side: 'import' }, GP11: { kinds: ['import', 'micro_import'], side: 'import' }, GP12: { kinds: ['export'], side: 'export' } };
 export const TRADE_TYPES = ['resale', 'inputs', 'equipment', 'services'];
 
-export const tradeModelOf = (project) => (TRADE_MODELS[project.dossier?.model] ? project.dossier.model : null);
+// R02 (2026-12-22): a model combined with the main one counts too — « GP09 + GP12 sur le même dossier » follows its
+// export operations; the main model first when it is a trade model itself.
+export const tradeModelOf = (project) => [project.dossier?.model, ...(project.dossier?.models ?? [])].find((m) => TRADE_MODELS[m]) ?? null;
 
 const known = (v) => v !== null && v !== undefined && String(v).trim() !== '';
 

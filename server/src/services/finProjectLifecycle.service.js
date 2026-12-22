@@ -38,6 +38,10 @@ const ACTIVE = new Set(['framed', 'validating', 'approved', 'running', 'acceptan
 const include = {
   milestones: { select: { status: true, label: true, dueAt: true, weight: true } },
   projectRisks: { select: { status: true, probability: true, impact: true, mitigation: true, blocker: true } },
+  // SOC-F037 / R08: a critical hypothesis invalidated needs a recorded decision (a review) before the approval.
+  reviews: { select: { id: true } },
+  // SOC-F039 / R10: what stays to follow once the project is closed or abandoned.
+  obligations: { where: { state: { in: ['to_check', 'open'] } }, select: { id: true, label: true, state: true, dueAt: true, ruleKey: true, period: true } },
 };
 
 /** What the entry to `phase` asks of the project: the keys of what is missing. */
@@ -59,6 +63,14 @@ export function missingFor(phase, project, note) {
     // V2-G: objectives that are only drafts are validated before the approval: the target is frozen with the baseline.
     const objectives = project.dossier?.smart ?? [];
     if (objectives.length > 0 && objectives.every((o) => o.status === 'brouillon')) missing.push('noSmart');
+    // SOC-F037 / R08 (2026-12-22): an imperative prerequisite still open blocks J3, whatever the score — a mandatory
+    // control (blocker) not lifted; a critical hypothesis invalidated or without conclusion needs a motivated decision
+    // (a review of the project), and a critical hypothesis still untested is tested first.
+    if (project.projectRisks.some((r) => r.status === 'open' && r.blocker === true)) missing.push('blockingRisk');
+    const hypotheses = project.dossier?.hypotheses ?? [];
+    const decision = (h) => h.decision ?? 'a_tester';
+    if (hypotheses.some((h) => h.criticality === 'elevee' && ['a_tester', 'en_test'].includes(decision(h)))) missing.push('criticalHypothesisUntested');
+    if (hypotheses.some((h) => h.criticality === 'elevee' && ['invalidee', 'inconclusive'].includes(decision(h))) && !(project.reviews?.length > 0)) missing.push('criticalHypothesisNoDecision');
   }
   if (phase === 'running') {
     // The mandatory control no score lowers: an open critical risk with no measure at all.
@@ -73,6 +85,8 @@ export function missingFor(phase, project, note) {
     if (project.milestones.some((m) => m.status === 'planned' || m.status === 'rejected')) missing.push('milestoneOpen');
   }
   if (phase === 'closed' && !hasText(note)) missing.push('noClosingNote');
+  // SOC-F039: an imperative reserve (a mandatory control not lifted) blocks the putting into service.
+  if (phase === 'closed' && project.projectRisks.some((r) => r.status === 'open' && r.blocker === true)) missing.push('blockingRisk');
   return missing;
 }
 
@@ -90,7 +104,7 @@ async function load(prisma, ctx, id) {
   const full = await prisma.finBusinessProject.findUnique({ where: { id }, include });
   // GP01-F001: an auto-entrepreneur's project reads the holder's file of the organisation.
   const business = await prisma.finBusiness.findUnique({ where: { id: ctx.business.id }, select: { publicKey: true, name: true, activity: true, aeFormalities: true, activityStartedAt: true, taxId: true, linkedAccountId: true, proAccountRef: true } });
-  return { project: { ...project, milestones: full.milestones, projectRisks: full.projectRisks, holder: business && isGp01(project, business) ? holderFile(business) : null }, access };
+  return { project: { ...project, milestones: full.milestones, projectRisks: full.projectRisks, reviews: full.reviews, obligations: full.obligations, holder: business && isGp01(project, business) ? holderFile(business) : null }, access };
 }
 
 function lifecycleView(project, history = []) {
@@ -115,6 +129,8 @@ function lifecycleView(project, history = []) {
     modeCourt: mode === 'essentiel',
     etapes: PHASES.map((key) => ({ phase: key, jalon: GATE_OF[key], atteinte: PHASES.indexOf(key) <= PHASES.indexOf(phase === 'suspended' || phase === 'blocked' ? project.phaseBefore ?? 'draft' : phase) && phase !== 'abandoned' })),
     historique: history,
+    // SOC-F039 / R10: closing or abandoning never deletes a commitment: the obligations still open stay listed, to follow.
+    resteASuivre: terminal ? (project.obligations ?? []).map((o) => ({ id: o.id, libelle: o.label, etat: o.state, echeance: o.dueAt, regle: o.ruleKey, periode: o.period })) : [],
     version: project.version,
   };
 }

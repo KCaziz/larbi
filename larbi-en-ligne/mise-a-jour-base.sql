@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-23 (dernière migration : 20270407120000_project_capacity_archive).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-23 (dernière migration : 20270408120000_signature_rapport).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -12745,10 +12745,10 @@ WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '2
 -- 20270206120000_project_phase
 -- test.txt V2-B (GP-F, jalons J0 à J6, LAT1, LAT2): the life cycle of a project.
 ALTER TABLE `fin_business_projects`
-  ADD COLUMN `phase` VARCHAR(12) NOT NULL DEFAULT 'draft',
-  ADD COLUMN `phaseBefore` VARCHAR(12) NULL,
-  ADD COLUMN `phaseNote` VARCHAR(300) NULL,
-  ADD COLUMN `phaseAt` DATETIME(3) NULL;
+  ADD COLUMN IF NOT EXISTS `phase` VARCHAR(12) NOT NULL DEFAULT 'draft',
+  ADD COLUMN IF NOT EXISTS `phaseBefore` VARCHAR(12) NULL,
+  ADD COLUMN IF NOT EXISTS `phaseNote` VARCHAR(300) NULL,
+  ADD COLUMN IF NOT EXISTS `phaseAt` DATETIME(3) NULL;
 
 -- The projects that already exist keep the place they were in.
 UPDATE `fin_business_projects` SET `phase` = 'running' WHERE `status` = 'active';
@@ -12760,17 +12760,17 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 -- test.txt V2-A, V2-C, V2-I (gestion de projet V2): the qualification of a project, its charter, the baseline frozen at
 -- the approval (J3), and the content fingerprint of an idempotent request.
 ALTER TABLE `fin_business_projects`
-  ADD COLUMN `qualification` JSON NULL,
-  ADD COLUMN `charter` JSON NULL,
-  ADD COLUMN `baseline` JSON NULL,
-  ADD COLUMN `baselineAt` DATETIME(3) NULL;
+  ADD COLUMN IF NOT EXISTS `qualification` JSON NULL,
+  ADD COLUMN IF NOT EXISTS `charter` JSON NULL,
+  ADD COLUMN IF NOT EXISTS `baseline` JSON NULL,
+  ADD COLUMN IF NOT EXISTS `baselineAt` DATETIME(3) NULL;
 
-ALTER TABLE `fin_idempotency_keys` ADD COLUMN `fingerprint` VARCHAR(64) NOT NULL DEFAULT '';
+ALTER TABLE `fin_idempotency_keys` ADD COLUMN IF NOT EXISTS `fingerprint` VARCHAR(64) NOT NULL DEFAULT '';
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2a8444918dd0d2882d678948633dd3e2f30de2136f2f834239003b31bd327291', NOW(3), '20270207120000_project_charter', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270207120000_project_charter');
 
 -- 20270208120000_project_work
 -- test.txt V2-D, V2-E (gestion de projet V2): work packages and tasks (Kanban), versioned pieces, obligations.
-CREATE TABLE `fin_project_work_packages` (
+CREATE TABLE IF NOT EXISTS `fin_project_work_packages` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `parentId` VARCHAR(191) NULL,
@@ -12787,7 +12787,7 @@ CREATE TABLE `fin_project_work_packages` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE `fin_project_tasks` (
+CREATE TABLE IF NOT EXISTS `fin_project_tasks` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `workPackageId` VARCHAR(191) NULL,
@@ -12812,7 +12812,7 @@ CREATE TABLE `fin_project_tasks` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE `fin_project_pieces` (
+CREATE TABLE IF NOT EXISTS `fin_project_pieces` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `pieceKey` VARCHAR(120) NOT NULL,
@@ -12830,7 +12830,7 @@ CREATE TABLE `fin_project_pieces` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE `fin_project_obligations` (
+CREATE TABLE IF NOT EXISTS `fin_project_obligations` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `ruleKey` VARCHAR(120) NOT NULL,
@@ -12848,11 +12848,17 @@ CREATE TABLE `fin_project_obligations` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+ALTER TABLE `fin_project_work_packages` DROP FOREIGN KEY IF EXISTS `fin_project_work_packages_projectId_fkey`;
 ALTER TABLE `fin_project_work_packages` ADD CONSTRAINT `fin_project_work_packages_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_work_packages` DROP FOREIGN KEY IF EXISTS `fin_project_work_packages_parentId_fkey`;
 ALTER TABLE `fin_project_work_packages` ADD CONSTRAINT `fin_project_work_packages_parentId_fkey` FOREIGN KEY (`parentId`) REFERENCES `fin_project_work_packages`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_project_tasks` DROP FOREIGN KEY IF EXISTS `fin_project_tasks_projectId_fkey`;
 ALTER TABLE `fin_project_tasks` ADD CONSTRAINT `fin_project_tasks_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_tasks` DROP FOREIGN KEY IF EXISTS `fin_project_tasks_workPackageId_fkey`;
 ALTER TABLE `fin_project_tasks` ADD CONSTRAINT `fin_project_tasks_workPackageId_fkey` FOREIGN KEY (`workPackageId`) REFERENCES `fin_project_work_packages`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_project_pieces` DROP FOREIGN KEY IF EXISTS `fin_project_pieces_projectId_fkey`;
 ALTER TABLE `fin_project_pieces` ADD CONSTRAINT `fin_project_pieces_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_obligations` DROP FOREIGN KEY IF EXISTS `fin_project_obligations_projectId_fkey`;
 ALTER TABLE `fin_project_obligations` ADD CONSTRAINT `fin_project_obligations_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '07e67a5319927366e8eef958ea4723548045d487be4b2244943296d86f0f5680', NOW(3), '20270208120000_project_work', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270208120000_project_work');
 
@@ -12907,12 +12913,13 @@ CREATE TABLE IF NOT EXISTS `fin_reg_param_events` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 ALTER TABLE `fin_reg_param_events` DROP FOREIGN KEY IF EXISTS `fin_reg_param_events_versionId_fkey`;
+ALTER TABLE `fin_reg_param_events` DROP FOREIGN KEY IF EXISTS `fin_reg_param_events_versionId_fkey`;
 ALTER TABLE `fin_reg_param_events` ADD CONSTRAINT `fin_reg_param_events_versionId_fkey` FOREIGN KEY (`versionId`) REFERENCES `fin_reg_param_versions`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '7ae51d92781c0b8c72ea9339d803b593f4f288375570fef79a06dcf36b0d5333', NOW(3), '20270302120000_reg_param_versions', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270302120000_reg_param_versions');
 
 -- 20270209120000_project_missions
 -- test.txt GP01-F002 (2026-12-23): the missions of an auto-entrepreneur's project (offer and quote), never revenue.
-ALTER TABLE `fin_business_projects` ADD COLUMN `missions` JSON NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `missions` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2b0ecf286ecc331ac07be3b73776063e5b0e5f2d351e554c6b18ffe5a2658082', NOW(3), '20270209120000_project_missions', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270209120000_project_missions');
 
 -- 20270401120000_position_skills
@@ -12936,9 +12943,10 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 
 -- 20270210120000_project_trade
 -- test.txt V2-J, models GP11 (import) and GP12 (export) (2026-12-23): the operations a project follows, and its trade file.
-ALTER TABLE `fin_business_projects` ADD COLUMN `tradeFile` JSON NULL;
-ALTER TABLE `fin_business_operations` ADD COLUMN `projectId` VARCHAR(191) NULL;
-CREATE INDEX `fin_business_operations_projectId_idx` ON `fin_business_operations`(`projectId`);
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `tradeFile` JSON NULL;
+ALTER TABLE `fin_business_operations` ADD COLUMN IF NOT EXISTS `projectId` VARCHAR(191) NULL;
+CREATE INDEX IF NOT EXISTS `fin_business_operations_projectId_idx` ON `fin_business_operations`(`projectId`);
+ALTER TABLE `fin_business_operations` DROP FOREIGN KEY IF EXISTS `fin_business_operations_projectId_fkey`;
 ALTER TABLE `fin_business_operations` ADD CONSTRAINT `fin_business_operations_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ecc7e9b7236b84e6dcc9427f1c2139fe2f35e6dcc2a29a026c76ff5ac75aadc0', NOW(3), '20270210120000_project_trade', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270210120000_project_trade');
 
@@ -12981,7 +12989,7 @@ INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_na
 
 -- 20270211120000_project_model_file
 -- test.txt V2-J, models GP03 to GP10 (2026-12-23): what the project of each model records (its sections), one JSON file.
-ALTER TABLE `fin_business_projects` ADD COLUMN `modelFile` JSON NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `modelFile` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '539b85420d52449942fe2158cec83785da8660df5b600252e9abb215f0e25b80', NOW(3), '20270211120000_project_model_file', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270211120000_project_model_file');
 
 -- 20270402120000_budget_initial
@@ -13009,23 +13017,24 @@ CREATE TABLE IF NOT EXISTS `fin_business_retention_rules` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+ALTER TABLE `fin_business_retention_rules` DROP FOREIGN KEY IF EXISTS `fin_business_retention_rules_businessId_fkey`;
 ALTER TABLE `fin_business_retention_rules` ADD CONSTRAINT `fin_business_retention_rules_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '5b2749045d6509962243707a03724c50b0b3379da645c239abfbd82a7e8d289d', NOW(3), '20270306120000_vault_retention', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270306120000_vault_retention');
 
 -- 20270403120000_project_budget_plan
 -- test.txt V2-M (2026-12-23): the budget plan of a project (lines by lot, period and nature, scenarios, owner flows).
-ALTER TABLE `fin_business_projects` ADD COLUMN `budgetPlan` JSON NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `budgetPlan` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '674eda4af665154b9b1c501b4fa331f11fd0497a8e02eef8d05532377a0372f6', NOW(3), '20270403120000_project_budget_plan', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270403120000_project_budget_plan');
 
 -- 20270404120000_project_alerts
 -- test.txt V2-O and V2-P (2026-12-23): the residual rating of a risk, its mandatory control, and the alert settings of a project.
-ALTER TABLE `fin_business_project_risks` ADD COLUMN `residualProbability` INTEGER NULL, ADD COLUMN `residualImpact` INTEGER NULL, ADD COLUMN `blocker` BOOLEAN NOT NULL DEFAULT false, ADD COLUMN `evidence` VARCHAR(300) NULL;
-ALTER TABLE `fin_business_projects` ADD COLUMN `alertConfig` JSON NULL;
+ALTER TABLE `fin_business_project_risks` ADD COLUMN IF NOT EXISTS `residualProbability` INTEGER NULL, ADD COLUMN IF NOT EXISTS `residualImpact` INTEGER NULL, ADD COLUMN IF NOT EXISTS `blocker` BOOLEAN NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS `evidence` VARCHAR(300) NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `alertConfig` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'c5013287030d461eea6d5e73beb5aa562b5ad8962b1412eb0b212a8699e69260', NOW(3), '20270404120000_project_alerts', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270404120000_project_alerts');
 
 -- 20270405120000_project_reviews
 -- test.txt V2-Q (2026-12-23): the reviews and decisions of a project, one row per review, never rewritten.
-CREATE TABLE `fin_project_reviews` (
+CREATE TABLE IF NOT EXISTS `fin_project_reviews` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `kind` VARCHAR(10) NOT NULL,
@@ -13042,13 +13051,14 @@ CREATE TABLE `fin_project_reviews` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+ALTER TABLE `fin_project_reviews` DROP FOREIGN KEY IF EXISTS `fin_project_reviews_projectId_fkey`;
 ALTER TABLE `fin_project_reviews` ADD CONSTRAINT `fin_project_reviews_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '00c3cbd9f96f8614dc1142042bea340b5a6b6dfa1351d404d21242e78232f273', NOW(3), '20270405120000_project_reviews', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270405120000_project_reviews');
 
 -- 20270406120000_project_changes_allocations
 -- test.txt V2-S and V2-T (2026-12-23): the change requests of a project (a new reference only on a decision) and the
 -- allocations of existing invoices and payments to a project (never above the source amount, never rewritten).
-CREATE TABLE `fin_project_changes` (
+CREATE TABLE IF NOT EXISTS `fin_project_changes` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `number` INTEGER NOT NULL,
@@ -13070,7 +13080,7 @@ CREATE TABLE `fin_project_changes` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE `fin_project_allocations` (
+CREATE TABLE IF NOT EXISTS `fin_project_allocations` (
   `id` VARCHAR(191) NOT NULL,
   `projectId` VARCHAR(191) NOT NULL,
   `workPackageId` VARCHAR(191) NULL,
@@ -13093,11 +13103,22 @@ CREATE TABLE `fin_project_allocations` (
   PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+ALTER TABLE `fin_project_changes` DROP FOREIGN KEY IF EXISTS `fin_project_changes_projectId_fkey`;
 ALTER TABLE `fin_project_changes` ADD CONSTRAINT `fin_project_changes_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_allocations` DROP FOREIGN KEY IF EXISTS `fin_project_allocations_projectId_fkey`;
 ALTER TABLE `fin_project_allocations` ADD CONSTRAINT `fin_project_allocations_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9d8968020c6d537d01a0043b4be5758716adb7f79bd3449bc3575531e4076f15', NOW(3), '20270406120000_project_changes_allocations', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270406120000_project_changes_allocations');
 
 -- 20270407120000_project_capacity_archive
 -- test.txt V2-U and V2-V (2026-12-23): the capacity a manager declares per person, and the archive of a model migration.
-ALTER TABLE `fin_business_projects` ADD COLUMN `capacity` JSON NULL, ADD COLUMN `modelArchive` JSON NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN IF NOT EXISTS `capacity` JSON NULL, ADD COLUMN IF NOT EXISTS `modelArchive` JSON NULL;
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '8052bc8ec53f7f8e6455fa55f16e6e1aa8516fb368c04b087c231b2c22707f61', NOW(3), '20270407120000_project_capacity_archive', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270407120000_project_capacity_archive');
+
+-- ======================================================================
+-- 20270408120000_signature_rapport (R60-25, ECR-0349) : signature d'une archive de rapport
+-- ======================================================================
+ALTER TABLE `fin_signatures` DROP CONSTRAINT IF EXISTS `chk_signature_object`;
+ALTER TABLE `fin_signatures` ADD CONSTRAINT `chk_signature_object` CHECK (`objectType` IN ('document', 'bulletin', 'rapport'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `started_at`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `applied_steps_count`)
+SELECT UUID(), '0baf09c10bf928041ba9c334744d0e064466347c7c2e27f15136061fbd332d2f', NOW(3), NOW(3), '20270408120000_signature_rapport', NULL, NULL, 1 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270408120000_signature_rapport');

@@ -52,9 +52,34 @@ describe('the library of the models (V2-K)', () => {
       assert.ok(dossier.smart.every((o) => o.status === 'brouillon' && o.dueRelative), `${model.id}: drafts with their relative date`);
       assert.ok(dossier.bmc.segments.length > 0, `${model.id}: the Canvas starts with its hypotheses`);
       assert.ok(dossier.swot.length > 0, `${model.id}: a SWOT, the model's own first`);
+      // GPxx-BMC (2026-12-22): the nine hypotheses of the model, one per block, ready to be tested.
+      assert.equal(dossier.hypotheses.length, 9, `${model.id}: nine hypotheses to test`);
+      assert.ok(dossier.hypotheses.every((h) => h.decision === 'a_tester' && h.method), `${model.id}: to test, with the expected proof`);
       const res = await call('PUT', `/projets/${project.id}/dossier`, dossier);
       assert.equal(res.status, 200, `${model.id}: ${JSON.stringify(res.body?.error?.message ?? '')}`);
+      const view = (await call('GET', `/projets/${project.id}/hypotheses`)).body;
+      assert.equal(view.hypotheses.length, 9, `${model.id}: kept with the dossier`);
+      assert.equal(view.synthese.blocsSansHypothese?.length ?? 0, 0, `${model.id}: no block without a hypothesis`);
     }
+    // The short version of the Canvas (four blocks) accepts the same list.
+    const light = dossierFromModel({ ...models[0], library: library.GP01 }, 'essentiel', ['bmc']);
+    assert.deepEqual([...new Set(light.hypotheses.map((h) => h.block))].sort(), ['couts', 'revenus', 'segments', 'valeur'], 'only the four blocks');
+    assert.equal((await call('PUT', `/projets/${project.id}/dossier`, light)).status, 200);
+
+    // 22/12 (DATA-04, 11, 25): the version of the library is kept; a TOWS strategy crosses factors of its kind, and a decision says why.
+    const full = dossierFromModel({ ...models[0], library: library.GP01 }, 'structure', ['swot']);
+    assert.ok(full.templateVersion, 'the version of the library');
+    const s1 = full.swot.find((f) => f.category === 'S');
+    const w1 = full.swot.find((f) => f.category === 'W');
+    const put = (strategies) => call('PUT', `/projets/${project.id}/dossier`, { ...full, strategies });
+    assert.equal((await put([{ id: 'T1', kind: 'SO', label: 'Exploiter', factorIds: [w1.id] }])).status, 400, 'a weakness is not crossed by SO');
+    assert.equal((await put([{ id: 'T1', kind: 'SO', label: 'Exploiter', factorIds: ['XX9'] }])).status, 400, 'an unknown factor');
+    assert.equal((await put([{ id: 'T1', kind: 'SO', label: 'Exploiter', factorIds: [s1.id], decision: 'retenue' }])).status, 400, 'a decision without its reason');
+    const ok = await put([{ id: 'T1', kind: 'SO', label: 'Exploiter', factorIds: [s1.id], decision: 'retenue', reason: 'Atout confirmé par les premières ventes' }]);
+    assert.equal(ok.status, 200, JSON.stringify(ok.body?.error ?? ''));
+    const saved = ok.body.projet.dossier;
+    assert.equal(saved.templateVersion, full.templateVersion);
+    assert.deepEqual(saved.strategies[0].factorIds, [s1.id]);
   });
 });
 

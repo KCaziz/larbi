@@ -15,6 +15,7 @@ import '../../entreprise/Business.css';
 import './RegWatchAdmin.css';
 import { fieldLabel } from '../../../lib/fieldLabel.jsx';
 import { RuleSourceAge } from '../../entreprise/FreshnessMeasures.jsx';
+import { matches } from '../../../lib/textMatch.js';
 
 // R25 (2026-12-01, the client insists): the back-office of the veille
 // réglementaire — ECR-0145 (a rule and its versions), ECR-0146 / ECR-0297
@@ -58,6 +59,7 @@ export default function RegWatchAdminPage() {
 function Rules() {
   const { t, i18n } = useTranslation();
   const [status, setStatus] = useState('');
+  const [query, setQuery] = useState('');
   const [openId, setOpenId] = useState(null);
   const [creating, setCreating] = useState(false);
   const list = useApi(`/admin/veille/regles?status=${status}`, { keep: true });
@@ -80,6 +82,8 @@ function Rules() {
     );
   }
   if (openId) return <RuleDetail id={openId} sources={sources.data?.sources ?? []} onBack={() => (setOpenId(null), list.reload())} onOpen={setOpenId} />;
+  // 22/12 (REC-030, 178): text filter over the loaded rules (title, key, reference, theme).
+  const rules = list.data.rules.filter((rule) => matches(query, rule.title, rule.ruleKey, rule.reference, t(`regWatch.themes.${rule.theme}`)));
 
   return (
     <section className="regw-section">
@@ -94,12 +98,16 @@ function Rules() {
             ))}
           </select>
         </label>
+        <label>
+          {fieldLabel(t('adminRegWatch.search'))}
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={100} placeholder={t('adminRegWatch.searchHint')} />
+        </label>
         <Button type="button" onClick={() => setCreating(true)}>
           <FilePlus2 size={16} aria-hidden="true" /> {t('adminRegWatch.newRule')}
         </Button>
       </div>
-      {list.data.rules.length === 0 ? (
-        <p className="business-empty">{t('adminRegWatch.noRules')}</p>
+      {rules.length === 0 ? (
+        <p className="business-empty">{list.data.rules.length > 0 ? t('adminRegWatch.noMatch') : t('adminRegWatch.noRules')}</p>
       ) : (
         <div className="cms-table-wrap">
           <table className="cms-table">
@@ -113,7 +121,7 @@ function Rules() {
               </tr>
             </thead>
             <tbody>
-              {list.data.rules.map((rule) => (
+              {rules.map((rule) => (
                 <tr key={rule.id}>
                   <td>
                     <button type="button" className="regw-open" onClick={() => setOpenId(rule.id)}>
@@ -565,6 +573,7 @@ function Bulletin() {
   const [title, setTitle] = useState('');
   const [intro, setIntro] = useState('');
   const [picked, setPicked] = useState(null);
+  const [query, setQuery] = useState('');
   const [message, setMessage] = useState(null);
   if (draft.status === 'loading' && !draft.data) return <LoadingState />;
   if (draft.status === 'error') return <ErrorState message={t('state.loadError')} onRetry={draft.reload} />;
@@ -605,8 +614,14 @@ function Bulletin() {
           <p className="business-empty">{t('adminRegWatch.nothingNew')}</p>
         ) : (
           <>
+            {/* 22/12 (REC-178): the filter only hides rules on screen; what is ticked stays ticked. */}
+            <label>
+              {fieldLabel(t('adminRegWatch.search'))}
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={100} placeholder={t('adminRegWatch.searchHint')} />
+            </label>
+            <p className="regw-hint">{t('adminRegWatch.pickedCount', { count: chosen.length, total: d.rules.length })}</p>
             <ul className="regw-bulletin-rules">
-              {d.rules.map((rule) => (
+              {d.rules.filter((rule) => matches(query, rule.title, rule.reference, t(`regWatch.themes.${rule.theme}`))).map((rule) => (
                 <li key={rule.id}>
                   <label>
                     <input type="checkbox" checked={chosen.includes(rule.id)} onChange={() => setPicked(chosen.includes(rule.id) ? chosen.filter((x) => x !== rule.id) : [...chosen, rule.id])} />

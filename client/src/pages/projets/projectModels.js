@@ -43,7 +43,9 @@ export const STEP_TABS = {
 export const SPACE_TOOLS = { jalons: 'jalons', couts: 'couts', risques: 'risques', tableau: 'tableau-de-bord' };
 export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...Object.keys(SPACE_TOOLS)];
 export const PROJECT_MODES = ['essentiel', 'structure', 'avance'];
-export const BMC_BLOCKS = ['segments', 'valeur', 'canaux', 'relations', 'revenus', 'ressources', 'activites', 'partenaires', 'couts'];
+export const BMC_BLOCKS = ['segments', 'valeur', 'canaux', 'relations', 'revenus', 'ressources', 'activites', 'partenaires', 'couts'];
+// The short Canvas of a short operation (same list as the server's hypothesisRules).
+export const BMC_LIGHT_BLOCKS = ['segments', 'valeur', 'revenus', 'couts'];
 export const SMART_STATUSES = ['brouillon', 'valide', 'en_cours', 'atteint', 'non_atteint', 'suspendu'];
 export const CHRONO_STATUSES = ['a_faire', 'en_cours', 'bloque', 'fait'];
 
@@ -67,6 +69,9 @@ let counter = 0;
 export const newId = (prefix) => `${prefix}${Date.now().toString(36).slice(-4)}${(counter++).toString(36)}`.slice(0, 12);
 
 /** A project's own copy of a model: everything is a proposal the person confirms, changes or removes. */
+// The version of the bundled model library (GP01–GP12, SWOT, SMART, Canvas); raise it when that library changes.
+export const MODEL_LIBRARY_VERSION = '2026.12';
+
 export function dossierFromModel(model, mode, tools) {
   const plan = model.plan ?? {};
   const library = model.library ?? null;
@@ -109,6 +114,8 @@ export function dossierFromModel(model, mode, tools) {
   });
   return {
     model: model.id,
+    // 22/12 (DATA-04, DATA-11): the version of the model library this file was made from; the library itself is never changed by an instance.
+    templateVersion: MODEL_LIBRARY_VERSION,
     mode,
     tools,
     swot,
@@ -116,6 +123,10 @@ export function dossierFromModel(model, mode, tools) {
     smart,
     // V2-K: each block starts with the model's hypotheses to test, and the proof each one expects.
     bmc: Object.fromEntries(BMC_BLOCKS.map((key) => [key, (library?.bmc ?? []).filter((h) => h.bloc === key).map((h) => `${h.hypothese} (à tester : ${h.test})`).join('\n').slice(0, 1000)])),
+    // test.txt GPxx-BMC (2026-12-22): the same hypotheses, one per line of the model's workbook, ready to be tested
+    // (V2-L) — the expected proof is the method; nothing is decided, criticality and threshold stay to be set. A short
+    // operation keeps only the four blocks of the short Canvas.
+    hypotheses: (library?.bmc ?? []).filter((h) => mode !== 'essentiel' || BMC_LIGHT_BLOCKS.includes(h.bloc)).map((h) => ({ id: h.id.slice(0, 16), block: h.bloc, text: h.hypothese.slice(0, 400), method: h.test ? h.test.slice(0, 200) : null, decision: 'a_tester' })),
     chrono: { startAt: null, unit: plan.unit === 'M' ? 'mois' : 'semaine', items },
     // test.txt B2: the steps are followed once, in « Étapes » with their compartment; the checklist keeps the
     // model's controls (« ne pas créer un second suivi pour la même action »).

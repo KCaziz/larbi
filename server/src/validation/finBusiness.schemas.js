@@ -581,7 +581,16 @@ export const projectDossierSchema = z
     mode: z.enum(PROJECT_MODES),
     tools: z.array(z.enum(PROJECT_TOOLS)).max(PROJECT_TOOLS.length).refine((list) => new Set(list).size === list.length, { message: 'Each tool once' }),
     swot: z.array(swotItem).max(60),
-    strategies: z.array(z.object({ id: dossierId, kind: z.enum(TOWS_KINDS), label: shortText(300) }).strict()).max(20),
+    // 22/12 (DATA-25): a TOWS strategy may name the SWOT factors it crosses, its decision and the reason of the decision.
+    strategies: z
+      .array(
+        z
+          .object({ id: dossierId, kind: z.enum(TOWS_KINDS), label: shortText(300), factorIds: z.array(dossierId).max(10).optional(), decision: z.enum(['a_decider', 'retenue', 'ecartee']).optional(), reason: optionalText(300) })
+          .strict()
+          .refine((s) => !['retenue', 'ecartee'].includes(s.decision) || (s.reason ?? '').trim().length > 0, { message: 'A decided strategy says why', path: ['reason'] }),
+      )
+      .max(20),
+    templateVersion: z.string().trim().max(20).optional().nullable(),
     smart: z
       .array(
         z
@@ -687,7 +696,15 @@ export const projectDossierSchema = z
       .default(null),
   })
   .strict()
-  .refine((dossier) => !dossier.models.includes(dossier.model), { message: 'The main model is not combined with itself', path: ['models'] });
+  .refine((dossier) => !dossier.models.includes(dossier.model), { message: 'The main model is not combined with itself', path: ['models'] })
+  // DATA-25: the factors a strategy crosses exist in the SWOT and match its kind (SO crosses strengths and opportunities…).
+  .refine(
+    (dossier) => {
+      const categoryOf = new Map(dossier.swot.map((f) => [f.id, f.category]));
+      return dossier.strategies.every((s) => (s.factorIds ?? []).every((id) => categoryOf.has(id) && s.kind.includes(categoryOf.get(id))));
+    },
+    { message: 'A strategy crosses factors of the SWOT that match its kind', path: ['strategies'] },
+  );
 
 export const updateProjectSchema = z
   .object({
@@ -972,7 +989,7 @@ export const guestReportSchema = z.object({ status: z.enum(['conform', 'reserves
 export const guestStatusSchema = z.object({ status: z.enum(['received', 'in_review', 'more_info', 'decided_outside']), note: z.string().trim().max(500).nullish() }).strict();
 
 // REC (2026-12-22): « type_objet » of the generic search contract — the kinds are the ones searchBusiness returns.
-export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview'];
+export const SEARCH_TYPES = ['document', 'contact', 'operation', 'item', 'purchaseOrder', 'salesOrder', 'risk', 'action', 'payment', 'journalEntry', 'vaultDoc', 'workOrder', 'bom', 'hypothesis', 'member', 'formula', 'simulator', 'financing', 'rule', 'project', 'holding', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'ledgerPeriod', 'payrollRun', 'report', 'campaign', 'projectExpense', 'projectFunding', 'position', 'training', 'vacancy'];
 export const searchQuerySchema = z
   .object({
     q: z.string().trim().min(2).max(80),
@@ -983,6 +1000,16 @@ export const searchQuerySchema = z
     statut: z.string().trim().min(1).max(40).optional(),
     page: z.coerce.number().int().min(1).max(1000).default(1),
     taille: z.coerce.number().int().min(1).max(100).default(30),
+  })
+  .strict();
+
+// R61-7 (REC-164 to 166): the search of an accounting firm.
+export const firmSearchQuerySchema = z
+  .object({
+    q: z.string().trim().min(2).max(80),
+    type: z.enum(['client', 'piece', 'anomalie', 'revue']).optional(),
+    periode: z.string().regex(/^\d{4}(-\d{2})?$/).optional(),
+    statut: z.string().trim().min(1).max(20).optional(),
   })
   .strict();
 

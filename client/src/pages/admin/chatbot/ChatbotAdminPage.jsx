@@ -13,6 +13,8 @@ import MoveButtons from '../../../components/cms/MoveButtons.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import RichTextEditor from '../../../components/cms/RichTextEditor.jsx';
 import StatusBadge from '../../../components/cms/StatusBadge.jsx';
+import ListFilter from '../../../components/cms/ListFilter.jsx';
+import { matches } from '../../../lib/textMatch.js';
 import './ChatbotAdmin.css';
 
 const hasText = (html) => Boolean((html ?? '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim());
@@ -26,6 +28,7 @@ const hasText = (html) => Boolean((html ?? '').replace(/<[^>]*>/g, '').replace(/
 export default function ChatbotAdminPage({ embedded = false }) {
   const { t } = useTranslation();
   const list = useApi('/admin/chatbot');
+  const [query, setQuery] = useState('');
   const [form, setForm] = useState(null); // null | { groupId?, audience, lang, texts: { fr: { id?, question, answer } } }
   const [resetKey, setResetKey] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -65,6 +68,7 @@ export default function ChatbotAdminPage({ embedded = false }) {
     byId.get(entry.groupId).rows[entry.language] = entry;
   }
   const titleOf = (group) => (group.rows.fr ?? Object.values(group.rows)[0]).question;
+  // The filter reads every language of a question; moving is off while it filters (the order is the full list's).
   const missingOf = (group) => CONTENT_LANGUAGES.filter((lang) => !group.rows[lang]);
   const incomplete = groups.filter((group) => missingOf(group).length > 0).length;
 
@@ -231,11 +235,13 @@ export default function ChatbotAdminPage({ embedded = false }) {
         </form>
       )}
 
+      {groups.length > 0 && <ListFilter value={query} onChange={setQuery} />}
       {groups.length === 0 ? (
         <p className="cms-muted">{t('chatbot.admin.emptyAll')}</p>
       ) : (
         <ol className="chatbot-admin-list">
           {groups.map((group, index) => {
+            if (!matches(query, ...Object.values(group.rows).map((row) => row.question))) return null;
             const title = titleOf(group);
             const isPublished = published(group);
             return (
@@ -244,7 +250,7 @@ export default function ChatbotAdminPage({ embedded = false }) {
                   index={index}
                   count={groups.length}
                   onMove={move}
-                  disabled={busy}
+                  disabled={busy || query.trim() !== ''}
                   upLabel={`${t('chatbot.admin.moveUp')} — ${title}`}
                   downLabel={`${t('chatbot.admin.moveDown')} — ${title}`}
                 />

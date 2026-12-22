@@ -68,7 +68,21 @@ export default function ProjectLifecycle({ base }) {
         {state.motif && <span className="inv-muted"> · {state.motif}</span>}
       </p>
       {state.terminal ? (
-        <p className="business-empty">{k('over')}</p>
+        <>
+          <p className="business-empty">{k('over')}</p>
+          {state.resteASuivre?.length > 0 && (
+            <div data-follow-up={state.resteASuivre.length}>
+              <h4 className="pilot-subtitle">{k('followTitle')}</h4>
+              <ul className="trade-pieces">
+                {state.resteASuivre.map((o) => (
+                  <li key={o.id}>
+                    {k('followLine', { label: o.libelle, state: t(`business.work.obligationState.${o.etat}`), due: o.echeance ? k('followDue', { date: formatDate(i18n.language, o.echeance) }) : '' })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
       ) : (
         <>
           {state.prochaine && !paused && (

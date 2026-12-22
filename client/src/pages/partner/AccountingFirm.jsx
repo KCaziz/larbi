@@ -68,6 +68,7 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
         </div>
       )}
       {view && <h3 className="firm-view-title">{t(`firm.tabs.${tab}`)}</h3>}
+      {tab === 'portfolio' && <FirmSearch base={base} onOpen={(row) => { setClient(row.mandateId); if (!view) setTab(OPENS[row.type] ?? 'portfolio'); }} />}
       {tab === 'portfolio' && <Portfolio {...shared} />}
       {tab === 'pieces' && <Pieces {...shared} />}
       {tab === 'exchange' && <Exchange {...shared} />}
@@ -80,6 +81,54 @@ export default function AccountingFirm({ spaceId, run, view = null }) {
       {tab === 'missions' && <FirmMissions {...shared} run={run} />}
       {tab === 'closing' && <FirmClosing {...shared} run={run} />}
     </section>
+  );
+}
+
+// R61-7 (REC-164 to 166): the search of the firm — a client, a piece, an anomaly or a review opens its part, on that client.
+const OPENS = { client: 'portfolio', piece: 'pieces', anomalie: 'anomalies', revue: 'review' };
+
+function FirmSearch({ base, onOpen }) {
+  const { t } = useTranslation();
+  const [q, setQ] = useState('');
+  const [asked, setAsked] = useState('');
+  const found = useApi(asked.length >= 2 ? `${base}/recherche?q=${encodeURIComponent(asked)}` : null);
+  return (
+    <form
+      className="firm-search"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setAsked(q.trim());
+      }}
+    >
+      <label>
+        {t('firm.search.label')}
+        <input type="search" value={q} minLength={2} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder={t('firm.search.placeholder')} />
+      </label>
+      <Button type="submit" variant="ghost">
+        {t('firm.search.go')}
+      </Button>
+      {found.data && (
+        found.data.total === 0 ? (
+          <p className="inv-muted">{t('firm.search.none')}</p>
+        ) : (
+          <ul className="trade-pieces" data-firm-results={found.data.total}>
+            {found.data.resultats.map((row) => (
+              <li key={`${row.type}-${row.id}`}>
+                <span>
+                  {t(`firm.search.types.${row.type}`)} · {row.titre}
+                  {row.client && row.type !== 'client' ? ` · ${row.client}` : ''}
+                  {row.periode ? ` · ${row.periode}` : ''}
+                </span>
+                <Button type="button" variant="ghost" onClick={() => onOpen(row)}>
+                  {t('firm.search.open')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+    </form>
   );
 }
 

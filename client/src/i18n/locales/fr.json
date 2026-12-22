@@ -2048,6 +2048,10 @@
       "assistant": "Assistant",
       "finance": "Finances",
       "platform": "Plateforme"
+    },
+    "listFilter": {
+      "label": "Filtrer :",
+      "placeholder": "Texte, mot-clé, nom"
     }
   },
   "learn": {
@@ -7042,7 +7046,17 @@
           "projectMilestone": "Jalon de projet",
           "projectPiece": "Preuve de projet",
           "projectChange": "Demande de modification",
-          "projectReview": "Revue de projet"
+          "projectReview": "Revue de projet",
+          "projectObligation": "Obligation de projet",
+          "ledgerPeriod": "Clôture d'un mois",
+          "payrollRun": "Lot de paie",
+          "report": "Rapport archivé",
+          "campaign": "Campagne participative",
+          "projectExpense": "Dépense de projet",
+          "projectFunding": "Financement de projet",
+          "position": "Poste",
+          "training": "Formation du personnel",
+          "vacancy": "Poste à pourvoir"
         },
         "kind": "Type d’élément",
         "allKinds": "Tous les types",
@@ -12383,11 +12397,13 @@
         "noBaseline": "faire approuver le budget de référence",
         "noMilestone": "ajouter au moins un jalon",
         "noRisk": "saisir au moins un risque",
-        "blockingRisk": "un risque critique ouvert sans mesure",
+        "blockingRisk": "un risque critique ouvert sans mesure, ou un contrôle impératif non levé",
         "milestoneOpen": "un jalon n'est pas encore réalisé",
         "noClosingNote": "écrire le bilan de clôture",
         "noSmart": "valider au moins un objectif chiffré",
-        "holderFileIncomplete": "compléter le dossier du titulaire (auto-entrepreneur)"
+        "holderFileIncomplete": "compléter le dossier du titulaire (auto-entrepreneur)",
+        "criticalHypothesisUntested": "tester les hypothèses critiques du Canvas",
+        "criticalHypothesisNoDecision": "une hypothèse critique est invalidée : enregistrer une décision motivée (revue du projet)"
       },
       "errors": {
         "reasonRequired": "Un motif est obligatoire.",
@@ -12397,7 +12413,10 @@
         "resumeWhereItWas": "Un projet en pause reprend là où il était.",
         "notActive": "Seul un projet en cours d'étape peut être suspendu.",
         "staleVersion": "Le projet a changé entre-temps, rechargez."
-      }
+      },
+      "followTitle": "Reste à suivre après la fin du projet",
+      "followLine": "{{label}} · {{state}}{{due}}",
+      "followDue": " · échéance {{date}}"
     },
     "charter": {
       "title": "Fiche du projet",
@@ -15624,6 +15643,11 @@
       "points": "points",
       "underThreshold": "non affiché : moins de {{n}} apprenants",
       "none": "non calculé : aucun quiz passé"
+    },
+    "search": {
+      "label": "Rechercher dans l'institution",
+      "placeholder": "Programme, cohorte, formation, séance, formateur",
+      "none": "Aucun élément ne correspond à la recherche."
     }
   },
   "fields": {
@@ -16354,6 +16378,19 @@
       "contribution": "Apport de l’entreprise ({{currency}})",
       "subsidy": "Subvention attendue ({{currency}})",
       "obtained": "Subvention obtenue"
+    },
+    "search": {
+      "label": "Rechercher dans le cabinet",
+      "placeholder": "client, pièce, anomalie, revue…",
+      "go": "Chercher",
+      "none": "Aucun résultat dans vos dossiers.",
+      "open": "Ouvrir",
+      "types": {
+        "client": "Client",
+        "piece": "Pièce",
+        "anomalie": "Anomalie",
+        "revue": "Revue"
+      }
     }
   },
   "tax": {
@@ -16798,7 +16835,11 @@
     "sentBulletins": "Bulletins envoyés",
     "bulletinStats": "règles : {{rules}} · destinataires : {{count}}",
     "cancel": "Annuler",
-    "validatedBy": "Validée par {{name}}"
+    "validatedBy": "Validée par {{name}}",
+    "search": "Rechercher",
+    "searchHint": "Titre, référence, thème",
+    "noMatch": "Aucune règle ne correspond à la recherche.",
+    "pickedCount": "{{count}} règle(s) retenue(s) sur {{total}}"
   },
   "dataRequest": {
     "title": "Mes données personnelles",
@@ -19340,7 +19381,15 @@
       "smartRelative": "Échéance relative à T0 : {{due}}",
       "smartExpectedProof": "Preuve attendue : {{proof}}",
       "libraryNote": "Le modèle préremplit le dossier avec {{smart}} critères SMART chiffrés et {{bmc}} hypothèses à tester du Canvas : ce sont des propositions à confirmer.",
-      "libraryInFrench": "Ces propositions sont en français."
+      "libraryInFrench": "Ces propositions sont en français.",
+      "towsDecisionLabel": "Décision sur la stratégie",
+      "towsDecision": {
+        "a_decider": "À décider",
+        "retenue": "Retenue",
+        "ecartee": "Écartée"
+      },
+      "towsReason": "Motif de la décision",
+      "towsFactors": "Facteurs croisés"
     },
     "guide": {
       "intro": "Les douze modèles métiers de gestion de projet, avec leurs étapes, contrôles, indicateurs, risques, SWOT, objectifs SMART et chronogrammes, puis la méthode complète. Chaque dossier de projet part de l'un de ces modèles.",

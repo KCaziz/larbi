@@ -77,15 +77,19 @@ export const SEARCH_MODULES = {
   trade: ['operation'],
   stock: ['item', 'purchaseOrder', 'salesOrder'],
   production: ['workOrder', 'bom'],
-  projects: ['risk', 'project', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview'],
+  projects: ['risk', 'project', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview', 'projectObligation', 'projectExpense', 'projectFunding'],
   actions: ['action'],
-  ledger: ['journalEntry'],
+  ledger: ['journalEntry', 'ledgerPeriod'],
+  // R61-5: the payroll runs (period and status only, never an amount or a person) and the generated reports.
+  payroll: ['payrollRun'],
+  hr: ['position', 'training', 'vacancy'],
+  reports: ['report'],
   vault: ['vaultDoc'],
   validation: ['hypothesis'],
   team: ['member'],
   formulas: ['formula'],
   simulators: ['simulator'],
-  financing: ['financing'],
+  financing: ['financing', 'campaign'],
   regulatory: ['rule'],
   patrimony: ['holding'],
 };
@@ -121,11 +125,12 @@ async function searchAll(prisma, ctx, q, type = null) {
     const [documents, contacts, operations] = await Promise.all([
       prisma.finBusinessDocument.findMany({ where: { businessId, archivedAt: null, deletedAt: null }, include: { contact: { select: { name: true } } }, take: 2000 }),
       prisma.finBusinessContact.findMany({ where: { businessId, archivedAt: null, deletedAt: null } }),
-      prisma.finBusinessOperation.findMany({ where: { businessId } }),
+      prisma.finBusinessOperation.findMany({ where: { businessId }, include: { counterparty: { select: { name: true } } } }),
     ]);
     for (const d of documents) push('document', d, d.number ?? d.label, `${d.docType}|${d.kind}|${d.state}`, d.label, d.contact?.name);
     for (const c of contacts) push('contact', c, c.name, c.kind, c.taxId, c.email, c.phone);
-    for (const o of operations) push('operation', o, o.reference, o.label, o.label, o.country);
+    // 22/12 (REC-192, 194, 195): also by counterparty, currency, customs tariff code, origin and trade agreement.
+    for (const o of operations) push('operation', o, o.reference, o.label, o.label, o.country, o.counterparty?.name, o.currency, o.tariffCode, o.originCountry, o.agreement, o.incoterm);
   }
   if (can('stock.read')) {
     const [items, purchaseOrders, salesOrders] = await Promise.all([
@@ -159,6 +164,37 @@ async function searchAll(prisma, ctx, q, type = null) {
     // REC-131 : journaux et écritures — par numéro ou libellé.
     const entries = await prisma.finLedgerEntry.findMany({ where: { businessId }, orderBy: { date: 'desc' }, take: 2000 });
     for (const e of entries) push('journalEntry', e, e.number, `${e.journal}|${e.status}`, e.label);
+    // R61-5 (REC-117, 134, 186): the closings of the months, by month (AAAA-MM) and status.
+    const periods = await prisma.finLedgerPeriod.findMany({ where: { businessId }, take: 400 });
+    for (const p of periods) push('ledgerPeriod', p, p.period, p.status, p.reopenReason);
+  }
+  if (can('payroll.read')) {
+    // R61-5 (REC-142, 143, 144): a payroll run by its month and status; no slip, no amount, no employee is indexed.
+    const runs = await prisma.finPayrollRun.findMany({ where: { businessId }, take: 400 });
+    for (const r of runs) push('payrollRun', r, r.period, r.status, r.controlNote);
+  }
+  if (can('reports.read')) {
+    // R61-5 (REC-039, 055, 071, 085, 118, 187): the generated reports, the archives of the export centre.
+    const reports = await prisma.finBusinessReport.findMany({ where: { businessId }, select: { id: true, number: true, title: true, kind: true, version: true, createdAt: true }, take: 1000 });
+    for (const r of reports) push('report', r, r.title, `${r.kind}|v${r.version}`, `R${r.number}`, String(r.number));
+  }
+  if (can('hr.read')) {
+    // 22/12 (REC-147, 148, 150, 151, 152): the positions (title, department, contract) and the trainings of the staff.
+    // Never a name, a salary, a social number or an employee number: the result names the post, not the person.
+    const [staff, trainings, vacancies] = await Promise.all([
+      prisma.finBusinessEmployee.findMany({ where: { businessId }, select: { id: true, position: true, department: true, contract: true, endedAt: true, updatedAt: true }, take: 2000 }),
+      prisma.finBusinessTraining.findMany({ where: { businessId }, select: { id: true, title: true, provider: true, status: true, updatedAt: true }, take: 1000 }),
+      // The open positions of the recruitment, never the candidates.
+      prisma.finBusinessVacancy.findMany({ where: { businessId }, select: { id: true, title: true, department: true, contract: true, status: true, updatedAt: true }, take: 1000 }),
+    ]);
+    for (const e of staff) push('position', e, e.position, `${e.contract}|${e.endedAt ? 'ended' : 'active'}`, e.department, e.contract);
+    for (const r of trainings) push('training', r, r.title, r.status, r.provider);
+    for (const v of vacancies) push('vacancy', v, v.title, `${v.contract}|${v.status}`, v.department);
+  }
+  if (can('crowdfunding.read')) {
+    // 22/12 (REC-029, 196, 197): the crowdfunding campaigns being prepared, by name, platform or instrument.
+    const campaigns = await prisma.finBusinessCampaign.findMany({ where: { businessId }, select: { id: true, name: true, instrument: true, status: true, platformName: true, updatedAt: true }, take: 1000 });
+    for (const c of campaigns) push('campaign', c, c.name, `${c.instrument}|${c.status}`, c.platformName);
   }
   if (can('vault.read')) {
     // REC-207 : recherche documentaire — les documents non confidentiels et actifs du coffre, par titre ou note.
@@ -211,13 +247,18 @@ async function searchAll(prisma, ctx, q, type = null) {
   if (projects.length) {
     const projectIds = projects.map((p) => p.id);
     const nameOf = new Map(projects.map((p) => [p.id, p.name]));
-    const [lots, tasks, milestones, pieces, changes, reviews] = await Promise.all([
+    const [lots, tasks, milestones, pieces, changes, reviews, obligations, expenses, fundings] = await Promise.all([
       prisma.finProjectWorkPackage.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
       prisma.finProjectTask.findMany({ where: { projectId: { in: projectIds } }, take: 2000 }),
       prisma.finBusinessProjectMilestone.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
       prisma.finProjectPiece.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
       prisma.finProjectChange.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
       prisma.finProjectReview.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+      // R61-5 (REC-037, 053, 069 « performance et conformité »): the obligations of the projects.
+      prisma.finProjectObligation.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+      // 22/12 (REC-036, 052, 068, 084, 154 « finances des projets », « budget détaillé »): the expenses and the funding lines.
+      prisma.finBusinessProjectExpense.findMany({ where: { projectId: { in: projectIds } }, take: 2000 }),
+      prisma.finBusinessProjectFunding.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
     ]);
     for (const r of lots) push('projectLot', r, r.title, nameOf.get(r.projectId) ?? '');
     for (const r of tasks) push('projectTask', r, r.title, `${nameOf.get(r.projectId) ?? ''}|${r.status}`);
@@ -225,6 +266,11 @@ async function searchAll(prisma, ctx, q, type = null) {
     for (const r of pieces) push('projectPiece', r, r.label, nameOf.get(r.projectId) ?? '', r.note);
     for (const r of changes) push('projectChange', r, r.title, `${nameOf.get(r.projectId) ?? ''}|${r.status}`, r.reason);
     for (const r of reviews) push('projectReview', r, r.reason.slice(0, 80), `${nameOf.get(r.projectId) ?? ''}|${r.decision}`, r.reason);
+    for (const r of obligations) push('projectObligation', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.state}`, r.ruleKey, r.period);
+    // The supplier and the proof reference are searched only for a project manager (a shared reader finds the expense by its label).
+    const full = can('project.manage');
+    for (const r of expenses) push('projectExpense', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.status}`, ...(full ? [r.supplier, r.proofRef] : []));
+    for (const r of fundings) push('projectFunding', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.kind}|${r.status}`, r.note);
   }
   if (can('patrimony.read')) {
     const holdings = await prisma.finBusinessHolding.findMany({ where: { businessId, archivedAt: null } });

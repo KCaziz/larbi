@@ -2048,6 +2048,10 @@
       "assistant": "Assistant",
       "finance": "Finance",
       "platform": "Platform"
+    },
+    "listFilter": {
+      "label": "Filter:",
+      "placeholder": "Text, keyword, name"
     }
   },
   "learn": {
@@ -7041,7 +7045,17 @@
           "projectMilestone": "Project milestone",
           "projectPiece": "Project proof",
           "projectChange": "Change request",
-          "projectReview": "Project review"
+          "projectReview": "Project review",
+          "projectObligation": "Project obligation",
+          "ledgerPeriod": "Month closing",
+          "payrollRun": "Payroll run",
+          "report": "Archived report",
+          "campaign": "Crowdfunding campaign",
+          "projectExpense": "Project expense",
+          "projectFunding": "Project funding",
+          "position": "Position",
+          "training": "Staff training",
+          "vacancy": "Open position"
         },
         "kind": "Kind of item",
         "allKinds": "All kinds",
@@ -12382,11 +12396,13 @@
         "noBaseline": "have the reference budget approved",
         "noMilestone": "add at least one milestone",
         "noRisk": "enter at least one risk",
-        "blockingRisk": "an open critical risk with no measure",
+        "blockingRisk": "an open critical risk without a measure, or a mandatory control not lifted",
         "milestoneOpen": "a milestone is not done yet",
         "noClosingNote": "write the closing balance",
         "noSmart": "validate at least one measurable objective",
-        "holderFileIncomplete": "complete the holder’s file (auto-entrepreneur)"
+        "holderFileIncomplete": "complete the holder’s file (auto-entrepreneur)",
+        "criticalHypothesisUntested": "test the critical hypotheses of the Canvas",
+        "criticalHypothesisNoDecision": "a critical hypothesis is invalidated: record a reasoned decision (project review)"
       },
       "errors": {
         "reasonRequired": "A reason is required.",
@@ -12396,7 +12412,10 @@
         "resumeWhereItWas": "A paused project resumes where it was.",
         "notActive": "Only a project under way can be suspended.",
         "staleVersion": "The project changed meanwhile, reload."
-      }
+      },
+      "followTitle": "Still to follow after the end of the project",
+      "followLine": "{{label}} · {{state}}{{due}}",
+      "followDue": " · due {{date}}"
     },
     "charter": {
       "title": "Project sheet",
@@ -15623,6 +15642,11 @@
       "points": "points",
       "underThreshold": "not shown: fewer than {{n}} learners",
       "none": "not computed: no quiz sat"
+    },
+    "search": {
+      "label": "Search the institution",
+      "placeholder": "Programme, cohort, course, session, trainer",
+      "none": "Nothing matches the search."
     }
   },
   "fields": {
@@ -16353,6 +16377,19 @@
       "contribution": "Company contribution ({{currency}})",
       "subsidy": "Expected subsidy ({{currency}})",
       "obtained": "Subsidy obtained"
+    },
+    "search": {
+      "label": "Search the firm",
+      "placeholder": "client, document, anomaly, review…",
+      "go": "Search",
+      "none": "No result in your files.",
+      "open": "Open",
+      "types": {
+        "client": "Client",
+        "piece": "Document",
+        "anomalie": "Anomaly",
+        "revue": "Review"
+      }
     }
   },
   "tax": {
@@ -16797,7 +16834,11 @@
     "sentBulletins": "Bulletins sent",
     "bulletinStats": "rules: {{rules}} · recipients: {{count}}",
     "cancel": "Cancel",
-    "validatedBy": "Validated by {{name}}"
+    "validatedBy": "Validated by {{name}}",
+    "search": "Search",
+    "searchHint": "Title, reference, theme",
+    "noMatch": "No rule matches the search.",
+    "pickedCount": "{{count}} rule(s) selected out of {{total}}"
   },
   "dataRequest": {
     "title": "My personal data",
@@ -19339,7 +19380,15 @@
       "smartRelative": "Due relative to T0: {{due}}",
       "smartExpectedProof": "Proof expected: {{proof}}",
       "libraryNote": "The model fills the file with {{smart}} measurable SMART criteria and {{bmc}} Canvas hypotheses to test: they are proposals to confirm.",
-      "libraryInFrench": "These proposals are in French for now."
+      "libraryInFrench": "These proposals are in French for now.",
+      "towsDecisionLabel": "Decision on the strategy",
+      "towsDecision": {
+        "a_decider": "To decide",
+        "retenue": "Kept",
+        "ecartee": "Set aside"
+      },
+      "towsReason": "Reason for the decision",
+      "towsFactors": "Factors crossed"
     },
     "guide": {
       "intro": "The twelve business models of project management, with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",

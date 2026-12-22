@@ -13,6 +13,7 @@ import {
   decidePiece,
   firmDirectory,
   firmJournal,
+  firmSearch,
   grantMandate,
   listAnomalies,
   listPieces,
@@ -49,6 +50,7 @@ export async function postOrgPieceAnswer(req, res) {
 
 // ---- the firm ----
 const space = (req) => req.params.id;
+export const getFirmSearch = async (req, res) => res.json(await firmSearch(prisma, req.user, space(req), req.query));
 export const getPortfolio = async (req, res) => res.json(await portfolio(prisma, req.user, space(req), { status: req.query.status, memberId: req.query.memberId }));
 export const putDossier = async (req, res) => res.json({ mandat: await updateDossier(prisma, req.user, space(req), req.params.sub, req.body) });
 export const postFirmMember = async (req, res) => res.status(201).json({ membre: await addFirmMember(prisma, req.user, space(req), req.body) });

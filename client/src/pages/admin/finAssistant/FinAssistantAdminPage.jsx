@@ -13,6 +13,8 @@ import Field from '../../../components/cms/Field.jsx';
 import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import RichTextEditor from '../../../components/cms/RichTextEditor.jsx';
 import StatusBadge from '../../../components/cms/StatusBadge.jsx';
+import ListFilter from '../../../components/cms/ListFilter.jsx';
+import { matches } from '../../../lib/textMatch.js';
 import ChatbotAdminPage from '../chatbot/ChatbotAdminPage.jsx';
 import { APP_NAV, SETTINGS_LINKS } from '../../../config/appNavigation.js';
 import './FinAssistantAdmin.css';
@@ -66,6 +68,7 @@ export default function FinAssistantAdminPage() {
 
 // ---- Automatic answers (intents) ------------------------------------------------
 function IntentsTab() {
+  const [query, setQuery] = useState('');
   const { t } = useTranslation();
   const list = useApi('/admin/fin-assistant/intents');
   const [editing, setEditing] = useState(null); // an intent, or { new: true }
@@ -252,8 +255,9 @@ function IntentsTab() {
         </form>
       )}
 
+      <ListFilter value={query} onChange={setQuery} />
       <ul className="fa-admin-list">
-        {list.data.intents.map((intent) => {
+        {list.data.intents.filter((intent) => matches(query, intent.label, ...(intent.keywords ?? []))).map((intent) => {
           const ready = hasText(intent.responseTemplate);
           return (
             <li key={intent.id} className="fa-admin-item">
@@ -300,6 +304,7 @@ function IntentsTab() {
 
 // ---- Guided paths (flows) ------------------------------------------------------
 function FlowsTab() {
+  const [query, setQuery] = useState('');
   const { t } = useTranslation();
   const list = useApi('/admin/fin-assistant/flows');
   const intents = useApi('/admin/fin-assistant/intents');
@@ -372,7 +377,10 @@ function FlowsTab() {
         <p className="cms-muted">{t('admin.finAssistant.noFlow')}</p>
       ) : (
         <ul className="fa-admin-list">
-          {list.data.flows.map((flow) => (
+          <li className="fa-admin-filter">
+            <ListFilter value={query} onChange={setQuery} />
+          </li>
+          {list.data.flows.filter((flow) => matches(query, flow.name)).map((flow) => (
             <li key={flow.id} className="fa-admin-item fa-admin-flow">
               <div className="fa-admin-flow-head">
                 <div className="fa-admin-text">

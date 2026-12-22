@@ -1,34 +1,111 @@
-# Questions pour le client : ce qui attend sa validation
+# FINCLUDIA : 14 points à confirmer
 
-Rien n'est inventé en attendant : chaque point reste « non fait » ou « non calculable » dans l'application. Les points d'hébergement sont exclus.
+Pour chaque point, nous avons choisi une solution par défaut, appuyée sur la réglementation et sur ce que la plateforme fait déjà.
+**Si elle vous convient, répondez simplement « OK » avec le numéro.** Sinon, dites-nous ce que vous voulez à la place.
+Sans réponse, nous appliquerons la solution par défaut.
 
-## 1. Courtier / intermédiaire (DRT-009, TDB-119)
-Le référentiel (feuille 22_AUTORISATIONS) décrit le rôle en une ligne : mandats autorisés et dossiers transmis, suivi, comparateur, commissions déclarées, opérations réglementées uniquement si habilité.
-- Faut-il le construire, et pour quel périmètre : assurance, financement, bourse ?
-- Comment vérifie-t-on son habilitation ?
-- Ses commissions sont-elles seulement déclarées, ou aussi contrôlées ?
+Une seule vraie question reste ouverte : le point 5 (Bourse Lab).
 
-## 2. Formateur / mentor (DRT-023, statut « À valider »)
-L'espace institution a déjà les sessions et la feuille de présence par cohorte, avec des résultats anonymisés. Faut-il un rôle « formateur » distinct du gestionnaire ? Que voit-il de plus ou de moins ?
+---
 
-## 3. Risque contractuel du partenaire financier (TDB-103)
-Le cahier dit « formule non fournie, validation métier nécessaire ». Comment définit-on les échéances et la couverture indicative ? Sans définition, l'écran affiche « Non calculable ».
+## Espaces des partenaires
 
-## 4. Diligences d'une plateforme de financement participatif (TDB-117)
-L'espace existe avec les rapports validés des campagnes. Que contient le tableau « diligences » ? Aucune définition dans le cahier.
+### 1. Courtier / intermédiaire
+- Périmètre : financement et assurance. La bourse est exclue, car c'est une activité réglementée par la COSOB.
+- Habilitation : le courtier dépose son agrément, que l'administration vérifie, comme pour les cabinets comptables. Sans agrément validé, il ne reçoit aucun dossier.
+- Commissions : le courtier les déclare, et l'entreprise les voit avant de lui confier un mandat. La plateforme ne les contrôle pas.
 
-## 5. Module Bourse Lab (BOT-074)
-Titres fictifs, classes, scénarios : le cahier n'en dit rien de plus. Voulez-vous ce module ? Si oui, quels titres, quelles classes, quels scénarios, et quel cadre pédagogique ?
+### 2. Formateur / mentor
+Un rôle « formateur » distinct du gestionnaire de l'institution.
+- Il voit uniquement ses propres séances et ses cohortes.
+- Il saisit la présence.
+- Il voit les résultats anonymisés de ses cohortes.
+- Il ne gère ni les programmes, ni les licences, ni les invitations.
 
-## 6. Gestion de projet : quatre points sans description
-- Trésorerie à 13 semaines propre au projet (MOD11). Seule l'alerte « minimum de trésorerie » existe.
-- Module HSE et technique (MOD20, GP09) : que doit-on suivre en recette et en contrôle ?
-- Demande de label et décision, distinctes (MOD17, GP03 à GP05). Aujourd'hui seule la fiche du modèle existe.
-- Mandat de cabinet sur un projet, par objet et durée (MOD22). Seul l'accès d'un invité (contrôleur indépendant, financeur) est fait.
+### 3. Risque contractuel vu par le financeur
+- Échéances : celles du plan de financement que l'entreprise a partagé avec le financeur.
+- Couverture : la trésorerie prévue chaque mois, divisée par l'échéance du mois, sur 12 mois.
+- Affichage : le résultat est marqué « indicatif ». Sans plan de trésorerie, il affiche « non calculable ».
 
-## 7. Indicateurs sans définition exploitable
-« Stade et label », « Prospects convertis », « Progression du pilotage », « Vélocité de sprint ». Qu'est-ce qu'un sprint ? Qu'est-ce qu'un prospect qualifié ?
+### 4. Diligences d'une plateforme de financement participatif
+Une liste de contrôle par campagne :
+- identité du porteur, statuts et registre de commerce, NIF ;
+- plan de financement, utilisation des fonds, risques déclarés ;
+- rapports d'avancement.
 
-## 8. Deux choix de produit
-- Exports PDF : produits par le serveur (ajout d'une bibliothèque) ou impression du navigateur ?
-- Les coûts doivent-ils se rattacher automatiquement aux achats pour la rentabilité (ECR-0026, 0197) ?
+Chaque point porte un statut (manquant, reçu ou vérifié), sa pièce et sa date. Le tableau affiche les points vérifiés sur le total et les points en retard.
+
+---
+
+## Académie
+
+### 5. Bourse Lab ⚠ la seule vraie question
+Le cahier cite ce module sans le décrire.
+
+Un simulateur pédagogique dans l'Académie :
+- un portefeuille fictif de 1 000 000 DA virtuels ;
+- une dizaine de titres fictifs (actions, obligations, fonds) aux cours simulés ;
+- 3 scénarios : hausse des taux, crise, croissance.
+
+Il n'a aucun lien avec de vrais cours et porte la mention « simulation pédagogique, pas un conseil en investissement ».
+
+---
+
+## Gestion de projet
+
+### 6. Trésorerie à 13 semaines du projet
+- le même calcul que pour l'entreprise, mais limité au projet ;
+- il est alimenté par les dépenses, les financements et les jalons prévus du projet ;
+- le solde de départ est l'apport ;
+- une alerte se déclenche sous le minimum fixé.
+
+### 7. Suivi HSE et technique (projets industriels)
+Un registre par projet, avec :
+- les risques (incendie, électrique, chimique, chute…) et leurs mesures ;
+- les inspections, datées, avec leur résultat ;
+- les non-conformités et leurs actions correctives ;
+- les autorisations, avec leur date d'expiration et une alerte avant l'échéance.
+
+Règle de recette : une non-conformité majeure encore ouverte bloque la réception du projet.
+
+### 8. Demande de label et décision
+Deux étapes distinctes.
+- **La demande :** date de dépôt, organisme, pièces, et statut (déposée, en instruction, accordée ou refusée).
+- **La décision :** date, numéro, durée de 4 ans renouvelable 2 ans (comme vous nous l'avez indiqué), avec un rappel avant la fin.
+
+### 9. Mandat d'un cabinet sur un projet
+- L'entreprise donne au cabinet un mandat limité à un projet. Elle précise :
+  - son objet (montage du dossier de financement, suivi comptable du projet ou revue) ;
+  - sa date de début et sa date de fin.
+- Le cabinet ne voit que ce projet.
+- Le mandat s'arrête tout seul à la date de fin.
+
+---
+
+## Indicateurs
+
+### 10. « Stade et label » (startup)
+Le stade déclaré (idée, prototype, premiers clients, croissance), plus le label (oui ou non, avec sa date de fin).
+
+### 11. « Prospects convertis »
+- un prospect est un contact enregistré comme « prospect » ;
+- il est converti quand il reçoit sa première facture ;
+- le taux est le nombre de prospects convertis divisé par le nombre de prospects créés sur la période.
+
+### 12. « Progression du pilotage »
+Le pourcentage des étapes terminées dans la liste de pilotage de l'entreprise.
+
+### 13. « Vélocité de sprint »
+- un sprint est une période de 2 semaines ;
+- la vélocité est le nombre de tâches terminées par sprint, en moyenne sur les 3 derniers sprints.
+
+---
+
+## Choix de produit
+
+### 14. Coûts des prestations (rentabilité)
+Une ligne d'achat peut être rattachée à une prestation, et son coût entre alors dans la rentabilité de cette prestation. Sans rattachement, le coût reste saisi à la main.
+
+---
+
+**Pour répondre :** « 1 OK, 2 OK, 5 non… ». Seul le point 5 (Bourse Lab) demande vraiment un oui ou un non.

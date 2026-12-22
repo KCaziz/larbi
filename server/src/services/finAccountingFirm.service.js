@@ -268,6 +268,37 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
   };
 }
 
+const foldText = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/**
+ * test.txt REC-164, 165, 166 (R61-7, 2026-12-22): the search of the firm — its clients (name, trade name, tax number),
+ * the pieces asked or deposited, the anomalies of the controls and the monthly reviews, only on the mandates the
+ * member sees (in force, of this firm, on his team). « periode » (AAAA or AAAA-MM) and « statut » narrow the results.
+ */
+export async function firmSearch(prisma, user, spaceId, { q, periode = null, statut = null, type = null } = {}) {
+  const member = await firmMember(prisma, user, spaceId);
+  const query = foldText(q);
+  if (query.length < 2) throw new HttpError(400, 'At least two characters', { reason: 'queryTooShort' });
+  const mandates = await visibleMandates(prisma, member);
+  const ids = mandates.map((m) => m.id);
+  const nameOf = new Map(mandates.map((m) => [m.id, m.business.name]));
+  const [pieces, anomalies, reviews] = ids.length
+    ? await Promise.all([
+        prisma.finFirmPiece.findMany({ where: { mandateId: { in: ids } }, take: 3000 }),
+        prisma.finFirmAnomaly.findMany({ where: { mandateId: { in: ids } }, take: 3000 }),
+        prisma.finFirmReview.findMany({ where: { mandateId: { in: ids } }, take: 1000 }),
+      ])
+    : [[], [], []];
+  const hit = (...fields) => fields.some((f) => foldText(f).includes(query));
+  const rows = [];
+  for (const m of mandates) if (hit(m.business.name, m.business.tradeName, m.business.taxId, m.purpose)) rows.push({ type: 'client', id: m.id, mandateId: m.id, titre: m.business.name, statut: m.dossierStatus ?? null, periode: null });
+  for (const p of pieces) if (hit(p.label, p.period, nameOf.get(p.mandateId))) rows.push({ type: 'piece', id: p.id, mandateId: p.mandateId, titre: p.label, client: nameOf.get(p.mandateId), statut: p.status, periode: p.period });
+  for (const a of anomalies) if (hit(a.label, a.code, a.period, nameOf.get(a.mandateId))) rows.push({ type: 'anomalie', id: a.id, mandateId: a.mandateId, titre: a.label, client: nameOf.get(a.mandateId), statut: a.status, periode: a.period ?? null });
+  for (const r of reviews) if (hit(r.note, r.period, nameOf.get(r.mandateId))) rows.push({ type: 'revue', id: r.id, mandateId: r.mandateId, titre: `${nameOf.get(r.mandateId) ?? ''} · ${r.period}`, client: nameOf.get(r.mandateId), statut: r.status, periode: r.period });
+  const kept = rows.filter((r) => (!type || r.type === type) && (!periode || (r.periode ?? '').startsWith(periode)) && (!statut || r.statut === statut));
+  return { resultats: kept.slice(0, 100), total: kept.length };
+}
+
 /** Dossier state (any member on the mandate); collaborator in charge (manager only, DRT-021). */
 export async function updateDossier(prisma, user, spaceId, mandateId, body) {
   const { dossierStatus, assignedMemberId } = body;
