@@ -6,6 +6,7 @@ import { createToken, createWebhook, deleteWebhook, listTokens, listWebhooks, re
 import {
   answerPiece,
   assignAnomaly,
+  clientFinancingNeed,
   clientPassports,
   closeAnomaly,
   createReview,
@@ -63,6 +64,10 @@ export const putAnomalyClose = async (req, res) => res.json({ anomalie: await cl
 export const getReview = async (req, res) => res.json(await reviewOf(prisma, req.user, space(req), req.params.sub));
 export const postReview = async (req, res) => res.status(201).json({ revue: await createReview(prisma, req.user, space(req), req.params.sub, req.body) });
 export const postReviewValidation = async (req, res) => res.json({ revue: await validateReview(prisma, req.user, space(req), req.params.sub) });
+export const getClientFinancingNeed = async (req, res) => {
+  const pick = (key) => (typeof req.query[key] === 'string' ? req.query[key].slice(0, 20) : undefined);
+  res.json(await clientFinancingNeed(prisma, req.user, space(req), req.params.sub, { mois: pick('mois'), marge: pick('marge'), croissance: pick('croissance'), apport: pick('apport'), subvention: pick('subvention'), subventionObtenue: pick('subventionObtenue') }));
+};
 export const getClientPassports = async (req, res) => res.json({ passeports: await clientPassports(prisma, req.user, space(req), req.params.sub) });
 export const postClientPassport = async (req, res) => res.status(201).json({ passeport: await preparePassportFor(prisma, req.user, space(req), req.params.sub, req.body) });
 export const getFirmJournal = async (req, res) => res.json({ journal: await firmJournal(prisma, req.user, space(req), { mandateId: req.query.mandateId }) });

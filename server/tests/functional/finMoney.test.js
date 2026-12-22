@@ -1,5 +1,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { boot } from '../helpers/server.js';
 import { PDF, PNG, fileForm } from '../helpers/fixtures.js';
 
@@ -300,6 +302,25 @@ describe('receipts', () => {
     const res = await t.request('GET', `/fin/transactions/${movement.id}/justificatif`, { user, raw: false });
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('cache-control'), 'private, no-store');
+  });
+
+  test('R60-9 — the file is encrypted on the disk, served decrypted, and a file stored before stays readable', async () => {
+    const movement = (await addMovement()).body.transaction;
+    const sent = await t.request('POST', `/fin/transactions/${movement.id}/justificatif`, { user, form: fileForm(PDF, { name: 'facture.pdf', type: 'application/pdf' }) });
+    assert.equal(sent.status, 201);
+    const key = (await t.prisma.media.findUnique({ where: { id: sent.body.receipt.id } })).storageKey;
+    const onDisk = readFileSync(path.join(t.storageDir, 'private', key));
+    assert.equal(onDisk.subarray(0, 4).toString(), 'FNC1', 'stored sealed');
+    assert.ok(!onDisk.includes(Buffer.from(PDF)), 'the content is not readable on the disk');
+    const download = async () => {
+      const res = await fetch(`${t.baseUrl}/api/fin/transactions/${movement.id}/justificatif`, { headers: { Cookie: `session=${t.signSession(user.id)}` } });
+      assert.equal(res.status, 200);
+      return Buffer.from(await res.arrayBuffer());
+    };
+    assert.deepEqual(await download(), Buffer.from(PDF), 'served as it was sent');
+    // A file stored before this change is plain on the disk and is still sent as it is.
+    writeFileSync(path.join(t.storageDir, 'private', key), Buffer.from(PDF));
+    assert.deepEqual(await download(), Buffer.from(PDF));
   });
 
   test('a transaction with no receipt answers 404, and deleting one removes the file', async () => {

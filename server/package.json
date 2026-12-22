@@ -19,6 +19,8 @@
     "backup:verify": "node scripts/verify-backup.js",
     "pretest": "node tests/setup.js",
     "test": "node --test --test-reporter=spec --test-concurrency=12 \"tests/unit/**/*.test.js\" \"tests/functional/**/*.test.js\" \"tests/security/**/*.test.js\" \"tests/consistency/**/*.test.js\"",
+    "test:coverage": "node tests/setup.js && node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.js\" --test-coverage-exclude=\"src/generated/**\" --test-concurrency=12 \"tests/unit/**/*.test.js\" \"tests/functional/**/*.test.js\" \"tests/security/**/*.test.js\" \"tests/consistency/**/*.test.js\"",
+    "test:sets": "node scripts/publish-test-sets.js",
     "test:unit": "node --test --test-reporter=spec \"tests/unit/**/*.test.js\"",
     "test:functional": "node tests/setup.js && node --test --test-reporter=spec --test-concurrency=12 \"tests/functional/**/*.test.js\"",
     "test:security": "node tests/setup.js && node --test --test-reporter=spec --test-concurrency=12 \"tests/security/**/*.test.js\"",

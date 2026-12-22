@@ -2804,6 +2804,7 @@ model FinBusiness {
   ratioLimits          FinRatioLimit[]
   actionPlan           FinBusinessAction[]
   riskMapSetting       FinRiskMapSetting?
+  retentionRules       FinBusinessRetentionRule[]
 
   @@index([userId])
   @@map("fin_businesses")
@@ -2877,14 +2878,16 @@ model FinOrganizationJournal {
 
 // Idempotency-Key (DEC-005): the first answer to a creation, replayed.
 model FinIdempotencyKey {
-  id         String   @id @default(uuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  key        String   @db.VarChar(120)
-  route      String   @db.VarChar(200)
-  statusCode Int
-  body       String   @db.LongText
-  createdAt  DateTime @default(now())
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key         String   @db.VarChar(120)
+  route       String   @db.VarChar(200)
+  statusCode  Int
+  body        String   @db.LongText
+  // V2-I: the fingerprint of the content sent with the key; the same key with other content is refused.
+  fingerprint String   @default("") @db.VarChar(64)
+  createdAt   DateTime @default(now())
 
   @@unique([userId, key])
   @@index([createdAt])
@@ -3152,6 +3155,9 @@ model FinBusinessOperation {
   originCountry   String?                     @db.Char(2)
   agreement       String?                     @db.VarChar(12)
   tariffCode      String?                     @db.VarChar(16)
+  // V2-J GP11/GP12: the project that follows this operation (an import or an export), when there is one.
+  projectId       String?
+  project         FinBusinessProject?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
   counterpartyId  String?
   counterparty    FinBusinessContact?         @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
   currency        String                      @db.Char(3)
@@ -3176,6 +3182,7 @@ model FinBusinessOperation {
   guests          FinOperationGuest[]
 
   @@unique([businessId, reference])
+  @@index([projectId])
   @@index([counterpartyId])
   @@index([itemId])
   @@map("fin_business_operations")
@@ -3233,6 +3240,29 @@ model FinBusinessProject {
   targetAt              DateTime?
   status                String                        @default("planned") @db.VarChar(12)
   note                  String?                       @db.VarChar(300)
+  // V2-B (2026-12-23): the life cycle J0 to J6: draft, framed, validating, approved, running, acceptance, closed; side
+  // states suspended, blocked (they remember `phaseBefore`) and abandoned. `status` stays the summary older screens read.
+  phase                 String                        @default("draft") @db.VarChar(12)
+  phaseBefore           String?                       @db.VarChar(12)
+  phaseNote             String?                       @db.VarChar(300)
+  phaseAt               DateTime?
+  // V2-A, V2-C (2026-12-23): the qualification, the charter, and the baseline frozen when the project is approved (J3).
+  qualification         Json?
+  charter               Json?
+  baseline              Json?
+  baselineAt            DateTime?
+  // test.txt GP01-F002 (2026-12-23): an auto-entrepreneur's missions (offer and quote) and the hours available; never revenue.
+  missions              Json?
+  // V2-J GP11/GP12 (2026-12-23): the trade file of an import or export project (qualification, bank file, clearance), and its operations.
+  tradeFile             Json?
+  // V2-J GP03 to GP10 (2026-12-23): the sections of the model's own requirements (see constants/finProjectModelSheets.js).
+  modelFile             Json?
+  // V2-U (2026-12-23): the hours a manager declares available per person; never guessed. V2-V: the data a model migration set aside.
+  capacity              Json?
+  modelArchive          Json?
+  budgetPlan            Json?
+  alertConfig           Json?
+  operations            FinBusinessOperation[]
   // R42 (2026-12-09): the project space of every public (ECR-0177 to ECR-0182) — the type of its public
   // (constants/finProjects.js), a code, its client and the revenue expected from it, the yearly gain of an
   // investment, a start, and the reference budget approved by a manager (the earned value needs it).
@@ -3263,6 +3293,13 @@ model FinBusinessProject {
   ledgerEntries         FinLedgerEntry[]
   fundings              FinBusinessProjectFunding[]
   guests                FinProjectGuest[]
+  workPackages          FinProjectWorkPackage[]
+  tasks                 FinProjectTask[]
+  pieces                FinProjectPiece[]
+  obligations           FinProjectObligation[]
+  reviews               FinProjectReview[]
+  changes               FinProjectChange[]
+  allocations           FinProjectAllocation[]
 
   @@index([businessId])
   @@index([costCenterId])
@@ -3541,7 +3578,8 @@ model FinBusinessEmployee {
   // Lot H: the employee's own account, to read their payslips; social security number.
   userId             String?
   user               User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
-  socialNumber       String?                @db.VarChar(30)
+  // R60-6: stored encrypted (utils/secretBox.js), hence the width.
+  socialNumber       String?                @db.VarChar(200)
   // complement 3, 01 « Dossier individuel »: contract details, affiliation, assignment, integration, departure.
   dossier            Json?
   timesheets         FinBusinessTimesheet[]
@@ -3625,15 +3663,17 @@ model FinBusinessCampaignCommitment {
 
 // P13-05, lot C: a budget, one family and one month, excluding tax.
 model FinBusinessBudget {
-  id         String      @id @default(uuid())
-  businessId String
-  business   FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  category   String      @db.VarChar(30)
-  month      String      @db.Char(7)
-  amount     Float
-  version    Int         @default(1)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  id            String      @id @default(uuid())
+  businessId    String
+  business      FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category      String      @db.VarChar(30)
+  month         String      @db.Char(7)
+  amount        Float
+  // R61-7: what the line was first set to; empty when it was revised before this column existed.
+  initialAmount Float?
+  version       Int         @default(1)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 
   @@unique([businessId, category, month])
   @@map("fin_business_budgets")
@@ -4368,19 +4408,22 @@ model FinPartnerSpaceMember {
 
 // A request for a document, a comment, or an answer (ECR-0288).
 model FinPartnerMessage {
-  id        String              @id @default(uuid())
-  requestId String
-  request   FinPartnerRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  side      String              @db.VarChar(12)
-  kind      String              @db.VarChar(10)
-  body      String              @db.Text
-  dueAt     DateTime?
-  replyToId String?
-  replyTo   FinPartnerMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  replies   FinPartnerMessage[] @relation("MessageReplies")
-  closedAt  DateTime?
-  authorId  String
-  createdAt DateTime            @default(now())
+  id         String              @id @default(uuid())
+  requestId  String
+  request    FinPartnerRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  side       String              @db.VarChar(12)
+  kind       String              @db.VarChar(10)
+  body       String              @db.Text
+  dueAt      DateTime?
+  replyToId  String?
+  replyTo    FinPartnerMessage?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  replies    FinPartnerMessage[] @relation("MessageReplies")
+  closedAt   DateTime?
+  authorId   String
+  createdAt  DateTime            @default(now())
+  // R60-3 (ECR-0136): a document of the organisation's vault joined to its answer — shared by that act, readable by the financer
+  // while the document stays active.
+  vaultDocId String?
 
   @@index([requestId])
   @@map("fin_partner_messages")
@@ -6289,6 +6332,10 @@ model FinBusinessVaultDoc {
   revokeReason String?                   @db.VarChar(300)
   // The number of the current file's version (0: no file yet).
   version      Int                       @default(0)
+  // R60-10 (SRV-0012, 0039): a legal hold — kept, never purged, its file never replaced — with the reason it was put.
+  legalHold    Boolean                   @default(false)
+  holdReason   String?                   @db.VarChar(300)
+  holdAt       DateTime?
   createdById  String
   createdAt    DateTime                  @default(now())
   updatedAt    DateTime                  @updatedAt
@@ -6440,6 +6487,11 @@ model FinBusinessProjectRisk {
   probability    Int
   impact         Int
   mitigation     String?                        @db.VarChar(1000)
+  // V2-P: the residual rating needs its evidence; a blocker is a mandatory control no score lowers.
+  residualProbability Int?
+  residualImpact Int?
+  blocker        Boolean                        @default(false)
+  evidence       String?                        @db.VarChar(300)
   ownerName      String                         @db.VarChar(160)
   occurredAt     DateTime?
   reviewAt       DateTime?
@@ -7337,4 +7389,264 @@ model FinPartnerAnnotation {
 
   @@index([requestId])
   @@map("fin_partner_annotations")
+}
+
+// test.txt V2-D (2026-12-23): the work breakdown of a project (a package carries a deliverable) and its tasks (Kanban).
+model FinProjectWorkPackage {
+  id          String                  @id @default(uuid())
+  projectId   String
+  project     FinBusinessProject      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parentId    String?
+  parent      FinProjectWorkPackage?  @relation("WorkPackageTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    FinProjectWorkPackage[] @relation("WorkPackageTree")
+  title       String                  @db.VarChar(160)
+  deliverable String?                 @db.VarChar(300)
+  ownerName   String?                 @db.VarChar(160)
+  acceptance  String?                 @db.VarChar(300)
+  targetCost  Float?
+  position    Int                     @default(0)
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  tasks       FinProjectTask[]
+
+  @@index([projectId])
+  @@index([parentId])
+  @@map("fin_project_work_packages")
+}
+
+model FinProjectTask {
+  id            String                 @id @default(uuid())
+  projectId     String
+  project       FinBusinessProject     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workPackageId String?
+  workPackage   FinProjectWorkPackage? @relation(fields: [workPackageId], references: [id], onDelete: SetNull)
+  title         String                 @db.VarChar(200)
+  ownerName     String?                @db.VarChar(160)
+  validatorName String?                @db.VarChar(160)
+  priority      String                 @default("normal") @db.VarChar(10)
+  weight        Float                  @default(1)
+  durationDays  Float?
+  effortHours   Float?
+  proofRef      String?                @db.VarChar(200)
+  status        String                 @default("todo") @db.VarChar(10)
+  statusNote    String?                @db.VarChar(300)
+  links         Json?
+  recurrenceKey String?                @db.VarChar(120)
+  version       Int                    @default(1)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@unique([projectId, recurrenceKey])
+  @@index([projectId, status])
+  @@index([workPackageId])
+  @@map("fin_project_tasks")
+}
+
+// test.txt V2-E: the pieces of a project, one row per version, and its obligations, one per rule, period and trigger.
+model FinProjectPiece {
+  id              String             @id @default(uuid())
+  projectId       String
+  project         FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  pieceKey        String             @db.VarChar(120)
+  version         Int                @default(1)
+  label           String             @db.VarChar(200)
+  authorId        String
+  confidentiality String             @default("internal") @db.VarChar(12)
+  state           String             @default("draft") @db.VarChar(12)
+  proofRef        String?            @db.VarChar(200)
+  note            String?            @db.VarChar(300)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@unique([projectId, pieceKey, version])
+  @@index([projectId])
+  @@map("fin_project_pieces")
+}
+
+model FinProjectObligation {
+  id                  String             @id @default(uuid())
+  projectId           String
+  project             FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  ruleKey             String             @db.VarChar(120)
+  period              String             @db.VarChar(20)
+  trigger             String             @db.VarChar(80)
+  label               String             @db.VarChar(200)
+  dueAt               DateTime?
+  state               String             @default("to_check") @db.VarChar(12)
+  notApplicableReason String?            @db.VarChar(300)
+  pieceKey            String?            @db.VarChar(120)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@unique([projectId, ruleKey, period, trigger], map: "fin_project_obligations_unique_key")
+  @@index([projectId])
+  @@map("fin_project_obligations")
+}
+
+// R60-5 (SRV-0019, 0034, 0056, 0095, 0111, 0128, 0149, 0192): each regulatory value (barème) as a dated version that goes
+// through four steps — project, legal review, approval, publication — by distinct people, and can be rolled back with a reason.
+// draft | review | reviewed | approved | published | rejected | rolled_back
+model FinRegParamVersion {
+  id             String             @id @default(uuid())
+  key            String             @db.VarChar(20)
+  version        Int
+  value          String             @db.VarChar(500)
+  effectiveFrom  DateTime           @db.Date
+  source         String?            @db.VarChar(300)
+  sourceRef      String?            @db.VarChar(200)
+  note           String?            @db.VarChar(500)
+  status         String             @default("draft") @db.VarChar(12)
+  authorId       String
+  reviewerId     String?
+  reviewedAt     DateTime?
+  approverId     String?
+  approvedAt     DateTime?
+  publisherId    String?
+  publishedAt    DateTime?
+  rejectedReason String?            @db.VarChar(500)
+  rolledBackById String?
+  rolledBackAt   DateTime?
+  rollbackReason String?            @db.VarChar(500)
+  createdAt      DateTime           @default(now())
+  events         FinRegParamEvent[]
+
+  @@unique([key, version])
+  @@index([key, status])
+  @@map("fin_reg_param_versions")
+}
+
+model FinRegParamEvent {
+  id        String             @id @default(uuid())
+  versionId String
+  version   FinRegParamVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  actorId   String
+  action    String             @db.VarChar(16)
+  comment   String?            @db.VarChar(500)
+  createdAt DateTime           @default(now())
+
+  @@index([versionId])
+  @@map("fin_reg_param_events")
+}
+
+// R61-3 (MES-0577, MES-0580): what a position requires — a skill, the level (1 to 4, as an employee's skill) and the
+// weight the organisation gives it in the competence index. The position is the employee's own text, matched case-blind.
+model FinBusinessPositionSkill {
+  id          String   @id @default(uuid())
+  businessId  String
+  position    String   @db.VarChar(120)
+  positionKey String   @db.VarChar(120)
+  skill       String   @db.VarChar(120)
+  level       Int
+  weight      Float    @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([businessId, positionKey, skill])
+  @@map("fin_business_position_skills")
+}
+
+// R60-7 (SRV-0022, 0069, 0158, 0207): the answers of the API counted by hour and by route (masked), kept 30 days, without
+// personal data — to see the error rate and the latency, not who asked.
+model TechMetricHour {
+  id        String   @id @default(cuid())
+  hour      DateTime
+  method    String   @db.VarChar(8)
+  route     String   @db.VarChar(191)
+  count     Int      @default(0)
+  errors5xx Int      @default(0)
+  errors4xx Int      @default(0)
+  sumMs     Int      @default(0)
+  maxMs     Int      @default(0)
+  under100  Int      @default(0)
+  under300  Int      @default(0)
+  under1000 Int      @default(0)
+  under2000 Int      @default(0)
+  over2000  Int      @default(0)
+
+  @@unique([hour, method, route])
+  @@index([hour])
+  @@map("tech_metric_hours")
+}
+
+// R60-10 (SRV-0039): how long an organisation keeps each type of vault document. No duration is given by the platform: a type
+// with no row has no duration (« à définir ») and its documents cannot be purged.
+model FinBusinessRetentionRule {
+  id          String      @id @default(uuid())
+  businessId  String
+  business    FinBusiness @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  docType     String      @db.VarChar(14)
+  years       Int
+  updatedById String
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([businessId, docType])
+  @@map("fin_business_retention_rules")
+}
+
+// test.txt V2-Q: a review and its decision (continue, pivot, defer, stop); one row each, never rewritten.
+model FinProjectReview {
+  id        String             @id @default(uuid())
+  projectId String
+  project   FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind      String             @db.VarChar(10)
+  decision  String             @db.VarChar(10)
+  reason    String             @db.VarChar(600)
+  evidence  String?            @db.VarChar(300)
+  impacts   Json?
+  actions   Json?
+  authorId  String
+  decidedAt DateTime
+  createdAt DateTime           @default(now())
+
+  @@index([projectId, decidedAt])
+  @@map("fin_project_reviews")
+}
+
+// test.txt V2-S: a change request; a new reference exists only once it is approved.
+model FinProjectChange {
+  id            String             @id @default(uuid())
+  projectId     String
+  project       FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  number        Int
+  title         String             @db.VarChar(160)
+  reason        String             @db.VarChar(600)
+  impacts       Json?
+  proposal      Json?
+  status        String             @default("submitted") @db.VarChar(10)
+  requestedById String
+  decidedById   String?
+  decidedAt     DateTime?
+  decisionNote  String?            @db.VarChar(300)
+  oldVersion    Int
+  newVersion    Int?
+  createdAt     DateTime           @default(now())
+
+  @@unique([projectId, number])
+  @@index([projectId])
+  @@map("fin_project_changes")
+}
+
+// test.txt V2-T: an existing invoice or payment allocated to a project (and a work package); never rewritten, reversed.
+model FinProjectAllocation {
+  id            String             @id @default(uuid())
+  projectId     String
+  project       FinBusinessProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workPackageId String?
+  sourceKind    String             @db.VarChar(10)
+  sourceId      String
+  amount        Float
+  currency      String             @db.Char(3)
+  importKey     String?            @db.VarChar(80)
+  status        String             @default("active") @db.VarChar(10)
+  note          String?            @db.VarChar(300)
+  authorId      String
+  reversedAt    DateTime?
+  reversedById  String?
+  reverseReason String?            @db.VarChar(300)
+  createdAt     DateTime           @default(now())
+
+  @@unique([projectId, importKey])
+  @@index([projectId])
+  @@index([sourceKind, sourceId], map: "fin_project_allocations_source_idx")
+  @@map("fin_project_allocations")
 }

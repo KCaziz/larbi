@@ -22,6 +22,7 @@ import { PostEntryButton } from './PostEntryButton.jsx';
 import { SignaturePanel, SignatureProof } from './SignaturePanel.jsx';
 import StampZone from '../../components/business/StampZone.jsx';
 import { proposalOfDocument } from './entryProposal.js';
+import SalesMeasures, { measureValue } from './SalesMeasures.jsx';
 
 // P13-05, lot B (2026-11-23): selling and collecting, as the client's tab
 // 19_CYCLE_FACTURE describes it. Quote → invoice (drafted, then issued with
@@ -30,6 +31,8 @@ import { proposalOfDocument } from './entryProposal.js';
 // can take now, and the person's role allows.
 
 const REASONS = [
+  'smartFrozen',
+  'planningFrozen',
   'noVatUnderIfu',
   'refundTooLarge',
   'openingExists',
@@ -318,7 +321,7 @@ const iso = (date) => new Date(`${date}T00:00:00.000Z`).toISOString();
 const CHANNELS = ['email', 'telephone', 'sms', 'courrier', 'visite', 'autre'];
 
 /** The business space's sales and purchases: contacts, documents, export. */
-export function InvoicingSection({ business, documents, can, run }) {
+export function InvoicingSection({ business, documents, can, run, measures = null }) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState('all');
   const contacts = useApi('/fin/entreprise/tiers');
@@ -367,6 +370,8 @@ export function InvoicingSection({ business, documents, can, run }) {
           </Button>
         </div>
         <p className="business-blocked-intro">{t('business.inv.intro')}</p>
+        {/* R61-1: turnover, receivables, collections, unpaid and recovered rates, days late (MES of the sales screens). */}
+        <SalesMeasures measures={measures} />
         {can('documents.write') && <NewDocument business={business} contacts={list} operations={openOperations} items={items} can={can} run={runAndReload} />}
 
         <div className="inv-filters" role="group" aria-label={t('business.inv.filter')}>
@@ -517,6 +522,62 @@ function Contacts({ contacts, canWrite, canCredit, currency, run }) {
 // ---- a new quote or invoice -------------------------------------------------
 
 const emptyLine = () => ({ label: '', quantity: '1', unitPrice: '', itemId: '' });
+
+// R60-21 (MES-0044): the minimum break-even rate of the services of a quote, CAL-0105. A line whose label is a service declared in
+// « Rentabilité » shows it; the indirect costs, the target contribution and the expected units are typed here, never guessed.
+function MinimumRates({ lines, currency }) {
+  const { t, i18n } = useTranslation();
+  const [inputs, setInputs] = useState({ indirect: '', contribution: '', units: '' });
+  const [rates, setRates] = useState([]);
+  const labels = [...new Set(lines.map((l) => l.label.trim()).filter(Boolean))];
+  const labelsKey = labels.join('\u0001');
+  const indirect = inputs.indirect.trim() ? toMinorUnits(inputs.indirect, currency) : null;
+  const contribution = inputs.contribution.trim() ? toMinorUnits(inputs.contribution, currency) : null;
+  const units = Number(String(inputs.units).replace(',', '.'));
+  useEffect(() => {
+    if (!labels.length) {
+      setRates([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      api
+        .post('/fin/entreprise/rentabilite/tarif-minimum', { prestations: labels, fraisIndirects: indirect, contributionCible: contribution, unites: units > 0 ? units : null })
+        .then((r) => setRates(r.prestations ?? []))
+        .catch(() => setRates([]));
+    }, 500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [labelsKey, indirect, contribution, inputs.units]);
+  const known = rates.filter((r) => r.raison !== 'noProfile');
+  if (!known.length) return null;
+  const set = (field) => (event) => setInputs((p) => ({ ...p, [field]: event.target.value }));
+  return (
+    <div className="business-note">
+      <p>{t('business.inv.minRate.intro')}</p>
+      <div className="inv-line">
+        <AmountField id="min-indirect" label={t('business.inv.minRate.indirect')} currency={currency} value={inputs.indirect} onChange={(v) => setInputs((p) => ({ ...p, indirect: v }))} />
+        <AmountField id="min-contribution" label={t('business.inv.minRate.contribution')} currency={currency} value={inputs.contribution} onChange={(v) => setInputs((p) => ({ ...p, contribution: v }))} />
+        <label>
+          {fieldLabel(t('business.inv.minRate.units'))}
+          <input type="number" min="0.001" step="0.001" value={inputs.units} onChange={set('units')} />
+        </label>
+      </div>
+      <ul>
+        {known.map((r) => {
+          const line = lines.find((l) => l.label.trim() === r.prestation);
+          const price = line?.unitPrice ? toMinorUnits(line.unitPrice, currency) : null;
+          return (
+            <li key={r.prestation}>
+              {r.prestation} :{' '}
+              {r.tarifMinimum === null ? t(`business.inv.minRate.reason.${r.raison}`) : t('business.inv.minRate.value', { amount: formatAmount(i18n.language, r.tarifMinimum, currency) })}
+              {r.tarifMinimum !== null && price !== null && price < r.tarifMinimum && <strong> {t('business.inv.minRate.below')}</strong>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 function NewDocument({ business, contacts, operations = [], items = [], can, run }) {
   const { t, i18n } = useTranslation();
@@ -791,6 +852,7 @@ function NewDocument({ business, contacts, operations = [], items = [], can, run
             <Plus size={16} aria-hidden="true" />
             {t('business.inv.addLine')}
           </Button>
+          {type === 'quote' && <MinimumRates lines={lines} currency={currency} />}
         </fieldset>
       )}
 
@@ -983,6 +1045,23 @@ function DocumentCard({ doc, business, can, run }) {
         {issued && settlement.outstanding >= 0 && (
           <span className="business-document-outstanding">
             {t('business.outstanding')} {money(settlement.outstanding)}
+          </span>
+        )}
+        {/* R61-1 (MES-0050 to 0054): days late of what remains due, and the share recovered once due. */}
+        {issued && doc.mesures && settlement.outstanding > 0 && doc.mesures.retard?.resultat > 0 && (
+          <span className="business-document-warning" data-measure="retard">
+            {t('salesMeasures.invoiceLate', { days: measureValue(t, i18n.language, doc.mesures.retard) })}
+          </span>
+        )}
+        {issued && measureValue(t, i18n.language, doc.mesures?.encaissements) !== null && (
+          <span className="inv-muted" data-measure="encaissements">
+            {t('salesMeasures.invoiceCollected', { amount: measureValue(t, i18n.language, doc.mesures.encaissements) })}
+          </span>
+        )}
+        {issued && measureValue(t, i18n.language, doc.mesures?.tauxRecouvrement) !== null && (
+          <span className="inv-muted" data-measure="tauxRecouvrement">
+            {t('salesMeasures.invoiceRecovered', { rate: measureValue(t, i18n.language, doc.mesures.tauxRecouvrement) })}
+            {doc.mesures.tauxImpayeEchu?.resultat > 0 && ` · ${t('salesMeasures.invoiceUnpaid', { rate: measureValue(t, i18n.language, doc.mesures.tauxImpayeEchu) })}`}
           </span>
         )}
         {issued && settlement.outstanding < 0 && <span className="business-document-warning">{t('business.inv.toRefund', { amount: money(-settlement.outstanding) })}</span>}

@@ -6,7 +6,7 @@ import { prisma } from '../config/prisma.js';
 // met stayed in it. Each is now kept for the administration, 30 days, without personal data.
 
 export const SLOW_REQUEST_MS = 2000;
-export const INCIDENT_KINDS = ['server', 'slow', 'client', 'network'];
+export const INCIDENT_KINDS = ['server', 'slow', 'client', 'network', 'alert'];
 const KEEP_DAYS = 30;
 // A storm of errors (the database down) must not become a storm of writes: at most this many a minute.
 const MAX_PER_MINUTE = 120;

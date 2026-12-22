@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
+import { createNotification } from './finNotification.service.js';
 import { emitFirmEvent } from './finFirmApi.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { ASSET_THRESHOLD, AUTO_ACCOUNTS, EXPENSE_ACCOUNT_OF, SCF_CODES } from '../constants/finEmployerRules.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
+import { entryGap, ledgerMeasures } from './finLedgerMeasures.service.js';
 import { employerRules } from './finPayrollEngine.js';
 import { chartOf, entryTotals, generalLedger, isValidAccount, ledgerAnomalies, parseChartFile, parseEntriesFile, statements, suggestAccount, trialBalance } from './finLedgerView.js';
 
@@ -96,6 +98,8 @@ export async function ledgerOverview(prisma, ctx, { from, to } = {}) {
     exercices: years,
     rapprochements: checks.map((c) => ({ ...c, ecart: computed('E045', c.statementBalance - c.bookBalance, { inputs: { compte: c.account, date: c.checkedAt }, currency }) })),
     compteurs: { brouillons: entries.length - validated.length, validees: validated.length },
+    // R61-2: the checks of the books shown above every view (CAL-0256, 0259, 0255, 0215), on what the view reads.
+    mesures: ledgerMeasures({ entries: afterCut(entries, cut), checks, mappings, currency }),
   };
 }
 
@@ -112,7 +116,8 @@ export async function listEntries(prisma, ctx, { from, to, journal: journalCode,
     orderBy: [{ date: 'desc' }, { number: 'desc' }],
     take: 300,
   });
-  return entries.map((e) => ({ ...e, ...entryTotals(e.lines) }));
+  // R61-2 (CAL-0211): the gap of each entry, Σ debits − Σ credits, said in amount and not only « unbalanced ».
+  return entries.map((e) => ({ ...e, ...entryTotals(e.lines), ecart: entryGap(e.lines, ctx.business.currency) }));
 }
 
 export async function ledgerOfAccount(prisma, ctx, { account, from, to }) {
@@ -444,6 +449,11 @@ export async function closePeriod(prisma, ctx, period) {
     return row;
   });
   emitFirmEvent(prisma, 'period.closed', { businessId, data: { period } });
+  // R60-27 (ECR-0348): the owner and the finance managers learn that the month is closed and which version of its snapshot.
+  const managers = await prisma.finOrganizationMember.findMany({ where: { businessId, status: 'active', role: { in: ['owner', 'finance_manager'] }, userId: { not: null } }, select: { userId: true } });
+  for (const { userId } of managers) {
+    if (userId !== ctx.member.userId) await createNotification(prisma, userId, { type: 'period_closed', params: { organisation: ctx.business.name, period, version: closed.snapshotVersion }, link: '/entreprise', referenceId: `${closed.id}:v${closed.snapshotVersion}` });
+  }
   return closed;
 }
 

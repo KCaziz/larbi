@@ -27,6 +27,8 @@ export const adminNavItems = [
   { to: '/admin/forum', icon: MessagesSquare, labelKey: 'admin.nav.forum', section: 'content' },
   // R25: la veille réglementaire.
   { to: '/admin/veille', icon: ShieldAlert, labelKey: 'admin.nav.regWatch', section: 'content' },
+  // R60-5: the regulatory values (barèmes), versioned.
+  { to: '/admin/baremes', icon: ShieldAlert, labelKey: 'admin.nav.regVersions', section: 'content' },
   { to: '/admin/users', icon: Users, labelKey: 'admin.nav.users', section: 'platform' },
   // R25-06: les demandes sur ses données (loi 18-07).
   { to: '/admin/donnees', icon: Fingerprint, labelKey: 'admin.nav.dataRequests', section: 'platform' },

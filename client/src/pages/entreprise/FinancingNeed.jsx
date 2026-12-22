@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Target } from 'lucide-react';
+import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
+import Button from '../../components/ui/Button.jsx';
 import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
 import { toMinorUnits } from '../../lib/money.js';
 import LoadingState from '../../components/ui/LoadingState.jsx';
@@ -14,7 +16,7 @@ const NEEDS = ['receivable', 'stock', 'capex', 'growth', 'cashGap'];
 
 export function FinancingNeedSection({ currency }) {
   const { t, i18n } = useTranslation();
-  const [form, setForm] = useState({ need: '', months: '', margin: '', growth: '', rate: '', valuation: '' });
+  const [form, setForm] = useState({ need: '', months: '', margin: '', growth: '', rate: '', valuation: '', contribution: '', subsidy: '', subsidyObtained: false });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const params = new URLSearchParams();
   if (form.need) params.set('besoin', form.need);
@@ -25,6 +27,14 @@ export function FinancingNeedSection({ currency }) {
   if (form.rate) params.set('taux', String(Number(form.rate.replace(',', '.')) / 100));
   const valuation = form.valuation.trim() ? toMinorUnits(form.valuation, currency) : null;
   if (valuation) params.set('valorisation', String(valuation));
+  const contribution = form.contribution.trim() ? toMinorUnits(form.contribution, currency, { allowZero: true }) : null;
+  if (contribution !== null) params.set('apport', String(contribution));
+  const subsidy = form.subsidy.trim() ? toMinorUnits(form.subsidy, currency) : null;
+  if (subsidy) {
+    params.set('subvention', String(subsidy));
+    if (form.subsidyObtained) params.set('subventionObtenue', '1');
+  }
+  const [round, setRound] = useState(null);
   const state = useApi(`/fin/entreprise/besoin-financement?${params.toString()}`);
   const data = state.data;
   const money = (v) => (v === null || v === undefined ? t('business.need.notComputed') : formatAmount(i18n.language, v, currency));
@@ -70,6 +80,20 @@ export function FinancingNeedSection({ currency }) {
             <input id="need-valuation" inputMode="decimal" value={form.valuation} onChange={set('valuation')} />
           </label>
         </div>
+        <div className="business-form-row">
+          <label>
+            {fieldLabel(`${t('business.need.measures.apport')} (${t('business.prod.optional')})`)}
+            <input id="need-contribution" inputMode="decimal" value={form.contribution} onChange={set('contribution')} />
+          </label>
+          <label>
+            {fieldLabel(`${t('business.need.measures.subvention')} (${t('business.prod.optional')})`)}
+            <input id="need-subsidy" inputMode="decimal" value={form.subsidy} onChange={set('subsidy')} />
+          </label>
+          <label>
+            <input id="need-subsidy-obtained" type="checkbox" checked={form.subsidyObtained} onChange={(e) => setForm((f) => ({ ...f, subsidyObtained: e.target.checked }))} />{' '}
+            {t('business.need.measures.subsidyObtained')}
+          </label>
+        </div>
       </form>
       {!data ? (
         state.status === 'loading' ? <LoadingState /> : null
@@ -108,6 +132,34 @@ export function FinancingNeedSection({ currency }) {
               <strong>{money(data.totalAMobiliser)}</strong>
             </li>
           </ul>
+          {data.mesures && (
+            <ul className="prod-kpis" data-measures="financing">
+              {[
+                ['apportRelatif', 'kpiApport', (v) => formatRatio(i18n.language, v)],
+                ['besoinAFinancer', 'kpiToFinance', money],
+              ].map(([key, label, show]) => {
+                const m = data.mesures[key];
+                return (
+                  <li key={key} data-measure={key}>
+                    <span>{t(`business.need.measures.${label}`)}</span>
+                    <strong className={m.resultat === null ? 'fin-figure-unknown' : undefined}>{m.resultat === null ? t('business.need.notComputed') : show(m.resultat)}</strong>
+                    {m.resultat === null && m.raison && <small>{t(`business.need.measures.reasons.${m.raison}`)}</small>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {data.campagne && (
+            <p className="business-hint" data-measure="campaignCoverage">
+              {data.campagne.couverture.resultat === null
+                ? t('business.need.measures.campaignNone', { name: data.campagne.nom })
+                : t('business.need.measures.campaignCoverage', { name: data.campagne.nom, done: data.campagne.couverture.entrees.elementsValides, total: data.campagne.couverture.entrees.elementsRequis, ratio: formatRatio(i18n.language, data.campagne.couverture.resultat) })}{' '}
+              {t(`business.need.measures.cip.${data.campagne.couverture.statutCip}`)}
+            </p>
+          )}
+          {data.mesures?.besoinAFinancer?.subventionEcartee && (
+            <p className="business-hint">{t('business.need.measures.subsidyDiscarded', { amount: money(data.mesures.besoinAFinancer.subventionEcartee) })}</p>
+          )}
           {data.questions && <p className="business-muted">{t('business.need.questions')}</p>}
           {data.jalons.total > 0 && (
             <>
@@ -143,6 +195,24 @@ export function FinancingNeedSection({ currency }) {
                 </li>
               </ul>
               <p className="business-muted">{t('business.need.compareNote')}</p>
+              {/* R60-19 (ECR-0067, « créer dossier »): the need becomes a round to simulate and compare — only with the valuation the person gave. */}
+              {valuation && data.totalAMobiliser > 0 && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={async () => {
+                    try {
+                      await api.post('/fin/entreprise/levees', { libelle: t('business.need.roundLabel'), valorisationAvant: valuation, apport: data.totalAMobiliser });
+                      setRound('ok');
+                    } catch {
+                      setRound('error');
+                    }
+                  }}
+                >
+                  {t('business.need.createRound')}
+                </Button>
+              )}
+              {round && <p className={round === 'ok' ? 'business-muted' : 'form-error'}>{t(`business.need.round.${round}`)}</p>}
             </>
           )}
           {data.orientation?.familles && (

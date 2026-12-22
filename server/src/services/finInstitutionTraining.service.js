@@ -1,4 +1,5 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
+import { env } from '../config/env.js';
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { refreshQuizCompleteness } from './quiz.service.js';
@@ -179,6 +180,40 @@ async function sessionOf(prisma, user, spaceId, sessionId) {
   return { space, session };
 }
 
+/**
+ * R60-18 (ECR-0337, « gain de compétences; taux de réussite »): of the learners who sat the course's quizzes, the share who passed
+ * one; and the average gain between the entry test and the best quiz score, only for the learners who have both. Aggregates, and
+ * only above the anonymity threshold: below it the figure is null with its reason, never a number drawn from two or three people.
+ */
+export async function evaluationsOf(prisma, session, enrollments, participants, threshold) {
+  const ids = enrollments.map((e) => e.id);
+  const attempts = ids.length ? await prisma.quizAttempt.findMany({ where: { enrollmentId: { in: ids }, submittedAt: { not: null } }, select: { enrollmentId: true, passed: true, score: true } }) : [];
+  const byLearner = new Map();
+  for (const a of attempts) {
+    const row = byLearner.get(a.enrollmentId) ?? { passed: false, best: null };
+    row.passed = row.passed || a.passed === true;
+    row.best = a.score === null ? row.best : Math.max(row.best ?? 0, a.score);
+    byLearner.set(a.enrollmentId, row);
+  }
+  const sat = byLearner.size;
+  const userOf = new Map(enrollments.map((e) => [e.id, e.userId]));
+  const pretests = await prisma.finPretest.findMany({
+    where: { formationId: session.formationId, userId: { in: participants.map((m) => m.userId).filter(Boolean) }, submittedAt: { not: null }, score: { not: null } },
+    orderBy: { startedAt: 'desc' },
+  });
+  const entryOf = new Map();
+  for (const p of pretests) if (!entryOf.has(p.userId)) entryOf.set(p.userId, p.score);
+  const paired = [...byLearner].filter(([enrollmentId, row]) => row.best !== null && entryOf.has(userOf.get(enrollmentId)));
+  const mean = (list) => list.reduce((s, v) => s + v, 0) / list.length;
+  const figure = (count, value) => (count === 0 ? { resultat: null, raison: 'aucune' } : count < threshold ? { resultat: null, raison: 'sousSeuil', seuil: threshold } : { resultat: value(), raison: null });
+  return {
+    apprenantsEvalues: sat,
+    tauxReussite: figure(sat, () => [...byLearner.values()].filter((r) => r.passed).length / sat),
+    gain: figure(paired.length, () => mean(paired.map(([id, row]) => row.best)) - mean(paired.map(([id]) => entryOf.get(userOf.get(id))))),
+    apprenantsAvecGain: paired.length,
+  };
+}
+
 async function sessionView(prisma, session, threshold) {
   const participants = session.cohort.members.filter((m) => m.status === 'active');
   const marked = session.attendance.filter((a) => participants.some((m) => m.id === a.memberId));
@@ -214,9 +249,46 @@ async function sessionView(prisma, session, threshold) {
   return {
     ...base,
     masque: false,
+    evaluations: await evaluationsOf(prisma, session, enrollments, participants, threshold),
     completion: computed('E049', enrollments.length ? completed / enrollments.length : null, { inputs: { demarres: enrollments.length, termines: completed } }),
     score: computed('E067', total ? earned / total : null, { inputs: { evaluations_validees: attempts.length } }),
   };
+}
+
+// R60-8 (SRV-0142, 0164): the follow-up leaves the institution without anyone's e-mail — each participant is a code, the same
+// in every export of the same session (so two exports can be compared) and impossible to turn back into a person without the
+// institution's own sheet. Below the anonymity threshold nothing is exported at all (a small group would be recognised).
+const pseudonymOf = (sessionId, memberId) => `P-${createHmac('sha256', env.secretsKey || env.jwtSecret).update(`${sessionId}:${memberId}`).digest('hex').slice(0, 8).toUpperCase()}`;
+const csvText = (v) => {
+  const text = v === null || v === undefined ? '' : String(v);
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[;"\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+export async function sessionFollowUpCsv(prisma, user, spaceId, sessionId) {
+  const { space, session } = await sessionOf(prisma, user, spaceId, sessionId);
+  const participants = session.cohort.members.filter((m) => m.status === 'active');
+  if (participants.length < space.anonymityThreshold) throw new HttpError(422, 'The group is too small to be exported', { reason: 'groupTooSmall', threshold: space.anonymityThreshold });
+  const progress = new Map();
+  if (session.formationId) {
+    const enrollments = await prisma.enrollment.findMany({
+      where: { userId: { in: participants.map((m) => m.userId).filter(Boolean) }, formationId: session.formationId },
+      include: { quizAttempts: { where: { submittedAt: { not: null }, passed: true }, select: { earnedPoints: true, totalPoints: true } } },
+    });
+    for (const e of enrollments) {
+      const total = e.quizAttempts.reduce((s, a) => s + (a.totalPoints ?? 0), 0);
+      const earned = e.quizAttempts.reduce((s, a) => s + (a.earnedPoints ?? 0), 0);
+      progress.set(e.userId, { started: true, completed: Boolean(e.completedAt), score: total ? Math.round((earned / total) * 100) : null });
+    }
+  }
+  const yes = (v) => (v === null || v === undefined ? '' : v ? 'oui' : 'non');
+  const rows = [['Participant', 'Présence', 'Formation commencée', 'Formation terminée', 'Score du quiz (%)']];
+  for (const m of participants) {
+    const p = progress.get(m.userId);
+    rows.push([pseudonymOf(session.id, m.id), yes(session.attendance.find((a) => a.memberId === m.id)?.present), session.formationId ? yes(Boolean(p)) : '', p ? yes(p.completed) : '', p?.score ?? '']);
+  }
+  rows.sort((a, b) => (a[0] === 'Participant' ? -1 : b[0] === 'Participant' ? 1 : a[0].localeCompare(b[0])));
+  return '\uFEFF' + rows.map((r) => r.map(csvText).join(';')).join('\r\n') + '\r\n';
 }
 
 export async function listSessions(prisma, user, spaceId) {

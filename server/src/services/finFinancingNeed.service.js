@@ -2,6 +2,8 @@ import { businessCashPlan } from './finBusiness.service.js';
 import { NEEDS, orientNeed } from './finFinancingGuide.service.js';
 import { instalment } from './finCredit.service.js';
 import { HttpError } from '../utils/httpError.js';
+import { amountToFinance, ownContributionRate } from './finFinancingMeasures.service.js';
+import { latestCampaignCoverage } from './finLotG.service.js';
 
 /**
  * test.txt E5 (2026-12-22) — ECR-0105 « Diagnostic du besoin financier » (PME) and ECR-0067 « Besoins de capitaux » (startup).
@@ -36,6 +38,10 @@ export async function financingNeed(prisma, ctx, query = {}) {
   const growth = num(query.croissance);
   const rate = num(query.taux);
   const valuation = num(query.valorisation);
+  // R61-5: what the person puts in (own funds) and the subsidy she expects; a subsidy is counted only once it is obtained.
+  const contribution = num(query.apport);
+  const subsidy = num(query.subvention);
+  if ((contribution !== null && contribution < 0) || (subsidy !== null && subsidy < 0)) throw new HttpError(422, 'An amount cannot be negative', { reason: 'amountNegative' });
   if ((growth !== null && growth < 0) || (valuation !== null && valuation < 0)) throw new HttpError(422, 'An amount cannot be negative', { reason: 'amountNegative' });
   const plan = await businessCashPlan(prisma, ctx, {});
   const reasons = [];
@@ -72,6 +78,16 @@ export async function financingNeed(prisma, ctx, query = {}) {
         }
       : null;
 
+  // R61-5 (MES-0128, 0129): the share the own funds make of the total to raise, and what remains to finance. The three parts of
+  // CAL-0139 are what this screen already keeps apart: growth spending (investment), operating gap (working capital), safety margin (reserve).
+  const mesures = {
+    apportRelatif: ownContributionRate({ apport: contribution, coutProjet: total }),
+    besoinAFinancer: amountToFinance({ investissement: growthAmount, bfrInitial: gross, reserve: cushion, fondsPropres: total === null ? null : contribution, subvention: subsidy, subventionObtenue: query.subventionObtenue === true || query.subventionObtenue === '1' }),
+  };
+
+  // R61-9 (IND-0907): how far the preparation of the latest campaign is, pieces validated ÷ pieces applicable.
+  const campagne = await latestCampaignCoverage(prisma, ctx.business.id);
+
   return {
     devise: ctx.business.currency,
     incomplet: reasons.length > 0,
@@ -88,6 +104,8 @@ export async function financingNeed(prisma, ctx, query = {}) {
     besoinExploitation: operating,
     depensesCroissance: growthAmount,
     totalAMobiliser: total,
+    mesures,
+    campagne,
     orientation,
     questions: need ? null : ['why', 'amount', 'duration'],
     offreFerme: false,

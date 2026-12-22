@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
-import { discardTemp, ingestUpload, pathForKey, removeStored } from '../services/storage.service.js';
+import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
 import {
   answerInvitation,
   answerPieceWithFile,
@@ -55,7 +54,7 @@ async function withStoredFile(req, before, work) {
     throw err;
   }
   const stored = await ingestUpload(req.file, ['image', 'document']);
-  const sha256 = createHash('sha256').update(await readFile(pathForKey(stored.storageKey))).digest('hex');
+  const sha256 = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
   try {
     return await work(ready, stored, sha256);
   } catch (err) {

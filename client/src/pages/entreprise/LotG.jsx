@@ -234,6 +234,7 @@ export function CampaignsSection({ business, can, run }) {
               </p>
 
               <h3 className="pilot-subtitle">{t('business.g.checksTitle', { done: c.calcul.controles.faits, total: c.calcul.controles.attendus })}</h3>
+              {c.calcul.couverture.resultat !== null && <p className="inv-muted inv-note" data-measure="campaignCoverage">{t('business.g.coverage', { ratio: formatRatio(i18n.language, c.calcul.couverture.resultat) })}</p>}
               <ul className="trade-pieces">
                 {c.checklist.map((check) => (
                   <li key={check.key} className={check.done ? 'dia-status-validated' : 'dia-status-planned'}>
@@ -554,6 +555,12 @@ function Employee({ e, manage, canBank, run, lang, currency }) {
         </p>
       )}
       <p className="inv-muted inv-note">{t('business.g.leave', { acquired: e.conges.acquired, carry: e.conges.carryOver, taken: e.conges.taken, balance: e.conges.balance })}</p>
+      {/* R61-3 (MES-0540): seniority at today, or at the leaving date. */}
+      {e.anciennete?.resultat !== null && e.anciennete?.resultat !== undefined && (
+        <p className="inv-muted inv-note" data-measure="anciennete">
+          {t('hrMeasures.seniority', { years: e.anciennete.annees, months: e.anciennete.mois, days: e.anciennete.resultat })}
+        </p>
+      )}
       <div className="inv-actions">
         <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
           {t('business.g.absences', { n: e.absences.length })}
@@ -653,7 +660,10 @@ function RequestMessages({ request, run }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const messages = useApi(open ? `/fin/entreprise/partenaires/demandes/${request.id}/messages` : null);
-  const [answer, setAnswer] = useState({ body: '', replyToId: '' });
+  const [answer, setAnswer] = useState({ body: '', replyToId: '', vaultDocId: '' });
+  // ECR-0136: a document of the vault may be joined to the answer — joining it is the consent to share it.
+  const vault = useApi(open ? '/fin/entreprise/coffre' : null);
+  const joinable = (vault.data?.documents ?? []).filter((d) => d.fichier && !d.confidentiel && d.statut === 'actif' && d.lien === `/fin/entreprise/coffre/${d.id}/fichier`);
   const list = messages.data?.messages ?? [];
   const closed = ['closed', 'withdrawn'].includes(request.status);
   return (
@@ -674,6 +684,12 @@ function RequestMessages({ request, run }) {
                     {m.dueAt ? ` · ${t('business.g.dueOn', { date: formatDate(i18n.language, m.dueAt) })}` : ''}
                     <br />
                     {m.body}
+                    {m.vaultDocId && (
+                      <>
+                        <br />
+                        <span className="inv-muted">{t('business.g.documentJoined')}</span>
+                      </>
+                    )}
                   </span>
                 </li>
               ))}
@@ -684,9 +700,9 @@ function RequestMessages({ request, run }) {
               className="business-form"
               onSubmit={async (e) => {
                 e.preventDefault();
-                const body = { body: answer.body.trim(), ...(answer.replyToId ? { replyToId: answer.replyToId } : {}) };
+                const body = { body: answer.body.trim(), ...(answer.replyToId ? { replyToId: answer.replyToId } : {}), ...(answer.vaultDocId ? { vaultDocId: answer.vaultDocId } : {}) };
                 if (await run(() => api.post(`/fin/entreprise/partenaires/demandes/${request.id}/messages`, body), 'business.g.answered')) {
-                  setAnswer({ body: '', replyToId: '' });
+                  setAnswer({ body: '', replyToId: '', vaultDocId: '' });
                   messages.reload();
                 }
               }}
@@ -708,6 +724,20 @@ function RequestMessages({ request, run }) {
                 {fieldLabel(t('business.g.answer'))}
                 <textarea className="inv-preview" rows={3} value={answer.body} onChange={(e) => setAnswer((p) => ({ ...p, body: e.target.value }))} maxLength={3000} required />
               </label>
+              {joinable.length > 0 && (
+                <label>
+                  {fieldLabel(t('business.g.joinDocument'))}
+                  <select value={answer.vaultDocId} onChange={(e) => setAnswer((p) => ({ ...p, vaultDocId: e.target.value }))}>
+                    <option value="">{t('business.g.noDocument')}</option>
+                    {joinable.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.titre}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {answer.vaultDocId && <p className="inv-muted inv-note">{t('business.g.joinConsent')}</p>}
               <Button type="submit" variant="secondary">
                 {t('business.g.sendAnswer')}
               </Button>

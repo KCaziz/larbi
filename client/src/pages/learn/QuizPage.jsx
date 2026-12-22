@@ -293,6 +293,30 @@ export default function QuizPage() {
             </p>
           )}
           {result.corrections.length === 0 && <p className="cms-muted">{t('quiz.noCorrection')}</p>}
+          {result.corrections.length > 0 && (
+            <section className="quiz-review" aria-labelledby="quiz-review-title">
+              {/* R60-18 (ECR-0154): what to go over, and what comes next — only when the quiz shows its correction. */}
+              <h2 id="quiz-review-title">{t('quiz.review.title')}</h2>
+              {(() => {
+                const wrong = questions.map((question, index) => ({ question, index })).filter(({ question }) => feedbackOf(question)?.correct === false);
+                return wrong.length === 0 ? (
+                  <p>{t('quiz.review.none')}</p>
+                ) : (
+                  <ul>
+                    {wrong.map(({ question, index }) => (
+                      <li key={question.id}>
+                        {index + 1}. {question.prompt}
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })()}
+              <p>
+                <strong>{t('quiz.review.next')}</strong>{' '}
+                {result.passed ? t('quiz.review.nextPassed') : left === 0 || blocked ? t('quiz.review.nextNoRetry') : t('quiz.review.nextRetry')}
+              </p>
+            </section>
+          )}
           {questions.map((question, index) => (
             <Question key={question.id} question={question} index={index} answer={answers[question.id]} onChange={() => {}} feedback={feedbackOf(question)} />
           ))}

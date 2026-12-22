@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Circle, Rocket } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
+import { AdministrativeProgress } from './FreshnessMeasures.jsx';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import './Watch.css';
@@ -22,7 +23,7 @@ export function StartupCreationPath({ can, run, tabs, onOpen, onCreated }) {
   const write = can('validation.write');
   if (path.status === 'loading' && !path.data) return <LoadingState />;
   if (!path.data) return null;
-  const { steps, faites, total, pret } = path.data;
+  const { steps, etapes, faites, total, pret } = path.data;
   const tick = (key, done) => run(() => api.put(`/fin/entreprise/creation/etapes/${key}`, { done }), 'startupCreation.saved').then((ok) => ok && path.reload());
 
   return (
@@ -35,6 +36,33 @@ export function StartupCreationPath({ can, run, tabs, onOpen, onCreated }) {
         <span style={{ inlineSize: `${total ? Math.round((faites / total) * 100) : 0}%` }} />
       </div>
       <p className="creation-count">{t('startupCreation.progress', { done: faites, total })}</p>
+      <AdministrativeProgress progression={path.data.progressionAdministrative} />
+
+      <ol className="creation-steps creation-stages" aria-label={t('startupCreation.stages.title')}>
+        {etapes.map((stage) => (
+          <li key={stage.key} className={stage.etat === 'done' ? 'is-done' : ''}>
+            <span className="creation-icon" aria-hidden="true">
+              {stage.etat === 'done' ? <CheckCircle2 size={20} /> : <Circle size={20} />}
+            </span>
+            <div className="creation-body">
+              <strong>{t(`startupCreation.stages.${stage.key}.title`)}</strong>
+              <p>{t(`startupCreation.stages.${stage.key}.hint`)}</p>
+              <p className="creation-count">
+                {stage.key === 'execution'
+                  ? stage.jalons
+                    ? t('startupCreation.stages.milestones', { done: stage.jalonsAtteints, total: stage.jalons })
+                    : t('startupCreation.stages.notStarted')
+                  : t('startupCreation.stages.progress', { done: stage.faites, total: stage.total })}
+              </p>
+              {stage.tab && tabs.includes(stage.tab) && (
+                <Button type="button" variant="ghost" onClick={() => onOpen(stage.tab)}>
+                  {t(`startupCreation.open.${stage.tab}`)}
+                </Button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
 
       {PHASES.map((phase) => (
         <div key={phase} className="creation-phase">

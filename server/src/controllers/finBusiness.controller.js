@@ -1,7 +1,26 @@
 import { simulateImportCash } from '../services/finImportCash.service.js';
+import * as work from '../services/finProjectWork.service.js';
+import * as smart from '../services/finProjectSmart.service.js';
+import * as gp01 from '../services/finProjectGp01.service.js';
+import * as tradeProject from '../services/finProjectTrade.service.js';
+import * as modelSheet from '../services/finProjectModel.service.js';
+import * as hypotheses from '../services/finProjectHypotheses.service.js';
+import * as budget from '../services/finProjectBudget.service.js';
+import * as alerts from '../services/finProjectAlerts.service.js';
+import * as capacity from '../services/finProjectCapacity.service.js';
+import * as portfolio from '../services/finPortfolio.service.js';
+import * as modelMigration from '../services/finProjectModelMigration.service.js';
+import * as employerExt from '../services/finEmployerExtension.service.js';
+import * as projectReportSvc from '../services/finProjectReport.service.js';
+import * as reviews from '../services/finProjectReview.service.js';
+import * as gantt from '../services/finProjectGantt.service.js';
+import * as changes from '../services/finProjectChange.service.js';
+import * as allocations from '../services/finProjectAllocation.service.js';
+import { projectCharter, projectQualification, saveCharter, saveQualification } from '../services/finProjectCharter.service.js';
+import { moveProjectPhase, projectLifecycle } from '../services/finProjectLifecycle.service.js';
 import { financerAnnotate, financerRank } from '../services/finPartnerPortal.service.js';
 import { practiceProfile } from '../services/finPractice.service.js';
-import { cockpit } from '../services/finCockpits.service.js';
+import { cockpit, simulatePurchase } from '../services/finCockpits.service.js';
 import { closeAeYear, reopenAeYear } from '../services/finAeClosing.service.js';
 import { officialStatements } from '../services/finLedgerOfficial.js';
 import { saveSmallEntityClosing, smallEntityStatements } from '../services/finSmallEntity.service.js';
@@ -55,9 +74,12 @@ import {
   createCohort,
   createProgram,
   financerCloseMessage,
+  financerCompare,
   financerFile,
   financerFiles,
   financerMessage,
+  financerMessageFile,
+  financerScenariosCsv,
   financerSetStatus,
   institutionExport,
   institutionView,
@@ -76,7 +98,7 @@ import {
   validateReport,
 } from '../services/finPartnerPortal.service.js';
 import { annualStatement, createRun, discardRun, getRun, linkEmployeeAccount, moveRun, myPayslips, payrollOverview, setConditions, simulatePayslip, updateSlip, verifySeal } from '../services/finPayrollRun.service.js';
-import { addCandidate, createTraining, createVacancy, decideTimesheet, moveCandidate, recordTimesheet, removeCandidate, removeSkill, setSkill, staffOverview, updateTraining, updateVacancy } from '../services/finStaff.service.js';
+import { addCandidate, createTraining, createVacancy, decideTimesheet, moveCandidate, recordTimesheet, removeCandidate, removeRequirement, removeSkill, setRequirement, setSkill, staffOverview, updateTraining, updateVacancy } from '../services/finStaff.service.js';
 import { autoMatch, bankView, closeYear, createAsset, disposeAsset, importBankStatement, listAssets, matchBankLine, proposeDepreciation } from '../services/finLedgerClose.service.js';
 import {
   closePeriod,
@@ -106,7 +128,7 @@ import { orientNeed, comparePublicSchemes } from '../services/finFinancingGuide.
 import { compareIslamic } from '../services/finIslamicCompare.service.js';
 import { inviteGuest, listGuests, revokeGuest } from '../services/finProjectGuests.service.js';
 import { getEmployerFile, hrDashboard, saveEmployerFile } from '../services/finHrFile.service.js';
-import { addOperationCost, createOperation, listOperations, operationScenario, receiveOperation, setOperationPiece, tradeReferences, updateOperation } from '../services/finTrade.service.js';
+import { addOperationCost, createOperation, importCashStart, listOperations, operationScenario, receiveOperation, setOperationPiece, tradeReferences, updateOperation } from '../services/finTrade.service.js';
 import {
   businessCashPlan,
   businessCashPlanCsv,
@@ -339,6 +361,10 @@ export async function getPracticeProfile(req, res) {
   res.json(await practiceProfile(prisma, await resolve(req, 'tax.read')));
 }
 
+export async function postPurchaseSimulation(req, res) {
+  res.json(await simulatePurchase(prisma, await resolve(req, 'finance.read'), req.body));
+}
+
 export async function getCockpit(req, res) {
   res.json(await cockpit(prisma, await resolve(req, 'finance.read'), req.query));
 }
@@ -475,6 +501,10 @@ export async function postOperationReception(req, res) {
   res.status(201).json({ reception: await receiveOperation(prisma, await resolve(req, 'trade.write'), req.params.id, req.body) });
 }
 
+export async function getImportCashStart(req, res) {
+  res.json(await importCashStart(prisma, await resolve(req, 'trade.read'), req.params.id));
+}
+
 export async function getOperationScenario(req, res) {
   res.json(await operationScenario(prisma, await resolve(req, 'trade.read'), req.params.id, req.query));
 }
@@ -492,6 +522,27 @@ export async function getProjects(req, res) {
 // R45-C: the project file (model, mode, tools in their order of priority, SWOT, SMART, BMC, chronogram).
 export async function putProjectDossier(req, res) {
   res.json({ projet: await saveDossier(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
+}
+
+// V2-G: the SMART objectives with their verdict, and the earlier lists.
+export async function getProjectObjectives(req, res) {
+  res.json(await smart.listObjectives(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function getProjectGp01(req, res) {
+  res.json(await gp01.gp01View(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function putProjectGp01Missions(req, res) {
+  res.json({ missions: await gp01.saveGp01Missions(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
+}
+
+export async function getProjectPlanning(req, res) {
+  res.json({ planning: await smart.projectPlanning(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function getProjectSmartVersions(req, res) {
+  res.json({ versions: await smart.smartVersions(prisma, await resolve(req, 'project.read'), req.params.id) });
 }
 
 // GP-T11: the earlier versions of the project's SWOT.
@@ -652,7 +703,8 @@ export async function deleteProjectGuest(req, res) {
 }
 
 export async function getSearch(req, res) {
-  res.json({ resultats: await searchBusiness(prisma, await resolve(req, 'org.read'), req.query.q, req.query.type) });
+  const { q, type, module, periode, statut, page, taille } = req.query;
+  res.json(await searchBusiness(prisma, await resolve(req, 'org.read'), q, type, { module, periode, statut, page, taille }));
 }
 
 export async function postCopilot(req, res) {
@@ -909,6 +961,15 @@ export async function deleteSkill(req, res) {
   res.json(await removeSkill(prisma, await resolve(req, 'hr.manage'), req.params.id, req.params.sub));
 }
 
+// R61-3: the skills a position requires.
+export async function postRequirement(req, res) {
+  res.status(201).json({ exigence: await setRequirement(prisma, await resolve(req, 'hr.manage'), req.body) });
+}
+
+export async function deleteRequirement(req, res) {
+  res.json(await removeRequirement(prisma, await resolve(req, 'hr.manage'), req.params.id));
+}
+
 export async function postTraining(req, res) {
   res.status(201).json({ formation: await createTraining(prisma, await resolve(req, 'hr.manage'), req.body) });
 }
@@ -1040,6 +1101,17 @@ export async function postFinancerMessageClose(req, res) {
   res.json({ message: await financerCloseMessage(prisma, req.user, req.params.id, req.params.sub, req.params.msg) });
 }
 
+// R60-3: ECR-0135 (two months compared), ECR-0136 (the document joined to an answer), ECR-0137 (the scenarios as CSV).
+export async function getFinancerCompare(req, res) {
+  res.json(await financerCompare(prisma, req.user, req.params.id, req.params.sub, req.query));
+}
+export async function getFinancerMessageFile(req, res) {
+  sendStoredMedia(res, await financerMessageFile(prisma, req.user, req.params.id, req.params.sub, req.params.msg));
+}
+export async function getFinancerScenariosCsv(req, res) {
+  sendCsv(res, 'fincludia-scenarios.csv', await financerScenariosCsv(prisma, req.user, req.params.id, req.params.sub));
+}
+
 export async function putFinancerRank(req, res) {
   res.json(await financerRank(prisma, req.user, req.params.id, req.params.sub, req.body));
 }
@@ -1129,4 +1201,197 @@ export async function getInvestLabBacktest(req, res) {
     throw new HttpError(400, 'Amount and two years between 2020 and 2026', { reason: 'invalidBacktest' });
   }
   res.json(backtest({ amount, from, to }));
+}
+
+// V2-B: the life cycle of a project.
+export async function getProjectLifecycle(req, res) {
+  res.json({ cycle: await projectLifecycle(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function postProjectPhase(req, res) {
+  res.json({ cycle: await moveProjectPhase(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
+}
+
+// V2-A and V2-C: the qualification and the charter of a project.
+export async function getProjectQualification(req, res) {
+  res.json({ qualification: await projectQualification(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function putProjectQualification(req, res) {
+  res.json({ qualification: await saveQualification(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
+}
+
+export async function getProjectCharter(req, res) {
+  res.json({ fiche: await projectCharter(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function putProjectCharter(req, res) {
+  res.json({ fiche: await saveCharter(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')) });
+}
+
+// V2-D and V2-E: work packages, tasks, pieces and obligations of a project.
+export async function getProjectLots(req, res) {
+  res.status(200).json({ lots: await work.listLots(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function postProjectLot(req, res) {
+  res.status(201).json({ lot: await work.createLot(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
+}
+
+export async function putProjectLot(req, res) {
+  res.status(200).json({ lot: await work.updateLot(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+
+export async function deleteProjectLot(req, res) {
+  res.status(200).json({ resultat: await work.deleteLot(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub) });
+}
+
+export async function getProjectTasks(req, res) {
+  res.status(200).json({ kanban: await work.listTasks(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function postProjectTask(req, res) {
+  res.status(201).json({ tache: await work.createTask(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
+}
+
+export async function putProjectTask(req, res) {
+  res.status(200).json({ tache: await work.updateTask(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+
+export async function postProjectTaskMove(req, res) {
+  res.status(200).json({ tache: await work.moveTask(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+
+export async function getProjectPieces(req, res) {
+  res.status(200).json({ pieces: await work.listPieces(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function postProjectPiece(req, res) {
+  res.status(201).json({ piece: await work.addPiece(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
+}
+
+export async function postProjectPieceMove(req, res) {
+  res.status(200).json({ piece: await work.movePiece(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+
+export async function getProjectObligations(req, res) {
+  res.status(200).json({ obligations: await work.listObligations(prisma, await resolve(req, 'project.read'), req.params.id) });
+}
+
+export async function postProjectObligation(req, res) {
+  res.status(201).json({ obligation: await work.addObligation(prisma, await resolve(req, 'project.read'), req.params.id, req.body) });
+}
+
+export async function postProjectObligationMove(req, res) {
+  res.status(200).json({ obligation: await work.moveObligation(prisma, await resolve(req, 'project.read'), req.params.id, req.params.sub, req.body) });
+}
+
+export async function getProjectTrade(req, res) {
+  res.json(await tradeProject.tradeView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function putProjectTradeFile(req, res) {
+  res.json(await tradeProject.saveTradeFile(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+export async function linkProjectOperation(req, res) {
+  res.json(await tradeProject.setOperationLink(prisma, await resolve(req, 'project.read'), req.params.id, req.params.operationId, true));
+}
+
+export async function unlinkProjectOperation(req, res) {
+  res.json(await tradeProject.setOperationLink(prisma, await resolve(req, 'project.read'), req.params.id, req.params.operationId, false));
+}
+
+export async function getProjectModelSheet(req, res) {
+  res.json(await modelSheet.modelView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function putProjectModelSheet(req, res) {
+  res.json(await modelSheet.saveModelFile(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+export async function getProjectBudget(req, res) {
+  res.json(await budget.budgetView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function putProjectBudget(req, res) {
+  res.json(await budget.saveBudgetPlan(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+export async function getProjectMeasures(req, res) {
+  res.json(await budget.measuresView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function getProjectGantt(req, res) {
+  res.json(await gantt.ganttView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function getProjectChanges(req, res) {
+  res.json(await changes.changesView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectChange(req, res) {
+  res.status(201).json(await changes.submitChange(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+export async function postProjectChangeDecision(req, res) {
+  res.json(await changes.decideChange(prisma, await resolve(req, 'project.read'), req.params.id, req.params.changeId, req.body));
+}
+
+export async function getProjectAllocations(req, res) {
+  res.json(await allocations.allocationsView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectAllocationImport(req, res) {
+  res.status(201).json(await allocations.importAllocations(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+export async function postProjectAllocationReverse(req, res) {
+  res.json(await allocations.reverseAllocation(prisma, await resolve(req, 'project.read'), req.params.id, req.params.allocationId, req.body));
+}
+
+export async function getProjectReviews(req, res) {
+  res.json(await reviews.reviewsView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function postProjectReview(req, res) {
+  res.status(201).json(await reviews.addReview(prisma, await resolve(req, 'project.read'), req.params.id, req.body));
+}
+
+export async function getProjectAlerts(req, res) {
+  res.json(await alerts.alertsView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function putProjectAlerts(req, res) {
+  res.json(await alerts.saveAlertConfig(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+export async function getProjectHypotheses(req, res) {
+  res.json(await hypotheses.hypothesesView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function getProjectCapacity(req, res) {
+  res.json(await capacity.capacityView(prisma, await resolve(req, 'project.read'), req.params.id));
+}
+
+export async function putProjectCapacity(req, res) {
+  res.json(await capacity.saveCapacity(prisma, await resolve(req, 'project.read'), req.params.id, req.body, req.get('if-match')));
+}
+
+export async function postPortfolio(req, res) {
+  res.json(await portfolio.portfolioView(prisma, await resolve(req, 'project.read'), req.body));
+}
+
+export async function postProjectModelMigration(req, res) {
+  const ctx = await resolve(req, 'project.read');
+  if (!req.body.apply) return res.json(await modelMigration.migrationPreview(prisma, ctx, req.params.id, req.body.to));
+  return res.json(await modelMigration.applyMigration(prisma, ctx, req.params.id, req.body, req.get('if-match')));
+}
+
+export async function getEmployerExtension(req, res) {
+  res.json(await employerExt.employerExtensionView(prisma, await resolve(req, 'hr.read')));
+}
+
+export async function getProjectReport(req, res) {
+  res.json(await projectReportSvc.projectReport(prisma, await resolve(req, 'project.read'), req.params.id));
 }

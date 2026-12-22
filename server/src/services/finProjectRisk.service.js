@@ -2,6 +2,7 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
 import { RISK_SCALE, bandOf } from './finRisk.service.js';
+import { residualProblem, riskScores } from '../utils/projectAlertRules.js';
 
 // ECR-0182 (2026-12-07) « Risques, incidents et arbitrages projet », common to every public.
 //   Actions : ajouter risque ; assigner action ; clôturer ; escalader.
@@ -38,6 +39,11 @@ function view(r, now = new Date()) {
     niveau: level,
     bande: band,
     mitigation: r.mitigation,
+    // V2-P: the residual rating counts only with its evidence; a blocker is a mandatory control no score lowers.
+    residuel: r.residualProbability ? { probabilite: r.residualProbability, impact: r.residualImpact, niveau: r.residualProbability * r.residualImpact, prouve: riskScores(r).residualConfirmed } : null,
+    niveauEffectif: riskScores(r).effective,
+    bloquant: r.blocker === true,
+    preuve: r.evidence ?? null,
     proprietaire: r.ownerName,
     survenuLe: r.occurredAt,
     revueLe: r.reviewAt,
@@ -109,6 +115,8 @@ export async function createProjectRisk(prisma, ctx, body) {
   const incident = body.kind === 'incident';
   if (incident && !body.occurredAt) throw new HttpError(422, 'An incident has a date', { reason: 'occurredAtRequired' });
   if (body.occurredAt && new Date(body.occurredAt) > new Date()) throw new HttpError(422, 'Not in the future', { reason: 'occurredInFuture' });
+  const problem = residualProblem({ ...body, probability: incident ? 5 : body.probability });
+  if (problem) throw new HttpError(422, 'The residual rating is not consistent', problem);
   return prisma.$transaction(async (tx) => {
     const risk = await tx.finBusinessProjectRisk.create({
       data: {
@@ -123,6 +131,10 @@ export async function createProjectRisk(prisma, ctx, body) {
         probability: incident ? 5 : body.probability,
         impact: body.impact,
         mitigation: body.mitigation ?? null,
+        residualProbability: body.residualProbability ?? null,
+        residualImpact: body.residualImpact ?? null,
+        blocker: body.blocker === true,
+        evidence: body.evidence ?? null,
         ownerName: body.ownerName,
         occurredAt: body.occurredAt ?? null,
         reviewAt: body.reviewAt ?? null,
@@ -141,8 +153,10 @@ export async function updateProjectRisk(prisma, ctx, id, body) {
   assertOpen(risk);
   assertVersion(risk, body.version);
   const data = {};
-  for (const key of ['impact', 'mitigation', 'ownerName', 'reviewAt', 'description']) if (body[key] !== undefined) data[key] = body[key];
+  for (const key of ['impact', 'mitigation', 'ownerName', 'reviewAt', 'description', 'residualProbability', 'residualImpact', 'blocker', 'evidence']) if (body[key] !== undefined) data[key] = body[key];
   if (body.probability !== undefined && risk.kind !== 'incident') data.probability = body.probability;
+  const problem = residualProblem({ ...risk, ...data });
+  if (problem) throw new HttpError(422, 'The residual rating is not consistent', problem);
   const { count } = await prisma.finBusinessProjectRisk.updateMany({ where: { id, version: risk.version }, data: { ...data, version: { increment: 1 } } });
   if (count === 0) throw new HttpError(409, 'Changed meanwhile', { reason: 'versionConflict' });
   const next = await prisma.finBusinessProjectRisk.findUnique({ where: { id }, include });

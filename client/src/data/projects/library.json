@@ -1,0 +1,1561 @@
+{
+ "_source": "Classeur « Gestion de projet — cahier des charges développeur détaillé », feuilles SMART, BMC et SWOT. Contenu en français.",
+ "models": {
+  "GP01": {
+   "smart": [
+    {
+     "id": "GP01-O1-01",
+     "objectif": "O1",
+     "resultat": "Commandes pilotes signées",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 3.0,
+     "unite": "commandes",
+     "echeance": "S4",
+     "activites": "A1–A4",
+     "preuve": "Commandes signées",
+     "condition": "Sur dix prospects qualifiés"
+    },
+    {
+     "id": "GP01-O1-02",
+     "objectif": "O1",
+     "resultat": "Prospects qualifiés",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 10.0,
+     "unite": "prospects",
+     "echeance": "S4",
+     "activites": "A1–A3",
+     "preuve": "Liste qualifiée",
+     "condition": "Dédoublonner prospects"
+    },
+    {
+     "id": "GP01-O1-03",
+     "objectif": "O1",
+     "resultat": "Coût test",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": "<=",
+     "cible": 20000.0,
+     "unite": "DA",
+     "echeance": "S4",
+     "activites": "A1–A4",
+     "preuve": "Coûts attribués",
+     "condition": "Budget test distinct"
+    },
+    {
+     "id": "GP01-O2-04",
+     "objectif": "O2",
+     "resultat": "Prestations acceptées",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 10.0,
+     "unite": "prestations",
+     "echeance": "S6",
+     "activites": "A4–A5",
+     "preuve": "PV/facture et preuve",
+     "condition": "Capacité et formalisation acquises"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP01-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Clients locaux/à distance, besoin et capacité à payer",
+     "test": "liste prospects"
+    },
+    {
+     "id": "GP01-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Prestation précise, bénéfice, délais",
+     "test": "devis ou pilote"
+    },
+    {
+     "id": "GP01-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Prospection directe, recommandation, numérique",
+     "test": "réponse par canal"
+    },
+    {
+     "id": "GP01-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Contrat, suivi et relance",
+     "test": "commandes acceptées"
+    },
+    {
+     "id": "GP01-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Prix par mission, volume et délai d'encaissement",
+     "test": "factures/recettes"
+    },
+    {
+     "id": "GP01-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Compétence, heures, matériel et fonds propres",
+     "test": "disponibilité"
+    },
+    {
+     "id": "GP01-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Prospecter, livrer, facturer, encaisser",
+     "test": "preuve de livraison"
+    },
+    {
+     "id": "GP01-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Fournisseurs ou prestataires autorisés",
+     "test": "devis alternatives"
+    },
+    {
+     "id": "GP01-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Matériel, déplacements, charges fixes/variables TTC",
+     "test": "budget"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP01-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "compétence",
+     "tows": "tester l’offre, sécuriser contrats."
+    },
+    {
+     "id": "GP01-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "prospection limitée",
+     "tows": "tester l’offre, sécuriser contrats."
+    },
+    {
+     "id": "GP01-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "demande",
+     "tows": "tester l’offre, sécuriser contrats."
+    },
+    {
+     "id": "GP01-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "impayés, plafond",
+     "tows": "tester l’offre, sécuriser contrats."
+    }
+   ]
+  },
+  "GP02": {
+   "smart": [
+    {
+     "id": "GP02-O1-05",
+     "objectif": "O1",
+     "resultat": "Références vérifiées / total",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S2",
+     "activites": "A1–A3",
+     "preuve": "Liste admissible et justificatifs",
+     "condition": "Toutes références contrôlées"
+    },
+    {
+     "id": "GP02-O1-06",
+     "objectif": "O1",
+     "resultat": "Budget voyage approuvé",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 1.0,
+     "unite": "0/1",
+     "echeance": "S2",
+     "activites": "A3",
+     "preuve": "Décision et budget",
+     "condition": "Prérequis autorisation validés"
+    },
+    {
+     "id": "GP02-O2-07",
+     "objectif": "O2",
+     "resultat": "Unités vendues / reçues",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 70.0,
+     "unite": "%",
+     "echeance": "S6",
+     "activites": "A4–A5",
+     "preuve": "Inventaire et ventes",
+     "condition": "Même lot"
+    },
+    {
+     "id": "GP02-O2-08",
+     "objectif": "O2",
+     "resultat": "Marge du lot vendu",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">",
+     "cible": 0.0,
+     "unite": "DA",
+     "echeance": "S6",
+     "activites": "A4–A5",
+     "preuve": "Coûts et CA lot",
+     "condition": "Marge positive après frais attribués"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP02-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Acheteurs de niche et demande locale",
+     "test": "enquête ventes"
+    },
+    {
+     "id": "GP02-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Produit admissible et prix compétitif",
+     "test": "test lot"
+    },
+    {
+     "id": "GP02-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Vente autorisée et canal local",
+     "test": "ventes par lot"
+    },
+    {
+     "id": "GP02-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Information client et retour produit",
+     "test": "suivi réclamations"
+    },
+    {
+     "id": "GP02-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Prix unitaire × unités vendues",
+     "test": "recettes et invendus"
+    },
+    {
+     "id": "GP02-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Fonds propres devises, autorisation, capacité voyage",
+     "test": "preuves"
+    },
+    {
+     "id": "GP02-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Sélection, voyage, déclaration, stock, revente",
+     "test": "pièces"
+    },
+    {
+     "id": "GP02-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Fournisseur, transport, acteurs douane selon cas",
+     "test": "devis"
+    },
+    {
+     "id": "GP02-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Achat, séjour, transport, droits, charges attribuées",
+     "test": "coût rendu"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP02-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "connaissance produits",
+     "tows": "tester petit lot admissible."
+    },
+    {
+     "id": "GP02-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "capacité et devises",
+     "tows": "tester petit lot admissible."
+    },
+    {
+     "id": "GP02-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "niche",
+     "tows": "tester petit lot admissible."
+    },
+    {
+     "id": "GP02-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "exclusions, change, invendus",
+     "tows": "tester petit lot admissible."
+    }
+   ]
+  },
+  "GP03": {
+   "smart": [
+    {
+     "id": "GP03-O1-09",
+     "objectif": "O1",
+     "resultat": "Entretiens documentés distincts",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 15.0,
+     "unite": "entretiens",
+     "echeance": "S2",
+     "activites": "A1",
+     "preuve": "Comptes rendus anonymisés",
+     "condition": "Consentement et preuves"
+    },
+    {
+     "id": "GP03-O2-10",
+     "objectif": "O2",
+     "resultat": "Intentions pilotes acceptées",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 3.0,
+     "unite": "intentions",
+     "echeance": "S5",
+     "activites": "A2–A4",
+     "preuve": "Résultat tests",
+     "condition": "Sur dix testeurs qualifiés, budget respecté"
+    },
+    {
+     "id": "GP03-O2-11",
+     "objectif": "O2",
+     "resultat": "Testeurs qualifiés",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 10.0,
+     "unite": "testeurs",
+     "echeance": "S5",
+     "activites": "A3",
+     "preuve": "Résultats distincts",
+     "condition": "Ne pas confondre intention et recette"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP03-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Utilisateurs du problème",
+     "test": "entretiens anonymisés"
+    },
+    {
+     "id": "GP03-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Hypothèse solution, prototype et avantage",
+     "test": "tests"
+    },
+    {
+     "id": "GP03-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Canaux pilotes/incubateur",
+     "test": "contacts qualifiés"
+    },
+    {
+     "id": "GP03-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Retour utilisateur, consentement, suivi test",
+     "test": "preuves"
+    },
+    {
+     "id": "GP03-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Intention de payer, prix testé",
+     "test": "aucune vente fictive"
+    },
+    {
+     "id": "GP03-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Équipe, compétences, PI, budget test",
+     "test": "disponibilités"
+    },
+    {
+     "id": "GP03-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Explorer, prototyper, tester et décider",
+     "test": "résultats"
+    },
+    {
+     "id": "GP03-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Mentors, incubateur, partenaires tests",
+     "test": "accord"
+    },
+    {
+     "id": "GP03-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Coût test, prototype et ressources",
+     "test": "justificatifs préconstitution"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP03-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "compétences",
+     "tows": "tester problème/protéger droits."
+    },
+    {
+     "id": "GP03-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "données marché absentes",
+     "tows": "tester problème/protéger droits."
+    },
+    {
+     "id": "GP03-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "besoin mal résolu",
+     "tows": "tester problème/protéger droits."
+    },
+    {
+     "id": "GP03-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "échec adoption, PI",
+     "tows": "tester problème/protéger droits."
+    }
+   ]
+  },
+  "GP04": {
+   "smart": [
+    {
+     "id": "GP04-O1-12",
+     "objectif": "O1",
+     "resultat": "Pièces critiques vérifiées / exigées",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "M2",
+     "activites": "A1–A2",
+     "preuve": "Checklist validée",
+     "condition": "Pas de garantie décision externe"
+    },
+    {
+     "id": "GP04-O2-13",
+     "objectif": "O2",
+     "resultat": "Clients pilotes acceptant le MVP",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 3.0,
+     "unite": "clients",
+     "echeance": "M5",
+     "activites": "A3–A4",
+     "preuve": "Recette MVP/contrats",
+     "condition": "Budget approuvé respecté"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP04-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Segments pilotes identifiés",
+     "test": "lettres d'intention"
+    },
+    {
+     "id": "GP04-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "MVP et besoin validé",
+     "test": "critères recette"
+    },
+    {
+     "id": "GP04-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Acquisition première clientèle",
+     "test": "coût par canal"
+    },
+    {
+     "id": "GP04-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Contrats, onboarding, assistance",
+     "test": "pilotes"
+    },
+    {
+     "id": "GP04-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Prix, récurrence éventuelle, volume et délais",
+     "test": "hypothèses"
+    },
+    {
+     "id": "GP04-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Capital, équipe, PI, compte, équipements",
+     "test": "fonds confirmés"
+    },
+    {
+     "id": "GP04-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Constituer, financer, créer MVP, lancer",
+     "test": "planning"
+    },
+    {
+     "id": "GP04-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Associés, investisseurs, fournisseurs",
+     "test": "accords"
+    },
+    {
+     "id": "GP04-BMC-9",
+     "bloc": "couts",
+     "hypothese": "CAPEX/OPEX, R&D, salaires, marketing",
+     "test": "plan financier"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP04-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "équipe/prototype",
+     "tows": "sécuriser rôles et fonds."
+    },
+    {
+     "id": "GP04-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "capital et gouvernance",
+     "tows": "sécuriser rôles et fonds."
+    },
+    {
+     "id": "GP04-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "pilotes/financement",
+     "tows": "sécuriser rôles et fonds."
+    },
+    {
+     "id": "GP04-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "retards/refus",
+     "tows": "sécuriser rôles et fonds."
+    }
+   ]
+  },
+  "GP05": {
+   "smart": [
+    {
+     "id": "GP05-O1-14",
+     "objectif": "O1",
+     "resultat": "Croissance du MRR depuis M0",
+     "base": null,
+     "baseTexte": "Base M0",
+     "operateur": ">=",
+     "cible": 10.0,
+     "unite": "%",
+     "echeance": "M6",
+     "activites": "A1–A2,A4–A5",
+     "preuve": "Facturation récurrente",
+     "condition": "Seulement si abonnement ; sinon KPI CA adapté"
+    },
+    {
+     "id": "GP05-O2-15",
+     "objectif": "O2",
+     "resultat": "Réduction défauts critiques ouverts",
+     "base": null,
+     "baseTexte": "Base M1",
+     "operateur": ">=",
+     "cible": 20.0,
+     "unite": "%",
+     "echeance": "M4",
+     "activites": "A1–A3",
+     "preuve": "Inventaire qualité M1/M4",
+     "condition": "Même définition/périmètre"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP05-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Segments à développer et clients existants",
+     "test": "données usage"
+    },
+    {
+     "id": "GP05-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Produit amélioré, nouvelle fonctionnalité",
+     "test": "adoption"
+    },
+    {
+     "id": "GP05-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Canaux acquisition/partenariats",
+     "test": "CAC"
+    },
+    {
+     "id": "GP05-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Support, rétention, churn si abonnement",
+     "test": "mesures"
+    },
+    {
+     "id": "GP05-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "MRR si adapté, CA non récurrent distinct",
+     "test": "facturation"
+    },
+    {
+     "id": "GP05-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Équipe, techno, données, runway",
+     "test": "capacité"
+    },
+    {
+     "id": "GP05-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Sprints, qualité, vente, rétention",
+     "test": "releases acceptées"
+    },
+    {
+     "id": "GP05-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Partenaires distribution, infra, investisseurs",
+     "test": "contrats"
+    },
+    {
+     "id": "GP05-BMC-9",
+     "bloc": "couts",
+     "hypothese": "R&D, paie, marketing, infra et burn",
+     "test": "sources analytiques"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP05-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "produit/données",
+     "tows": "acquisition testée, arbitrage burn."
+    },
+    {
+     "id": "GP05-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "burn/dette technique",
+     "tows": "acquisition testée, arbitrage burn."
+    },
+    {
+     "id": "GP05-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "segments",
+     "tows": "acquisition testée, arbitrage burn."
+    },
+    {
+     "id": "GP05-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "churn, concurrence, fonds",
+     "tows": "acquisition testée, arbitrage burn."
+    }
+   ]
+  },
+  "GP06": {
+   "smart": [
+    {
+     "id": "GP06-O1-16",
+     "objectif": "O1",
+     "resultat": "Stock initial reçu et inventorié / prévu",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S4",
+     "activites": "A1–A3",
+     "preuve": "Bons réception/inventaire",
+     "condition": "Plan approuvé"
+    },
+    {
+     "id": "GP06-O2-17",
+     "objectif": "O2",
+     "resultat": "Journées caisse rapprochées / ouvertes",
+     "base": null,
+     "baseTexte": "Base ouverture",
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S6",
+     "activites": "A4–A5",
+     "preuve": "Journal S5–S6",
+     "condition": "Toutes journées ouvertes"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP06-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Clientèle locale et fréquentation",
+     "test": "études"
+    },
+    {
+     "id": "GP06-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Assortiment/service et disponibilité",
+     "test": "panier moyen"
+    },
+    {
+     "id": "GP06-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Point de vente, canal autorisé à distance",
+     "test": "ventes"
+    },
+    {
+     "id": "GP06-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Accueil, fidélisation, retour",
+     "test": "historique"
+    },
+    {
+     "id": "GP06-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Prix × unités/service, délais",
+     "test": "caisse factures"
+    },
+    {
+     "id": "GP06-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Local, stock, équipement, fonds, personnel",
+     "test": "inventaire"
+    },
+    {
+     "id": "GP06-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Approvisionner, réceptionner, vendre, rapprocher caisse",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP06-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Fournisseurs, bailleur, banque",
+     "test": "devis/contrats"
+    },
+    {
+     "id": "GP06-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Loyer, stock, charges, CAPEX et BFR",
+     "test": "budget"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP06-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "proximité",
+     "tows": "stock minimum et fournisseurs alternatifs."
+    },
+    {
+     "id": "GP06-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "fonds et stock limités",
+     "tows": "stock minimum et fournisseurs alternatifs."
+    },
+    {
+     "id": "GP06-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "demande locale",
+     "tows": "stock minimum et fournisseurs alternatifs."
+    },
+    {
+     "id": "GP06-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "surstock/rupture",
+     "tows": "stock minimum et fournisseurs alternatifs."
+    }
+   ]
+  },
+  "GP07": {
+   "smart": [
+    {
+     "id": "GP07-O1-18",
+     "objectif": "O1",
+     "resultat": "Pièces d'exercice validées / requises",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S2",
+     "activites": "A1–A2",
+     "preuve": "Dossier vérifié",
+     "condition": "Avant toute prestation concernée"
+    },
+    {
+     "id": "GP07-O2-19",
+     "objectif": "O2",
+     "resultat": "Missions acceptées dans délai",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 3.0,
+     "unite": "missions",
+     "echeance": "S6",
+     "activites": "A3–A5",
+     "preuve": "Acceptations clients",
+     "condition": "Contrats et preuves"
+    },
+    {
+     "id": "GP07-O2-20",
+     "objectif": "O2",
+     "resultat": "Incidents confidentialité constatés",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 0.0,
+     "unite": "incidents",
+     "echeance": "S6",
+     "activites": "A3–A5",
+     "preuve": "Registre incidents",
+     "condition": "Ne pas assimiler absence de registre à zéro"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP07-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Clients selon profession autorisée",
+     "test": "besoins/mandats"
+    },
+    {
+     "id": "GP07-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Expertise, mission et qualité",
+     "test": "acceptation client"
+    },
+    {
+     "id": "GP07-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Canaux conformes à déontologie",
+     "test": "prospection autorisée"
+    },
+    {
+     "id": "GP07-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Lettre mission, secret, suivi",
+     "test": "preuves"
+    },
+    {
+     "id": "GP07-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Honoraires, temps et encaissement",
+     "test": "contrat"
+    },
+    {
+     "id": "GP07-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Diplôme/agrément, cabinet, compétences, outils",
+     "test": "conformité"
+    },
+    {
+     "id": "GP07-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Préparer, contractualiser, réaliser, facturer",
+     "test": "heures"
+    },
+    {
+     "id": "GP07-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Ordre/partenaires, prestataires habilités",
+     "test": "mandat"
+    },
+    {
+     "id": "GP07-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Cabinet, assurance, équipement, coûts mission",
+     "test": "budget"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP07-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "expertise",
+     "tows": "sécuriser contrat et données."
+    },
+    {
+     "id": "GP07-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "capacité/coûts fixes",
+     "tows": "sécuriser contrat et données."
+    },
+    {
+     "id": "GP07-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "demande spécialisée",
+     "tows": "sécuriser contrat et données."
+    },
+    {
+     "id": "GP07-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "déontologie, impayés, confidentialité",
+     "tows": "sécuriser contrat et données."
+    }
+   ]
+  },
+  "GP08": {
+   "smart": [
+    {
+     "id": "GP08-O1-21",
+     "objectif": "O1",
+     "resultat": "Business case approuvé",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 1.0,
+     "unite": "0/1",
+     "echeance": "M2",
+     "activites": "A1–A3",
+     "preuve": "Décision sponsor",
+     "condition": "Version approuvée"
+    },
+    {
+     "id": "GP08-O1-22",
+     "objectif": "O1",
+     "resultat": "Budget référence approuvé",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 1.0,
+     "unite": "0/1",
+     "echeance": "M2",
+     "activites": "A3",
+     "preuve": "Budget approuvé",
+     "condition": "Délégation valide"
+    },
+    {
+     "id": "GP08-O2-23",
+     "objectif": "O2",
+     "resultat": "Livrables critiques reçus / prévus",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "M5",
+     "activites": "A4–A5",
+     "preuve": "PV et réserves",
+     "condition": "Réserves critiques levées"
+    },
+    {
+     "id": "GP08-O2-24",
+     "objectif": "O2",
+     "resultat": "Écart coût final par rapport budget",
+     "base": null,
+     "baseTexte": "Référence J3",
+     "operateur": "<=",
+     "cible": 0.0,
+     "unite": "%",
+     "echeance": "M5",
+     "activites": "A4–A5",
+     "preuve": "Coût final estimé",
+     "condition": "Cible à revalider sur coûts réels à clôture"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP08-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Marché/clients actuels et nouveaux",
+     "test": "demande mesurée"
+    },
+    {
+     "id": "GP08-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Amélioration service, coût ou qualité",
+     "test": "business case"
+    },
+    {
+     "id": "GP08-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Distribution, digitalisation, expansion",
+     "test": "gain canal"
+    },
+    {
+     "id": "GP08-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Contrats, service client et fidélisation",
+     "test": "KPI"
+    },
+    {
+     "id": "GP08-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Ventes incrémentales et gains attribuables",
+     "test": "horizon ROI"
+    },
+    {
+     "id": "GP08-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Capital, équipe, capacité, SI, actifs",
+     "test": "fonds/ressources"
+    },
+    {
+     "id": "GP08-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Étudier, acheter, déployer, former, mesurer",
+     "test": "réception"
+    },
+    {
+     "id": "GP08-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Fournisseurs, banque, intégrateurs",
+     "test": "contrats"
+    },
+    {
+     "id": "GP08-BMC-9",
+     "bloc": "couts",
+     "hypothese": "CAPEX, OPEX, BFR et risques",
+     "test": "clé analytique"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP08-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "clientèle/processus",
+     "tows": "financement par jalons."
+    },
+    {
+     "id": "GP08-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "fonds/organisation",
+     "tows": "financement par jalons."
+    },
+    {
+     "id": "GP08-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "productivité, digitalisation",
+     "tows": "financement par jalons."
+    },
+    {
+     "id": "GP08-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "dérive coûts/délais",
+     "tows": "financement par jalons."
+    }
+   ]
+  },
+  "GP09": {
+   "smart": [
+    {
+     "id": "GP09-O1-25",
+     "objectif": "O1",
+     "resultat": "Critères critiques technique/HSE validés",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "M5",
+     "activites": "A1–A4",
+     "preuve": "PV essais et HSE",
+     "condition": "Avant démarrage"
+    },
+    {
+     "id": "GP09-O2-26",
+     "objectif": "O2",
+     "resultat": "TRS sur quatre dernières semaines M6",
+     "base": null,
+     "baseTexte": "Base essais",
+     "operateur": ">=",
+     "cible": 75.0,
+     "unite": "%",
+     "echeance": "M6",
+     "activites": "A4–A5",
+     "preuve": "Journal production",
+     "condition": "Cible confirmée si réaliste"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP09-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Clients industriels, volumes et spécifications",
+     "test": "commandes"
+    },
+    {
+     "id": "GP09-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Capacité, qualité, coût de production",
+     "test": "critères technique"
+    },
+    {
+     "id": "GP09-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Distribution industrielle, contrats, export si applicable",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP09-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Qualité, SAV, conformité et délais",
+     "test": "réclamations"
+    },
+    {
+     "id": "GP09-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Volume × prix et économies de production",
+     "test": "mesures"
+    },
+    {
+     "id": "GP09-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Site, machines, énergie, personnel, matières",
+     "test": "capacité"
+    },
+    {
+     "id": "GP09-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Concevoir, installer, tester, produire, maintenir",
+     "test": "TRS"
+    },
+    {
+     "id": "GP09-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Fournisseurs équipement, laboratoires, acteurs HSE",
+     "test": "contrats"
+    },
+    {
+     "id": "GP09-BMC-9",
+     "bloc": "couts",
+     "hypothese": "CAPEX, matière, MOD, énergie, maintenance",
+     "test": "coûts analytiques"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP09-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "savoir-faire/moyens",
+     "tows": "recette critique obligatoire."
+    },
+    {
+     "id": "GP09-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "saturation",
+     "tows": "recette critique obligatoire."
+    },
+    {
+     "id": "GP09-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "automatisation",
+     "tows": "recette critique obligatoire."
+    },
+    {
+     "id": "GP09-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "HSE, panne et défauts",
+     "tows": "recette critique obligatoire."
+    }
+   ]
+  },
+  "GP10": {
+   "smart": [
+    {
+     "id": "GP10-O1-27",
+     "objectif": "O1",
+     "resultat": "Pièces critiques vérifiées / exigées",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "M2",
+     "activites": "A1–A2",
+     "preuve": "Checklist mandataire",
+     "condition": "Contrôles selon résidence/forme"
+    },
+    {
+     "id": "GP10-O2-28",
+     "objectif": "O2",
+     "resultat": "Apports reçus avec preuve / apports reçus",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "M6",
+     "activites": "A3–A5",
+     "preuve": "Relevés et preuves",
+     "condition": "Budget implantation rapproché"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP10-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Marché local, clients et partenaires selon implantation",
+     "test": "étude"
+    },
+    {
+     "id": "GP10-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Offre adaptée au marché algérien",
+     "test": "preuve besoin"
+    },
+    {
+     "id": "GP10-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Canal local, réseau diaspora, mandataire",
+     "test": "contacts"
+    },
+    {
+     "id": "GP10-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Contrats et gestion à distance",
+     "test": "dossier"
+    },
+    {
+     "id": "GP10-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Revenus activité séparés des apports, prêts et dividendes",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP10-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Fonds confirmés, résidence, pièces, compétences/mandat",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP10-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Qualifier, financer, implanter, suivre",
+     "test": "pièces"
+    },
+    {
+     "id": "GP10-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Mandataire, banque, partenaires, autorités si requis",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP10-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Implantation, change, frais, charges",
+     "test": "budget rapproché"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP10-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "réseau/capitaux",
+     "tows": "contrôler mandat et origine."
+    },
+    {
+     "id": "GP10-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "distance/pièces",
+     "tows": "contrôler mandat et origine."
+    },
+    {
+     "id": "GP10-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "marché local",
+     "tows": "contrôler mandat et origine."
+    },
+    {
+     "id": "GP10-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "restrictions, change et fiscalité",
+     "tows": "contrôler mandat et origine."
+    }
+   ]
+  },
+  "GP11": {
+   "smart": [
+    {
+     "id": "GP11-O1-29",
+     "objectif": "O1",
+     "resultat": "Pièces/prérequis contrôlés / requis",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S3",
+     "activites": "A1–A3",
+     "preuve": "Checklist",
+     "condition": "Avant commande ferme/expédition selon règle"
+    },
+    {
+     "id": "GP11-O2-30",
+     "objectif": "O2",
+     "resultat": "Écart coût final / budget ref.",
+     "base": null,
+     "baseTexte": "Référence J3",
+     "operateur": "<=",
+     "cible": 5.0,
+     "unite": "%",
+     "echeance": "S6",
+     "activites": "A4–A5",
+     "preuve": "Coût estimé/dossier",
+     "condition": "Base non recouvrante"
+    },
+    {
+     "id": "GP11-O2-31",
+     "objectif": "O2",
+     "resultat": "Pièces reçues rapprochées / reçues",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S6",
+     "activites": "A4–A5",
+     "preuve": "Dossier banque et réception",
+     "condition": "Apurement selon échéance réelle"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP11-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Clients/intrants ou besoins équipement",
+     "test": "prévisions demande"
+    },
+    {
+     "id": "GP11-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Disponibilité, coût rendu et conformité",
+     "test": "devis"
+    },
+    {
+     "id": "GP11-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Fournisseur, transport, distribution interne",
+     "test": "délais"
+    },
+    {
+     "id": "GP11-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Contrat fournisseur/client et litige",
+     "test": "preuve"
+    },
+    {
+     "id": "GP11-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Revente ou économie/coût projet",
+     "test": "convention selon opération"
+    },
+    {
+     "id": "GP11-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Financement, devise, autorisations, stock",
+     "test": "pièces"
+    },
+    {
+     "id": "GP11-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Négocier, domicilier si requis, acheminer, apurer",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP11-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Banque, fournisseur, transporteur, douane",
+     "test": "justificatifs"
+    },
+    {
+     "id": "GP11-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Prix, fret, assurance, droits, TVA selon base, frais",
+     "test": "coût rendu"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP11-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "fournisseurs/logistique",
+     "tows": "contractualiser et contrôler avant engagement."
+    },
+    {
+     "id": "GP11-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "devises/dépendance",
+     "tows": "contractualiser et contrôler avant engagement."
+    },
+    {
+     "id": "GP11-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "alternatives",
+     "tows": "contractualiser et contrôler avant engagement."
+    },
+    {
+     "id": "GP11-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "change, surestaries",
+     "tows": "contractualiser et contrôler avant engagement."
+    }
+   ]
+  },
+  "GP12": {
+   "smart": [
+    {
+     "id": "GP12-O1-32",
+     "objectif": "O1",
+     "resultat": "Prospects étrangers qualifiés",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 5.0,
+     "unite": "prospects",
+     "echeance": "S3",
+     "activites": "A1–A2",
+     "preuve": "CRM et contacts",
+     "condition": "Prospects distincts"
+    },
+    {
+     "id": "GP12-O1-33",
+     "objectif": "O1",
+     "resultat": "Contrats conformes signés",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": ">=",
+     "cible": 1.0,
+     "unite": "contrat",
+     "echeance": "S3",
+     "activites": "A2",
+     "preuve": "Contrat",
+     "condition": "Contrôles applicables levés"
+    },
+    {
+     "id": "GP12-O2-34",
+     "objectif": "O2",
+     "resultat": "Lot livré / lot prévu à la date convenue",
+     "base": 0.0,
+     "baseTexte": null,
+     "operateur": null,
+     "cible": 100.0,
+     "unite": "%",
+     "echeance": "S5",
+     "activites": "A3–A5",
+     "preuve": "Livraison/PV prestation",
+     "condition": "Rapprochement recettes selon échéance applicable"
+    }
+   ],
+   "bmc": [
+    {
+     "id": "GP12-BMC-1",
+     "bloc": "segments",
+     "hypothese": "Marchés étrangers et clients qualifiés",
+     "test": "prospection"
+    },
+    {
+     "id": "GP12-BMC-2",
+     "bloc": "valeur",
+     "hypothese": "Produit/service exportable, qualité, prix",
+     "test": "contrat"
+    },
+    {
+     "id": "GP12-BMC-3",
+     "bloc": "canaux",
+     "hypothese": "Canaux export, distributeur, numérique",
+     "test": "livraison"
+    },
+    {
+     "id": "GP12-BMC-4",
+     "bloc": "relations",
+     "hypothese": "Conditions paiement, service et suivi créance",
+     "test": "contrat"
+    },
+    {
+     "id": "GP12-BMC-5",
+     "bloc": "revenus",
+     "hypothese": "Facture devise et encaissement distincts",
+     "test": "marge prévue/réelle"
+    },
+    {
+     "id": "GP12-BMC-6",
+     "bloc": "ressources",
+     "hypothese": "Capacité produit/service, certification, devises/banque",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP12-BMC-7",
+     "bloc": "activites",
+     "hypothese": "Prospecter, contractualiser, préparer, livrer, rapatrier",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP12-BMC-8",
+     "bloc": "partenaires",
+     "hypothese": "Banques, transport/assureur/partenaire selon opération",
+     "test": "Preuve à définir"
+    },
+    {
+     "id": "GP12-BMC-9",
+     "bloc": "couts",
+     "hypothese": "Production/prestation, fret, assurance, change et frais",
+     "test": "coût attribué"
+    }
+   ],
+   "swot": [
+    {
+     "id": "GP12-SW-S",
+     "categorie": "S",
+     "perimetre": "Interne",
+     "facteur": "expertise/produit",
+     "tows": "contrat et preuves de paiement."
+    },
+    {
+     "id": "GP12-SW-W",
+     "categorie": "W",
+     "perimetre": "Interne",
+     "facteur": "prospection/capacité",
+     "tows": "contrat et preuves de paiement."
+    },
+    {
+     "id": "GP12-SW-O",
+     "categorie": "O",
+     "perimetre": "Externe",
+     "facteur": "marché étranger",
+     "tows": "contrat et preuves de paiement."
+    },
+    {
+     "id": "GP12-SW-T",
+     "categorie": "T",
+     "perimetre": "Externe",
+     "facteur": "risque paiement/change",
+     "tows": "contrat et preuves de paiement."
+    }
+   ]
+  }
+ }
+}

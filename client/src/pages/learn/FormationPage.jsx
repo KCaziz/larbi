@@ -241,6 +241,8 @@ export default function FormationPage() {
               <>
                 <h2 id="enroll-title">{t('learn.detail.enrolled')}</h2>
                 <ProgressBar progress={enrollment.progress} />
+                {/* R60-18 (ECR-0155): the index says how it is made — not a score, not a ranking. */}
+                <p className="cms-muted">{t('learn.progress.explain')}</p>
                 {enrollment.progress.requiredQuizzesRemaining > 0 && (
                   <p className="cms-muted">{t('quiz.requiredLeft', { count: enrollment.progress.requiredQuizzesRemaining })}</p>
                 )}

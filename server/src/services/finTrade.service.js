@@ -8,7 +8,7 @@ import {
 import { HttpError } from '../utils/httpError.js';
 import { journal, checkVersion } from './finOrganization.service.js';
 import { confirmedValue } from './regulatoryParams.service.js';
-import { fxScenario, landedCost, operationView } from './finTradeView.service.js';
+import { convert, fxScenario, landedCost, operationView } from './finTradeView.service.js';
 import { stockLots } from './finBusinessPilot.service.js';
 
 /**
@@ -255,6 +255,28 @@ export async function receiveOperation(prisma, ctx, id, body) {
 }
 
 /** ECR-0365: what a change of the rates does to the landed cost and the unit margin. */
+/**
+ * R60-16 (ECR-0358): what an operation already holds, as the starting point of the import cash simulation — the goods on one side, every
+ * other cost on the other, in the organisation's currency. A cost with no exchange rate cannot be converted: that part is null, and the
+ * number of costs left out is given — never a total that quietly ignores them.
+ */
+export async function importCashStart(prisma, { business }, id) {
+  const operation = await findOperation(prisma, business.id, id);
+  const costs = await prisma.finBusinessOperationCost.findMany({ where: { operationId: operation.id } });
+  const lines = costs.map((c) => ({ kind: c.kind, converted: convert(c.amount, c.currency, business.currency, c.rate) }));
+  const part = (rows) => (rows.length === 0 ? null : rows.some((r) => r.converted === null) ? null : rows.reduce((s, r) => s + r.converted, 0));
+  const goods = lines.filter((l) => l.kind === 'goods');
+  const others = lines.filter((l) => l.kind !== 'goods');
+  return {
+    operation: { id: operation.id, reference: operation.reference, libelle: operation.label },
+    devise: business.currency,
+    achat: part(goods),
+    couts: part(others),
+    sansTaux: lines.filter((l) => l.converted === null).length,
+    lignes: lines.length,
+  };
+}
+
 export async function operationScenario(prisma, { business }, id, { variation, prixVente, fraisVente }) {
   const operation = await findOperation(prisma, business.id, id);
   const costs = await prisma.finBusinessOperationCost.findMany({ where: { operationId: operation.id } });

@@ -60,7 +60,7 @@ const canonical = (value) => JSON.stringify(value, (_, v) => (v && typeof v === 
 const save = (project, dossier) => api.put(`/fin/entreprise/projets/${project.id}/dossier`, dossier, { ifMatch: project.version });
 
 function StartDossier({ project, frame, models, run }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [modelId, setModelId] = useState(frame.modeleParDefaut ?? 'GP06');
   const model = models.find((m) => m.id === modelId);
   const [mode, setMode] = useState(() => modeOfModel(models.find((m) => m.id === (frame.modeleParDefaut ?? 'GP06'))));
@@ -68,6 +68,7 @@ function StartDossier({ project, frame, models, run }) {
     <section aria-labelledby="dossier-start" className="dossier-start">
       <h3 id="dossier-start" className="pilot-subtitle">{t('projectsSpace.dossier.startTitle')}</h3>
       <p className="business-blocked-intro">{t('projectsSpace.dossier.startIntro')}</p>
+      {model?.library && <p className="inv-muted" id="dossier-library">{t('projectsSpace.dossier.libraryNote', { smart: model.library.smart.length, bmc: model.library.bmc.length })}{i18n.language?.slice(0, 2) !== 'fr' ? ` ${t('projectsSpace.dossier.libraryInFrench')}` : ''}</p>}
       <div className="business-form-row">
         <label>
           {fieldLabel(t('projectsSpace.dossier.model'))}
@@ -494,6 +495,13 @@ function Smart({ d, set, canWrite }) {
             <legend>
               {o.id} <span className={`tax-chip smart-${result}`}>{t(`projectsSpace.dossier.results.${result}`)}</span>
             </legend>
+            {(o.dueRelative || o.expectedProof) && (
+              <p className="inv-muted smart-library">
+                {o.dueRelative && t('projectsSpace.dossier.smartRelative', { due: o.dueRelative })}
+                {o.dueRelative && o.expectedProof && ' · '}
+                {o.expectedProof && t('projectsSpace.dossier.smartExpectedProof', { proof: o.expectedProof })}
+              </p>
+            )}
             <label className="smart-wide">
               {fieldLabel(t('projectsSpace.dossier.smartFields.label'))}
               <textarea value={o.label} disabled={!canWrite} maxLength={400} rows={2} onChange={(e) => update(o.id, { label: e.target.value })} />
@@ -510,13 +518,19 @@ function Smart({ d, set, canWrite }) {
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.operator'))}
                 <select value={o.operator} disabled={!canWrite} onChange={(e) => update(o.id, { operator: e.target.value })}>
-                  {['>=', '<=', '='].map((op) => <option key={op} value={op}>{op === '>=' ? '≥' : op === '<=' ? '≤' : '='}</option>)}
+                  {['>=', '<=', '=', '>', '<', 'between'].map((op) => <option key={op} value={op}>{op === '>=' ? '≥' : op === '<=' ? '≤' : op === 'between' ? t('projectsSpace.dossier.smartInterval') : op}</option>)}
                 </select>
               </label>
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.target'))}
                 <input inputMode="decimal" className="smart-target" value={o.target ?? ''} disabled={!canWrite} onChange={(e) => update(o.id, { target: numberOrNull(e.target.value) })} />
               </label>
+              {o.operator === 'between' && (
+                <label>
+                  {fieldLabel(t('projectsSpace.dossier.smartFields.targetMax'))}
+                  <input inputMode="decimal" className="smart-target-max" value={o.targetMax ?? ''} disabled={!canWrite} onChange={(e) => update(o.id, { targetMax: numberOrNull(e.target.value) })} />
+                </label>
+              )}
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.unit'))}
                 <input value={o.unit ?? ''} disabled={!canWrite} maxLength={30} onChange={(e) => update(o.id, { unit: nullable(e.target.value) })} />
@@ -540,6 +554,34 @@ function Smart({ d, set, canWrite }) {
               <label>
                 {fieldLabel(t('projectsSpace.dossier.smartFields.measure'))}
                 <input inputMode="decimal" className="smart-measure" value={o.measure ?? ''} disabled={!canWrite} onChange={(e) => update(o.id, { measure: numberOrNull(e.target.value) })} />
+              </label>
+            </div>
+            <div className="business-form-row">
+              <label>
+                {fieldLabel(t('projectsSpace.dossier.smartFields.baseDate'))}
+                <DateInput value={o.baseDate ?? ''} disabled={!canWrite} onChange={(e) => update(o.id, { baseDate: e.target.value || null })} />
+              </label>
+              <label>
+                {fieldLabel(t('projectsSpace.dossier.smartFields.measuredAt'))}
+                <DateInput value={o.measuredAt ?? ''} disabled={!canWrite} onChange={(e) => update(o.id, { measuredAt: e.target.value || null })} />
+              </label>
+              <label>
+                {fieldLabel(t('projectsSpace.dossier.smartFields.measureSource'))}
+                <input value={o.measureSource ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(o.id, { measureSource: nullable(e.target.value) })} />
+              </label>
+              <label>
+                {fieldLabel(t('projectsSpace.dossier.smartFields.proofRef'))}
+                <input value={o.proofRef ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(o.id, { proofRef: nullable(e.target.value) })} />
+              </label>
+            </div>
+            <div className="business-form-row">
+              <label>
+                {fieldLabel(t('projectsSpace.dossier.smartFields.resources'))}
+                <input value={o.resources ?? ''} disabled={!canWrite} maxLength={300} onChange={(e) => update(o.id, { resources: nullable(e.target.value) })} />
+              </label>
+              <label>
+                {fieldLabel(t('projectsSpace.dossier.smartFields.relevance'))}
+                <input value={o.relevance ?? ''} disabled={!canWrite} maxLength={300} onChange={(e) => update(o.id, { relevance: nullable(e.target.value) })} />
               </label>
             </div>
             {canWrite && (
@@ -721,7 +763,79 @@ function Chrono({ d, set, canWrite }) {
           <Plus size={14} aria-hidden="true" /> {t('projectsSpace.dossier.addActivity')}
         </Button>
       )}
+      <ChronoDates c={c} set={set} canWrite={canWrite} />
     </>
+  );
+}
+
+// test.txt V2-H (2026-12-23): the working calendar, the revised window, the actual dates with their proof, and an
+// official due date with its source. After the approval the reference windows are frozen: a later date goes here.
+const WEEK = [0, 1, 2, 3, 4, 5, 6];
+function ChronoDates({ c, set, canWrite }) {
+  const { t } = useTranslation();
+  const k = (key, options) => t(`projectsSpace.dossier.planning.${key}`, options);
+  const update = (id, patch) => set('chrono', (ch) => ({ ...ch, items: ch.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
+  const days = c.calendar?.workDays ?? [0, 1, 2, 3, 4];
+  const setCalendar = (patch) => set('chrono', (ch) => ({ ...ch, calendar: { workDays: ch.calendar?.workDays ?? [0, 1, 2, 3, 4], holidays: ch.calendar?.holidays ?? [], ...patch } }));
+  const toggleDay = (day, on) => {
+    const next = on ? [...days, day].sort() : days.filter((x) => x !== day);
+    if (next.length > 0) setCalendar({ workDays: next });
+  };
+  const int = (value) => (value === '' ? null : Math.max(1, Math.min(104, Math.round(Number(value)))));
+  return (
+    <details className="chrono-dates" id="chrono-dates">
+      <summary>{k('title')}</summary>
+      <p className="inv-muted">{k('intro')}</p>
+      <fieldset>
+        <legend>{k('workDays')}</legend>
+        {WEEK.map((day) => (
+          <label key={day} className="pilot-check">
+            <input type="checkbox" data-day={day} checked={days.includes(day)} disabled={!canWrite} onChange={(e) => toggleDay(day, e.target.checked)} /> {k(`day.${day}`)}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        {fieldLabel(k('holidays'))}
+        <input value={(c.calendar?.holidays ?? []).join(', ')} disabled={!canWrite} placeholder="2027-01-12, 2027-03-08" onChange={(e) => setCalendar({ holidays: e.target.value.split(/[,;\s]+/).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).slice(0, 60) })} />
+      </label>
+      {c.items.map((item) => (
+        <fieldset key={item.id} data-id={item.id}>
+          <legend>{item.label}</legend>
+          <div className="business-form-row">
+            <label>
+              {fieldLabel(k('revisedFrom'))}
+              <input type="number" min="1" max="104" value={item.revisedFrom ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { revisedFrom: int(e.target.value) })} />
+            </label>
+            <label>
+              {fieldLabel(k('revisedTo'))}
+              <input type="number" min="1" max="104" value={item.revisedTo ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { revisedTo: int(e.target.value) })} />
+            </label>
+            <label>
+              {fieldLabel(k('actualStart'))}
+              <DateInput value={item.actualStart ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { actualStart: e.target.value || null })} />
+            </label>
+            <label>
+              {fieldLabel(k('actualEnd'))}
+              <DateInput value={item.actualEnd ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { actualEnd: e.target.value || null })} />
+            </label>
+            <label>
+              {fieldLabel(k('proofRef'))}
+              <input value={item.proofRef ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(item.id, { proofRef: nullable(e.target.value) })} />
+            </label>
+          </div>
+          <div className="business-form-row">
+            <label>
+              {fieldLabel(k('officialDue'))}
+              <DateInput value={item.officialDue ?? ''} disabled={!canWrite} onChange={(e) => update(item.id, { officialDue: e.target.value || null })} />
+            </label>
+            <label>
+              {fieldLabel(k('officialSource'))}
+              <input value={item.officialSource ?? ''} disabled={!canWrite} maxLength={200} onChange={(e) => update(item.id, { officialSource: nullable(e.target.value) })} />
+            </label>
+          </div>
+        </fieldset>
+      ))}
+    </details>
   );
 }
 

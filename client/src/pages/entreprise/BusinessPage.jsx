@@ -19,6 +19,8 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import AdultOnly from '../../components/fincludia/AdultOnly.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
+import { Measure } from './SalesMeasures.jsx';
+import ProgressionMeasures from './ProgressionMeasures.jsx';
 import { adultRefusalReason, isAdultRefusal } from '../../lib/adultRefusal.js';
 import { useOrganisation, usePublicWindow } from '../../lib/organisation.js';
 import { CreateOrganisation, IdentitySection, LinkedAccountSection, ProAccountSection, JournalSection, MembersSection, OrganisationBar } from './Organisation.jsx';
@@ -375,6 +377,12 @@ function BusinessSpace({ space }) {
                       <FigureCard label={t('business.payables')} answer={dashboard.data?.dettes} />
                       <FigureCard label={t('business.overdue')} answer={dashboard.data?.echu} />
                     </div>
+                    {/* R61-4 (MES-0064; CAL-0099): payments received on invoices, refunds on credit notes deducted. */}
+                    {tabs.includes('sales') && (
+                      <ul className="customers-figures">
+                        <Measure id="encaissements" label={t('salesMeasures.labels.encaissements')} answer={dashboard.data?.mesuresVentes?.encaissements} />
+                      </ul>
+                    )}
                   </section>
 
                   )}
@@ -418,7 +426,7 @@ function BusinessSpace({ space }) {
 
           {/* P13-05, lot B (19_CYCLE_FACTURE): clients, quotes, invoices,
               credit notes, reminders, export. */}
-          {current === 'sales' && <InvoicingSection business={entreprise} documents={documents.data?.documents ?? []} can={can} run={run} />}
+          {current === 'sales' && <InvoicingSection business={entreprise} documents={documents.data?.documents ?? []} can={can} run={run} measures={dashboard.data?.mesuresVentes} />}
           {/* ECR-0253 (2026-12-07): recurring invoicing, under the invoices. */}
           {current === 'sales' && can('recurring.read') && <RecurringSection business={entreprise} can={can} run={run} />}
 
@@ -437,8 +445,8 @@ function BusinessSpace({ space }) {
 
           {current === 'funding' && (
             <>
-              {/* test.txt E5 (2026-12-22): the diagnosis of the financial need (startups and PME). */}
-              {['PUB-03', 'PUB-04', 'PUB-06'].includes(entreprise.publicKey) && can('financingneed.read') && <FinancingNeedSection currency={entreprise.currency} />}
+              {/* test.txt E5 (2026-12-22): the diagnosis of the financial need (startups, PME and, R60-23, the liberal professions: ECR-0200). */}
+              {['PUB-01', 'PUB-03', 'PUB-04', 'PUB-06'].includes(entreprise.publicKey) && can('financingneed.read') && <FinancingNeedSection currency={entreprise.currency} />}
               <PartnersSection business={entreprise} can={can} run={run} />
               {/* Lot F bis: the financial passport (FAC-010) and the receivables to finance (FAC-011). */}
               {can('finance.read') && <PassportSection can={can} run={run} />}
@@ -514,6 +522,7 @@ function BusinessSpace({ space }) {
               {can('workingcap.read') && <WorkingCapitalSection business={entreprise} can={can} run={run} />}
               <SteeringSection dashboard={dashboard.data} currency={entreprise.currency} modules={business.data?.modules ?? null} />
               <BudgetSection currency={entreprise.currency} canWrite={can('budget.write')} run={run} />
+              <ProgressionMeasures measures={dashboard.data?.mesuresProgression} />
 
               {/* Les états que le contrat annonce et que nous ne produisons pas,
                   avec ce qui leur manque. Les taire les ferait passer pour

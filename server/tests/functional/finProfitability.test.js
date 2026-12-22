@@ -78,4 +78,43 @@ describe('ECR-0026 / ECR-0197 — rentabilité par prestation et horaire', () =>
     const stranger = await t.adult();
     assert.ok([403, 404].includes((await call('GET', '/rentabilite', undefined, stranger)).status));
   });
+
+  test('R60-1 — occupancy rate (CAL-0161) and minimum break-even rate (CAL-0105) come from declared figures only', async () => {
+    await sale([{ label: 'Consultation', quantity: 10, unitPrice: DA(3_000) }]);
+    let board = (await call('GET', '/rentabilite')).body;
+    assert.equal(board.horaire.tauxOccupation, null, 'no hours available declared: no occupancy');
+    assert.equal(board.horaire.tarifMinimum, null);
+    assert.equal(board.horaire.tarifMinimumRaison, 'noHours', 'no time entered for the service');
+    await call('PUT', '/rentabilite/prestations', { label: 'Consultation', directCost: DA(500), minutesPerUnit: 30 });
+    board = (await call('GET', '/rentabilite')).body;
+    assert.equal(board.horaire.heuresFacturees, 5);
+    assert.equal(board.horaire.tarifMinimumRaison, 'inputsMissing', 'fixed costs and target not declared: not computed, not zero');
+    board = (await call('GET', `/rentabilite?availableHours=20&fixedCosts=${DA(4_000)}&targetContribution=${DA(6_000)}`)).body;
+    assert.equal(board.horaire.tauxOccupation, 25);
+    assert.equal(board.horaire.tarifMinimum, DA(3_000), '(5 000 + 4 000 + 6 000) / 5 h');
+    assert.equal(board.horaire.tarifReel, DA(6_000));
+    assert.equal(board.horaire.sousTarifMinimum, false);
+    board = (await call('GET', `/rentabilite?fixedCosts=${DA(40_000)}&targetContribution=0`)).body;
+    assert.equal(board.horaire.tarifMinimum, DA(9_000), '0 is a valid declared contribution');
+    assert.equal(board.horaire.sousTarifMinimum, true);
+    assert.equal(board.horaire.tauxOccupation, null);
+    assert.equal((await call('GET', '/rentabilite?availableHours=-3')).status, 400);
+  });
+});
+
+describe('MES-0044 — tarif minimum d’équilibre d’une prestation sur le devis', () => {
+  test('(coût direct + frais indirects + contribution) ÷ unités ; sans valeur saisie ou sans coût direct : non calculé, jamais 0', async () => {
+    await call('PUT', '/rentabilite/prestations', { label: 'Consultation', directCost: DA(500) });
+    await call('PUT', '/rentabilite/prestations', { label: 'Audit' });
+    const ask = (body) => call('POST', '/rentabilite/tarif-minimum', body);
+    const ok = await ask({ prestations: [' consultation ', 'Audit', 'Inconnue'], fraisIndirects: DA(30_000), contributionCible: DA(20_000), unites: 100 });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    const [consult, audit, unknown] = ok.body.prestations;
+    assert.equal(consult.tarifMinimum, Math.round((DA(500) + DA(30_000) + DA(20_000)) / 100));
+    assert.deepEqual([audit.tarifMinimum, audit.raison], [null, 'costMissing']);
+    assert.deepEqual([unknown.tarifMinimum, unknown.raison], [null, 'noProfile']);
+    const missing = await ask({ prestations: ['Consultation'], fraisIndirects: DA(30_000) });
+    assert.deepEqual([missing.body.prestations[0].tarifMinimum, missing.body.prestations[0].raison], [null, 'inputsMissing']);
+    assert.equal((await ask({ prestations: [] })).status, 400);
+  });
 });

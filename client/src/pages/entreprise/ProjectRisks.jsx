@@ -308,6 +308,8 @@ function RiskCard({ risk, write, decide, after }) {
         {risk.revueEnRetard && ` · ${t('business.prk.reviewLate')}`}
       </p>
       {risk.description && <p>{risk.description}</p>}
+      {risk.residuel && <p className="inv-muted">{risk.residuel.prouve ? t('business.prk.v2.residualProven', { level: risk.residuel.niveau, evidence: risk.preuve }) : t('business.prk.v2.residualUnproven', { level: risk.residuel.niveau })}</p>}
+      {risk.bloquant && active && <p className="form-error">{t('business.prk.v2.blockerActive')}</p>}
       {risk.mitigation ? (
         <p>
           <strong>{t('business.prk.mitigation')} :</strong> {risk.mitigation}
@@ -389,7 +391,7 @@ function RiskCard({ risk, write, decide, after }) {
 
 function RateForm({ risk, base, after, onDone }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ probability: risk.probabilite, impact: risk.impact, mitigation: risk.mitigation ?? '', ownerName: risk.proprietaire, reviewAt: risk.revueLe ? risk.revueLe.slice(0, 10) : '' });
+  const [form, setForm] = useState({ residualProbability: risk.residuel?.probabilite ?? '', residualImpact: risk.residuel?.impact ?? '', evidence: risk.preuve ?? '', blocker: risk.bloquant === true, probability: risk.probabilite, impact: risk.impact, mitigation: risk.mitigation ?? '', ownerName: risk.proprietaire, reviewAt: risk.revueLe ? risk.revueLe.slice(0, 10) : '' });
   const incident = risk.nature === 'incident';
   return (
     <form
@@ -400,6 +402,10 @@ function RateForm({ risk, base, after, onDone }) {
           ...(incident ? {} : { probability: form.probability }),
           impact: form.impact,
           mitigation: form.mitigation.trim() || null,
+          residualProbability: form.residualProbability === '' ? null : Number(form.residualProbability),
+          residualImpact: form.residualImpact === '' ? null : Number(form.residualImpact),
+          evidence: form.evidence.trim() || null,
+          blocker: form.blocker,
           ownerName: form.ownerName.trim(),
           reviewAt: form.reviewAt ? iso(form.reviewAt) : null,
           version: risk.version,
@@ -424,6 +430,27 @@ function RateForm({ risk, base, after, onDone }) {
         <textarea id={`prk-mit-${risk.id}`} rows={2} maxLength={1000} value={form.mitigation} onChange={(e) => setForm((f) => ({ ...f, mitigation: e.target.value }))} />
       </label>
       <p className="fin-hint">{t('business.risk.levelPreview', { level: (incident ? 5 : form.probability) * form.impact })}</p>
+      <div className="business-form-row">
+        {['residualProbability', 'residualImpact'].map((field) => (
+          <label key={field}>
+            {optionalLabel(t, `business.prk.v2.${field}`)}
+            <select value={form[field]} onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))}>
+              <option value="">{t('business.prk.v2.none')}</option>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <label>
+          {optionalLabel(t, 'business.prk.v2.evidence')}
+          <input type="text" maxLength={300} value={form.evidence} onChange={(e) => setForm((f) => ({ ...f, evidence: e.target.value }))} />
+        </label>
+        <label>
+          <input type="checkbox" checked={form.blocker} onChange={(e) => setForm((f) => ({ ...f, blocker: e.target.checked }))} /> {t('business.prk.v2.blocker')}
+        </label>
+      </div>
+      <p className="fin-hint">{t('business.prk.v2.hint')}</p>
       <Button type="submit" variant="secondary">
         {t('business.prk.saveRating')}
       </Button>

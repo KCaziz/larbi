@@ -13,6 +13,7 @@ import DateInput from '../../components/ui/DateInput.jsx';
 import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import SalesMeasures, { Measure, measureValue } from './SalesMeasures.jsx';
 
 // ECR-0075 (2026-12-07): clients and what they owe — the « carnet de dettes ».
 // What a client owes is computed by the server from the issued sale invoices;
@@ -92,6 +93,9 @@ export function CustomersSection({ can, run }) {
               <strong>{t('customers.clientsCount', { count: totaux.aRelancer })}</strong>
               {totaux.depassements > 0 && <small className="customers-over">{t('customers.overCount', { count: totaux.depassements })}</small>}
             </li>
+            {/* R61-1 (MES-0034, MES-0037): the portfolio's invoices that fell due, unpaid and recovered. */}
+            <Measure id="tauxImpayeEchu" label={t('salesMeasures.labels.tauxImpayeEchu')} answer={view.data.mesures?.tauxImpayeEchu} />
+            <Measure id="tauxRecouvrement" label={t('salesMeasures.labels.tauxRecouvrement')} answer={view.data.mesures?.tauxRecouvrement} />
           </ul>
           {sansClient.factures > 0 && <p className="watch-ref">{t('customers.anonymous', { count: sansClient.factures, amount: money(sansClient.encours) })}</p>}
           <label className="pilot-check">
@@ -129,7 +133,12 @@ export function CustomersSection({ can, run }) {
                       {money(c.encours)}
                       {c.facturesOuvertes > 0 && <small className="inv-muted">{t('customers.invoicesCount', { count: c.facturesOuvertes })}</small>}
                     </td>
-                    <td className="num">{c.retard > 0 ? `${money(c.retard)} · ${t('customers.daysLate', { count: c.retardMaxJours })}` : '—'}</td>
+                    <td className="num">
+                      {c.retard > 0 ? `${money(c.retard)} · ${t('customers.daysLate', { count: c.retardMaxJours })}` : '—'}
+                      {measureValue(t, i18n.language, c.tauxRecouvrement) !== null && (
+                        <small className="inv-muted" data-measure="tauxRecouvrement">{t('salesMeasures.invoiceRecovered', { rate: measureValue(t, i18n.language, c.tauxRecouvrement) })}</small>
+                      )}
+                    </td>
                     <td className="num">
                       {c.plafond === null ? t('customers.noLimit') : money(c.plafond)}
                       {c.etatPlafond !== 'sansPlafond' && <span className={`academy-tag customers-state-${c.etatPlafond}`}>{t(`customers.states.${c.etatPlafond}`, { usage: percent(c.utilisation) })}</span>}
@@ -180,6 +189,8 @@ function CustomerSheet({ id, can, act }) {
         {client.email && ` · ${client.email}`}
         {client.telephone && ` · ${client.telephone}`}
       </p>
+      {/* R61-1 (MES-0038, MES-0042): this client's receivables and recovery once due. */}
+      <SalesMeasures measures={sheet.data.mesures} keys={['creancesOuvertes', 'tauxImpayeEchu', 'tauxRecouvrement', 'retardMax']} withLate={false} />
       {can('contacts.write') && <LimitForm client={client} currency={devise} canCredit={can('customers.credit')} done={done} />}
 
       <h4>{t('customers.openInvoices')}</h4>

@@ -24,6 +24,34 @@ export function sealSecret(plain) {
   return PREFIX + Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64url');
 }
 
+// R60-9 (SRV-0013, 0153, 0202): the files of the vault, receipts and proofs are kept encrypted on the disk — « FNC1 » + iv +
+// tag + data, with the same key as the stored secrets. A file stored before has no « FNC1 » at its start (no PDF or image
+// begins with it) and is read as it is.
+const FILE_MAGIC = Buffer.from('FNC1');
+export const isSealedFile = (head) => Buffer.isBuffer(head) && head.length >= 4 && head.subarray(0, 4).equals(FILE_MAGIC);
+
+export function sealBytes(plain) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', keys()[0], iv);
+  const data = Buffer.concat([cipher.update(plain), cipher.final()]);
+  return Buffer.concat([FILE_MAGIC, iv, cipher.getAuthTag(), data]);
+}
+
+export function openBytes(stored) {
+  if (!isSealedFile(stored)) return stored;
+  const [iv, tag, data] = [stored.subarray(4, 16), stored.subarray(16, 32), stored.subarray(32)];
+  for (const key of keys()) {
+    try {
+      const decipher = createDecipheriv('aes-256-gcm', key, iv);
+      decipher.setAuthTag(tag);
+      return Buffer.concat([decipher.update(data), decipher.final()]);
+    } catch {
+      // the next key
+    }
+  }
+  throw new Error('A stored file cannot be decrypted (SECRETS_KEY or JWT_SECRET changed)');
+}
+
 export function openSecret(stored) {
   if (stored === null || stored === undefined) return stored;
   if (!String(stored).startsWith(PREFIX)) return stored;

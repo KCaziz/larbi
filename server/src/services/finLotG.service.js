@@ -1,7 +1,9 @@
 import { HttpError } from '../utils/httpError.js';
 import { computed } from './finance/contract.js';
 import { checkVersion, journal } from './finOrganization.service.js';
-import { contractHistoryLine, dossierAlerts, dossierView, mergeDossier } from './finHrFile.service.js';
+import { contractHistoryLine, dossierAlerts, employeeOut, mergeDossier, sealSocialNumber } from './finHrFile.service.js';
+import { seniority } from './finHrMeasures.service.js';
+import { campaignCoverage } from './finFinancingMeasures.service.js';
 
 /**
  * P13-05, lot G (2026-11-24) — the modules that need no regulatory value:
@@ -138,12 +140,12 @@ export async function listEmployees(prisma, ctx, query = {}) {
   const me = ctx.member.userId;
   return {
     salaries: employees.map((e) => ({
-      ...e,
-      // DRT-005: the salary is an amount; only those who read payroll see it.
-      baseSalary: ctx.permissions.includes('payroll.read') ? e.baseSalary : undefined,
-      dossier: dossierView(e, ctx),
+      // DRT-005: the salary is an amount; only those who read payroll see it — and, R60-6, the social number and the RIB.
+      ...employeeOut(e, ctx),
       alertes: dossierAlerts(e, employees),
       conges: leaveBalance(e, e.absences),
+      // R61-3 (MES-0540): seniority at today, or at the leaving date (CAL-0277).
+      anciennete: seniority(e),
       absences: e.absences.map((a) => ({ ...a, peutDecider: a.status === 'requested' && a.createdById !== me && ctx.permissions.includes('hr.manage') })),
     })),
     indicateurs: hrIndicators(employees, employees.flatMap((e) => e.absences), query),
@@ -152,12 +154,12 @@ export async function listEmployees(prisma, ctx, query = {}) {
 
 export async function createEmployee(prisma, ctx, body) {
   if (body.baseSalary !== undefined && !ctx.permissions.includes('payroll.manage')) throw new HttpError(403, 'The salary belongs to payroll', { reason: 'roleForbidden' });
-  const data = { ...body };
+  const data = sealSocialNumber({ ...body });
   if (body.dossier) data.dossier = mergeDossier({ dossier: null }, body.dossier, ctx);
   return prisma.$transaction(async (tx) => {
     const employee = await tx.finBusinessEmployee.create({ data: { businessId: ctx.business.id, ...data } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'employee.created', objectType: 'employee', objectId: employee.id, details: {} });
-    return employee;
+    return employeeOut(employee, ctx);
   });
 }
 
@@ -173,7 +175,8 @@ export async function updateEmployee(prisma, ctx, id, body, ifMatch) {
   if (body.baseSalary !== undefined && !ctx.permissions.includes('payroll.manage')) throw new HttpError(403, 'The salary belongs to payroll', { reason: 'roleForbidden' });
   if (body.endedAt && new Date(body.endedAt) < new Date(body.startedAt ?? employee.startedAt)) throw new HttpError(422, 'An exit follows the entry', { reason: 'datesOutOfOrder' });
   return prisma.$transaction(async (tx) => {
-    const { amendment: _amendment, ...data } = body;
+    const { amendment: _amendment, ...plainData } = body;
+    const data = sealSocialNumber(plainData);
     if (body.dossier) data.dossier = mergeDossier(employee, body.dossier, ctx);
     // complement 3: every change of the contract, and every amendment, is kept in the contract history.
     const line = contractHistoryLine(employee, body, ctx);
@@ -183,7 +186,7 @@ export async function updateEmployee(prisma, ctx, id, body, ifMatch) {
     }
     const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...data, version: { increment: 1 } } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: body.endedAt ? 'employee.left' : 'employee.updated', objectType: 'employee', objectId: id, details: { fields: Object.keys(body) } });
-    return updated;
+    return employeeOut(updated, ctx);
   });
 }
 
@@ -242,7 +245,17 @@ export function campaignView(campaign, now = new Date()) {
     dilution: campaign.instrument === 'capital' && campaign.preMoney !== null ? campaign.target / (campaign.preMoney + campaign.target) : null,
     controles: { faits: done, attendus: checks.length, complet: checks.length > 0 && done === checks.length },
     plateformeVerifiee: Boolean(campaign.platformCheckedAt && campaign.platformAuthorization),
+    // R61-9 (IND-0907, 0908): preparation coverage = pieces validated ÷ pieces applicable, and the platform status as declared.
+    couverture: campaignCoverage({ faits: done, attendus: checks.length, plateformeVerifiee: Boolean(campaign.platformCheckedAt && campaign.platformAuthorization) }),
   };
+}
+
+/** R61-9 (IND-0907, 0908): the preparation coverage of the latest campaign, or null when there is none. */
+export async function latestCampaignCoverage(prisma, businessId) {
+  const campaign = await prisma.finBusinessCampaign.findFirst({ where: { businessId }, orderBy: { createdAt: 'desc' } });
+  if (!campaign) return null;
+  const checks = campaign.checklist ?? [];
+  return { nom: campaign.name, couverture: campaignCoverage({ faits: checks.filter((c) => c.done).length, attendus: checks.length, plateformeVerifiee: Boolean(campaign.platformCheckedAt && campaign.platformAuthorization) }) };
 }
 
 export async function listCampaigns(prisma, ctx) {

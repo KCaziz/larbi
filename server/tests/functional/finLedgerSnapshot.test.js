@@ -66,3 +66,22 @@ describe('month snapshot at closing', () => {
     assert.notEqual(second.snapshotHash, first.snapshotHash);
   });
 });
+
+describe('ECR-0348 — notification de clôture', () => {
+  test('le responsable financier est prévenu avec la version de l’instantané ; celui qui clôture ne l’est pas', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier', currency: 'DZD', publicKey: 'PUB-06' } });
+    const businessId = created.body.entreprise.id;
+    const manager = await t.adult();
+    await t.prisma.finOrganizationMember.create({ data: { businessId, userId: manager.id, email: manager.email, role: 'finance_manager', status: 'active', acceptedAt: new Date() } });
+    const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: { 'X-Organisation': businessId }, json });
+    const e = await call('POST', '/compta/ecritures', { journal: 'OD', date: '2026-10-10', label: 'Op', lines: [{ account: '512', debit: 100000 }, { account: '706', credit: 100000 }] });
+    await call('POST', `/compta/ecritures/${e.body.ecriture.id}/valider`);
+    assert.equal((await call('POST', '/compta/periodes/2026-10/cloturer', {})).status, 200);
+    const mine = await t.prisma.finNotification.findMany({ where: { userId: manager.id, type: 'period_closed' } });
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].params.period, '2026-10');
+    assert.equal(mine[0].params.version, 1);
+    assert.equal(await t.prisma.finNotification.count({ where: { userId: owner.id, type: 'period_closed' } }), 0);
+  });
+});

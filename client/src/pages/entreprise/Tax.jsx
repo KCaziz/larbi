@@ -7,6 +7,7 @@ import { formatAmount, formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { AdministrativeProgress } from './FreshnessMeasures.jsx';
 import { RegimeFacts } from '../outils/RegimeGuide.jsx';
 
 // R24 (2026-11-30, test.txt): the tax side of the books, for the organisation
@@ -206,6 +207,8 @@ export function TaxSection({ can, run, currency = 'DZD' }) {
       <h3 className="pilot-subtitle">
         <CalendarClock size={16} aria-hidden="true" /> {t('tax.calendar')}
       </h3>
+      {/* R61-4 (MES-0143, 0205, 0230; CAL-0079): declarations filed over declarations due, never a guarantee. */}
+      <AdministrativeProgress progression={c.progression} />
       <div className="business-form-row tax-toolbar">
         <label>
           {fieldLabel(t('tax.year'))}

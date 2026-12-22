@@ -110,8 +110,8 @@ import { emptyBodySchema } from '../validation/finNotification.schemas.js';
 import { updateUserSchema, usersQuerySchema } from '../validation/users.schemas.js';
 import { listSettings, upsertSettingRoute } from '../controllers/admin/settings.controller.js';
 import { upsertSettingSchema } from '../validation/settings.schemas.js';
-import { confirmRegulatory, listRegulatory } from '../controllers/admin/regulatory.controller.js';
-import { confirmRegulatorySchema } from '../validation/regulatoryParams.schemas.js';
+import { confirmRegulatory, getRegulatoryVersions, listRegulatory, postRegulatoryVersion, postRegulatoryVersionStep } from '../controllers/admin/regulatory.controller.js';
+import { confirmRegulatorySchema, regulatoryStepSchema, regulatoryVersionSchema } from '../validation/regulatoryParams.schemas.js';
 import {
   getRegBulletin,
   getRegRule,
@@ -213,6 +213,7 @@ import * as partners from '../controllers/finTradePartners.controller.js';
 import { insuranceCoverSchema } from '../validation/finBusiness.schemas.js';
 import { exchangeImportSchema, exchangeRateSchema } from '../validation/finAccount.schemas.js';
 import { listIncidents } from '../services/techIncidents.service.js';
+import { metricsBoard } from '../services/techMetrics.service.js';
 import { getCountries, getCountryHistory, putCountry, putLists, removeCountry } from '../controllers/tradeCountries.controller.js';
 import { tradeCountrySchema, tradeListsSchema } from '../validation/tradeCountries.schemas.js';
 import { prisma as adminPrisma } from '../config/prisma.js';
@@ -341,12 +342,18 @@ router.get(
   }),
 );
 router.put('/regulatory-params/:key', validateBody(confirmRegulatorySchema), asyncRoute(confirmRegulatory));
+// R60-5: versioned values — project, legal review, approval, publication, rejection, rollback.
+router.get('/regulatory-params/:key/versions', asyncRoute(getRegulatoryVersions));
+router.post('/regulatory-params/:key/versions', validateBody(regulatoryVersionSchema), asyncRoute(postRegulatoryVersion));
+router.post('/regulatory-params/:key/versions/:id/:step(submit|review|approve|publish|reject|rollback)', validateBody(regulatoryStepSchema), asyncRoute(postRegulatoryVersionStep));
 
 // R25 (2026-12-01): la veille réglementaire — sources, rules reviewed by two
 // administrators who are not the author, publication, bulletin.
 // R25-06: les demandes sur ses données (loi 18-07).
 // 2026-12-10: the technical incidents of the last days (server errors, slow answers, errors met by browsers).
 router.get('/incidents', asyncRoute(async (req, res) => res.json(await listIncidents({ days: Number(req.query.jours) || 7, kind: req.query.type }))));
+// R60-7: the answers counted by hour and route — error rate, latency, alert thresholds.
+router.get('/metrics', asyncRoute(async (req, res) => res.json(await metricsBoard({ hours: Number(req.query.heures) || 24 }))));
 router.get('/donnees/demandes', validateQuery(dataRequestsQuerySchema), asyncRoute(getDataRequests));
 router.patch('/donnees/demandes/:id', validateBody(dataRequestAnswerSchema), asyncRoute(patchDataRequest));
 router.get('/veille/sources', asyncRoute(getRegSources));

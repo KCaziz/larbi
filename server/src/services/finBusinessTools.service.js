@@ -70,7 +70,43 @@ function score(query, ...fields) {
   return best;
 }
 
-export async function searchBusiness(prisma, ctx, q, type = null) {
+// R60-29 (REC « module », « periode », « page », « taille » of the generic search contract): each kind of result belongs to a module.
+export const SEARCH_MODULES = {
+  finance: ['document', 'payment'],
+  tiers: ['contact'],
+  trade: ['operation'],
+  stock: ['item', 'purchaseOrder', 'salesOrder'],
+  production: ['workOrder', 'bom'],
+  projects: ['risk', 'project', 'projectLot', 'projectTask', 'projectMilestone', 'projectPiece', 'projectChange', 'projectReview'],
+  actions: ['action'],
+  ledger: ['journalEntry'],
+  vault: ['vaultDoc'],
+  validation: ['hypothesis'],
+  team: ['member'],
+  formulas: ['formula'],
+  simulators: ['simulator'],
+  financing: ['financing'],
+  regulatory: ['rule'],
+  patrimony: ['holding'],
+};
+
+/** Results of the search: a page of them, with the total the person may see (the rights are applied before the count). */
+export async function searchBusiness(prisma, ctx, q, type = null, { module = null, periode = null, statut = null, page = 1, taille = 30 } = {}) {
+  const all = await searchAll(prisma, ctx, q, type);
+  const kinds = module ? SEARCH_MODULES[module] ?? [] : null;
+  // « periode »: a month (AAAA-MM) or a year (AAAA) of the last update; a result with no date is not part of a period.
+  const inPeriod = (r) => !periode || (r.at && r.at.toISOString().startsWith(periode));
+  // « statut »: the status an object carries (the part after « | » of its subtitle); an object with none is not kept.
+  const wanted = statut ? fold(statut) : null;
+  const hasStatus = (r) => !wanted || String(r.subtitle ?? '').split('|').some((part) => fold(part) === wanted);
+  const kept = all.filter((r) => (!kinds || kinds.includes(r.type)) && inPeriod(r) && hasStatus(r));
+  // Exact > prefix > contained, then the most recently updated, then the identifier (a stable order).
+  kept.sort((a, b) => b.score - a.score || (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0) || String(a.id).localeCompare(String(b.id)));
+  const start = (page - 1) * taille;
+  return { resultats: kept.slice(start, start + taille).map(({ at, ...row }) => ({ ...row, misAJourLe: at ?? null })), total: kept.length, page, taille };
+}
+
+async function searchAll(prisma, ctx, q, type = null) {
   const query = fold(q);
   if (query.length < 2) return [];
   const can = (action) => ctx.permissions.includes(action);
@@ -78,7 +114,7 @@ export async function searchBusiness(prisma, ctx, q, type = null) {
   const results = [];
   const push = (type, row, title, subtitle, ...fields) => {
     const s = score(query, title, ...fields);
-    if (s > 0) results.push({ type, id: row.id, title, subtitle, score: s });
+    if (s > 0) results.push({ type, id: row.id, title, subtitle, score: s, at: row.updatedAt ?? row.createdAt ?? null });
   };
 
   if (can('finance.read')) {
@@ -126,7 +162,7 @@ export async function searchBusiness(prisma, ctx, q, type = null) {
   }
   if (can('vault.read')) {
     // REC-207 : recherche documentaire — les documents non confidentiels et actifs du coffre, par titre ou note.
-    const docs = await prisma.finBusinessVaultDoc.findMany({ where: { businessId, confidential: false, status: 'active' }, take: 1000 });
+    const docs = await prisma.finBusinessVaultDoc.findMany({ where: { businessId, confidential: false, status: 'actif' }, take: 1000 });
     for (const d of docs) push('vaultDoc', d, d.title, d.docType, d.note);
   }
   if (can('production.read')) {
@@ -170,14 +206,31 @@ export async function searchBusiness(prisma, ctx, q, type = null) {
     },
   });
   for (const p of projects) push('project', p, p.name, p.location ?? '', p.location);
+  // R60-30 (REC of the project screens): what a project holds — its lots, tasks, milestones, proofs, change requests and reviews —
+  // only for the projects the person reaches (the same rule as the projects above).
+  if (projects.length) {
+    const projectIds = projects.map((p) => p.id);
+    const nameOf = new Map(projects.map((p) => [p.id, p.name]));
+    const [lots, tasks, milestones, pieces, changes, reviews] = await Promise.all([
+      prisma.finProjectWorkPackage.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+      prisma.finProjectTask.findMany({ where: { projectId: { in: projectIds } }, take: 2000 }),
+      prisma.finBusinessProjectMilestone.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+      prisma.finProjectPiece.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+      prisma.finProjectChange.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+      prisma.finProjectReview.findMany({ where: { projectId: { in: projectIds } }, take: 1000 }),
+    ]);
+    for (const r of lots) push('projectLot', r, r.title, nameOf.get(r.projectId) ?? '');
+    for (const r of tasks) push('projectTask', r, r.title, `${nameOf.get(r.projectId) ?? ''}|${r.status}`);
+    for (const r of milestones) push('projectMilestone', r, r.label, `${nameOf.get(r.projectId) ?? ''}|${r.status}`);
+    for (const r of pieces) push('projectPiece', r, r.label, nameOf.get(r.projectId) ?? '', r.note);
+    for (const r of changes) push('projectChange', r, r.title, `${nameOf.get(r.projectId) ?? ''}|${r.status}`, r.reason);
+    for (const r of reviews) push('projectReview', r, r.reason.slice(0, 80), `${nameOf.get(r.projectId) ?? ''}|${r.decision}`, r.reason);
+  }
   if (can('patrimony.read')) {
     const holdings = await prisma.finBusinessHolding.findMany({ where: { businessId, archivedAt: null } });
     for (const h of holdings) push('holding', h, h.label, `${h.country} · ${h.currency}`);
   }
-  return results
-    .filter((r) => !type || r.type === type)
-    .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
-    .slice(0, 30);
+  return results.filter((r) => !type || r.type === type);
 }
 
 // ---- copilot (17_COPILOTE, CNV-08) ---------------------------------------------------

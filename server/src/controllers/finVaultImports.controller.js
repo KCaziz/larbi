@@ -4,7 +4,8 @@ import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
-import { discardTemp, ingestUpload, pathForKey, removeStored } from '../services/storage.service.js';
+import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
+import { purgeVaultDoc, retentionRules, setLegalHold, setRetentionRule } from '../services/finVaultRetention.service.js';
 import { createVaultDoc, ownVaultDoc, recordVaultVersion, revokeVaultDoc, updateVaultDoc, vault, vaultCsv } from '../services/finVault.service.js';
 import { removeStamp, setStamp, stampFile, stampsView } from '../services/finStamp.service.js';
 import { assertSourceActive, setSourceState, sourcesView } from '../services/finSources.service.js';
@@ -23,6 +24,10 @@ export const getVaultCsv = async (req, res) => {
 };
 export const postVaultDoc = async (req, res) => res.status(201).json({ document: await createVaultDoc(prisma, await org(req, 'vault.write'), req.body) });
 export const patchVaultDoc = async (req, res) => res.json({ document: await updateVaultDoc(prisma, await org(req, 'vault.write'), req.params.id, req.body) });
+export const getVaultRetention = async (req, res) => res.json(await retentionRules(prisma, await org(req, 'vault.read')));
+export const putVaultRetention = async (req, res) => res.json(await setRetentionRule(prisma, await org(req, 'vault.write'), req.body));
+export const postVaultHold = async (req, res) => res.json(await setLegalHold(prisma, await org(req, 'vault.write'), req.params.id, req.body));
+export const deleteVaultDoc = async (req, res) => res.json(await purgeVaultDoc(prisma, await org(req, 'vault.write'), req.params.id));
 export const postVaultRevoke = async (req, res) => res.json({ document: await revokeVaultDoc(prisma, await org(req, 'vault.write'), req.params.id, req.body.motif) });
 
 // « Téléverser »: a new version; « Fichier infecté ou trop gros : refus » — the content is sniffed (PDF or image
@@ -37,7 +42,7 @@ export async function postVaultFile(req, res) {
     throw err;
   }
   const stored = await ingestUpload(req.file, ['image', 'document']);
-  const fingerprint = createHash('sha256').update(await readFile(pathForKey(stored.storageKey))).digest('hex');
+  const fingerprint = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
   let previousKey;
   try {
     ({ previousKey } = await recordVaultVersion(prisma, ctx, req.params.id, stored, fingerprint));

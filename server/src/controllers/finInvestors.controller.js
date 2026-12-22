@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { prisma } from '../config/prisma.js';
 import { HttpError } from '../utils/httpError.js';
 import { resolveOrganization } from '../services/finOrganization.service.js';
 import { sendStoredMedia } from '../services/mediaResponse.js';
-import { discardTemp, ingestUpload, pathForKey, removeStored } from '../services/storage.service.js';
+import { latestCampaignCoverage } from '../services/finLotG.service.js';
+import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
 import {
   checkDataRoomDoc,
   createDataRoomDoc,
@@ -64,7 +64,7 @@ export async function postDataRoomFile(req, res) {
     throw err;
   }
   const stored = await ingestUpload(req.file, ['image', 'document']);
-  const fingerprint = createHash('sha256').update(await readFile(pathForKey(stored.storageKey))).digest('hex');
+  const fingerprint = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
   const { previousKey } = await recordDataRoomVersion(prisma, ctx, req.params.id, stored, fingerprint);
   if (previousKey) await removeStored([previousKey]);
   res.status(201).json({ document: (await dataRoom(prisma, ctx)).documents.find((d) => d.id === req.params.id) });
@@ -78,7 +78,11 @@ export async function getDataRoomFile(req, res) {
   sendStoredMedia(res, media);
 }
 
-export const getPacks = async (req, res) => res.json({ dossiers: await investorPacks(prisma, await read(req)) });
+export const getPacks = async (req, res) => {
+  const ctx = await read(req);
+  // R61-9 (IND-0908): the preparation coverage of the latest campaign, next to the packs.
+  res.json({ dossiers: await investorPacks(prisma, ctx), campagne: await latestCampaignCoverage(prisma, ctx.business.id) });
+};
 export const postPackPreview = async (req, res) => res.json({ apercu: await packContent(prisma, await read(req), req.body) });
 export const postPack = async (req, res) => res.status(201).json(await createInvestorPack(prisma, await write(req), req.body));
 export const postPackRevoke = async (req, res) => res.json({ dossier: await revokeInvestorPack(prisma, await write(req), req.params.id) });

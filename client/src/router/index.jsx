@@ -411,6 +411,11 @@ const adminRoutes = {
                   lazy: lazyPage(() => import('../pages/admin/veille/RegWatchAdminPage.jsx')),
                 },
                 {
+                  // R60-5: the regulatory values as dated versions, through four steps.
+                  path: 'baremes',
+                  lazy: lazyPage(() => import('../pages/admin/baremes/RegulatoryVersionsPage.jsx')),
+                },
+                {
                   path: 'cours-devises',
                   lazy: lazyPage(() => import('../pages/admin/currencies/CurrencyRatesAdminPage.jsx')),
                 },

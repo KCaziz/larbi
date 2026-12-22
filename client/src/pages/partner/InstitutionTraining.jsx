@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { downloadCsv } from '../../lib/downloadCsv.js';
 
 // P13-05, lot I bis (2026-11-25): an institution's own courses and sessions
 // (ECR-0294). A course written here is never in the public catalogue: only the
@@ -303,10 +304,26 @@ export function Sessions({ spaceId, cohorts, run }) {
                 <FigureCard label={t('institution.completion')} answer={s.completion} />
                 <FigureCard label={t('institution.score')} answer={s.score} />
               </div>
+              {s.evaluations && (
+                <ul className="inv-muted">
+                  {[
+                    ['successRate', s.evaluations.tauxReussite, (v) => `${Math.round(v * 100)} %`],
+                    ['gain', s.evaluations.gain, (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 10) / 10} ${t('institution.evaluations.points')}`],
+                  ].map(([key, figure, show]) => (
+                    <li key={key}>
+                      <strong>{t(`institution.evaluations.${key}`)}</strong> :{' '}
+                      {figure.resultat !== null ? show(figure.resultat) : figure.raison === 'sousSeuil' ? t('institution.evaluations.underThreshold', { n: figure.seuil }) : t('institution.evaluations.none')}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {s.masque && <p className="inv-muted inv-note">{t('partnerPortal.masked', { n: s.seuil })}</p>}
               <div className="inv-actions">
                 <Button type="button" variant="ghost" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>
                   {open === s.id ? t('partnerPortal.hide') : t('institution.sheet')}
+                </Button>
+                <Button type="button" variant="ghost" disabled={s.masque} onClick={() => act(() => downloadCsv(`${base}/${s.id}/suivi.csv`, 'fincludia-suivi-session.csv'), 'institution.followUpDone')}>
+                  {t('institution.followUpExport')}
                 </Button>
                 {s.status === 'planned' && (
                   <>

@@ -137,8 +137,9 @@ export const PERMISSIONS = {
   'stamp.write': ['owner', 'finance_manager'],
   // ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347 (2026-12-07): imports of CSV / Excel files. Each type also needs
   // the right of what it creates (contacts.write, stock.write, documents.write, ledger.write).
-  'imports.read': ['owner', 'finance_manager', 'accountant_internal'],
-  'imports.write': ['owner', 'finance_manager', 'accountant_internal'],
+  // ECR-0332: the firm reads the import assistant of its client; each type still needs the right of what it creates, so under mandate only the ledger entries can be imported.
+  'imports.read': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
+  'imports.write': ['owner', 'finance_manager', 'accountant_internal', 'accountant_external'],
   // ECR-0149 / ECR-0150 / ECR-0151 (2026-12-07): management reports — read with the figures; generated, saved
   // and shared by finance (DEFAULT).
   // ECR-0075 (2026-12-07): what clients owe; setting a credit limit or approving a sale beyond it.
@@ -211,6 +212,8 @@ export const MANDATE_SCOPE_OF = {
   'project.read': ['finance', 'documents'],
   'ledger.read': ['finance'],
   'ledger.write': ['finance'],
+  'imports.read': ['finance'],
+  'imports.write': ['finance'],
   'tax.read': ['finance'],
   'tax.write': ['finance'],
 };
@@ -222,7 +225,7 @@ export const MANDATE_SCOPE_OF = {
 export const FIRM_HEADER = 'x-cabinet';
 // test.txt C4 (2026-12-16): and the small entities' statements (PE01 to PE04)
 // of the publics without full books, which the firm usually prepares.
-export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write', 'smallbooks.read', 'smallbooks.write'];
+export const FIRM_ACTIONS = ['org.read', 'finance.read', 'ledger.read', 'ledger.write', 'tax.read', 'tax.write', 'smallbooks.read', 'smallbooks.write', 'imports.read', 'imports.write'];
 
 export const permissionsOf = (role) => Object.keys(PERMISSIONS).filter((action) => PERMISSIONS[action].includes(role));
 

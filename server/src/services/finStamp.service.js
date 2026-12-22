@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
-import { ingestUpload, pathForKey, removeStored } from './storage.service.js';
+import { ingestUpload, readStored, removeStored } from './storage.service.js';
 
 // G1 (2026-12-21) — the stamp (« cachet ») of an organisation. One row per image ever uploaded: replacing or removing it
 // closes the previous row (validTo) and keeps its file, because a document already issued keeps the stamp of its date.
@@ -20,7 +19,7 @@ export async function stampsView(prisma, ctx) {
 /** Receives the image (PNG / JPG / WebP, content sniffed), closes the previous stamp and opens the new one. */
 export async function setStamp(prisma, ctx, file) {
   const stored = await ingestUpload(file, ['image']);
-  const sha256 = createHash('sha256').update(await readFile(pathForKey(stored.storageKey))).digest('hex');
+  const sha256 = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
   try {
     const now = new Date();
     await prisma.$transaction(async (tx) => {

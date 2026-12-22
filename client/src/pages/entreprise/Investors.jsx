@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Copy, FileCheck2, FolderLock, Link2, Scale, Trash2, Upload } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
-import { formatDate } from '../../lib/format.js';
+import { formatDate, formatRatio } from '../../lib/format.js';
 import { formatMoney, toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
 import { downloadCsv } from '../../lib/downloadCsv.js';
@@ -385,6 +385,14 @@ function InvestorPackSection({ business, can, run }) {
         <Link2 size={18} aria-hidden="true" /> {t('investors.packs.title')}
       </h2>
       <p className="business-blocked-intro">{t('investors.packs.intro')}</p>
+      {packs.data?.campagne && (
+        <p className="business-hint" data-measure="campaignCoverage">
+          {packs.data.campagne.couverture.resultat === null
+            ? t('business.need.measures.campaignNone', { name: packs.data.campagne.nom })
+            : t('business.need.measures.campaignCoverage', { name: packs.data.campagne.nom, done: packs.data.campagne.couverture.entrees.elementsValides, total: packs.data.campagne.couverture.entrees.elementsRequis, ratio: formatRatio(i18n.language, packs.data.campagne.couverture.resultat) })}{' '}
+          {t(`business.need.measures.cip.${packs.data.campagne.couverture.statutCip}`)}
+        </p>
+      )}
 
       <form className="business-form" onSubmit={(e) => e.preventDefault()}>
         <div className="business-form-row">

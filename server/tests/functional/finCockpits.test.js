@@ -81,6 +81,32 @@ describe('ECR-0264 — pilotage ERP', () => {
   });
 });
 
+describe('R60-15 — ECR-0264 simulation d’achat', () => {
+  test('paid at once: cash falls and working capital rises by the amount; on credit: cash waits for the due date and working capital does not move; an unknown base stays null', async () => {
+    const { call } = await setUp('PUB-06');
+    const now = await call('POST', '/cockpit/simulation-achat', { quantite: 50, coutUnitaire: 120_000 });
+    assert.equal(now.status, 200, JSON.stringify(now.body));
+    assert.equal(now.body.montant, 6_000_000);
+    const { tresorerie, bfr } = now.body;
+    if (tresorerie.avant === null) assert.equal(tresorerie.apres, null);
+    else assert.equal(tresorerie.apres, tresorerie.avant - 6_000_000);
+    if (bfr.avant === null) assert.equal(bfr.apres, null);
+    else assert.equal(bfr.apres, bfr.avant + 6_000_000);
+    assert.equal(now.body.echeance, null);
+
+    const credit = (await call('POST', '/cockpit/simulation-achat', { quantite: 50, coutUnitaire: 120_000, delaiJours: 60 })).body;
+    assert.equal(credit.tresorerie.apres, credit.tresorerie.avant, 'nothing leaves before the due date');
+    assert.equal(credit.bfr.apres, credit.bfr.avant, 'the stock and the debt grow together');
+    assert.match(credit.echeance, /^\d{4}-\d{2}-\d{2}$/);
+    if (credit.tresorerie.avant !== null) assert.equal(credit.tresorerie.apresEcheance, credit.tresorerie.avant - 6_000_000);
+
+    assert.equal((await call('POST', '/cockpit/simulation-achat', { quantite: 0, coutUnitaire: 100 })).status, 400);
+    assert.equal((await call('POST', '/cockpit/simulation-achat', { quantite: 1, coutUnitaire: 1.5 })).status, 400, 'centimes are whole numbers');
+    const stranger = await t.adult();
+    assert.ok([403, 404].includes((await call('POST', '/cockpit/simulation-achat', { quantite: 1, coutUnitaire: 100 }, stranger)).status));
+  });
+});
+
 describe('ECR-0324 — rapports et tendances', () => {
   test('N-1 has the same dates a year earlier; a comparison with nothing is null; the budget is compared to the payments', async () => {
     const { call } = await setUp('PUB-06');
@@ -95,6 +121,23 @@ describe('ECR-0324 — rapports et tendances', () => {
     assert.equal(out.budget, null, 'no budget entered: not 0');
     assert.equal(out.ecartBudget, null);
     assert.equal(res.base, 'cash');
+    // R60-28: receivables, payables and overdue amounts follow the same N / N-1 reading, null when nothing is known.
+    assert.deepEqual(res.lignes.map((l) => l.cle), ['encaissements', 'decaissements', 'tresorerie', 'creances', 'dettes', 'echu']);
+  });
+
+  test('R60-12 — the month-by-month trend: the months of the period, never more than twelve, each figure null when nothing is known', async () => {
+    const { call } = await setUp('PUB-06');
+    const year = (await call('GET', '/cockpit?from=2026-01-01&to=2026-12-31')).body.tendances.mensuel;
+    assert.equal(year.length, 12);
+    assert.deepEqual([year[0].mois, year[11].mois], ['2026-01', '2026-12']);
+    assert.ok(year.every((m) => ['encaissements', 'decaissements', 'tresorerie'].every((k) => m[k] === null || typeof m[k] === 'number')));
+    const empty = year.find((m) => m.encaissements === null || m.encaissements === 0);
+    assert.ok(empty, 'a month with nothing to show is not invented');
+    const long = (await call('GET', '/cockpit?from=2024-01-01&to=2026-12-31')).body.tendances.mensuel;
+    assert.equal(long.length, 12, 'the last twelve months of a longer period');
+    assert.equal(long[11].mois, '2026-12');
+    const short = (await call('GET', '/cockpit?from=2026-03-10&to=2026-05-20')).body.tendances.mensuel;
+    assert.deepEqual(short.map((m) => m.mois), ['2026-03', '2026-04', '2026-05']);
   });
 
   test('a reader can look, a stranger cannot', async () => {

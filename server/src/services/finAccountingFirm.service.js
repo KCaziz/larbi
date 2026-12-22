@@ -8,7 +8,9 @@ import { journal } from './finOrganization.service.js';
 import { spaceOf } from './finPartnerPortal.service.js';
 import { businessDashboard } from './finBusiness.service.js';
 import { ledgerOverview } from './finLedger.service.js';
+import { correctionRate } from './finLedgerMeasures.service.js';
 import { preparePassport } from './finPassport.service.js';
+import { financingNeed } from './finFinancingNeed.service.js';
 
 /**
  * R23 (2026-11-30) — accounting firms, the « Partenaire comptable » of the
@@ -205,15 +207,17 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
   const member = await firmMember(prisma, user, spaceId);
   const mandates = await visibleMandates(prisma, member);
   const ids = mandates.map((mandate) => mandate.id);
-  const [pieces, anomalies, members, lastClient, closings] = await Promise.all([
+  const [pieces, allAnomalies, members, lastClient, closings] = await Promise.all([
     prisma.finFirmPiece.findMany({ where: { mandateId: { in: ids } } }),
-    prisma.finFirmAnomaly.findMany({ where: { mandateId: { in: ids }, status: { not: 'closed' } } }),
+    // R61-2: all of them, the closed ones too — the correction rate needs both (CAL-0262).
+    prisma.finFirmAnomaly.findMany({ where: { mandateId: { in: ids } } }),
     prisma.finPartnerSpaceMember.findMany({ where: { spaceId }, include: { user: { select: { name: true, email: true, mfaEnabledAt: true } } }, orderBy: { createdAt: 'asc' } }),
     // C8: the last word of each client in its thread (« à lire » on the portfolio).
     prisma.finFirmMessage.groupBy({ by: ['mandateId'], where: { mandateId: { in: ids }, side: 'client' }, _max: { createdAt: true } }),
     // C8: the financial year each client is working on — the latest closing file (by year).
     prisma.finClosingFile.findMany({ where: { businessId: { in: mandates.map((m) => m.businessId) } }, select: { businessId: true, year: true, status: true }, orderBy: { year: 'desc' } }),
   ]);
+  const anomalies = allAnomalies.filter((anomaly) => anomaly.status !== 'closed');
   const at = now();
   const clients = mandates
     .filter((mandate) => (!status || mandate.dossierStatus === status) && (!memberId || onTeam(mandate, memberId)))
@@ -243,6 +247,8 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
         // « Complétude pièces »: validated over asked, NULL when nothing was asked (never 0 %).
         completude: own.length ? count('validated') / own.length : null,
         anomaliesOuvertes: anomalies.filter((anomaly) => anomaly.mandateId === mandate.id).length,
+        // R61-2 (MES-0473): anomalies closed ÷ anomalies found by the controls of this dossier.
+        tauxCorrection: correctionRate(allAnomalies.filter((anomaly) => anomaly.mandateId === mandate.id)),
         // C8: the filters of the portfolio — the regime (declared, then confirmed by the firm) and a priority that rises with
         // late pieces or open anomalies.
         exercice: (() => { const last = closings.find((c) => c.businessId === mandate.businessId); return last ? { annee: last.year, statut: last.status } : null; })(),
@@ -256,6 +262,8 @@ export async function portfolio(prisma, user, spaceId, { status, memberId } = {}
     moi: { id: member.id, role: member.role, qualite: member.quality, qualiteRef: member.qualityRef, qualiteVerifiee: Boolean(member.qualityVerifiedAt) },
     membres: members.map((row) => ({ id: row.id, role: row.role, nom: row.user.name, email: row.user.email, qualite: row.quality, qualiteVerifiee: Boolean(row.qualityVerifiedAt), mfa: Boolean(row.user.mfaEnabledAt) })),
     clients,
+    // R61-2: the same rate over every dossier the member sees.
+    mesures: { tauxCorrection: correctionRate(allAnomalies) },
     accueil: await firmHome(prisma, spaceId, mandates, pieces, at),
   };
 }
@@ -627,3 +635,16 @@ async function firmHome(prisma, spaceId, mandates, pieces, at) {
     tempsParClient: [...spent.entries()].map(([mandateId, heures]) => ({ client: nameOf.get(mandateId), heures: Math.round(heures * 100) / 100 })).sort((a, b) => b.heures - a.heures),
   };
 }
+
+/**
+ * R60-22 (MES-0209, MES-0210): the client's own-contribution share and amount left to finance, computed by the firm
+ * from the client's cash plan under a mandate that covers « financement ». Nothing is stored; the firm types the contribution,
+ * the subsidy and the margin, and a missing figure stays « non calculé ».
+ */
+export async function clientFinancingNeed(prisma, user, spaceId, mandateId, query) {
+  const member = await firmMember(prisma, user, spaceId);
+  const mandate = await mandateFor(prisma, member, mandateId, 'financing');
+  const need = await financingNeed(prisma, { business: mandate.business, member: { userId: user.id } }, query);
+  return { devise: need.devise, incomplet: need.incomplet, totalAMobiliser: need.totalAMobiliser, mesures: need.mesures };
+}
+

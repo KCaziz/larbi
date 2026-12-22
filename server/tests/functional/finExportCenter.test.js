@@ -80,3 +80,36 @@ describe('ECR-0016 / 0322 / 0349 — exports and archives', () => {
     assert.equal((await call('GET', '/rapports/generes/not-a-report/export.xlsx')).status, 404);
   });
 });
+
+describe('R60-4 — ECR-0322 JSON and module exports from the centre', () => {
+  test('the JSON file carries the same snapshot and fingerprint; the centre lists the module exports the role may take', async () => {
+    const { ok, call } = await setUp();
+    const atlas = (await ok('POST', '/tiers', { kind: 'client', name: 'Atlas' })).tiers;
+    await ok('POST', '/documents', { kind: 'sale', contactId: atlas.id, label: 'Vente', issuedAt: day(-10), dueAt: day(20), amountExcl: 100_000, taxAmount: 19_000, currency: 'DZD' });
+    const report = (await ok('POST', '/rapports/generes', { du: day(-60), au: day(0), rapport: 'ventes', titre: 'Ventes par client' })).rapport;
+    const json = await call('GET', `/rapports/generes/${report.id}/export.json`);
+    assert.equal(json.status, 200);
+    const center = await ok('GET', '/exports-archives');
+    const archive = center.archives.find((a) => a.id === report.id);
+    assert.equal(json.body.empreinte, archive.empreinte, 'same snapshot, same fingerprint');
+    assert.equal(json.body.numero, archive.numero);
+    assert.ok(center.formats.includes('json'));
+    assert.ok(center.exports.some((e) => e.format === 'json'), 'the take is journaled');
+    assert.deepEqual(center.modules.map((m) => m.cle).sort(), ['clients', 'coffre', 'documents', 'tresorerie']);
+    for (const m of center.modules) assert.equal((await call('GET', m.chemin.replace('/fin/entreprise', ''))).status, 200, m.chemin);
+    assert.equal((await call('GET', '/rapports/generes/00000000-0000-0000-0000-000000000000/export.json')).status, 404);
+  });
+});
+
+describe('MES-0157 / MES-0167 — état des données dans le centre', () => {
+  test('sans écriture ni rapprochement : jamais collectée et aucun rapprochement, jamais 0', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Atelier PME', currency: 'DZD', publicKey: 'PUB-06' } });
+    assert.equal(created.status, 201);
+    const center = (await t.request('GET', '/fin/entreprise/exports-archives', { user: owner, headers: { 'X-Organisation': created.body.entreprise.id } })).body;
+    assert.equal(center.donnees.age.resultat, null);
+    assert.equal(center.donnees.age.raison, 'neverCollected');
+    assert.equal(center.donnees.rapprochement.resultat, null);
+    assert.equal(center.donnees.rapprochement.raison, 'noCheck');
+  });
+});

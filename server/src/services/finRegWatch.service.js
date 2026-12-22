@@ -6,6 +6,7 @@ import { HttpError } from '../utils/httpError.js';
 import { recordConsent } from './consentLog.service.js';
 import { createNotification } from './finNotification.service.js';
 import { mailAvailable, sendMail } from './mail.service.js';
+import { sourceAge } from './finFreshnessMeasures.service.js';
 
 // R25 (2026-12-01): la veille réglementaire. See constants/finRegWatch.js.
 //
@@ -47,7 +48,8 @@ function toRule(row, names = new Map()) {
     title: row.title,
     summary: row.summary,
     theme: row.theme,
-    source: row.source ? { id: row.source.id, name: row.source.name, authority: row.source.authority, url: row.source.url } : null,
+    // R61-4 (MES-0643 to 0653, CAL-0244): the source and how long ago it was last checked against the official text.
+    source: row.source ? { id: row.source.id, name: row.source.name, authority: row.source.authority, url: row.source.url, lastCheckedAt: row.source.lastCheckedAt, frequencyDays: row.source.frequencyDays, age: sourceAge(row.source.lastCheckedAt, row.source.frequencyDays) } : null,
     sourceUrl: row.sourceUrl ?? row.source?.url ?? null,
     publishedOn: day(row.publishedOn),
     effectiveFrom: day(row.effectiveFrom),

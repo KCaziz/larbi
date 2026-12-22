@@ -12,6 +12,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import BudgetMeasures from './BudgetMeasures.jsx';
 import { downloadCsv } from '../../lib/downloadCsv.js';
 
 // P13-05, lot C (2026-11-23): steering the organisation — the home of its
@@ -150,6 +151,7 @@ export function BudgetSection({ currency, canWrite, run }) {
       ) : (
         <p className="business-empty">{t('business.pilot.noBudget')}</p>
       )}
+      <BudgetMeasures measures={board.data?.mesuresBudget} currency={currency} />
       {canWrite && (
         <form
           className="business-form business-payment"

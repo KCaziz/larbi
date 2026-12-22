@@ -3,6 +3,7 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { documentSettlement, documentTotal } from './finBusinessView.service.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { bankGap, informationAge } from './finFreshnessMeasures.service.js';
 
 // Rapports (2026-12-07, test.txt section 2):
 //   ECR-0149 « Choisir un rapport de gestion » : catalogue, modèles et paramètres (période, devise, périmètre) ;
@@ -385,7 +386,7 @@ export async function reportCsv(prisma, ctx, id) {
 //     there is no background queue: on this host the application sleeps when idle, a job could be lost;
 //   - the journal of exports lists who took what, and when, across the organisation (reports, invoices, customers, projects).
 export const MAX_XLSX_ROWS = 20000;
-const fingerprint = (report) => createHash('sha256').update(JSON.stringify({ params: report.params, result: report.result })).digest('hex');
+export const fingerprint = (report) => createHash('sha256').update(JSON.stringify({ params: report.params, result: report.result })).digest('hex');
 const EXPORT_ACTION = [{ action: { endsWith: '.exported' } }, { action: { endsWith: '.downloaded' } }];
 
 export async function exportCenter(prisma, ctx) {
@@ -397,13 +398,37 @@ export async function exportCenter(prisma, ctx) {
   const ids = [...new Set([...reports.map((r) => r.createdById), ...entries.map((e) => e.actorId)].filter(Boolean))];
   const people = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
+  // R60-23 (MES-0157, MES-0167 on ECR-0188 / ECR-0189): how old the books are and the gap of the last bank check, for those who read the ledger.
+  const reads = (ctx.permissions ?? []).includes('ledger.read');
+  const [lastEntry, lastCheck] = reads
+    ? await Promise.all([prisma.finLedgerEntry.aggregate({ where: { businessId }, _max: { createdAt: true } }), prisma.finLedgerBankCheck.findFirst({ where: { businessId }, orderBy: { checkedAt: 'desc' } })])
+    : [null, null];
   return {
+    donnees: reads ? { age: informationAge(lastEntry._max.createdAt), rapprochement: bankGap(lastCheck, ctx.business.currency) } : null,
     archives: reports.map((r) => ({ ...reportView(r), auteur: nameOf.get(r.createdById) ?? null, empreinte: fingerprint(r) })),
     exports: entries.map((e) => ({ id: e.id, le: e.createdAt, action: e.action, objet: e.objectType, format: e.details?.format ?? null, qui: nameOf.get(e.actorId) ?? null })),
-    formats: ['csv', 'xlsx', 'pdf'],
+    formats: ['csv', 'xlsx', 'pdf', 'json'],
+    // R60-4 (ECR-0322): the exports of the other modules, downloadable from here — only those the person's role may take.
+    modules: MODULE_EXPORTS.filter((m) => (ctx.permissions ?? []).includes(m.droit)).map(({ cle, chemin }) => ({ cle, chemin })),
     limiteLignes: MAX_XLSX_ROWS,
     droits: { generer: (ctx.permissions ?? []).includes('reports.write') },
   };
+}
+
+// The module exports the centre offers (each route checks its own permission again when called).
+const MODULE_EXPORTS = [
+  { cle: 'documents', chemin: '/fin/entreprise/documents/export', droit: 'finance.read' },
+  { cle: 'clients', chemin: '/fin/entreprise/clients/export', droit: 'customers.read' },
+  { cle: 'tresorerie', chemin: '/fin/entreprise/tresorerie/export', droit: 'finance.read' },
+  { cle: 'coffre', chemin: '/fin/entreprise/coffre/export', droit: 'vault.read' },
+];
+
+/** R60-4 (ECR-0322): the snapshot as JSON — the same stored result as the CSV and the Excel file, with its fingerprint. */
+export async function reportJson(prisma, ctx, id) {
+  const report = await ownReport(prisma, ctx, id);
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'report.downloaded', objectType: 'report', objectId: id, details: { format: 'json' } });
+  const body = { numero: report.number, version: report.version, titre: report.title, genereLe: report.createdAt, parametres: report.params, resultat: report.result, empreinte: fingerprint(report) };
+  return { name: `rapport-${report.number}-v${report.version}.json`, body: `${JSON.stringify(body, null, 2)}\n` };
 }
 
 /** « PDF »: the snapshot is printed by the browser; the journal records the take like any other. */

@@ -108,3 +108,24 @@ describe('secrets stored encrypted', () => {
     assert.equal(openSecret(on.mfaSecret), setup.body.secret);
   });
 });
+
+describe('ECR-0349 — fichier signé : un rapport archivé', () => {
+  test('signed once per signer and version; the fingerprint is the archive’s; a reader cannot sign', async () => {
+    const c = await company();
+    const report = (await c.call('POST', '/rapports/generes', { du: '2026-01-01', au: '2026-12-01', rapport: 'ventes', titre: 'Ventes par client' })).body.rapport;
+    assert.ok(report?.id, 'the archive exists');
+    const before = (await c.call('GET', `/signatures?objet=rapport&id=${report.id}`)).body;
+    assert.equal(before.signable, true);
+    assert.equal(before.signatures.length, 0);
+    const signed = await c.call('POST', '/signatures', { objet: 'rapport', id: report.id, mode: 'nom', nom: 'Karim B.', password: 'motdepasse12' });
+    assert.equal(signed.status, 201, JSON.stringify(signed.body).slice(0, 300));
+    assert.equal(signed.body.signature.valide, true);
+    assert.equal(signed.body.signature.empreinte, before.empreinte);
+    const again = await c.call('POST', '/signatures', { objet: 'rapport', id: report.id, mode: 'nom', nom: 'Karim B.', password: 'motdepasse12' });
+    assert.equal(again.body.error.details.reason, 'alreadySigned');
+    const reader = await t.adult();
+    await t.prisma.finOrganizationMember.create({ data: { businessId: c.businessId, userId: reader.id, email: reader.email, role: 'reader', status: 'active', acceptedAt: new Date() } });
+    const refused = await c.call('POST', '/signatures', { objet: 'rapport', id: report.id, mode: 'nom', nom: 'Lecteur', password: 'x' }, reader);
+    assert.equal(refused.status, 403);
+  });
+});

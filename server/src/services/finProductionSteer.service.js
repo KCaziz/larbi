@@ -5,6 +5,7 @@ import { isIssuedInvoice } from './finBusinessView.service.js';
 import { buildProductionView, loadAll } from './finProduction.service.js';
 import { CAPEX_KINDS, CAPEX_STATUSES, DOWNTIME_KINDS, PLANNED_DOWNTIME_KINDS, PRODUCTION_CALENDARS, WORKING_DAYS_DEFAULT } from '../constants/finProduction.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { executionDelay, monthlyMaterialYield } from './finProductionMeasures.service.js';
 
 /**
  * Lot P, 2nd part (2026-12-06): the PMI's steering, on the screens of 07_FINCLUDIA_PMI.xlsx.
@@ -486,6 +487,11 @@ export async function steeringOverview(prisma, ctx, query = {}) {
     references: { naturesArret: DOWNTIME_KINDS, arretsPlanifies: PLANNED_DOWNTIME_KINDS, joursOuvresParDefaut: WORKING_DAYS_DEFAULT, naturesProjet: CAPEX_KINDS, statutsProjet: CAPEX_STATUSES },
     capacite,
     maintenance: maintenance(data, month),
+    // R61-6 (MES-0407, 0436): quantities and dates only, so they are read by everyone who reads the screen.
+    mesures: {
+      retardExecution: executionDelay(view.ordres, { from: monthRange(month).start, to: monthRange(month).end }),
+      rendementMatiere: monthlyMaterialYield(view.ordres.filter((o) => o.statut === 'done' && inMonth(o.closLe, monthRange(month)))),
+    },
   };
   if (!withValues) {
     // DRT-007: hours and quantities, never amounts.

@@ -32,7 +32,7 @@ const SUGGESTED = ['clientBalance', 'invoiceStatus', 'earned', 'cashNow', 'cashN
 // E1 (2026-12-22): the other closed questions, shown after the first eight and recognised in a typed question as well.
 const MORE_SUGGESTED = ['margin', 'runway', 'breakEven', 'bfr', 'threshold', 'provision', 'deadlines', 'forecast', 'whoOwes', 'goInvoice', 'goFinancing', 'goPassport', 'goReport', 'goClosing', 'lost'];
 // Where a search result opens.
-const TAB_OF = { document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', rule: 'watch' };
+const TAB_OF = { document: 'sales', contact: 'sales', operation: 'trade', item: 'stock', project: 'projects', holding: 'projects', purchaseOrder: 'purchasing', salesOrder: 'sales', risk: 'risks', formula: 'tools', action: 'steer', payment: 'sales', journalEntry: 'accounting', vaultDoc: 'documents', workOrder: 'production', bom: 'production', hypothesis: 'validation', member: 'team', simulator: 'tools', financing: 'funding', rule: 'watch', projectLot: 'projects', projectTask: 'projects', projectMilestone: 'projects', projectPiece: 'projects', projectChange: 'projects', projectReview: 'projects' };
 
 function useFormat(currency) {
   const { t, i18n } = useTranslation();
@@ -231,7 +231,10 @@ function SearchPanel({ onOpen }) {
     return () => window.clearTimeout(timer);
   }, [q]);
   const [kind, setKind] = useState('');
-  const results = useApi(debounced.length >= 2 ? `/fin/entreprise/recherche?q=${encodeURIComponent(debounced)}${kind ? `&type=${kind}` : ''}` : null);
+  const [periode, setPeriode] = useState('');
+  const [statut, setStatut] = useState('');
+  const filters = `${kind ? `&type=${kind}` : ''}${/^\d{4}(-\d{2})?$/.test(periode) ? `&periode=${periode}` : ''}${statut.trim() ? `&statut=${encodeURIComponent(statut.trim())}` : ''}`;
+  const results = useApi(debounced.length >= 2 ? `/fin/entreprise/recherche?q=${encodeURIComponent(debounced)}${filters}` : null);
   const rows = results.data?.resultats ?? [];
 
   return (
@@ -248,9 +251,13 @@ function SearchPanel({ onOpen }) {
           </option>
         ))}
       </select>
+      <input id="business-search-period" value={periode} onChange={(e) => setPeriode(e.target.value)} maxLength={7} placeholder={t('business.tools.search.periodPlaceholder')} aria-label={t('business.tools.search.period')} />
+      <input id="business-search-status" value={statut} onChange={(e) => setStatut(e.target.value)} maxLength={40} placeholder={t('business.tools.search.statusPlaceholder')} aria-label={t('business.tools.search.status')} />
       {debounced.length >= 2 &&
         (results.status === 'loading' && !results.data ? (
           <LoadingState />
+        ) : results.status === 'error' ? (
+          <p className="business-empty" role="alert">{t('business.tools.search.unavailable')}</p>
         ) : rows.length === 0 ? (
           <p className="business-empty">{t('business.tools.search.none')}</p>
         ) : (
@@ -553,6 +560,12 @@ function Comparator({ data, business }) {
                 ))}
               </tbody>
             </table>
+            {(() => {
+              // R60-14: with a net cost on every option, say which one costs least — never when one of them cannot be computed.
+              const costs = results.map((r) => r.outputs.find((o) => o.key === 'netCost')?.value);
+              if (costs.length < 2 || costs.some((c) => c === null || c === undefined)) return null;
+              return <p>{t('business.tools.sim.cheapest', { n: costs.indexOf(Math.min(...costs)) + 1 })}</p>;
+            })()}
             <p className="inv-muted">{t('business.tools.sim.compareNote')}</p>
           </div>
         )}

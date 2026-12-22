@@ -12,6 +12,7 @@ import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
 import { SteeringPart } from './ProductionSteer.jsx';
+import ProductionMeasure from './ProductionMeasures.jsx';
 
 // Lot P (2026-12-06, public_cible 07_PMI): the PMI's production — sites > ateliers > lignes (ECR-0110),
 // versioned bills of materials (ECR-0111/0235), manufacturing orders (ECR-0112/0234), consumptions by lot
@@ -704,6 +705,7 @@ function OrderCard({ order, data, canWrite, showValues, after, money, lang }) {
             {order.heuresMachineReelles !== null && ` · ${t('business.prod.orders.hoursOf', { planned: fmtQty(lang, order.heuresMachinePrevues), actual: fmtQty(lang, order.heuresMachineReelles) })}`}
           </p>
           <p className="inv-muted">{t('business.prod.orders.proofOf', { proof: order.preuve })}</p>
+          <ProductionMeasure id="materialYield" label={t('prodMeasures.materialYield')} answer={order.rendementMatiere} />
           {showValues && (
             <p>
               {t('business.prod.orders.materialCost', { total: money(order.coutMatiere), unitCost: money(order.coutMatiereUnitaire), unit: order.unite })}

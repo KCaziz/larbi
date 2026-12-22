@@ -10,6 +10,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import Notice from '../../components/ui/Notice.jsx';
 import './Watch.css';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { RuleSourceAge } from './FreshnessMeasures.jsx';
 
 // R25 (2026-12-01, the client insists): la veille réglementaire of the
 // organisation — ECR-0144 (the radar), ECR-0295 (the search), ECR-0296 (the
@@ -57,6 +58,9 @@ export function WatchSection({ onOpenCompany }) {
   const [theme, setTheme] = useState('');
   const [state, setState] = useState('');
   const [onlyUnread, setOnlyUnread] = useState(false);
+  // R60-17 (ECR-0320, 0345): by activity (the public a rule is written for) and by period (when it is in force).
+  const [activity, setActivity] = useState('');
+  const [period, setPeriod] = useState({ from: '', to: '' });
   const [error, setError] = useState(null);
   const data = watch.data;
 
@@ -70,9 +74,16 @@ export function WatchSection({ onOpenCompany }) {
       if (theme && rule.theme !== theme) return false;
       if (state && rule.state !== state) return false;
       if (onlyUnread && rule.readAt) return false;
+      const publics = rule.publics ?? [];
+      if (activity === 'all' && publics.length > 0) return false;
+      if (activity && activity !== 'all' && publics.length > 0 && !publics.includes(activity)) return false;
+      // The period asked overlaps the days the rule is in force (no end date: still in force).
+      if (period.from && rule.effectiveTo && rule.effectiveTo < period.from) return false;
+      if (period.to && rule.effectiveFrom && rule.effectiveFrom > period.to) return false;
       return !q || [rule.title, rule.summary, rule.reference, rule.article, rule.source?.authority, rule.source?.name].some(has);
     });
-  }, [data, view, query, theme, state, onlyUnread]);
+  }, [data, view, query, theme, state, onlyUnread, activity, period]);
+  const activities = [...new Set((data?.rules ?? []).flatMap((rule) => rule.publics ?? []))].sort();
 
   if (watch.status === 'loading' && !data) return <LoadingState />;
   if (watch.status === 'error') return <ErrorState message={t('state.loadError')} onRetry={watch.reload} />;
@@ -142,6 +153,23 @@ export function WatchSection({ onOpenCompany }) {
                 </option>
               ))}
             </select>
+            <select value={activity} onChange={(e) => setActivity(e.target.value)} aria-label={t('regWatch.activity')}>
+              <option value="">{t('regWatch.allActivities')}</option>
+              <option value="all">{t('regWatch.everyone')}</option>
+              {activities.map((key) => (
+                <option key={key} value={key}>
+                  {t(`business.org.publics.${key}`)}
+                </option>
+              ))}
+            </select>
+            <label className="watch-period">
+              {fieldLabel(t('regWatch.periodFrom'))}
+              <input type="date" value={period.from} onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))} />
+            </label>
+            <label className="watch-period">
+              {fieldLabel(t('regWatch.periodTo'))}
+              <input type="date" value={period.to} onChange={(e) => setPeriod((p) => ({ ...p, to: e.target.value }))} />
+            </label>
             <label className="watch-check">
               <input type="checkbox" checked={onlyUnread} onChange={(e) => setOnlyUnread(e.target.checked)} />
               {fieldLabel(t('regWatch.onlyUnread'))}
@@ -198,6 +226,8 @@ function RuleCard({ rule, onRead, showChanges }) {
         {rule.article ? ` · ${rule.article}` : ''}
         {rule.source ? ` · ${rule.source.authority}` : ''}
       </p>
+      {/* R61-4 (MES-0146, 0643 to 0653; CAL-0244): how long ago the source was checked against the official text. */}
+      <RuleSourceAge source={rule.source} />
       <p className="watch-summary">{rule.summary}</p>
 
       {(showChanges || rule.changes.length > 0) && rule.changes.length > 0 && (

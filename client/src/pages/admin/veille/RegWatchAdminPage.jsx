@@ -14,6 +14,7 @@ import PageToolbar from '../../../components/cms/PageToolbar.jsx';
 import '../../entreprise/Business.css';
 import './RegWatchAdmin.css';
 import { fieldLabel } from '../../../lib/fieldLabel.jsx';
+import { RuleSourceAge } from '../../entreprise/FreshnessMeasures.jsx';
 
 // R25 (2026-12-01, the client insists): the back-office of the veille
 // réglementaire — ECR-0145 (a rule and its versions), ECR-0146 / ECR-0297
@@ -349,6 +350,8 @@ function RuleDetail({ id, sources, onBack, onOpen }) {
               ) : (
                 <span className="regw-missing">{t('adminRegWatch.noSourceYet')}</span>
               )}
+              {/* R61-4 (MES-0645 to 0653; CAL-0244): the age of the source since its official check. */}
+              <RuleSourceAge source={rule.source} />
             </dd>
           </div>
         </dl>
@@ -611,6 +614,8 @@ function Bulletin() {
                       <strong>{rule.title}</strong> · {fieldLabel(t(`regWatch.themes.${rule.theme}`))} · {rule.reference}
                     </span>
                   </label>
+                  {/* R61-4 (MES-0651; CAL-0244): a rule whose source is out of date is shown as such before it goes out. */}
+                  <RuleSourceAge source={rule.source} />
                 </li>
               ))}
             </ul>

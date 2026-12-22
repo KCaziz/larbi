@@ -44,7 +44,7 @@ describe('technical incidents', () => {
     assert.equal((await t.request('GET', '/admin/incidents', { user: member })).status, 403);
     const admin = await t.admin();
     const view = (await t.request('GET', '/admin/incidents?jours=7', { user: admin })).body;
-    assert.deepEqual(view.counts, { server: 1, slow: 1, client: 0, network: 1 });
+    assert.deepEqual(view.counts, { server: 1, slow: 1, client: 0, network: 1, alert: 0 });
     const network = view.incidents.find((row) => row.kind === 'network');
     assert.equal(network.userId, member.id);
     assert.equal(network.page, '/app');

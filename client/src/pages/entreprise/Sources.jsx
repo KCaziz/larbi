@@ -8,6 +8,7 @@ import { askConfirm } from '../../components/ui/ConfirmDialog.jsx';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { AgeText, BankGapText } from './FreshnessMeasures.jsx';
 
 // ECR-0193 (2026-12-07): where the figures come from, and who receives them.
 // No automatic connection is claimed: the sources are typing, imported files
@@ -58,7 +59,15 @@ export function SourcesSection({ run }) {
           <tbody>
             <tr>
               <th scope="row">{t('sources.manual')}</th>
-              <td>{date(saisie.derniere)}</td>
+              <td>
+                {date(saisie.derniere)}
+                {saisie.derniere && (
+                  <small className="inv-muted" data-measure="fraicheur">
+                    {' · '}
+                    <AgeText age={saisie.age} />
+                  </small>
+                )}
+              </td>
               <td>{t('sources.manualCount', { documents: saisie.pieces, contacts: saisie.tiers })}</td>
               <td>—</td>
               <td />
@@ -68,6 +77,12 @@ export function SourcesSection({ run }) {
                 <th scope="row">{t(`sources.keys.${s.cle}`)}</th>
                 <td>
                   {date(s.derniere)}
+                  {s.derniere && (
+                    <small className="inv-muted" data-measure="fraicheur">
+                      {' · '}
+                      <AgeText age={s.age} />
+                    </small>
+                  )}
                   {s.fraicheur === 'ancienne' && <span className="academy-tag vault-tag-soon">{t('sources.stale')}</span>}
                 </td>
                 <td>
@@ -79,6 +94,12 @@ export function SourcesSection({ run }) {
                     t('sources.never')
                   )}
                   {!s.actif && s.motif && <small className="inv-muted"> · {s.motif}</small>}
+                  {s.rapprochement && (
+                    <small className="inv-muted" data-measure="ecartRapprochement">
+                      {' · '}
+                      {t('freshness.bankGapLabel')} <BankGapText gap={s.rapprochement} />
+                    </small>
+                  )}
                 </td>
                 <td>{s.cle === 'releve_banque' ? (s.lots ? t('sources.unmatched', { count: s.incidents }) : '—') : s.incidents || s.lignesEcartees ? t('sources.importIncidents', { count: s.incidents, rows: s.lignesEcartees }) : '—'}</td>
                 <td>

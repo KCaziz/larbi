@@ -1,5 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
+import { positionKey, skillCoverage, trainingCompletion } from './finHrMeasures.service.js';
 
 /**
  * P13-05, lot H (2026-11-24) — the rest of human resources (ECR-0274 to 0277):
@@ -30,7 +31,7 @@ export async function staffOverview(prisma, ctx, { month } = {}) {
   const range = { gte: new Date(Date.UTC(year, m - 1, 1)), lt: new Date(Date.UTC(year, m, 1)) };
   const me = ctx.member.userId;
   const manage = ctx.permissions.includes('hr.manage');
-  const [employees, trainings, vacancies] = await Promise.all([
+  const [employees, trainings, vacancies, requirements] = await Promise.all([
     prisma.finBusinessEmployee.findMany({
       where: { businessId },
       orderBy: [{ endedAt: 'asc' }, { fullName: 'asc' }],
@@ -38,7 +39,9 @@ export async function staffOverview(prisma, ctx, { month } = {}) {
     }),
     prisma.finBusinessTraining.findMany({ where: { businessId }, orderBy: { plannedAt: 'desc' }, include: { employee: { select: { fullName: true } } } }),
     prisma.finBusinessVacancy.findMany({ where: { businessId }, orderBy: { openedAt: 'desc' }, include: { candidates: { orderBy: { createdAt: 'asc' } } } }),
+    prisma.finBusinessPositionSkill.findMany({ where: { businessId }, orderBy: [{ position: 'asc' }, { skill: 'asc' }] }),
   ]);
+  const requiredFor = (position) => requirements.filter((r) => r.positionKey === positionKey(position));
   const amounts = seesAmounts(ctx);
   return {
     mois: `${year}-${String(m).padStart(2, '0')}`,
@@ -47,13 +50,45 @@ export async function staffOverview(prisma, ctx, { month } = {}) {
       return {
         ...e,
         timesheets: e.timesheets.map((s) => ({ ...s, peutDecider: manage && s.status === 'submitted' && s.createdById !== me })),
+        // R61-3 (MES-0577, MES-0580): the requirements of its position against its assessed skills.
+        competencesPoste: skillCoverage(e.skills, requiredFor(e.position)),
         heures: { travaillees: approved.reduce((sum, s) => sum + s.hours, 0), supplementaires: approved.reduce((sum, s) => sum + s.overtimeHours, 0), nuit: approved.reduce((sum, s) => sum + (s.nightHours ?? 0), 0), feries: approved.reduce((sum, s) => sum + (s.holidayHours ?? 0), 0), enAttente: e.timesheets.filter((s) => s.status === 'submitted').length },
       };
     }),
     formations: trainings.map((t) => ({ ...t, cost: amounts ? t.cost : undefined, salarie: t.employee?.fullName ?? null, employee: undefined })),
     budgetFormation: amounts ? trainings.filter((t) => t.status !== 'cancelled' && new Date(t.plannedAt).getUTCFullYear() === year).reduce((sum, t) => sum + (t.cost ?? 0), 0) : null,
     postes: vacancies,
+    // R61-3: what each position requires, as the organisation entered it; and the completion of the plan (MES-0581).
+    exigences: requirements,
+    completionFormations: trainingCompletion(trainings),
   };
+}
+
+// ---- what a position requires (R61-3, MES-0577 and MES-0580) -----------------------------------
+
+/** A required skill of a position: its level (1 to 4) and its weight in the competence index. Set again, it is replaced. */
+export async function setRequirement(prisma, ctx, { position, skill, level, weight = 1 }) {
+  const key = positionKey(position);
+  const name = skill.trim();
+  return prisma.$transaction(async (tx) => {
+    const row = await tx.finBusinessPositionSkill.upsert({
+      where: { businessId_positionKey_skill: { businessId: ctx.business.id, positionKey: key, skill: name } },
+      update: { level, weight, position: position.trim() },
+      create: { businessId: ctx.business.id, position: position.trim(), positionKey: key, skill: name, level, weight },
+    });
+    await log(tx, ctx, 'position.requirementSet', row.id, { position: row.position, skill: name, level, weight });
+    return row;
+  });
+}
+
+export async function removeRequirement(prisma, ctx, id) {
+  const row = await prisma.finBusinessPositionSkill.findFirst({ where: { id, businessId: ctx.business.id } });
+  if (!row) throw new HttpError(404, 'Requirement not found', { reason: 'requirementNotFound' });
+  return prisma.$transaction(async (tx) => {
+    await tx.finBusinessPositionSkill.delete({ where: { id } });
+    await log(tx, ctx, 'position.requirementRemoved', id, { position: row.position, skill: row.skill });
+    return { id };
+  });
 }
 
 // ---- timesheets (ECR-0274) -----------------------------------------------------------------

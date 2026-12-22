@@ -1,0 +1,77 @@
+import { runFormula } from './finFormulas.js';
+
+/**
+ * R61-8 (2026-12-22) — « Progression des capacités de gestion » (ECR-0190), the four measures of the client's tab
+ * « Calculs d'écran » (MES) that the data of the application can give:
+ *   - discipline (CAL-0153): monthly closings done ÷ closings due, never counting a month that is not over;
+ *   - actions (CAL-0154): actions finished by their due date ÷ actions due, an action not due yet is out of the count;
+ *   - projects (CAL-0155): ACCEPTED milestones ÷ milestones due in the period (an accepted milestone, not a physical progress);
+ *   - finance (CAL-0157): financial objectives reached ÷ objectives due — the client says « definition of the objectives per
+ *     profile », and none is given: not computable, with that reason, never 0.
+ *
+ * PURE functions; every figure goes through `runFormula`; a missing input gives `resultat: null` and a `raison`, never 0.
+ * The period is the last 12 months up to today (our choice, shown on the screen); a closing is due from the month the
+ * organisation was created.
+ */
+
+const WINDOW_MONTHS = 12;
+const monthOf = (date) => new Date(date).toISOString().slice(0, 7);
+const endOfDay = (date) => new Date(new Date(date).setUTCHours(23, 59, 59, 999));
+
+function measure(code, entrees, raison, shown = {}) {
+  const run = runFormula(code, entrees);
+  const value = typeof run.resultat === 'number' ? run.resultat : null;
+  return {
+    formule_id: run.formule_id,
+    nom: run.nom,
+    unite: 'ratio',
+    // The engine's « % » becomes a ratio, as every rate the screens read.
+    resultat: value === null ? null : Math.round(value * 10) / 1000,
+    raison: value === null ? raison : null,
+    entrees: shown,
+  };
+}
+
+const rate = (code, numeratorKey, denominatorKey, done, due, raison) =>
+  measure(code, due > 0 ? { [numeratorKey]: done, [denominatorKey]: due } : { [numeratorKey]: null, [denominatorKey]: null }, raison, { [numeratorKey]: done, [denominatorKey]: due });
+
+/** The months of the window that are over: from the month of the creation (or the window start) to last month. */
+export function dueMonths({ createdAt, now }) {
+  const current = monthOf(now);
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - WINDOW_MONTHS, 1));
+  const first = monthOf(new Date(createdAt) > start ? createdAt : start);
+  const months = [];
+  for (let d = new Date(`${first}-01T00:00:00Z`); monthOf(d) < current; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) months.push(monthOf(d));
+  return months;
+}
+
+export function progressionMeasures({ createdAt, closedPeriods = [], actions = [], milestones = [], now = new Date() }) {
+  const months = dueMonths({ createdAt, now });
+  const closed = new Set(closedPeriods);
+  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - WINDOW_MONTHS, 1));
+  const inWindow = (date) => date && new Date(date) >= from && new Date(date) <= now;
+
+  // An action is due when its date has come (the whole of that day is the delay) and it was not cancelled.
+  const dueActions = actions.filter((a) => a.status !== 'cancelled' && a.dueAt && inWindow(a.dueAt) && endOfDay(a.dueAt) <= endOfDay(now));
+  const onTime = dueActions.filter((a) => a.status === 'done' && a.doneAt && new Date(a.doneAt) <= endOfDay(a.dueAt));
+  const dueMilestones = milestones.filter((m) => m.dueAt && inWindow(m.dueAt));
+  const accepted = dueMilestones.filter((m) => m.status === 'accepted');
+
+  return {
+    periode: { debut: from.toISOString().slice(0, 10), fin: now.toISOString().slice(0, 10), mois: WINDOW_MONTHS },
+    discipline: rate('CAL-0153', 'cloturesFaites', 'cloturesDues', months.filter((m) => closed.has(m)).length, months.length, 'noClosingDue'),
+    actions: rate('CAL-0154', 'actionsTerminees', 'actionsPrevues', onTime.length, dueActions.length, 'noActionDue'),
+    projets: rate('CAL-0155', 'jalonsAcceptes', 'jalonsPrevus', accepted.length, dueMilestones.length, 'noMilestoneDue'),
+    finance: measure('CAL-0157', { objectifsAtteints: null, objectifsExigibles: null }, 'noObjectiveDefinition'),
+  };
+}
+
+/** Reads what the measures need for one organisation. Only reads. */
+export async function loadProgression(prisma, business, now = new Date()) {
+  const [periods, actions, milestones] = await Promise.all([
+    prisma.finLedgerPeriod.findMany({ where: { businessId: business.id, status: 'closed' }, select: { period: true } }),
+    prisma.finBusinessAction.findMany({ where: { businessId: business.id }, select: { status: true, dueAt: true, doneAt: true } }),
+    prisma.finBusinessProjectMilestone.findMany({ where: { project: { businessId: business.id } }, select: { status: true, dueAt: true } }),
+  ]);
+  return progressionMeasures({ createdAt: business.createdAt, closedPeriods: periods.map((p) => p.period), actions, milestones, now });
+}

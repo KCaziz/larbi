@@ -3,6 +3,7 @@ import { mkdirSync, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileTypeFromFile } from 'file-type';
 import { env } from '../config/env.js';
+import { openBytes, sealBytes } from '../utils/secretBox.js';
 import { HttpError } from '../utils/httpError.js';
 
 // Private media storage (shared by the CMS: formations now, articles later).
@@ -55,7 +56,8 @@ export async function discardTemp(file) {
 
 // Validates an uploaded temp file and moves it into private storage.
 // `allowedKinds` restricts what this particular endpoint accepts.
-export async function ingestUpload(file, allowedKinds) {
+// Everything but videos (streamed by ranges) and the CMS's public content (`sealed: false`) is written encrypted.
+export async function ingestUpload(file, allowedKinds, { sealed = true } = {}) {
   if (!file) throw new HttpError(400, 'No file received');
   try {
     const sniffed = await fileTypeFromFile(file.path);
@@ -68,7 +70,12 @@ export async function ingestUpload(file, allowedKinds) {
     }
 
     const storageKey = `${randomBytes(16).toString('hex')}.${type.ext}`;
-    await fs.rename(file.path, path.join(PRIVATE_DIR, storageKey));
+    if (sealed && type.kind !== 'video') {
+      await fs.writeFile(path.join(PRIVATE_DIR, storageKey), sealBytes(await fs.readFile(file.path)));
+      await discardTemp(file);
+    } else {
+      await fs.rename(file.path, path.join(PRIVATE_DIR, storageKey));
+    }
     return {
       kind: type.kind,
       mimeType: sniffed.mime,
@@ -85,6 +92,11 @@ export async function ingestUpload(file, allowedKinds) {
 export function pathForKey(storageKey) {
   if (!KEY_PATTERN.test(storageKey)) throw new HttpError(500, 'Invalid storage key');
   return path.join(PRIVATE_DIR, storageKey);
+}
+
+/** The content of a stored file, decrypted when it was stored encrypted. */
+export async function readStored(storageKey) {
+  return openBytes(await fs.readFile(pathForKey(storageKey)));
 }
 
 // Best effort: a missing file must never break a database operation.

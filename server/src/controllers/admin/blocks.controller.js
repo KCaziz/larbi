@@ -71,7 +71,7 @@ export async function uploadBlockFile(req, res) {
     await discardTemp(req.file);
     throw err;
   }
-  const stored = await ingestUpload(req.file, [MEDIA_KIND.IMAGE, MEDIA_KIND.VIDEO, MEDIA_KIND.DOCUMENT]);
+  const stored = await ingestUpload(req.file, [MEDIA_KIND.IMAGE, MEDIA_KIND.VIDEO, MEDIA_KIND.DOCUMENT], { sealed: false });
 
   try {
     const block = await prisma.$transaction(async (tx) => {

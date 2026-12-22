@@ -11,6 +11,8 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { PositionRequirements, SkillCoverage } from './PositionRequirements.jsx';
+import { measureValue } from './SalesMeasures.jsx';
 
 // P13-05, lot H (2026-11-24): the rest of human resources (ECR-0274 to 0277):
 // timesheets approved by another person (approved overtime feeds the payroll),
@@ -19,6 +21,35 @@ import { fieldLabel } from '../../lib/fieldLabel.jsx';
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const CONTRACTS = ['cdi', 'cdd', 'stage', 'apprenti', 'interim', 'autre'];
 const STAGES = ['applied', 'interview', 'offer', 'hired', 'rejected'];
+
+// test.txt V2-W (2026-12-23) — the employer extension reads the staff file below: a hire is entered once, here.
+function EmployerExtension() {
+  const { t } = useTranslation();
+  const k = (key, options) => t(`business.employerExtension.${key}`, options);
+  const view = useApi('/fin/entreprise/extension-employeur');
+  const d = view.data;
+  if (!d) return null;
+  return (
+    <section aria-labelledby="staff-extension" data-extension-state={d.state}>
+      <h2 id="staff-extension">{k('title')}</h2>
+      <p>{k(`state.${d.state}`, { count: d.qualifiedHires })}</p>
+      {d.incomplete.length > 0 && (
+        <ul>
+          {d.incomplete.map((e) => (
+            <li key={e.id}>{k('incomplete', { name: e.name, missing: e.missing.map((m) => k(`missing.${m}`)).join(', ') })}</li>
+          ))}
+        </ul>
+      )}
+      {d.triggered && (
+        <ul>
+          {d.rules.map((r) => (
+            <li key={r.key}>{r.key} · {r.confirmed ? k('confirmed') : k('toConfirm')}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export function StaffSection({ business, can, run }) {
   const { t } = useTranslation();
@@ -38,6 +69,7 @@ export function StaffSection({ business, can, run }) {
 
   return (
     <>
+      <EmployerExtension />
       <section aria-labelledby="staff-time">
         <h2 id="staff-time">
           <Clock size={18} aria-hidden="true" /> {t('business.staff.timeTitle')}
@@ -62,6 +94,8 @@ export function StaffSection({ business, can, run }) {
         <h2 id="staff-skills">
           <Star size={18} aria-hidden="true" /> {t('business.staff.skillsTitle')}
         </h2>
+        {/* R61-3 (MES-0577, MES-0580): what each position requires, then each employee's coverage. */}
+        <PositionRequirements requirements={data.exigences} positions={[...new Set(active.map((e) => e.position).filter(Boolean))]} manage={manage} run={act} />
         {active.length === 0 ? (
           <p className="business-empty">{t('business.staff.noEmployee')}</p>
         ) : (
@@ -172,6 +206,7 @@ function Skills({ employee, manage, run }) {
         <strong>{employee.fullName}</strong>
         <span className="inv-muted">{employee.position}</span>
       </div>
+      <SkillCoverage coverage={employee.competencesPoste} />
       {employee.skills.length > 0 && (
         <ul className="trade-pieces">
           {employee.skills.map((s) => (
@@ -230,6 +265,12 @@ function Trainings({ business, data, employees, manage, run }) {
         <GraduationCap size={18} aria-hidden="true" /> {t('business.staff.trainingTitle')}
       </h2>
       {amounts && <p className="inv-muted inv-note">{t('business.staff.trainingBudget', { amount: formatAmount(i18n.language, data.budgetFormation, business.currency) })}</p>}
+      {/* R61-3 (MES-0581): trainings done over trainings planned or done. */}
+      {measureValue(t, i18n.language, data.completionFormations) !== null && (
+        <p className="inv-muted inv-note" data-measure="completionFormations">
+          {t('hrMeasures.trainingCompletion', { rate: measureValue(t, i18n.language, data.completionFormations), done: data.completionFormations.entrees.terminees, enrolled: data.completionFormations.entrees.inscriptions })}
+        </p>
+      )}
       {manage && (
         <form
           className="business-form"

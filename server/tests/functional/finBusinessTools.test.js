@@ -58,3 +58,72 @@ describe('lot F', () => {
     assert.equal((await call('POST', '/copilote', { question: 'Quel temps fera-t-il ?' })).body.intent, null, 'unknown: the menu, never an invented answer');
   });
 });
+
+describe('R60-14 — ECR-0031, several offers of equipment side by side', () => {
+  test('the catalogue offers three options of the equipment simulator; each option is run by the same simulator, so the screen compares real results', async () => {
+    const call = await setUp();
+    const catalogue = (await call('GET', '/simulateurs')).body;
+    const entry = catalogue.comparateurs.find((c) => c.code === 'equipmentOffers');
+    assert.deepEqual([entry.simulator, entry.options], ['equipmentFunding', 3]);
+    const run = async (inputs) => (await call('POST', '/simulateurs/equipmentFunding', { inputs })).body.outputs;
+    const net = (outputs) => outputs.find((o) => o.key === 'netCost').value;
+    const cash = await run({ price: 1_000_000_000, downPayment: 1_000_000_000, subsidy: 0, annualRate: 0.06, months: 60, annualGain: 300_000_000 });
+    const credit = await run({ price: 1_000_000_000, downPayment: 200_000_000, subsidy: 0, annualRate: 0.06, months: 60, annualGain: 300_000_000 });
+    const grant = await run({ price: 1_000_000_000, downPayment: 200_000_000, subsidy: 100_000_000, annualRate: 0.06, months: 60, annualGain: 300_000_000 });
+    assert.equal(net(cash), 1_000_000_000, 'paid cash: no interest');
+    assert.ok(net(credit) > net(cash), 'a credit costs interest');
+    assert.ok(net(grant) < net(credit), 'a subsidy lowers the net cost');
+  });
+});
+
+describe('R60-17 — the search finds the documents of the vault', () => {
+  test('an active, non confidential document is found by its title; a revoked one is not', async () => {
+    const call = await setUp();
+    const doc = (await call('POST', '/coffre', { type: 'juridique', titre: 'Statuts de la société Zéphyr' })).body.document;
+    const found = (await call('GET', '/recherche?q=Zéphyr')).body.resultats;
+    assert.ok(found.some((r) => r.type === 'vaultDoc' && r.id === doc.id), 'found by its title');
+    await call('POST', `/coffre/${doc.id}/revoquer`, { motif: 'Remplacés par de nouveaux statuts' });
+    assert.ok(!(await call('GET', '/recherche?q=Zéphyr')).body.resultats.some((r) => r.type === 'vaultDoc'), 'a revoked document is not offered');
+  });
+});
+
+describe('REC — contrat générique de recherche : module, période, pages', () => {
+  test('le module restreint les types, la période filtre sur la dernière mise à jour, les pages découpent un total stable', async () => {
+    const call = await setUp();
+    for (const name of ['Atlas A', 'Atlas B', 'Atlas C']) await call('POST', '/tiers', { kind: 'client', name });
+    const all = (await call('GET', '/recherche?q=atlas')).body;
+    assert.equal(all.total, 3);
+    assert.equal(all.page, 1);
+    assert.ok(all.resultats[0].misAJourLe, 'the last update is returned');
+    const first = (await call('GET', '/recherche?q=atlas&taille=2&page=1')).body;
+    const second = (await call('GET', '/recherche?q=atlas&taille=2&page=2')).body;
+    assert.deepEqual([first.resultats.length, second.resultats.length, first.total], [2, 1, 3]);
+    assert.equal(new Set([...first.resultats, ...second.resultats].map((r) => r.id)).size, 3, 'no result twice, none lost');
+    assert.equal((await call('GET', '/recherche?q=atlas&module=tiers')).body.total, 3);
+    assert.equal((await call('GET', '/recherche?q=atlas&module=stock')).body.total, 0);
+    assert.equal((await call('GET', '/recherche?q=atlas&periode=2001-01')).body.total, 0, 'another period: nothing');
+    const month = new Date().toISOString().slice(0, 7);
+    assert.equal((await call('GET', `/recherche?q=atlas&periode=${month}`)).body.total, 3);
+    // « statut »: only the objects that carry that status; a contact has none.
+    assert.equal((await call('GET', '/recherche?q=atlas&statut=brouillon')).body.total, 0);
+    assert.equal((await call('GET', '/recherche?q=atlas&module=inconnu')).status, 400);
+    assert.equal((await call('GET', '/recherche?q=atlas&taille=500')).status, 400);
+  });
+});
+
+describe('REC — objets de projet dans la recherche', () => {
+  test('lots et tâches d’un projet accessible sont trouvés, avec le projet comme contexte, et filtrables par module', async () => {
+    const owner = await t.adult();
+    const created = await t.request('POST', '/fin/entreprise', { user: owner, json: { name: 'Société Orion', currency: 'DZD', publicKey: 'PUB-06' } });
+    const as = { 'X-Organisation': created.body.entreprise.id };
+    const call = (method, path, json) => t.request(method, `/fin/entreprise${path}`, { user: owner, headers: as, json });
+    const project = (await call('POST', '/projets', { name: 'Entrepôt Nord', nature: 'construction', budget: 400_000_000, currency: 'DZD', fundsConfirmed: 100_000_000 })).body.projet;
+    const lot = await t.prisma.finProjectWorkPackage.create({ data: { projectId: project.id, title: 'Fondations Zéphyr' } });
+    await t.prisma.finProjectTask.create({ data: { projectId: project.id, workPackageId: lot.id, title: 'Coulage Zéphyr' } });
+    const found = (await call('GET', '/recherche?q=Zéphyr')).body.resultats;
+    assert.ok(found.some((r) => r.type === 'projectLot' && r.id === lot.id), 'the work package is found');
+    assert.ok(found.some((r) => r.type === 'projectTask'), 'the task is found');
+    assert.equal((await call('GET', '/recherche?q=Zéphyr&module=projects')).body.total, 2);
+    assert.equal((await call('GET', '/recherche?q=Zéphyr&module=tiers')).body.total, 0);
+  });
+});

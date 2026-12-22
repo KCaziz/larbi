@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { HttpError } from './httpError.js';
-import { discardTemp, ingestUpload, pathForKey, removeStored } from '../services/storage.service.js';
+import { discardTemp, ingestUpload, readStored, removeStored } from '../services/storage.service.js';
 
 // The fields of a multipart request, checked by a schema, and the file of the request when there is one (the report needs
 // it, the rest may go without): content sniffed, sha256 computed. Shared by the auditors' space (F2) and the trade partners (F3).
@@ -22,7 +21,7 @@ export async function withOptionalFile(req, before, work) {
   }
   if (!req.file) return work(ready, null, null);
   const stored = await ingestUpload(req.file, ['image', 'document']);
-  const sha256 = createHash('sha256').update(await readFile(pathForKey(stored.storageKey))).digest('hex');
+  const sha256 = createHash('sha256').update(await readStored(stored.storageKey)).digest('hex');
   try {
     return await work(ready, stored, sha256);
   } catch (err) {

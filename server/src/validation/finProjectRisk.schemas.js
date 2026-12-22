@@ -22,12 +22,16 @@ export const createProjectRiskSchema = z
     ownerName: text(160),
     occurredAt: date.optional().nullable(),
     reviewAt: date.optional().nullable(),
+    residualProbability: scale.optional().nullable(),
+    residualImpact: scale.optional().nullable(),
+    blocker: z.boolean().optional(),
+    evidence: optional(300),
   })
   .strict()
   .refine((b) => b.kind === 'incident' || b.probability !== undefined, { message: 'A risk needs its probability', path: ['probability'] });
 
 export const updateProjectRiskSchema = z
-  .object({ probability: scale.optional(), impact: scale.optional(), mitigation: optional(1000), ownerName: text(160).optional(), reviewAt: date.optional().nullable(), description: optional(1000), version })
+  .object({ probability: scale.optional(), impact: scale.optional(), mitigation: optional(1000), ownerName: text(160).optional(), reviewAt: date.optional().nullable(), description: optional(1000), residualProbability: scale.optional().nullable(), residualImpact: scale.optional().nullable(), blocker: z.boolean().optional(), evidence: optional(300), version })
   .strict()
   .refine((b) => Object.keys(b).some((k) => k !== 'version'), { message: 'Nothing to change' });
 

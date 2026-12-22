@@ -976,7 +976,8 @@
       "regWatch": "Regulatory watch",
       "dataRequests": "Data requests",
       "incidents": "Technical incidents",
-      "countries": "Countries and risks"
+      "countries": "Countries and risks",
+      "regVersions": "Versioned regulatory values"
     },
     "shell": {
       "title": "Administration",
@@ -2074,7 +2075,8 @@
       "aria": "Progress: {{percent}}%",
       "required": "{{completed}} of {{total}} required lessons done",
       "quizzes": "{{passed}} of {{total}} required quizzes passed",
-      "bonus": "bonus lessons: {{completed}} of {{total}}"
+      "bonus": "bonus lessons: {{completed}} of {{total}}",
+      "explain": "The completion index = (required lessons finished + required quizzes passed) ÷ (required lessons + required quizzes). With no required lesson, every lesson counts. Optional lessons count for nothing else. It is neither a grade nor a ranking."
     },
     "detail": {
       "back": "Back to the catalogue",
@@ -2314,7 +2316,15 @@
     "exerciseRequired": "Your last quiz is under 60 %: rewrite the module exercise before a new attempt.",
     "blockedTitle": "A new attempt after the exercise",
     "blockedText": "Your last quiz scored {{score}} %, under the {{threshold}} % threshold. The catch-up rule asks you to read the lesson again and rewrite the module exercise. Then you can take the quiz again.",
-    "blockedAction": "Rewrite the exercise"
+    "blockedAction": "Rewrite the exercise",
+    "review": {
+      "title": "Questions to review",
+      "none": "No question to review: every answer is right.",
+      "next": "Next step:",
+      "nextPassed": "carry on with the course.",
+      "nextRetry": "read the questions above again, then retake the quiz.",
+      "nextNoRetry": "read the lessons concerned again: no new attempt is available for now."
+    }
   },
   "maintenance": {
     "banner": "The site is under maintenance: only administrators can browse it normally.",
@@ -5172,7 +5182,10 @@
       "client_followup": "Customer follow-up due",
       "risk_escalated": "Risk to arbitrate",
       "transition_threshold": "Near a ceiling",
-      "seats_quota": "Place quota reached"
+      "seats_quota": "Place quota reached",
+      "experiment_result": "Startup test results",
+      "period_closed": "Month closed",
+      "milestone_missed": "Milestone not reached"
     },
     "messages": {
       "budgetAlert": {
@@ -5254,7 +5267,11 @@
       "riskEscalated": "“{{title}}” ({{organisation}}) was escalated: an arbitration is awaited.",
       "transitionThreshold": "{{organisation}} has reached {{part}} % of its regime's ceiling: a transition file is suggested.",
       "seatsQuota_one": "{{institution}}: the cohort “{{cohort}}” has taken its place ({{count}}). New beneficiaries are refused: give places or request an extension.",
-      "seatsQuota_other": "{{institution}}: the cohort “{{cohort}}” has taken its {{count}} places. New beneficiaries are refused: give places or request an extension."
+      "seatsQuota_other": "{{institution}}: the cohort “{{cohort}}” has taken its {{count}} places. New beneficiaries are refused: give places or request an extension.",
+      "experimentReached": "Test of “{{organisation}}”: criterion reached (“{{criterion}}”).",
+      "experimentMissed": "Test of “{{organisation}}”: criterion not reached (“{{criterion}}”).",
+      "periodClosed": "The month {{period}} is closed for {{organisation}} (snapshot version {{version}}).",
+      "milestoneMissed": "{{organisation}}: the milestone “{{milestone}}”, due on {{date}}, is not reached and a decision is tied to it."
     },
     "families": {
       "budgets": "Budgets and accounts",
@@ -6111,7 +6128,9 @@
         "formNotForInvest": "This form is not part of the investment path.",
         "pieceNotInPath": "This document is not part of this path.",
         "investEntriesMissing": "Describe the type of project first.",
-        "tooManyPublics": "Six publics at most are followed."
+        "tooManyPublics": "Six publics at most are followed.",
+        "smartFrozen": "The target has been frozen since the approval: only the measure, the status, the owner and the means can change.",
+        "planningFrozen": "The reference planning has been frozen since the approval: T0, the unit, the windows and the official due dates no longer move. Enter a later date in the revised window."
       },
       "print": {
         "action": "Print or save as PDF",
@@ -6171,7 +6190,20 @@
       "marginNoCost": "Margin not computed: none of the {{count}} sales invoice(s) has a cost. Enter the purchase cost on your invoices to get the margin.",
       "collectRest": "Collect the rest ({{amount}}) today",
       "payRest": "Pay the rest ({{amount}}) today",
-      "taxHintIfuPurchase": "Under the IFU, the VAT paid on a purchase is not recoverable: it is part of the expense (amount incl. tax)."
+      "taxHintIfuPurchase": "Under the IFU, the VAT paid on a purchase is not recoverable: it is part of the expense (amount incl. tax).",
+      "minRate": {
+        "intro": "Break-even minimum rate of the services in this quote: (direct cost + indirect costs + target contribution) ÷ expected units. The three values are yours to enter.",
+        "indirect": "Indirect costs to cover",
+        "contribution": "Target contribution",
+        "units": "Expected units",
+        "value": "{{amount}} per unit at least",
+        "below": "— the price entered is below this minimum.",
+        "reason": {
+          "costMissing": "direct cost not declared in “Profitability”",
+          "inputsMissing": "not computed: enter the indirect costs, the target contribution and the expected units",
+          "notComputable": "not computed"
+        }
+      }
     },
     "pilot": {
       "tabsLabel": "Parts of the business space",
@@ -6980,7 +7012,7 @@
       "search": {
         "title": "Search",
         "placeholder": "Invoice number, client, operation, project, item…",
-        "none": "Nothing found.",
+        "none": "No result: change the filters, without widening the scope of your rights.",
         "open": "Open",
         "types": {
           "document": "Document",
@@ -7003,10 +7035,21 @@
           "member": "Member or invitation",
           "simulator": "Simulator",
           "financing": "Financing offer",
-          "rule": "Regulatory rule"
+          "rule": "Regulatory rule",
+          "projectLot": "Project work package",
+          "projectTask": "Project task",
+          "projectMilestone": "Project milestone",
+          "projectPiece": "Project proof",
+          "projectChange": "Change request",
+          "projectReview": "Project review"
         },
         "kind": "Kind of item",
-        "allKinds": "All kinds"
+        "allKinds": "All kinds",
+        "unavailable": "Search unavailable. Try again.",
+        "period": "Period",
+        "periodPlaceholder": "Period (YYYY or YYYY-MM)",
+        "status": "Status",
+        "statusPlaceholder": "Status"
       },
       "sim": {
         "title": "Simulators and comparators",
@@ -7033,7 +7076,8 @@
           "elsewhere": "In Import-export",
           "notYet": "Not available yet"
         },
-        "payrollProvisional": "Computed with the default payroll rules: to be confirmed."
+        "payrollProvisional": "Computed with the default payroll rules: to be confirmed.",
+        "cheapest": "The offer with the lowest net cost: option {{n}}."
       },
       "sims": {
         "disposable": "Disposable business income",
@@ -7376,7 +7420,9 @@
         "financed": "Amount to finance",
         "creditCost": "Cost of the credit",
         "netCost": "Net cost of the equipment",
-        "paybackMonths": "Payback time"
+        "paybackMonths": "Payback time",
+        "ownContribution": "Own contribution relative to the price",
+        "needToFinance": "Left to finance (without the hoped-for subsidy)"
       },
       "comparators": {
         "equipmentFinancing": "Equipment: cash, loan or lease",
@@ -7393,7 +7439,8 @@
         "islamicCompare": "Conventional credit or Islamic finance",
         "offersCompare": "Compare documented offers",
         "stockMethods": "Stock: FIFO or weighted average (CMUP)",
-        "stockLayouts": "Stocks: central, per site or held by the supplier"
+        "stockLayouts": "Stocks: central, per site or held by the supplier",
+        "equipmentOffers": "Equipment: compare several offers"
       },
       "funding": {
         "intro": "Compare the three ways of financing the same sum, over the same horizon and in the same currency. Every figure is your own assumption: this comparison is not a firm offer and does not replace the view of the body concerned.",
@@ -8316,7 +8363,12 @@
       "otherValidates": "Another person validates.",
       "exportReport": "Export (CSV)",
       "exportFailed": "The file could not be downloaded.",
-      "hireDeclaration": "Hire declaration to the CNAS: by {{date}} at the latest (10 days after recruitment)."
+      "hireDeclaration": "Hire declaration to the CNAS: by {{date}} at the latest (10 days after recruitment).",
+      "documentJoined": "A document from the vault is joined to this answer.",
+      "joinDocument": "Join a document from the vault",
+      "noDocument": "No document",
+      "joinConsent": "By sending, you agree that this financer reads this document. They can no longer read it once you revoke it or mark it confidential in the vault.",
+      "coverage": "Preparation coverage: {{ratio}} of the applicable pieces are validated."
     },
     "pay": {
       "title": "Payroll",
@@ -10651,7 +10703,18 @@
       "decided": "Arbitration saved.",
       "closeNote": "Reason for closing",
       "doClose": "Close the risk",
-      "closed": "Risk closed."
+      "closed": "Risk closed.",
+      "v2": {
+        "residualProbability": "Residual probability",
+        "residualImpact": "Residual impact",
+        "evidence": "Proof of the response",
+        "blocker": "Mandatory control (blocks the start whatever the score)",
+        "none": "Not rated",
+        "hint": "The residual level counts only with its proof and a response, and never exceeds the initial level.",
+        "residualProven": "Residual level {{level}} — proof: {{evidence}}",
+        "residualUnproven": "Residual level {{level}} — not proven, the initial level stays.",
+        "blockerActive": "Mandatory control not lifted: the start of the project is blocked."
+      }
     },
     "trn": {
       "title": "Move to a larger structure",
@@ -12235,7 +12298,32 @@
       "equity": "Own funds",
       "equityLine": "The new partners would hold {{share}} of the capital.",
       "equityNeedsValuation": "Give the pre-money valuation to see the share given up.",
-      "compareNote": "Calculated on the figures you give, with no valuation or rate assumed by us. It is neither an offer nor a recommendation."
+      "compareNote": "Calculated on the figures you give, with no valuation or rate assumed by us. It is neither an offer nor a recommendation.",
+      "measures": {
+        "apport": "Your own funds",
+        "subvention": "Expected subsidy",
+        "subsidyObtained": "Subsidy already obtained",
+        "kpiApport": "Share of your own funds",
+        "kpiToFinance": "Left to finance",
+        "subsidyDiscarded": "The subsidy of {{amount}} is not obtained yet: it is not deducted from the amount to finance.",
+        "reasons": {
+          "noCost": "The project cost is not known: give a need or a cash plan.",
+          "noContribution": "Give your own funds.",
+          "noInvestment": "The cash plan is missing to compute the amount to finance."
+        },
+        "campaignCoverage": "Preparation of the campaign “{{name}}”: {{done}} piece(s) validated out of {{total}} applicable, i.e. {{ratio}}.",
+        "campaignNone": "Campaign “{{name}}”: no applicable piece, coverage not computed.",
+        "cip": {
+          "declaredChecked": "Platform checked according to your declaration (neither validation nor guarantee on our side).",
+          "toVerify": "Platform to verify: the external validation is not done by the application."
+        }
+      },
+      "createRound": "Create a round scenario with this need",
+      "roundLabel": "Capital need",
+      "round": {
+        "ok": "Scenario created: find it in “Valuation and dilution” to compare it.",
+        "error": "The scenario could not be created."
+      }
     },
     "corrections": {
       "title": "Data correction centre",
@@ -12257,6 +12345,894 @@
         "suspense": "Suspense account 471 not cleared",
         "withoutThirdParty": "Invoice or credit note without a third party",
         "expenseToJustify": "Expense to justify"
+      }
+    },
+    "lifecycle": {
+      "title": "Project life cycle",
+      "intro": "From draft to closing: each step says what it asks, a refusal goes back to the previous step with its reason, a pause returns where it was, an abandoned project keeps its history.",
+      "here": "you are here",
+      "over": "This project is over: its history stays available.",
+      "next": "Next step: {{gate}} · {{phase}}",
+      "missing": "Missing",
+      "refused": "Step refused, missing",
+      "reason": "Reason or note",
+      "advance": "Move to step {{gate}}",
+      "refuse": "Refuse and go back one step",
+      "resume": "Resume",
+      "pause": "Suspend",
+      "block": "Mark as blocked",
+      "abandon": "Abandon",
+      "history": "History of the steps",
+      "phase": {
+        "draft": "Draft",
+        "framed": "Framed",
+        "validating": "In validation",
+        "approved": "Approved",
+        "running": "Running",
+        "acceptance": "In acceptance",
+        "closed": "Closed",
+        "suspended": "Suspended",
+        "blocked": "Blocked",
+        "abandoned": "Abandoned"
+      },
+      "need": {
+        "noModel": "choose the project model",
+        "noManager": "name a manager",
+        "noBudget": "set a budget",
+        "noBaseline": "have the reference budget approved",
+        "noMilestone": "add at least one milestone",
+        "noRisk": "enter at least one risk",
+        "blockingRisk": "an open critical risk with no measure",
+        "milestoneOpen": "a milestone is not done yet",
+        "noClosingNote": "write the closing balance",
+        "noSmart": "validate at least one measurable objective",
+        "holderFileIncomplete": "complete the holder’s file (auto-entrepreneur)"
+      },
+      "errors": {
+        "reasonRequired": "A reason is required.",
+        "projectOver": "The project is over.",
+        "inOrder": "The steps are crossed in order.",
+        "backOneGate": "A refusal goes back one step only.",
+        "resumeWhereItWas": "A paused project resumes where it was.",
+        "notActive": "Only a project under way can be suspended.",
+        "staleVersion": "The project changed meanwhile, reload."
+      }
+    },
+    "charter": {
+      "title": "Project sheet",
+      "intro": "What the project knows about itself. An unknown answer stays unknown: it is never counted as zero, and it only blocks the step that needs it.",
+      "toCheck": "To check",
+      "saved": "Saved.",
+      "qualification": "Qualification",
+      "unknown": "Unknown",
+      "field": {
+        "statusKind": "Status or form: held or intended",
+        "status": "Status or legal form",
+        "activity": "Activity",
+        "residence": "Residence",
+        "partners": "Number of partners",
+        "employees": "Number of employees",
+        "context": "Context",
+        "objective": "Objective",
+        "resources": "Resources available",
+        "currency": "Currency",
+        "financingAsked": "Financing asked",
+        "financingConfirmed": "Financing confirmed",
+        "deadline": "Deadline"
+      },
+      "kind": {
+        "acquis": "Held",
+        "vise": "Intended"
+      },
+      "context": {
+        "creation": "Creation",
+        "exploitation": "Operation",
+        "croissance": "Growth",
+        "changement_statut": "Change of status",
+        "international": "International",
+        "financement": "Looking for financing",
+        "difficulte": "Difficulty",
+        "cessation": "Cessation or sale"
+      },
+      "residence": {
+        "algerie": "Algeria",
+        "etranger": "Abroad",
+        "mixte": "Both"
+      },
+      "saveQualification": "Save the qualification",
+      "charter": "Project charter",
+      "charterField": {
+        "objective": "Objective",
+        "scope": "Scope",
+        "exclusions": "Exclusions",
+        "beneficiary": "Beneficiary",
+        "deliverables": "Deliverables (one per line)"
+      },
+      "saveCharter": "Save the charter",
+      "frozen": "Frozen at the approval of {{date}}: only a change request alters it.",
+      "frozenError": "The charter is frozen: a plain edit no longer changes it.",
+      "versions": "Versions of the charter ({{count}})",
+      "preview": "Preview before the work: what model {{model}} brings",
+      "previewNote": "Indicative preview: the model's steps, documents, indicators and risks. Nothing is created until you choose them.",
+      "previewSteps": "Steps",
+      "previewChecklist": "Points to check",
+      "previewIndicators": "Indicators",
+      "previewRisks": "Risks"
+    },
+    "work": {
+      "title": "Project work",
+      "intro": "Split the project into packages, follow the tasks on the board, keep versioned pieces and obligations. The server checks every move.",
+      "reason": "Reason (required to block or refuse)",
+      "lots": "Work packages",
+      "lotTitle": "Package title",
+      "lotParent": "Parent package",
+      "addLot": "Add the package",
+      "none": "None",
+      "taskCount": "{{count}} task(s)",
+      "kanban": "Task board",
+      "progress": "Progress: {{value}}% of the weight accepted",
+      "progressUnknown": "Progress not calculated: no task has a weight.",
+      "weight": "Weight",
+      "taskTitle": "Task title",
+      "taskLot": "Package",
+      "addTask": "Add the task",
+      "pieces": "Pieces",
+      "pieceKey": "Piece reference",
+      "pieceLabel": "Label",
+      "addPiece": "Add the piece or a new version",
+      "obligations": "Obligations",
+      "toCheck": "to check",
+      "late": "late",
+      "addObligation": "Add the obligation",
+      "column": {
+        "todo": "To do",
+        "doing": "In progress",
+        "blocked": "Blocked",
+        "review": "In review",
+        "accepted": "Accepted"
+      },
+      "to": {
+        "doing": "Start",
+        "review": "Send to review",
+        "blocked": "Block",
+        "accepted": "Accept",
+        "rejected": "Refuse"
+      },
+      "pieceState": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "validated": "Validated",
+        "rejected": "Refused",
+        "acknowledged": "Acknowledged"
+      },
+      "pieceTo": {
+        "submitted": "Submit",
+        "validated": "Validate",
+        "rejected": "Refuse",
+        "draft": "Resume",
+        "acknowledged": "Acknowledge"
+      },
+      "obligationState": {
+        "to_check": "To check",
+        "open": "Open",
+        "done": "Done",
+        "not_applicable": "Not applicable"
+      },
+      "obligationTo": {
+        "open": "Open",
+        "done": "Mark done",
+        "not_applicable": "Not applicable"
+      },
+      "obligationField": {
+        "ruleKey": "Rule",
+        "period": "Period",
+        "trigger": "Triggering event",
+        "label": "Label"
+      },
+      "errors": {
+        "reasonRequired": "Give a reason.",
+        "noProof": "A proof is needed before accepting.",
+        "notStarted": "The task has not started yet.",
+        "lotCycle": "A package cannot be its own parent.",
+        "sameAuthor": "The author cannot validate their own piece.",
+        "pieceMove": "This move is not possible.",
+        "dueDateRequired": "A due date is needed to open.",
+        "noPiece": "Give the supporting piece.",
+        "projectOver": "The project is over.",
+        "staleVersion": "Someone changed this item. Reload."
+      }
+    },
+    "planning": {
+      "title": "Project planning",
+      "frozen": "The reference dates have been frozen since the approval; the delay is measured against them.",
+      "notFrozen": "The reference dates will be frozen at the approval.",
+      "noT0": "Without a start date (T0), no date is calculated.",
+      "officialPassed": "{{count}} activity(ies) go past their official due date: the due date is not moved.",
+      "activity": "Activity",
+      "reference": "Reference",
+      "revised": "Revised",
+      "actual": "Actual",
+      "workDays": "Working days",
+      "delay": "Gap",
+      "official": "Official due date",
+      "none": "—",
+      "added": "added after the reference",
+      "days": "{{count}} d",
+      "passed": "passed"
+    },
+    "gp01": {
+      "title": "Auto-entrepreneur project",
+      "holder": "Holder’s file",
+      "holderIntro": "Taken from the auto-entrepreneur space, never asked twice. The company identity, partners and capital are not asked.",
+      "blocked": "A piece is missing: the idea and the framing move on, the execution (J4) waits for the complete file.",
+      "field": {
+        "name": "Holder’s name",
+        "activity": "Declared activity",
+        "card": "Valid auto-entrepreneur card",
+        "startedAt": "Activity start date",
+        "taxId": "Tax ID (NIF)",
+        "casnos": "CASNOS affiliation",
+        "account": "Holder’s account"
+      },
+      "missions": "Missions: offer and quote",
+      "missionsIntro": "A mission is a forecast: a quote or an order creates no revenue. Revenue comes from what is cashed, in the register.",
+      "load": "{{hours}} h planned",
+      "available": "{{hours}} h available, load {{pct}}%",
+      "overload": "overload",
+      "forecast": "planned price {{amount}}",
+      "revenue": "revenue created: none",
+      "availableHours": "Hours available over the period",
+      "minHourlyRate": "Minimum hourly rate aimed at (optional)",
+      "client": "Customer",
+      "object": "Subject",
+      "priceNet": "Net price",
+      "hours": "Planned hours",
+      "orderRef": "Order reference",
+      "hourlyRate": "Hourly rate: {{amount}}",
+      "belowFloor": "below the rate aimed at",
+      "notCalculated": "not calculated",
+      "newMission": "New mission",
+      "add": "Add a mission",
+      "remove": "Remove",
+      "save": "Save the missions",
+      "saved": "Missions saved.",
+      "errors": {
+        "duplicateMission": "Each mission once.",
+        "projectOver": "The project is over."
+      }
+    },
+    "tradeProject": {
+      "titleImport": "Import project",
+      "titleExport": "Export project",
+      "saved": "File saved.",
+      "eligible": "Eligible operation: the type, counterpart, product and destination are known, with no authorization pending.",
+      "toCheck": "To check before committing. Missing: {{missing}}.",
+      "blocked": {
+        "authorizationPending": "an authorization is pending",
+        "restrictionsUnknown": "the restrictions are unknown"
+      },
+      "qualification": "Operation qualification",
+      "bank": "Bank file",
+      "bankComplete": "Bank file complete: no payment without its proof.",
+      "bankMissing": "Bank file incomplete. Missing: {{missing}}.",
+      "clearance": "Clearance",
+      "clearanceState": {
+        "ouvert": "Clearance open: it stays open until the proof is filed, whatever the project’s state.",
+        "apure": "Clearance done, proof filed.",
+        "sans_objet": "No clearance needed."
+      },
+      "repatriation": "Repatriation of funds",
+      "repatriationState": {
+        "non_ouvert": "Repatriation not opened: the triggering event and its date are needed.",
+        "a_valider": "Due date to validate: without a date, a source and the rule version, no due date is invented.",
+        "attendu": "Repatriation expected at the stated due date.",
+        "en_retard": "Repatriation late.",
+        "rapatrie": "Funds repatriated, proof filed."
+      },
+      "operations": "Followed operations and gap to the reference budget",
+      "gap": "Reference budget {{reference}} · engaged {{engaged}} · paid {{paid}} · left to pay {{remaining}} · not engaged {{notEngaged}}",
+      "incomplete": "At least one operation lacks some rates: the full cost is not calculated, never brought to zero.",
+      "piecesMissing": "{{count}} missing document(s)",
+      "unfollow": "Stop following",
+      "follow": "Follow an existing operation",
+      "choose": "Choose an operation",
+      "notCalculated": "not calculated",
+      "unknown": "To specify",
+      "save": "Save the file",
+      "field": {
+        "tradeType": "Nature of the operation",
+        "counterpart": "Supplier or prospect",
+        "product": "Product or service",
+        "destination": "Destination",
+        "activity": "Activity concerned",
+        "market": "Target market",
+        "restrictions": "Restrictions or prior authorization",
+        "authorization": "Authorization",
+        "certification": "Certification or origin",
+        "clientRisk": "Buyer risk",
+        "method": "Payment method",
+        "agencyRef": "Branch reference",
+        "taxProof": "Tax proof",
+        "exemptionReason": "Exemption reason",
+        "taxProofOrReason": "tax proof or exemption reason",
+        "required": "Clearance required",
+        "proofRef": "Proof reference",
+        "closedAt": "Date",
+        "generatingFact": "Triggering event",
+        "factDate": "Event date",
+        "ruleVersion": "Rule version",
+        "dueDate": "Due date",
+        "dueSource": "Due date source"
+      },
+      "value": {
+        "resale": "Resale as is",
+        "inputs": "Inputs",
+        "equipment": "Equipment",
+        "services": "Services",
+        "transfer": "Free transfer",
+        "documentary_credit": "Documentary credit",
+        "remittance": "Documentary collection",
+        "other": "Other",
+        "none": "None",
+        "yes": "Yes",
+        "no": "No",
+        "required": "Required",
+        "obtained": "Obtained"
+      },
+      "errors": {
+        "wrongKind": "This kind of operation does not belong to this project.",
+        "followedElsewhere": "This operation is already followed by another project.",
+        "notLinked": "This operation is not followed by this project.",
+        "operationNotFound": "Operation not found.",
+        "projectOver": "The project is over.",
+        "duplicateVoyage": "This trip already exists.",
+        "notReleased": "A sale must wait for the release proof.",
+        "salesExceedStock": "The sale exceeds the available stock."
+      },
+      "micro": {
+        "holder": "Micro-importer file",
+        "eligible": "Eligible holder: authorization, residence, account, validity and activity are known.",
+        "blocked": "Operation blocked, a draft remains possible. Missing: {{missing}}.",
+        "expired": "authorization expired",
+        "limit": "Value limit (with its source)",
+        "limitState": {
+          "a_valider": "Limit to validate: without a value, a source and the rule version, no verdict is given.",
+          "respecte": "Cumulative value respected.",
+          "depasse": "Cumulative value exceeded in at least one period: the operation is blocked under the validated rule."
+        },
+        "voyages": "Trips",
+        "addVoyage": "Add a trip",
+        "remove": "Remove",
+        "addProduct": "Add a reference",
+        "landed": "Planned landed cost {{total}} · per unit {{unit}}",
+        "orderBlocked": "excluded reference(s), order blocked: {{refs}}",
+        "remaining": "{{count}} left · {{rate}} % sold",
+        "followUp": "unsold follow-up extended: {{count}} unit(s)",
+        "stockState": {
+          "rien_recu": "Nothing received.",
+          "en_attente_liberation": "Lot waiting for its release proof: the stock is not available.",
+          "libere": "Lot released."
+        },
+        "field": {
+          "authorizationRef": "Authorization reference",
+          "authorizationExpiresAt": "Valid until",
+          "residence": "Residence",
+          "account": "Account",
+          "activityType": "Type of activity",
+          "limitValue": "Value limit",
+          "source": "Source",
+          "ruleVersion": "Rule version",
+          "destination": "Destination",
+          "startAt": "Departure",
+          "endAt": "Return",
+          "period": "Period",
+          "valueDeclared": "Declared value",
+          "purchase": "Purchases",
+          "fees": "Fees",
+          "units": "Planned units",
+          "ref": "Reference",
+          "excluded": "Excluded",
+          "releaseProof": "Release proof",
+          "received": "Units received",
+          "sold": "Units resold",
+          "returned": "Returns",
+          "lost": "Losses",
+          "closedAt": "Trip closing"
+        }
+      },
+      "titleMicro": "Micro-import project"
+    },
+    "modelSheet": {
+      "title": "Sheet of model {{model}}",
+      "intro": "These sections follow the model’s requirements; the content is in French. Each check is computed by the server: missing data stays “not calculated”, never 0, and a rule nobody validated stays “to check”.",
+      "save": "Save the sheet",
+      "saved": "Sheet saved.",
+      "add": "Add a line",
+      "remove": "Remove",
+      "unknown": "To specify",
+      "state": {
+        "ok": "Compliant",
+        "a_verifier": "To check",
+        "bloque": "Blocked",
+        "non_calcule": "Not calculated"
+      },
+      "errors": {
+        "invalidField": "A value has the wrong format: check the fields.",
+        "invalidSection": "A section does not belong to this model.",
+        "projectOver": "The project is over."
+      },
+      "option": {
+        "preparee": "Prepared",
+        "deposee": "Filed",
+        "accusee": "Acknowledged",
+        "decidee": "Decided",
+        "poursuite": "Continue",
+        "pivot": "Pivot",
+        "differer": "Postpone",
+        "arret": "Stop",
+        "accordee": "Granted",
+        "refusee": "Refused",
+        "acquis": "Held",
+        "expire": "Expired",
+        "sans": "No label",
+        "privee": "Private",
+        "equipe": "Team",
+        "a_verifier": "To check",
+        "obtenue": "Obtained",
+        "non_requise": "Not required",
+        "apport": "Contribution",
+        "pret": "Loan",
+        "facture": "Invoice",
+        "dividende": "Dividend",
+        "contrat": "Contract"
+      }
+    },
+    "hypotheses": {
+      "title": "Canvas hypotheses and tests",
+      "intro": "Each hypothesis has its criticality, confidence, threshold, method, cost, owner and due date. It is confirmed or invalidated only with its proof and result.",
+      "frozen": "The Canvas has been frozen since the approval: the nine blocks no longer change, the tests go on.",
+      "light": "Short project: light sheet of four blocks: {{blocks}}.",
+      "summary": "{{total}} hypothesis(es): {{toTest}} to test · {{testing}} in test · {{confirmed}} confirmed · {{invalidated}} invalidated · {{inconclusive}} inconclusive.",
+      "criticalUntested": "Critical hypotheses not tested: {{ids}}.",
+      "toArbitrate": "Critical hypotheses invalidated or inconclusive, a decision is expected (continue, pivot, stop): {{ids}}.",
+      "late": "Tests running late: {{ids}}.",
+      "noHypothesis": "Blocks without a hypothesis: {{blocks}}.",
+      "add": "Add a hypothesis",
+      "remove": "Remove",
+      "save": "Save the hypotheses",
+      "unknown": "To specify",
+      "field": {
+        "block": "Block",
+        "text": "Hypothesis",
+        "criticality": "Criticality",
+        "confidence": "Confidence",
+        "threshold": "Success threshold",
+        "method": "Test method",
+        "cost": "Cost of the test",
+        "owner": "Owner",
+        "dueAt": "Due date",
+        "decision": "Decision",
+        "evidence": "Proof",
+        "result": "Result"
+      },
+      "level": {
+        "faible": "Low",
+        "moyenne": "Medium",
+        "elevee": "High"
+      },
+      "decision": {
+        "a_tester": "To test",
+        "en_test": "In test",
+        "confirmee": "Confirmed",
+        "invalidee": "Invalidated",
+        "inconclusive": "Inconclusive"
+      }
+    },
+    "projectBudget": {
+      "title": "Project budget and measures",
+      "intro": "The budget by lot, by period and by nature (capital or running cost). A scenario writes no entry: it is a simulation.",
+      "frozen": "The budget is approved: the reference lines are frozen. Scenarios and flows can still change.",
+      "totals": "Plan total: {{total}} (capital {{capex}}, running {{opex}}) — reference budget: {{reference}}.",
+      "notCalculated": "not calculated",
+      "missingRates": "{{count}} line(s) in another currency without a dated and sourced rate: the total stays unknown.",
+      "gap": "The plan does not match the reference budget: gap of {{amount}}.",
+      "bases": "Realised {{realised}} · committed not invoiced {{committed}} · paid {{paid}} · rest to do {{rest}} · forecast final cost {{final}} · gap to budget {{variance}}.",
+      "financing": "Financing requested: {{requested}} · confirmed: {{confirmed}}.",
+      "flows": "Contributions: {{contributions}} · withdrawals: {{withdrawals}} · net: {{net}} (outside revenue).",
+      "linesTitle": "Budget lines",
+      "field": {
+        "label": "Label",
+        "lot": "Lot",
+        "period": "Period",
+        "nature": "Nature",
+        "amount": "Amount",
+        "currency": "Currency",
+        "rate": "Rate",
+        "rateDate": "Rate date",
+        "rateSource": "Rate source",
+        "name": "Name",
+        "capexPct": "Capital change (%)",
+        "opexPct": "Running cost change (%)",
+        "kind": "Type",
+        "date": "Date",
+        "from": "From account",
+        "to": "To account"
+      },
+      "nature": {
+        "capex": "Capital",
+        "opex": "Running cost"
+      },
+      "remove": "Remove",
+      "addLine": "Add a line",
+      "scenariosTitle": "Scenarios",
+      "scenarioResult": "Scenario total: {{total}} (gap {{gap}}).",
+      "addScenario": "Add a scenario",
+      "flowsTitle": "Owner flows",
+      "flowsNote": "A contribution or a withdrawal is never revenue. A transfer has two accounts and changes no total.",
+      "flowKind": {
+        "contribution": "Contribution",
+        "withdrawal": "Withdrawal",
+        "transfer": "Internal transfer"
+      },
+      "addFlow": "Add a flow",
+      "save": "Save the budget",
+      "saved": "Budget saved.",
+      "measuresTitle": "Project measures",
+      "measuresNote": "One definition per measure. The same reference for the home and the report: {{event}}.",
+      "col": {
+        "measure": "Measure",
+        "value": "Value",
+        "formula": "Calculation",
+        "state": "State"
+      },
+      "computable": "calculated",
+      "missing": "not computable — missing: {{items}}",
+      "reconciled": "The realised detail ({{count}} line(s), {{total}}) matches the measure.",
+      "notReconciled": "The realised detail does not match the measure."
+    },
+    "projectAlerts": {
+      "title": "Project alert centre",
+      "internal": "These thresholds are internal settings of the project: no alert is a regulatory notice.",
+      "summary": "{{active}} active alert(s), {{high}} of them high; {{open}} with no follow-up yet.",
+      "risks": "Open risks: {{open}} (internal threshold {{threshold}}/25) — at the threshold: {{high}} · mandatory controls: {{blockers}} · without a response: {{noResponse}}.",
+      "none": "No alert for now.",
+      "owner": "Owner",
+      "noOwner": "to be named",
+      "action": "Action",
+      "status": "Status",
+      "note": "Note",
+      "severity": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "statusName": {
+        "open": "To handle",
+        "acknowledged": "Taken into account",
+        "resolved": "Resolved"
+      },
+      "code": {
+        "budgetThreshold": {
+          "title": "Budget used at {{pct}}%",
+          "reason": "The realised amount reaches {{pct}}% of the reference budget (internal threshold {{threshold}}%).",
+          "action": "Review the rest to do and ask for an arbitration."
+        },
+        "finalCostOver": {
+          "title": "Final cost above the reference",
+          "reason": "The forecast final cost exceeds the reference budget by {{over}}.",
+          "action": "Revise the plan or ask for a change of reference."
+        },
+        "milestoneNear": {
+          "title": "Milestone “{{label}}” in {{days}} day(s)",
+          "reason": "The milestone “{{label}}” is due in {{days}} day(s) (alert at D-{{threshold}}).",
+          "action": "Check the acceptance proofs."
+        },
+        "milestoneLate": {
+          "title": "Milestone “{{label}}” late",
+          "reason": "The milestone “{{label}}” is {{days}} day(s) late.",
+          "action": "Replan or document the delay."
+        },
+        "riskBlocker": {
+          "title": "Mandatory control: {{title}}",
+          "reason": "The control “{{title}}” is not lifted. No score lifts it.",
+          "action": "Lift the control or close the risk with its reason."
+        },
+        "riskHigh": {
+          "title": "High risk: {{title}}",
+          "reason": "The risk “{{title}}” is at {{score}}/25 (internal threshold {{threshold}}).",
+          "action": "Define or strengthen the response."
+        },
+        "cashBelowMin": {
+          "title": "Cash below the minimum",
+          "reason": "The forecast cash falls to {{min}}, below the set minimum of {{threshold}}.",
+          "action": "Postpone an expense or look for financing."
+        },
+        "cashUnknown": {
+          "title": "Project cash unknown",
+          "reason": "A cash minimum is set but the project cash cannot be calculated.",
+          "action": "Link the project invoices to its analytic key."
+        }
+      },
+      "saveStates": "Save the alert follow-up",
+      "thresholdsTitle": "Internal thresholds",
+      "thresholdsNote": "Only the project manager changes them. An out-of-range threshold goes back to its default.",
+      "field": {
+        "budgetPct": "Budget used (%)",
+        "riskThreshold": "High risk (out of 25)",
+        "milestoneDays": "Milestones: days before the due date",
+        "cashMin": "Cash minimum"
+      },
+      "saveThresholds": "Save the thresholds",
+      "saved": "Alerts saved."
+    },
+    "projectReviews": {
+      "title": "Reviews and decisions",
+      "intro": "Each review ends in a decision, with its author, date, reason, evidence and impacts. A review is never rewritten: a correction is a new review.",
+      "noRhythm": "The rhythm of the reviews depends on the project mode, which is not chosen yet.",
+      "rhythm": {
+        "weekly": "Review every {{days}} days — next on {{date}}.",
+        "milestone": "Review at each milestone — next: {{date}}.",
+        "committee": "Committee every {{days}} days — next on {{date}}."
+      },
+      "late": "A review is late.",
+      "noDate": "not set",
+      "noOwner": "no owner",
+      "summary": "{{total}} review(s): {{continue}} continue · {{pivot}} pivot · {{defer}} defer · {{stop}} stop.",
+      "openAction": "Open action: {{label}} — {{owner}} — by {{date}}",
+      "decision": {
+        "continue": "Continue",
+        "pivot": "Rethink (pivot)",
+        "defer": "Defer",
+        "stop": "Stop"
+      },
+      "kind": {
+        "weekly": "Weekly review",
+        "milestone": "Milestone review",
+        "committee": "Monthly committee"
+      },
+      "impact": {
+        "cost": "Impact on cost",
+        "delay": "Impact on delay",
+        "quality": "Impact on quality",
+        "compliance": "Impact on compliance"
+      },
+      "newTitle": "Record a review",
+      "field": {
+        "kind": "Type of review",
+        "decision": "Decision",
+        "date": "Date",
+        "reason": "Reason",
+        "evidence": "Evidence",
+        "actionLabel": "Action to follow",
+        "actionOwner": "Action owner",
+        "actionDue": "Action due date"
+      },
+      "optional": "optional",
+      "manageOnly": "Only the project manager records a decision that changes its course.",
+      "proofHint": "A pivot or a stop needs its evidence and at least one impact.",
+      "stopHint": "Recording a stop does not abandon the project: the sponsor abandons it from the lifecycle.",
+      "save": "Save the review",
+      "saved": "Review saved."
+    },
+    "projectGantt": {
+      "title": "Computed Gantt chart",
+      "referenceKept": "The approved reference is frozen: the revised planning never changes it.",
+      "referenceOpen": "The project is not approved yet: no reference is frozen.",
+      "noT0": "Without a start date (T0) no date is calculated.",
+      "noDate": "not set",
+      "critical": "Critical path: {{ids}} — duration {{duration}} {{unit}}.",
+      "unit": {
+        "semaine": "week(s)",
+        "mois": "month(s)"
+      },
+      "notComputed": {
+        "noActivity": "Critical path not computed: no activity.",
+        "noLink": "Critical path not computed: no “follows” link between activities.",
+        "noDuration": "Critical path not computed: an activity has no valid window."
+      },
+      "toRevise": "To revise (they overlap a late activity): {{ids}}.",
+      "officialPassed": "Official due date passed: {{ids}}. The planning does not move it.",
+      "col": {
+        "activity": "Activity",
+        "follows": "Follows",
+        "window": "Window",
+        "dates": "Revised dates",
+        "delay": "Delay",
+        "notes": "Remarks"
+      },
+      "criticalMark": "critical",
+      "days": "{{count}} day(s)",
+      "overlap": "Overlaps {{with}} by {{count}} window(s).",
+      "notLifted": "Prerequisite not lifted: {{ids}}.",
+      "slack": "Slack: {{count}} window(s)."
+    },
+    "projectChanges": {
+      "title": "Change requests",
+      "intro": "A request changes nothing until someone with the right approves it. An approval writes a new reference and keeps the old one; an official due date is never moved.",
+      "noReference": "The project is not approved yet: there is no reference to change, it is edited directly.",
+      "reference": "Reference no. {{version}} — budget {{budget}} — {{count}} previous version(s) kept.",
+      "pending": "{{count}} request(s) waiting for a decision.",
+      "status": {
+        "submitted": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "impact": {
+        "cost": "Impact on cost",
+        "delay": "Impact on delay",
+        "quality": "Impact on quality",
+        "compliance": "Impact on compliance"
+      },
+      "comparison": "Budget: {{before}} → {{after}} · windows moved: {{moved}}",
+      "newTitle": "Submit a request",
+      "proposalNote": "Proposal for a new reference (optional): a new budget, or the end of an activity with no official due date.",
+      "field": {
+        "title": "Title",
+        "reason": "Reason",
+        "budget": "New budget",
+        "activity": "Activity to move",
+        "endWindow": "New end window",
+        "note": "Decision note"
+      },
+      "optional": "optional",
+      "submit": "Submit the request",
+      "submitted": "Request saved.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Request approved: new reference saved.",
+      "rejected": "Request rejected."
+    },
+    "projectAnalytics": {
+      "title": "Analytic allocation",
+      "intro": "Invoices and payments already recorded are shared among projects and work packages. The allocations of a document never exceed its amount. No accounting entry is created here.",
+      "totals": "Total allocated: {{total}} ({{lines}} active line(s), {{reversed}} reversed).",
+      "kind": {
+        "document": "Invoice",
+        "payment": "Payment"
+      },
+      "status": {
+        "active": "active",
+        "reversed": "reversed"
+      },
+      "reversedBecause": "Reversed: {{reason}}",
+      "reverse": "Correct (reverse)",
+      "newTitle": "Allocate an invoice",
+      "field": {
+        "source": "Invoice",
+        "amount": "Amount excl. tax to allocate",
+        "note": "Note",
+        "reason": "Reason for the correction"
+      },
+      "optional": "optional",
+      "allocate": "Allocate",
+      "saved": "Allocation saved.",
+      "reversed": "Allocation reversed: the amount is free again."
+    },
+    "projectCapacity": {
+      "title": "Load and capacity",
+      "intro": "Each person’s load is compared with the hours the manager declared. With no hours declared, nothing is assumed.",
+      "empty": "No task or capacity declared yet.",
+      "load": "{{planned}} h to do, {{done}} h accepted",
+      "unknown": "capacity not given",
+      "overload": "overloaded by {{hours}} h",
+      "ok": "{{hours}} h left",
+      "withoutEstimate": "{{count}} task(s) without an estimate",
+      "unassigned": "{{count}} task(s) without an owner ({{hours}} h to do)",
+      "declareTitle": "Declare the hours available",
+      "field": {
+        "name": "Person",
+        "hours": "Hours available"
+      },
+      "add": "Add a person",
+      "remove": "Remove",
+      "save": "Save",
+      "saved": "Capacity saved."
+    },
+    "projectPortfolio": {
+      "title": "Project portfolio",
+      "intro": "Read-only consolidation: nothing is saved. A project in another currency counts only with a documented rate; a shared cost is counted once.",
+      "ratesTitle": "Documented exchange rates",
+      "costsTitle": "Costs shared by several projects",
+      "field": {
+        "currency": "Currency",
+        "rate": "Rate",
+        "source": "Source of the rate",
+        "label": "Label",
+        "amount": "Amount",
+        "carriers": "Projects concerned"
+      },
+      "addRate": "Add a rate",
+      "addCost": "Add a shared cost",
+      "remove": "Remove",
+      "compute": "Consolidate",
+      "total": "Consolidated total: {{amount}}",
+      "detail": "Sum of budgets: {{gross}}, shared costs deducted: {{deducted}}",
+      "excludedTitle": "Left out of the total",
+      "commitments": "commitments: {{amount}}",
+      "reason": {
+        "noRate": "rate missing",
+        "suspended": "suspended",
+        "abandoned": "abandoned"
+      }
+    },
+    "projectMigration": {
+      "title": "Change model",
+      "intro": "This project follows model {{model}}. A change first shows what moves; nothing entered is deleted.",
+      "field": {
+        "to": "New model"
+      },
+      "choose": "Choose",
+      "preview": "See the changes",
+      "diff": "{{removed}} section(s) go, {{added}} come, {{changed}} change.",
+      "choiceFor": "What to do with section {{section}}?",
+      "archive": "Set it aside in the archive",
+      "carryTo": "Carry it to {{section}}",
+      "nothingToChoose": "No filled section goes away: nothing to choose.",
+      "apply": "Change model",
+      "done": "Model changed, the data set aside is archived."
+    },
+    "employerExtension": {
+      "title": "Employer extension",
+      "state": {
+        "inactive": "No qualified hire yet: the extension is not triggered.",
+        "active": "{{count}} qualified hire(s): the extension is active, the social rules are confirmed.",
+        "rulesToConfirm": "{{count}} qualified hire(s): the extension is triggered, but some social rules are still to be confirmed."
+      },
+      "incomplete": "{{name}}: to complete ({{missing}})",
+      "missing": {
+        "fullName": "name",
+        "contract": "contract",
+        "startedAt": "start date",
+        "baseSalary": "base salary"
+      },
+      "confirmed": "confirmed",
+      "toConfirm": "to be confirmed"
+    },
+    "projectReport": {
+      "title": "Project report",
+      "intro": "Report adapted to your space and to the {{mode}} mode.",
+      "introNoMode": "Choose a mode in the file to complete the report: only the base is shown.",
+      "mode": {
+        "essentiel": "essential",
+        "structure": "structured",
+        "avance": "advanced"
+      },
+      "sections": "Content",
+      "section": {
+        "cadrage": "framing",
+        "objectifs": "objectives",
+        "jalons": "milestones",
+        "budget": "budget",
+        "risques": "risks",
+        "revues": "reviews",
+        "planning": "planning",
+        "alertes": "alerts",
+        "changements": "changes",
+        "analytique": "analytics",
+        "capacite": "capacity",
+        "etatsScf": "official accounting statements",
+        "dossierTiers": "a third party's file"
+      },
+      "reason": {
+        "noTeam": "no team in this space",
+        "notImposed": "never imposed in a project report",
+        "neverShared": "never included"
+      },
+      "reference": "Reference budget",
+      "realised": "Realised",
+      "committed": "Committed",
+      "paid": "Paid",
+      "notComputed": "not calculated",
+      "agree": "The figures of the report agree.",
+      "disagree": "Some figures of the report disagree: see below.",
+      "check": {
+        "planVsReference": "Budget plan and reference",
+        "paidVsCosts": "Paid and cost lines"
+      },
+      "state": {
+        "ok": "agrees",
+        "gap": "gap",
+        "notComputed": "not calculated"
       }
     }
   },
@@ -14315,7 +15291,8 @@
       },
       "months": "{{n}} months",
       "stale": "Scenario not updated for over 90 days (last update {{date}}).",
-      "indicative": "Indicative scenarios, provided by the organisation. FINCLUDIA calculates no lending score and grants no credit."
+      "indicative": "Indicative scenarios, provided by the organisation. FINCLUDIA calculates no lending score and grants no credit.",
+      "export": "Export the table (CSV)"
     },
     "annotations": {
       "title": "Your annotations",
@@ -14324,7 +15301,16 @@
       "body": "Note",
       "add": "Add the note",
       "saved": "Note added."
-    }
+    },
+    "compare": {
+      "title": "Two months compared",
+      "a": "First month",
+      "b": "Second month",
+      "figure": "Indicator",
+      "gap": "Gap",
+      "none": "Not computed"
+    },
+    "joinedDocument": "Open the joined document"
   },
   "myCohorts": {
     "title": "Courses offered",
@@ -14628,7 +15614,16 @@
     "sessionUpdated": "Session updated.",
     "noParticipant": "No learner has accepted the invitation yet.",
     "present": "present",
-    "attendanceSaved": "Attendance recorded."
+    "attendanceSaved": "Attendance recorded.",
+    "followUpExport": "Export the follow-up (no e-mails)",
+    "followUpDone": "Follow-up exported: one code per participant, no e-mail address.",
+    "evaluations": {
+      "successRate": "Quiz success rate",
+      "gain": "Competence gain (entry test → best quiz)",
+      "points": "points",
+      "underThreshold": "not shown: fewer than {{n}} learners",
+      "none": "not computed: no quiz sat"
+    }
   },
   "fields": {
     "chooseCurrency": "Choose a currency",
@@ -15352,6 +16347,12 @@
       "lift": "Lift the requirement",
       "required": "Supporting piece required on this entry: the closing stays blocked until a validated piece is linked to it.",
       "lifted": "Requirement lifted."
+    },
+    "financingNeed": {
+      "title": "Company contribution and amount left to finance",
+      "contribution": "Company contribution ({{currency}})",
+      "subsidy": "Expected subsidy ({{currency}})",
+      "obtained": "Subsidy obtained"
     }
   },
   "tax": {
@@ -15650,7 +16651,12 @@
     "publicIntro": "The tax, social, customs and banking texts in force or coming, read in their official source and checked by FINCLUDIA before publication.",
     "publicEmpty": "No rule published yet.",
     "publicCta": "In your business space, the watch shows the rules that concern your activity and your wilaya, and tells you of each new one.",
-    "publicCtaButton": "Create my space"
+    "publicCtaButton": "Create my space",
+    "activity": "Activity",
+    "allActivities": "All activities",
+    "everyone": "Concerns every public",
+    "periodFrom": "In force from",
+    "periodTo": "until"
   },
   "adminRegWatch": {
     "title": "Regulatory watch",
@@ -15983,7 +16989,29 @@
     "finish": "My startup is created",
     "confirm": "Your startup becomes operating: its home becomes the management dashboard. Continue?",
     "saved": "Saved.",
-    "created": "Well done, your startup is created!"
+    "created": "Well done, your startup is created!",
+    "stages": {
+      "title": "The four stages of the path",
+      "progress": "{{done}} of {{total}} point(s) done",
+      "milestones": "{{done}} milestone(s) reached out of {{total}}",
+      "notStarted": "Not started: no milestone written yet.",
+      "probleme": {
+        "title": "Define the problem",
+        "hint": "Describe your idea: the problem, for whom, and your solution."
+      },
+      "marche": {
+        "title": "Validate the market",
+        "hint": "Study your market, write then test your hypotheses."
+      },
+      "projet": {
+        "title": "Build the project",
+        "hint": "Draw up your plan and gather the funding."
+      },
+      "execution": {
+        "title": "Steer the execution",
+        "hint": "Follow your milestones in the validation workshop until you reach them."
+      }
+    }
   },
   "safetyReserve": {
     "title": "Safety reserve",
@@ -16793,6 +17821,31 @@
       "justificatif": "Receipt",
       "rh": "Human resources",
       "autre": "Other"
+    },
+    "hold": {
+      "tag": "Legal hold: {{reason}}",
+      "put": "Put under legal hold",
+      "lift": "Lift the hold",
+      "reasonPrompt": "Reason for the legal hold (required)",
+      "lifted": "Hold lifted.",
+      "put_done": "Document held."
+    },
+    "retention": {
+      "title": "Retention periods",
+      "intro": "Each type of document has the period you give it, counted from the document's date. With no period, nothing is deleted. Only a revoked document whose period has ended and which is not held can be deleted for good.",
+      "state": {
+        "a_definir": "Retention: to be defined",
+        "en_cours": "Kept {{years}} years, until {{date}}",
+        "echue": "Retention ended ({{years}} years, since {{date}})"
+      },
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "undefined": "to be defined",
+      "yearsFor": "Years of retention: {{type}}",
+      "saved": "Period saved.",
+      "purge": "Delete for good",
+      "purgeConfirm": "Delete \"{{title}}\" for good? The file is erased; its fingerprint stays in the journal.",
+      "purged": "Document deleted."
     }
   },
   "imports": {
@@ -18033,13 +19086,22 @@
         "dueAt": "Deadline (T)",
         "owner": "Owner",
         "status": "Status",
-        "measure": "Measured value"
+        "measure": "Measured value",
+        "targetMax": "Upper bound",
+        "baseDate": "Date of the base",
+        "measuredAt": "Date of the measure",
+        "measureSource": "Source of the measure",
+        "proofRef": "Proof of the measure",
+        "resources": "Resources",
+        "relevance": "Relevance"
       },
       "smartStatuses": {
         "brouillon": "Draft",
         "valide": "Validated",
         "en_cours": "In progress",
-        "suspendu": "Suspended"
+        "suspendu": "Suspended",
+        "atteint": "Reached",
+        "non_atteint": "Not reached"
       },
       "results": {
         "atteint": "Reached",
@@ -18250,7 +19312,34 @@
           "gap": "Missing financing",
           "surplus": "Financing surplus"
         }
-      }
+      },
+      "smartInterval": "Interval",
+      "planning": {
+        "title": "Calendar and planning dates",
+        "intro": "The working calendar, the revised window, the actual dates with their proof, and the official due date with its source. After the approval the reference windows are frozen: a later date is entered here, in the revised window.",
+        "workDays": "Working days",
+        "holidays": "Days off (YYYY-MM-DD, separated by commas)",
+        "revisedFrom": "Revised window: start",
+        "revisedTo": "Revised window: end",
+        "actualStart": "Actual start",
+        "actualEnd": "Actual end",
+        "proofRef": "Proof of the actual end",
+        "officialDue": "Official due date",
+        "officialSource": "Source of the official due date",
+        "day": {
+          "0": "Sunday",
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday"
+        }
+      },
+      "smartRelative": "Due relative to T0: {{due}}",
+      "smartExpectedProof": "Proof expected: {{proof}}",
+      "libraryNote": "The model fills the file with {{smart}} measurable SMART criteria and {{bmc}} Canvas hypotheses to test: they are proposals to confirm.",
+      "libraryInFrench": "These proposals are in French for now."
     },
     "guide": {
       "intro": "The twelve business models of project management, with their steps, checks, indicators, risks, SWOT, SMART objectives and chronograms, then the full method. Each project file starts from one of these models.",
@@ -18367,7 +19456,8 @@
       "server": "Server error",
       "slow": "Slow answer",
       "client": "Error seen by the user",
-      "network": "No answer (network)"
+      "network": "No answer (network)",
+      "alert": "Alert (error rate or slowness)"
     },
     "cols": {
       "kind": "Type",
@@ -18382,6 +19472,21 @@
       "page": "Screen",
       "message": "Technical message",
       "reference": "Reference"
+    },
+    "metrics": {
+      "title": "Activity measures",
+      "intro": "Answers counted by hour over the last {{count}} hours: server error rate, processing time.",
+      "answers": "Answers",
+      "errorRate": "Server errors",
+      "average": "Average time",
+      "p95": "95% of answers in",
+      "slow": "Answers over 2 s",
+      "recent": "Last {{minutes}} min",
+      "serverErrors": "Server errors",
+      "notComputed": "not computed",
+      "beyond": "over 2 s",
+      "under": "under {{value}} ms",
+      "thresholds": "An alert is recorded among the incidents when, over 15 minutes and at least {{min}} answers, {{errors}}% server errors or {{slow}}% slow answers are reached."
     }
   },
   "fiscalSocial": {
@@ -19823,7 +20928,8 @@
         "target": "Target",
         "measured": "Measured",
         "outcome": "Result",
-        "decision": "Next step"
+        "decision": "Next step",
+        "cost": "Cost"
       },
       "decide": "Decide the next step",
       "add": "Record an interview or an experiment",
@@ -19995,7 +21101,21 @@
     "print": {
       "line": "Report no. {{number}}, version {{version}}",
       "fingerprint": "SHA-256 fingerprint of the snapshot: {{value}}"
-    }
+    },
+    "share": "Share",
+    "shareTitle": "Share this report",
+    "shareRecipient": "Recipient",
+    "shareDays": "Days the link is valid (30 at most)",
+    "shareSend": "Create the link",
+    "shareLink": "Link to pass on (it will not be shown again):",
+    "modulesTitle": "Exports of the other modules",
+    "modules": {
+      "documents": "Invoices and documents",
+      "clients": "Third parties and receivables",
+      "tresorerie": "Cash plan",
+      "coffre": "Index of the document vault"
+    },
+    "dataState": "Accounting data: latest entry"
   },
   "cockpits": {
     "startup": {
@@ -20058,7 +21178,22 @@
       "belowMin": "{{qty}} in stock, minimum {{min}}",
       "stockout": "Stock-out rate: {{rate}} of the tracked items.",
       "simulate": "Prepare a purchase",
-      "sourcesHint": "Click any figure to see how it is obtained (information icon). Amounts in {{currency}}."
+      "sourcesHint": "Click any figure to see how it is obtained (information icon). Amounts in {{currency}}.",
+      "purchase": {
+        "title": "Simulate a purchase",
+        "quantity": "Quantity",
+        "unitCost": "Unit cost ({{currency}})",
+        "days": "Days to pay (0: at once)",
+        "run": "Simulate",
+        "before": "Before",
+        "after": "After",
+        "cash": "Cash",
+        "workingCapital": "Working capital",
+        "amount": "Purchase amount: {{amount}}.",
+        "due": "On the due date, {{date}}, the cash will be {{cash}}.",
+        "rule": "Paid at once, the cash falls by the amount and the working capital rises by the same amount. On credit, the stock and the debt rise together: the working capital does not move and the cash falls on the due date.",
+        "error": "Check the quantity and the unit cost."
+      }
     },
     "trends": {
       "title": "Trends",
@@ -20077,7 +21212,10 @@
       "lines": {
         "encaissements": "Receipts",
         "decaissements": "Payments",
-        "tresorerie": "Cash"
+        "tresorerie": "Cash",
+        "creances": "Receivables",
+        "dettes": "Payables",
+        "echu": "Overdue"
       },
       "state": {
         "up": "up",
@@ -20089,7 +21227,11 @@
         "within": "within budget"
       },
       "noBudget": "No budget entered",
-      "cashBasis": "Cash-basis figures, like the dashboards. A comparison is given only when both periods have data."
+      "cashBasis": "Cash-basis figures, like the dashboards. A comparison is given only when both periods have data.",
+      "monthly": {
+        "title": "Month by month",
+        "month": "Month"
+      }
     }
   },
   "profitability": {
@@ -20131,7 +21273,27 @@
     },
     "save": "Save",
     "saved": "Service saved.",
-    "removed": "Service removed."
+    "removed": "Service removed.",
+    "hourly": {
+      "title": "Occupancy rate and minimum rate",
+      "hint": "For the chosen period, declare your available hours, your fixed costs and the contribution you aim for. Nothing is assumed: without these values the result stays unavailable.",
+      "availableHours": "Hours available in the period",
+      "fixedCosts": "Fixed costs of the period ({{currency}})",
+      "contribution": "Target contribution ({{currency}})",
+      "billed": "Hours billed",
+      "occupancy": "Billable occupancy rate",
+      "minimumRate": "Minimum break-even hourly rate",
+      "actualRate": "Hourly rate actually billed",
+      "needHours": "Unavailable: enter your available hours and the time of each service.",
+      "underMinimum": "Your billed hourly rate is below the minimum break-even rate.",
+      "reason": {
+        "noHours": "Unavailable: no service has its time entered.",
+        "hoursPartial": "Unavailable: some billed services have no time entered.",
+        "costsMissing": "Unavailable: not every service has its direct cost entered.",
+        "inputsMissing": "Unavailable: enter your fixed costs and the target contribution (0 is a valid value).",
+        "notComputable": "Unavailable with these values."
+      }
+    }
   },
   "practice": {
     "title": "Set up my practice",
@@ -20192,6 +21354,206 @@
     "shortfallNote": "Your reserve does not cover the peak need: {{amount}} is missing (own funds, a postponed purchase or financing for you to find).",
     "curveTitle": "Cash week by week",
     "week": "Week {{n}} (day {{day}})",
-    "disclaimer": "Simulation on the figures you give: the purchase price and the costs are counted as paid on the first day. It promises no financing."
+    "disclaimer": "Simulation on the figures you give: the purchase price and the costs are counted as paid on the first day. It promises no financing.",
+    "start": {
+      "label": "Start from an operation already entered",
+      "none": "None: I enter the amounts",
+      "filled": "Amounts taken from operation {{reference}} (goods and other costs, in your currency): check them, add the expected sales.",
+      "nothing": "This operation has no cost entered yet: nothing is taken.",
+      "noRate": "{{count}} cost(s) with no exchange rate: that part is not taken."
+    },
+    "export": "Export the curve (CSV)",
+    "csv": {
+      "week": "Week",
+      "day": "Day",
+      "balance": "Balance"
+    }
+  },
+  "salesMeasures": {
+    "title": "Sales measures",
+    "asOf": "Balances and rates at {{date}}; turnover and collections: {{period}}.",
+    "allTime": "since the first invoice",
+    "periodRange": "from {{from}} to {{to}}",
+    "labels": {
+      "caNet": "Net turnover (excluding tax, credit notes deducted)",
+      "creancesOuvertes": "Open receivables",
+      "encaissements": "Confirmed collections (refunds deducted)",
+      "tauxImpayeEchu": "Unpaid share of invoices due",
+      "tauxRecouvrement": "Recovery of invoices due",
+      "retardMax": "Longest delay"
+    },
+    "lateList": "Late invoices",
+    "invoiceLate": "{{days}} late",
+    "invoiceRecovered": "Recovered: {{rate}}",
+    "reasons": {
+      "noInvoice": "No invoice issued.",
+      "noPayment": "No payment recorded in the period.",
+      "noDueInvoice": "No invoice has reached its due date: not applicable.",
+      "noDueDate": "Invoice without a due date: the delay cannot be computed.",
+      "noOpenInvoice": "No open invoice.",
+      "noEntry": "No validated entry.",
+      "noAutoEntry": "No automatic entry.",
+      "noImport": "No chart of accounts imported.",
+      "noCheck": "No reconciliation recorded.",
+      "noAnomaly": "No anomaly found.",
+      "noLine": "Entry without a line.",
+      "noStartDate": "No entry date.",
+      "notStarted": "Entry still to come.",
+      "noRequirement": "No required skill for this position.",
+      "noTraining": "No training enrolled."
+    },
+    "invoiceCollected": "Collected: {{amount}}",
+    "invoiceUnpaid": "unpaid once due: {{rate}}"
+  },
+  "ledgerMeasures": {
+    "title": "Checks of the entries",
+    "balanced": "Balanced",
+    "noGap": "No gap",
+    "entriesCount_one": "{{count}} validated entry",
+    "entriesCount_other": "{{count}} validated entries",
+    "autoDetail": "{{count}} automatic entries · {{doubles}} duplicated event",
+    "checkDetail": "Latest reconciliation: account {{account}}, at {{date}}",
+    "firmCorrection": "Anomalies corrected: {{rate}} ({{closed}} of {{found}} found by the controls).",
+    "dossierCorrection": "Corrected: {{rate}}",
+    "labels": {
+      "equilibre": "Balance of the validated entries (debits − credits)",
+      "unbalanced": "Unbalanced entries",
+      "automatiques": "Automatic entries (debits − credits)",
+      "couverture": "Imported accounts linked to the chart",
+      "rapprochement": "Reconciliation gap (bank − books)"
+    }
+  },
+  "adminRegVersions": {
+    "title": "Versioned regulatory values",
+    "intro": "Each regulatory value is a dated version that goes through four steps: project, legal review, approval, publication. Nothing applies before publication; a published version can be rolled back with a reason, and the previous one applies again.",
+    "show": "See the versions",
+    "hide": "Hide",
+    "inForce": "Value in force today: {{value}}",
+    "none": "none (not computed)",
+    "noVersion": "No version yet.",
+    "versionLine": "Version {{version}}, in force from {{date}}",
+    "single": "validated by a single person",
+    "officialText": "Official text: {{ref}}",
+    "source": "Source",
+    "people": "Written by {{author}} · reviewed by {{reviewer}} · approved by {{approver}} · published by {{publisher}}",
+    "rejected": "Rejected: {{reason}}",
+    "rolledBack": "Rolled back: {{reason}}",
+    "comment": "Comment (a reason is required to reject or roll back)",
+    "newTitle": "New version (project)",
+    "value": {
+      "rate": "Rate (decimal, 0.005 for 0.5 %)",
+      "amount": "Amount (DZD)",
+      "text": "Rule"
+    },
+    "effectiveFrom": "Date of effect",
+    "sourceRef": "Reference of the official text (Official Journal, order…)",
+    "sourceUrl": "Link to the source",
+    "note": "Note",
+    "create": "Save the project",
+    "statuses": {
+      "draft": "Project",
+      "review": "Under legal review",
+      "reviewed": "Reviewed",
+      "approved": "Approved",
+      "published": "Published",
+      "rejected": "Rejected",
+      "rolled_back": "Rolled back"
+    },
+    "steps": {
+      "submit": "Send to legal review",
+      "review": "Validate the legal review",
+      "approve": "Approve",
+      "publish": "Publish",
+      "reject": "Reject",
+      "rollback": "Roll back"
+    },
+    "errors": {
+      "sameAsAuthor": "The legal review must be made by someone other than the author.",
+      "sameAsReviewer": "The approval must be given by a third person.",
+      "reasonRequired": "Give the reason (at least 5 characters).",
+      "wrongStatus": "This step is not open for this version.",
+      "versionConflict": "Someone has just moved this version: reload.",
+      "invalidValue": "This value is not valid for this parameter."
+    }
+  },
+  "hrMeasures": {
+    "requirementsTitle": "Skills required by position",
+    "requirementsIntro": "For each position, give the expected skills, the required level and their weight. Each employee's coverage and competence index follow; without a requirement, nothing is computed.",
+    "noRequirement": "No required skill is given yet.",
+    "requirementLine": "{{skill}} ({{level}}, weight {{weight}})",
+    "removeRequirement": "Remove {{skill}} from the position {{position}}",
+    "position": "Position",
+    "requiredLevel": "Required level",
+    "weight": "Weight",
+    "addRequirement": "Add to the position",
+    "noRequirementFor": "No required skill for this position: coverage not computed.",
+    "coverageLine": "Position coverage: {{rate}} ({{compliant}} of {{required}}) · competence index: {{index}}",
+    "missing": "to strengthen: {{list}}",
+    "trainingCompletion": "Trainings completed: {{rate}} ({{done}} of {{enrolled}}, cancelled ones excluded).",
+    "seniority": "Seniority: {{years}} year(s) and {{months}} month(s) ({{days}} days)."
+  },
+  "freshness": {
+    "today": "today",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "noGap": "no gap",
+    "gap": "gap of {{amount}}",
+    "bankGapLabel": "Gap of the latest reconciliation:",
+    "sourceChecked": "Source checked {{when}} against the official text.",
+    "sourceUnknown": "Source never checked against the official text.",
+    "sourceStale_one": "Check overdue: it is due every {{count}} day.",
+    "sourceStale_other": "Check overdue: it is due every {{count}} days.",
+    "progress": "Progress of your formalities: {{rate}} ({{done}} done of {{due}} due).",
+    "progressNotice": "This is neither a regulatory validation nor a guarantee of compliance.",
+    "reasons": {
+      "neverCollected": "never collected",
+      "future": "date still to come",
+      "neverChecked": "never checked",
+      "noStepDue": "No formality is due yet.",
+      "noCheck": "No reconciliation recorded."
+    }
+  },
+  "prodMeasures": {
+    "materialYield": "Material yield (good quantity ÷ material consumed)",
+    "executionDelay": "Execution delay index (overdue unfinished orders ÷ orders due in the month)",
+    "reasons": {
+      "notDone": "No finished order in the period.",
+      "noConsumption": "No material consumption recorded.",
+      "unitsDiffer": "The units are not comparable (product and materials in different units).",
+      "noDueOrder": "No order fell due in the period."
+    }
+  },
+  "budgetMeasures": {
+    "title": "Budget measures",
+    "variationMonth": "Budget variation for {{month}} (revised − initial)",
+    "variationYear": "Budget variation for {{year}} (revised − initial)",
+    "landing": "Landing gap {{year}} (year-end forecast − initial budget)",
+    "landingNote": "Forecast = real spending of the months already over + revised budget of the current and coming months.",
+    "leftOut": "{{count}} line(s) with no known initial amount left out.",
+    "reasons": {
+      "noBudget": "No budget entered for this period.",
+      "noInitial": "The initial amount is not known: these lines were revised before it was kept."
+    }
+  },
+  "progressionMeasures": {
+    "title": "Progress of management capabilities",
+    "period": "Over the last 12 months, from {{from}} to {{to}}.",
+    "labels": {
+      "discipline": "Discipline (monthly closings done ÷ due)",
+      "actions": "Actions (finished on time ÷ due)",
+      "projets": "Projects (accepted milestones ÷ planned milestones)",
+      "finance": "Finance (objectives reached ÷ due)"
+    },
+    "counts": {
+      "discipline": "{{done}} closing(s) done out of {{due}} due",
+      "actions": "{{done}} action(s) finished on time out of {{due}} due",
+      "projets": "{{done}} milestone(s) accepted out of {{due}} planned"
+    },
+    "reasons": {
+      "noClosingDue": "No month over to close since the organisation was created.",
+      "noActionDue": "No action fell due in the period.",
+      "noMilestoneDue": "No project milestone planned in the period.",
+      "noObjectiveDefinition": "The financial objectives due are not defined for this profile: to be specified."
+    }
   }
 }

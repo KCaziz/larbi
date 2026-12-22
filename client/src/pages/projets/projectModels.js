@@ -8,7 +8,15 @@ const MODEL_FILES = {
   en: () => import('../../data/projects/gp.en.json'),
   ar: () => import('../../data/projects/gp.ar.json'),
 };
-export const loadProjectModels = (language) => MODEL_FILES[contentLang(language)]().then((module) => module.default);
+// V2-K (2026-12-23): the library of each model from the client's workbook — 34 SMART criteria, 108 BMC hypotheses, 48
+// SWOT factors — in French for every language (it is not translated yet); attached to its model as `library`.
+const loadLibrary = () => import('../../data/projects/library.json').then((module) => module.default.models);
+export const loadProjectModels = (language) =>
+  Promise.all([MODEL_FILES[contentLang(language)]().then((module) => module.default), loadLibrary()]).then(([data, library]) => ({
+    ...data,
+    models: data.models.map((m) => ({ ...m, library: library[m.id] ?? null })),
+    libraryInFrench: contentLang(language) !== 'fr',
+  }));
 
 export const DOSSIER_TOOLS = ['etapes', 'checklist', 'swot', 'smart', 'bmc', 'chronogramme', 'indicateurs', 'previsionnel'];
 // test.txt B2: the state of a step of the model; « désactiver avec motif » — a step without object says why.
@@ -36,14 +44,14 @@ export const SPACE_TOOLS = { jalons: 'jalons', couts: 'couts', risques: 'risques
 export const PROJECT_TOOLS = [...DOSSIER_TOOLS, ...Object.keys(SPACE_TOOLS)];
 export const PROJECT_MODES = ['essentiel', 'structure', 'avance'];
 export const BMC_BLOCKS = ['segments', 'valeur', 'canaux', 'relations', 'revenus', 'ressources', 'activites', 'partenaires', 'couts'];
-export const SMART_STATUSES = ['brouillon', 'valide', 'en_cours', 'suspendu'];
+export const SMART_STATUSES = ['brouillon', 'valide', 'en_cours', 'atteint', 'non_atteint', 'suspendu'];
 export const CHRONO_STATUSES = ['a_faire', 'en_cours', 'bloque', 'fait'];
 
 /** « Données absentes : non mesurable, jamais 0 par défaut. » */
 export function smartResult(objective) {
   const { measure, target } = objective;
   if (measure === null || measure === undefined || target === null || target === undefined) return 'non_mesurable';
-  const ok = objective.operator === '<=' ? measure <= target : objective.operator === '=' ? measure === target : measure >= target;
+  const ok = objective.operator === '<=' ? measure <= target : objective.operator === '<' ? measure < target : objective.operator === '>' ? measure > target : objective.operator === '=' ? measure === target : objective.operator === 'between' ? measure >= target && measure <= (objective.targetMax ?? target) : measure >= target;
   return ok ? 'atteint' : 'non_atteint';
 }
 
@@ -61,13 +69,40 @@ export const newId = (prefix) => `${prefix}${Date.now().toString(36).slice(-4)}$
 /** A project's own copy of a model: everything is a proposal the person confirms, changes or removes. */
 export function dossierFromModel(model, mode, tools) {
   const plan = model.plan ?? {};
-  const swot = Object.entries(plan.swot ?? {}).flatMap(([category, labels]) => labels.map((label, i) => ({ id: `${category}${i + 1}`, category, label: label.slice(0, 300), proof: null, impact: 3, urgency: 3, confirmed: false })));
+  const library = model.library ?? null;
+  // V2-K: the model's own SWOT (translated, more complete) comes first; the library's factors fill a model without one.
+  const seen = {};
+  const fromLibrary = (library?.swot ?? []).map((f) => {
+    seen[f.categorie] = (seen[f.categorie] ?? 0) + 1;
+    return { id: `${f.categorie}${seen[f.categorie]}`, category: f.categorie, label: f.facteur.slice(0, 300), proof: null, impact: 3, urgency: 3, confirmed: false, proposed: true };
+  });
+  const ownSwot = Object.entries(plan.swot ?? {}).flatMap(([category, labels]) => labels.map((label, i) => ({ id: `${category}${i + 1}`, category, label: label.slice(0, 300), proof: null, impact: 3, urgency: 3, confirmed: false })));
+  const swot = ownSwot.length ? ownSwot : fromLibrary;
   const strategies = (plan.tows ?? '')
     .split(/[.;]\s*(?=(?:SO|WO|ST|WT) :)/)
     .map((part) => part.trim().match(/^(SO|WO|ST|WT) :\s*(.+?)\.?$/))
     .filter(Boolean)
     .map((m, i) => ({ id: `${m[1]}${i + 1}`, kind: m[1], label: m[2].slice(0, 300) }));
-  const smart = (plan.objectives ?? []).map((o) => ({ id: o.id, label: o.text.slice(0, 400), indicator: null, base: null, target: null, operator: '>=', unit: null, dueAt: null, owner: null, status: 'brouillon', measure: null }));
+  // V2-K: the measurable criteria of the model's library when it has them (a draft the person confirms); a criterion
+  // without an operator gets « ≤ » for a target of 0 and « ≥ » otherwise, still a draft to check.
+  const smart = library?.smart?.length
+    ? library.smart.map((c, i, all) => ({
+        // O1 for the first criterion of objective O1, then O1-2, O1-3 (the workbook code stays in the indicator's proof).
+        id: (() => { const n = all.slice(0, i + 1).filter((x) => x.objectif === c.objectif).length; return (n === 1 ? c.objectif : `${c.objectif}-${n}`).slice(0, 12); })(),
+        label: `${c.objectif} · ${c.resultat}${c.condition ? ` (${c.condition})` : ''}`.slice(0, 400),
+        indicator: c.resultat.slice(0, 200),
+        base: c.base,
+        target: c.cible,
+        operator: c.operateur ?? (c.cible === 0 ? '<=' : '>='),
+        unit: c.unite ? c.unite.slice(0, 30) : null,
+        dueAt: null,
+        dueRelative: /^[SM]\d{1,3}$/.test(c.echeance ?? '') ? c.echeance : null,
+        expectedProof: c.preuve ? c.preuve.slice(0, 200) : null,
+        owner: null,
+        status: 'brouillon',
+        measure: null,
+      }))
+    : (plan.objectives ?? []).map((o) => ({ id: o.id, label: o.text.slice(0, 400), indicator: null, base: null, target: null, operator: '>=', unit: null, dueAt: null, owner: null, status: 'brouillon', measure: null }));
   const items = (plan.activities ?? []).map((a) => {
     const on = a.windows.map((w, i) => (w ? i + 1 : null)).filter(Boolean);
     return { id: a.id, label: a.label.slice(0, 200), from: on[0] ?? 1, to: on[on.length - 1] ?? 1, prereq: a.prereq && a.prereq !== '—' ? a.prereq.slice(0, 200) : null, owner: a.owner ? a.owner.slice(0, 200) : null, status: 'a_faire' };
@@ -79,7 +114,8 @@ export function dossierFromModel(model, mode, tools) {
     swot,
     strategies,
     smart,
-    bmc: Object.fromEntries(BMC_BLOCKS.map((key) => [key, ''])),
+    // V2-K: each block starts with the model's hypotheses to test, and the proof each one expects.
+    bmc: Object.fromEntries(BMC_BLOCKS.map((key) => [key, (library?.bmc ?? []).filter((h) => h.bloc === key).map((h) => `${h.hypothese} (à tester : ${h.test})`).join('\n').slice(0, 1000)])),
     chrono: { startAt: null, unit: plan.unit === 'M' ? 'mois' : 'semaine', items },
     // test.txt B2: the steps are followed once, in « Étapes » with their compartment; the checklist keeps the
     // model's controls (« ne pas créer un second suivi pour la même action »).

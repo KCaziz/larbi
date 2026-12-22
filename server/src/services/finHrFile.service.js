@@ -1,4 +1,5 @@
 import { HttpError } from '../utils/httpError.js';
+import { openSecret, sealSecret } from '../utils/secretBox.js';
 import { journal } from './finOrganization.service.js';
 import { hrIndicators, leaveBalance } from './finLotG.service.js';
 import { PAYROLL_CALENDAR } from '../constants/finEmployerRules.js';
@@ -78,6 +79,24 @@ export async function saveEmployerFile(prisma, ctx, body) {
 
 // ---- 02 the individual file -----------------------------------------------------------------
 
+// R60-6 (SRV-0011, 0035, 0099, 0124, 0148): the bank details (RIB) and the social security number are stored encrypted
+// (AES-256-GCM, utils/secretBox.js) and read back only for those who read the payroll. A value stored before this change is
+// read as it is and encrypted at its next write.
+export const openRib = (employee) => openSecret(employee?.dossier?.rib ?? null) ?? null;
+export const sealSocialNumber = (data) => (typeof data.socialNumber === 'string' && data.socialNumber ? { ...data, socialNumber: sealSecret(data.socialNumber) } : data);
+export const openSocialNumber = (employee) => openSecret(employee?.socialNumber ?? null) ?? null;
+
+/** What leaves the API of an employee row: the salary, the social number and the bank details only for payroll readers. */
+export function employeeOut(employee, ctx) {
+  const pay = ctx.permissions.includes('payroll.read');
+  return {
+    ...employee,
+    baseSalary: pay ? employee.baseSalary : undefined,
+    socialNumber: pay ? openSocialNumber(employee) : undefined,
+    dossier: dossierView(employee, ctx),
+  };
+}
+
 /** The alerts of one employee's file (complement 3, 02 and 08). Never blocking. */
 export function dossierAlerts(employee, others = []) {
   const d = employee.dossier ?? {};
@@ -87,7 +106,8 @@ export function dossierAlerts(employee, others = []) {
   if (d.affiliatedAt && !d.affiliationProof) alerts.push('affiliationProof');
   if (!employee.endedAt && INTEGRATION.some((k) => !d[k])) alerts.push('integration');
   if (d.trialEndsAt && new Date(d.trialEndsAt) < new Date(employee.startedAt)) alerts.push('trialDates');
-  if (d.rib && others.some((o) => o.id !== employee.id && o.dossier?.rib === d.rib)) alerts.push('ribDuplicate');
+  const rib = openRib(employee);
+  if (rib && others.some((o) => o.id !== employee.id && openRib(o) === rib)) alerts.push('ribDuplicate');
   if (employee.endedAt && DEPARTURE.some((k) => !d[k])) alerts.push('departure');
   return alerts;
 }
@@ -96,7 +116,7 @@ export function dossierAlerts(employee, others = []) {
 export function dossierView(employee, ctx) {
   const d = employee.dossier ?? {};
   const pay = ctx.permissions.includes('payroll.read');
-  const rib = pay ? d.rib ?? null : undefined;
+  const rib = pay ? openRib(employee) : undefined;
   // The contract history: the salary's values stay with those who read the payroll.
   const historique = (d.historique ?? []).map((h) => ({ ...h, changes: h.changes.map((c) => (c.field === 'baseSalary' && !pay ? { field: c.field } : c)) }));
   return { ...Object.fromEntries(DOSSIER_FIELDS.map((k) => [k, d[k] ?? null])), rib, historique };
@@ -120,7 +140,7 @@ export function mergeDossier(employee, patch, ctx) {
   for (const [k, v] of Object.entries(patch)) {
     if (k === 'historique') continue;
     if (v === null || v === '') delete next[k];
-    else next[k] = v;
+    else next[k] = k === 'rib' ? sealSecret(v) : v;
   }
   return next;
 }

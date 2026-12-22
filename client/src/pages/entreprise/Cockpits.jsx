@@ -7,6 +7,8 @@ import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import FigureCard from '../../components/fincludia/FigureCard.jsx';
+import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { toMinorUnits } from '../../lib/money.js';
 import './Watch.css';
 
 // R56-14 — ECR-0052 « Cockpit de la start-up », ECR-0264 « Tableau de pilotage ERP », ECR-0324 « Rapports et tendances ».
@@ -16,7 +18,7 @@ import './Watch.css';
 const STATE_ICON = { up: TrendingUp, down: TrendingDown, steady: Minus };
 
 function useCockpit(query = '') {
-  return useApi(`/fin/entreprise/cockpit${query}`, { keep: true });
+  return useApi(`/fin/entreprise/cockpit?${query.slice(1)}`, { keep: true });
 }
 
 /** ECR-0052: cash, runway, paying clients, milestones, hypotheses and the quality of the proof. */
@@ -218,15 +220,93 @@ export function ErpCockpit({ currency, onOpen = null }) {
             </ul>
           )}
           {e.reappro.tauxRupture !== null && e.reappro.tauxRupture !== undefined && <p className="inv-muted">{t('cockpits.erp.stockout', { rate: formatRatio(i18n.language, e.reappro.tauxRupture / 100) })}</p>}
-          {onOpen && (
-            <Button type="button" variant="secondary" onClick={() => onOpen('purchasing')}>
-              {t('cockpits.erp.simulate')}
-            </Button>
-          )}
+          <PurchaseSimulation currency={currency} onOpen={onOpen} />
         </>
       )}
       <p className="inv-muted">{t('cockpits.erp.sourcesHint', { currency })}</p>
     </section>
+  );
+}
+
+/** R60-15 (ECR-0264): what a purchase does to the cash and to the working capital, before it is made. */
+function PurchaseSimulation({ currency, onOpen }) {
+  const { t, i18n } = useTranslation();
+  const [form, setForm] = useState({ quantite: '', cout: '', delai: '' });
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const money = (v) => (v === null ? t('fincludia.notComputed') : formatAmount(i18n.language, v, currency));
+  return (
+    <form
+      className="business-form"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError(null);
+        try {
+          const cost = toMinorUnits(form.cout, currency, { allowZero: true });
+          if (cost === null || cost === undefined) throw new Error('amount');
+          setResult(await api.post('/fin/entreprise/cockpit/simulation-achat', { quantite: Number(form.quantite.replace(',', '.')), coutUnitaire: cost, ...(form.delai ? { delaiJours: Number(form.delai) } : {}) }));
+        } catch {
+          setResult(null);
+          setError(t('cockpits.erp.purchase.error'));
+        }
+      }}
+    >
+      <h3>{t('cockpits.erp.purchase.title')}</h3>
+      <div className="business-form-row">
+        <label>
+          {fieldLabel(t('cockpits.erp.purchase.quantity'))}
+          <input inputMode="decimal" value={form.quantite} onChange={set('quantite')} required />
+        </label>
+        <label>
+          {fieldLabel(t('cockpits.erp.purchase.unitCost', { currency }))}
+          <input inputMode="decimal" value={form.cout} onChange={set('cout')} required />
+        </label>
+        <label>
+          {fieldLabel(t('cockpits.erp.purchase.days'))}
+          <input type="number" min="0" max="365" value={form.delai} onChange={set('delai')} />
+        </label>
+      </div>
+      <Button type="submit" variant="secondary">
+        {t('cockpits.erp.purchase.run')}
+      </Button>
+      {onOpen && (
+        <Button type="button" variant="ghost" onClick={() => onOpen('purchasing')}>
+          {t('cockpits.erp.simulate')}
+        </Button>
+      )}
+      {error && <p className="form-error">{error}</p>}
+      {result && (
+        <div className="pilot-table-wrap">
+          <table className="pilot-table">
+            <thead>
+              <tr>
+                <th scope="col"> </th>
+                <th scope="col">{t('cockpits.erp.purchase.before')}</th>
+                <th scope="col">{t('cockpits.erp.purchase.after')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{t('cockpits.erp.purchase.cash')}</th>
+                <td>{money(result.tresorerie.avant)}</td>
+                <td>{money(result.tresorerie.apres)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{t('cockpits.erp.purchase.workingCapital')}</th>
+                <td>{money(result.bfr.avant)}</td>
+                <td>{money(result.bfr.apres)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="inv-muted">
+            {t('cockpits.erp.purchase.amount', { amount: money(result.montant) })}
+            {result.echeance && ` ${t('cockpits.erp.purchase.due', { date: formatDate(i18n.language, result.echeance), cash: money(result.tresorerie.apresEcheance) })}`}
+          </p>
+          <p className="inv-muted">{t('cockpits.erp.purchase.rule')}</p>
+        </div>
+      )}
+    </form>
   );
 }
 
@@ -294,6 +374,33 @@ export function TrendsSection({ currency }) {
           </tbody>
         </table>
       </div>
+      {d.mensuel?.length > 0 && (
+        <>
+          <h3>{t('cockpits.trends.monthly.title')}</h3>
+          <div className="pilot-table-wrap">
+            <table className="pilot-table">
+              <thead>
+                <tr>
+                  <th>{t('cockpits.trends.monthly.month')}</th>
+                  {['encaissements', 'decaissements', 'tresorerie'].map((k) => (
+                    <th key={k}>{t(`cockpits.trends.lines.${k}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {d.mensuel.map((m) => (
+                  <tr key={m.mois}>
+                    <th scope="row">{m.mois}</th>
+                    {['encaissements', 'decaissements', 'tresorerie'].map((k) => (
+                      <td key={k}>{m[k] === null ? t('fincludia.notComputed') : formatAmount(i18n.language, m[k], currency)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       <p className="inv-muted">{t('cockpits.trends.cashBasis')}</p>
     </section>
   );

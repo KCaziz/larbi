@@ -151,3 +151,47 @@ describe('ECR-0071 — decisions and experiments', () => {
     assert.equal((await call('GET', '')).status, 200);
   });
 });
+
+describe('ECR-0056 — notification of the result of a test (R60-2)', () => {
+  test('the first result of a test tells the founders whether the criterion is reached; a test with no target tells nothing', async () => {
+    const { owner, call, as } = await setUp();
+    const user = await t.adult();
+    const invited = await t.request('POST', '/fin/entreprise/membres', { user: owner, headers: as, json: { email: user.email, role: 'finance_manager' } });
+    assert.equal(invited.status, 201, JSON.stringify(invited.body).slice(0, 200));
+    await t.request('POST', `/fin/entreprise/invitations/${invited.body.membre.id}/accepter`, { user });
+    const other = { user, call: (method, path, json) => call(method, path, json, user) };
+    const made = await other.call('POST', '/experiments', { method: 'entretien', participants: 15, criterion: '10 sur 15 confirment', target: 10, heldAt: '2026-12-10' });
+    assert.equal(made.status, 201, JSON.stringify(made.body).slice(0, 200));
+    const notes = () => t.prisma.finNotification.findMany({ where: { userId: owner.id, type: 'experiment_result' } });
+    assert.equal((await notes()).length, 0, 'no result yet: nothing to tell');
+    const id = made.body.experience?.id ?? made.body.id;
+    assert.ok(id, JSON.stringify(made.body).slice(0, 200));
+    assert.equal((await other.call('PUT', `/experiments/${id}`, { measured: 12 })).status, 204);
+    const sent = await notes();
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].params.reached, true);
+    assert.equal((await t.prisma.finNotification.count({ where: { userId: other.user.id, type: 'experiment_result' } })), 0, 'the person who recorded it is not told');
+    const free = await other.call('POST', '/experiments', { method: 'enquete', participants: 20, criterion: 'Intérêt exprimé', measured: 5, heldAt: '2026-12-10' });
+    assert.equal(free.status, 201);
+    assert.equal((await notes()).length, 1, 'no target: nothing to compare');
+  });
+});
+
+describe('ECR-0071 — jalon non atteint : notification', () => {
+  test('a decision tied to a late milestone notifies the owner once; a future or reached milestone sends nothing', async () => {
+    const { owner, call, as } = await setUp();
+    const manager = await t.adult();
+    const businessId = as['X-Organisation'];
+    await t.prisma.finOrganizationMember.create({ data: { businessId, userId: manager.id, email: manager.email, role: 'finance_manager', status: 'active', acceptedAt: new Date() } });
+    const milestone = (label, dueDate) => t.request('POST', '/fin/entreprise/validation/jalons', { user: owner, headers: as, json: { label, dueDate } });
+    const late = (await milestone('10 clients payants', '2020-01-31')).body.jalon;
+    const future = (await milestone('100 clients payants', '2099-01-31')).body.jalon;
+    assert.equal((await call('POST', '/decisions', { decision: 'Lancer une campagne', owner: 'Sara', milestoneId: future.id })).status, 201);
+    assert.equal(await t.prisma.finNotification.count({ where: { userId: manager.id, type: 'milestone_missed' } }), 0, 'a milestone still ahead sends nothing');
+    assert.equal((await call('POST', '/decisions', { decision: 'Recruter un commercial', owner: 'Amine', milestoneId: late.id })).status, 201);
+    const got = await t.prisma.finNotification.findMany({ where: { userId: manager.id, type: 'milestone_missed' } });
+    assert.equal(got.length, 1);
+    assert.equal(got[0].params.date, '2020-01-31');
+    assert.equal(await t.prisma.finNotification.count({ where: { userId: owner.id, type: 'milestone_missed' } }), 0, 'the person who records it is not told');
+  });
+});

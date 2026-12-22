@@ -11,6 +11,7 @@ import AmountField from '../../components/fincludia/AmountField.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import ProductionMeasure from './ProductionMeasures.jsx';
 
 // Lot P, 2nd part (2026-12-06, public_cible 07_PMI): the month of the plant — capacity (ECR-0114/0236),
 // stops and maintenance (ECR-0240), non-quality (ECR-0116), material variances (ECR-0118), industrial
@@ -110,6 +111,8 @@ function Consolidated({ data, money }) {
           </li>
         ))}
       </ul>
+      <ProductionMeasure id="materialYield" label={t('prodMeasures.materialYield')} answer={data.mesures?.rendementMatiere} />
+      <ProductionMeasure id="executionDelay" label={t('prodMeasures.executionDelay')} answer={data.mesures?.retardExecution} />
       <p className="fin-hint">{t('business.prod.steer.netCashNotComputed')}</p>
     </>
   );
@@ -143,6 +146,7 @@ function CapacityPart({ data, month, canWrite, after }) {
         <Gauge size={18} aria-hidden="true" /> {t('business.prod.steer.capacity.title')}
       </h2>
       <p className="business-blocked-intro">{t('business.prod.steer.capacity.intro')}</p>
+      <ProductionMeasure id="executionDelay" label={t('prodMeasures.executionDelay')} answer={data.mesures?.retardExecution} />
       {rows.length === 0 ? (
         <p className="business-empty">{t('business.prod.steer.capacity.empty')}</p>
       ) : (
@@ -448,6 +452,7 @@ function NonQualityPart({ data, month, canWrite, after, money, currency }) {
         <AlertTriangle size={18} aria-hidden="true" /> {t('business.prod.steer.nq.title')}
       </h2>
       <p className="business-blocked-intro">{t('business.prod.steer.nq.intro')}</p>
+      <ProductionMeasure id="materialYield" label={t('prodMeasures.materialYield')} answer={data.mesures?.rendementMatiere} />
       <ul className="prod-kpis">
         <li>
           <span>{q.sourceRebut === 'saisi' ? t('business.prod.steer.nq.scrapTyped') : t('business.prod.steer.nq.scrap')}</span>

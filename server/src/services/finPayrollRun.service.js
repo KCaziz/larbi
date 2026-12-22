@@ -5,6 +5,7 @@ import { checkVersion, journal } from './finOrganization.service.js';
 import { declarations, employerRules, payslip, sumSlips } from './finPayrollEngine.js';
 import { OVERTIME } from '../constants/finEmployerRules.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { openSocialNumber, sealSocialNumber } from './finHrFile.service.js';
 
 /**
  * P13-05, lot G, second part — payroll (ECR-0265 to 0271), on default rules
@@ -138,7 +139,7 @@ export async function payrollOverview(prisma, ctx) {
     select: { id: true, fullName: true, position: true, employeeNumber: true, socialNumber: true, userId: true, baseSalary: true, partTime: true, startedAt: true, endedAt: true, version: true },
   });
   return {
-    salaries: staff.map(({ userId, ...e }) => ({ ...e, acces: Boolean(userId) })),
+    salaries: staff.map(({ userId, ...e }) => ({ ...e, socialNumber: openSocialNumber(e), acces: Boolean(userId) })),
     regles: { ...rulesSnapshot(rules), provisoire: rules.paieProvisoire },
     lots: views,
     masse12mois: computed('E043', kept.length ? total : null, { inputs: { mois: kept.length }, currency, warnings: rules.paieProvisoire ? [PROVISIONAL] : [] }),
@@ -165,6 +166,8 @@ async function findRun(prisma, ctx, id) {
 export async function getRun(prisma, ctx, id) {
   const run = await findRun(prisma, ctx, id);
   const previous = await prisma.finPayrollRun.findFirst({ where: { businessId: ctx.business.id, period: { lt: run.period }, status: { not: 'draft' } }, orderBy: { period: 'desc' }, include: runInclude });
+  // R60-6 (SRV-0035): every opening of a month's bulletins is kept in the journal (who read whose pay, when).
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.read', objectType: 'payrollRun', objectId: id, details: { period: run.period } });
   return runView(run, ctx, previous);
 }
 
@@ -255,9 +258,9 @@ export async function setConditions(prisma, ctx, id, body, ifMatch) {
   if (!employee) throw new HttpError(404, 'Employee not found', { reason: 'employeeNotFound' });
   checkVersion(employee, ifMatch);
   return prisma.$transaction(async (tx) => {
-    const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...body, version: { increment: 1 } } });
+    const updated = await tx.finBusinessEmployee.update({ where: { id }, data: { ...sealSocialNumber(body), version: { increment: 1 } } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.conditions', objectType: 'employee', objectId: id, details: { fields: Object.keys(body) } });
-    return updated;
+    return { ...updated, socialNumber: openSocialNumber(updated) };
   });
 }
 
@@ -303,7 +306,7 @@ export async function annualStatement(prisma, ctx, year) {
   const rows = new Map();
   for (const run of runs) {
     for (const s of run.slips) {
-      const row = rows.get(s.employeeId) ?? { nom: s.employee.fullName, matricule: s.employee.employeeNumber ?? '', secu: s.employee.socialNumber ?? '', mois: 0, brut: 0, assiette: 0, cotisations: 0, imposable: 0, irg: 0, net: 0 };
+      const row = rows.get(s.employeeId) ?? { nom: s.employee.fullName, matricule: s.employee.employeeNumber ?? '', secu: openSocialNumber(s.employee) ?? '', mois: 0, brut: 0, assiette: 0, cotisations: 0, imposable: 0, irg: 0, net: 0 };
       row.mois += 1;
       row.brut += s.gross;
       row.assiette += s.contributionBase;
@@ -317,6 +320,7 @@ export async function annualStatement(prisma, ctx, year) {
   const money = (v) => (v / 100).toFixed(2);
   const header = ['annee', 'matricule', 'numero_securite_sociale', 'nom', 'mois_payes', 'brut', 'assiette_cotisations', 'cotisations_salariales', 'imposable', 'irg_retenu', 'net'];
   const lines = [...rows.values()].map((r) => [year, r.matricule, r.secu, r.nom, r.mois, money(r.brut), money(r.assiette), money(r.cotisations), money(r.imposable), money(r.irg), money(r.net)].map(csvCell).join(';'));
+  await journal(prisma, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'payroll.exported', objectType: 'payrollStatement', objectId: String(year), details: { format: 'csv', year } });
   return `\uFEFF${[header.join(';'), ...lines].join('\r\n')}\r\n`;
 }
 

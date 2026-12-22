@@ -7,6 +7,7 @@ import { formatDate } from '../../lib/format.js';
 import Button from '../../components/ui/Button.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { AdministrativeProgress } from './FreshnessMeasures.jsx';
 import './Watch.css';
 
 // R42-04 (2026-12-10): the « Démarches » of the auto-entrepreneur (ECR-0036 registration and status, ECR-0037 the
@@ -66,6 +67,8 @@ export function AeFormalitiesSection({ can, run, tabs, onOpen }) {
         <span style={{ inlineSize: `${Math.round((data.faites / data.total) * 100)}%` }} />
       </div>
       <p className="creation-count">{t('aeFormalities.progress', { done: data.faites, total: data.total })}</p>
+      {/* R61-4 (MES-0216; CAL-0079): the same progress as a rate, with the notice that it guarantees nothing. */}
+      <AdministrativeProgress progression={data.progression} />
       <ol className="creation-steps">
         {data.etapes.map((step) => (
           <li key={step.key} className={step.faiteLe ? 'is-done' : ''}>

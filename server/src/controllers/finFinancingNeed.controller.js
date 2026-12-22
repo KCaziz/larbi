@@ -6,5 +6,5 @@ import { financingNeed } from '../services/finFinancingNeed.service.js';
 export const getFinancingNeed = async (req, res) => {
   const ctx = await resolveOrganization(prisma, req, 'financingneed.read');
   const pick = (key) => (typeof req.query[key] === 'string' ? req.query[key].slice(0, 20) : undefined);
-  res.json(await financingNeed(prisma, ctx, { need: pick('besoin'), mois: pick('mois'), marge: pick('marge'), croissance: pick('croissance'), taux: pick('taux'), valorisation: pick('valorisation') }));
+  res.json(await financingNeed(prisma, ctx, { need: pick('besoin'), mois: pick('mois'), marge: pick('marge'), croissance: pick('croissance'), taux: pick('taux'), valorisation: pick('valorisation'), apport: pick('apport'), subvention: pick('subvention'), subventionObtenue: pick('subventionObtenue') }));
 };

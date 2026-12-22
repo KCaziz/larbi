@@ -365,6 +365,63 @@ def(['23'], 'Test de résistance du foyer', 'indices', ['revenus', 'depensesEsse
   return { nouveauFlux, deficit, couvert: deficit === 0, moisCouverture, objectifsTouches };
 }, { optionnels: ['objectifs'] });
 
+// -- project management, annex CAL-002 to CAL-057 (V2-Y, 2026-12-23) ----------------------------------------------------
+// The client's own sets of the project workbook (sheet « Formules »): every formula below is checked against the expected
+// value of its set (tests/functional/finProjectCalculs.test.js). Rates are returned as ratios (0.6 is 60 %), as the
+// client's expected values are. A denominator that is zero or absent gives « non calculé » (null), never a guess.
+const two = (a, b, fn) => (e) => (isNum(e[a]) && isNum(e[b]) ? fn(e[a], e[b]) : null);
+const three = (a, b, c, fn) => (e) => (isNum(e[a]) && isNum(e[b]) && isNum(e[c]) ? fn(e[a], e[b], e[c]) : null);
+const share = (num, den) => two(num, den, (n, d) => (d === 0 ? null : n / d));
+const runway = (cash, burn) => two(cash, burn, (c, b) => (b > 0 ? c / b : null));
+
+def(['002'], 'Criticité du risque (probabilité × impact)', 'points', ['probabilite', 'impact'], (e) => (isNum(e.probabilite) && isNum(e.impact) && e.probabilite >= 1 && e.probabilite <= 5 && e.impact >= 1 && e.impact <= 5 ? e.probabilite * e.impact : null));
+def(['003', '004'], 'Avancement pondéré', 'ratio', ['poidsAcceptes', 'totalApprouve'], share('poidsAcceptes', 'totalApprouve'));
+def(['005'], 'Cash disponible', 'DA', ['soldeInitial', 'entrees', 'sorties'], three('soldeInitial', 'entrees', 'sorties', (s, i, o) => s + i - o));
+def(['006'], 'Budget consommé', 'ratio', ['coutConstate', 'reference'], share('coutConstate', 'reference'));
+def(['011'], 'Conformité des obligations', 'ratio', ['obligationsClosesAvecPreuve', 'exigibles'], share('obligationsClosesAvecPreuve', 'exigibles'));
+def(['012'], 'Chiffre d’affaires prévisionnel', 'DA', ['quantite', 'prixNet'], two('quantite', 'prixNet', (q, p) => q * p));
+def(['013'], 'Marge sur coûts variables', 'DA', ['quantite', 'prix', 'coutVariableUnitaire'], three('quantite', 'prix', 'coutVariableUnitaire', (q, p, c) => q * (p - c)));
+def(['014'], 'Taux de marge variable', 'ratio', ['margeVariable', 'caPrevu'], share('margeVariable', 'caPrevu'));
+def(['015'], 'Seuil de rentabilité', 'DA', ['chargesFixes', 'tauxMargeVariable'], two('chargesFixes', 'tauxMargeVariable', (f, t) => (t > 0 ? f / t : null)));
+def(['016'], 'Seuil de rentabilité en prestations', 'unités', ['chargesFixes', 'prix', 'coutVariableUnitaire'], three('chargesFixes', 'prix', 'coutVariableUnitaire', (f, p, c) => (p - c > 0 ? Math.ceil(f / (p - c)) : null)));
+def(['019'], 'Marge de trésorerie', 'DA', ['caEncaisseNet', 'depensesReglees'], two('caEncaisseNet', 'depensesReglees', (a, b) => a - b));
+def(['020'], 'Taux de marge de trésorerie', 'ratio', ['margeTresorerie', 'caEncaisseNet'], share('margeTresorerie', 'caEncaisseNet'));
+def(['021'], 'Dette fournisseur', 'DA', ['ht', 'tvaNonRecuperable', 'paiement'], three('ht', 'tvaNonRecuperable', 'paiement', (h, t, p) => h + t - p));
+def(['022'], 'Coût rendu unitaire du lot', 'DA/unité', ['achat', 'fraisAttribues', 'unitesRecues'], three('achat', 'fraisAttribues', 'unitesRecues', (a, f, u) => (u > 0 ? (a + f) / u : null)));
+def(['023'], 'Taux de vente du lot', 'ratio', ['unitesVendues', 'unitesRecues'], share('unitesVendues', 'unitesRecues'));
+def(['024'], 'Marge du lot vendu', 'DA', ['unitesVendues', 'prixNet', 'coutUnitaire'], three('unitesVendues', 'prixNet', 'coutUnitaire', (u, p, c) => u * (p - c)));
+def(['025'], 'Conversion des intentions du pilote', 'ratio', ['intentionsValides', 'testeursQualifies'], share('intentionsValides', 'testeursQualifies'));
+def(['026'], 'Budget d’expérimentation restant', 'DA', ['budget', 'coutsConstates'], two('budget', 'coutsConstates', (b, c) => b - c));
+def(['027'], 'Pièces critiques vérifiées', 'ratio', ['piecesValidees', 'piecesExigees'], share('piecesValidees', 'piecesExigees'));
+def(['028'], 'Capital restant à libérer', 'DA', ['souscrit', 'libere'], two('souscrit', 'libere', (s, l) => s - l));
+def(['029', '034'], 'Autonomie de trésorerie (runway)', 'mois', ['cashDisponible', 'burnMensuel'], runway('cashDisponible', 'burnMensuel'));
+def(['030'], 'Croissance du revenu récurrent', 'ratio', ['mrrInitial', 'mrrFinal'], two('mrrInitial', 'mrrFinal', (i, f) => (i === 0 ? null : (f - i) / i)));
+def(['031'], 'Perte de clients', 'ratio', ['clientsPerdus', 'clientsDebut'], share('clientsPerdus', 'clientsDebut'));
+def(['032'], 'Coût d’acquisition d’un client', 'DA/client', ['coutsAcquisition', 'nouveauxClients'], share('coutsAcquisition', 'nouveauxClients'));
+def(['033'], 'Défauts critiques réduits', 'ratio', ['base', 'actuel'], two('base', 'actuel', (b, a) => (b === 0 ? null : (b - a) / b)));
+def(['035'], 'Taux de réception du stock', 'ratio', ['recu', 'prevu'], share('recu', 'prevu'));
+def(['036'], 'Écart de caisse', 'DA', ['compte', 'ouverture', 'recettes', 'sorties'], (e) => (['compte', 'ouverture', 'recettes', 'sorties'].every((k) => isNum(e[k])) ? e.compte - (e.ouverture + e.recettes - e.sorties) : null));
+def(['037'], 'Rotation du stock', 'fois', ['coutVentes', 'stockMoyen'], share('coutVentes', 'stockMoyen'));
+def(['038'], 'Besoin en fonds de roulement d’exploitation', 'DA', ['stock', 'creances', 'dettes'], three('stock', 'creances', 'dettes', (s, c, d) => s + c - d));
+def(['039'], 'Taux d’occupation', 'ratio', ['heuresFacturables', 'heuresDisponibles'], share('heuresFacturables', 'heuresDisponibles'));
+def(['040'], 'Honoraires par heure', 'DA/h', ['honorairesNets', 'heuresMission'], share('honorairesNets', 'heuresMission'));
+def(['041'], 'Créance de mission', 'DA', ['factureNet', 'encaisse'], two('factureNet', 'encaisse', (f, p) => f - p));
+def(['042'], 'Retour sur investissement du projet', 'ratio', ['gainsNets', 'investissement'], two('gainsNets', 'investissement', (g, i) => (i === 0 ? null : (g - i) / i)));
+def(['043'], 'Engagement restant', 'DA', ['commande', 'constate'], two('commande', 'constate', (c, k) => c - k));
+def(['044'], 'Coût analytique alloué', 'DA', ['source', 'cle'], two('source', 'cle', (s, k) => (k >= 0 && k <= 1 ? s * k : null)));
+def(['045'], 'Taux de rendement synthétique (TRS)', 'ratio', ['disponibilite', 'performance', 'qualite'], three('disponibilite', 'performance', 'qualite', (a, b, c) => a * b * c));
+def(['046'], 'Coût de revient unitaire', 'DA/unité', ['couts', 'unites'], share('couts', 'unites'));
+def(['047'], 'Taux de rebuts', 'ratio', ['unitesRejetees', 'produites'], share('unitesRejetees', 'produites'));
+def(['048'], 'Contre-valeur d’un apport en devise', 'DA', ['montantDevise', 'taux'], two('montantDevise', 'taux', (m, t) => m * t));
+def(['049'], 'Écart de change', 'DA', ['montantDevise', 'tauxReel', 'tauxReference'], three('montantDevise', 'tauxReel', 'tauxReference', (m, r, f) => m * (r - f)));
+def(['050'], 'Taux de traçabilité des fonds', 'ratio', ['apportsAvecPreuves', 'apportsRecus'], share('apportsAvecPreuves', 'apportsRecus'));
+def(['051'], 'Coût rendu total', 'DA', ['prix', 'fret', 'assurance', 'droits', 'autres'], (e) => (['prix', 'fret', 'assurance', 'droits', 'autres'].every((k) => isNum(e[k])) ? e.prix + e.fret + e.assurance + e.droits + e.autres : null));
+def(['052'], 'Coût rendu unitaire', 'DA/unité', ['coutRendu', 'unitesRecues'], share('coutRendu', 'unitesRecues'));
+def(['054'], 'Créance en devise', 'devise', ['factureNette', 'recettesRapprochees'], two('factureNette', 'recettesRapprochees', (f, r) => f - r));
+def(['055'], 'Taux de recouvrement', 'ratio', ['recettesRapprochees', 'exigible'], share('recettesRapprochees', 'exigible'));
+def(['056'], 'Marge nette de l’opération', 'DA', ['caNetComparable', 'coutsAttribues'], two('caNetComparable', 'coutsAttribues', (c, k) => c - k));
+def(['057'], 'Taux de marge de l’opération', 'ratio', ['marge', 'caNet'], share('marge', 'caNet'));
+
 export const FORMULA_IDS = Object.keys(FORMULAS);
 
 /** Runs one formula. Never throws on bad data: it answers null and says what is missing. */

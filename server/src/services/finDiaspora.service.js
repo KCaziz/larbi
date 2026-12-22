@@ -4,6 +4,9 @@ import { FUNDING_FAMILY, fundingPlan, patrimonyView, projectView } from './finDi
 import { convert } from './finTradeView.service.js';
 import { PROJECT_NATURES } from '../constants/finDiaspora.js';
 import { projectSpaceOf } from '../constants/finProjects.js';
+import { frozenViolations } from '../utils/smartRules.js';
+import { planningViolations } from '../utils/planningRules.js';
+import { bmcViolations, duplicateHypotheses } from '../utils/hypothesisRules.js';
 
 /**
  * The diaspora (P13-05, lot E, 2026-11-24): projects in Algeria followed from
@@ -86,7 +89,7 @@ export function realRollingCash(project, now = new Date()) {
   return { depart: Math.round(start), semaines: weeks, enRetard: { receipts: Math.round(overdue.receipts), payments: Math.round(overdue.payments) }, auDela: { receipts: Math.round(later.receipts), payments: Math.round(later.payments) }, factures: docs.length };
 }
 
-const activeShare = (memberId, now = new Date()) => ({
+export const activeShare = (memberId, now = new Date()) => ({
   memberId,
   revokedAt: null,
   OR: [{ endsAt: null }, { endsAt: { gt: now } }],
@@ -230,12 +233,25 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
   const { project, access } = await accessTo(prisma, ctx, id);
   need(access, 'contribute');
   checkVersion(project, ifMatch);
+  // V2-G: the target of an objective is frozen with the baseline at the approval; the measure, the status and the means move.
+  const frozenIds = frozenViolations(project.baseline?.objectifs, body.smart);
+  if (frozenIds.length > 0) throw new HttpError(422, 'The target is frozen since the approval', { reason: 'smartFrozen', ids: frozenIds });
+  // V2-H: T0 and the reference windows are frozen too; a later date goes in the revised window, never over the reference.
+  const planIds = planningViolations(project.baseline?.planning, body.chrono);
+  if (planIds.length > 0) throw new HttpError(422, 'The reference planning is frozen since the approval', { reason: 'planningFrozen', ids: planIds });
+  // V2-L: the nine blocks of the Canvas are frozen with the baseline; the tests of the hypotheses go on.
+  const bmcBlocks = bmcViolations(project.baseline?.bmc, body.bmc);
+  if (bmcBlocks.length > 0) throw new HttpError(422, 'The Canvas is frozen since the approval', { reason: 'bmcFrozen', blocks: bmcBlocks });
+  const duplicates = duplicateHypotheses(body.hypotheses);
+  if (duplicates.length > 0) throw new HttpError(422, 'Each hypothesis once', { reason: 'duplicateHypothesis', ids: duplicates });
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.finBusinessProject.updateMany({ where: { id, version: project.version }, data: { dossier: body, version: { increment: 1 } } });
     if (count === 0) throw new HttpError(409, 'Changed since you read it', { reason: 'staleVersion' });
     // GP-T11 (test.txt B6): « facteur modifié : version précédente consultable » — the SWOT as it was before this
     // save is kept in the organisation's journal whenever it changes.
     const before = project.dossier ?? null;
+    const smartChanged = before && JSON.stringify(before.smart ?? []) !== JSON.stringify(body.smart);
+    const hypothesesChanged = before && JSON.stringify(before.hypotheses ?? []) !== JSON.stringify(body.hypotheses ?? []);
     const swotChanged = before && JSON.stringify([before.swot ?? [], before.strategies ?? []]) !== JSON.stringify([body.swot, body.strategies]);
     await journal(tx, {
       businessId: ctx.business.id,
@@ -243,7 +259,7 @@ export async function saveDossier(prisma, ctx, id, body, ifMatch) {
       action: 'project.dossier',
       objectType: 'project',
       objectId: id,
-      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}) },
+      details: { model: body.model, ...(before?.model && before.model !== body.model ? { previousModel: before.model } : {}), mode: body.mode, tools: body.tools, ...(swotChanged ? { swotAvant: before.swot ?? [], strategiesAvant: before.strategies ?? [] } : {}), ...(smartChanged ? { smartAvant: before.smart ?? [] } : {}), ...(hypothesesChanged ? { hypothesesAvant: before.hypotheses ?? [] } : {}) },
     });
     return tx.finBusinessProject.findUnique({ where: { id } });
   });

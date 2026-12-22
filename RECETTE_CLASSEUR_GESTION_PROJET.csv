@@ -1,0 +1,142 @@
+﻿Identifiant;Source;Intitulé;Statut dev;Preuve automatique;Observé en recette;Anomalie;Validation client
+GP-F01;docx;"Bouton « Nouveau projet » depuis le tableau de bord du public ; reprise du profil, du dossier et des droits ; type, stade, mode, T0 ; aperçu avant création";partiel;;;;non validé
+GP-F02;docx;"Assistant progressif (statut/forme, activité, pays/résidence, associés, salariés, contexte, objectif, ressources, devise, financement, échéance) ; inconnu admis au brouillon, bloquant à l'action qui l'exige";fait;;;;non validé
+GP-F03;docx;"Composer socle + modèle + contexte + extensions (employeur, innovation, investissement, international, change, qualité, financement, sous-traitance) ; prévisualiser ; valider avant instanciation";partiel;;;;non validé
+GP-F04;docx;"Une bibliothèque versionnée ; copier les paramètres, pas les dossiers ni obligations ; aucun écrasement à la mise à jour du modèle";partiel;;;;non validé
+GP-F05;docx;"Ne montrer que menus, checklist, schémas, pièces, rapports et KPI du public ; ne jamais exposer la base des autres ; modèle secondaire sur confirmation";partiel;;;;non validé
+GP-F06;docx;"Changement de stade ou statut : requalification avec date d'effet, migration motivée, versions, coûts, pièces et obligations conservés ; aucun statut, avantage ou autorisation créé seul";partiel;;;;non validé
+GP-F07;docx;Accueil projet : liste filtrée, cartes (progression, jalons, budget, alertes, KPI cliquables), vue vide explicite, filtres et position conservés au retour;partiel;;;;non validé
+GP-F08;docx;"Espace projet : onglets selon le mode (synthèse, cadrage, SWOT, SMART, BMC, tâches, planning, budget/trésorerie, risques, documents, décisions, clôture) ; toute tuile ouvre son détail";partiel;;;;non validé
+GP-F09;docx;"Tâches : créer, affecter au lot, réordonner, dépendance, preuve, soumettre, accepter/rejeter ; Kanban 5 colonnes avec motif de blocage ou rejet";partiel;;;;non validé
+GP-F10;docx;"Checklist et pièces : démarches = références aux obligations validées ; pièces versionnées ; états à faire / en cours / à vérifier / validé / non applicable motivé ; échéance officielle hors Gantt";partiel;;;;non validé
+GP-F11;docx;"Revue : poursuivre / revoir (pivot) / différer / arrêter, auteur, date, motif, preuves, impact ; fréquence hebdo, jalons ou comité mensuel";partiel;;;;non validé
+GP-F12;docx;"SWOT / FFOM : facteur (ID, périmètre, catégorie, libellé, source, date, confiance, impact, urgence, responsable, version) ; score impact × urgence ; TOWS SO/WO/ST/WT";partiel;;;;non validé
+GP-F13;docx;"SMART : champs complets, cible validée à J3, historique, statuts brouillon/validé/en cours/atteint/non atteint/suspendu ; mesure absente = non mesurable";partiel;;;;non validé
+GP-F14;docx;"BMC : 9 blocs ; hypothèses avec criticité, confiance, seuil, test, coût, responsable, échéance, preuve, décision ; version approuvée figée ; allégé ou fiche mission";partiel;;;;non validé
+GP-F15;docx;"Chronogramme / Gantt : T0, calendrier ouvré, fenêtre D/S/M, durée, dépendances, jalons, baseline / révisé / réel ; cycle refusé ; chemin critique ; chevauchement autorisé";partiel;;;;non validé
+GP-F16;docx;"Lots, risques, capacité : WBS avec livrable, propriétaire, critère de réception, coût cible ; risque P × I ; surcharge visible ; départ bloqué si contrôle impératif non levé";partiel;;;;non validé
+GP-F17;docx;Modification et version : demande de changement;partiel;;;;non validé
+GP-F18;docx;"Budget par projet / lot / période / devise ; 36 mois et 3 scénarios ; 13 semaines ; référence, engagé, réalisé, reste, payé, financement demandé/confirmé ; mesures CA, marge, seuil, trésorerie, BFR, coût final, avancement, runway";partiel;;;;non validé
+GP-F19;docx;"Intégration et alertes : identifiant source unique ou clé analytique ; ventilations ≤ source ; pas de double écriture ; alertes 80 %, coût final, J−7/J−1, risque 15/25, trésorerie minimum";partiel;;;;non validé
+GP-F20;docx;"Architecture cible : projet, modèle, lot, tâche, jalon, diagnostic, objectifs, canvas, planning, budget, mesures, risque, décision, pièce, obligation ; instance distincte, isolation par dossier et propriétaire";partiel;;;;non validé
+GP-F21;docx;"Habilitations : porteur/sponsor, chef de projet/contributeur, cabinet/partenaire sur mandat explicite, admin référentiel ; AE titulaire seul";partiel;;;;non validé
+GP-F22;docx;"Toutes API, pièces, exports et accès contrôlés côté serveur ; rejeu idempotent ; refus des mouvements en double et des allocations excédentaires ; règle non validée = demande de contrôle";partiel;;;;non validé
+R01;recette;Profil : GP01, statut projet, mode essentiel : uniquement les modules AE, aucun CA réel, aucun cabinet;partiel;;;;non validé
+R02;recette;Sélection : GP09 + GP12 sur le même dossier : une obligation commune, opérations distinctes, aucun coût dupliqué;à faire;;;;non validé
+R03;recette;Avant création : GP03 sans dossier fiscal : SWOT/BMC/tests possibles, aucune déclaration ni écriture automatique;partiel;;;;non validé
+R04;recette;Migration : GP03;fait;;;;non validé
+R05;recette;Dates : Décaler T0 ou une tâche prédécesseur : dates internes révisées, baseline et échéance officielle inchangées;partiel;"tests/functional/finProjectPlanChange.test.js ; finProjectPlanning.test.js";;;non validé
+R06;recette;"Calcul : Cas import et AE de la section 4 : 2,1 M DA, +5 %, 60 % ; AE 100 000 et seuil 50 000 prévisionnels";fait;tests/functional/finProjectMicro.test.js;;;non validé
+R07;recette;"Sécurité : Partenaire / cabinet sans mandat : accès refusé côté serveur et dans l'export ; révocation effective";partiel;;;;non validé
+R08;recette;"Faisabilité : Hypothèse critique invalidée : décision motivée ; J3 bloqué tant qu'un prérequis impératif est ouvert";à faire;;;;non validé
+R09;recette;"Version : Changer un budget approuvé : nouvelle version après approbation ; ancienne conservée";fait;tests/functional/finProjectPlanChange.test.js;;;non validé
+R10;recette;Clôture : Abandon ou clôture avec obligation ouverte : l'obligation reste visible, preuve et coûts conservés;à faire;;;;non validé
+R11;recette;SWOT : Modifier un facteur avec stratégie liée : ancienne version consultable, lien stratégie/objectifs conservé;fait;tests/functional/finProjectDossier.test.js;;;non validé
+R12;recette;"SMART : Cible ≥ 3 ; mesure 2 puis absente : non atteint / non mesurable, aucun zéro fictif";fait;tests/functional/finProjectDossier.test.js;;;non validé
+R13;recette;"Planning : Cycle A→B→A refusé ; retarder A recalcule les successeurs internes, baseline intacte";partiel;"tests/functional/finProjectPlanning.test.js ; finProjectPlanChange.test.js";;;non validé
+R14;recette;Navigation : Accueil;à faire;;;;non validé
+R15;recette;Évolution : Essentiel;partiel;;;;non validé
+R16;recette;Flux : Importer deux fois une facture ou un paiement : une source, un flux, contrôle des allocations et audit;à faire;tests/functional/finProjectPlanChange.test.js (rejeu d’une clé, plafond de la source);;;non validé
+SOC-F001;SOC;"Assistant — Créer un projet depuis le parcours actif | P0 L1 | SOC-T001 | phase J0-J1 | règle : Préremplir qualification et propriétaire ; autoriser brouillon sans statut acquis";partiel;;;;non validé
+SOC-F002;SOC;"Assistant — Qualifier le profil | P0 L1 | SOC-T002 | phase J0-J1 | règle : Afficher champs conditionnels ; information inconnue autorisée en idéation mais bloque opération qui l'exige";fait;;;;non validé
+SOC-F003;SOC;Assistant — Choisir le contexte | P0 L1 | SOC-T003 | phase J0-J1 | règle : Proposer jalons et checklist adaptés au contexte, ne pas recréer formalités déjà validées;fait;;;;non validé
+SOC-F004;SOC;"Composition — Choisir et prévisualiser les extensions | P0 L1 | SOC-T004 | phase J0-J1 | règle : Vérifier compatibilité profil/activité ; empêcher doublons d'obligations ; confirmation explicite";partiel;;;;non validé
+SOC-F005;SOC;"Composition — Changer mode de pilotage | P0 L1 | SOC-T005 | phase J0-J1 | règle : Mode plus simple masque fonctionnalités sans effacer données ou obligations ; changement audité";partiel;;;;non validé
+SOC-F006;SOC;"Composition — Instancier modèle versionné | P0 L1 | SOC-T006 | phase J0-J1 | règle : Copier paramètres du modèle, pas le dossier ni les pièces ; sauvegarder version d'origine";partiel;;;;non validé
+SOC-F007;SOC;"Composition — Migrer vers modèle révisé | P1 L3 | SOC-T007 | phase J1-J6 | règle : Proposer diff et migration explicite ; préserver modifications locales et preuves";partiel;;;;non validé
+SOC-F008;SOC;"Accueil — Lister les projets et ouvrir un détail | P0 L1 | SOC-T008 | phase J0-J6 | règle : Restreindre serveur et écrans au profil ; mémoriser filtres/position";partiel;;;;non validé
+SOC-F009;SOC;"Accueil — Afficher les états vides | P0 L1 | SOC-T009 | phase J0-J6 | règle : Pas de chiffres fictifs ; différencier 0 confirmé, donnée manquante, non applicable";partiel;;;;non validé
+SOC-F010;SOC;"Cadrage — Enregistrer la fiche projet | P0 L1 | SOC-T010 | phase J0-J3 | règle : Obligatoire pour J1 : objectif provisoire et responsable ; J3 : baseline approuvée";fait;;;;non validé
+SOC-F011;SOC;"Checklist — Récupérer obligations applicables | P0 L1 | SOC-T011 | phase J1-J6 | règle : Clé métier unique ; état non applicable motivé ; obligation impérative impossible à supprimer";partiel;;;;non validé
+SOC-F012;SOC;"Checklist — Traiter règle inconnue | P0 L1 | SOC-T012 | phase J1-J6 | règle : Aucune échéance/taux inventé ; demander contrôle chargé de validation";fait;;;;non validé
+SOC-F013;SOC;"Documents — Déposer et versionner une preuve | P0 L1 | SOC-T013 | phase J1-J6 | règle : Différencier brouillon, soumis, validé, rejeté et accusé officiel ; accès par objet";partiel;;;;non validé
+SOC-F014;SOC;"SWOT — Ajouter des facteurs S/W/O/T | P0 L1 | SOC-T014 | phase J1-J6 | règle : Impact et urgence entiers 1–5 ; classer interne/externe ; niveau de confiance explicite";partiel;;;;non validé
+SOC-F015;SOC;"SWOT — Croiser facteurs en stratégies TOWS | P1 L2 | SOC-T015 | phase J2-J6 | règle : Vérifier catégories correspondant au croisement ; relations N-N et version";partiel;;;;non validé
+SOC-F016;SOC;"SMART — Créer objectif vérifiable | P0 L1 | SOC-T016 | phase J2-J3 | règle : Vérifier complétude et cohérence unité ; cible ≥/≤/= ou intervalle ; validation J3";partiel;;;;non validé
+SOC-F017;SOC;"SMART — Mesurer avancement objectif | P0 L1 | SOC-T017 | phase J4-J6 | règle : Mesure manquante = non mesurable ; comparer opérateur et période ; cible initiale intacte";partiel;;;;non validé
+SOC-F018;SOC;"BMC — Créer Canvas ou fiche opportunité | P1 L2 | SOC-T018 | phase J2-J6 | règle : Canvas complet si création/repositionnement ; allégé/fiche mission si projet court ; réutiliser Canvas approuvé";partiel;;;;non validé
+SOC-F019;SOC;"BMC — Tester une hypothèse | P1 L2 | SOC-T019 | phase J2-J6 | règle : Statuts à tester/en test/confirmée/invalidée/inconclusive ; invalider/pivoter selon preuve";fait;;;;non validé
+SOC-F020;SOC;"Lots WBS — Créer lot et critères de réception | P0 L1 | SOC-T020 | phase J2-J3 | règle : Contrôler parent et cycles ; découper en tâches ; coût attribué une seule fois";fait;;;;non validé
+SOC-F021;SOC;"Tâches — Créer et affecter une tâche | P0 L1 | SOC-T021 | phase J3-J5 | règle : Poids ≥0 ; responsable obligatoire pour exécution ; un seul ID pour tâche multi-objectifs";partiel;;;;non validé
+SOC-F022;SOC;"Kanban — Changer état d'une tâche | P0 L1 | SOC-T022 | phase J4-J5 | règle : Blocage/rejet motivé ; preuve et contrôle de valideur avant acceptation";fait;;;;non validé
+SOC-F023;SOC;"Chronogramme — Instancier fenêtres relatives | P0 L1 | SOC-T023 | phase J3-J6 | règle : S1 inclut début T0 ; horizon indicatif ; fenêtre planifiée non preuve";partiel;;;;non validé
+SOC-F024;SOC;"Gantt — Gérer dépendances et retards | P0 L3 | SOC-T024 | phase J3-J6 | règle : Détecter cycle, prérequis non levé et surcharge ; réviser successeurs internes ; baseline figée";partiel;;;;non validé
+SOC-F025;SOC;"Récurrence — Générer tâche périodique/opération | P0 L1 | SOC-T025 | phase J4-J6 | règle : Rejeu idempotent, obligations partagées ; aucune seconde occurrence pour même clé";à faire;;;;non validé
+SOC-F026;SOC;"Capacité — Évaluer charge des ressources | P1 L3 | SOC-T026 | phase J3-J6 | règle : Comparer unités compatibles ; alerter dépassement ; ne pas inventer heures";partiel;;;;non validé
+SOC-F027;SOC;"Risques — Évaluer et suivre un risque | P0 L2 | SOC-T027 | phase J2-J6 | règle : Criticité P×I ; seuil initial 15/25 configurable ; impératif prime score";partiel;;;;non validé
+SOC-F028;SOC;"Budget — Créer budget de référence | P0 L2 | SOC-T028 | phase J3-J6 | règle : Version approuvée figée ; distinguer CAPEX/OPEX, coûts directs/indirects et TVA selon régime";partiel;;;;non validé
+SOC-F029;SOC;"Scénarios — Prévoir trésorerie et rentabilité | P1 L2 | SOC-T029 | phase J2-J6 | règle : Pour projet court, durée opération ; hypothèses distinctes du réel ; financement demandé distinct confirmé";partiel;;;;non validé
+SOC-F030;SOC;"Budget — Rapprocher engagements et réalisé | P0 L2 | SOC-T030 | phase J4-J6 | règle : Montants non recouvrants ; engagement ≠ charge ≠ paiement ; facture non réglée au réalisé de coût si constatée";partiel;;;;non validé
+SOC-F031;SOC;"Trésorerie — Suivre flux effectifs | P0 L2 | SOC-T031 | phase J4-J6 | règle : Encaissements/décaissements confirmés ; apports/retraits hors CA ; virements internes deux jambes liées";partiel;;;;non validé
+SOC-F032;SOC;"Analytique — Affecter coûts et paiements existants | P0 L3 | SOC-T032 | phase J4-J6 | règle : Somme allocations ≤ montant source ; unique ID import ; ne pas créer écriture automatique";partiel;;;;non validé
+SOC-F033;SOC;"KPI — Calculer avancement pondéré | P0 L1 | SOC-T033 | phase J4-J6 | règle : Ne compter que tâche acceptée, pas en cours ; poids total positif ; périmètre de référence";partiel;;;;non validé
+SOC-F034;SOC;"KPI — Publier mesure métier cliquable | P0 L2 | SOC-T034 | phase J4-J6 | règle : Même événement pour accueil/rapport ; filtrage public ; source et date accessibles";partiel;;;;non validé
+SOC-F035;SOC;"Alertes — Paramétrer avis et échéances | P1 L2 | SOC-T035 | phase J4-J6 | règle : Seuils internes modifiables et non légaux ; alerte avec responsable/action ; pas d'avis réglementaire non validé";partiel;;;;non validé
+SOC-F036;SOC;"Changements — Soumettre demande de modification | P0 L3 | SOC-T036 | phase J3-J6 | règle : Approbation selon délégation ; nouvelle baseline ; garder précédent et réel";partiel;;;;non validé
+SOC-F037;SOC;"Jalons — Contrôler passage de jalon | P0 L1 | SOC-T037 | phase J0-J6 | règle : Fusion pour court ; aucun contrôle impératif contourné ; refus revient au jalon";à faire;;;;non validé
+SOC-F038;SOC;Revues — Enregistrer décision et actions | P1 L2 | SOC-T038 | phase J4-J6 | règle : Revue hebdo essentielle, jalons structurés, comité mensuel avancé configurable;partiel;;;;non validé
+SOC-F039;SOC;"Clôture — Réceptionner et transférer exploitation | P0 L1 | SOC-T039 | phase J5-J6 | règle : Réserves impératives bloquent mise en service ; clôture ne supprime engagements";à faire;;;;non validé
+SOC-F040;SOC;"Transition — Requalifier lors changement de statut | P0 L3 | SOC-T040 | phase J1-J6 | règle : Aucune migration automatique ni recalcul période close ; réviser objectifs/planning";partiel;;;;non validé
+SOC-F041;SOC;"Transition — Déclencher extension employeur | P0 L3 | SOC-T041 | phase J1-J6 | règle : Seulement selon situation qualifiée ; règles sociales validées ; pas de double saisie paie";partiel;;;;non validé
+SOC-F042;SOC;"Sécurité — Gérer identité et droits | P0 L1 | SOC-T042 | phase J0-J6 | règle : Droits par objet et serveur ; AE titulaire seul ; cabinet sans mandat refusé";partiel;;;;non validé
+SOC-F043;SOC;"Sécurité — Révoquer accès et historiser | P0 L1 | SOC-T043 | phase J0-J6 | règle : Révocation immédiate ; historique non modifiable par contributeur";partiel;;;;non validé
+SOC-F044;SOC;"API — Assurer idempotence imports et écritures | P0 L1 | SOC-T044 | phase J0-J6 | règle : Même clé et payload = même résultat ; incohérence = refus ; journaliser";fait;;;;non validé
+SOC-F045;SOC;"Portefeuille — Consolider projets compatibles | P1 L3 | SOC-T045 | phase J4-J6 | règle : Exclure incompatibles ou convertir avec taux documenté ; additionner une seule fois coûts communs ; suspendus avec engagements visibles";partiel;;;;non validé
+SOC-F046;SOC;"Rapports — Exporter rapport et preuves | P1 L4 | SOC-T046 | phase J6 | règle : Un rapport adapté au public et mode ; aucun dossier tiers ni états SCF génériques forcés";partiel;;;;non validé
+CAL-001;SOC;"Score SWOT = Impact × urgence (1–5) | jeu : 4 ; 3 | attendu : 12 points";fait;;;;non validé
+CAL-002;SOC;"Criticité risque = Probabilité × impact (1–5) | jeu : 3 ; 5 | attendu : 15 points";fait;;;;non validé
+CAL-003;SOC;"Avancement pondéré = Poids acceptés / total approuvé | jeu : 60 ; 100 | attendu : 0.6 %";fait;;;;non validé
+CAL-004;SOC;"Avancement sans périmètre = Poids acceptés / total approuvé | jeu : 0 ; 0 | attendu : n.a. %";fait;;;;non validé
+CAL-005;SOC;"Cash disponible = Solde initial + entrées − sorties | jeu : 100000 ; 40000 ; 25000 | attendu : 115000 DA";fait;;;;non validé
+CAL-006;SOC;"Budget consommé = Coût constaté / référence | jeu : 80000 ; 100000 | attendu : 0.8 %";fait;;;;non validé
+CAL-007;SOC;"Coût final estimé = Réalisé + engagé restant + reste non engagé | jeu : 1200000 ; 500000 ; 400000 | attendu : 2100000 DA";fait;;;;non validé
+CAL-008;SOC;"Écart final relatif = (Estimé − référence) / référence | jeu : 2100000 ; 2000000 | attendu : 0.05 %";fait;;;;non validé
+CAL-009;SOC;"SMART cible atteinte ? = Mesure ≥ cible ; mesure absente non mesurable | jeu : 2 ; 3 | attendu : Non atteint État";fait;;;;non validé
+CAL-010;SOC;"SMART mesure absente = Mesure ≥ cible ; absence ≠ zéro | jeu : vide ; 3 | attendu : Non mesurable État";fait;;;;non validé
+CAL-011;SOC;"Conformité = Obligations closes avec preuve / exigibles | jeu : 8 ; 10 | attendu : 0.8 %";fait;;;;non validé
+CAL-012;GP01;"CA prévisionnel = Quantité × prix net | jeu : 20 ; 5000 | attendu : 100000 DA";fait;;;;non validé
+CAL-013;GP01;"Marge sur coûts variables = Quantité × (prix − coût variable unitaire) | jeu : 20 ; 5000 ; 1500 | attendu : 70000 DA";fait;;;;non validé
+CAL-014;GP01;"Taux marge variable = Marge variable / CA prévu | jeu : 70000 ; 100000 | attendu : 0.7 %";fait;;;;non validé
+CAL-015;GP01;"Seuil rentabilité DA = Charges fixes / taux marge variable | jeu : 35000 ; 0,7 | attendu : 50000 DA";fait;;;;non validé
+CAL-016;GP01;"Seuil en prestations = Charges fixes / marge unitaire positive, arrondi sup. | jeu : 35000 ; 5000 ; 1500 | attendu : 10 unités";fait;;;;non validé
+CAL-017;GP01;"Facture partiellement réglée = Facture nette − règlements affectés | jeu : 120000 ; 72000 | attendu : 48000 DA";fait;;;;non validé
+CAL-018;GP01;"CA encaissé net = Encaissements confirmés − remboursements effectifs | jeu : 102000 ; 10000 | attendu : 92000 DA";fait;;;;non validé
+CAL-019;GP01;"Marge de trésorerie = CA encaissé net − dépenses exploitation réglées | jeu : 92000 ; 42000 | attendu : 50000 DA";fait;;;;non validé
+CAL-020;GP01;"Taux marge de trésorerie = Marge / CA encaissé net | jeu : 50000 ; 92000 | attendu : 0.5434782608695652 %";fait;;;;non validé
+CAL-021;GP01;"Dette fournisseur = HT + TVA non récupérable − paiement | jeu : 50000 ; 9500 ; 30000 | attendu : 29500 DA";fait;;;;non validé
+CAL-022;GP02;"Coût rendu unitaire = (Achat + frais attribués) / unités reçues | jeu : 50000 ; 20000 ; 100 | attendu : 700 DA/unité";fait;;;;non validé
+CAL-023;GP02;"Taux de vente lot = Unités vendues / reçues | jeu : 70 ; 100 | attendu : 0.7 %";fait;;;;non validé
+CAL-024;GP02;"Marge lot vendu = Unités vendues × (prix net − coût attribué unitaire) | jeu : 70 ; 1000 ; 700 | attendu : 21000 DA";fait;;;;non validé
+CAL-025;GP03;"Conversion intention pilote = Intentions valides / testeurs qualifiés | jeu : 3 ; 10 | attendu : 0.3 %";fait;;;;non validé
+CAL-026;GP03;"Budget expérimentation restant = Budget − coûts test constatés | jeu : 20000 ; 12000 | attendu : 8000 DA";fait;;;;non validé
+CAL-027;GP04;"Pièces critiques vérifiées = Pièces validées / pièces exigées | jeu : 9 ; 10 | attendu : 0.9 %";fait;;;;non validé
+CAL-028;GP04;"Capital restant à libérer = Souscrit − libéré | jeu : 1000000 ; 400000 | attendu : 600000 DA";fait;;;;non validé
+CAL-029;GP04;"Runway prévu = Cash disponible / burn mensuel positif | jeu : 600000 ; 100000 | attendu : 6 mois";fait;;;;non validé
+CAL-030;GP05;"Croissance MRR = (MRR final − initial) / initial | jeu : 110000 ; 100000 | attendu : 0.1 %";fait;;;;non validé
+CAL-031;GP05;"Churn clients = Clients perdus / clients début période | jeu : 5 ; 100 | attendu : 0.05 %";fait;;;;non validé
+CAL-032;GP05;"CAC = Coûts acquisition / nouveaux clients | jeu : 50000 ; 10 | attendu : 5000 DA/client";fait;;;;non validé
+CAL-033;GP05;"Défauts critiques réduits = (Base − actuel) / base | jeu : 20 ; 16 | attendu : 0.2 %";fait;;;;non validé
+CAL-034;GP05;"Runway burn nul = Cash / burn net positif | jeu : 1200000 ; 0 | attendu : n.a. mois";fait;;;;non validé
+CAL-035;GP06;"Taux réception stock = Reçu / prévu | jeu : 80 ; 100 | attendu : 0.8 %";fait;;;;non validé
+CAL-036;GP06;"Écart caisse = Compté − (ouverture + recettes − sorties) | jeu : 34500 ; 10000 ; 30000 ; 5000 | attendu : -500 DA";fait;;;;non validé
+CAL-037;GP06;"Rotation stock = Coût ventes / stock moyen | jeu : 120000 ; 40000 | attendu : 3 fois";fait;;;;non validé
+CAL-038;GP06;"BFR exploitation = Stock + créances exploitation − dettes exploitation | jeu : 100000 ; 80000 ; 50000 | attendu : 130000 DA";fait;;;;non validé
+CAL-039;GP07;"Occupation = Heures facturables / heures disponibles | jeu : 30 ; 40 | attendu : 0.75 %";fait;;;;non validé
+CAL-040;GP07;"Honoraires par heure = Honoraires nets / heures mission | jeu : 60000 ; 15 | attendu : 4000 DA/h";fait;;;;non validé
+CAL-041;GP07;"Créance mission = Facturé net − encaissé rapproché | jeu : 50000 ; 20000 | attendu : 30000 DA";fait;;;;non validé
+CAL-042;GP08;"ROI projet = (Gains nets attribuables − investissement) / investissement | jeu : 1300000 ; 1000000 | attendu : 0.3 %";fait;;;;non validé
+CAL-043;GP08;"Engagement restant = Commande − constaté | jeu : 100000 ; 60000 | attendu : 40000 DA";fait;;;;non validé
+CAL-044;GP08;"Coût analytique alloué = Source × clé d'allocation | jeu : 100000 ; 0,6 | attendu : 60000 DA";fait;;;;non validé
+CAL-045;GP09;"TRS = Disponibilité × performance × qualité | jeu : 0,90 ; 0,90 ; 0,95 | attendu : 0.7695 %";fait;;;;non validé
+CAL-046;GP09;"Coût de revient unitaire = Coûts attribués / unités selon convention | jeu : 240000 ; 1200 | attendu : 200 DA/unité";fait;;;;non validé
+CAL-047;GP09;"Taux de rebuts = Unités rejetées / produites | jeu : 20 ; 1000 | attendu : 0.02 %";fait;;;;non validé
+CAL-048;GP10;"Contrevaleur apport = Montant devise × taux DA/devise | jeu : 10000 ; 150 | attendu : 1500000 DA";fait;;;;non validé
+CAL-049;GP10;"Écart change = Montant devise × (taux réel − référence) | jeu : 10000 ; 155 ; 150 | attendu : 50000 DA";fait;;;;non validé
+CAL-050;GP10;"Taux traçabilité fonds = Apports avec preuves / apports reçus | jeu : 800000 ; 1000000 | attendu : 0.8 %";fait;;;;non validé
+CAL-051;GP11;"Coût rendu total = Prix + fret + assurance + droits + autres frais | jeu : 500000 ; 50000 ; 10000 ; 40000 ; 0 | attendu : 600000 DA";fait;;;;non validé
+CAL-052;GP11;"Coût rendu unitaire = Coût rendu / unités reçues | jeu : 600000 ; 100 | attendu : 6000 DA/unité";fait;;;;non validé
+CAL-053;GP11;"Écart estimé = Coût final estimé − référence | jeu : 2100000 ; 2000000 | attendu : 100000 DA";fait;;;;non validé
+CAL-054;GP12;"Créance devise = Facture nette − recettes rapprochées | jeu : 10000 ; 6000 | attendu : 4000 EUR";fait;;;;non validé
+CAL-055;GP12;"Recouvrement = Recettes rapprochées / exigible | jeu : 6000 ; 10000 | attendu : 0.6 %";fait;;;;non validé
+CAL-056;GP12;"Marge nette opération = CA net comparable − coûts attribués | jeu : 1500000 ; 1100000 | attendu : 400000 DA";fait;;;;non validé
+CAL-057;GP12;"Taux marge opération = Marge / CA net | jeu : 400000 ; 1500000 | attendu : 0.26666666666666666 %";fait;;;;non validé

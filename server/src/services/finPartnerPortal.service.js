@@ -240,15 +240,80 @@ export async function requestMessages(prisma, ctx, requestId) {
   return prisma.finPartnerMessage.findMany({ where: { requestId }, orderBy: { createdAt: 'asc' } });
 }
 
-export async function answerMessage(prisma, ctx, requestId, { body, replyToId }) {
+export async function answerMessage(prisma, ctx, requestId, { body, replyToId, vaultDocId }) {
   const request = await ownRequest(prisma, ctx, requestId);
   if (['closed', 'withdrawn'].includes(request.status)) throw new HttpError(409, 'This request is closed', { reason: 'requestClosed' });
   if (replyToId && !(await prisma.finPartnerMessage.findFirst({ where: { id: replyToId, requestId, side: 'partner' } }))) throw new HttpError(404, 'Message not found', { reason: 'messageNotFound' });
+  // ECR-0136 « pièce ajoutée visible uniquement après consentement »: joining a document is the consent. Only an active,
+  // non-confidential document of this organisation's vault, with a file, can be joined.
+  if (vaultDocId) {
+    const doc = await prisma.finBusinessVaultDoc.findFirst({ where: { id: vaultDocId, businessId: ctx.business.id, status: 'actif', confidential: false } });
+    if (!doc) throw new HttpError(404, 'Document not found', { reason: 'vaultDocNotFound' });
+    if (!(await prisma.media.findUnique({ where: { vaultDocId }, select: { id: true } }))) throw new HttpError(422, 'This document has no file', { reason: 'vaultDocNoFile' });
+  }
   return prisma.$transaction(async (tx) => {
-    const message = await tx.finPartnerMessage.create({ data: { requestId, side: 'organisation', kind: 'answer', body, replyToId: replyToId ?? null, authorId: ctx.member.userId } });
-    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'partner.answered', objectType: 'partnerRequest', objectId: requestId, details: {} });
+    const message = await tx.finPartnerMessage.create({ data: { requestId, side: 'organisation', kind: 'answer', body, replyToId: replyToId ?? null, authorId: ctx.member.userId, vaultDocId: vaultDocId ?? null } });
+    await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: vaultDocId ? 'partner.answeredWithDocument' : 'partner.answered', objectType: 'partnerRequest', objectId: requestId, details: vaultDocId ? { vaultDocId } : {} });
     return message;
   });
+}
+
+/** ECR-0136: the document joined to an answer, for the financer — while the organisation keeps it active and shareable. */
+export async function financerMessageFile(prisma, user, spaceId, requestId, messageId) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  const message = await prisma.finPartnerMessage.findFirst({ where: { id: messageId, requestId, side: 'organisation', vaultDocId: { not: null } } });
+  if (!message) throw new HttpError(404, 'Not found');
+  const doc = await prisma.finBusinessVaultDoc.findFirst({ where: { id: message.vaultDocId, businessId: request.businessId, status: 'actif', confidential: false } });
+  if (!doc) throw new HttpError(404, 'This document is no longer shared', { reason: 'documentWithdrawn' });
+  const media = await prisma.media.findUnique({ where: { vaultDocId: doc.id }, select: { storageKey: true, mimeType: true, originalName: true, kind: true } });
+  if (!media) throw new HttpError(404, 'No file');
+  await prisma.$transaction((tx) => journal(tx, { businessId: request.businessId, actorId: user.id, action: 'partner.documentRead', objectType: 'vaultDoc', objectId: doc.id, details: { requestId } }));
+  return media;
+}
+
+const DASHBOARD_KEYS = ['tresorerie', 'encaissements', 'creances', 'dettes', 'echu'];
+const monthBounds = (month) => {
+  const [y, m] = month.split('-').map(Number);
+  return { from: new Date(Date.UTC(y, m - 1, 1)), to: new Date(Date.UTC(y, m, 0, 23, 59, 59, 999)) };
+};
+
+/**
+ * ECR-0135 « Comparer périodes »: the shared dashboard figures of two months side by side, read now from the organisation's
+ * records. Only when the organisation shared its dashboard; a figure missing in either month gives no gap (never 0).
+ * FINCLUDIA gives no score and no verdict.
+ */
+export async function financerCompare(prisma, user, spaceId, requestId, { a, b }) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  const items = request.sharedItems ?? [];
+  if (!items.includes('dashboard') && !items.includes('receivables')) throw new HttpError(403, 'The dashboard is not shared', { reason: 'notShared' });
+  const ctx = { business: request.business };
+  const [da, db] = await Promise.all([businessDashboard(prisma, ctx, monthBounds(a)), businessDashboard(prisma, ctx, monthBounds(b))]);
+  const value = (d, k) => (d[k] && typeof d[k] === 'object' && 'resultat' in d[k] ? d[k].resultat : null);
+  return {
+    periodes: { a, b },
+    lignes: DASHBOARD_KEYS.map((k) => {
+      const va = value(da, k);
+      const vb = value(db, k);
+      return { cle: k, a: va, b: vb, ecart: typeof va === 'number' && typeof vb === 'number' ? vb - va : null };
+    }),
+    devise: request.business.currency,
+    luLe: new Date().toISOString(),
+  };
+}
+
+/** ECR-0137: the comparison of the scenarios as a CSV file (amounts in the currency's units). */
+export async function financerScenariosCsv(prisma, user, spaceId, requestId) {
+  await spaceOf(prisma, user, spaceId, 'financer');
+  const request = await fileOf(prisma, spaceId, requestId);
+  if (!(request.sharedItems ?? []).includes('projects')) throw new HttpError(403, 'The projects are not shared', { reason: 'notShared' });
+  const rows = await scenariosOf(prisma, request.businessId);
+  const money = (v) => (v === null || v === undefined ? '' : (v / 100).toFixed(2));
+  const cell = (v) => (/[;"\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const head = ['projet', 'devise', 'besoin', 'securise', 'manque', 'apport', 'dette', 'aides', 'duree_mois', 'mensualite', 'entrees_datees', 'mis_a_jour', 'a_actualiser'];
+  const lines = rows.map((r) => [r.projet, r.devise, money(r.besoin), money(r.securise), money(r.manque), money(r.apport), money(r.dette), money(r.aides), r.dureeMois ?? '', money(r.mensualite), r.flux, r.misAJour, r.obsolete ? 'oui' : 'non'].map(cell).join(';'));
+  return `\ufeff${[head.join(';'), ...lines].join('\r\n')}\r\n`;
 }
 
 // ---- institution: programmes, cohorts, assignments, aggregates (ECR-0289 to 0294) ---------------

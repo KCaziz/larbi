@@ -107,6 +107,7 @@ function VaultSection({ can, run }) {
   const [file, setFile] = useState(null);
   const [revoking, setRevoking] = useState(null);
   const [reason, setReason] = useState('');
+  const rules = useApi('/fin/entreprise/coffre/conservation');
   const write = can('vault.write');
   if (data.status === 'loading' && !data.data) return <LoadingState />;
   if (!data.data) return null;
@@ -263,6 +264,15 @@ function VaultSection({ can, run }) {
                   <br />
                   <span className="inv-muted">{d.fichier ? t('vault.fileLine', { version: d.version, name: d.fichier.nom, size: sizeText(d.fichier.taille) }) : t('vault.noFileYet')}</span>
                   {d.motifRevocation && <span className="inv-muted"> — {d.motifRevocation}</span>}
+                  {own && (
+                    <>
+                      <br />
+                      <span className="inv-muted">
+                        {t(`vault.retention.state.${d.conservation.etat}`, { years: d.conservation.annees, date: d.conservation.jusqu ? formatDate(i18n.language, d.conservation.jusqu) : '' })}
+                        {d.gelLegal && ` · ${t('vault.hold.tag', { reason: d.motifGel })}`}
+                      </span>
+                    </>
+                  )}
                 </span>
                 <span className="inv-actions">
                   {d.fichier && (
@@ -284,6 +294,30 @@ function VaultSection({ can, run }) {
                         }}
                       />
                     </label>
+                  )}
+                  {own && write && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={async () => {
+                        if (d.gelLegal) return act(() => api.post(`/fin/entreprise/coffre/${d.id}/gel`, { actif: false }), 'vault.hold.lifted');
+                        const motif = window.prompt(t('vault.hold.reasonPrompt'));
+                        if (motif?.trim()) await act(() => api.post(`/fin/entreprise/coffre/${d.id}/gel`, { actif: true, motif: motif.trim() }), 'vault.hold.put_done');
+                      }}
+                    >
+                      {t(d.gelLegal ? 'vault.hold.lift' : 'vault.hold.put')}
+                    </Button>
+                  )}
+                  {own && write && d.statut === 'revoque' && d.conservation.etat === 'echue' && !d.gelLegal && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={async () => {
+                        if (window.confirm(t('vault.retention.purgeConfirm', { title: d.titre }))) await act(() => api.delete(`/fin/entreprise/coffre/${d.id}`), 'vault.retention.purged');
+                      }}
+                    >
+                      {t('vault.retention.purge')}
+                    </Button>
                   )}
                   {own && write && d.statut === 'actif' && revoking !== d.id && (
                     <Button
@@ -333,6 +367,33 @@ function VaultSection({ can, run }) {
           })}
         </ul>
       )}
+      {rules.data && (
+        <details>
+          <summary>{t('vault.retention.title')}</summary>
+          <p className="inv-muted">{t('vault.retention.intro')}</p>
+          <ul className="trade-pieces">
+            {rules.data.types.map((r) => (
+              <li key={r.type}>
+                <span>{t(`vault.types.${r.type}`)}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={rules.data.maxAnnees}
+                  defaultValue={r.annees ?? ''}
+                  disabled={!write}
+                  aria-label={t('vault.retention.yearsFor', { type: t(`vault.types.${r.type}`) })}
+                  onBlur={async (e) => {
+                    const value = e.target.value.trim() === '' ? null : Number(e.target.value);
+                    if (value === r.annees) return;
+                    if (await act(() => api.put('/fin/entreprise/coffre/conservation', { type: r.type, annees: value }), 'vault.retention.saved')) rules.reload();
+                  }}
+                />
+                <span className="inv-muted">{r.annees === null ? t('vault.retention.undefined') : t('vault.retention.years', { count: r.annees })}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <p className="watch-ref">{t('vault.note')}</p>
     </section>
   );
@@ -340,7 +401,7 @@ function VaultSection({ can, run }) {
 
 // ---- ECR-0004 / ECR-0313 / ECR-0330 / ECR-0347: imports -----------------------------------------------
 
-function ImportsSection({ business, can, run }) {
+export function ImportsSection({ business, can, run }) {
   const { t, i18n } = useTranslation();
   const view = useApi('/fin/entreprise/imports');
   const [type, setType] = useState('');

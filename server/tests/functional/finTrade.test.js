@@ -167,3 +167,32 @@ describe('rights and references', () => {
     assert.equal((await other.call('POST', '/documents', { kind: 'sale', label: 'X', issuedAt: day('2026-11-01'), amountExcl: 1, currency: 'DZD', operationId: op.id })).status, 404);
   });
 });
+
+describe('R60-16 — ECR-0358, the import cash simulation starts from an operation', () => {
+  test('the goods and the other costs in the organisation’s currency; a cost with no rate leaves that part unknown, never a partial total', async () => {
+    const { call } = await setUp();
+    const op = (await call('POST', '/operations', { kind: 'import', label: 'Pièces Valence', country: 'ES', currency: 'EUR', incoterm: 'FOB', namedPlace: 'Port de Valence', quantityOrdered: 400 })).body.operation;
+    const empty = (await call('GET', `/operations/${op.id}/simulation-tresorerie/depart`)).body;
+    assert.deepEqual([empty.achat, empty.couts, empty.lignes], [null, null, 0], 'no cost: nothing is invented');
+
+    await call('POST', `/operations/${op.id}/couts`, { kind: 'goods', amount: C(8000), currency: 'EUR', ...rated });
+    await call('POST', `/operations/${op.id}/couts`, { kind: 'transport', amount: C(120_000), currency: 'DZD' });
+    await call('POST', `/operations/${op.id}/couts`, { kind: 'customs_fees', amount: C(80_000), currency: 'DZD' });
+    const start = (await call('GET', `/operations/${op.id}/simulation-tresorerie/depart`)).body;
+    assert.equal(start.achat, C(8000 * 135), 'the goods at the dated rate');
+    assert.equal(start.couts, C(200_000));
+    assert.equal(start.sansTaux, 0);
+    assert.equal(start.devise, 'DZD');
+
+    // The API refuses a foreign cost with no rate, so one is written straight to the table: the case of an older row.
+    await t.prisma.finBusinessOperationCost.create({ data: { operationId: op.id, kind: 'insurance', amount: C(500), currency: 'EUR' } });
+    const partial = (await call('GET', `/operations/${op.id}/simulation-tresorerie/depart`)).body;
+    assert.equal(partial.couts, null, 'one cost without a rate: the part is unknown, not a smaller total');
+    assert.equal(partial.sansTaux, 1);
+    assert.equal(partial.achat, C(8000 * 135));
+
+    assert.equal((await call('GET', '/operations/00000000-0000-4000-8000-000000000000/simulation-tresorerie/depart')).status, 404);
+    const stranger = await t.adult();
+    assert.ok([403, 404].includes((await call('GET', `/operations/${op.id}/simulation-tresorerie/depart`, undefined, stranger)).status));
+  });
+});

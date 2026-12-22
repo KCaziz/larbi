@@ -78,10 +78,16 @@ export const NOTIFICATION_TYPES = [
   // ECR-0006 (2026-12-07): « Document arrive à expiration : rappel. »
   { key: 'vault_expiry', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   // ECR-0004 (2026-12-07): « Import validé : vues recalculées » ; ECR-0313 : « Synchronisation échouée ».
+  // R60-28 (ECR-0071): a decision tied to a milestone that is late and not reached.
+  { key: 'milestone_missed', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // R60-27 (ECR-0348): a month of the books is closed, its snapshot frozen.
+  { key: 'period_closed', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'import_done', family: 'budgets', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
   { key: 'import_failed', family: 'budgets', alert: null, category: 'action', priority: 'securite', requiresOptIn: false, defaultEnabled: true },
   // ECR-0075 (2026-12-07): « Retard selon politique : rappel » — the next action planned with a client reminder.
   { key: 'client_followup', family: 'budgets', alert: null, category: 'action', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
+  // ECR-0056 (R60-2): a test of a startup has its result — the criterion written beforehand is reached or not.
+  { key: 'experiment_result', family: 'objectifs', alert: null, category: 'information', priority: 'apprentissage', requiresOptIn: false, defaultEnabled: true },
   { key: 'reg_rule', family: 'reglementaire', alert: null, category: 'information', priority: 'echeance', requiresOptIn: false, defaultEnabled: true },
 ];
 

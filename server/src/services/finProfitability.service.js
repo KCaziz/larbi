@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { isIssuedInvoice } from './finBusinessView.service.js';
+import { runFormula } from './finFormulas.js';
 
 /**
  * R57-1 — ECR-0026 « Rentabilité par prestation » and ECR-0197 « Rentabilité horaire » (profession libérale).
@@ -18,7 +19,7 @@ const key = (label) => String(label).trim().toLowerCase().replace(/\s+/g, ' ').s
 const round = (n) => Math.round(n);
 const round2 = (n) => Math.round(n * 100) / 100;
 
-export async function profitability(prisma, { business }, { from, to } = {}) {
+export async function profitability(prisma, { business }, { from, to, availableHours, fixedCosts, targetContribution } = {}) {
   const end = to ? new Date(to) : new Date();
   const start = from ? new Date(from) : new Date(Date.UTC(end.getUTCFullYear(), 0, 1));
   const [documents, profiles] = await Promise.all([
@@ -76,6 +77,16 @@ export async function profitability(prisma, { business }, { from, to } = {}) {
   const totalHours = withHours.reduce((sum, s) => sum + s.heures, 0);
   const totalRevenue = services.reduce((sum, s) => sum + s.ca, 0);
   const revenueWithHours = withHours.reduce((sum, s) => sum + s.ca, 0);
+  const allCosts = services.length > 0 && services.every((s) => s.coutDirect !== null);
+  const hourly = hourlyView({
+    totalHours,
+    totalRevenue: revenueWithHours,
+    directCosts: allCosts ? services.reduce((sum, s) => sum + s.coutDirect, 0) : null,
+    partial: services.some((s) => s.ca > 0 && !s.heures),
+    availableHours,
+    fixedCosts,
+    targetContribution,
+  });
   return {
     periode: { du: start.toISOString().slice(0, 10), au: end.toISOString().slice(0, 10) },
     devise: business.currency,
@@ -93,7 +104,47 @@ export async function profitability(prisma, { business }, { from, to } = {}) {
       // Some revenue has no time attached: the hourly figure covers only the services whose time is known.
       heuresPartielles: services.some((s) => s.ca > 0 && !s.heures),
     },
+    horaire: hourly,
     avertissement: 'invoiced',
+  };
+}
+
+/**
+ * ECR-0197 « Rentabilité horaire » — the two formulas the workbook attaches to this screen, run on the person's own figures:
+ *   - CAL-0161 taux d'occupation facturable = heures facturées ÷ heures disponibles (hours available are declared, never guessed);
+ *   - CAL-0105 tarif minimum d'équilibre = (coûts directs + frais fixes + contribution cible) ÷ heures facturables.
+ * Each stays « null » with the reason when an input is missing; fixed costs and target contribution are declared for the
+ * period (0 is a valid declaration, an empty field is not). With revenue whose time is unknown, the minimum rate is not
+ * computed: the costs would cover more work than the hours do.
+ */
+function hourlyView({ totalHours, totalRevenue, directCosts, partial, availableHours, fixedCosts, targetContribution }) {
+  const billed = totalHours ? round2(totalHours) : null;
+  const occupancy = runFormula('CAL-0161', { heuresFacturables: billed ?? undefined, heuresDisponibles: availableHours > 0 ? availableHours : undefined });
+  let minimumRate = null;
+  let minimumReason = null;
+  if (billed === null) minimumReason = 'noHours';
+  else if (partial) minimumReason = 'hoursPartial';
+  else if (directCosts === null) minimumReason = 'costsMissing';
+  else if (fixedCosts === undefined || targetContribution === undefined) minimumReason = 'inputsMissing';
+  else {
+    minimumRate = runFormula('CAL-0105', {
+      coutDirectUnitaire: directCosts,
+      fraisIndirectsParUnite: fixedCosts,
+      contributionCible: targetContribution,
+      unitesTarifaires: billed,
+    });
+  }
+  const minimum = minimumRate?.resultat == null ? null : round(minimumRate.resultat);
+  const actual = billed ? round(totalRevenue / billed) : null;
+  return {
+    heuresFacturees: billed,
+    heuresDisponibles: availableHours > 0 ? availableHours : null,
+    tauxOccupation: occupancy.resultat,
+    tarifMinimum: minimum,
+    tarifMinimumRaison: minimum === null ? minimumReason ?? 'notComputable' : null,
+    tarifReel: actual,
+    sousTarifMinimum: minimum !== null && actual !== null && actual < minimum,
+    formules: ['CAL-0161', 'CAL-0105'],
   };
 }
 
@@ -128,5 +179,28 @@ export async function deleteServiceProfile(prisma, ctx, id) {
     await journal(tx, { businessId: business.id, actorId: member.userId, action: 'profitability.removed', objectType: 'service', objectId: id, details: { label: row.label } });
   });
   return { deleted: true };
+}
+
+/**
+ * R60-21 — MES-0044 « Calcul tarif minimum d'équilibre » on the quote: each line whose label is a declared service gets its
+ * minimum rate per unit, CAL-0105 = (direct cost + indirect costs + target contribution) ÷ expected units. The indirect costs,
+ * the contribution and the units are what the person types for this quote; a missing one, or a service with no direct cost
+ * declared, gives « non calculé » with its reason, never 0.
+ */
+export async function minimumRates(prisma, { business }, { prestations, fraisIndirects, contributionCible, unites }) {
+  const profiles = await prisma.finBusinessServiceProfile.findMany({ where: { businessId: business.id, labelKey: { in: prestations.map(key) } } });
+  const byKey = new Map(profiles.map((p) => [p.labelKey, p]));
+  return {
+    prestations: prestations.map((label) => {
+      const profile = byKey.get(key(label)) ?? null;
+      let reason = null;
+      if (!profile) reason = 'noProfile';
+      else if (profile.directCost == null) reason = 'costMissing';
+      else if (fraisIndirects == null || contributionCible == null || !(unites > 0)) reason = 'inputsMissing';
+      const result = reason ? null : runFormula('CAL-0105', { coutDirectUnitaire: profile.directCost, fraisIndirectsParUnite: fraisIndirects, contributionCible, unitesTarifaires: unites });
+      const minimum = result?.resultat == null ? null : round(result.resultat);
+      return { prestation: label, tarifMinimum: minimum, raison: minimum === null ? reason ?? 'notComputable' : null, formule: 'CAL-0105' };
+    }),
+  };
 }
 

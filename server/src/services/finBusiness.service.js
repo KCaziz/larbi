@@ -4,6 +4,9 @@ import { BUSINESS_BLOCKED_STATEMENTS, BUSINESS_CONTACT_KINDS, BUSINESS_DOCUMENT_
 import { cashPlan, orderFlows, pilotFigures, stockLots } from './finBusinessPilot.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { buildBusinessDashboard, creditNotesOf, documentSettlement, documentTotal, foreignTotal, isIssuedInvoice } from './finBusinessView.service.js';
+import { invoiceMeasures, salesMeasures } from './finSalesMeasures.service.js';
+import { budgetMeasures } from './finBudgetMeasures.service.js';
+import { loadProgression } from './finProgressionMeasures.service.js';
 import { checkVersion, journal } from './finOrganization.service.js';
 import { checkCreditLimit, journalCreditOverride } from './finCustomers.service.js';
 import { DEFAULT_REGIME_OF_PUBLIC } from '../constants/finTaxRules.js';
@@ -108,6 +111,8 @@ function documentView(document, payments, documents) {
       : [],
     expire: isExpired(document),
     relances: reminders,
+    // R61-1: days late, collected, unpaid and recovered rates of an issued sale invoice (MES of the invoice sheet).
+    mesures: issued && document.kind === 'sale' ? invoiceMeasures(document, documentSettlement(document, payments, documents), { creditNotes: documents, payments }) : null,
     // R25-04: the down payments of its quote, deducted from a final invoice.
     acomptes:
       document.docType === 'invoice' && !document.deposit && document.relatedId
@@ -998,6 +1003,20 @@ export async function businessDashboard(prisma, { business }, { from, to } = {})
     // Lot C : les chiffres de pilotage, sur TOUS les règlements (un solde ne
     // dépend pas de la période regardée).
     pilotage: pilotFigures({ business, ...inputs, from, to }),
+    // R61-8 (MES-0170, 0171, 0172, 0174, 0235): progression of the management capabilities on the last 12 months.
+    mesuresProgression: await loadProgression(prisma, business),
+    // R61-7 (MES-0018, 0073, 0380, 0391): budget variation (revised − initial) and landing gap, on the month the board looks at.
+    mesuresBudget: budgetMeasures({ rows: inputs.budgets, documents, creditNotesOf, year: Number((to ?? new Date()).toISOString().slice(0, 4)), month: (to ?? new Date()).toISOString().slice(0, 7) }),
+    // R61-1: the sales measures (CAL-0080, 0086, 0099, 0100, 0103, 0266) on ALL payments: a balance does not depend on
+    // the period, the turnover and the collections do.
+    mesuresVentes: salesMeasures({
+      rows: documents.filter(isIssuedInvoice).map((document) => ({ document, settlement: documentSettlement(document, inputs.payments, documents) })),
+      creditNotes: documents,
+      payments: inputs.payments,
+      currency: business.currency,
+      from,
+      to,
+    }),
     // Les états que le contrat annonce et que nous ne produisons pas, nommés
     // avec ce qui manque. Un écran qui dirait seulement « indisponible » se
     // lirait comme une fonction oubliée plutôt que comme une donnée attendue.
@@ -1061,7 +1080,8 @@ export async function setBudget(prisma, ctx, body) {
   return prisma.$transaction(async (tx) => {
     const budget = await tx.finBusinessBudget.upsert({
       where: { businessId_category_month: { businessId: business.id, category: body.category, month: body.month } },
-      create: { businessId: business.id, category: body.category, month: body.month, amount: body.amount },
+      // R61-7: the first amount is kept for good; a revision only changes `amount`.
+      create: { businessId: business.id, category: body.category, month: body.month, amount: body.amount, initialAmount: body.amount },
       update: { amount: body.amount, version: { increment: 1 } },
     });
     await journal(tx, { businessId: business.id, actorId: ctx.member.userId, action: 'budget.set', objectType: 'budget', objectId: budget.id, details: { category: body.category, month: body.month } });

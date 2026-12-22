@@ -2,6 +2,7 @@ import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { createNotification } from './finNotification.service.js';
 import { neutralise } from '../utils/csvSafe.js';
+import { retentionMap, retentionState } from './finVaultRetention.service.js';
 
 // ECR-0006 « Coffre des documents » (2026-12-07, test.txt section 2), common to every public.
 //   « Liste versionnée, statut pièce, rattachement objet. » « Téléverser ; Prévisualiser ; Exporter ; Révoquer. »
@@ -28,7 +29,7 @@ export function expiryState(expiresAt, now = new Date()) {
   return { etat: 'valide', jours: days };
 }
 
-const ownView = (d, now) => ({
+const ownView = (d, now, rules = new Map()) => ({
   id: d.id,
   origine: 'coffre',
   type: d.docType,
@@ -47,8 +48,16 @@ const ownView = (d, now) => ({
   fichier: d.file ? { nom: d.file.originalName, taille: d.file.sizeBytes, type: d.file.mimeType } : null,
   versions: (d.versions ?? []).map((v) => ({ version: v.version, nom: v.originalName, taille: v.sizeBytes, empreinte: v.sha256, le: v.uploadedAt })),
   creeLe: d.createdAt,
+  // R60-10: the duration the organisation gave to this type (none: « à définir ») and the legal hold.
+  conservation: retentionState(d, rules, now),
+  gelLegal: d.legalHold,
+  motifGel: d.holdReason,
+  gelLe: d.holdAt,
   lien: `/fin/entreprise/coffre/${d.id}/fichier`,
 });
+
+// One document's view with the organisation's retention durations.
+const viewOf = async (prisma, ctx, doc) => ownView(doc, new Date(), await retentionMap(prisma, ctx.business.id));
 
 const withFile = { file: { select: { originalName: true, sizeBytes: true, mimeType: true, storageKey: true } }, versions: { orderBy: { version: 'desc' } }, contact: { select: { id: true, name: true } } };
 
@@ -139,7 +148,8 @@ export async function vault(prisma, ctx, { type = null, q = null, revoques = fal
     orderBy: [{ createdAt: 'desc' }],
   });
   await remindExpiries(prisma, ctx, own, now);
-  const all = [...own.map((d) => ownView(d, now)), ...(await attachedFiles(prisma, ctx))];
+  const rules = await retentionMap(prisma, ctx.business.id);
+  const all = [...own.map((d) => ownView(d, now, rules)), ...(await attachedFiles(prisma, ctx))];
   const needle = q ? q.toLowerCase() : null;
   const shown = all
     .filter((d) => revoques || d.statut !== 'revoque')
@@ -189,7 +199,7 @@ export async function createVaultDoc(prisma, ctx, body) {
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'vault.created', objectType: 'vaultDoc', objectId: created.id, details: { type: body.type } });
     return created;
   });
-  return ownView(await ownVaultDoc(prisma, ctx, doc.id), new Date());
+  return (await viewOf(prisma, ctx, await ownVaultDoc(prisma, ctx, doc.id)));
 }
 
 export async function updateVaultDoc(prisma, ctx, id, body) {
@@ -201,7 +211,7 @@ export async function updateVaultDoc(prisma, ctx, id, body) {
   if (date && ends && ends < date) throw new HttpError(422, 'Ends before its date', { reason: 'expiresBeforeDate' });
   if (body.tiersId) await assertContact(prisma, ctx.business.id, body.tiersId);
   await prisma.finBusinessVaultDoc.update({ where: { id }, data: vaultData(body) });
-  return ownView(await ownVaultDoc(prisma, ctx, id), new Date());
+  return (await viewOf(prisma, ctx, await ownVaultDoc(prisma, ctx, id)));
 }
 
 /** A new file: a new version, dated and fingerprinted. The previous file is replaced; its fingerprint stays. */
@@ -210,6 +220,8 @@ export async function recordVaultVersion(prisma, ctx, id, stored, fingerprint) {
     const doc = await tx.finBusinessVaultDoc.findFirst({ where: { id, businessId: ctx.business.id }, include: { file: { select: { id: true, storageKey: true } } } });
     if (!doc || (doc.confidential && !canDo(ctx, 'vault.confidential'))) throw new HttpError(404, 'Not found');
     if (doc.status === 'revoque') throw new HttpError(409, 'Revoked', { reason: 'vaultRevoked' });
+    // A document under legal hold keeps its file: replacing it would destroy the one that is held.
+    if (doc.legalHold) throw new HttpError(409, 'Under legal hold', { reason: 'legalHold' });
     const version = doc.version + 1;
     if (doc.file) await tx.media.delete({ where: { id: doc.file.id } });
     await tx.media.create({ data: { ...stored, uploadedById: ctx.member.userId, vaultDocId: id } });
@@ -228,7 +240,7 @@ export async function revokeVaultDoc(prisma, ctx, id, reason) {
     await tx.finBusinessVaultDoc.update({ where: { id }, data: { status: 'revoque', revokedAt: new Date(), revokeReason: reason } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'vault.revoked', objectType: 'vaultDoc', objectId: id, details: { reason } });
   });
-  return ownView(await ownVaultDoc(prisma, ctx, id), new Date());
+  return (await viewOf(prisma, ctx, await ownVaultDoc(prisma, ctx, id)));
 }
 
 const csvCell = (v) => {

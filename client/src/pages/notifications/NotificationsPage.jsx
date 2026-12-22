@@ -186,11 +186,20 @@ function NotificationText({ t, language, notification: n }) {
     // ECR-0004 / ECR-0313: an import applied, or applied in part / refused.
     case 'import_done':
       return t('notifications.messages.importDone', { organisation: n.params.organisation, type: t(`imports.types.${n.params.type}`), count: n.params.created });
+    // ECR-0071: a decision tied to a milestone not reached by its date.
+    case 'milestone_missed':
+      return t('notifications.messages.milestoneMissed', { organisation: n.params.organisation, milestone: n.params.milestone, date: formatDate(language, n.params.date) });
+    // ECR-0348: a month closed, with its version.
+    case 'period_closed':
+      return t('notifications.messages.periodClosed', { organisation: n.params.organisation, period: n.params.period, version: n.params.version });
     case 'import_failed':
       return t('notifications.messages.importFailed', { organisation: n.params.organisation, type: t(`imports.types.${n.params.type}`), created: n.params.created, rejected: n.params.rejected });
     // ECR-0075: the next action planned with a client who still owes.
     case 'client_followup':
       return t('notifications.messages.clientFollowup', { organisation: n.params.organisation, client: n.params.client, date: formatDate(language, n.params.date) });
+    // ECR-0056: the criterion of a test is reached or not.
+    case 'experiment_result':
+      return t(n.params.reached ? 'notifications.messages.experimentReached' : 'notifications.messages.experimentMissed', { organisation: n.params.organisation, criterion: n.params.criterion });
     // R25: a published regulatory rule that concerns one of the person's organisations.
     case 'reg_rule':
       return t('notifications.messages.regRule', { title: n.params.title, theme: t(`regWatch.themes.${n.params.theme}`), date: n.params.date ? formatDate(language, n.params.date) : '—' });

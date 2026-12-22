@@ -10,6 +10,24 @@ import Notice from '../../components/ui/Notice.jsx';
 import { ProjectDossier } from '../projets/ProjectDossier.jsx';
 import { NewProject } from '../projets/ProjectsSpacePage.jsx';
 import { ProjectModelLinks } from './ProjectModelLinks.jsx';
+import ProjectLifecycle from './ProjectLifecycle.jsx';
+import ProjectCharter from './ProjectCharter.jsx';
+import ProjectWork from './ProjectWork.jsx';
+import ProjectPlanning from './ProjectPlanning.jsx';
+import ProjectGp01 from './ProjectGp01.jsx';
+import ProjectTrade from './ProjectTrade.jsx';
+import ProjectModelSheet from './ProjectModelSheet.jsx';
+import ProjectHypotheses from './ProjectHypotheses.jsx';
+import ProjectBudget from './ProjectBudget.jsx';
+import ProjectAlerts from './ProjectAlerts.jsx';
+import ProjectReviews from './ProjectReviews.jsx';
+import ProjectCapacity from './ProjectCapacity.jsx';
+import ProjectReport from './ProjectReport.jsx';
+import ProjectPortfolio from './ProjectPortfolio.jsx';
+import ProjectModelMigration from './ProjectModelMigration.jsx';
+import ProjectGantt from './ProjectGantt.jsx';
+import ProjectChanges from './ProjectChanges.jsx';
+import ProjectAnalytics from './ProjectAnalytics.jsx';
 
 // test.txt B1 (2026-12-16, the client: « il n'y a que le référentiel, les intégrations n'ont pas été faites »): the
 // Projects tab of an organisation is the project file itself — its projects, the file of the one chosen (model of
@@ -88,7 +106,25 @@ export function OrgProjects({ business, can, run: report }) {
             </span>
           </div>
           <h3 className="pilot-subtitle">{t('orgProjects.dossierOf', { name: project.name })}</h3>
+          <ProjectLifecycle key={`cycle-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectCharter key={`fiche-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectWork key={`travail-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectPlanning key={`planning-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectGp01 key={`gp01-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} currency={project.currency} />
+          <ProjectTrade key={`echanges-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} currency={project.currency} />
+          <ProjectModelSheet key={`modele-${project.id}`} base={`/fin/entreprise/projets/${project.id}`} currency={project.currency} />
           <ProjectDossier key={project.id} project={project} frame={frame} run={run} publicKey={business.publicKey} />
+          <ProjectHypotheses key={`hypotheses-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectBudget key={`budget-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectAlerts key={`alerts-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectReviews key={`reviews-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectGantt key={`gantt-${project.id}-${project.version}`} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectChanges key={`changes-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectAnalytics key={`analytics-${project.id}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectCapacity key={`capacity-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectModelMigration key={`migration-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} run={run} />
+          <ProjectReport key={`report-${project.id}-${project.version}`} project={project} base={`/fin/entreprise/projets/${project.id}`} />
+          <ProjectPortfolio currency={business.currency} />
         </>
       )}
     </section>

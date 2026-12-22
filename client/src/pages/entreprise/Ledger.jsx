@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BookOpen, Check, FileUp, Lock, Plus, Trash2, Undo2, Unlock, Wand2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useApi } from '../../lib/useApi.js';
+import LedgerChecks from './LedgerChecks.jsx';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import { fractionDigits, fromMinorUnits, toMinorUnits } from '../../lib/money.js';
 import { newIdempotencyKey } from '../../lib/organisation.js';
@@ -72,6 +73,8 @@ export function LedgerSection({ business, can, run }) {
         <LoadingState />
       ) : !data ? null : (
         <>
+          {/* R61-2: balance of the books, automatic entries, mapping coverage, latest reconciliation. */}
+          <LedgerChecks measures={data.mesures} />
           {view === 'entries' && <Entries business={business} chart={data.plan} range={range} write={write} run={reload} counts={data.compteurs} />}
           {view === 'balance' && <Balance business={business} balance={data.balance} range={range} ownCodes={new Set(data.plan.filter((a) => a.own).map((a) => a.code))} />}
           {view === 'statements' && <Statements business={business} etats={data.etats} />}
@@ -175,6 +178,8 @@ function Entries({ business, chart, range, write, run, counts }) {
                   <tr className="ledger-total">
                     <th scope="row" colSpan={2}>
                       {e.balanced ? t('business.ledger.balanced') : t('business.ledger.unbalanced')}
+                      {/* R61-2 (CAL-0211): the gap, in amount. */}
+                      {!e.balanced && e.ecart?.resultat ? ` · ${t('business.ledger.gap', { amount: money(e.ecart.resultat) })}` : ''}
                     </th>
                     <td>{money(e.debit)}</td>
                     <td>{money(e.credit)}</td>

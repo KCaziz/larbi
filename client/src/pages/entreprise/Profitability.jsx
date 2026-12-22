@@ -18,10 +18,22 @@ const EMPTY = { label: '', directCost: '', minutes: '', targetHourly: '', note: 
 export function ProfitabilitySection({ currency, can, run }) {
   const { t, i18n } = useTranslation();
   const [range, setRange] = useState({ from: '', to: '' });
+  const [hourly, setHourly] = useState({ hours: '', fixed: '', contribution: '' });
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState(null);
-  const query = range.from && range.to ? `?from=${range.from}&to=${range.to}` : '';
-  const board = useApi(`/fin/entreprise/rentabilite${query}`, { keep: true });
+  const params = new URLSearchParams();
+  if (range.from && range.to) {
+    params.set('from', range.from);
+    params.set('to', range.to);
+  }
+  const hoursValue = Number(hourly.hours.replace(',', '.'));
+  if (hourly.hours.trim() && hoursValue > 0) params.set('availableHours', String(hoursValue));
+  const fixedValue = hourly.fixed.trim() ? toMinorUnits(hourly.fixed, currency, { allowZero: true }) : null;
+  const contributionValue = hourly.contribution.trim() ? toMinorUnits(hourly.contribution, currency, { allowZero: true }) : null;
+  if (fixedValue !== null) params.set('fixedCosts', String(fixedValue));
+  if (contributionValue !== null) params.set('targetContribution', String(contributionValue));
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const board = useApi(`/fin/entreprise/rentabilite?${query.slice(1)}`, { keep: true });
   if (board.status === 'loading' && !board.data) return <LoadingState />;
   const d = board.data;
   if (!d) return null;
@@ -78,6 +90,38 @@ export function ProfitabilitySection({ currency, can, run }) {
           <input type="date" value={range.to} onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))} />
         </label>
       </div>
+
+      <fieldset className="business-form">
+        <legend>{t('profitability.hourly.title')}</legend>
+        <p className="inv-muted">{t('profitability.hourly.hint')}</p>
+        <label>
+          {t('profitability.hourly.availableHours')}
+          <input inputMode="decimal" value={hourly.hours} onChange={(e) => setHourly((h) => ({ ...h, hours: e.target.value }))} />
+        </label>
+        <label>
+          {t('profitability.hourly.fixedCosts', { currency })}
+          <input inputMode="decimal" value={hourly.fixed} onChange={(e) => setHourly((h) => ({ ...h, fixed: e.target.value }))} />
+        </label>
+        <label>
+          {t('profitability.hourly.contribution', { currency })}
+          <input inputMode="decimal" value={hourly.contribution} onChange={(e) => setHourly((h) => ({ ...h, contribution: e.target.value }))} />
+        </label>
+        <dl className="business-facts">
+          <dt>{t('profitability.hourly.billed')}</dt>
+          <dd>{d.horaire.heuresFacturees === null ? t('profitability.unavailable') : formatNumber(i18n.language, d.horaire.heuresFacturees, { digits: 2 })}</dd>
+          <dt>{t('profitability.hourly.occupancy')}</dt>
+          <dd>{d.horaire.tauxOccupation === null ? t('profitability.hourly.needHours') : `${formatNumber(i18n.language, d.horaire.tauxOccupation, { digits: 1 })} %`}</dd>
+          <dt>{t('profitability.hourly.minimumRate')}</dt>
+          <dd>{d.horaire.tarifMinimum === null ? t(`profitability.hourly.reason.${d.horaire.tarifMinimumRaison}`) : money(d.horaire.tarifMinimum)}</dd>
+          <dt>{t('profitability.hourly.actualRate')}</dt>
+          <dd>{money(d.horaire.tarifReel)}</dd>
+        </dl>
+        {d.horaire.sousTarifMinimum && (
+          <p className="form-error" role="alert">
+            {t('profitability.hourly.underMinimum')}
+          </p>
+        )}
+      </fieldset>
 
       {rows.length === 0 ? (
         <p className="business-empty">{t('profitability.empty')}</p>

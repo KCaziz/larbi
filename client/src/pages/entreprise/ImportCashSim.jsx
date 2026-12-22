@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ship, Plus, Trash2 } from 'lucide-react';
+import { Download, Ship, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { formatAmount } from '../../lib/format.js';
-import { toMinorUnits } from '../../lib/money.js';
+import { fromMinorUnits, toMinorUnits } from '../../lib/money.js';
+import { useApi } from '../../lib/useApi.js';
 import Button from '../../components/ui/Button.jsx';
 import './Watch.css';
 
@@ -20,9 +21,28 @@ export function ImportCashSimulation({ currency }) {
   const [sales, setSales] = useState([{ ...EMPTY_SALE }]);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  const [note, setNote] = useState(null);
+  const operations = useApi('/fin/entreprise/operations');
   const money = (v) => formatAmount(i18n.language, v, currency);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const setSale = (index, key) => (e) => setSales((rows) => rows.map((r, i) => (i === index ? { ...r, [key]: e.target.value } : r)));
+
+  // R60-16: start from an operation already entered — its goods and its other costs, in the organisation's currency.
+  const startFrom = async (id) => {
+    setNote(null);
+    if (!id) return;
+    try {
+      const start = await api.get(`/fin/entreprise/operations/${id}/simulation-tresorerie/depart`);
+      setForm((f) => ({
+        ...f,
+        purchase: start.achat === null ? f.purchase : fromMinorUnits(start.achat, currency),
+        costs: start.couts === null ? f.costs : fromMinorUnits(start.couts, currency),
+      }));
+      setNote(start.sansTaux > 0 ? t('importCash.start.noRate', { count: start.sansTaux }) : start.achat === null ? t('importCash.start.nothing') : t('importCash.start.filled', { reference: start.operation.reference }));
+    } catch {
+      setNote(t('importCash.failed'));
+    }
+  };
 
   const run = async (event) => {
     event.preventDefault();
@@ -44,6 +64,26 @@ export function ImportCashSimulation({ currency }) {
     }
   };
 
+  // R60-26 (ECR-0358 « export »): the curve and its figures as a CSV file, built here from what is on screen, amounts as numbers.
+  const exportCsv = () => {
+    const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits;
+    const num = (v) => (typeof v === 'number' ? String(v / 10 ** digits) : '');
+    const rows = [
+      [t('importCash.csv.week'), t('importCash.csv.day'), `${t('importCash.csv.balance')} (${currency})`],
+      ...result.courbe.map((w) => [w.semaine, w.jour, num(w.solde)]),
+      [],
+      [t('importCash.kpi.out'), '', num(result.depensesAvantVente)],
+      [t('importCash.kpi.peak'), '', num(result.picBesoin)],
+      [t('importCash.kpi.reserve'), '', num(result.reserveDisponible)],
+      [t('importCash.kpi.shortfall'), '', result.couvert ? t('importCash.covered') : num(result.manque)],
+    ];
+    const csv = `\uFEFF${rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n')}`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'simulation-tresorerie-import.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
   const top = result ? Math.max(1, ...result.courbe.map((w) => Math.abs(w.solde))) : 1;
   return (
     <section className="startup-validation" aria-labelledby="import-cash-title">
@@ -52,6 +92,20 @@ export function ImportCashSimulation({ currency }) {
       </h2>
       <p className="business-blocked-intro">{t('importCash.intro')}</p>
       <form className="business-form" onSubmit={run}>
+        {(operations.data?.operations ?? []).length > 0 && (
+          <label>
+            {t('importCash.start.label')}
+            <select defaultValue="" onChange={(e) => startFrom(e.target.value)}>
+              <option value="">{t('importCash.start.none')}</option>
+              {operations.data.operations.map((op) => (
+                <option key={op.id} value={op.id}>
+                  {op.reference} — {op.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {note && <p className="inv-muted">{note}</p>}
         <div className="business-form-row">
           <label>
             {t('importCash.fields.purchase', { currency })}
@@ -145,6 +199,9 @@ export function ImportCashSimulation({ currency }) {
               </li>
             ))}
           </ol>
+          <Button type="button" variant="ghost" onClick={exportCsv}>
+            <Download size={14} aria-hidden="true" /> {t('importCash.export')}
+          </Button>
           <p className="inv-muted">{t('importCash.disclaimer')}</p>
         </div>
       )}

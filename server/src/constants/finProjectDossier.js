@@ -58,8 +58,8 @@ export const TOOLS_OF_MODE = {
 export const SWOT_CATEGORIES = ['S', 'W', 'O', 'T'];
 export const TOWS_KINDS = ['SO', 'WO', 'ST', 'WT'];
 // « Statuts : brouillon, validé, en cours, atteint, non atteint, suspendu » ; the measure decides atteint / non atteint.
-export const SMART_STATUSES = ['brouillon', 'valide', 'en_cours', 'suspendu'];
-export const SMART_OPERATORS = ['>=', '<=', '='];
+export const SMART_STATUSES = ['brouillon', 'valide', 'en_cours', 'atteint', 'non_atteint', 'suspendu'];
+export const SMART_OPERATORS = ['>=', '<=', '=', '>', '<', 'between'];
 export const BMC_BLOCKS = ['segments', 'valeur', 'canaux', 'relations', 'revenus', 'ressources', 'activites', 'partenaires', 'couts'];
 export const CHRONO_UNITS = ['semaine', 'mois'];
 export const CHRONO_STATUSES = ['a_faire', 'en_cours', 'bloque', 'fait'];

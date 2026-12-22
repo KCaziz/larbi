@@ -1,5 +1,6 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
+import { createNotification } from './finNotification.service.js';
 
 /**
  * R56-11 (test.txt, section ECR) — the four startup screens of the learning loop:
@@ -227,11 +228,23 @@ async function checkExperimentLinks(prisma, businessId, body) {
 
 const needsEvidence = (merged) => merged.decision && (merged.measured === null || merged.measured === undefined) && !merged.observations;
 
+// ECR-0056 « critère atteint ou non : notification aux fondateurs »: sent once, when the first result of a test is recorded,
+// to the owner and the finance managers other than the person who recorded it.
+async function notifyResult(prisma, ctx, row) {
+  const outcome = experimentOutcome(row);
+  if (outcome === null || outcome === 'noTarget') return;
+  const people = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', role: { in: ['owner', 'finance_manager'] }, userId: { not: null } }, select: { userId: true } });
+  for (const { userId } of people) {
+    if (userId === ctx.member.userId) continue;
+    await createNotification(prisma, userId, { type: 'experiment_result', params: { organisation: ctx.business.name, criterion: String(row.criterion).slice(0, 120), reached: outcome === 'reached' }, link: '/entreprise', referenceId: row.id });
+  }
+}
+
 export async function createExperiment(prisma, ctx, body) {
   await checkExperimentLinks(prisma, ctx.business.id, body);
   if (needsEvidence({ ...body, measured: body.measured ?? null })) throw new HttpError(422, 'A decision needs a result or an observation', { reason: 'evidenceRequired' });
   if ((await prisma.finStartupExperiment.count({ where: { businessId: ctx.business.id } })) >= MAX_ROWS) throw new HttpError(409, 'Too many experiments', { reason: 'limitReached' });
-  return prisma.$transaction(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
     const row = await tx.finStartupExperiment.create({
       data: {
         businessId: ctx.business.id,
@@ -250,8 +263,10 @@ export async function createExperiment(prisma, ctx, body) {
       },
     });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'startupLab.experimentAdded', objectType: 'startupExperiment', objectId: row.id, details: { method: row.method } });
-    return row.id;
+    return row;
   });
+  await notifyResult(prisma, ctx, created);
+  return created.id;
 }
 
 export async function updateExperiment(prisma, ctx, id, body) {
@@ -269,6 +284,7 @@ export async function updateExperiment(prisma, ctx, id, body) {
     await tx.finStartupExperiment.update({ where: { id }, data });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'startupLab.experimentUpdated', objectType: 'startupExperiment', objectId: id, details: { fields: Object.keys(body) } });
   });
+  if (row.measured === null && body.measured !== undefined && body.measured !== null) await notifyResult(prisma, ctx, { ...row, ...data });
 }
 
 export async function deleteExperiment(prisma, ctx, id) {
@@ -302,15 +318,30 @@ export async function deleteAcquisition(prisma, ctx, id) {
 }
 
 // ---- decisions (ECR-0071) ----
+// ECR-0071 « jalon non atteint : notification »: a decision tied to a milestone that is past its date and not reached tells the owner
+// and the finance managers (other than the person who recorded it), once per decision.
+async function notifyMissedMilestone(prisma, ctx, decisionId, milestoneId) {
+  if (!milestoneId) return;
+  const milestone = await prisma.finBusinessMilestone.findFirst({ where: { id: milestoneId, businessId: ctx.business.id } });
+  if (!milestone || milestone.doneAt || !milestone.dueDate || new Date(milestone.dueDate) >= new Date()) return;
+  const people = await prisma.finOrganizationMember.findMany({ where: { businessId: ctx.business.id, status: 'active', role: { in: ['owner', 'finance_manager'] }, userId: { not: null } }, select: { userId: true } });
+  for (const { userId } of people) {
+    if (userId === ctx.member.userId) continue;
+    await createNotification(prisma, userId, { type: 'milestone_missed', params: { organisation: ctx.business.name, milestone: String(milestone.label).slice(0, 120), date: new Date(milestone.dueDate).toISOString().slice(0, 10) }, link: '/entreprise', referenceId: decisionId });
+  }
+}
+
 export async function createDecision(prisma, ctx, body) {
   if (body.experimentId) await own(prisma.finStartupExperiment, body.experimentId, ctx.business.id, 'experimentNotFound');
   if (body.milestoneId) await own(prisma.finBusinessMilestone, body.milestoneId, ctx.business.id, 'milestoneNotFound');
   if ((await prisma.finStartupDecision.count({ where: { businessId: ctx.business.id } })) >= MAX_ROWS) throw new HttpError(409, 'Too many decisions', { reason: 'limitReached' });
-  return prisma.$transaction(async (tx) => {
+  const id = await prisma.$transaction(async (tx) => {
     const row = await tx.finStartupDecision.create({ data: { businessId: ctx.business.id, experimentId: body.experimentId ?? null, milestoneId: body.milestoneId ?? null, decision: body.decision, owner: body.owner, targetDate: day(body.targetDate) } });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: 'startupLab.decisionAdded', objectType: 'startupDecision', objectId: row.id, details: { traced: Boolean(body.experimentId) } });
     return row.id;
   });
+  await notifyMissedMilestone(prisma, ctx, id, body.milestoneId);
+  return id;
 }
 
 export async function updateDecision(prisma, ctx, id, body) {
@@ -328,6 +359,7 @@ export async function updateDecision(prisma, ctx, id, body) {
     await tx.finStartupDecision.update({ where: { id }, data });
     await journal(tx, { businessId: ctx.business.id, actorId: ctx.member.userId, action: status === 'closed' ? 'startupLab.decisionClosed' : 'startupLab.decisionUpdated', objectType: 'startupDecision', objectId: id });
   });
+  if (body.milestoneId) await notifyMissedMilestone(prisma, ctx, id, body.milestoneId);
 }
 
 export async function deleteDecision(prisma, ctx, id) {

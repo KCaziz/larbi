@@ -1,5 +1,6 @@
 import { versionHeaders } from './middleware/versionHeaders.js';
 import { watchRequests } from './services/techIncidents.service.js';
+import { watchMetrics } from './services/techMetrics.service.js';
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
@@ -73,6 +74,7 @@ export function createApp() {
 
   // 2026-12-10: every answer (API and pages) gets a reference; the slow ones are kept for the administration.
   app.use(watchRequests);
+  app.use(watchMetrics);
   app.use(maintenanceGate);
   // Never kept by a cache (recette R11-16): the host's nginx stored GET answers
   // of the API and served them again after a change — a movement pointed, an

@@ -1,6 +1,7 @@
 import { HttpError } from '../utils/httpError.js';
 import { journal } from './finOrganization.service.js';
 import { stockLots } from './finBusinessPilot.service.js';
+import { materialYield } from './finProductionMeasures.service.js';
 import {
   CALENDARS_VERSION,
   MATERIAL_SHORTAGE_POLICY,
@@ -231,6 +232,8 @@ export function buildProductionView({ sites, items, moves, boms, orders, checks 
       closLe: order.closedAt,
       annuleLe: order.cancelledAt,
       matieres,
+      // R61-6 (MES-0401, 0410, 0420): good quantity ÷ material consumed, only in comparable units.
+      rendementMatiere: materialYield({ quantiteBonne: order.goodQuantity, unite: itemById.get(order.productId)?.unit ?? null, consommations: matieres, termine: order.status === 'done' }),
       manques: matieres.filter((row) => row.manque > 0).length,
       consommations: consumptions,
       qualite: qualityOf(checksOf.get(order.id)),

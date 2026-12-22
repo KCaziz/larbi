@@ -13,6 +13,18 @@ export const confirmRegulatorySchema = z
   })
   .strict();
 
+// R60-5: a new version of a value, with its official source.
+export const regulatoryVersionSchema = z
+  .object({
+    value: z.string().trim().min(1).max(500),
+    effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    source: z.string().trim().url().max(300).optional().nullable(),
+    sourceRef: z.string().trim().min(2).max(200).optional().nullable(),
+    note: z.string().trim().max(500).optional().nullable(),
+  })
+  .strict();
+export const regulatoryStepSchema = z.object({ comment: z.string().trim().max(500).optional().nullable() }).strict();
+
 export function checkRegulatoryValue(key, value) {
   const number = Number(value.replace(',', '.'));
   if (KIND[key] === 'rate') return Number.isFinite(number) && number >= 0 && number <= 1 ? String(number) : null;

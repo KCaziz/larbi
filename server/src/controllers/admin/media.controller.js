@@ -31,7 +31,7 @@ function coverUploader(delegate) {
       return found;
     });
 
-    const stored = await ingestUpload(req.file, [MEDIA_KIND.IMAGE]);
+    const stored = await ingestUpload(req.file, [MEDIA_KIND.IMAGE], { sealed: false });
     let media;
     try {
       media = await prisma.media.create({ data: { ...stored, uploadedById: req.user.id } });
@@ -59,7 +59,7 @@ function attachmentUploader(delegate, ownerField, afterCreate) {
       return found;
     });
 
-    const stored = await ingestUpload(req.file, ATTACHMENT_KINDS);
+    const stored = await ingestUpload(req.file, ATTACHMENT_KINDS, { sealed: false });
     try {
       const media = await prisma.media.create({
         data: { ...stored, [ownerField]: owner.id, uploadedById: req.user.id },

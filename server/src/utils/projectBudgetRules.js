@@ -1,0 +1,199 @@
+import { createHash } from 'node:crypto';
+
+/**
+ * test.txt V2-M and V2-N (2026-12-23) — the budget plan of a project and its register of measures.
+ *
+ * Pure rules, no database. Amounts are in major units of their own currency; a line in another currency counts only
+ * with its dated, sourced rate, otherwise it is an unknown (never 0). The bases never overlap:
+ *   reference (frozen at the approval, J3) / committed / realised / paid / rest to do — and the final cost forecast
+ *   is realised + committed-not-invoiced + rest to do, each amount counted once.
+ */
+
+export const NATURES = ['capex', 'opex'];
+export const FLOW_KINDS = ['contribution', 'withdrawal', 'transfer'];
+
+const r2 = (value) => Math.round(value * 100) / 100;
+const sum = (rows, pick) => rows.reduce((s, row) => s + pick(row), 0);
+
+/** One amount in the project's currency; null when the rate that would be needed is missing. */
+export function inCurrency(amount, currency, projectCurrency, rate) {
+  if (currency === projectCurrency) return amount;
+  return rate && rate > 0 ? r2(amount * rate) : null;
+}
+
+/** Problems in a whole plan that the shape of one field cannot say. */
+export function planProblem(plan) {
+  const ids = new Set();
+  for (const group of ['lines', 'scenarios', 'flows']) {
+    for (const row of plan?.[group] ?? []) {
+      if (ids.has(`${group}:${row.id}`)) return { reason: 'duplicateId', path: [group, row.id] };
+      ids.add(`${group}:${row.id}`);
+    }
+  }
+  for (const f of plan?.flows ?? []) {
+    if (f.kind === 'transfer') {
+      if (!f.from || !f.to) return { reason: 'transferNeedsTwoLegs', path: ['flows', f.id] };
+      if (f.from === f.to) return { reason: 'transferSameAccount', path: ['flows', f.id] };
+    } else if (f.from || f.to) {
+      return { reason: 'legsOnlyForTransfer', path: ['flows', f.id] };
+    }
+  }
+  return null;
+}
+
+/** The frozen copy of the lines kept at the approval. */
+export const frozenLines = (plan) => (plan?.lines ?? []).map((l) => ({ id: l.id, label: l.label, lot: l.lot ?? null, period: l.period ?? null, nature: l.nature, currency: l.currency, amount: l.amount, rate: l.rate ?? null }));
+
+/** Ids of the lines changed, added or removed compared with the frozen copy. */
+export function changedLines(frozen, lines) {
+  if (!frozen) return [];
+  const now = new Map(lines.map((l) => [l.id, l]));
+  const before = new Map(frozen.map((l) => [l.id, l]));
+  const out = [];
+  for (const [id, was] of before) {
+    const is = now.get(id);
+    if (!is || is.amount !== was.amount || is.nature !== was.nature || is.currency !== was.currency || (is.period ?? null) !== was.period || (is.lot ?? null) !== was.lot || (is.rate ?? null) !== was.rate) out.push(id);
+  }
+  for (const id of now.keys()) if (!before.has(id)) out.push(id);
+  return out;
+}
+
+function totalOf(rows) {
+  return rows.some((r) => r.converted === null) ? null : r2(sum(rows, (r) => r.converted));
+}
+
+function groupBy(rows, key) {
+  const map = new Map();
+  for (const r of rows) {
+    const k = r[key] ?? '—';
+    map.set(k, [...(map.get(k) ?? []), r]);
+  }
+  return [...map.entries()].map(([name, list]) => ({ name, total: totalOf(list), lignes: list.length })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+}
+
+/** The plan as the screen draws it: totals by nature, period and lot; scenarios; financing; owner flows. */
+export function planView({ plan, currency, frozen, fundings = [] }) {
+  const lines = (plan?.lines ?? []).map((l) => ({ ...l, converted: inCurrency(l.amount, l.currency, currency, l.rate) }));
+  const missingRates = lines.filter((l) => l.converted === null).length;
+  const byNature = Object.fromEntries(NATURES.map((n) => [n, totalOf(lines.filter((l) => l.nature === n))]));
+  const total = totalOf(lines);
+
+  // A scenario moves each nature by its own percentage; it writes nothing and is never an official entry.
+  const scenarios = (plan?.scenarios ?? []).map((s) => {
+    const capex = byNature.capex;
+    const opex = byNature.opex;
+    const value = capex === null || opex === null ? null : r2(capex * (1 + (s.capexPct ?? 0) / 100) + opex * (1 + (s.opexPct ?? 0) / 100));
+    return { id: s.id, name: s.name, capexPct: s.capexPct ?? 0, opexPct: s.opexPct ?? 0, note: s.note ?? null, total: value, ecart: value === null || total === null ? null : r2(value - total), officiel: false };
+  });
+
+  // Requested and confirmed financing stay apart; a foreign amount without a rate stays unknown.
+  const convertFunding = (f) => inCurrency(f.amount, f.currency, currency, f.rate);
+  const requested = fundings.filter((f) => f.status === 'planned');
+  const confirmed = fundings.filter((f) => f.status === 'confirmed' || f.status === 'received');
+  const sumFunding = (rows) => (rows.some((f) => convertFunding(f) === null) ? null : r2(sum(rows, convertFunding)));
+
+  // The owner's own contributions and withdrawals are not revenue; a transfer has two legs and changes no total.
+  const flows = plan?.flows ?? [];
+  const contributions = r2(sum(flows.filter((f) => f.kind === 'contribution'), (f) => f.amount));
+  const withdrawals = r2(sum(flows.filter((f) => f.kind === 'withdrawal'), (f) => f.amount));
+  const transfers = flows.filter((f) => f.kind === 'transfer');
+
+  const frozenCopy = frozen ?? null;
+  return {
+    lignes: lines,
+    total,
+    cours_manquants: missingRates,
+    parNature: byNature,
+    parPeriode: groupBy(lines, 'period'),
+    parLot: groupBy(lines, 'lot'),
+    figeLe: frozenCopy ? true : false,
+    scenarios,
+    financement: { demande: sumFunding(requested), confirme: sumFunding(confirmed), lignesDemandees: requested.length, lignesConfirmees: confirmed.length },
+    flux: { apports: contributions, retraits: withdrawals, net: r2(contributions - withdrawals), virements: transfers.length, horsChiffreAffaires: true, liste: flows },
+    previsionnel: { ecritureOfficielle: false },
+  };
+}
+
+/** The final cost and its pieces — one base each, nothing counted twice. */
+export function basesOf({ referenceBudget, realised, committed, restToDo, paid }) {
+  const known = (v) => v !== null && v !== undefined;
+  const final = known(realised) && known(committed) && known(restToDo) ? r2(realised + committed + restToDo) : null;
+  return {
+    reference: referenceBudget,
+    engage: committed ?? null,
+    realise: realised ?? null,
+    paye: paid ?? null,
+    resteAFaire: restToDo ?? null,
+    coutFinalPrevu: final,
+    ecart: final === null ? null : r2(final - referenceBudget),
+  };
+}
+
+// --- V2-N: the register of measures -------------------------------------------------------------------------------
+
+/**
+ * One definition per measure and scope: its formula in words, its version, its period, its unit, its source, and where
+ * the detail sits. A measure whose base is missing is « non calculable » and names what is missing.
+ */
+export const PROJECT_MEASURES = [
+  { code: 'M-REAL', key: 'realise', label: 'Réalisé', formula: 'somme des dépenses facturées et validées, dans la devise du projet', section: 'depenses', period: 'cumul' },
+  { code: 'M-ENGAGE', key: 'resteEngage', label: 'Engagé non facturé', formula: 'somme des dépenses engagées (commande ou contrat) pas encore facturées', section: 'depenses', period: 'cumul' },
+  { code: 'M-RESTE', key: 'reste', label: 'Reste du budget', formula: 'budget de référence moins réalisé', section: 'budget', period: 'cumul' },
+  { code: 'M-JUST', key: 'justifie', label: 'Part justifiée', formula: 'réalisé divisé par déclaré', section: 'depenses', period: 'cumul' },
+  { code: 'M-AVANC', key: 'avancement', label: 'Avancement', formula: 'poids des jalons acceptés divisé par le poids total des jalons', section: 'jalons', period: 'cumul' },
+  { code: 'M-FINANCER', key: 'aFinancer', label: 'Reste à financer', formula: 'reste du budget moins fonds confirmés, jamais négatif', section: 'financement', period: 'cumul' },
+  { code: 'M-EV', key: 'valeurAcquise', label: 'Valeur acquise', formula: 'budget de référence approuvé multiplié par l’avancement des jalons acceptés', section: 'jalons', period: 'cumul' },
+  { code: 'M-PV', key: 'valeurPlanifiee', label: 'Valeur planifiée', formula: 'budget de référence approuvé multiplié par le poids des jalons échus', section: 'jalons', period: 'cumul' },
+  { code: 'M-CPI', key: 'cpi', label: 'Indice de coût', formula: 'valeur acquise divisée par réalisé', section: 'budget', period: 'cumul' },
+  { code: 'M-SPI', key: 'spi', label: 'Indice de délai', formula: 'valeur acquise divisée par valeur planifiée', section: 'jalons', period: 'cumul' },
+  { code: 'M-EAC', key: 'eac', label: 'Estimation à terminaison', formula: 'budget de référence divisé par l’indice de coût', section: 'budget', period: 'cumul' },
+  { code: 'M-CFE', key: 'coutFinal', label: 'Coût final prévu', formula: 'réalisé plus engagé non facturé plus reste à faire', section: 'budget', period: 'cumul' },
+];
+
+export const MEASURE_VERSION = '1.0';
+
+/**
+ * Build the register from the project's computed figures (the same ones the home and the report read).
+ * `view` is the output of projectView; the register adds nothing of its own to the numbers.
+ */
+export function measureRegistry({ view, now = new Date() }) {
+  const measures = PROJECT_MEASURES.map((def) => {
+    const answer = view[def.key];
+    const value = answer?.resultat ?? null;
+    const inputs = answer?.entrees_snapshot ?? {};
+    const missing = value === null ? Object.entries(inputs).filter(([, v]) => v === null || v === undefined).map(([k]) => k) : [];
+    return {
+      code: def.code,
+      scope: 'project',
+      label: def.label,
+      formula: def.formula,
+      version: MEASURE_VERSION,
+      period: def.period,
+      unit: answer?.unite ?? null,
+      source: 'dépenses, jalons et financements du projet',
+      freshness: { calculeLe: answer?.calcule_le ?? now.toISOString(), etat: 'frais' },
+      value,
+      computable: value !== null,
+      missing,
+      detail: { section: def.section },
+      warnings: answer?.avertissements ?? [],
+    };
+  });
+  // One event for the whole register: the home and the report quote the same fingerprint, so a difference is visible.
+  const eventId = createHash('sha256').update(JSON.stringify(measures.map((m) => [m.code, m.value]))).digest('hex').slice(0, 16);
+  return { eventId, calculeLe: now.toISOString(), mesures: measures };
+}
+
+/** The realised measure's detail, reconciled: the lines it adds up and whether they equal the figure. */
+export function reconcile(view) {
+  const lines = (view.lignes ?? []).filter((e) => e.status === 'validated' && (e.stage ?? 'invoiced') === 'invoiced');
+  const value = view.realise?.resultat ?? null;
+  const detailTotal = lines.some((e) => e.converted === null) ? null : r2(sum(lines, (e) => e.converted));
+  return {
+    mesure: 'M-REAL',
+    lignes: lines.map((e) => ({ id: e.id, label: e.label, supplier: e.supplier ?? null, date: e.spentAt, montant: e.converted, devise: e.currency })),
+    totalDetail: detailTotal,
+    valeur: value,
+    reconcilie: value !== null && detailTotal !== null && Math.abs(value - detailTotal) < 0.005,
+  };
+}

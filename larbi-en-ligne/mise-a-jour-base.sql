@@ -1,4 +1,4 @@
--- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-23 (dernière migration : 20270205120000_period_snapshot).
+-- FINCLUDIA — LA mise à jour de la base en ligne, à jour au 2026-12-23 (dernière migration : 20270407120000_project_capacity_archive).
 -- Un seul fichier à importer, quel que soit l'état de la base en ligne depuis novembre : chaque instruction
 -- vérifie d'abord ce qui existe déjà, rien n'est supprimé, et l'importer deux fois ne casse rien.
 --
@@ -12741,3 +12741,363 @@ ALTER TABLE `fin_ledger_periods` ADD COLUMN IF NOT EXISTS `snapshotVersion` INTE
 INSERT INTO `_prisma_migrations` (`id`, `checksum`, `started_at`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `applied_steps_count`)
 SELECT UUID(), 'ab33ce7356ea8664dc2db7ffcfea2614750b2b8ec57cae8ce0949b4f4fcd096d', NOW(3), NOW(3), '20270205120000_period_snapshot', NULL, NULL, 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270205120000_period_snapshot');
+
+-- 20270206120000_project_phase
+-- test.txt V2-B (GP-F, jalons J0 à J6, LAT1, LAT2): the life cycle of a project.
+ALTER TABLE `fin_business_projects`
+  ADD COLUMN `phase` VARCHAR(12) NOT NULL DEFAULT 'draft',
+  ADD COLUMN `phaseBefore` VARCHAR(12) NULL,
+  ADD COLUMN `phaseNote` VARCHAR(300) NULL,
+  ADD COLUMN `phaseAt` DATETIME(3) NULL;
+
+-- The projects that already exist keep the place they were in.
+UPDATE `fin_business_projects` SET `phase` = 'running' WHERE `status` = 'active';
+UPDATE `fin_business_projects` SET `phase` = 'closed' WHERE `status` = 'done';
+UPDATE `fin_business_projects` SET `phase` = 'abandoned' WHERE `status` = 'cancelled';
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '5c450f551cbb122ccecdabaebe497383845de3a940e2a81ad8d95898478f962f', NOW(3), '20270206120000_project_phase', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270206120000_project_phase');
+
+-- 20270207120000_project_charter
+-- test.txt V2-A, V2-C, V2-I (gestion de projet V2): the qualification of a project, its charter, the baseline frozen at
+-- the approval (J3), and the content fingerprint of an idempotent request.
+ALTER TABLE `fin_business_projects`
+  ADD COLUMN `qualification` JSON NULL,
+  ADD COLUMN `charter` JSON NULL,
+  ADD COLUMN `baseline` JSON NULL,
+  ADD COLUMN `baselineAt` DATETIME(3) NULL;
+
+ALTER TABLE `fin_idempotency_keys` ADD COLUMN `fingerprint` VARCHAR(64) NOT NULL DEFAULT '';
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2a8444918dd0d2882d678948633dd3e2f30de2136f2f834239003b31bd327291', NOW(3), '20270207120000_project_charter', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270207120000_project_charter');
+
+-- 20270208120000_project_work
+-- test.txt V2-D, V2-E (gestion de projet V2): work packages and tasks (Kanban), versioned pieces, obligations.
+CREATE TABLE `fin_project_work_packages` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `parentId` VARCHAR(191) NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `deliverable` VARCHAR(300) NULL,
+  `ownerName` VARCHAR(160) NULL,
+  `acceptance` VARCHAR(300) NULL,
+  `targetCost` DOUBLE NULL,
+  `position` INTEGER NOT NULL DEFAULT 0,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  INDEX `fin_project_work_packages_projectId_idx`(`projectId`),
+  INDEX `fin_project_work_packages_parentId_idx`(`parentId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `fin_project_tasks` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `workPackageId` VARCHAR(191) NULL,
+  `title` VARCHAR(200) NOT NULL,
+  `ownerName` VARCHAR(160) NULL,
+  `validatorName` VARCHAR(160) NULL,
+  `priority` VARCHAR(10) NOT NULL DEFAULT 'normal',
+  `weight` DOUBLE NOT NULL DEFAULT 1,
+  `durationDays` DOUBLE NULL,
+  `effortHours` DOUBLE NULL,
+  `proofRef` VARCHAR(200) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'todo',
+  `statusNote` VARCHAR(300) NULL,
+  `links` JSON NULL,
+  `recurrenceKey` VARCHAR(120) NULL,
+  `version` INTEGER NOT NULL DEFAULT 1,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_project_tasks_projectId_recurrenceKey_key`(`projectId`, `recurrenceKey`),
+  INDEX `fin_project_tasks_projectId_status_idx`(`projectId`, `status`),
+  INDEX `fin_project_tasks_workPackageId_idx`(`workPackageId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `fin_project_pieces` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `pieceKey` VARCHAR(120) NOT NULL,
+  `version` INTEGER NOT NULL DEFAULT 1,
+  `label` VARCHAR(200) NOT NULL,
+  `authorId` VARCHAR(191) NOT NULL,
+  `confidentiality` VARCHAR(12) NOT NULL DEFAULT 'internal',
+  `state` VARCHAR(12) NOT NULL DEFAULT 'draft',
+  `proofRef` VARCHAR(200) NULL,
+  `note` VARCHAR(300) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_project_pieces_projectId_pieceKey_version_key`(`projectId`, `pieceKey`, `version`),
+  INDEX `fin_project_pieces_projectId_idx`(`projectId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `fin_project_obligations` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `ruleKey` VARCHAR(120) NOT NULL,
+  `period` VARCHAR(20) NOT NULL,
+  `trigger` VARCHAR(80) NOT NULL,
+  `label` VARCHAR(200) NOT NULL,
+  `dueAt` DATETIME(3) NULL,
+  `state` VARCHAR(12) NOT NULL DEFAULT 'to_check',
+  `notApplicableReason` VARCHAR(300) NULL,
+  `pieceKey` VARCHAR(120) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_project_obligations_unique_key`(`projectId`, `ruleKey`, `period`, `trigger`),
+  INDEX `fin_project_obligations_projectId_idx`(`projectId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_project_work_packages` ADD CONSTRAINT `fin_project_work_packages_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_work_packages` ADD CONSTRAINT `fin_project_work_packages_parentId_fkey` FOREIGN KEY (`parentId`) REFERENCES `fin_project_work_packages`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_project_tasks` ADD CONSTRAINT `fin_project_tasks_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_tasks` ADD CONSTRAINT `fin_project_tasks_workPackageId_fkey` FOREIGN KEY (`workPackageId`) REFERENCES `fin_project_work_packages`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE `fin_project_pieces` ADD CONSTRAINT `fin_project_pieces_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_obligations` ADD CONSTRAINT `fin_project_obligations_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '07e67a5319927366e8eef958ea4723548045d487be4b2244943296d86f0f5680', NOW(3), '20270208120000_project_work', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270208120000_project_work');
+
+-- 20270301120000_partner_message_doc
+-- R60-3 (ECR-0136): an answer to a financer may carry one document of the organisation's vault, shared by that act.
+-- Replayable: every statement can run twice.
+ALTER TABLE `fin_partner_messages` ADD COLUMN IF NOT EXISTS `vaultDocId` VARCHAR(191) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2e6b6dd6d4f19bd7519d0923d0ef88bb980355ccfc31edce7eb0a1e86f7fd6b5', NOW(3), '20270301120000_partner_message_doc', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270301120000_partner_message_doc');
+
+-- 20270302120000_reg_param_versions
+-- R60-5 (SRV-0019, 0034, 0056, 0095, 0111, 0128, 0149, 0192): the regulatory values as dated versions, through four steps
+-- (project, legal review, approval, publication) by distinct people, with a traced rollback.
+-- Replayable: every statement can run twice.
+CREATE TABLE IF NOT EXISTS `fin_reg_param_versions` (
+    `id` VARCHAR(191) NOT NULL,
+    `key` VARCHAR(20) NOT NULL,
+    `version` INTEGER NOT NULL,
+    `value` VARCHAR(500) NOT NULL,
+    `effectiveFrom` DATE NOT NULL,
+    `source` VARCHAR(300) NULL,
+    `sourceRef` VARCHAR(200) NULL,
+    `note` VARCHAR(500) NULL,
+    `status` VARCHAR(12) NOT NULL DEFAULT 'draft',
+    `authorId` VARCHAR(191) NOT NULL,
+    `reviewerId` VARCHAR(191) NULL,
+    `reviewedAt` DATETIME(3) NULL,
+    `approverId` VARCHAR(191) NULL,
+    `approvedAt` DATETIME(3) NULL,
+    `publisherId` VARCHAR(191) NULL,
+    `publishedAt` DATETIME(3) NULL,
+    `rejectedReason` VARCHAR(500) NULL,
+    `rolledBackById` VARCHAR(191) NULL,
+    `rolledBackAt` DATETIME(3) NULL,
+    `rollbackReason` VARCHAR(500) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_reg_param_versions_key_status_idx`(`key`, `status`),
+    UNIQUE INDEX `fin_reg_param_versions_key_version_key`(`key`, `version`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `fin_reg_param_events` (
+    `id` VARCHAR(191) NOT NULL,
+    `versionId` VARCHAR(191) NOT NULL,
+    `actorId` VARCHAR(191) NOT NULL,
+    `action` VARCHAR(16) NOT NULL,
+    `comment` VARCHAR(500) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `fin_reg_param_events_versionId_idx`(`versionId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_reg_param_events` DROP FOREIGN KEY IF EXISTS `fin_reg_param_events_versionId_fkey`;
+ALTER TABLE `fin_reg_param_events` ADD CONSTRAINT `fin_reg_param_events_versionId_fkey` FOREIGN KEY (`versionId`) REFERENCES `fin_reg_param_versions`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '7ae51d92781c0b8c72ea9339d803b593f4f288375570fef79a06dcf36b0d5333', NOW(3), '20270302120000_reg_param_versions', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270302120000_reg_param_versions');
+
+-- 20270209120000_project_missions
+-- test.txt GP01-F002 (2026-12-23): the missions of an auto-entrepreneur's project (offer and quote), never revenue.
+ALTER TABLE `fin_business_projects` ADD COLUMN `missions` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '2b0ecf286ecc331ac07be3b73776063e5b0e5f2d351e554c6b18ffe5a2658082', NOW(3), '20270209120000_project_missions', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270209120000_project_missions');
+
+-- 20270401120000_position_skills
+-- R61-3 (MES-0577, MES-0580): the skills a position requires, with the level and the weight the organisation sets.
+-- Replayable: every statement can run twice.
+CREATE TABLE IF NOT EXISTS `fin_business_position_skills` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `position` VARCHAR(120) NOT NULL,
+    `positionKey` VARCHAR(120) NOT NULL,
+    `skill` VARCHAR(120) NOT NULL,
+    `level` INTEGER NOT NULL,
+    `weight` DOUBLE NOT NULL DEFAULT 1,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `fin_business_position_skills_businessId_positionKey_skill_key`(`businessId`, `positionKey`, `skill`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'b5b1fb09e3e5e5e7b513d2dd520f93e0a0fdc2933cdab80beb2b6fe6d678d77f', NOW(3), '20270401120000_position_skills', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270401120000_position_skills');
+
+-- 20270210120000_project_trade
+-- test.txt V2-J, models GP11 (import) and GP12 (export) (2026-12-23): the operations a project follows, and its trade file.
+ALTER TABLE `fin_business_projects` ADD COLUMN `tradeFile` JSON NULL;
+ALTER TABLE `fin_business_operations` ADD COLUMN `projectId` VARCHAR(191) NULL;
+CREATE INDEX `fin_business_operations_projectId_idx` ON `fin_business_operations`(`projectId`);
+ALTER TABLE `fin_business_operations` ADD CONSTRAINT `fin_business_operations_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'ecc7e9b7236b84e6dcc9427f1c2139fe2f35e6dcc2a29a026c76ff5ac75aadc0', NOW(3), '20270210120000_project_trade', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270210120000_project_trade');
+
+-- 20270303120000_employee_secrets
+-- R60-6 (SRV-0011, 0035, 0148): the social security number of an employee is stored encrypted, which is longer than the number.
+-- Replayable: widening a column twice is harmless.
+ALTER TABLE `fin_business_employees` MODIFY `socialNumber` VARCHAR(200) NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '14857c0a77f4ecef920af32d9dc7130fd35ccc56d72cb38fe80d24257a5f65cb', NOW(3), '20270303120000_employee_secrets', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270303120000_employee_secrets');
+
+-- 20270304120000_tech_metrics
+-- R60-7 (SRV-0022, 0069, 0158, 0207): the answers of the API counted by hour and by route (masked), without personal data.
+-- Replayable: every statement can run twice.
+CREATE TABLE IF NOT EXISTS `tech_metric_hours` (
+    `id` VARCHAR(191) NOT NULL,
+    `hour` DATETIME(3) NOT NULL,
+    `method` VARCHAR(8) NOT NULL,
+    `route` VARCHAR(191) NOT NULL,
+    `count` INTEGER NOT NULL DEFAULT 0,
+    `errors5xx` INTEGER NOT NULL DEFAULT 0,
+    `errors4xx` INTEGER NOT NULL DEFAULT 0,
+    `sumMs` INTEGER NOT NULL DEFAULT 0,
+    `maxMs` INTEGER NOT NULL DEFAULT 0,
+    `under100` INTEGER NOT NULL DEFAULT 0,
+    `under300` INTEGER NOT NULL DEFAULT 0,
+    `under1000` INTEGER NOT NULL DEFAULT 0,
+    `under2000` INTEGER NOT NULL DEFAULT 0,
+    `over2000` INTEGER NOT NULL DEFAULT 0,
+
+    INDEX `tech_metric_hours_hour_idx`(`hour`),
+    UNIQUE INDEX `tech_metric_hours_hour_method_route_key`(`hour`, `method`, `route`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '899443b1425a4f4e5876e302303686d12073e12791f9afbfd54c2e3fd9421ea2', NOW(3), '20270304120000_tech_metrics', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270304120000_tech_metrics');
+
+-- 20270305120000_tech_incident_alert
+-- R60-7: the metrics raise alerts, kept as incidents of kind « alert ».
+ALTER TABLE `tech_incidents` DROP CONSTRAINT IF EXISTS `chk_tech_incident_kind`;
+ALTER TABLE `tech_incidents` ADD CONSTRAINT `chk_tech_incident_kind` CHECK (`kind` IN ('server', 'slow', 'client', 'network', 'alert'));
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9af5ae41ad32af03f92add1360b06db32948c2f4d5d632dc5b8249402e044dac', NOW(3), '20270305120000_tech_incident_alert', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270305120000_tech_incident_alert');
+
+-- 20270211120000_project_model_file
+-- test.txt V2-J, models GP03 to GP10 (2026-12-23): what the project of each model records (its sections), one JSON file.
+ALTER TABLE `fin_business_projects` ADD COLUMN `modelFile` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '539b85420d52449942fe2158cec83785da8660df5b600252e9abb215f0e25b80', NOW(3), '20270211120000_project_model_file', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270211120000_project_model_file');
+
+-- 20270402120000_budget_initial
+-- R61-7 (MES-0018, MES-0073, MES-0380, MES-0391): the amount a budget line was first set to, kept when it is revised.
+-- Replayable: every statement can run twice. A line set once (version 1) starts at its own amount; a line already revised
+-- before this column existed has no known initial amount and stays empty: the variation is then « not computable », never 0.
+ALTER TABLE `fin_business_budgets` ADD COLUMN IF NOT EXISTS `initialAmount` DOUBLE NULL;
+UPDATE `fin_business_budgets` SET `initialAmount` = `amount` WHERE `initialAmount` IS NULL AND `version` = 1;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '6afc72357b3bb72aedd33bea8d1edd8583227fc22bc863afc80a2263ddd3b5dc', NOW(3), '20270402120000_budget_initial', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270402120000_budget_initial');
+
+-- 20270306120000_vault_retention
+-- R60-10 (SRV-0012, 0039): retention per type of vault document, and the legal hold.
+ALTER TABLE `fin_business_vault_docs` ADD COLUMN IF NOT EXISTS `legalHold` BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE `fin_business_vault_docs` ADD COLUMN IF NOT EXISTS `holdReason` VARCHAR(300) NULL;
+ALTER TABLE `fin_business_vault_docs` ADD COLUMN IF NOT EXISTS `holdAt` DATETIME(3) NULL;
+
+CREATE TABLE IF NOT EXISTS `fin_business_retention_rules` (
+  `id` VARCHAR(191) NOT NULL,
+  `businessId` VARCHAR(191) NOT NULL,
+  `docType` VARCHAR(14) NOT NULL,
+  `years` INTEGER NOT NULL,
+  `updatedById` VARCHAR(191) NOT NULL,
+  `updatedAt` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `fin_business_retention_rules_businessId_docType_key`(`businessId`, `docType`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_business_retention_rules` ADD CONSTRAINT `fin_business_retention_rules_businessId_fkey` FOREIGN KEY (`businessId`) REFERENCES `fin_businesses`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '5b2749045d6509962243707a03724c50b0b3379da645c239abfbd82a7e8d289d', NOW(3), '20270306120000_vault_retention', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270306120000_vault_retention');
+
+-- 20270403120000_project_budget_plan
+-- test.txt V2-M (2026-12-23): the budget plan of a project (lines by lot, period and nature, scenarios, owner flows).
+ALTER TABLE `fin_business_projects` ADD COLUMN `budgetPlan` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '674eda4af665154b9b1c501b4fa331f11fd0497a8e02eef8d05532377a0372f6', NOW(3), '20270403120000_project_budget_plan', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270403120000_project_budget_plan');
+
+-- 20270404120000_project_alerts
+-- test.txt V2-O and V2-P (2026-12-23): the residual rating of a risk, its mandatory control, and the alert settings of a project.
+ALTER TABLE `fin_business_project_risks` ADD COLUMN `residualProbability` INTEGER NULL, ADD COLUMN `residualImpact` INTEGER NULL, ADD COLUMN `blocker` BOOLEAN NOT NULL DEFAULT false, ADD COLUMN `evidence` VARCHAR(300) NULL;
+ALTER TABLE `fin_business_projects` ADD COLUMN `alertConfig` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), 'c5013287030d461eea6d5e73beb5aa562b5ad8962b1412eb0b212a8699e69260', NOW(3), '20270404120000_project_alerts', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270404120000_project_alerts');
+
+-- 20270405120000_project_reviews
+-- test.txt V2-Q (2026-12-23): the reviews and decisions of a project, one row per review, never rewritten.
+CREATE TABLE `fin_project_reviews` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `kind` VARCHAR(10) NOT NULL,
+  `decision` VARCHAR(10) NOT NULL,
+  `reason` VARCHAR(600) NOT NULL,
+  `evidence` VARCHAR(300) NULL,
+  `impacts` JSON NULL,
+  `actions` JSON NULL,
+  `authorId` VARCHAR(191) NOT NULL,
+  `decidedAt` DATETIME(3) NOT NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+  INDEX `fin_project_reviews_projectId_decidedAt_idx`(`projectId`, `decidedAt`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_project_reviews` ADD CONSTRAINT `fin_project_reviews_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '00c3cbd9f96f8614dc1142042bea340b5a6b6dfa1351d404d21242e78232f273', NOW(3), '20270405120000_project_reviews', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270405120000_project_reviews');
+
+-- 20270406120000_project_changes_allocations
+-- test.txt V2-S and V2-T (2026-12-23): the change requests of a project (a new reference only on a decision) and the
+-- allocations of existing invoices and payments to a project (never above the source amount, never rewritten).
+CREATE TABLE `fin_project_changes` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `number` INTEGER NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `reason` VARCHAR(600) NOT NULL,
+  `impacts` JSON NULL,
+  `proposal` JSON NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'submitted',
+  `requestedById` VARCHAR(191) NOT NULL,
+  `decidedById` VARCHAR(191) NULL,
+  `decidedAt` DATETIME(3) NULL,
+  `decisionNote` VARCHAR(300) NULL,
+  `oldVersion` INTEGER NOT NULL,
+  `newVersion` INTEGER NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+  UNIQUE INDEX `fin_project_changes_projectId_number_key`(`projectId`, `number`),
+  INDEX `fin_project_changes_projectId_idx`(`projectId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `fin_project_allocations` (
+  `id` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `workPackageId` VARCHAR(191) NULL,
+  `sourceKind` VARCHAR(10) NOT NULL,
+  `sourceId` VARCHAR(191) NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `currency` CHAR(3) NOT NULL,
+  `importKey` VARCHAR(80) NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'active',
+  `note` VARCHAR(300) NULL,
+  `authorId` VARCHAR(191) NOT NULL,
+  `reversedAt` DATETIME(3) NULL,
+  `reversedById` VARCHAR(191) NULL,
+  `reverseReason` VARCHAR(300) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+  UNIQUE INDEX `fin_project_allocations_projectId_importKey_key`(`projectId`, `importKey`),
+  INDEX `fin_project_allocations_projectId_idx`(`projectId`),
+  INDEX `fin_project_allocations_source_idx`(`sourceKind`, `sourceId`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `fin_project_changes` ADD CONSTRAINT `fin_project_changes_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `fin_project_allocations` ADD CONSTRAINT `fin_project_allocations_projectId_fkey` FOREIGN KEY (`projectId`) REFERENCES `fin_business_projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '9d8968020c6d537d01a0043b4be5758716adb7f79bd3449bc3575531e4076f15', NOW(3), '20270406120000_project_changes_allocations', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270406120000_project_changes_allocations');
+
+-- 20270407120000_project_capacity_archive
+-- test.txt V2-U and V2-V (2026-12-23): the capacity a manager declares per person, and the archive of a model migration.
+ALTER TABLE `fin_business_projects` ADD COLUMN `capacity` JSON NULL, ADD COLUMN `modelArchive` JSON NULL;
+INSERT INTO `_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `rolled_back_at`, `started_at`, `applied_steps_count`) SELECT UUID(), '8052bc8ec53f7f8e6455fa55f16e6e1aa8516fb368c04b087c231b2c22707f61', NOW(3), '20270407120000_project_capacity_archive', NULL, NULL, NOW(3), 1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `_prisma_migrations` WHERE `migration_name` = '20270407120000_project_capacity_archive');

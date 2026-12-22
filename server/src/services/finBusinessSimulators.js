@@ -15,6 +15,8 @@
  * (decimal, 0.4 = 40 %), `number`, `days`, `months`, `years`.
  */
 
+import { amountToFinance, ownContributionRate } from './finFinancingMeasures.service.js';
+
 const n = (value) => (value === null || value === undefined || Number.isNaN(Number(value)) ? null : Number(value));
 const div = (a, b) => (a === null || b === null || b === 0 ? null : a / b);
 const round = (value) => (value === null ? null : Math.round(value));
@@ -130,12 +132,16 @@ export const BUSINESS_SIMULATORS = [
     inputs: [['price', 'money'], ['downPayment', 'money'], ['subsidy', 'money'], ['annualRate', 'ratio'], ['months', 'months'], ['annualGain', 'money']],
     run: ({ price, downPayment, subsidy, annualRate, months, annualGain }) => {
       const financed = price - downPayment - subsidy;
-      if (financed < 0 || months <= 0) return [out('financed', 'money', null), out('monthlyPayment', 'money', null), out('creditCost', 'money', null), out('netCost', 'money', null), out('paybackMonths', 'months', null)];
+      // R61-5 (MES-0128, 0129): the own contribution relative to the price (CAL-0138) and the amount to finance (CAL-0139). The subsidy here
+      // is the person's hypothesis, so it is left out of the amount to finance: only the own contribution is deducted.
+      const contribution = out('ownContribution', 'ratio', ownContributionRate({ apport: downPayment, coutProjet: price }).resultat);
+      const toFinance = out('needToFinance', 'money', amountToFinance({ investissement: price, bfrInitial: 0, reserve: 0, fondsPropres: downPayment }).resultat);
+      if (financed < 0 || months <= 0) return [out('financed', 'money', null), out('monthlyPayment', 'money', null), out('creditCost', 'money', null), out('netCost', 'money', null), out('paybackMonths', 'months', null), contribution, toFinance];
       const r = annualRate / 12;
       const payment = financed === 0 ? 0 : r === 0 ? financed / months : (financed * r) / (1 - (1 + r) ** -months);
       const interest = payment * months - financed;
       const netCost = price - subsidy + interest;
-      return [out('financed', 'money', financed), out('monthlyPayment', 'money', payment), out('creditCost', 'money', interest), out('netCost', 'money', netCost), out('paybackMonths', 'months', annualGain > 0 ? netCost / (annualGain / 12) : null)];
+      return [out('financed', 'money', financed), out('monthlyPayment', 'money', payment), out('creditCost', 'money', interest), out('netCost', 'money', netCost), out('paybackMonths', 'months', annualGain > 0 ? netCost / (annualGain / 12) : null), contribution, toFinance];
     },
   },
   {
@@ -466,6 +472,8 @@ export function runSimulator(code, raw = {}, { rate = null, payroll = null } = {
 // simulator once per option and lays the results side by side.
 export const BUSINESS_COMPARATORS = [
   { code: 'equipmentFinancing', simulator: 'leaseVsBuy', options: 1, ref: ['CMP-001', 'CMP-006'] },
+  // R60-14 (ECR-0031): up to three offers of equipment side by side — own contribution, subsidy, credit, what it brings back.
+  { code: 'equipmentOffers', simulator: 'equipmentFunding', options: 3, ref: ['CMP-001'] },
   { code: 'twoPrices', simulator: 'serviceMargin', options: 2, ref: ['CMP-002', 'CMP-003'] },
   { code: 'twoSuppliers', simulator: 'landedCost', options: 2, ref: ['CMP-009'] },
   { code: 'receivablesFinancing', simulator: 'invoiceFinancing', options: 2, ref: ['CMP-007', 'CMP-011'] },

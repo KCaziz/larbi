@@ -10,7 +10,7 @@ import '../../legal/DataRequest.css';
 // 2026-12-10 (the client: « une erreur est survenue », lenteurs et bugs en ligne): what went wrong online, seen at
 // last — the server's errors, its slow answers (2 s or more) and the errors the browsers met. The routes most
 // concerned first, then the latest incidents with their reference.
-const KINDS = ['', 'server', 'slow', 'client', 'network'];
+const KINDS = ['', 'server', 'slow', 'client', 'network', 'alert'];
 const DAYS = [1, 7, 30];
 
 export default function IncidentsAdminPage() {
@@ -18,9 +18,13 @@ export default function IncidentsAdminPage() {
   const [kind, setKind] = useState('');
   const [days, setDays] = useState(7);
   const list = useApi(`/admin/incidents?jours=${days}&type=${kind}`, { keep: true });
+  const metrics = useApi('/admin/metrics?heures=24', { keep: true });
   if (list.status === 'loading' && !list.data) return <LoadingState />;
   if (list.status === 'error') return <ErrorState message={t('state.loadError')} onRetry={list.reload} />;
   const { counts, routes, incidents } = list.data;
+  const board = metrics.data;
+  const pct = (value) => (value === null || value === undefined ? t('adminIncidents.metrics.notComputed') : `${(value * 100).toFixed(1)} %`);
+  const p95 = (row) => (row.p95SousMs === null ? (row.p95AuDela ? t('adminIncidents.metrics.beyond') : '—') : t('adminIncidents.metrics.under', { value: row.p95SousMs }));
   const when = (iso) => new Intl.DateTimeFormat(i18n.language === 'tzm' ? 'fr' : i18n.language, { dateStyle: 'short', timeStyle: 'medium' }).format(new Date(iso));
   const ms = (value) => (value === null || value === undefined ? '—' : t('adminIncidents.seconds', { value: (value / 1000).toFixed(1) }));
 
@@ -49,6 +53,66 @@ export default function IncidentsAdminPage() {
           </select>
         </label>
       </div>
+
+      {board && (
+        <>
+          <h2 style={{ marginBlock: '8px 12px' }}>{t('adminIncidents.metrics.title')}</h2>
+          <p className="business-empty">{t('adminIncidents.metrics.intro', { count: board.heures })}</p>
+          <div className="cms-table-wrap">
+            <table className="cms-table">
+              <thead>
+                <tr>
+                  <th>{t('adminIncidents.metrics.answers')}</th>
+                  <th>{t('adminIncidents.metrics.errorRate')}</th>
+                  <th>{t('adminIncidents.metrics.average')}</th>
+                  <th>{t('adminIncidents.metrics.p95')}</th>
+                  <th>{t('adminIncidents.metrics.slow')}</th>
+                  <th>{t('adminIncidents.metrics.recent', { minutes: board.recent.minutes })}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{board.total.reponses}</td>
+                  <td>{pct(board.total.tauxErreurServeur)}</td>
+                  <td>{ms(board.total.moyenneMs)}</td>
+                  <td>{p95(board.total)}</td>
+                  <td>{board.total.lentes}</td>
+                  <td>{board.recent.reponses === 0 ? t('adminIncidents.metrics.notComputed') : `${board.recent.reponses} · ${pct(board.recent.tauxErreurServeur)}`}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="business-empty">{t('adminIncidents.metrics.thresholds', { min: board.seuils.minReponses, errors: Math.round(board.seuils.tauxErreur * 100), slow: Math.round(board.seuils.tauxLentes * 100) })}</p>
+          {board.parRoute.length > 0 && (
+            <div className="cms-table-wrap">
+              <table className="cms-table">
+                <thead>
+                  <tr>
+                    <th>{t('adminIncidents.cols.route')}</th>
+                    <th>{t('adminIncidents.metrics.answers')}</th>
+                    <th>{t('adminIncidents.metrics.serverErrors')}</th>
+                    <th>{t('adminIncidents.metrics.average')}</th>
+                    <th>{t('adminIncidents.metrics.p95')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {board.parRoute.slice(0, 10).map((row) => (
+                    <tr key={row.route}>
+                      <td>
+                        <code>{row.route}</code>
+                      </td>
+                      <td>{row.reponses}</td>
+                      <td>{row.erreursServeur}</td>
+                      <td>{ms(row.moyenneMs)}</td>
+                      <td>{p95(row)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
 
       {incidents.length === 0 ? (
         <p className="business-empty">{t('adminIncidents.none')}</p>

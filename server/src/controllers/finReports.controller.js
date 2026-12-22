@@ -10,6 +10,7 @@ import {
   reportAudit,
   reportCsv,
   reportDetail,
+  reportJson,
   reportPrinted,
   reportXlsx,
   reportHistory,
@@ -45,6 +46,12 @@ export const getReportCsv = async (req, res) => sendCsv(res, await reportCsv(pri
 export const getReportXlsx = async (req, res) => {
   const { name, body } = await reportXlsx(prisma, await read(req), req.params.id);
   res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.set('Content-Disposition', `attachment; filename="${name}"`);
+  res.send(body);
+};
+export const getReportJson = async (req, res) => {
+  const { name, body } = await reportJson(prisma, await read(req), req.params.id);
+  res.set('Content-Type', 'application/json; charset=utf-8');
   res.set('Content-Disposition', `attachment; filename="${name}"`);
   res.send(body);
 };

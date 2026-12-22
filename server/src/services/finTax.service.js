@@ -8,6 +8,7 @@ import { listAssets } from './finLedgerClose.service.js';
 import { registerFigures } from './finRegister.service.js';
 import { neutralise } from '../utils/csvSafe.js';
 import { IRG_MONTHLY_SCALE } from '../constants/finEmployerRules.js';
+import { administrativeProgress } from './finFreshnessMeasures.service.js';
 
 /**
  * The gross IRG of a yearly professional income (centimes), by the annual scale (the monthly scale × 12):
@@ -180,6 +181,12 @@ export async function taxCalendar(prisma, ctx, { year } = {}) {
     echeances: rows,
     prochaine: rows.find((r) => r.status !== 'filed' && r.dueAt >= today) ?? null,
     enRetard: rows.filter((r) => r.status === 'late').length,
+    // R61-4 (CAL-0079): declarations filed over declarations due by today. An instalment the person chose, a tax due
+    // only if liable and a deadline before the organisation joined are not counted as due unless filed.
+    progression: (() => {
+      const due = rows.filter((r) => !r.optionnel && (r.status === 'filed' || (r.status === 'late' && !r.siAssujetti)));
+      return administrativeProgress(due.filter((r) => r.status === 'filed').length, due.length);
+    })(),
     aVerifier: toVerify.length > 0,
     reglesAVerifier: toVerify,
   };

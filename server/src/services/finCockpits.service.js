@@ -110,8 +110,49 @@ async function trends(prisma, ctx, { from, to }, now) {
     periode: { du: start.toISOString().slice(0, 10), au: end.toISOString().slice(0, 10) },
     precedente: { du: shift(start).toISOString().slice(0, 10), au: shift(end).toISOString().slice(0, 10) },
     devise: ctx.business.currency,
-    lignes: [row('encaissements'), row('decaissements', { budget: budgeted, ecartBudget: gap, etatBudget: gap === null ? null : gap > 0 ? 'over' : 'within' }), row('tresorerie')],
+    lignes: [row('encaissements'), row('decaissements', { budget: budgeted, ecartBudget: gap, etatBudget: gap === null ? null : gap > 0 ? 'over' : 'within' }), row('tresorerie'), row('creances'), row('dettes'), row('echu')],
+    // R60-12 (ECR-0324): the month-by-month trend, the last twelve months of the period, each month computed like the period.
+    mensuel: await monthlyTrend(prisma, ctx, months.slice(-12)),
     base: 'cash',
+  };
+}
+
+async function monthlyTrend(prisma, ctx, months) {
+  const out = [];
+  for (let i = 0; i < months.length; i += 4) {
+    const batch = months.slice(i, i + 4);
+    const boards = await Promise.all(
+      batch.map((month) => {
+        const [y, m] = month.split('-').map(Number);
+        return businessDashboard(prisma, ctx, { from: new Date(Date.UTC(y, m - 1, 1)), to: new Date(Date.UTC(y, m, 0, 23, 59, 59)) });
+      }),
+    );
+    batch.forEach((month, k) => out.push({ mois: month, encaissements: value(boards[k].encaissements), decaissements: value(boards[k].decaissements), tresorerie: value(boards[k].tresorerie) }));
+  }
+  // A month with no figure at all is shown as « non calculé » by the screen, never as 0.
+  return out;
+}
+
+/**
+ * R60-15 (ECR-0264): « simulation d'achat ». The amount is quantity × unit cost. The working capital (stock + receivables − payables)
+ * rises by that amount when it is paid at once — the stock grows and nothing owed grows with it — and does not move when the
+ * supplier gives time to pay: the stock and the debt grow together. The cash falls by the amount at once, or at the due date. A figure
+ * the organisation does not hold yet stays null: nothing is assumed.
+ */
+export async function simulatePurchase(prisma, ctx, { quantite, coutUnitaire, delaiJours = 0 }, now = new Date()) {
+  const dashboard = await businessDashboard(prisma, ctx, {});
+  const cash = value(dashboard.tresorerie);
+  const wc = value(dashboard.pilotage?.bfr);
+  const amount = Math.round(quantite * coutUnitaire);
+  const paidAtOnce = delaiJours === 0;
+  const plus = (base, delta) => (base === null ? null : base + delta);
+  return {
+    montant: amount,
+    delaiJours,
+    echeance: paidAtOnce ? null : new Date(now.getTime() + delaiJours * DAY).toISOString().slice(0, 10),
+    tresorerie: { avant: cash, apres: paidAtOnce ? plus(cash, -amount) : cash, apresEcheance: plus(cash, -amount) },
+    bfr: { avant: wc, apres: paidAtOnce ? plus(wc, amount) : wc },
+    devise: ctx.business.currency,
   };
 }
 

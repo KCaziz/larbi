@@ -177,6 +177,12 @@ describe('ECR-0131 — anomalies', () => {
     assert.equal((await t.request('PUT', firmPath(f.space, `/anomalies/${anomaly.id}/cloture`), { user: f.manager, json: { note: 'Relevé reçu par courriel' } })).body.anomalie.status, 'closed');
     const third = await t.request('POST', firmPath(f.space, `/clients/${granted.id}/controles`), { user: f.manager });
     assert.equal(third.body.anomalies.find((row) => row.id === anomaly.id).status, 'closed', 'a closed anomaly stays closed');
+    // R61-2 (CAL-0262): the portfolio says how many of the anomalies found were corrected.
+    const found = third.body.anomalies.length;
+    const portfolio = (await t.request('GET', firmPath(f.space), { user: f.manager })).body;
+    const row = portfolio.clients.find((client) => client.mandateId === granted.id);
+    assert.deepEqual([row.tauxCorrection.resultat, row.tauxCorrection.entrees], [Math.round((1 / found) * 1000) / 1000, { constatees: found, corrigees: 1 }]);
+    assert.equal(portfolio.mesures.tauxCorrection.resultat, row.tauxCorrection.resultat);
   });
 });
 
@@ -226,5 +232,25 @@ describe('ECR-0133 — the financing file', () => {
     const noScope = await firm('Sans financement');
     const other = (await mandate(c, noScope, { financing: false })).body.mandat;
     assert.equal((await t.request('GET', firmPath(noScope.space, `/clients/${other.id}/passeports`), { user: noScope.manager })).body.error.details.reason, 'scopeMissing');
+  });
+});
+
+describe('MES-0209 / MES-0210 — the firm reads the contribution share and the amount left to finance of a client', () => {
+  test('under a mandate covering the financing only; a missing figure is not computed, never 0', async () => {
+    const f = await firm();
+    const c = await company();
+    const granted = (await mandate(c, f)).body.mandat;
+    const path = `/clients/${granted.id}/besoin-financement`;
+    const none = await t.request('GET', firmPath(f.space, path), { user: f.manager });
+    assert.equal(none.status, 200, JSON.stringify(none.body).slice(0, 200));
+    assert.equal(none.body.mesures.apportRelatif.resultat, null);
+    assert.ok(none.body.mesures.apportRelatif.raison);
+    const typed = await t.request('GET', firmPath(f.space, `${path}?apport=100000`), { user: f.manager });
+    assert.equal(typed.status, 200);
+    assert.ok('besoinAFinancer' in typed.body.mesures);
+    const noScope = await firm('Sans financement');
+    const other = (await mandate(c, noScope, { financing: false })).body.mandat;
+    const refused = await t.request('GET', firmPath(noScope.space, `/clients/${other.id}/besoin-financement`), { user: noScope.manager });
+    assert.equal(refused.body.error.details.reason, 'scopeMissing');
   });
 });

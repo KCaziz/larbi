@@ -254,6 +254,8 @@ function File({ spaceId, id, run, onChange }) {
   const file = useApi(`/fin/partenaire/espaces/${spaceId}/dossiers/${id}`);
   const [form, setForm] = useState({ kind: 'piece', body: '', dueAt: '' });
   const [note, setNote] = useState({ target: 'dashboard', body: '' });
+  const [months, setMonths] = useState({ a: '', b: '' });
+  const compare = useApi(months.a && months.b ? `/fin/partenaire/espaces/${spaceId}/dossiers/${id}/comparaison?a=${months.a}&b=${months.b}` : null);
   const base = `/fin/partenaire/espaces/${spaceId}/dossiers/${id}`;
   const act = async (action, okKey) => {
     const done = await run(action, okKey);
@@ -295,6 +297,39 @@ function File({ spaceId, id, run, onChange }) {
                     <FigureCard key={k} label={t(`partnerPortal.figures.${k}`)} answer={shared.dashboard[k]} />
                   ))}
               </span>
+              <span className="business-actions">
+                <label>
+                  {fieldLabel(t('partnerPortal.compare.a'))}
+                  <input type="month" value={months.a} onChange={(e) => setMonths((m) => ({ ...m, a: e.target.value }))} />
+                </label>
+                <label>
+                  {fieldLabel(t('partnerPortal.compare.b'))}
+                  <input type="month" value={months.b} onChange={(e) => setMonths((m) => ({ ...m, b: e.target.value }))} />
+                </label>
+              </span>
+              {compare.data && (
+                <table className="pilot-table">
+                  <caption>{t('partnerPortal.compare.title')}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('partnerPortal.compare.figure')}</th>
+                      <th scope="col">{compare.data.periodes.a}</th>
+                      <th scope="col">{compare.data.periodes.b}</th>
+                      <th scope="col">{t('partnerPortal.compare.gap')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {compare.data.lignes.map((l) => (
+                      <tr key={l.cle}>
+                        <th scope="row">{t(`partnerPortal.figures.${l.cle}`)}</th>
+                        <td>{l.a === null ? t('partnerPortal.compare.none') : formatAmount(i18n.language, l.a, compare.data.devise)}</td>
+                        <td>{l.b === null ? t('partnerPortal.compare.none') : formatAmount(i18n.language, l.b, compare.data.devise)}</td>
+                        <td>{l.ecart === null ? t('partnerPortal.compare.none') : formatAmount(i18n.language, l.ecart, compare.data.devise)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </li>
           )}
           {shared.cashPlan && (
@@ -365,6 +400,12 @@ function File({ spaceId, id, run, onChange }) {
             </div>
           )}
           <p className="inv-muted inv-note">{t('partnerPortal.scenarios.indicative')}</p>
+          {shared.scenarios.length > 0 && (
+            <Button type="button" variant="ghost" onClick={() => download(`/fin/partenaire/espaces/${spaceId}/dossiers/${id}/scenarios/export`, 'fincludia-scenarios.csv', t)}>
+              <Download size={16} aria-hidden="true" />
+              {t('partnerPortal.scenarios.export')}
+            </Button>
+          )}
         </>
       )}
 
@@ -437,6 +478,12 @@ function File({ spaceId, id, run, onChange }) {
                 <br />
                 {m.body}
               </span>
+              {m.vaultDocId && (
+                <Button type="button" variant="ghost" onClick={() => download(`/fin/partenaire/espaces/${spaceId}/dossiers/${id}/messages/${m.id}/fichier`, 'piece-jointe', t)}>
+                  <Download size={16} aria-hidden="true" />
+                  {t('partnerPortal.joinedDocument')}
+                </Button>
+              )}
               {m.side === 'partner' && m.kind === 'piece' && !m.closedAt && (
                 <Button type="button" variant="ghost" onClick={() => act(() => api.post(`${base}/messages/${m.id}/clore`, {}), 'partnerPortal.saved')}>
                   <Check size={16} aria-hidden="true" />

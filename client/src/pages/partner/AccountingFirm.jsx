@@ -3,14 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { BookOpenCheck, UserMinus, UserPlus } from 'lucide-react';
 import { api, clearFirmContext, errorKey, setFirmContext } from '../../lib/api.js';
 import { LedgerSection } from '../entreprise/Ledger.jsx';
+import { ImportsSection } from '../entreprise/Documents.jsx';
 import { TaxSection } from '../entreprise/Tax.jsx';
 import { SmallEntityStatements } from '../entreprise/SmallEntityStatements.jsx';
 import { useApi } from '../../lib/useApi.js';
-import { formatAmount, formatDate } from '../../lib/format.js';
+import { formatAmount, formatDate, formatRatio } from '../../lib/format.js';
+import { toMinorUnits } from '../../lib/money.js';
 import Button from '../../components/ui/Button.jsx';
 import LoadingState from '../../components/ui/LoadingState.jsx';
 import DateInput from '../../components/ui/DateInput.jsx';
 import { fieldLabel } from '../../lib/fieldLabel.jsx';
+import { measureValue } from '../entreprise/SalesMeasures.jsx';
 import { FIRM_TABS } from './firmTabs.js';
 import { FirmApi, FirmClosing, FirmHome, FirmMissions, MyQuality } from './FirmExtras.jsx';
 import { Thread } from '../entreprise/FirmDossier.jsx';
@@ -136,6 +139,7 @@ function ClientBooks({ spaceId, businessId, run }) {
   return (
     <>
       <LedgerSection business={entreprise} can={can} run={run} />
+      {can('imports.read') && <ImportsSection business={entreprise} can={can} run={run} />}
       {can('smallbooks.read') && <SmallEntityStatements business={entreprise} can={can} run={run} />}
       <TaxSection can={can} run={run} currency={entreprise.currency} />
     </>
@@ -166,6 +170,12 @@ function Portfolio({ base, p, clients: all, act, lead }) {
   return (
     <>
     <FirmHome p={p} />
+    {/* R61-2 (CAL-0262): the anomalies closed over those the controls found, on every dossier the member sees. */}
+    {measureValue(t, i18n.language, p.mesures?.tauxCorrection) !== null && (
+      <p className="fin-hint" data-measure="tauxCorrection">
+        {t('ledgerMeasures.firmCorrection', { rate: measureValue(t, i18n.language, p.mesures.tauxCorrection), closed: p.mesures.tauxCorrection.entrees.corrigees, found: p.mesures.tauxCorrection.entrees.constatees })}
+      </p>
+    )}
     {lead && <Invitations base={base} act={act} />}
     <div className="firm-row">
       <label>
@@ -219,6 +229,7 @@ function Portfolio({ base, p, clients: all, act, lead }) {
             <span className="inv-muted">{t('firm.since', { date: formatDate(i18n.language, c.debut) })}</span>
             <span className="business-document-state">{t(`firm.dossier.${c.etatDossier}`)}</span>
             {c.anomaliesOuvertes > 0 && <span className="inv-badge">{t('firm.openAnomalies', { count: c.anomaliesOuvertes })}</span>}
+            {measureValue(t, i18n.language, c.tauxCorrection) !== null && <span className="inv-muted">{t('ledgerMeasures.dossierCorrection', { rate: measureValue(t, i18n.language, c.tauxCorrection) })}</span>}
             {c.pieces.deposees > 0 && <span className="inv-badge">{t('firm.files.depositedCount', { count: c.pieces.deposees })}</span>}
             {c.dernierMessageClient && <span className="inv-muted">{t('firm.files.lastClientMessage', { date: formatDate(i18n.language, c.dernierMessageClient) })}</span>}
           </div>
@@ -688,6 +699,7 @@ function Financing({ base, clients, client, setClient, act }) {
               {t('firm.preparePassport')}
             </Button>
           </form>
+          <ClientNeedMeasures base={base} mandateId={chosen} currency={usable.find((c) => c.mandateId === chosen)?.entreprise?.currency} />
           {(list.data?.passeports ?? []).length > 0 && (
             <ul className="business-documents">
               {list.data.passeports.map((pp) => (
@@ -706,6 +718,55 @@ function Financing({ base, clients, client, setClient, act }) {
         </>
       )}
     </>
+  );
+}
+
+// R60-22 (MES-0209, MES-0210): the client's own-contribution share and amount left to finance, from what the firm types.
+function ClientNeedMeasures({ base, mandateId, currency }) {
+  const { t, i18n } = useTranslation();
+  const [form, setForm] = useState({ contribution: '', subsidy: '', obtained: false });
+  const contribution = form.contribution.trim() ? toMinorUnits(form.contribution, currency) : null;
+  const subsidy = form.subsidy.trim() ? toMinorUnits(form.subsidy, currency) : null;
+  const params = new URLSearchParams();
+  if (contribution !== null) params.set('apport', String(contribution));
+  if (subsidy !== null) params.set('subvention', String(subsidy));
+  if (form.obtained) params.set('subventionObtenue', 'true');
+  const query = params.toString();
+  const need = useApi(`${base}/clients/${mandateId}/besoin-financement${query ? `?${query}` : ''}`, { keep: true });
+  const m = need.data?.mesures;
+  const money = (v) => formatAmount(i18n.language, v, need.data?.devise ?? currency);
+  const set = (field) => (event) => setForm((p) => ({ ...p, [field]: event.target.value }));
+  return (
+    <section>
+      <h3>{t('firm.financingNeed.title')}</h3>
+      <div className="inv-line">
+        <label>
+          {fieldLabel(t('firm.financingNeed.contribution', { currency }))}
+          <input inputMode="decimal" value={form.contribution} onChange={set('contribution')} />
+        </label>
+        <label>
+          {fieldLabel(t('firm.financingNeed.subsidy', { currency }))}
+          <input inputMode="decimal" value={form.subsidy} onChange={set('subsidy')} />
+        </label>
+        <label>
+          <input type="checkbox" checked={form.obtained} onChange={(e) => setForm((p) => ({ ...p, obtained: e.target.checked }))} /> {t('firm.financingNeed.obtained')}
+        </label>
+      </div>
+      {m && (
+        <ul className="prod-kpis" data-measures="financing">
+          {[
+            ['apportRelatif', 'kpiApport', (v) => formatRatio(i18n.language, v)],
+            ['besoinAFinancer', 'kpiToFinance', money],
+          ].map(([key, label, show]) => (
+            <li key={key} data-measure={key}>
+              <span>{t(`business.need.measures.${label}`)}</span>
+              <strong className={m[key].resultat === null ? 'fin-figure-unknown' : undefined}>{m[key].resultat === null ? t('business.need.notComputed') : show(m[key].resultat)}</strong>
+              {m[key].resultat === null && m[key].raison && <small>{t(`business.need.measures.reasons.${m[key].raison}`)}</small>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

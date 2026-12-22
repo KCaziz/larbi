@@ -13,12 +13,15 @@ import { verifyTotp } from '../utils/totp.js';
 import { openSecret } from '../utils/secretBox.js';
 import { journal } from './finOrganization.service.js';
 import { slipSeal } from './finPayrollRun.service.js';
+import { fingerprint as reportFingerprint } from './finReports.service.js';
 
-export const SIGNABLE = ['document', 'bulletin'];
+export const SIGNABLE = ['document', 'bulletin', 'rapport'];
 // What may be read and what may be signed, by kind of object.
 export const SIGNATURE_ACTIONS = {
   document: { read: 'finance.read', sign: 'documents.write' },
   bulletin: { read: 'payroll.read', sign: 'payroll.manage' },
+  // R60-25 (ECR-0349 « fichier signé »): an archived report, as the centre of exports keeps it.
+  rapport: { read: 'reports.read', sign: 'reports.write' },
 };
 const MAX_IMAGE = 200_000;
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
@@ -47,6 +50,11 @@ async function current(prisma, businessId, objectType, objectId) {
       lines: d.lines.map((l) => [l.label, l.quantity, l.unitPrice, l.amount]),
     };
     return { fingerprint: sha256(JSON.stringify(content)), signable, label: [d.number, d.label].filter(Boolean).join(' · ') };
+  }
+  if (objectType === 'rapport') {
+    const report = await prisma.finBusinessReport.findFirst({ where: { id: objectId, businessId } });
+    if (!report) return null;
+    return { fingerprint: reportFingerprint(report), signable: true, label: `${report.number} · ${report.title}` };
   }
   const slip = await prisma.finPayrollSlip.findFirst({ where: { id: objectId, run: { businessId } }, include: { run: true, employee: { select: { fullName: true } } } });
   if (!slip) return null;
